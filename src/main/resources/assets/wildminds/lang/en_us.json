@@ -16,5 +16,7 @@
   "entity.wildminds.villager.baker": "Baker",
   "entity.wildminds.villager.carpenter": "Carpenter",
   "entity.wildminds.villager.beekeeper": "Beekeeper",
-  "entity.wildminds.villager.miner": "Miner"
+  "entity.wildminds.villager.miner": "Miner",
+  "block.wildminds.chopping_block": "Chopping Block",
+  "entity.wildminds.villager.lumberjack": "Lumberjack"
 }

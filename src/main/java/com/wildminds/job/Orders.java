@@ -156,6 +156,13 @@ public final class Orders {
       }
 
       String when = when(v, product, times, w);
+      boolean[] own = new boolean[1];
+      Supplies.Wait wait = Supplies.check(level, v, product, own);
+      if (wait != null) {
+         when += wait.from() == v ? " I'll need to get some " + wait.supply().said + " first."
+            : " I'm out of " + wait.supply().said + ", though. " + Names.of(wait.from()) + " brings it, so it'll be a little longer.";
+      }
+
       return more + pick(r, cap(product.some(times)) + "? I can make that for " + cost + ". " + when + " Deal?",
          "Sure, " + product.some(times) + " for " + cost + ". " + when + " Deal?",
          cost + " and I'll make you " + product.some(times) + ". " + when + " Deal?");
@@ -249,6 +256,9 @@ public final class Orders {
             int percent = Math.min(99, w.progress * 100 / Math.max(1, Workshop.ticks(v, p)));
             parts.add("your " + Workshop.ordered(p, o.times()) + ": " + (o.times() > 1 ? o.done() + " of " + o.times() + " done, the next " : "") + "about "
                + percent + "% along");
+         } else if (w.waiting != null && Supplies.needs(p).containsKey(w.waiting.supply())) {
+            parts.add("your " + Workshop.ordered(p, o.times()) + ": I'm waiting for " + w.waiting.supply().said
+               + (w.waiting.from() == v ? "" : " from " + Names.of(w.waiting.from())));
          } else {
             parts.add("your " + Workshop.ordered(p, o.times()) + (w.orders.indexOf(o) > 0 ? ": waiting its turn" : ": I'll start on it as soon as I'm at my bench"));
          }

@@ -41,13 +41,16 @@ public final class Work {
    }
 
    /** As saved. */
-   public record Saved(List<Order> orders, Map<String, Integer> stock, String making, int progress, String source) {
+   public record Saved(List<Order> orders, Map<String, Integer> stock, String making, int progress, String source, Map<String, Integer> supplies,
+      Map<String, Integer> carry) {
       public static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
          Order.CODEC.listOf().optionalFieldOf("orders", List.of()).forGetter(Saved::orders),
          Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("stock", Map.of()).forGetter(Saved::stock),
          Codec.STRING.optionalFieldOf("making", "").forGetter(Saved::making),
          Codec.INT.optionalFieldOf("progress", 0).forGetter(Saved::progress),
-         Codec.STRING.optionalFieldOf("source", "").forGetter(Saved::source)
+         Codec.STRING.optionalFieldOf("source", "").forGetter(Saved::source),
+         Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("supplies", Map.of()).forGetter(Saved::supplies),
+         Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("carry", Map.of()).forGetter(Saved::carry)
       ).apply(i, Saved::new));
    }
 
@@ -62,7 +65,16 @@ public final class Work {
       /** From the chest by its workstation, back into it. */
       CHEST,
       /** Its own supplies, kept to sell. */
-      STOCK
+      STOCK,
+      /** A haul of what its village is short of (a miner's ore, a lumberjack's wood), to carry to them. */
+      HAUL
+   }
+
+   /** What it is about: at its workstation, taking a haul to someone, or felling a tree. */
+   public enum Task {
+      CRAFT,
+      DELIVER,
+      FELL
    }
 
    private final Villager v;
@@ -72,6 +84,21 @@ public final class Work {
    @Nullable String making;
    int progress;
    Source source = Source.STOCK;
+   /** Materials it has been brought (iron, wood...), to make things with; a supplier's hauls, to hand on. */
+   final Map<String, Integer> supplies = new HashMap<>();
+   final Map<String, Integer> carry = new HashMap<>();
+   // (for now only: not saved)
+   Task task = Task.CRAFT;
+   @Nullable Villager deliverTo;
+   Lumber.@Nullable Tree tree;
+   int chop;
+   long since;
+   /** Making it from its own supplies (no one brings them here): it takes longer. */
+   boolean own;
+   /** What it waits for, to get on with its orders (and from whom), or null. */
+   Supplies.@Nullable Wait waiting;
+   long treeLooked = Long.MIN_VALUE;
+   Lumber.@Nullable Tree treeFound;
 
    private Work(Villager v) {
       this.v = v;
@@ -86,6 +113,9 @@ public final class Work {
          } catch (IllegalArgumentException e) {
             this.source = Source.STOCK;
          }
+
+         this.supplies.putAll(saved.supplies());
+         this.carry.putAll(saved.carry());
       }
    }
 
@@ -96,7 +126,7 @@ public final class Work {
    /** Writes it down (on the villager, saved with it). */
    void save() {
       this.v.setAttached(WORK, new Saved(List.copyOf(this.orders), Map.copyOf(this.stock), this.making == null ? "" : this.making,
-         this.progress, this.source.name()));
+         this.progress, this.source.name(), Map.copyOf(this.supplies), Map.copyOf(this.carry)));
    }
 
    public List<Order> orders() {
@@ -117,6 +147,20 @@ public final class Work {
 
    public Source source() {
       return this.source;
+   }
+
+   /** Materials it has been brought (by key: "iron", "wood"...). */
+   public Map<String, Integer> supplies() {
+      return this.supplies;
+   }
+
+   /** What a supplier carries for its village. */
+   public Map<String, Integer> carry() {
+      return this.carry;
+   }
+
+   public Task task() {
+      return this.task;
    }
 
    /** How many things it has ready to sell, of all kinds. */

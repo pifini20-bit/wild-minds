@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Draws Wild Minds' own textures (all original pixel art, made here):
 
-- the four workstations, 16x16: bread oven, joinery bench, honey extractor, ore sluice (front, side, top);
-- the four trades' outfits, 64x64, laid out on the villager model's texture (its head, hat, hat rim, body, robe, arms
+- the workstations, 16x16: bread oven, joinery bench, honey extractor, ore sluice, chopping block (front, side, top);
+- the trades' outfits, 64x64, laid out on the villager model's texture (its head, hat, hat rim, body, robe, arms
   and legs at the places the game's villager model reads them): baker, carpenter, beekeeper, miner. The same outfits
-  serve zombie villagers of those trades.
+  serve zombie villagers of those trades. (baker, carpenter, beekeeper, miner, lumberjack)
 
 Run from the wildminds folder: python3 tools/textures.py
 """
@@ -329,6 +329,56 @@ def ore_sluice():
     front.save("block", "ore_sluice_front.png")
 
 
+def chopping_block():
+    bark = rgb("#5e4630")
+    wood = rgb("#b5915c")
+    t = Canvas(16, 16, 51)
+    # the cut top: rings round the heart, a crack, and an axe sunk in it
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d > 7.2:
+                t.set(x, y, shade(bark, 0.9 + t.r.random() * 0.15))
+            else:
+                ring = int(d * 1.4) % 3
+                t.set(x, y, shade(wood, [1.05, 0.92, 0.98][ring] * (0.96 + t.r.random() * 0.06)))
+    for i in range(5):
+        t.set(8 + i // 2, 8 + i, shade(wood, 0.6))
+    # the axe: its head buried along the grain, its handle lying across
+    for x in range(4, 10):
+        t.set(x, 5, rgb("#9fa3a8"))
+        t.set(x, 6, rgb("#7d8187"))
+    t.set(3, 5, rgb("#c9ccd1"))
+    t.set(3, 6, rgb("#c9ccd1"))
+    for i in range(7):
+        t.set(9 + i // 2, 7 + i, rgb("#8d5a2b") if i % 3 else rgb("#6e4320"))
+    t.save("block", "chopping_block_top.png")
+
+    def stump(c):
+        for y in range(16):
+            for x in range(16):
+                ridge = (x * 5 + (y // 4) * 3) % 7
+                c.set(x, y, shade(bark, (1.12 if ridge == 0 else 0.86 if ridge == 3 else 1.0) * (0.92 + c.r.random() * 0.12)))
+        # moss at the foot
+        for x in range(16):
+            if c.r.random() < 0.45:
+                c.set(x, 15, rgb("#5f7f34"))
+            if c.r.random() < 0.2:
+                c.set(x, 14, rgb("#6d8f3a"))
+
+    side = Canvas(16, 16, 52)
+    stump(side)
+    side.save("block", "chopping_block_side.png")
+    front = Canvas(16, 16, 53)
+    stump(front)
+    # the axe's handle hangs over this side, and chips lie at its foot
+    for y in range(0, 9):
+        front.set(10, y, rgb("#8d5a2b") if y % 3 else rgb("#6e4320"))
+    for x, y in [(3, 13), (5, 14), (12, 13), (13, 14)]:
+        front.set(x, y, shade(wood, 1.05))
+    front.save("block", "chopping_block_front.png")
+
+
 # ---------------------------------------------------------------------------------------------------------- outfits
 
 def faces(u, v, w, h, d):
@@ -545,12 +595,66 @@ def miner():
     c.save("entity", "zombie_villager", "profession", "miner.png")
 
 
+def lumberjack():
+    c = Canvas(64, 64, 105)
+    red = rgb("#a8322d")
+    black = rgb("#27211f")
+    beanie = rgb("#3f5c3a")
+    denim = rgb("#3b4f6b")
+    leather = rgb("#6b4526")
+
+    def plaid(i, j, w, h):
+        # a red and black check
+        a = (i // 2) % 2
+        b = (j // 2) % 2
+        col = red if a == b == 0 else black if a == b == 1 else mix(red, black, 0.45)
+        return shade(col, 0.95 + c.r.random() * 0.08)
+
+    # a knitted cap, rolled at the brim, with a bobble on top
+    paint(c, HAT["top"], lambda i, j, w, h: rgb("#d8d2c0") if 3 <= i <= 4 and 3 <= j <= 4 else shade(beanie, 1.0 + (0.06 if (i + j) % 2 else -0.04)))
+    for s in ("front", "right", "left", "back"):
+        paint(c, HAT[s], lambda i, j, w, h: (shade(beanie, 1.0 + (0.06 if i % 2 else -0.05)) if j < 2
+                                            else shade(beanie, 0.78 + (0.05 if i % 2 else 0)) if j == 2 else None))
+    # a check flannel shirt
+    around(c, BODY, plaid)
+    paint(c, BODY["top"], plaid)
+    around(c, ROBE, lambda i, j, w, h: plaid(i, j, w, h) if j < 11 else shade(denim, 0.92 + c.r.random() * 0.1))
+    paint(c, ROBE["top"], plaid)
+    # braces over it, and a belt with a hatchet hung from it
+    paint(c, ROBE["front"], lambda i, j, w, h: shade(leather, 0.95) if i in (1, 6) and j < 11 else None)
+    paint(c, ROBE["back"], lambda i, j, w, h: shade(leather, 0.9) if (i in (2, 5) and j < 11) or (j == 4 and 2 <= i <= 5) else None)
+    for s in ("front", "right", "left", "back"):
+        paint(c, ROBE[s], lambda i, j, w, h: shade(rgb("#2e2116"), 1.0) if j == 11 else None)
+    fx, fy = ROBE["front"][0], ROBE["front"][1]
+    c.set(fx + 1, fy + 11, rgb("#c0a040"))
+    c.set(fx + 6, fy + 11, rgb("#c0a040"))
+    rx, ry = ROBE["left"][0], ROBE["left"][1]
+    for j in range(12, 17):
+        c.set(rx + 3, ry + j, rgb("#8d5a2b"))
+    c.set(rx + 2, ry + 12, rgb("#9fa3a8"))
+    c.set(rx + 2, ry + 13, rgb("#9fa3a8"))
+    c.set(rx + 1, ry + 12, rgb("#c9ccd1"))
+    # wood chips on the trousers
+    for _ in range(5):
+        c.set(fx + c.r.randrange(0, 8), fy + c.r.randrange(13, 19), rgb("#d9b77c"))
+    # plaid sleeves, and leather work gloves
+    around(c, ARMS, lambda i, j, w, h: plaid(i, j, w, h))
+    paint(c, ARMS["top"], plaid)
+    around(c, HANDS, lambda i, j, w, h: shade(leather, 0.9 + c.r.random() * 0.12))
+    paint(c, HANDS["top"], lambda i, j, w, h: shade(leather, 0.95))
+    paint(c, HANDS["bottom"], lambda i, j, w, h: shade(leather, 0.85))
+    c.save("entity", "villager", "profession", "lumberjack.png")
+    c.save("entity", "zombie_villager", "profession", "lumberjack.png")
+
+
 if __name__ == "__main__":
     bread_oven()
     joinery_bench()
     honey_extractor()
     ore_sluice()
+    chopping_block()
     baker()
     carpenter()
     beekeeper()
     miner()
+    lumberjack()

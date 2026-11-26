@@ -29,7 +29,8 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * Wild Minds' own trades, each with its workstation: the baker (bread oven), the carpenter (joinery bench), the
- * beekeeper (honey extractor) and the miner (ore sluice). Each workstation is a job site villagers take up as the
+ * beekeeper (honey extractor), the miner (ore sluice) and the lumberjack (chopping block). The miner and the lumberjack
+ * bring the village its iron and its wood (Supplies). Each workstation is a job site villagers take up as the
  * game's own are (its point of interest is one of the acquirable job sites); each trade has its own outfit, work sound,
  * and trades at five levels (data/wildminds/trade_set).
  */
@@ -43,11 +44,14 @@ public final class Workstations {
       .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD));
    public static final Block ORE_SLUICE = block("ore_sluice", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
       .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD));
+   public static final Block CHOPPING_BLOCK = block("chopping_block", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+      .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD));
 
    public static final ResourceKey<VillagerProfession> BAKER = key("baker");
    public static final ResourceKey<VillagerProfession> CARPENTER = key("carpenter");
    public static final ResourceKey<VillagerProfession> BEEKEEPER = key("beekeeper");
    public static final ResourceKey<VillagerProfession> MINER = key("miner");
+   public static final ResourceKey<VillagerProfession> LUMBERJACK = key("lumberjack");
 
    private Workstations() {
    }
@@ -57,13 +61,14 @@ public final class Workstations {
       job(CARPENTER, JOINERY_BENCH, SoundEvents.AXE_STRIP, ImmutableSet.of());
       job(BEEKEEPER, HONEY_EXTRACTOR, SoundEvents.BEEHIVE_WORK, ImmutableSet.of());
       job(MINER, ORE_SLUICE, SoundEvents.GRAVEL_HIT, ImmutableSet.of());
+      job(LUMBERJACK, CHOPPING_BLOCK, SoundEvents.WOOD_HIT, ImmutableSet.of());
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(out ->
-         out.insertAfter(Items.LECTERN, BREAD_OVEN, JOINERY_BENCH, HONEY_EXTRACTOR, ORE_SLUICE));
+         out.insertAfter(Items.LECTERN, BREAD_OVEN, JOINERY_BENCH, HONEY_EXTRACTOR, ORE_SLUICE, CHOPPING_BLOCK));
    }
 
-   /** The four workstations, in order. */
+   /** The workstations, in order. */
    public static List<Block> all() {
-      return List.of(BREAD_OVEN, JOINERY_BENCH, HONEY_EXTRACTOR, ORE_SLUICE);
+      return List.of(BREAD_OVEN, JOINERY_BENCH, HONEY_EXTRACTOR, ORE_SLUICE, CHOPPING_BLOCK);
    }
 
    private static Block block(String name, BlockBehaviour.Properties properties) {

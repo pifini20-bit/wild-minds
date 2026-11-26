@@ -3,6 +3,7 @@
   "values": [
     "wildminds:joinery_bench",
     "wildminds:honey_extractor",
-    "wildminds:ore_sluice"
+    "wildminds:ore_sluice",
+    "wildminds:chopping_block"
   ]
 }

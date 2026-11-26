@@ -9,8 +9,9 @@ import os
 
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources")
 NS = "wildminds"
-STATIONS = {"bread_oven": "baker", "joinery_bench": "carpenter", "honey_extractor": "beekeeper", "ore_sluice": "miner"}
-HATS = {"baker": "full", "carpenter": "partial", "beekeeper": "full", "miner": "full"}
+STATIONS = {"bread_oven": "baker", "joinery_bench": "carpenter", "honey_extractor": "beekeeper", "ore_sluice": "miner",
+            "chopping_block": "lumberjack"}
+HATS = {"baker": "full", "carpenter": "partial", "beekeeper": "full", "miner": "full", "lumberjack": "full"}
 
 
 def write(path, data):
@@ -36,7 +37,8 @@ def blocks():
             "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}], "rolls": 1.0}],
             "random_sequence": f"{NS}:blocks/{name}"})
     write("data/minecraft/tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:bread_oven"]})
-    write("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": [f"{NS}:joinery_bench", f"{NS}:honey_extractor", f"{NS}:ore_sluice"]})
+    write("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": [f"{NS}:joinery_bench", f"{NS}:honey_extractor", f"{NS}:ore_sluice",
+                                                                                       f"{NS}:chopping_block"]})
     write("data/minecraft/tags/point_of_interest_type/acquirable_job_site.json", {"replace": False, "values": [f"{NS}:{j}" for j in STATIONS.values()]})
     for job, hat in HATS.items():
         for kind in ("villager", "zombie_villager"):
@@ -52,6 +54,7 @@ def recipes():
     shaped("joinery_bench", [" I ", "PCP", "P P"], {"I": "minecraft:iron_ingot", "C": "minecraft:crafting_table", "P": "#minecraft:planks"})
     shaped("honey_extractor", ["PHP", "PBP", "PPP"], {"P": "#minecraft:planks", "H": "minecraft:honeycomb", "B": "minecraft:glass_bottle"})
     shaped("ore_sluice", ["PIP", "PGP", "S S"], {"P": "#minecraft:planks", "I": "minecraft:iron_bars", "G": "minecraft:gravel", "S": "minecraft:stick"})
+    shaped("chopping_block", ["A", "L"], {"A": "#minecraft:axes", "L": "#minecraft:logs"})
 
 
 XP = {1: 2.0, 2: 10.0, 3: 15.0, 4: 20.0, 5: 30.0}
@@ -91,6 +94,13 @@ TRADES = {
         3: [sell(1, "minecraft:candle", 3), sell(3, "minecraft:honey_block", 1)],
         4: [buy("minecraft:poppy", 24), sell(4, "minecraft:beehive", 1)],
         5: [sell(8, "minecraft:bee_nest", 1), sell(2, "minecraft:honeycomb_block", 2)],
+    },
+    "lumberjack": {
+        1: [sell(1, "minecraft:oak_log", 6), sell(1, "minecraft:stick", 16)],
+        2: [buy("minecraft:iron_ingot", 4), sell(1, "minecraft:charcoal", 4)],
+        3: [sell(1, "minecraft:spruce_log", 6), sell(1, "minecraft:birch_log", 6)],
+        4: [sell(2, "minecraft:dark_oak_log", 6), sell(1, "minecraft:apple", 4)],
+        5: [sell(3, "minecraft:jungle_log", 8), sell(2, "minecraft:cherry_sapling", 2)],
     },
     "miner": {
         1: [buy("minecraft:coal", 15), sell(1, "minecraft:torch", 16)],

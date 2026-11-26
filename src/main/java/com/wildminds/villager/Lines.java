@@ -62,6 +62,7 @@ final class Lines {
       put("job.carpenter", "Measure twice, cut once.", "Good straight grain, this.", "Where did I put my plane?", "Sawdust in my hair again.");
       put("job.beekeeper", "Easy, little ones...", "Bzz bzz... I talk to them, you know.", "Honey's flowing nicely.", "Ow! ...That's fine. That's fine.");
       put("job.miner", "Wash, swirl, look...", "Something shiny in this lot!", "Just gravel. Again.", "My back's not what it was.");
+      put("job.lumberjack", "Good straight trunk, that one.", "Plant two for every one you fell.", "Mind your toes!", "Smells like pine. Lovely.");
       put("job.nitwit", "Duh...", "I like rocks.", "Is it lunchtime?", "Hehe... shiny.");
       put("job.none", "I should find some work.", "Maybe I'll be a farmer.", "Nothing to do...");
       // conversation openers

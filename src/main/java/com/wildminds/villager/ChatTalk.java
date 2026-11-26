@@ -871,7 +871,8 @@ public final class ChatTalk {
          case "baker" -> "I'm the baker! Bread, cookies, cakes, all fresh from my oven. Hungry?";
          case "carpenter" -> "Carpenter. Chests, doors, ladders, barrels... if it's wood, I make it. Need something built?";
          case "beekeeper" -> "I keep the bees. Honey, honeycomb, candles. Don't worry, they're friendly. Mostly.";
-         case "miner" -> "Miner. I wash gravel at my sluice for coal, iron, gold... even a diamond, now and then.";
+         case "miner" -> "Miner. I wash gravel at my sluice for iron, coal, stone, gold... and I bring it round to the smiths. Even a diamond, now and then.";
+         case "lumberjack" -> "Lumberjack! I fell the trees round here, plant new ones, and keep the carpenter and the rest in wood.";
          case "nitwit" -> "Me? I, uh... I look at things. Mostly rocks.";
          default -> "I don't have a trade yet. I'm still looking for a workstation.";
       };

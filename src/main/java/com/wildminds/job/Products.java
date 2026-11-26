@@ -195,6 +195,17 @@ public final class Products {
          p("redstone", "pile of redstone", "piles of redstone", Items.REDSTONE, 6, 4, 600, 4, n(Items.GRAVEL, 12)).also("redstone", "redstone dust"),
          p("lapis_lazuli", "lapis lazuli", "lapis lazuli", Items.LAPIS_LAZULI, 4, 4, 600, 5, n(Items.GRAVEL, 12)).also("lapis"),
          p("diamond", "diamond", Items.DIAMOND, 1, 5, 2400, 20, n(Items.GRAVEL, 64)).also("diamonds"));
+      trade("wildminds:lumberjack", "lumberjack", "Splitting logs", SoundEvents.WOOD_HIT, ParticleTypes.POOF,
+         p("oak_log", "oak log", Items.OAK_LOG, 4, 1, 300, 1).also("log", "logs", "wood", "timber", "oak"),
+         p("oak_planks", "oak plank", Items.OAK_PLANKS, 16, 1, 240, 1, n(ItemTags.LOGS, 4)).also("planks", "plank", "boards", "oak planks"),
+         p("stick", "stick", Items.STICK, 16, 1, 200, 1, n(ItemTags.PLANKS, 8)),
+         p("oak_sapling", "oak sapling", Items.OAK_SAPLING, 2, 1, 200, 1).also("sapling", "saplings"),
+         p("charcoal", "lump of charcoal", "lumps of charcoal", Items.CHARCOAL, 4, 2, 400, 1, n(ItemTags.LOGS, 4)).also("charcoal"),
+         p("apple", "apple", Items.APPLE, 3, 2, 300, 1),
+         p("spruce_log", "spruce log", Items.SPRUCE_LOG, 4, 2, 300, 1).also("spruce"),
+         p("birch_log", "birch log", Items.BIRCH_LOG, 4, 3, 300, 1).also("birch"),
+         p("dark_oak_log", "dark oak log", Items.DARK_OAK_LOG, 4, 4, 300, 2).also("dark oak"),
+         p("cherry_log", "cherry log", Items.CHERRY_LOG, 4, 5, 300, 2).also("cherry", "cherry wood"));
    }
 
    private Products() {

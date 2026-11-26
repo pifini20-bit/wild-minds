@@ -13,6 +13,13 @@ Villagers with a job really make things now. During work hours each one stands a
 - **A chest or barrel touching its workstation** (beside, above, below or on a corner) is a workshop: it makes things from the materials in it and puts them back in it. Put iron and sticks next to a weaponsmith's grindstone and swords come out. No emeralds needed, just its time.
 - **Otherwise it makes things to sell**, up to four, from its own supplies. Ask what it has ready.
 
+**Where the iron and wood come from (1.5).** A village's miner and lumberjack supply everyone else:
+- The **miner** washes gravel at its ore sluice for whatever the village is short of: iron, coal and stone at first, then gold, redstone and lapis, and at expert level, diamonds. It carries each haul to whoever needs it most (the smiths, the mason, the librarian, the cartographer and so on), walks over and hands it to them.
+- The **lumberjack** fells trees near its chopping block, plants a sapling where each one stood, and carries the wood to the carpenter, the fletcher, the smiths (for handles) and anyone else who uses planks or sticks. It only fells trees that grew naturally: a trunk on soil, with naturally grown leaves at the top and nothing built touching it. Logs with placed leaves, log houses and anything next to planks, doors, stairs or slabs are never touched. With no tree nearby, it splits logs at its block.
+- Everyone makes things from what they've been brought. A smith with an iron sword order and no iron waits for the miner, and says so ("Waiting for iron from Hester" in its status tag, and in chat when you ask). Orders come first: someone waiting on an order gets served first, even outside work hours.
+- In a village with no miner (or one not yet skilled enough for diamonds), or no lumberjack, villagers fetch their own materials, which takes them half as long again.
+- Turn it off with `/wildminds set jobs.supplyChain false`, or stop tree felling alone with `/wildminds set jobs.fellTrees false`.
+
 Prices are lower for a friend (15% off) or the Hero of the Village (30% off), and 50% higher for someone it dislikes. Better-trained villagers work faster, and some things need experience: a novice weaponsmith makes iron swords and axes, a master makes diamond ones.
 
 You can also ask: "what do you make?", "what are you making?", "is my order ready?", and "cancel my order" (you get your emeralds back while it's still being made). Ask a smith for bread and they'll send you to whoever bakes it, by name. The status tag shows the work too: *Forging an iron sword for Steve (45%)*.
@@ -37,9 +44,10 @@ What each trade makes:
 | **Baker** | bread, cookies, baked potatoes, pumpkin pie, cake |
 | **Carpenter** | crafting tables, chests, ladders, bowls, fences, barrels, doors, boats, armour stands, jukeboxes |
 | **Beekeeper** | honey bottles, honeycomb, candles, honeycomb and honey blocks, beehives |
-| **Miner** | flint, coal, torches, and raw copper, iron and gold, redstone, lapis, and the odd diamond, washed out of gravel |
+| **Miner** | flint, coal, torches, and raw copper, iron and gold, redstone, lapis, and the odd diamond, washed out of gravel; and the village's iron, coal, stone, gold, redstone, lapis and diamonds |
+| **Lumberjack** | oak, spruce, birch, dark oak and cherry logs, planks, sticks, saplings, charcoal, apples; and the village's wood |
 
-### Four new jobs
+### Five new jobs
 
 Each has its own workstation, outfit and trades at all five levels:
 
@@ -49,6 +57,7 @@ Each has its own workstation, outfit and trades at all five levels:
 | Carpenter | Joinery Bench | a crafting table with an iron ingot over it, planks around |
 | Beekeeper | Honey Extractor (drips honey) | a honeycomb and a glass bottle in planks |
 | Miner | Ore Sluice (splashes) | iron bars and gravel in planks, on two sticks |
+| Lumberjack | Chopping Block | any axe on top of any log |
 
 The workstations are under Functional Blocks in creative. A jobless villager takes one up like any other workstation. All the art (blocks and outfits) was drawn for this mod; `tools/textures.py` draws it again.
 
@@ -248,6 +257,8 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `jobs.useChests` | `true` | A chest or barrel by a workstation is used for materials and output |
 | `jobs.stock` | `4` | How many things each villager keeps ready to sell |
 | `jobs.speed` | `1.0` | How fast they work (2: twice as fast) |
+| `jobs.supplyChain` | `true` | The miner and the lumberjack bring the others their materials; others wait for them |
+| `jobs.fellTrees` | `true` | Lumberjacks fell naturally grown trees near their chopping block, and replant |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
 
@@ -275,14 +286,14 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 38 server game tests, which cover:
+The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 40 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
 - chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, following, directions home, and opinions of a neighbour;
 - gifts: flowers tossed, caught, held and pocketed; bread dropped, taken and eaten;
 - its own words: counting, remembering a name, steady favourites, opinions;
-- jobs: four jobless villagers with three bread ovens and a lectern end up as two bakers and a librarian, and the fourth may not take the third oven; a weaponsmith makes an iron sword from the iron and stick in the chest by its grindstone, into the chest; an order in chat is priced, paid (three emeralds), made, called out and handed over, and saved; asked for arrows, a smith names the fletcher; and requests are read correctly ("16 arrows" is two batches);
+- jobs: four jobless villagers with three bread ovens and a lectern end up as two bakers and a librarian, and the fourth may not take the third oven; a weaponsmith makes an iron sword from the iron and stick in the chest by its grindstone, into the chest; an order in chat is priced, paid (three emeralds), made, called out and handed over, and saved; asked for arrows, a smith names the fletcher; a smith's order waits for iron until the miner washes some and brings it, then is forged; a lumberjack fells a naturally grown tree but not a built log column with placed leaves, plants a sapling, and brings the wood to a carpenter whose order waits on it; and requests are read correctly ("16 arrows" is two batches);
 - the local model, against a stand-in server: through Ollama it answers as itself and its follow request is acted on, a missing model is downloaded, an OpenAI-style server is asked the right way with its key, and with no server it answers in its own words.
 
-The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the four new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid.
+The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the five new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid; then it watches a lumberjack fell a tree and carry the wood to a carpenter.

@@ -105,6 +105,11 @@ public final class Status {
          return "Mourning " + lost.who();
       }
 
+      String waiting = com.wildminds.job.Workshop.waiting(v);
+      if (waiting != null && (brain.isActive(Activity.WORK) || brain.isActive(Activity.IDLE))) {
+         return waiting;
+      }
+
       if (brain.isActive(Activity.WORK)) {
          return brain.hasMemoryValue(MemoryModuleType.WALK_TARGET) ? "Going to work" : "Working";
       }

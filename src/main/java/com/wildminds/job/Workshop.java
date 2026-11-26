@@ -76,12 +76,16 @@ public final class Workshop {
    // ---- what to make
 
    /**
-    * Decides what {@code v} makes next, if it is not making something already; true if it has something to make. Orders
-    * come first (any time); at work only, things from the chest by its workstation, and things to sell.
+    * Decides what {@code v} does next, if it is not about something already; true if it has something to do. First the
+    * orders it has what it needs for (any time); a miner or lumberjack then takes what it carries to whoever is short of
+    * it, and gets more of what the village is short of (at work, or any time an order waits on it); then, at work, things
+    * from the chest by its workstation, and things to sell.
     */
    static boolean choose(ServerLevel level, Villager v, BlockPos site) {
       Products.Trade trade = Products.of(v);
       Work w = Work.of(v);
+      long now = level.getGameTime();
+      w.waiting = null;
       if (trade == null) {
          if (w.making != null) {
             w.making = null;
@@ -92,20 +96,46 @@ public final class Workshop {
          return false;
       }
 
-      Work.Order open = w.open();
-      if (open != null) {
-         if (w.source != Work.Source.ORDER || !open.product().equals(w.making)) {
-            // (what it was making for itself becomes the order, if it is the same thing)
-            if (!open.product().equals(w.making)) {
-               w.progress = 0;
-            }
+      // a delivery or a tree under way: kept on with
+      if (w.task == Work.Task.DELIVER && w.deliverTo != null && w.deliverTo.isAlive() && now - w.since < 600L) {
+         return true;
+      }
 
-            w.making = open.product();
-            w.source = Work.Source.ORDER;
-            w.save();
+      if (w.task == Work.Task.FELL && w.tree != null && (w.chop > 0 || Lumber.standing(level, w.tree)) && now - w.since < 1200L) {
+         return true;
+      }
+
+      w.task = Work.Task.CRAFT;
+      w.deliverTo = null;
+      w.tree = null;
+      boolean[] own = new boolean[1];
+      // orders it can get on with
+      for (Work.Order o : w.orders) {
+         Products.Product p = o.ready() ? null : Products.product(trade, o.product());
+         if (p == null) {
+            continue;
          }
 
-         return true;
+         Supplies.Wait wait = Supplies.check(level, v, p, own);
+         if (wait == null) {
+            if (w.source != Work.Source.ORDER || !o.product().equals(w.making)) {
+               // (what it was making for itself becomes the order, if it is the same thing)
+               if (!o.product().equals(w.making)) {
+                  w.progress = 0;
+               }
+
+               w.making = o.product();
+               w.source = Work.Source.ORDER;
+               w.save();
+            }
+
+            w.own = own[0];
+            return true;
+         }
+
+         if (w.waiting == null) {
+            w.waiting = wait;
+         }
       }
 
       if (w.source == Work.Source.ORDER) {
@@ -113,23 +143,71 @@ public final class Workshop {
          w.progress = 0;
       }
 
-      if (w.making != null && Products.product(trade, w.making) != null) {
-         if (w.source != Work.Source.CHEST) {
+      boolean supplier = Supplies.supplier(v);
+      if (supplier) {
+         // what it carries, to whoever is short of it
+         Villager to = Supplies.customer(level, v);
+         if (to != null) {
+            w.task = Work.Task.DELIVER;
+            w.deliverTo = to;
+            w.since = now;
             return true;
          }
-
-         Container chest = chest(level, site);
-         Products.Product p = Products.product(trade, w.making);
-         if (chest != null && has(chest, p.needs())) {
-            return true;
-         }
-
-         // (its materials gone from the chest: it finishes this one from its own, to sell)
-         w.source = Work.Source.STOCK;
-         return true;
       }
 
-      if (!working(v)) {
+      if (w.making != null) {
+         if (w.source == Work.Source.HAUL) {
+            if (Supplies.Supply.of(w.making.substring(w.making.indexOf(':') + 1)) != null) {
+               return true;
+            }
+         } else {
+            Products.Product p = Products.product(trade, w.making);
+            if (p != null) {
+               if (w.source == Work.Source.CHEST) {
+                  Container chest = chest(level, site);
+                  if (chest != null && has(chest, p.needs())) {
+                     return true;
+                  }
+
+                  // (its materials gone from the chest: it finishes this one from its own, to sell)
+                  w.source = Work.Source.STOCK;
+               }
+
+               if (Supplies.check(level, v, p, own) == null) {
+                  w.own = own[0];
+                  return true;
+               }
+            }
+         }
+
+         w.making = null;
+         w.progress = 0;
+      }
+
+      boolean work = working(v);
+      if (supplier && (work || Supplies.urgent(level, v))) {
+         // what its village is short of: got
+         Supplies.Supply s = Supplies.next(level, v);
+         if (s != null) {
+            Lumber.Tree t = s == Supplies.Supply.WOOD && Lumber.on() ? tree(level, site, w) : null;
+            if (t != null) {
+               w.task = Work.Task.FELL;
+               w.tree = t;
+               w.chop = 0;
+               w.since = now;
+               w.treeFound = null;
+               return true;
+            }
+
+            w.making = "haul:" + s.key();
+            w.source = Work.Source.HAUL;
+            w.progress = 0;
+            w.save();
+            return true;
+         }
+      }
+
+      if (!work) {
          return false;
       }
 
@@ -147,6 +225,7 @@ public final class Workshop {
 
             if (!can.isEmpty()) {
                begin(w, can.get(r.nextInt(can.size())), Work.Source.CHEST);
+               w.own = false;
                return true;
             }
          }
@@ -155,18 +234,37 @@ public final class Workshop {
       if (w.stocked() < Config.get.jobs.stock) {
          List<Products.Product> can = new ArrayList<>();
          for (Products.Product p : trade.products()) {
-            if (p.level() <= skill && w.stock.getOrDefault(p.key(), 0) < 2) {
+            if (p.level() <= skill && w.stock.getOrDefault(p.key(), 0) < 2 && Supplies.check(level, v, p, own) == null) {
                can.add(p);
             }
          }
 
          if (!can.isEmpty()) {
-            begin(w, can.get(r.nextInt(can.size())), Work.Source.STOCK);
+            Products.Product p = can.get(r.nextInt(can.size()));
+            Supplies.check(level, v, p, own);
+            begin(w, p, Work.Source.STOCK);
+            w.own = own[0];
             return true;
          }
       }
 
       return false;
+   }
+
+   /** A tree for a lumberjack at {@code site} to fell (looked for now and then, not every time). */
+   static Lumber.@Nullable Tree tree(ServerLevel level, BlockPos site, Work w) {
+      long now = level.getGameTime();
+      if (w.treeFound != null && !Lumber.standing(level, w.treeFound)) {
+         w.treeFound = null;
+         w.treeLooked = Long.MIN_VALUE;
+      }
+
+      if (w.treeFound == null && (w.treeLooked == Long.MIN_VALUE || now - w.treeLooked > 200L)) {
+         w.treeLooked = now;
+         w.treeFound = Lumber.find(level, site);
+      }
+
+      return w.treeFound;
    }
 
    private static void begin(Work w, Products.Product p, Work.Source source) {
@@ -178,9 +276,15 @@ public final class Workshop {
 
    /** How long (ticks of work) {@code v} takes to make {@code p}: the more skilled, the quicker. */
    public static int ticks(Villager v, Products.Product p) {
+      Work w = Work.of(v);
+      // (fetching its own iron or wood, as no one brings it here, takes half as long again)
+      return ticks(v, p.ticks()) * (w.own && p.key().equals(w.making) ? 3 : 2) / 2;
+   }
+
+   static int ticks(Villager v, int base) {
       int skill = Math.max(1, v.getVillagerData().level());
       double speed = Math.max(0.05, Config.get.jobs.speed);
-      return Math.max(20, (int)Math.ceil(p.ticks() * (1.0 - 0.08 * (skill - 1)) / speed));
+      return Math.max(20, (int)Math.ceil(base * (1.0 - 0.08 * (skill - 1)) / speed));
    }
 
    // ---- working
@@ -189,12 +293,17 @@ public final class Workshop {
    static void work(ServerLevel level, Villager v, BlockPos site) {
       Products.Trade trade = Products.of(v);
       Work w = Work.of(v);
+      if (trade != null && w.source == Work.Source.HAUL && w.making != null) {
+         haul(level, v, site, trade, w);
+         return;
+      }
+
       Products.Product p = trade == null || w.making == null ? null : Products.product(trade, w.making);
       if (p == null) {
          return;
       }
 
-      hold(v, p);
+      hold(v, p.make().get());
       v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(site));
       w.progress++;
       RandomSource r = v.getRandom();
@@ -237,12 +346,16 @@ public final class Workshop {
             }
          }
          case STOCK -> {
+            Supplies.used(v, p);
             w.stock.merge(p.key(), 1, Integer::sum);
             if (r.nextInt(4) == 0) {
                said = ChatLines.pick(r, "Another " + p.name() + " done.", "Fine work, if I say so myself.", "One more for the shelf.");
             }
          }
+         case HAUL -> {
+         }
          case ORDER -> {
+            Supplies.used(v, p);
             for (int i = 0; i < w.orders.size(); i++) {
                Work.Order o = w.orders.get(i);
                if (!o.ready() && o.product().equals(p.key())) {
@@ -271,20 +384,156 @@ public final class Workshop {
       }
    }
 
-   /** It holds what it is making (unless it holds a gift). */
-   static void hold(Villager v, Products.Product p) {
+   /** A miner or lumberjack at its workstation, getting a haul of what its village is short of. */
+   static void haul(ServerLevel level, Villager v, BlockPos site, Products.Trade trade, Work w) {
+      Supplies.Supply s = Supplies.Supply.of(w.making.substring(w.making.indexOf(':') + 1));
+      if (s == null) {
+         w.making = null;
+         return;
+      }
+
+      hold(v, new ItemStack(s.raw));
+      v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(site));
+      w.progress++;
+      RandomSource r = v.getRandom();
+      if (w.progress % 16 == 0) {
+         v.swing(InteractionHand.MAIN_HAND);
+         level.playSound(null, site, trade.sound(), SoundSource.NEUTRAL, 0.5F, 0.9F + r.nextFloat() * 0.2F);
+         level.sendParticles(trade.particle(), site.getX() + 0.5, site.getY() + 1.05, site.getZ() + 0.5, 4, 0.2, 0.05, 0.2, 0.01);
+      }
+
+      if (w.progress >= ticks(v, s.ticks)) {
+         w.carry.merge(s.key(), s.haul, Integer::sum);
+         w.making = null;
+         w.progress = 0;
+         w.save();
+         letGo(v);
+         level.playSound(null, site, SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6F, v.getVoicePitch());
+         if (r.nextInt(3) == 0) {
+            Speech.say(v, Net.SPEECH, Component.literal(ChatLines.pick(r, "A good haul of " + s.said + ".", "That's " + s.said + " for the village.",
+               "There's the " + s.said + ". Now to hand it round.")), 70);
+         }
+      }
+   }
+
+   /** A miner or lumberjack takes what it carries to {@code w.deliverTo}: walks over, and hands it to them. */
+   static void deliver(ServerLevel level, Villager v, Work w) {
+      Villager to = w.deliverTo;
+      if (to == null || !to.isAlive() || to.level() != level) {
+         w.task = Work.Task.CRAFT;
+         w.deliverTo = null;
+         return;
+      }
+
+      for (String k : w.carry.keySet()) {
+         Supplies.Supply s = Supplies.Supply.of(k);
+         if (s != null) {
+            hold(v, new ItemStack(s.item));
+            break;
+         }
+      }
+
+      if (v.distanceTo(to) > 2.5) {
+         if (level.getGameTime() % 20L == 0L || !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+            v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(to, false), 0.55F, 1));
+         }
+
+         return;
+      }
+
+      v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+      Supplies.handOver(level, v, to);
+      letGo(v);
+      w.task = Work.Task.CRAFT;
+      w.deliverTo = null;
+   }
+
+   /** Ticks a lumberjack chops at a trunk before the tree comes down. */
+   static final int CHOP = 80;
+
+   /** A lumberjack fells {@code w.tree}: goes to it, chops at its trunk, and it comes down, a log at a time; it plants a sapling. */
+   static void fell(ServerLevel level, Villager v, Work w) {
+      Lumber.Tree t = w.tree;
+      if (t == null) {
+         w.task = Work.Task.CRAFT;
+         return;
+      }
+
+      hold(v, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+      if (w.chop < CHOP) {
+         if (!Lumber.standing(level, t)) {
+            level.destroyBlockProgress(v.getId(), t.base(), -1);
+            w.task = Work.Task.CRAFT;
+            w.tree = null;
+            letGo(v);
+            return;
+         }
+
+         double dx = t.base().getX() + 0.5 - v.getX();
+         double dz = t.base().getZ() + 0.5 - v.getZ();
+         if (dx * dx + dz * dz > 2.4 * 2.4 || Math.abs(t.base().getY() - v.getY()) > 2.0) {
+            if (level.getGameTime() % 20L == 0L || !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+               v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(t.base(), 0.55F, 1));
+            }
+
+            return;
+         }
+
+         v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+         v.getNavigation().stop();
+         v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(t.base().above()));
+         w.chop++;
+         if (w.chop % 10 == 0) {
+            v.swing(InteractionHand.MAIN_HAND);
+            level.playSound(null, t.base(), SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.9F, 0.8F + v.getRandom().nextFloat() * 0.3F);
+            level.destroyBlockProgress(v.getId(), t.base(), Math.min(9, w.chop * 10 / CHOP));
+         }
+
+         if (w.chop == CHOP) {
+            level.destroyBlockProgress(v.getId(), t.base(), -1);
+            Speech.force(v, Net.SHOUT, Component.literal(ChatLines.pick(v.getRandom(), "Timber!", "Timberrr!", "Stand clear!")), 50, 0);
+         }
+
+         return;
+      }
+
+      // it comes down, lowest log first
+      int i = w.chop - CHOP;
+      w.chop++;
+      if (i % 2 != 0) {
+         return;
+      }
+
+      int at = i / 2;
+      if (at < t.logs().size()) {
+         if (Lumber.fell(level, t.logs().get(at), t.log())) {
+            w.carry.merge(Supplies.Supply.WOOD.key(), 4, (a, b) -> Math.min(128, a + b));
+         }
+
+         return;
+      }
+
+      Lumber.replant(level, t);
+      w.save();
+      w.task = Work.Task.CRAFT;
+      w.tree = null;
+      letGo(v);
+   }
+
+   /** It holds {@code sample} (unless it holds a gift). */
+   static void hold(Villager v, ItemStack sample) {
       if (!Gifts.holding(v).isEmpty()) {
          return;
       }
 
       ItemStack held = HELD.get(v);
       ItemStack hand = v.getMainHandItem();
-      if (held != null && hand == held) {
+      if (held != null && hand == held && held.is(sample.getItem())) {
          return;
       }
 
       if (hand.isEmpty() || held != null) {
-         ItemStack show = p.make().get().copyWithCount(1);
+         ItemStack show = sample.copyWithCount(1);
          v.setItemSlot(EquipmentSlot.MAINHAND, show);
          HELD.put(v, show);
       }
@@ -414,6 +663,7 @@ public final class Workshop {
 
    /** Once a second or so: those with orders done hand them over to whoever placed them, when they are near (and go to them). */
    public static void tick(MinecraftServer server) {
+      Supplies.tick();
       if (server.getTickCount() % 10 != 0 || READY.isEmpty()) {
          return;
       }
@@ -536,6 +786,30 @@ public final class Workshop {
    public static @Nullable String doing(Villager v) {
       Products.Trade trade = Products.of(v);
       Work w = Work.of(v);
+      if (w.task == Work.Task.DELIVER && w.deliverTo != null) {
+         List<String> what = new ArrayList<>();
+         for (String k : w.carry.keySet()) {
+            Supplies.Supply s = Supplies.Supply.of(k);
+            if (s != null && Supplies.short_(w.deliverTo, s) > 0) {
+               what.add(s.said);
+            }
+         }
+
+         return "Taking " + (what.isEmpty() ? "supplies" : Orders.join(what)) + " to " + Names.of(w.deliverTo);
+      }
+
+      if (w.task == Work.Task.FELL && w.tree != null) {
+         return w.chop < CHOP ? "Felling a tree" : "Timber!";
+      }
+
+      if (trade != null && w.source == Work.Source.HAUL && w.making != null) {
+         Supplies.Supply s = Supplies.Supply.of(w.making.substring(w.making.indexOf(':') + 1));
+         if (s != null) {
+            int percent = Math.min(99, w.progress * 100 / Math.max(1, ticks(v, s.ticks)));
+            return (s == Supplies.Supply.WOOD ? "Splitting logs for the village" : "Washing gravel for " + s.said) + " (" + percent + "%)";
+         }
+      }
+
       Products.Product p = trade == null || w.making == null ? null : Products.product(trade, w.making);
       if (p == null) {
          return null;
@@ -551,6 +825,16 @@ public final class Workshop {
       }
 
       return what + " (" + percent + "%)";
+   }
+
+   /** What {@code v} is waiting for to get on with its orders ("Waiting for iron from Hester"); null if nothing. */
+   public static @Nullable String waiting(Villager v) {
+      Supplies.Wait wait = Work.of(v).waiting;
+      if (wait == null || !wait.from().isAlive()) {
+         return null;
+      }
+
+      return "Waiting for " + wait.supply().said + (wait.from() == v ? "" : " from " + Names.of(wait.from()));
    }
 
    /** What {@code v} makes, has and is working on, for its persona (the language model's notes). */
@@ -596,6 +880,28 @@ public final class Workshop {
          }
 
          s.append(" Orders: ").append(String.join("; ", doing)).append(".");
+      }
+
+      List<String> mats = new ArrayList<>();
+      for (Map.Entry<String, Integer> e : w.supplies.entrySet()) {
+         Supplies.Supply sup = Supplies.Supply.of(e.getKey());
+         if (sup != null && e.getValue() > 0) {
+            mats.add(e.getValue() + " " + sup.said);
+         }
+      }
+
+      if (!mats.isEmpty()) {
+         s.append(" Materials you have: ").append(String.join(", ", mats)).append(".");
+      }
+
+      if (!w.carry.isEmpty()) {
+         List<String> carried = new ArrayList<>();
+         w.carry.forEach((k, n) -> carried.add(n + " " + (Supplies.Supply.of(k) == null ? k : Supplies.Supply.of(k).said)));
+         s.append(" You are carrying for the village: ").append(String.join(", ", carried)).append(".");
+      }
+
+      if (w.waiting != null) {
+         s.append(" You are waiting for ").append(w.waiting.supply().said).append(" from ").append(Names.of(w.waiting.from())).append(".");
       }
 
       s.append(" Players order things by asking you to make them; you tell them the price and they say yes.\n");

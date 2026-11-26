@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "wildminds:block/chopping_block_front",
+    "side": "wildminds:block/chopping_block_side",
+    "top": "wildminds:block/chopping_block_top"
+  }
+}

@@ -130,10 +130,11 @@ public class DepthTests {
       m.reservoirs().set(Reservoirs.HUNGER, 1.0F);
       boolean[] reached = new boolean[1];
       HerdTests.poll(helper, 1, 590, () -> {
-         // at the grass (on it, or at its edge, head down to it), at some time
-         for (BlockPos q : BlockPos.betweenClosed(cow.blockPosition().offset(-2, -2, -2), cow.blockPosition().offset(2, 0, 2))) {
-            reached[0] |= helper.getLevel().getBlockState(q).is(Blocks.GRASS_BLOCK);
-         }
+         // at the patch (on it, or at its edge, head down to it), at some time (grass it eats turns to dirt: the patch, not the grass)
+         BlockPos at = helper.relativePos(cow.blockPosition());
+         double dx = Math.max(0, Math.max(5 - at.getX(), at.getX() - 8));
+         double dz = Math.max(0, Math.max(-2 - at.getZ(), at.getZ() - 2));
+         reached[0] |= dx * dx + dz * dz <= 9.0 && Math.abs(at.getY() - 171) <= 2;
 
          if (reached[0] && m.reservoirs().level(Reservoirs.HUNGER) < 0.8F) {
             cow.discard();
@@ -181,7 +182,7 @@ public class DepthTests {
       helper.runAfterDelay(295, () -> check(helper, false, "it drinks: " + m.describe()));
    }
 
-   @GameTest(environment = "wildminds-test:day", maxTicks = 40)
+   @GameTest(environment = "wildminds-test:day", maxTicks = 90)
    public void aWolfWhosePupIsHurtIsFurious(GameTestHelper helper) {
       Arena a = new Arena(helper, 190);
       ServerPlayer p = TestPlayers.inLevel(helper, GameType.SURVIVAL, 0.5, 191.0, 6.5, "pup-kicker");
@@ -192,14 +193,20 @@ public class DepthTests {
          pup.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(p), 1.0F);
          pup.setLastHurtByMob(p);
       });
-      helper.runAfterDelay(25, () -> {
+      // (furious within a few seconds; how fast its anger rises depends on its temper)
+      HerdTests.poll(helper, 10, 70, () -> {
          Representation r = FaunaMind.of(mother).knowledge().get(p.getUUID());
-         check(helper, r != null && r.anger() > 0.25F, "its pup hurt, it is furious: " + r);
+         if (r == null || r.anger() <= 0.25F) {
+            return false;
+         }
+
          mother.discard();
          pup.discard();
          a.done();
          helper.succeed();
+         return true;
       });
+      helper.runAfterDelay(75, () -> check(helper, false, "its pup hurt, it is furious: " + FaunaMind.of(mother).knowledge().get(p.getUUID())));
    }
 
    @GameTest(environment = "wildminds-test:day", maxTicks = 30)

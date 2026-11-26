@@ -37,7 +37,8 @@ public final class Craft extends Behavior<Villager> {
          return false;
       }
 
-      return !this.ordersOnly || Work.of(v).open() != null;
+      // (in its free hours: only orders, and a miner's or lumberjack's rounds)
+      return !this.ordersOnly || Work.of(v).open() != null || Supplies.supplier(v);
    }
 
    @Override
@@ -58,7 +59,7 @@ public final class Craft extends Behavior<Villager> {
       }
 
       Work w = Work.of(v);
-      return w.making != null || Workshop.choose(level, v, Workshop.site(level, v));
+      return w.task != Work.Task.CRAFT || w.making != null || Workshop.choose(level, v, Workshop.site(level, v));
    }
 
    @Override
@@ -69,7 +70,17 @@ public final class Craft extends Behavior<Villager> {
       }
 
       Work w = Work.of(v);
-      if (w.making == null && !Workshop.choose(level, v, site)) {
+      if (w.task == Work.Task.CRAFT && w.making == null && !Workshop.choose(level, v, site)) {
+         return;
+      }
+
+      if (w.task == Work.Task.DELIVER) {
+         Workshop.deliver(level, v, w);
+         return;
+      }
+
+      if (w.task == Work.Task.FELL) {
+         Workshop.fell(level, v, w);
          return;
       }
 
@@ -93,6 +104,14 @@ public final class Craft extends Behavior<Villager> {
 
    @Override
    protected void stop(ServerLevel level, Villager v, long time) {
+      Work w = Work.of(v);
+      if (w.task == Work.Task.FELL && w.tree != null && w.chop < Workshop.CHOP) {
+         // (put off: the tree stands, unmarked, for another time)
+         level.destroyBlockProgress(v.getId(), w.tree.base(), -1);
+         w.task = Work.Task.CRAFT;
+         w.tree = null;
+      }
+
       Workshop.letGo(v);
       Work.of(v).save();
    }

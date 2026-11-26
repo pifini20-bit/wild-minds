@@ -29,6 +29,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.network.chat.Component;
@@ -39,7 +40,9 @@ import net.minecraft.world.phys.AABB;
  * Villagers' jobs: jobless villagers take up Wild Minds' own workstations (the bread oven makes a baker), and no more
  * than two of them the same trade, the rest finding other work; a weaponsmith makes an iron sword from the iron and
  * sticks in the chest by its grindstone, into the chest; a player orders one in chat, pays, and is handed it when it is
- * made; asked for arrows, a smith sends them to the fletcher; and what each is making and has been asked for is saved.
+ * made; asked for arrows, a smith sends them to the fletcher; a miner washes gravel for the iron a smith's order waits
+ * on and brings it, and the smith forges with it; a lumberjack fells a tree that grew (never logs someone set up),
+ * plants a sapling, and brings the wood to a carpenter waiting on it; and what each is making and has been asked for is saved.
  */
 public class JobTests {
    static void check(GameTestHelper helper, boolean ok, String what) {
@@ -134,6 +137,11 @@ public class JobTests {
       chest.setItem(1, new ItemStack(Items.STICK, 1));
       Villager smith = worker(helper, a, VillagerProfession.WEAPONSMITH, 0, 1);
       boolean[] sawWork = {false};
+      helper.runAfterDelay(1590, () -> check(helper, false, "no sword: smith at " + helper.relativePos(smith.blockPosition()) + " alive " + smith.isAlive()
+         + " site " + smith.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).map(g -> helper.relativePos(g.pos()).toString()).orElse("-")
+         + " block " + helper.getLevel().getBlockState(helper.absolutePos(new BlockPos(0, a.y + 1, -3))).getBlock() + " doing " + Workshop.doing(smith)
+         + " / " + Workshop.waiting(smith) + " task " + Work.of(smith).task() + " making " + Work.of(smith).making() + " " + Work.of(smith).source()
+         + " activity " + smith.getBrain().getActiveNonCoreActivity() + " chest " + chest.getItem(0) + " " + chest.getItem(1)));
       helper.onEachTick(() -> {
          String doing = Workshop.doing(smith);
          if (doing != null && doing.startsWith("Forging an iron sword")) {
@@ -210,6 +218,106 @@ public class JobTests {
                "it said it was ready: " + heard);
             smith.discard();
             fletcher.discard();
+            a.done();
+            helper.succeed();
+         }
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void aMinerBringsIronToTheSmithWhoForgesTheOrderWithIt(GameTestHelper helper) {
+      // (well away from the lumberjack's test: its lumberjack would be this village's too)
+      Arena a = new Arena(helper, 205);
+      set(helper, a, 0, -4, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR));
+      set(helper, a, -6, 4, Workstations.ORE_SLUICE);
+      Villager smith = worker(helper, a, VillagerProfession.WEAPONSMITH, 0, -2);
+      Villager miner = worker(helper, a, Workstations.MINER, -6, 2);
+      Work.of(smith).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "iron_sword", 1, 0, 3));
+      boolean[] saw = new boolean[3];
+      List<String> story = new java.util.ArrayList<>();
+      String[] was = {"", ""};
+      helper.onEachTick(() -> {
+         String a1 = smith.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent() + "/"
+            + helper.getLevel().getBlockState(helper.absolutePos(new BlockPos(0, a.y + 1, -4))).getBlock() + " floor "
+            + helper.getLevel().getBlockState(helper.absolutePos(new BlockPos(0, a.y, -4))).getBlock() + " at " + helper.relativePos(smith.blockPosition()).getY()
+            + "/" + Workshop.waiting(smith) + "/"
+            + (Workshop.doing(smith) == null ? null : Workshop.doing(smith).replaceAll(" \\(.*", "")) + "/" + Work.of(smith).supplies();
+         String b1 = miner.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent() + "/"
+            + (Workshop.doing(miner) == null ? null : Workshop.doing(miner).replaceAll(" \\(.*", "")) + "/" + Work.of(miner).carry();
+         if (!a1.equals(was[0])) {
+            story.add("t" + helper.getTick() + " smith " + a1);
+            was[0] = a1;
+         }
+
+         if (!b1.equals(was[1])) {
+            story.add("t" + helper.getTick() + " miner " + b1);
+            was[1] = b1;
+         }
+      });
+      helper.runAfterDelay(2390, () -> check(helper, false, String.join(" | ", story) + " -- the order not done: smith " + Workshop.waiting(smith) + " / " + Workshop.doing(smith)
+         + " " + Work.of(smith).supplies() + " making " + Work.of(smith).making() + " " + Work.of(smith).progress() + "; miner " + Workshop.doing(miner)
+         + " carries " + Work.of(miner).carry() + " task " + Work.of(miner).task() + "; saw " + java.util.Arrays.toString(saw)));
+      helper.onEachTick(() -> {
+         String waiting = Workshop.waiting(smith);
+         saw[0] |= waiting != null && waiting.equals("Waiting for iron from " + Names.of(miner));
+         String doing = Workshop.doing(miner);
+         saw[1] |= doing != null && doing.startsWith("Washing gravel for iron");
+         saw[2] |= Work.of(smith).supplies().getOrDefault("iron", 0) >= 2;
+         if (Work.of(smith).orders().getFirst().ready()) {
+            check(helper, saw[0], "the smith waited for the miner's iron");
+            check(helper, saw[1], "the miner washed gravel for it");
+            check(helper, saw[2], "and brought it over");
+            smith.discard();
+            miner.discard();
+            a.done();
+            helper.succeed();
+         }
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void aLumberjackFellsAGrownTreeNotABuiltOneReplantsAndSuppliesTheCarpenter(GameTestHelper helper) {
+      Arena a = new Arena(helper, 275);
+      ServerLevel level = helper.getLevel();
+      set(helper, a, 0, -4, Workstations.CHOPPING_BLOCK);
+      set(helper, a, 6, -6, Workstations.JOINERY_BENCH);
+      // a tree that grew: a trunk on soil, crowned with leaves the world grew
+      BlockPos grown = helper.absolutePos(new BlockPos(-6, a.y, 4));
+      // and one someone built: logs on soil, under placed leaves
+      BlockPos built = helper.absolutePos(new BlockPos(6, a.y, 4));
+      for (BlockPos base : List.of(grown, built)) {
+         level.setBlock(base, Blocks.DIRT.defaultBlockState(), 3);
+         for (int y = 1; y <= 5; y++) {
+            level.setBlock(base.above(y), Blocks.OAK_LOG.defaultBlockState(), 3);
+         }
+
+         for (BlockPos q : BlockPos.betweenClosed(base.offset(-2, 4, -2), base.offset(2, 6, 2))) {
+            if (level.getBlockState(q).isAir()) {
+               level.setBlock(q, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1)
+                  .setValue(LeavesBlock.PERSISTENT, base == built), 2);
+            }
+         }
+      }
+
+      Villager lumberjack = worker(helper, a, Workstations.LUMBERJACK, 0, -2);
+      Villager carpenter = worker(helper, a, Workstations.CARPENTER, 6, -4);
+      Work.of(carpenter).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "chest", 1, 0, 1));
+      boolean[] saw = new boolean[2];
+      helper.onEachTick(() -> {
+         saw[0] |= "Waiting for wood from " .concat(Names.of(lumberjack)).equals(Workshop.waiting(carpenter));
+         saw[1] |= Work.of(carpenter).supplies().getOrDefault("wood", 0) >= 8;
+         if (Work.of(carpenter).orders().getFirst().ready()) {
+            for (int y = 1; y <= 5; y++) {
+               check(helper, !level.getBlockState(grown.above(y)).is(Blocks.OAK_LOG), "the grown tree is felled: a log left at " + y);
+               check(helper, level.getBlockState(built.above(y)).is(Blocks.OAK_LOG), "the built one stands: no log at " + y);
+            }
+
+            check(helper, level.getBlockState(grown.above()).is(Blocks.OAK_SAPLING), "a sapling planted where it stood: "
+               + level.getBlockState(grown.above()));
+            check(helper, saw[0], "the carpenter waited for the lumberjack's wood");
+            check(helper, saw[1], "and was brought it");
+            lumberjack.discard();
+            carpenter.discard();
             a.done();
             helper.succeed();
          }

@@ -16,5 +16,7 @@
   "entity.wildminds.villager.baker": "Bäcker",
   "entity.wildminds.villager.carpenter": "Zimmermann",
   "entity.wildminds.villager.beekeeper": "Imker",
-  "entity.wildminds.villager.miner": "Bergmann"
+  "entity.wildminds.villager.miner": "Bergmann",
+  "block.wildminds.chopping_block": "Hackklotz",
+  "entity.wildminds.villager.lumberjack": "Holzfäller"
 }

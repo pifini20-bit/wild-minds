@@ -44,6 +44,14 @@ public final class Config {
       public int stock = 4;
       /** How fast they work (1 as made; 2 twice as fast). */
       public double speed = 1.0;
+      /**
+       * A village's miner brings the others their iron, coal, stone (and more, as it gains skill), its lumberjack their
+       * wood; they make things with what they are brought, and wait for it. Without a miner or lumberjack, they fetch
+       * their own (slower).
+       */
+      public boolean supplyChain = true;
+      /** Lumberjacks fell trees that grew near their chopping block (never placed logs), and plant saplings in their place. */
+      public boolean fellTrees = true;
    }
 
    /**
