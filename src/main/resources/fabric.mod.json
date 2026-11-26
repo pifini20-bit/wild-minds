@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wildminds",
+  "version": "${version}",
+  "name": "Wild Minds",
+  "description": "Animals with minds of their own: herds that keep together, stampede and gather strays, tempers that differ from one animal to the next; and villagers who behave like people. Server-side; settings in config/wildminds.json or /wildminds.",
+  "authors": [
+    "infinit"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.wildminds.WildMinds"
+    ]
+  },
+  "mixins": [
+    "wildminds.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

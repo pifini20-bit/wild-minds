@@ -1,0 +1,138 @@
+package com.wildminds;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.wildminds.animal.AnimalMinds;
+import com.wildminds.fauna.FaunaMind;
+import com.wildminds.villager.Conversations;
+import com.wildminds.villager.People;
+import java.util.Comparator;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.phys.AABB;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Wild Minds: the creature mind of Dragons Library (perception, memory, temper, drives, the arbiter; its taming left
+ * out) for vanilla mobs: herds that keep together, stampede and rejoin, animals with tempers of their own; and villagers
+ * who behave like people. All in config/wildminds.json, or /wildminds.
+ */
+public final class WildMinds implements ModInitializer {
+   public static final Logger LOGGER = LoggerFactory.getLogger("wildminds");
+
+   @Override
+   public void onInitialize() {
+      Config.load();
+      ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+         if (entity instanceof Villager v) {
+            People.pace(v);
+         } else if (entity instanceof PathfinderMob mob) {
+            AnimalMinds.install(mob);
+         }
+      });
+      ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+         if (taken > 0.0F && FaunaMind.of(entity) instanceof FaunaMind mind) {
+            mind.hurtBy(source.getEntity() instanceof LivingEntity by ? by : null, taken);
+         }
+      });
+      ServerLivingEntityEvents.AFTER_DEATH.register(WildMinds::mourn);
+      CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
+         Commands.literal("wildminds")
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .then(Commands.literal("reload").executes(ctx -> {
+               Config.load();
+               People.refreshAll(ctx.getSource().getServer());
+               ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.reloaded"), true);
+               return 1;
+            }))
+            .then(Commands.literal("get").then(Commands.argument("setting", StringArgumentType.word()).executes(ctx -> {
+               String path = StringArgumentType.getString(ctx, "setting");
+               String value = Config.read(path);
+               if (value == null) {
+                  ctx.getSource().sendFailure(Component.translatable("commands.wildminds.unknown", path));
+                  return 0;
+               }
+
+               ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.value", path, value), false);
+               return 1;
+            })))
+            .then(Commands.literal("set").then(Commands.argument("setting", StringArgumentType.word())
+               .then(Commands.argument("value", StringArgumentType.greedyString()).executes(ctx -> {
+                  String path = StringArgumentType.getString(ctx, "setting");
+                  String value = StringArgumentType.getString(ctx, "value");
+                  boolean ok;
+                  try {
+                     ok = Config.set(path, value);
+                  } catch (RuntimeException e) {
+                     ok = false;
+                  }
+
+                  if (!ok) {
+                     ctx.getSource().sendFailure(Component.translatable("commands.wildminds.unknown", path));
+                     return 0;
+                  }
+
+                  People.refreshAll(ctx.getSource().getServer());
+                  ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.value", path, Config.read(path)), true);
+                  return 1;
+               }))))
+            .then(Commands.literal("mind").executes(WildMinds::showMind))
+      ));
+   }
+
+   /** A villager dies: those who saw it stop, look where they fell, shake their heads; and fear whoever did it. */
+   static void mourn(LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+      if (!(dead instanceof Villager) || !(dead.level() instanceof ServerLevel level) || !Config.get.people() || !Config.get.villagers.mourning) {
+         return;
+      }
+
+      Conversations.end((Villager)dead);
+      LivingEntity killer = source.getEntity() instanceof LivingEntity k ? k : null;
+      for (Villager w : level.getEntitiesOfClass(Villager.class, dead.getBoundingBox().inflate(16.0), w -> w != dead && w.isAlive() && w.hasLineOfSight(dead))) {
+         w.setUnhappyCounter(60);
+         w.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+         w.getBrain().setMemoryWithExpiry(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(dead.position()), 60L);
+         if (killer != null && Config.get.villagers.rememberAttackers) {
+            FaunaMind m = People.mind(w);
+            m.knowledge().feel(m, killer, 0.5F, 0.3F);
+         }
+      }
+   }
+
+   /** /wildminds mind: the mind of the nearest creature that has one. */
+   static int showMind(CommandContext<CommandSourceStack> ctx) {
+      var source = ctx.getSource();
+      var at = source.getPosition();
+      var near = source.getLevel().getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(32.0), m -> FaunaMind.of(m) != null)
+         .stream().filter(m -> source.getEntity() != m).min(Comparator.comparingDouble(m -> m.position().distanceToSqr(at)));
+      if (near.isEmpty()) {
+         source.sendFailure(Component.translatable("commands.wildminds.mind.none"));
+         return 0;
+      }
+
+      Mob m = near.get();
+      source.sendSuccess(() -> Component.translatable("commands.wildminds.mind.of", m.getDisplayName()), false);
+      for (String line : FaunaMind.of(m).describe()) {
+         source.sendSuccess(() -> Component.translatable("commands.wildminds.mind.line", line), false);
+      }
+
+      if (m instanceof Villager v && Conversations.partnerOf(v) != null) {
+         source.sendSuccess(() -> Component.translatable("commands.wildminds.mind.talking", Conversations.partnerOf(v).getDisplayName()), false);
+      }
+
+      return 1;
+   }
+}

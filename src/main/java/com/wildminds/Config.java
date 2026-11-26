@@ -1,0 +1,166 @@
+package com.wildminds;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * Wild Minds' settings, in config/wildminds.json (written with the defaults the first time; /wildminds set changes one
+ * and saves it, /wildminds reload reads the file again).
+ */
+public final class Config {
+   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+   private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("wildminds.json");
+   public static Config get = new Config();
+
+   public Animals animals = new Animals();
+   public Villagers villagers = new Villagers();
+
+   /** The animals' minds. */
+   public static final class Animals {
+      /** Whether animals run on their minds at all. */
+      public boolean enabled = true;
+      /** Which animals (their ids); only these. */
+      public List<String> mobs = new ArrayList<>(List.of("minecraft:cow", "minecraft:mooshroom", "minecraft:sheep", "minecraft:pig",
+         "minecraft:chicken", "minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:llama", "minecraft:trader_llama",
+         "minecraft:rabbit", "minecraft:wolf", "minecraft:fox", "minecraft:polar_bear", "minecraft:panda", "minecraft:cat",
+         "minecraft:ocelot", "minecraft:turtle"));
+      /** Herds keep together: they stroll as a herd, following the boldest, and strays go back to it. */
+      public boolean herding = true;
+      /** Fear spreads through a herd: when some run, the rest run with them. */
+      public boolean stampede = true;
+      /** Their mind decides whether a hurt animal flees (the timid run, the bold may stand), not blind panic. */
+      public boolean replacePanic = true;
+      /** Strangers too close make them step away (until they grow used to them; never someone holding their food). */
+      public boolean personalSpace = true;
+      /** Curious ones come to look at strangers, from a careful distance. */
+      public boolean curiosity = true;
+      /** Animals that can fight turn on those who anger them, and on those who hurt their kin. */
+      public boolean fightBack = true;
+      /** The young play, chasing their kin. */
+      public boolean play = true;
+      /** They gather and rest at night. */
+      public boolean rest = true;
+   }
+
+   /** The villagers. */
+   public static final class Villagers {
+      /** "people": they behave like people (the rest of these settings); "vanilla": as the game has them. */
+      public String mode = "people";
+      /** They stop to talk with one another: facing each other, taking turns, nodding. */
+      public boolean conversations = true;
+      /** How often they talk (1 as made; 0 never; 2 twice as often). */
+      public double chattiness = 1.0;
+      /** They greet players they know when they come by (and look warily at those they dislike). */
+      public boolean greetings = true;
+      /** They look back at a player who looks at them. */
+      public boolean eyeContact = true;
+      /** They step aside from someone standing in them, and grow annoyed if it keeps happening. */
+      public boolean personalSpace = true;
+      /** In danger they run for home or for the others, purposefully, warn those near, and wait there, not scatter. */
+      public boolean seekSafety = true;
+      /** They remember who hurt them or their neighbours, and keep away from them. */
+      public boolean rememberAttackers = true;
+      /** They mourn a neighbour who dies before them. */
+      public boolean mourning = true;
+      /** Each walks at their own pace: brisk or unhurried, by their temper. */
+      public boolean personalPace = true;
+   }
+
+   public boolean people() {
+      return "people".equalsIgnoreCase(this.villagers.mode);
+   }
+
+   public static void load() {
+      try {
+         if (Files.exists(FILE)) {
+            Config c = GSON.fromJson(Files.readString(FILE), Config.class);
+            if (c != null) {
+               get = c;
+            }
+         }
+
+         save();
+      } catch (IOException | RuntimeException e) {
+         WildMinds.LOGGER.warn("Wild Minds: could not read {}, using the defaults: {}", FILE, e.toString());
+         get = new Config();
+      }
+   }
+
+   public static void save() {
+      try {
+         Files.createDirectories(FILE.getParent());
+         Files.writeString(FILE, GSON.toJson(get));
+      } catch (IOException e) {
+         WildMinds.LOGGER.warn("Wild Minds: could not write {}: {}", FILE, e.toString());
+      }
+   }
+
+   /** The setting at {@code path} ("villagers.mode"), as text; null if there is none. */
+   public static String read(String path) {
+      JsonElement at = GSON.toJsonTree(get);
+      for (String part : path.split("\\.")) {
+         if (!at.isJsonObject() || !at.getAsJsonObject().has(part)) {
+            return null;
+         }
+
+         at = at.getAsJsonObject().get(part);
+      }
+
+      return at.toString();
+   }
+
+   /** Sets the setting at {@code path} to {@code value} (as its kind reads it) and saves; false if there is none. */
+   public static boolean set(String path, String value) {
+      JsonObject root = GSON.toJsonTree(get).getAsJsonObject();
+      String[] parts = path.split("\\.");
+      JsonObject at = root;
+      for (int i = 0; i < parts.length - 1; i++) {
+         if (!at.has(parts[i]) || !at.get(parts[i]).isJsonObject()) {
+            return false;
+         }
+
+         at = at.getAsJsonObject(parts[i]);
+      }
+
+      String key = parts[parts.length - 1];
+      if (!at.has(key)) {
+         return false;
+      }
+
+      JsonElement old = at.get(key);
+      JsonElement now;
+      if (old.isJsonArray()) {
+         now = JsonParser.parseString(value.startsWith("[") ? value : "[" + quoteAll(value) + "]");
+      } else if (old.isJsonPrimitive() && old.getAsJsonPrimitive().isBoolean()) {
+         now = new JsonPrimitive(Boolean.parseBoolean(value));
+      } else if (old.isJsonPrimitive() && old.getAsJsonPrimitive().isNumber()) {
+         now = new JsonPrimitive(Double.parseDouble(value));
+      } else {
+         now = new JsonPrimitive(value);
+      }
+
+      at.add(key, now);
+      get = GSON.fromJson(root, Config.class);
+      save();
+      return true;
+   }
+
+   private static String quoteAll(String list) {
+      StringBuilder out = new StringBuilder();
+      for (String item : list.split(",")) {
+         out.append(out.isEmpty() ? "" : ",").append('"').append(item.trim()).append('"');
+      }
+
+      return out.toString();
+   }
+}

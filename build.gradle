@@ -1,0 +1,60 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+fabricApi {
+	// server game tests in src/gametest (mod id wildminds-test)
+	configureTests {
+		createSourceSet = true
+		modId = "wildminds-test"
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+// One server game test (or a prefix) on request: ./gradlew runGameTest -PtestFilter=wildminds-test:herd_*
+if (project.hasProperty("testFilter")) {
+	afterEvaluate {
+		tasks.named("runGameTest") {
+			jvmArgs "-Dfabric-api.gametest.filter=${project.property('testFilter')}"
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xlint:all", "-Xlint:-classfile"]
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from("LICENSE") {
+		rename { "${it}_wildminds" }
+	}
+}

@@ -1,0 +1,9 @@
+{
+  "commands.wildminds.reloaded": "Wild Minds: settings read again; villagers about have their ways set anew",
+  "commands.wildminds.unknown": "Wild Minds has no setting %s (or that value does not suit it)",
+  "commands.wildminds.value": "%s = %s",
+  "commands.wildminds.mind.none": "No creature with a mind within 32 blocks",
+  "commands.wildminds.mind.of": "The mind of %s:",
+  "commands.wildminds.mind.line": "%s",
+  "commands.wildminds.mind.talking": "talking with %s"
+}

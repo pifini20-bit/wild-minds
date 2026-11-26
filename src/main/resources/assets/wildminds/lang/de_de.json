@@ -1,0 +1,9 @@
+{
+  "commands.wildminds.reloaded": "Wild Minds: Einstellungen neu gelesen; die Dorfbewohner in der Nähe verhalten sich nun danach",
+  "commands.wildminds.unknown": "Wild Minds hat keine Einstellung %s (oder der Wert passt nicht dazu)",
+  "commands.wildminds.value": "%s = %s",
+  "commands.wildminds.mind.none": "Kein Wesen mit eigenem Geist im Umkreis von 32 Blöcken",
+  "commands.wildminds.mind.of": "Der Geist von %s:",
+  "commands.wildminds.mind.line": "%s",
+  "commands.wildminds.mind.talking": "im Gespräch mit %s"
+}

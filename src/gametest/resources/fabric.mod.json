@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "wildminds-test",
+  "version": "1.0.0",
+  "name": "Wild Minds tests",
+  "description": "Server game tests for Wild Minds (not shipped).",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.wildminds.test.HerdTests",
+      "com.wildminds.test.PeopleTests",
+      "com.wildminds.test.SettingsTests"
+    ]
+  },
+  "mixins": [
+    "wildminds-test.mixins.json"
+  ]
+}
