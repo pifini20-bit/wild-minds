@@ -305,7 +305,7 @@ public final class HerdBehaviors {
          this.nextLook = mind.age() + 40;
          var level = m.level();
          // the nearest of what it eats (a plant: stood in; ground: stood on), one of them
-         var found = nearest(m.blockPosition(), 10, 2, 1, at -> {
+         var found = nearest(m.blockPosition(), 10, 4, 3, at -> {
             var state = level.getBlockState(at);
             if (!this.food.test(state)) {
                return null;

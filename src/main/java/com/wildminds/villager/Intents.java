@@ -10,6 +10,7 @@ import java.util.Set;
 enum Intents {
    BYE("bye", "goodbye", "see you", "see ya", "farewell", "later", "cya", "good night", "goodnight", "gotta go"),
    INSULT("stupid", "idiot", "dumb", "ugly", "hate you", "shut up", "loser", "smelly", "stinky", "fool", "moron", "go away", "annoying", "useless"),
+   GIFT("for you", "have this", "a gift", "a present", "take this", "here you go", "gift", "present"),
    MARRY("marry me", "marry", "date me", "kiss"),
    NAME("your name", "who are you", "what are you called", "whats your name", "introduce yourself", "who r u"),
    HOW("how are you", "how are u", "hows it going", "how is it going", "how do you feel", "how you doing", "are you ok", "you ok", "how have you been",

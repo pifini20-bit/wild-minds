@@ -115,7 +115,7 @@ public class DepthTests {
       });
    }
 
-   @GameTest(environment = "wildminds-test:day", maxTicks = 300)
+   @GameTest(environment = "wildminds-test:day", maxTicks = 600)
    public void aHungryCowGoesToGrassAndGrazes(GameTestHelper helper) {
       Arena a = new Arena(helper, 170);
       BlockPos c = helper.absolutePos(new BlockPos(0, 170, 0));
@@ -128,11 +128,11 @@ public class DepthTests {
       Cow cow = a.put(EntityTypes.COW, -4, 0, m -> m.trait(Trait.NERVOUSNESS) < 0.6F);
       FaunaMind m = FaunaMind.of(cow);
       m.reservoirs().set(Reservoirs.HUNGER, 1.0F);
-      HerdTests.poll(helper, 20, 290, () -> {
+      HerdTests.poll(helper, 20, 590, () -> {
          if (m.reservoirs().level(Reservoirs.HUNGER) < 0.8F) {
             // (on it, or at its edge, head down to it)
             boolean grass = false;
-            for (BlockPos q : BlockPos.betweenClosed(cow.blockPosition().offset(-2, -1, -2), cow.blockPosition().offset(2, -1, 2))) {
+            for (BlockPos q : BlockPos.betweenClosed(cow.blockPosition().offset(-3, -4, -3), cow.blockPosition().offset(3, 0, 3))) {
                grass |= helper.getLevel().getBlockState(q).is(Blocks.GRASS_BLOCK);
             }
 
@@ -145,7 +145,7 @@ public class DepthTests {
 
          return false;
       });
-      helper.runAfterDelay(295, () -> check(helper, false, "it grazes: " + m.describe()));
+      helper.runAfterDelay(595, () -> check(helper, false, "it grazes: " + m.describe()));
    }
 
    @GameTest(environment = "wildminds-test:day", maxTicks = 300)

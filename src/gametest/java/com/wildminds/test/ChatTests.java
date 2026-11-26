@@ -149,6 +149,29 @@ public class ChatTests {
    }
 
    @GameTest(environment = "wildminds-test:day", maxTicks = 80)
+   public void aGiftOfFlowersDelightsIt(GameTestHelper helper) {
+      Arena a = new Arena(helper, 280);
+      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      ServerPlayer p = facing(helper, a, v, 0, 3, "giver");
+      p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POPPY, 2));
+      List<String> heard = answers(helper, v, 75);
+      helper.runAfterDelay(5, () -> {
+         p.lookAt(EntityAnchorArgument.Anchor.EYES, v.getEyePosition());
+         ChatTalk.heard(p, "this is for you");
+         check(helper, p.getMainHandItem().getCount() == 1, "it takes one: " + p.getMainHandItem());
+         Representation r = People.mind(v).knowledge().get(p.getUUID());
+         check(helper, r != null && r.familiarity() > 0.1F, "and warms to the giver: " + r);
+         check(helper, v.getPlayerReputation(p) > 0, "and its prices");
+      });
+      helper.runAfterDelay(70, () -> {
+         check(helper, heard.stream().anyMatch(l -> l.toLowerCase(java.util.Locale.ROOT).contains("flower") || l.contains("beautiful")), "delighted: " + heard);
+         v.discard();
+         a.done();
+         helper.succeed();
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:day", maxTicks = 80)
    public void itSaysWhereItsHomeIs(GameTestHelper helper) {
       Arena a = new Arena(helper, 260);
       Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);

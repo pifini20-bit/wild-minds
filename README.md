@@ -24,6 +24,7 @@ What it understands, and how it answers from what it knows:
 - **What do you do / trade / prices:** describes its job and invites you to trade.
 - **The village / the golem / danger:** says how many villagers live nearby, whether a golem guards them, and whether something's out there right now.
 - **Weather, time of day, food, jokes,** and "marry me" (it declines).
+- **Gifts:** hold something and say "this is for you" (or "a gift", "here you go"). It takes one and reacts to what it is: delighted by flowers, grateful for emeralds, diamonds or gold, thankful for food, disgusted by rotten flesh, puzzled by anything else. Gifts it likes warm it to you and, once in a while, lower its prices.
 - **"Follow me":** it follows you for a while if it likes you; "stay" or "wait" stops it.
 - **Feelings and answers:** "I'm good", "I'm sad", "yes" and "no" get fitting replies, including to questions it asked you ("And you?").
 - **Kindness and rudeness:** kind words warm it to you and lower its prices a little (the game's own gossip system). Rude words make it cross and raise its prices, and after three in a row it refuses to talk to you.
@@ -161,10 +162,10 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 30 server game tests, which cover:
+The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 31 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
-- chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, following, directions home, and opinions of a neighbour.
+- chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, a gift of flowers, following, directions home, and opinions of a neighbour.
 
 The client test (`xvfb-run -a ./gradlew runClientGameTest`) puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage.

@@ -328,6 +328,9 @@ public final class ChatTalk {
             life.note(Life.PRAISED, player, now);
             return pick(r, "Oh, thank you!", "You're too kind!", "Aw, that made my day.", "Why, thank you, " + player + "!", "Hehe, stop it!");
          }
+         case GIFT -> {
+            return gift(v, p, known, r, now);
+         }
          case MARRY -> {
             return pick(r, "Ha! I hardly know you.", "Oh my! Let's start with trading, shall we?", "I'm married to my work.");
          }
@@ -440,6 +443,64 @@ public final class ChatTalk {
             return pick(r, "Hmm?", "I'm not sure what you mean.", "Hrm. Interesting.", "You talk funny, traveller.", "Is that so?", "Huh.");
          }
       }
+   }
+
+   /**
+    * A gift (one of what the player holds): it takes it, and is delighted by flowers, grateful for treasure, thankful
+    * for food, disgusted by the rotten, puzzled by the rest. Gifts it likes warm it (and, once in a while, its prices).
+    */
+   static String gift(Villager v, ServerPlayer p, @Nullable Representation known, RandomSource r, long now) {
+      var held = p.getMainHandItem();
+      if (held.isEmpty()) {
+         return pick(r, "A gift? Your hands are empty!", "...Is it invisible?");
+      }
+
+      var one = held.copyWithCount(1);
+      if (!p.getAbilities().instabuild) {
+         held.shrink(1);
+      }
+
+      v.getInventory().addItem(one);
+      float warmth;
+      String answer;
+      if (one.is(net.minecraft.world.item.Items.ROTTEN_FLESH) || one.is(net.minecraft.world.item.Items.SPIDER_EYE)
+         || one.is(net.minecraft.world.item.Items.POISONOUS_POTATO)) {
+         warmth = -0.05F;
+         answer = pick(r, "Ew! What is this?!", "Is this a joke? Disgusting!", "I'm not eating that!");
+         v.setUnhappyCounter(40);
+      } else if (one.getItem() instanceof net.minecraft.world.item.BlockItem flower && flower.getBlock().defaultBlockState().is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) {
+         warmth = 0.15F;
+         answer = pick(r, "Flowers! For me? How lovely!", "Oh, they're beautiful! Thank you!", "Flowers! You've made my day!");
+      } else if (one.is(net.minecraft.world.item.Items.EMERALD) || one.is(net.minecraft.world.item.Items.DIAMOND)
+         || one.is(net.minecraft.world.item.Items.GOLD_INGOT)) {
+         warmth = 0.12F;
+         answer = pick(r, "Oh my! That's very generous!", "For me? You're too kind!", "I'll treasure it!");
+      } else if (one.has(net.minecraft.core.component.DataComponents.FOOD)) {
+         warmth = 0.08F;
+         answer = pick(r, "Thank you, I was getting hungry!", "Oh, a snack! Thanks!", "Delicious. You're a good one.");
+      } else {
+         warmth = 0.03F;
+         answer = pick(r, "Oh, thank you. ...What is it?", "Um... thanks? I'll find a use for it.", "How... thoughtful.");
+      }
+
+      if (known != null) {
+         known.befriend(warmth);
+      }
+
+      Life life = Life.of(v);
+      if (warmth > 0.05F) {
+         v.level().broadcastEntityEvent(v, (byte)14);
+         if (!life.within(Life.PRAISED, 1200L, now)) {
+            v.getGossips().add(p.getUUID(), GossipType.MINOR_POSITIVE, warmth > 0.1F ? 5 : 3);
+         }
+
+         life.note(Life.PRAISED, p.getName().getString(), now);
+      } else if (warmth < 0.0F) {
+         v.level().broadcastEntityEvent(v, (byte)13);
+         life.note(Life.INSULTED, p.getName().getString(), now);
+      }
+
+      return answer;
    }
 
    /** An answer to a question it asked (null: what was said is not an answer to it). */
