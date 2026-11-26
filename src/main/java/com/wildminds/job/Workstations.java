@@ -43,7 +43,7 @@ public final class Workstations {
    public static final Block HONEY_EXTRACTOR = block("honey_extractor", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW)
       .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD));
    public static final Block ORE_SLUICE = block("ore_sluice", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-      .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD));
+      .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
    public static final Block CHOPPING_BLOCK = block("chopping_block", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
       .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD));
 

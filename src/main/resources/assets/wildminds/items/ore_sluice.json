@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "wildminds:block/ore_sluice"
+    "model": "wildminds:block/ore_sluice",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4159204
+      }
+    ]
   }
 }

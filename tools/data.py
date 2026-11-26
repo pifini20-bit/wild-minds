@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes the data and assets for Wild Minds' own trades: block models and states, item models, loot tables, recipes,
+"""Writes the data and assets for Wild Minds' own trades: block models (built on the game's own textures) and states,
+item models, loot tables, recipes,
 tool tags, the job-site tag, the outfits' hat notes, and each trade's villager trades at five levels.
 
 Run from the wildminds folder: python3 tools/data.py
@@ -11,7 +12,7 @@ RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "mai
 NS = "wildminds"
 STATIONS = {"bread_oven": "baker", "joinery_bench": "carpenter", "honey_extractor": "beekeeper", "ore_sluice": "miner",
             "chopping_block": "lumberjack"}
-HATS = {"baker": "full", "carpenter": "partial", "beekeeper": "full", "miner": "full", "lumberjack": "full"}
+HATS = {"baker": "full", "carpenter": "none", "beekeeper": "full", "miner": "full", "lumberjack": "full"}
 
 
 def write(path, data):
@@ -22,16 +23,121 @@ def write(path, data):
         f.write("\n")
 
 
+def cube(textures, cull=True, only=None):
+    """A full block's faces: {face: texture}; only those named in {only}, if given."""
+    faces = {}
+    for face in ("down", "up", "north", "south", "west", "east"):
+        if only is not None and face not in only:
+            continue
+        tex = textures.get(face, textures.get("side"))
+        if tex is None:
+            continue
+        f = {"uv": [0, 0, 16, 16], "texture": tex}
+        if cull:
+            f["cullface"] = face
+        faces[face] = f
+    return {"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}
+
+
+def box(frm, to, textures, uv=None, tint=None, rotation=None):
+    """A part: its corners, and the texture of each face named (uv from where it lies in the block, unless given)."""
+    x0, y0, z0 = frm
+    x1, y1, z1 = to
+    auto = {"down": [x0, 16 - z1, x1, 16 - z0], "up": [x0, z0, x1, z1], "north": [16 - x1, 16 - y1, 16 - x0, 16 - y0],
+            "south": [x0, 16 - y1, x1, 16 - y0], "west": [z0, 16 - y1, z1, 16 - y0], "east": [16 - z1, 16 - y1, 16 - z0, 16 - y0]}
+    faces = {}
+    for face, tex in textures.items():
+        f = {"uv": (uv or {}).get(face, [max(0, min(16, v)) for v in auto[face]]), "texture": tex}
+        if tint is not None and face in tint:
+            f["tintindex"] = 0
+        faces[face] = f
+    out = {"from": list(frm), "to": list(to), "faces": faces}
+    if rotation:
+        out["rotation"] = rotation
+    return out
+
+
+def models():
+    """Each workstation, built on the game's own textures (named here: the game supplies them), with its own details over them."""
+    m = {}
+    m["bread_oven"] = {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "minecraft:block/bricks", "bricks": "minecraft:block/bricks", "front": f"{NS}:block/bread_oven_front",
+                     "chimney": f"{NS}:block/bread_oven_chimney"},
+        "elements": [
+            cube({"side": "#bricks"}),
+            cube({"north": "#front"}, only=("north",)),
+            # its chimney, at the back corner (its smoke rises there)
+            box([10, 16, 10], [14, 21, 14], {"north": "#bricks", "south": "#bricks", "west": "#bricks", "east": "#bricks", "up": "#chimney"},
+                uv={"north": [2, 3, 6, 8], "south": [10, 3, 14, 8], "west": [6, 7, 10, 12], "east": [0, 11, 4, 16], "up": [6, 6, 10, 10]}),
+        ]}
+    m["joinery_bench"] = {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "minecraft:block/oak_planks", "planks": "minecraft:block/oak_planks", "top": "minecraft:block/stripped_oak_log",
+                     "tools": f"{NS}:block/joinery_bench_top", "side": f"{NS}:block/joinery_bench_side", "front": f"{NS}:block/joinery_bench_front"},
+        "elements": [
+            cube({"side": "#planks", "up": "#top"}),
+            cube({"up": "#tools", "north": "#front", "south": "#side", "west": "#side", "east": "#side"}, only=("up", "north", "south", "west", "east")),
+        ]}
+    m["honey_extractor"] = {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "minecraft:block/barrel_side", "barrel": "minecraft:block/barrel_side", "open": "minecraft:block/barrel_top_open",
+                     "bottom": "minecraft:block/barrel_bottom", "frames": f"{NS}:block/honey_extractor_top",
+                     "drips": f"{NS}:block/honey_extractor_side", "tap": f"{NS}:block/honey_extractor_front"},
+        "elements": [
+            cube({"side": "#barrel", "up": "#open", "down": "#bottom"}),
+            cube({"up": "#frames", "north": "#tap", "south": "#drips", "west": "#drips", "east": "#drips"}, only=("up", "north", "south", "west", "east")),
+        ]}
+    plank = "#planks"
+    m["ore_sluice"] = {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "minecraft:block/spruce_planks", "planks": "minecraft:block/spruce_planks", "bed": "minecraft:block/gravel",
+                     "ore": f"{NS}:block/ore_sluice_bed", "riffle": "minecraft:block/stripped_spruce_log",
+                     "water": "minecraft:block/water_still", "flow": "minecraft:block/water_flow"},
+        "elements": [
+            # the trough: its body, a bed of gravel (glinting), two rails and a back
+            box([0, 0, 0], [16, 12, 16], {"down": plank, "north": plank, "south": plank, "west": plank, "east": plank, "up": "#bed"}),
+            box([3, 0, 0], [13, 12, 16], {"up": "#ore"}, uv={"up": [3, 0, 13, 16]}),
+            box([0, 12, 0], [3, 16, 16], {"north": plank, "south": plank, "west": plank, "east": plank, "up": plank}),
+            box([13, 12, 0], [16, 16, 16], {"north": plank, "south": plank, "west": plank, "east": plank, "up": plank}),
+            box([3, 12, 13], [13, 16, 16], {"north": plank, "south": plank, "up": plank}),
+            # riffles across its bed, that catch the ore
+            box([3, 12, 4], [13, 13, 5], {"up": "#riffle", "north": "#riffle", "south": "#riffle"}),
+            box([3, 12, 8.5], [13, 13, 9.5], {"up": "#riffle", "north": "#riffle", "south": "#riffle"}),
+            # the water running through it, and over its lip
+            box([3, 14.5, 0], [13, 14.5, 13], {"up": "#water"}, uv={"up": [3, 0, 13, 13]}, tint=("up",)),
+            box([3, 8, -0.05], [13, 14.5, -0.05], {"north": "#flow"}, uv={"north": [3, 0, 13, 6.5]}, tint=("north",)),
+        ]}
+    m["chopping_block"] = {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "minecraft:block/oak_log", "bark": "minecraft:block/oak_log", "rings": "minecraft:block/oak_log_top",
+                     "split": f"{NS}:block/chopping_block_top", "head": "minecraft:block/anvil", "handle": "minecraft:block/stripped_spruce_log"},
+        "elements": [
+            cube({"side": "#bark", "up": "#rings", "down": "#rings"}),
+            cube({"up": "#split"}, only=("up",)),
+            # an axe, its blade sunk in the block, its handle up at an angle
+            box([3, 15, 7.5], [8, 19, 8.5], {"north": "#head", "south": "#head", "west": "#head", "east": "#head", "up": "#head"},
+                uv={"north": [4, 4, 9, 8], "south": [4, 4, 9, 8], "west": [7, 4, 8, 8], "east": [8, 4, 9, 8], "up": [4, 4, 9, 5]}),
+            box([7, 17.5, 7.6], [17, 18.5, 8.4], {"north": "#handle", "south": "#handle", "up": "#handle", "down": "#handle", "east": "#handle"},
+                uv={"north": [2, 3, 12, 4], "south": [2, 6, 12, 7], "up": [2, 8, 12, 9], "down": [2, 10, 12, 11], "east": [5, 5, 6, 6]},
+                rotation={"origin": [8, 18, 8], "axis": "z", "angle": 22.5}),
+        ]}
+    return m
+
+
 def blocks():
-    for name in STATIONS:
-        write(f"assets/{NS}/models/block/{name}.json", {"parent": "minecraft:block/orientable", "textures": {
-            "front": f"{NS}:block/{name}_front", "side": f"{NS}:block/{name}_side", "top": f"{NS}:block/{name}_top"}})
+    for name, model in models().items():
+        write(f"assets/{NS}/models/block/{name}.json", model)
         write(f"assets/{NS}/blockstates/{name}.json", {"variants": {
             "facing=north": {"model": f"{NS}:block/{name}"},
             "facing=east": {"model": f"{NS}:block/{name}", "y": 90},
             "facing=south": {"model": f"{NS}:block/{name}", "y": 180},
             "facing=west": {"model": f"{NS}:block/{name}", "y": 270}}})
-        write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{name}"}})
+        item = {"type": "minecraft:model", "model": f"{NS}:block/{name}"}
+        if name == "ore_sluice":
+            # (its water, in the hand and the inventory, the colour of water)
+            item["tints"] = [{"type": "minecraft:constant", "value": 0x3F76E4}]
+        write(f"assets/{NS}/items/{name}.json", {"model": item})
         write(f"data/{NS}/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{
             "conditions": [{"condition": "minecraft:survives_explosion"}],
             "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}], "rolls": 1.0}],

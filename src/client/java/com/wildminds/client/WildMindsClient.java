@@ -9,8 +9,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.resources.Identifier;
+import com.wildminds.job.Workstations;
+import java.util.List;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.minecraft.client.color.block.BlockTintSources;
 
-/** Wild Minds on the client: the speech bubbles and status tags the server sends, drawn over the creatures. */
+/**
+ * Wild Minds on the client: the speech bubbles and status tags the server sends, drawn over the creatures; and the
+ * water in an ore sluice tinted as water is.
+ */
 public final class WildMindsClient implements ClientModInitializer {
    @Override
    public void onInitializeClient() {
@@ -21,5 +28,7 @@ public final class WildMindsClient implements ClientModInitializer {
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("wildminds", "bubbles"), Bubbles::draw);
       ClientTickEvents.END_CLIENT_TICK.register(mc -> Bubbles.tick());
       ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Bubbles.clear());
+      // the water running through an ore sluice: the colour of the water about it
+      BlockColorRegistry.register(List.of(BlockTintSources.water()), Workstations.ORE_SLUICE);
    }
 }

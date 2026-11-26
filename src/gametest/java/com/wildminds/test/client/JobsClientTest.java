@@ -88,6 +88,12 @@ public class JobsClientTest implements FabricClientGameTest {
          context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, mc.player.position().add(0.0, 0.8, 7.0)));
          context.waitTicks(30);
          context.takeScreenshot("wildminds-jobs");
+         // the workstations close up, from above
+         server.runCommand("tp @a 0.5 ~ 3.5 0 40");
+         context.waitTicks(10);
+         context.takeScreenshot("wildminds-workstations");
+         server.runCommand("tp @a 0.5 ~ 0.5 0 12");
+         context.waitTicks(5);
          check(context.computeOnClient(mc -> ((Villager)mc.level.getEntity(shown[0])).getVillagerData().profession().is(Workstations.BAKER)),
             "the client sees a baker");
 

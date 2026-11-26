@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Draws Wild Minds' own textures (all original pixel art, made here):
+"""Draws Wild Minds' own textures, in the style of the game's own (all original pixel art, made here; the colours are
+the game's own palettes, so they sit beside its blocks and villagers):
 
-- the workstations, 16x16: bread oven, joinery bench, honey extractor, ore sluice, chopping block (front, side, top);
-- the trades' outfits, 64x64, laid out on the villager model's texture (its head, hat, hat rim, body, robe, arms
-  and legs at the places the game's villager model reads them): baker, carpenter, beekeeper, miner. The same outfits
-  serve zombie villagers of those trades. (baker, carpenter, beekeeper, miner, lumberjack)
+- the workstations' details, 16x16 overlays drawn over the game's own textures (bricks, oak planks, barrel, oak log;
+  the block models name those, the game supplies them): the bread oven's mouth and chimney top, the joinery bench's
+  tools and drawer, the honey extractor's frames and tap, the ore sluice's glints of ore, the chopping block's crack;
+- the trades' outfits, 64x64, laid out on the villager model's texture as the game's own are: garments, aprons, belts,
+  hats and tools over the villager's own robe (which shows where they leave it bare): baker, carpenter, beekeeper,
+  miner, lumberjack. The same outfits serve zombie villagers of those trades.
 
 Run from the wildminds folder: python3 tools/textures.py
 """
@@ -20,12 +23,31 @@ def rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-def shade(c, f):
-    return tuple(max(0, min(255, int(round(v * f)))) for v in c[:3]) + (c[3] if len(c) > 3 else 255,)
+def ramp(*hexes):
+    """A material's tones, lightest first (as the game's own textures have four or five)."""
+    return [rgb(h) for h in hexes]
 
 
-def mix(a, b, t):
-    return tuple(int(round(a[i] * (1 - t) + b[i] * t)) for i in range(3)) + (255,)
+# the game's palettes (its textures' own tones, lightest first)
+OAK = ramp("#c29d62", "#b8945f", "#af8f55", "#9f844d", "#67502c")
+OAK_DARK = ramp("#7a5f37", "#67502c", "#58442a", "#4c3d26", "#3a2d1c")
+SPRUCE = ramp("#886539", "#82613a", "#7a5a34", "#70522e", "#553a1f")
+IRON = ramp("#ececec", "#d8d8d8", "#c1c1c1", "#a0a0a0", "#6d6d6d")
+DARK_IRON = ramp("#8e8e8e", "#6d6d6d", "#5a5a5a", "#444444", "#2e2e2e")
+STONE = ramp("#b0b0b0", "#a8a8a8", "#a3a3a3", "#8f8f8f", "#7f7f7f")
+SOOT = ramp("#2a2622", "#1f1e1e", "#151515", "#0d0d0d", "#050505")
+FIRE = ramp("#ffe36b", "#f6a73b", "#df7c23", "#d3540e", "#a83806")
+BREAD = ramp("#e3b05f", "#c98d3f", "#a9702c", "#87561f", "#5e3a12")
+HONEY = ramp("#ffce5d", "#faab1c", "#e88c08", "#d87803", "#a8560a")
+WHITE = ramp("#fdfdfd", "#f3f4f5", "#e9ecec", "#d6dbdc", "#b4b9ba")
+CREAM = ramp("#f4efdc", "#e8e0c6", "#dbd0b0", "#c6b893", "#a2936c")
+LEATHER = ramp("#9a6a42", "#815231", "#714728", "#5e3a1f", "#432914")
+RED = ramp("#c23a30", "#af2d25", "#9f2621", "#8a201c", "#6c1916")
+BLACK = ramp("#3a383d", "#2a292e", "#212025", "#19191d", "#0f1015")
+KNIT = ramp("#6e8c2a", "#5d7b16", "#546c1b", "#4c5f22", "#3a4a18")
+YELLOW = ramp("#fee45a", "#fed73a", "#f9c525", "#e3a81a", "#b07d10")
+DENIM = ramp("#5a6c8c", "#4a5a78", "#3f4e69", "#35425b", "#262f42")
+PENCIL = ramp("#fed73a", "#f9c525", "#e3a81a", "#b07d10", "#7a560b")
 
 
 class Canvas:
@@ -35,348 +57,206 @@ class Canvas:
         self.r = random.Random(seed)
 
     def set(self, x, y, c):
-        if 0 <= x < self.img.width and 0 <= y < self.img.height:
+        if c is not None and 0 <= x < self.img.width and 0 <= y < self.img.height:
             self.px[x, y] = c
 
-    def get(self, x, y):
-        return self.px[x, y]
-
-    def rect(self, x, y, w, h, c, jitter=0.0):
-        for j in range(h):
-            for i in range(w):
-                f = 1.0 + (self.r.random() * 2 - 1) * jitter
-                self.set(x + i, y + j, shade(c, f))
+    def tone(self, r, i, wobble=0.18):
+        """Tone {i} of ramp {r}, now and then a step lighter or darker (the game's textures' grain)."""
+        if self.r.random() < wobble:
+            i += self.r.choice((-1, 1))
+        return r[max(0, min(len(r) - 1, i))]
 
     def save(self, *path):
         p = os.path.join(ROOT, *path)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         self.img.save(p)
-        print("wrote", os.path.relpath(p, os.path.join(ROOT, "..", "..", "..", "..", "..", "..")))
+        print("wrote", os.path.join(*path))
 
 
 # ---------------------------------------------------------------------------------------------------------- blocks
 
-BRICK = rgb("#9b4a35")
-MORTAR = rgb("#b9ab98")
-OAK = rgb("#b08850")
-OAK_DARK = rgb("#7a5a32")
-IRON = rgb("#8e9196")
-
-
-def bricks(c, x0=0, y0=0, w=16, h=16, seed_row=0):
-    """Staggered bricks: rows three high with mortar between, each brick its own shade."""
-    for row in range(0, h, 4):
-        off = 0 if ((row // 4) + seed_row) % 2 == 0 else 4
-        for i in range(w):
-            c.set(x0 + i, y0 + row + 3, shade(MORTAR, 0.92 + c.r.random() * 0.12))
-        x = -off
-        while x < w:
-            f = 0.85 + c.r.random() * 0.25
-            for j in range(3):
-                for i in range(7):
-                    if 0 <= x + i < w and row + j < h:
-                        g = f * (1.0 + (c.r.random() * 2 - 1) * 0.05) * (1.08 if j == 0 else 0.95 if j == 2 else 1.0)
-                        c.set(x0 + x + i, y0 + row + j, shade(BRICK, g))
-            if 0 <= x + 7 < w:
-                for j in range(3):
-                    c.set(x0 + x + 7, y0 + row + j, shade(MORTAR, 0.9 + c.r.random() * 0.1))
-            x += 8
-
-
-def planks(c, x0, y0, w, h, base, horizontal=True, board=4):
-    """Boards with grain and a darker seam between them."""
-    for j in range(h):
-        for i in range(w):
-            k = j if horizontal else i
-            along = i if horizontal else j
-            if k % board == board - 1:
-                col = shade(base, 0.72)
-            else:
-                grain = 1.0 + 0.06 * ((along * 7 + (k // board) * 13) % 5 - 2) / 2.0
-                col = shade(base, grain * (0.94 + c.r.random() * 0.1))
-            c.set(x0 + i, y0 + j, col)
-    # a few knots
-    for _ in range(max(1, w * h // 90)):
-        kx, ky = x0 + c.r.randrange(w), y0 + c.r.randrange(h)
-        if (ky - y0 if horizontal else kx - x0) % board != board - 1:
-            c.set(kx, ky, shade(base, 0.68))
-
-
-def outline(c, x0, y0, w, h, col):
-    for i in range(w):
-        c.set(x0 + i, y0, col)
-        c.set(x0 + i, y0 + h - 1, col)
-    for j in range(h):
-        c.set(x0, y0 + j, col)
-        c.set(x0 + w - 1, y0 + j, col)
-
-
 def bread_oven():
-    side = Canvas(16, 16, 11)
-    bricks(side)
-    # a stone sill at the bottom
-    side.rect(0, 13, 16, 3, rgb("#7d7b78"), 0.06)
-    for i in range(16):
-        side.set(i, 13, shade(rgb("#9a9894"), 1.0))
-    side.save("block", "bread_oven_side.png")
-
-    front = Canvas(16, 16, 12)
-    bricks(front)
-    front.rect(0, 13, 16, 3, rgb("#7d7b78"), 0.06)
-    for i in range(16):
-        front.set(i, 13, shade(rgb("#9a9894"), 1.0))
-    # the arched mouth of the oven, glowing inside, with a loaf on its floor
-    mouth = [(5, 10), (4, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11)]
-    top = 5
-    arch = {5: (6, 10), 6: (5, 11), 7: (4, 12), 8: (4, 12), 9: (4, 12), 10: (4, 12), 11: (4, 12), 12: (4, 12)}
-    for y, (a, b) in arch.items():
-        for x in range(a - 1, b + 1):
-            front.set(x, y - 1 if y == 5 else y, shade(rgb("#5f5d5a"), 0.9 + front.r.random() * 0.15))
-    for y, (a, b) in arch.items():
+    # its mouth, over the game's bricks: a stone arch, the fire inside, a loaf on the floor of it
+    f = Canvas(16, 16, 11)
+    mouth = {6: (6, 10), 7: (5, 11), 8: (4, 12), 9: (4, 12), 10: (4, 12), 11: (4, 12), 12: (4, 12), 13: (4, 12)}
+    for y, (a, b) in mouth.items():
+        f.set(a - 1, y, f.tone(STONE, 3, 0.3))
+        f.set(b, y, f.tone(STONE, 3, 0.3))
         for x in range(a, b):
-            depth = (y - 5) / 7.0
-            glow = mix(rgb("#2a1408"), rgb("#ff9a2e"), 0.25 + 0.6 * depth * (1 - abs(x - 8) / 6.0))
-            front.set(x, y, glow)
-    # embers along the floor of it
+            depth = (y - 6) / 7.0
+            f.set(x, y, f.tone(SOOT, 1 if depth < 0.5 else 2, 0.25))
+    for x in range(5, 11):
+        f.set(x, 5, f.tone(STONE, 1 if x in (7, 8) else 2, 0.2))
+    f.set(4, 6, f.tone(STONE, 2))
+    f.set(11, 6, f.tone(STONE, 2))
+    f.set(7, 4, STONE[0])
+    f.set(8, 4, STONE[1])
+    # the fire along its floor, flames licking up the back
     for x in range(4, 12):
-        front.set(x, 12, mix(rgb("#ffcc55"), rgb("#ff6a1a"), front.r.random()))
+        f.set(x, 13, f.tone(FIRE, 2 + (x % 2), 0.3))
+        if f.r.random() < 0.5:
+            f.set(x, 12, f.tone(FIRE, 1, 0.3))
+    for x, y in [(5, 11), (10, 11), (6, 10), (9, 9)]:
+        f.set(x, y, FIRE[0] if y < 10 else FIRE[1])
     # a loaf
-    for x, y, col in [(7, 10, "#c8822e"), (8, 10, "#d99a41"), (9, 10, "#c8822e"), (6, 11, "#a96a24"), (7, 11, "#d99a41"),
-                      (8, 11, "#e8b45c"), (9, 11, "#d99a41"), (10, 11, "#a96a24")]:
-        front.set(x, y, rgb(col))
-    # keystone
-    front.set(8, 3, rgb("#8a8884"))
-    front.set(7, 3, rgb("#6e6c69"))
-    front.save("block", "bread_oven_front.png")
+    for x, y, i in [(7, 11, 1), (8, 11, 0), (9, 11, 1), (6, 12, 3), (7, 12, 2), (8, 12, 1), (9, 12, 2), (10, 12, 3)]:
+        f.set(x, y, BREAD[i])
+    # the sill
+    for x in range(3, 13):
+        f.set(x, 14, f.tone(STONE, 1 if x % 3 else 2, 0.2))
+        f.set(x, 15, f.tone(STONE, 4, 0.2))
+    f.save("block", "bread_oven_front.png")
 
-    t = Canvas(16, 16, 13)
-    bricks(t, seed_row=1)
-    # the chimney, at one corner (its smoke rises there)
-    for y in range(9, 15):
-        for x in range(9, 15):
-            edge = x in (9, 14) or y in (9, 14)
-            t.set(x, y, shade(rgb("#6d6b67"), 0.95 + t.r.random() * 0.1) if edge else mix(rgb("#141210"), rgb("#3a2414"), t.r.random() * 0.5))
-    t.save("block", "bread_oven_top.png")
+    # its chimney's top (the model takes the middle four by four): a rim of brick, soot in it
+    t = Canvas(16, 16, 12)
+    brick = ramp("#b1624d", "#a05a45", "#8f503f", "#7c4536", "#6a3a2d")
+    for y in range(6, 10):
+        for x in range(6, 10):
+            inner = 7 <= x <= 8 and 7 <= y <= 8
+            t.set(x, y, SOOT[2] if inner else t.tone(brick, 2, 0.4))
+    t.save("block", "bread_oven_chimney.png")
 
 
 def joinery_bench():
+    # its worktop, over the game's stripped oak: a saw, a square, a pencil, shavings
     t = Canvas(16, 16, 21)
-    planks(t, 0, 0, 16, 16, OAK, horizontal=True, board=4)
-    outline(t, 0, 0, 16, 16, shade(OAK_DARK, 0.9))
-    # a saw lying across it: its blade, teeth, and handle
-    for i in range(9):
-        x, y = 2 + i, 9 - i // 3
-        t.set(x, y, rgb("#c9ccd1"))
-        t.set(x, y + 1, rgb("#a3a7ad"))
+    for i in range(8):
+        x, y = 2 + i, 10 - i // 2
+        t.set(x, y, IRON[1] if i % 2 else IRON[0])
+        t.set(x, y + 1, IRON[3])
         if i % 2 == 0:
-            t.set(x, y + 2, rgb("#7d8187"))
-    for x, y in [(11, 5), (12, 5), (11, 6), (12, 6), (13, 6), (12, 7)]:
-        t.set(x, y, rgb("#7b3f1e"))
-    # a pencil and a set square, shavings
-    for i in range(5):
-        t.set(3 + i, 13, rgb("#e2b93b"))
-    t.set(8, 13, rgb("#3a3a3a"))
-    t.set(2, 13, rgb("#e8a0a0"))
-    for x in range(10, 14):
-        t.set(x, 12, rgb("#d9d2b4"))
-    for y in range(9, 13):
-        t.set(13, y, rgb("#d9d2b4"))
-    for _ in range(6):
-        t.set(t.r.randrange(1, 15), t.r.randrange(1, 15), rgb("#e6cf9a"))
+            t.set(x, y + 2, IRON[4])
+    for x, y, i in [(10, 5, 1), (11, 5, 2), (10, 6, 2), (11, 6, 3), (12, 6, 3), (11, 7, 4)]:
+        t.set(x, y, OAK_DARK[i])
+    for x in range(10, 15):
+        t.set(x, 12, IRON[2] if x < 14 else IRON[4])
+    for y in range(8, 12):
+        t.set(14, y, IRON[2])
+    t.set(14, 12, IRON[4])
+    for x in range(2, 7):
+        t.set(x, 14, PENCIL[1] if x % 2 else PENCIL[2])
+    t.set(7, 14, OAK[0])
+    t.set(8, 14, BLACK[2])
+    t.set(1, 14, ramp("#e8a0a0")[0])
+    for x, y in [(4, 3), (5, 3), (12, 2), (3, 6), (13, 9)]:
+        t.set(x, y, OAK[0])
     t.save("block", "joinery_bench_top.png")
 
-    side = Canvas(16, 16, 22)
-    planks(side, 0, 0, 16, 4, OAK, horizontal=True, board=4)
-    outline(side, 0, 0, 16, 4, shade(OAK_DARK, 0.85))
-    # under the top: dark, with legs at the ends and a shelf of boards low down
-    side.rect(0, 4, 16, 12, rgb("#2e2418"), 0.05)
-    for x0 in (1, 12):
-        planks(side, x0, 4, 3, 12, OAK_DARK, horizontal=False, board=8)
-    planks(side, 4, 11, 8, 2, shade(OAK, 0.95), horizontal=True, board=8)
-    planks(side, 4, 9, 8, 2, shade(OAK, 0.85), horizontal=True, board=8)
-    # a hammer hanging under the top
-    for y in range(5, 9):
-        side.set(7, y, rgb("#7b3f1e"))
-    for x in range(6, 9):
-        side.set(x, 5, IRON)
-    side.save("block", "joinery_bench_side.png")
+    def under(c, drawer):
+        # below the top's edge: the dark under it, its legs, a shelf of boards low down
+        for y in range(4, 16):
+            for x in range(3, 13):
+                c.set(x, y, c.tone(ramp("#3d2e1c", "#33261a", "#2b2016", "#231a12", "#1a130c"), 2, 0.25))
+            c.set(3, y, OAK[4])
+            c.set(12, y, OAK[4])
+        for x in range(3, 13):
+            c.set(x, 11, c.tone(OAK, 1, 0.2))
+            c.set(x, 12, c.tone(OAK, 3, 0.2))
+        if drawer:
+            for y in range(5, 9):
+                for x in range(4, 12):
+                    edge = y in (5, 8) or x in (4, 11)
+                    c.set(x, y, OAK[4] if edge else c.tone(OAK, 2, 0.2))
+            c.set(7, 7, IRON[3])
+            c.set(8, 7, IRON[3])
+            c.set(7, 6, IRON[1])
+            c.set(8, 6, IRON[1])
+        else:
+            # a hand saw hung under it
+            for x in range(5, 10):
+                c.set(x, 7, IRON[1])
+                c.set(x, 8, IRON[3] if x % 2 else IRON[4])
+            c.set(10, 7, OAK_DARK[1])
+            c.set(10, 8, OAK_DARK[2])
+            c.set(11, 7, OAK_DARK[3])
 
+    side = Canvas(16, 16, 22)
+    under(side, False)
+    side.save("block", "joinery_bench_side.png")
     front = Canvas(16, 16, 23)
-    planks(front, 0, 0, 16, 4, OAK, horizontal=True, board=4)
-    outline(front, 0, 0, 16, 4, shade(OAK_DARK, 0.85))
-    front.rect(0, 4, 16, 12, rgb("#2e2418"), 0.05)
-    for x0 in (1, 12):
-        planks(front, x0, 4, 3, 12, OAK_DARK, horizontal=False, board=8)
-    # a drawer with a knob, and a vice at the corner of the top
-    planks(front, 4, 5, 8, 4, shade(OAK, 0.92), horizontal=True, board=8)
-    outline(front, 4, 5, 8, 4, shade(OAK_DARK, 0.8))
-    front.set(7, 7, rgb("#3b2a17"))
-    front.set(8, 7, rgb("#3b2a17"))
-    for x in range(12, 16):
-        front.set(x, 1, IRON)
-        front.set(x, 2, shade(IRON, 0.8))
-    front.set(14, 3, shade(IRON, 0.7))
-    planks(front, 4, 12, 8, 2, shade(OAK, 0.9), horizontal=True, board=8)
+    under(front, True)
+    # a vice at the corner of the top
+    for y in range(0, 4):
+        for x in range(12, 16):
+            edge = x == 12 or y == 3
+            front.set(x, y, DARK_IRON[3] if edge else front.tone(DARK_IRON, 1, 0.2))
+    for x in range(9, 12):
+        front.set(x, 2, IRON[2])
+    front.set(9, 1, OAK_DARK[1])
+    front.set(9, 3, OAK_DARK[1])
     front.save("block", "joinery_bench_front.png")
 
 
 def honey_extractor():
+    # its frames of comb, standing in the game's open barrel, and the crank across them
     t = Canvas(16, 16, 31)
-    planks(t, 0, 0, 16, 16, OAK_DARK, horizontal=False, board=4)
-    # the drum's rim, and in it the frames of comb, golden
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-            if d < 6.6:
-                hexrow = (y // 2) % 2
-                cell = ((x + hexrow) // 2 + y // 2) % 3
-                gold = [rgb("#e9a52a"), rgb("#f5c04a"), rgb("#c9861c")][cell]
-                if (x + hexrow) % 2 == 0 and y % 2 == 0:
-                    gold = shade(gold, 0.75)
-                t.set(x, y, gold)
-            elif d < 7.6:
-                t.set(x, y, shade(IRON, 0.9 + t.r.random() * 0.15))
-    # the crank across it
-    for x in range(3, 13):
-        t.set(x, 7, rgb("#5c5f63"))
-    t.set(12, 6, rgb("#7b3f1e"))
-    t.set(12, 5, rgb("#7b3f1e"))
+    for x0 in (4, 7, 10):
+        for y in range(3, 13):
+            d = ((x0 + 0.5 - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d > 5.2:
+                continue
+            for dx in (0, 1):
+                cell = (y + dx + x0) % 3
+                t.set(x0 + dx, y, t.tone(HONEY, [0, 1, 2][cell], 0.2))
+            t.set(x0 - 1 if x0 > 4 else x0 + 2, y, None)
+        t.set(x0, 2 if x0 == 7 else 3, OAK_DARK[2])
+        t.set(x0 + 1, 2 if x0 == 7 else 3, OAK_DARK[2])
+    for x in range(2, 14):
+        t.set(x, 7, DARK_IRON[1] if x % 3 else DARK_IRON[2])
+    t.set(13, 6, OAK_DARK[1])
+    t.set(13, 5, OAK_DARK[0])
     t.save("block", "honey_extractor_top.png")
 
-    def drum(c):
-        planks(c, 0, 0, 16, 16, OAK, horizontal=False, board=4)
-        for y in (2, 12):
-            for x in range(16):
-                c.set(x, y, shade(IRON, 0.95 + c.r.random() * 0.1))
-                c.set(x, y + 1, shade(IRON, 0.7))
-        # honey run down a stave
-        for y in range(4, 9):
-            c.set(5, y, rgb("#e9a52a") if y < 8 else rgb("#f5c04a"))
-
+    # honey that ran down its staves
     side = Canvas(16, 16, 32)
-    drum(side)
+    for x, n in ((3, 5), (11, 3), (6, 2)):
+        for y in range(0, n):
+            side.set(x, y, HONEY[1] if y < n - 1 else HONEY[0])
+        side.set(x, n, HONEY[3])
     side.save("block", "honey_extractor_side.png")
 
-    front = Canvas(16, 16, 33)
-    drum(front)
-    # a tap low down, honey dripping from it
+    # a tap, low down, and honey dripping from it
+    f = Canvas(16, 16, 33)
     for x in range(6, 10):
-        front.set(x, 9, IRON)
-        front.set(x, 10, shade(IRON, 0.75))
-    front.set(7, 11, rgb("#5c5f63"))
-    front.set(8, 11, rgb("#5c5f63"))
-    front.set(7, 12, rgb("#f5c04a"))
-    front.set(7, 13, rgb("#e9a52a"))
-    front.set(8, 8, rgb("#c0392b"))
-    front.save("block", "honey_extractor_front.png")
+        f.set(x, 9, IRON[1] if x < 9 else IRON[3])
+        f.set(x, 10, IRON[3] if x < 9 else IRON[4])
+    f.set(5, 9, IRON[4])
+    f.set(5, 10, IRON[4])
+    f.set(8, 11, DARK_IRON[2])
+    f.set(7, 8, RED[1])
+    f.set(8, 8, RED[2])
+    f.set(7, 7, RED[3])
+    f.set(8, 12, HONEY[1])
+    f.set(8, 13, HONEY[0])
+    for x, n in ((3, 4), (12, 2)):
+        for y in range(0, n):
+            f.set(x, y, HONEY[1])
+    f.save("block", "honey_extractor_front.png")
 
 
 def ore_sluice():
-    t = Canvas(16, 16, 41)
-    planks(t, 0, 0, 16, 16, OAK, horizontal=False, board=8)
-    # the channel: running water over riffles, with gravel and a glint of ore
-    water = [rgb("#3f76e4"), rgb("#4f86f0"), rgb("#2f62c8")]
-    for y in range(16):
-        for x in range(3, 13):
-            t.set(x, y, water[(x + y * 2 + (y // 3)) % 3])
-        t.set(2, y, shade(OAK_DARK, 0.9))
-        t.set(13, y, shade(OAK_DARK, 0.9))
-    for y in (3, 8, 13):
-        for x in range(3, 13):
-            t.set(x, y, shade(OAK_DARK, 0.8))
-    for _ in range(14):
-        x, y = t.r.randrange(3, 13), t.r.randrange(0, 16)
-        t.set(x, y, rgb(t.r.choice(["#8a8580", "#6f6b67", "#a39e98"])))
-    for x, y, c in [(5, 9, "#d8a46a"), (10, 4, "#f2d16b"), (7, 14, "#c9c9c9")]:
-        t.set(x, y, rgb(c))
-    for y in range(16):
-        if y % 4 == 1:
-            t.set(3 + (y * 3) % 9, y, rgb("#cfe3ff"))
-    t.save("block", "ore_sluice_top.png")
-
-    side = Canvas(16, 16, 42)
-    side.rect(0, 0, 16, 16, rgb("#2b2218"), 0.04)
-    planks(side, 0, 0, 16, 5, OAK, horizontal=True, board=5)
-    outline(side, 0, 0, 16, 5, shade(OAK_DARK, 0.85))
-    # trestles under the trough, and a pile of gravel waiting
-    for x0 in (1, 12):
-        planks(side, x0, 5, 3, 11, OAK_DARK, horizontal=False, board=11)
-    for i in range(8):
-        side.set(4 + i, 5 + i, shade(OAK_DARK, 0.95))
-        side.set(11 - i, 5 + i, shade(OAK_DARK, 0.85))
-    for y in range(12, 16):
-        for x in range(4 + (15 - y), 12 - (15 - y) + 1):
-            side.set(x, y, rgb(side.r.choice(["#8a8580", "#6f6b67", "#a39e98", "#7d7873"])))
-    side.save("block", "ore_sluice_side.png")
-
-    front = Canvas(16, 16, 43)
-    front.rect(0, 0, 16, 16, rgb("#2b2218"), 0.04)
-    planks(front, 0, 0, 16, 5, OAK, horizontal=True, board=5)
-    outline(front, 0, 0, 16, 5, shade(OAK_DARK, 0.85))
-    for x0 in (1, 12):
-        planks(front, x0, 5, 3, 11, OAK_DARK, horizontal=False, board=11)
-    # the outlet: water pouring out into a pan
-    for x in range(6, 10):
-        front.set(x, 4, rgb("#1d140c"))
-    for y in range(5, 12):
-        for x in range(6, 10):
-            front.set(x, y, water[(x + y) % 3] if (x + y) % 4 else rgb("#cfe3ff"))
-    for x in range(4, 12):
-        front.set(x, 12, shade(IRON, 0.9))
-        front.set(x, 13, shade(IRON, 0.7))
-    for x in range(5, 11):
-        front.set(x, 11, water[x % 3])
-    front.save("block", "ore_sluice_front.png")
+    # glints of ore in the gravel of its bed (between its rails)
+    b = Canvas(16, 16, 41)
+    gold = ramp("#fcee4b", "#e3a23e")
+    iron = ramp("#e6c3a7", "#c79b7b")
+    copper = ramp("#e77c56", "#b4502d")
+    for x, y, col in [(5, 3, gold), (9, 6, iron), (6, 11, copper), (11, 13, gold), (4, 8, iron), (10, 2, copper)]:
+        b.set(x, y, col[0])
+        b.set(x + 1, y, col[1])
+    b.save("block", "ore_sluice_bed.png")
 
 
 def chopping_block():
-    bark = rgb("#5e4630")
-    wood = rgb("#b5915c")
+    # where its axe has bitten in: a split along the grain, chips
     t = Canvas(16, 16, 51)
-    # the cut top: rings round the heart, a crack, and an axe sunk in it
-    for y in range(16):
-        for x in range(16):
-            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-            if d > 7.2:
-                t.set(x, y, shade(bark, 0.9 + t.r.random() * 0.15))
-            else:
-                ring = int(d * 1.4) % 3
-                t.set(x, y, shade(wood, [1.05, 0.92, 0.98][ring] * (0.96 + t.r.random() * 0.06)))
-    for i in range(5):
-        t.set(8 + i // 2, 8 + i, shade(wood, 0.6))
-    # the axe: its head buried along the grain, its handle lying across
-    for x in range(4, 10):
-        t.set(x, 5, rgb("#9fa3a8"))
-        t.set(x, 6, rgb("#7d8187"))
-    t.set(3, 5, rgb("#c9ccd1"))
-    t.set(3, 6, rgb("#c9ccd1"))
-    for i in range(7):
-        t.set(9 + i // 2, 7 + i, rgb("#8d5a2b") if i % 3 else rgb("#6e4320"))
+    split = ramp("#3a2d1c", "#2e2416")
+    for x in range(3, 11):
+        t.set(x, 8, split[0] if x % 2 else split[1])
+    for i, (x, y) in enumerate([(11, 9), (12, 9), (12, 10), (13, 11)]):
+        t.set(x, y, split[i % 2])
+    for x, y in [(2, 3), (13, 4), (4, 13)]:
+        t.set(x, y, OAK[0])
     t.save("block", "chopping_block_top.png")
-
-    def stump(c):
-        for y in range(16):
-            for x in range(16):
-                ridge = (x * 5 + (y // 4) * 3) % 7
-                c.set(x, y, shade(bark, (1.12 if ridge == 0 else 0.86 if ridge == 3 else 1.0) * (0.92 + c.r.random() * 0.12)))
-        # moss at the foot
-        for x in range(16):
-            if c.r.random() < 0.45:
-                c.set(x, 15, rgb("#5f7f34"))
-            if c.r.random() < 0.2:
-                c.set(x, 14, rgb("#6d8f3a"))
-
-    side = Canvas(16, 16, 52)
-    stump(side)
-    side.save("block", "chopping_block_side.png")
-    front = Canvas(16, 16, 53)
-    stump(front)
-    # the axe's handle hangs over this side, and chips lie at its foot
-    for y in range(0, 9):
-        front.set(10, y, rgb("#8d5a2b") if y % 3 else rgb("#6e4320"))
-    for x, y in [(3, 13), (5, 14), (12, 13), (13, 14)]:
-        front.set(x, y, shade(wood, 1.05))
-    front.save("block", "chopping_block_front.png")
 
 
 # ---------------------------------------------------------------------------------------------------------- outfits
@@ -395,15 +275,14 @@ def faces(u, v, w, h, d):
 
 HAT = faces(32, 0, 8, 10, 8)
 RIM = faces(30, 47, 16, 16, 1)
-BODY = faces(16, 20, 8, 12, 6)
 ROBE = faces(0, 38, 8, 20, 6)
 ARMS = faces(44, 22, 4, 8, 4)
 HANDS = faces(40, 38, 8, 4, 4)
-LEGS = faces(0, 22, 4, 12, 4)
+SIDES = ("front", "right", "left", "back")
 
 
 def paint(c, face, fn):
-    """Paints every pixel of {face} by fn(i, j, w, h) -> colour or None (left clear)."""
+    """Paints {face} by fn(i, j, w, h): a colour, or None (left bare: the villager's own robe shows)."""
     x0, y0, w, h = face
     for j in range(h):
         for i in range(w):
@@ -412,239 +291,223 @@ def paint(c, face, fn):
                 c.set(x0 + i, y0 + j, col)
 
 
-def cloth(c, base, j=0.06):
-    return lambda i, jj, w, h: shade(base, 1.0 + (c.r.random() * 2 - 1) * j)
+def at(face, i, j):
+    return face[0] + i, face[1] + j
 
 
-def around(c, box, fn, sides=("front", "right", "left", "back")):
-    for s in sides:
-        paint(c, box[s], fn)
+def cloth(c, r, j, h, i=None, w=None):
+    """Cloth of ramp {r}: lighter at its top, darker toward its hem and its edges, with the game's grain."""
+    t = 1 if j == 0 else 2
+    if j >= h - 1:
+        t = 3
+    if i is not None and w is not None and (i == 0 or i == w - 1):
+        t = min(4, t + 1)
+    return c.tone(r, t)
 
 
-def speckle(c, box, side, col, n, rows=None):
-    x0, y0, w, h = box[side]
-    for _ in range(n):
-        i, j = c.r.randrange(w), c.r.randrange(h if rows is None else rows[1]) if rows is None else c.r.randrange(rows[0], rows[1])
-        c.set(x0 + i, y0 + j, col)
+def band(c, face, row, r, buckle=None):
+    """A belt or tie round {face} at {row}."""
+    paint(c, face, lambda i, j, w, h: c.tone(r, 2 if i % 3 else 3, 0.1) if j == row else None)
+    if buckle:
+        x, y = at(face, face[2] // 2 - 1, row)
+        c.set(x, y, buckle[1])
+        c.set(x + 1, y, buckle[2])
 
 
 def baker():
     c = Canvas(64, 64, 101)
-    white = rgb("#f2efe6")
-    cream = rgb("#e4dccb")
-    # a puffed baker's cap: its crown, and a band round the head
-    paint(c, HAT["top"], lambda i, j, w, h: shade(white, 1.04 if (i + j) % 3 else 0.93))
-    for s in ("front", "right", "left", "back"):
-        paint(c, HAT[s], lambda i, j, w, h: (shade(white, 1.02 - 0.03 * j + (0.04 if (i + j) % 3 == 0 else 0)) if j < 3
-                                            else shade(cream, 0.9) if j == 3 else None))
-    # a white jacket under an apron, flour on it
-    around(c, BODY, cloth(c, white, 0.04))
-    paint(c, BODY["top"], cloth(c, white, 0.04))
-    around(c, ROBE, lambda i, j, w, h: shade(white, 0.97 + c.r.random() * 0.05) if j < 19 else shade(cream, 0.85))
-    paint(c, ROBE["top"], cloth(c, white, 0.04))
-    # the apron: cream, from the chest to the knees, its strings round the waist; buttons above it
-    paint(c, ROBE["front"], lambda i, j, w, h: (shade(cream, 0.98 + c.r.random() * 0.05) if 1 <= i <= 6 and 4 <= j <= 17
-                                               else shade(rgb("#b7aa8f"), 1.0) if j == 7 else None))
+    # a baker's cap, puffed at the crown, banded round the head
+    paint(c, HAT["top"], lambda i, j, w, h: c.tone(WHITE, 0 if 2 <= i <= 5 and 2 <= j <= 5 else 1 if 1 <= i <= 6 and 1 <= j <= 6 else 2))
+    for s in SIDES:
+        paint(c, HAT[s], lambda i, j, w, h: (c.tone(WHITE, 1 if j == 0 else 2) if j < 3 else c.tone(WHITE, 3, 0.1) if j == 3 else None))
+    # a white apron: a bib, a long skirt, straps over the shoulders and a tie round the back
+    def apron(i, j, w, h):
+        if 1 <= j <= 6 and 2 <= i <= 5:
+            return cloth(c, WHITE, j - 1, 6, i - 2, 4) if j > 1 else c.tone(WHITE, 1)
+        if 7 <= j <= 17 and 1 <= i <= 6:
+            return WHITE[4] if j == 17 or i in (1, 6) else c.tone(WHITE, 1 if j < 9 else 2)
+        return None
+    paint(c, ROBE["front"], apron)
+    paint(c, ROBE["top"], lambda i, j, w, h: c.tone(WHITE, 2) if i in (2, 5) else None)
+    paint(c, ROBE["back"], lambda i, j, w, h: c.tone(WHITE, 2) if (i in (2, 5) and j < 7) else None)
     for s in ("right", "left", "back"):
-        paint(c, ROBE[s], lambda i, j, w, h: shade(rgb("#b7aa8f"), 1.0) if j == 7 else None)
-    paint(c, ROBE["back"], lambda i, j, w, h: rgb("#b7aa8f") if (i, j) in ((3, 8), (4, 8), (2, 9), (5, 9)) else None)
-    for j in (1, 2):
-        c.set(ROBE["front"][0] + 2, ROBE["front"][1] + j, rgb("#c9b48a"))
-        c.set(ROBE["front"][0] + 5, ROBE["front"][1] + j, rgb("#c9b48a"))
-    # flour, and a pocket with a wooden spoon in it
-    for _ in range(7):
-        c.set(ROBE["front"][0] + c.r.randrange(1, 7), ROBE["front"][1] + c.r.randrange(4, 17), rgb("#fffdf7"))
-    for i in range(2, 5):
-        c.set(ROBE["front"][0] + i, ROBE["front"][1] + 11, rgb("#b7aa8f"))
-    c.set(ROBE["front"][0] + 3, ROBE["front"][1] + 9, rgb("#9c6a3a"))
-    c.set(ROBE["front"][0] + 3, ROBE["front"][1] + 10, rgb("#9c6a3a"))
-    # sleeves rolled up: white above, cuffs folded
-    around(c, ARMS, lambda i, j, w, h: shade(white, 0.98 + c.r.random() * 0.04) if j < 5 else shade(cream, 0.88) if j == 5 else None)
-    paint(c, ARMS["top"], cloth(c, white, 0.03))
-    c.save("entity", "villager", "profession", "baker.png")
-    c.save("entity", "zombie_villager", "profession", "baker.png")
+        band(c, ROBE[s], 7, WHITE)
+    for i, j in [(3, 8), (4, 8), (2, 9), (5, 9)]:
+        c.set(*at(ROBE["back"], i, j), WHITE[3])
+    # a pocket with a wooden spoon, and flour about it
+    for i in range(2, 6):
+        c.set(*at(ROBE["front"], i, 12), WHITE[3])
+    c.set(*at(ROBE["front"], 4, 10), OAK[1])
+    c.set(*at(ROBE["front"], 4, 11), OAK[3])
+    c.set(*at(ROBE["front"], 3, 13), WHITE[3])
+    for _ in range(4):
+        x, y = at(ROBE["front"], c.r.randrange(2, 6), c.r.randrange(8, 16))
+        c.set(x, y, WHITE[0])
+    # flour on the hands
+    for _ in range(5):
+        x, y = at(HANDS["front"], c.r.randrange(0, 8), c.r.randrange(0, 4))
+        c.set(x, y, WHITE[1])
+    save_outfit(c, "baker")
 
 
 def carpenter():
     c = Canvas(64, 64, 102)
-    leather = rgb("#7a4f2c")
-    shirt = rgb("#4f6e8a")
-    cap = rgb("#6b5a45")
-    # a flat cap, its crown and a little of its sides, and a pencil tucked behind an ear
-    paint(c, HAT["top"], lambda i, j, w, h: shade(cap, 1.06 if j < 3 else 0.98) if not (i == 3 and j % 2 == 0) else shade(cap, 0.85))
-    for s in ("front", "right", "left", "back"):
-        paint(c, HAT[s], lambda i, j, w, h: shade(cap, 0.95 - 0.06 * j) if j < 2 else None)
-    for j in range(2, 4):
-        c.set(HAT["right"][0] + 5, HAT["right"][1] + j, rgb("#e2b93b"))
-    c.set(HAT["right"][0] + 5, HAT["right"][1] + 4, rgb("#3a3a3a"))
-    # a blue work shirt
-    around(c, BODY, cloth(c, shirt, 0.05))
-    paint(c, BODY["top"], cloth(c, shirt, 0.05))
-    around(c, ROBE, lambda i, j, w, h: shade(shirt, 0.95 + c.r.random() * 0.07) if j < 12 else shade(rgb("#5a4632"), 0.95 + c.r.random() * 0.06))
-    paint(c, ROBE["top"], cloth(c, shirt, 0.05))
-    # a leather apron, stitched, with a tool belt round the waist: a hammer, a folding rule, nails
-    paint(c, ROBE["front"], lambda i, j, w, h: (shade(leather, 0.95 + c.r.random() * 0.1) if 1 <= i <= 6 and 2 <= j <= 18 else None))
-    paint(c, ROBE["front"], lambda i, j, w, h: shade(leather, 0.7) if (i in (1, 6) and 2 <= j <= 18 and j % 2 == 0) else None)
-    for s in ("front", "right", "left", "back"):
-        paint(c, ROBE[s], lambda i, j, w, h: (shade(rgb("#3e2a18"), 1.0) if j in (9, 10) else None))
-    fx, fy = ROBE["front"][0], ROBE["front"][1]
-    for j in range(11, 15):
-        c.set(fx + 1, fy + j, rgb("#8d5a2b"))
-    c.set(fx + 0, fy + 11, IRON)
-    c.set(fx + 1, fy + 11, IRON)
-    c.set(fx + 2, fy + 11, IRON)
-    for j in range(10, 14):
-        c.set(fx + 6, fy + j, rgb("#e7c64a") if j % 2 else rgb("#2f2f2f"))
-    for i in range(3, 6):
-        c.set(fx + i, fy + 12, rgb("#9fa3a8"))
-    for _ in range(6):
-        c.set(fx + c.r.randrange(1, 7), fy + c.r.randrange(13, 19), rgb("#e6cf9a"))
-    # shirt sleeves rolled to the elbow
-    around(c, ARMS, lambda i, j, w, h: shade(shirt, 0.96 + c.r.random() * 0.06) if j < 4 else shade(shirt, 0.78) if j == 4 else None)
-    paint(c, ARMS["top"], cloth(c, shirt, 0.05))
-    c.save("entity", "villager", "profession", "carpenter.png")
-    c.save("entity", "zombie_villager", "profession", "carpenter.png")
+    # a stub of pencil behind the ear
+    c.set(*at(HAT["right"], 3, 4), ramp("#e89a9a")[0])
+    c.set(*at(HAT["right"], 4, 4), PENCIL[1])
+    c.set(*at(HAT["right"], 5, 4), PENCIL[2])
+    c.set(*at(HAT["right"], 6, 4), BLACK[1])
+    # a leather tool apron, from the waist, with its pockets
+    def apron(i, j, w, h):
+        if 9 <= j <= 17 and 1 <= i <= 6:
+            if j == 17 or i in (1, 6):
+                return LEATHER[4]
+            if j == 12 or (j > 12 and i == 3):
+                return LEATHER[3]
+            return c.tone(LEATHER, 1 if j < 12 else 2)
+        return None
+    paint(c, ROBE["front"], apron)
+    for s in SIDES:
+        band(c, ROBE[s], 9, LEATHER, buckle=IRON if s == "front" else None)
+    # tools in the pockets: a hammer, a folding rule; nails
+    c.set(*at(ROBE["front"], 2, 10), OAK_DARK[1])
+    c.set(*at(ROBE["front"], 2, 11), OAK_DARK[2])
+    for i in (1, 2, 3):
+        c.set(*at(ROBE["front"], i, 8), IRON[1] if i != 3 else IRON[3])
+    for j in range(8, 12):
+        c.set(*at(ROBE["front"], 5, j), PENCIL[1] if j % 2 else BLACK[1])
+    for i in (4, 5):
+        c.set(*at(ROBE["front"], i, 14), IRON[2])
+    for _ in range(4):
+        x, y = at(ROBE["front"], c.r.randrange(2, 6), c.r.randrange(13, 17))
+        c.set(x, y, OAK[0])
+    save_outfit(c, "carpenter")
 
 
 def beekeeper():
     c = Canvas(64, 64, 103)
-    suit = rgb("#efe7cf")
-    gold = rgb("#e0a526")
-    straw = rgb("#e8dcb0")
-    net = rgb("#3c3c38")
-    # a wide-brimmed hat with a veil hanging from it to the shoulders
-    paint(c, HAT["top"], lambda i, j, w, h: shade(straw, 1.0 + (0.05 if (i * 3 + j) % 4 == 0 else 0)))
-    for s in ("front", "right", "left", "back"):
-        paint(c, HAT[s], lambda i, j, w, h: (shade(straw, 0.96 - 0.03 * j) if j < 2 else shade(gold, 0.9) if j == 2
-                                            else (net if (i + j) % 2 == 0 or j == 9 else None)))
-    cx, cy = RIM["front"][0], RIM["front"][1]
+    # a broad hat, its band honey-coloured, a veil of fine net hanging from it all round
+    paint(c, HAT["top"], lambda i, j, w, h: c.tone(CREAM, 1 if 1 <= i <= 6 and 1 <= j <= 6 else 2))
+    for s in SIDES:
+        paint(c, HAT[s], lambda i, j, w, h: (c.tone(CREAM, 1 if j == 0 else 2) if j < 2 else c.tone(HONEY, 2, 0.1) if j == 2
+                                            else BLACK[1] if j == 9 else BLACK[2] if (i + j) % 2 == 0 else None))
+    rx, ry, rw, rh = RIM["front"]
     for j in range(16):
         for i in range(16):
-            d = ((i - 7.5) ** 2 + (j - 7.5) ** 2) ** 0.5
-            if 4.6 <= d < 7.8:
-                c.set(cx + i, cy + j, shade(straw, 0.88 + 0.12 * ((i + j) % 3 == 0) - 0.06 * (d > 7.0)))
-    # the suit, pale, gold trims at the collar and the hem, a bee on the chest
-    around(c, BODY, cloth(c, suit, 0.04))
-    paint(c, BODY["top"], cloth(c, suit, 0.04))
-    around(c, ROBE, lambda i, j, w, h: shade(gold, 0.95) if j in (0, 19) else shade(suit, 0.96 + c.r.random() * 0.06))
-    paint(c, ROBE["top"], cloth(c, suit, 0.04))
-    fx, fy = ROBE["front"][0], ROBE["front"][1]
-    for i, j, col in [(3, 4, "#f2c230"), (4, 4, "#2a2a2a"), (5, 4, "#f2c230"), (3, 5, "#2a2a2a"), (4, 5, "#f2c230"), (5, 5, "#2a2a2a"),
-                      (2, 3, "#dfe8f2"), (6, 3, "#dfe8f2")]:
-        c.set(fx + i, fy + j, rgb(col))
-    for j in range(8, 18):
-        c.set(fx + 4, fy + j, shade(suit, 0.82))
-    # a zip down the front, and gloves
-    around(c, ARMS, lambda i, j, w, h: shade(suit, 0.95 + c.r.random() * 0.06))
-    paint(c, ARMS["top"], cloth(c, suit, 0.04))
-    around(c, HANDS, lambda i, j, w, h: shade(gold, 0.85 + c.r.random() * 0.1))
-    paint(c, HANDS["top"], lambda i, j, w, h: shade(gold, 0.9))
-    paint(c, HANDS["bottom"], lambda i, j, w, h: shade(gold, 0.8))
-    c.save("entity", "villager", "profession", "beekeeper.png")
-    c.save("entity", "zombie_villager", "profession", "beekeeper.png")
+            corner = min(i, 15 - i) + min(j, 15 - j)
+            if corner < 3:
+                continue
+            edge = min(i, 15 - i, j, 15 - j)
+            c.set(rx + i, ry + j, c.tone(CREAM, 4 if edge == 0 else 3 if edge == 1 else 2, 0.15))
+    # a pale suit over the robe, zipped up the front, honey at the hem; a bee on the chest
+    for s in SIDES:
+        paint(c, ROBE[s], lambda i, j, w, h: CREAM[3] if j == 19 else c.tone(CREAM, 1 if j < 2 else 2))
+    paint(c, ROBE["top"], lambda i, j, w, h: c.tone(CREAM, 1))
+    for j in range(2, 18):
+        c.set(*at(ROBE["front"], 4, j), CREAM[3] if j % 2 else IRON[3])
+    for i in range(8):
+        c.set(*at(ROBE["front"], i, 18), HONEY[2])
+        c.set(*at(ROBE["back"], i, 18), HONEY[2])
+    for i, j, col in [(1, 4, YELLOW[1]), (2, 4, BLACK[2]), (1, 5, BLACK[2]), (2, 5, YELLOW[1]), (0, 3, WHITE[1]), (3, 3, WHITE[1])]:
+        c.set(*at(ROBE["front"], i, j), col)
+    for s in SIDES:
+        paint(c, ARMS[s], lambda i, j, w, h: c.tone(CREAM, 2))
+    paint(c, ARMS["top"], lambda i, j, w, h: c.tone(CREAM, 1))
+    # long gloves
+    for s in SIDES + ("top", "bottom"):
+        paint(c, HANDS[s], lambda i, j, w, h: c.tone(HONEY, 3 if j < 3 else 4, 0.2))
+    save_outfit(c, "beekeeper")
 
 
 def miner():
     c = Canvas(64, 64, 104)
-    yellow = rgb("#e8b923")
-    overall = rgb("#3f4f63")
-    soot = rgb("#2a2a2c")
-    # a hard hat with a lamp on its front, and a brim all round
-    paint(c, HAT["top"], lambda i, j, w, h: shade(yellow, 1.12 if (i in (3, 4)) else 1.0 - 0.02 * abs(j - 3)))
-    for s in ("front", "right", "left", "back"):
-        paint(c, HAT[s], lambda i, j, w, h: shade(yellow, 1.0 - 0.05 * j) if j < 3 else None)
-    hx, hy = HAT["front"][0], HAT["front"][1]
+    # a hard hat, a ridge down its crown, a lamp at its front
+    paint(c, HAT["top"], lambda i, j, w, h: c.tone(YELLOW, 0 if i in (3, 4) else 1 if 1 <= i <= 6 else 2, 0.1))
+    for s in SIDES:
+        paint(c, HAT[s], lambda i, j, w, h: (c.tone(YELLOW, 1 if j == 0 else 2, 0.1) if j < 3 else YELLOW[4] if j == 3 else None))
     for i in (3, 4):
-        c.set(hx + i, hy + 0, rgb("#b9bcc0"))
-        c.set(hx + i, hy + 1, rgb("#fff3a0"))
-        c.set(hx + i, hy + 2, rgb("#b9bcc0"))
-    c.set(hx + 2, hy + 1, rgb("#8e9196"))
-    c.set(hx + 5, hy + 1, rgb("#8e9196"))
-    cx, cy = RIM["front"][0], RIM["front"][1]
-    for j in range(16):
-        for i in range(16):
-            if 3 <= i <= 12 and 3 <= j <= 12 and not (4 <= i <= 11 and 4 <= j <= 11):
-                c.set(cx + i, cy + j, shade(yellow, 0.88))
-    # overalls with straps over a grey shirt, dusty with coal
-    shirt = rgb("#77746e")
-    around(c, BODY, cloth(c, shirt, 0.06))
-    paint(c, BODY["top"], cloth(c, shirt, 0.06))
-    around(c, ROBE, lambda i, j, w, h: shade(overall, 0.94 + c.r.random() * 0.1) if j >= 6 else shade(shirt, 0.95 + c.r.random() * 0.08))
-    paint(c, ROBE["top"], cloth(c, shirt, 0.06))
-    paint(c, ROBE["front"], lambda i, j, w, h: shade(overall, 0.96) if (i in (1, 6) and j < 6) or (1 <= i <= 6 and 3 <= j < 6) else None)
-    paint(c, ROBE["back"], lambda i, j, w, h: shade(overall, 0.92) if (i in (2, 5) and j < 6) else None)
-    fx, fy = ROBE["front"][0], ROBE["front"][1]
-    c.set(fx + 1, fy + 3, rgb("#c9c9c9"))
-    c.set(fx + 6, fy + 3, rgb("#c9c9c9"))
-    # a belt with a lamp battery, and a pocket
-    for s in ("front", "right", "left", "back"):
-        paint(c, ROBE[s], lambda i, j, w, h: shade(rgb("#3b2c1e"), 1.0) if j == 9 else None)
-    c.set(fx + 5, fy + 9, rgb("#c0a040"))
-    for i in range(2, 4):
-        for j in range(9, 12):
-            c.set(ROBE["right"][0] + i, ROBE["right"][1] + j, rgb("#2b2b2b"))
-    for i in range(2, 5):
-        c.set(fx + i, fy + 12, shade(overall, 0.75))
-    for s in ("front", "right", "left", "back"):
-        x0, y0, w, h = ROBE[s]
-        for _ in range(8):
-            c.set(x0 + c.r.randrange(w), y0 + c.r.randrange(h), soot)
-    around(c, ARMS, lambda i, j, w, h: shade(shirt, 0.92 + c.r.random() * 0.08) if j < 6 else shade(soot, 1.1))
-    paint(c, ARMS["top"], cloth(c, shirt, 0.06))
-    c.save("entity", "villager", "profession", "miner.png")
-    c.save("entity", "zombie_villager", "profession", "miner.png")
+        c.set(*at(HAT["front"], i, 0), IRON[3])
+        c.set(*at(HAT["front"], i, 1), ramp("#fffbd8")[0])
+        c.set(*at(HAT["front"], i, 2), IRON[3])
+    c.set(*at(HAT["front"], 2, 1), IRON[4])
+    c.set(*at(HAT["front"], 5, 1), IRON[4])
+    # overalls: a bib and straps over the shoulders, the legs below the belt
+    def front(i, j, w, h):
+        if j < 3:
+            return c.tone(DENIM, 2) if i in (1, 6) else None
+        if j < 9:
+            return c.tone(DENIM, 2 if 1 <= i <= 6 else 3) if 1 <= i <= 6 else None
+        return cloth(c, DENIM, j - 9, 11, i, w)
+    paint(c, ROBE["front"], front)
+    paint(c, ROBE["top"], lambda i, j, w, h: c.tone(DENIM, 2) if i in (1, 6) else None)
+    paint(c, ROBE["back"], lambda i, j, w, h: (c.tone(DENIM, 2) if (j < 9 and (i == 1 + j * 5 // 8 or i == 6 - j * 5 // 8)) else
+                                              cloth(c, DENIM, j - 9, 11, i, w) if j >= 9 else None))
+    for s in ("right", "left"):
+        paint(c, ROBE[s], lambda i, j, w, h: cloth(c, DENIM, j - 9, 11, i, w) if j >= 9 else None)
+    for s in SIDES:
+        band(c, ROBE[s], 9, LEATHER, buckle=IRON if s == "front" else None)
+    c.set(*at(ROBE["front"], 1, 3), IRON[1])
+    c.set(*at(ROBE["front"], 6, 3), IRON[1])
+    for i in range(2, 6):
+        c.set(*at(ROBE["front"], i, 5), DENIM[4])
+    # the lamp's battery on the belt, patched knees, coal dust
+    for j in (10, 11):
+        c.set(*at(ROBE["back"], 3, j), BLACK[1])
+        c.set(*at(ROBE["back"], 4, j), BLACK[2])
+    for s in ("front", "back"):
+        for i in (1, 2, 5, 6):
+            c.set(*at(ROBE[s], i, 14), DENIM[0])
+    for s in SIDES:
+        for _ in range(5):
+            x0, y0, w, h = ROBE[s]
+            c.set(x0 + c.r.randrange(w), y0 + c.r.randrange(4, h), SOOT[1])
+    save_outfit(c, "miner")
 
 
 def lumberjack():
     c = Canvas(64, 64, 105)
-    red = rgb("#a8322d")
-    black = rgb("#27211f")
-    beanie = rgb("#3f5c3a")
-    denim = rgb("#3b4f6b")
-    leather = rgb("#6b4526")
+    # a knitted cap, ribbed, its brim turned up, a bobble on top
+    paint(c, HAT["top"], lambda i, j, w, h: WHITE[1] if 3 <= i <= 4 and 3 <= j <= 4 else KNIT[1 if i % 2 else 3])
+    for s in SIDES:
+        paint(c, HAT[s], lambda i, j, w, h: (KNIT[1 if i % 2 else 3] if j < 2 else KNIT[0 if i % 2 else 2] if j == 2 else None))
 
-    def plaid(i, j, w, h):
-        # a red and black check
-        a = (i // 2) % 2
-        b = (j // 2) % 2
-        col = red if a == b == 0 else black if a == b == 1 else mix(red, black, 0.45)
-        return shade(col, 0.95 + c.r.random() * 0.08)
+    def plaid(i, j):
+        # a red and black check, as flannel is woven
+        a = (i % 4) >= 2
+        b = (j % 4) >= 2
+        if a and b:
+            return c.tone(BLACK, 2, 0.1)
+        if a or b:
+            return c.tone(RED, 3, 0.1) if (i + j) % 2 else c.tone(BLACK, 1, 0.1)
+        return c.tone(RED, 1 if j % 4 == 0 else 2, 0.12)
 
-    # a knitted cap, rolled at the brim, with a bobble on top
-    paint(c, HAT["top"], lambda i, j, w, h: rgb("#d8d2c0") if 3 <= i <= 4 and 3 <= j <= 4 else shade(beanie, 1.0 + (0.06 if (i + j) % 2 else -0.04)))
-    for s in ("front", "right", "left", "back"):
-        paint(c, HAT[s], lambda i, j, w, h: (shade(beanie, 1.0 + (0.06 if i % 2 else -0.05)) if j < 2
-                                            else shade(beanie, 0.78 + (0.05 if i % 2 else 0)) if j == 2 else None))
-    # a check flannel shirt
-    around(c, BODY, plaid)
-    paint(c, BODY["top"], plaid)
-    around(c, ROBE, lambda i, j, w, h: plaid(i, j, w, h) if j < 11 else shade(denim, 0.92 + c.r.random() * 0.1))
-    paint(c, ROBE["top"], plaid)
-    # braces over it, and a belt with a hatchet hung from it
-    paint(c, ROBE["front"], lambda i, j, w, h: shade(leather, 0.95) if i in (1, 6) and j < 11 else None)
-    paint(c, ROBE["back"], lambda i, j, w, h: shade(leather, 0.9) if (i in (2, 5) and j < 11) or (j == 4 and 2 <= i <= 5) else None)
-    for s in ("front", "right", "left", "back"):
-        paint(c, ROBE[s], lambda i, j, w, h: shade(rgb("#2e2116"), 1.0) if j == 11 else None)
-    fx, fy = ROBE["front"][0], ROBE["front"][1]
-    c.set(fx + 1, fy + 11, rgb("#c0a040"))
-    c.set(fx + 6, fy + 11, rgb("#c0a040"))
-    rx, ry = ROBE["left"][0], ROBE["left"][1]
-    for j in range(12, 17):
-        c.set(rx + 3, ry + j, rgb("#8d5a2b"))
-    c.set(rx + 2, ry + 12, rgb("#9fa3a8"))
-    c.set(rx + 2, ry + 13, rgb("#9fa3a8"))
-    c.set(rx + 1, ry + 12, rgb("#c9ccd1"))
-    # wood chips on the trousers
-    for _ in range(5):
-        c.set(fx + c.r.randrange(0, 8), fy + c.r.randrange(13, 19), rgb("#d9b77c"))
-    # plaid sleeves, and leather work gloves
-    around(c, ARMS, lambda i, j, w, h: plaid(i, j, w, h))
-    paint(c, ARMS["top"], plaid)
-    around(c, HANDS, lambda i, j, w, h: shade(leather, 0.9 + c.r.random() * 0.12))
-    paint(c, HANDS["top"], lambda i, j, w, h: shade(leather, 0.95))
-    paint(c, HANDS["bottom"], lambda i, j, w, h: shade(leather, 0.85))
-    c.save("entity", "villager", "profession", "lumberjack.png")
-    c.save("entity", "zombie_villager", "profession", "lumberjack.png")
+    # a flannel shirt (the robe below the belt left bare), braces over it
+    for s in SIDES:
+        paint(c, ROBE[s], lambda i, j, w, h: plaid(i, j) if j < 10 else None)
+    paint(c, ROBE["top"], lambda i, j, w, h: plaid(i, j))
+    paint(c, ROBE["front"], lambda i, j, w, h: c.tone(LEATHER, 2, 0.1) if i in (1, 6) and j < 10 else None)
+    paint(c, ROBE["back"], lambda i, j, w, h: c.tone(LEATHER, 2, 0.1) if j < 10 and (i == 1 + j * 5 // 9 or i == 6 - j * 5 // 9) else None)
+    paint(c, ROBE["top"], lambda i, j, w, h: c.tone(LEATHER, 2, 0.1) if i in (1, 6) else None)
+    for s in SIDES:
+        band(c, ROBE[s], 10, LEATHER, buckle=IRON if s == "front" else None)
+    # a hatchet hung at the hip
+    for j in range(11, 15):
+        c.set(*at(ROBE["left"], 3, j), OAK_DARK[1])
+    c.set(*at(ROBE["left"], 2, 11), IRON[1])
+    c.set(*at(ROBE["left"], 2, 12), IRON[3])
+    c.set(*at(ROBE["left"], 1, 11), IRON[2])
+    # flannel sleeves, leather gloves
+    for s in SIDES:
+        paint(c, ARMS[s], lambda i, j, w, h: plaid(i, j))
+    paint(c, ARMS["top"], lambda i, j, w, h: plaid(i, j))
+    for s in SIDES + ("top", "bottom"):
+        paint(c, HANDS[s], lambda i, j, w, h: c.tone(LEATHER, 1 if j == 0 else 2, 0.2))
+    save_outfit(c, "lumberjack")
+
+
+def save_outfit(c, job):
+    c.save("entity", "villager", "profession", job + ".png")
+    c.save("entity", "zombie_villager", "profession", job + ".png")
 
 
 if __name__ == "__main__":

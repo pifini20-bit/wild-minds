@@ -59,7 +59,7 @@ Each has its own workstation, outfit and trades at all five levels:
 | Miner | Ore Sluice (splashes) | iron bars and gravel in planks, on two sticks |
 | Lumberjack | Chopping Block | any axe on top of any log |
 
-The workstations are under Functional Blocks in creative. A jobless villager takes one up like any other workstation. All the art (blocks and outfits) was drawn for this mod; `tools/textures.py` draws it again.
+The workstations are under Functional Blocks in creative. A jobless villager takes one up like any other workstation. They look like part of the game: each is built from the game's own textures (bricks, oak planks and logs, a barrel, spruce planks, real water that takes the colour of the water nearby) with its own details drawn over them in the game's colours: the oven's fire and chimney, the bench's tools, drawer and vice, the extractor's honeycomb frames and tap, the sluice's trough and glints of ore, and an axe sunk in the chopping block. The outfits follow the game's own villager outfits: aprons, belts, braces, hats and tools over each villager's own robe, in the game's colours. The art drawn for this mod is drawn by `tools/textures.py`, and `tools/data.py` writes the models.
 
 ### At most two of each job
 
