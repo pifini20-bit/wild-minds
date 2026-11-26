@@ -142,6 +142,17 @@ public final class ChatTalk {
          }
       }
 
+      if (!v.isSleeping() && !v.getBrain().isActive(Activity.PANIC) && s.rudeness < 3) {
+         // its work: ordering something, what it makes, how an order is coming along (answered as it is, model or not)
+         String work = com.wildminds.job.Orders.heard(v, p, text, norm);
+         if (work != null) {
+            PENDING.add(new Pending(v, p, work, now + 15L + Math.min(30L, work.length() / 3L)));
+            s.history.add(new LocalModel.Line("user", text));
+            s.history.add(new LocalModel.Line("assistant", work));
+            return;
+         }
+      }
+
       if (LocalModel.usable() && !v.isSleeping() && !v.getBrain().isActive(Activity.PANIC) && s.rudeness < 3) {
          // anything at all: the language model answers, as this villager
          if (s.waiting) {
@@ -381,6 +392,11 @@ public final class ChatTalk {
    /** Tests (and anything else on the server) hear every answer a villager gives in a conversation. */
    public static final List<java.util.function.BiConsumer<Villager, String>> ANSWERED = new ArrayList<>();
 
+   /** Says something in its own voice: over its head, and in chat to those near (its work, a gift's thanks...). */
+   public static void speak(Villager v, String text) {
+      say(v, text);
+   }
+
    /** Says an answer: over its head, and in chat to those near. */
    static void say(Villager v, String text) {
       for (var l : ANSWERED) {
@@ -394,7 +410,7 @@ public final class ChatTalk {
       }
 
       Component line = Component.literal(Names.of(v)).withStyle(ChatFormatting.GOLD)
-         .append(Component.literal(" (").withStyle(ChatFormatting.DARK_GRAY)).append(Status.job(v).copy().withStyle(ChatFormatting.GRAY))
+         .append(Component.literal(" (").withStyle(ChatFormatting.DARK_GRAY)).append(com.wildminds.job.Workshop.job(v).copy().withStyle(ChatFormatting.GRAY))
          .append(Component.literal("): ").withStyle(ChatFormatting.DARK_GRAY)).append(Component.literal(text).withStyle(ChatFormatting.WHITE));
       for (ServerPlayer p : level.players()) {
          if (p.distanceTo(v) < HEARD_WITHIN) {
@@ -852,6 +868,10 @@ public final class ChatTalk {
          case "mason" -> "I'm a mason. Stone, bricks, everything sturdy. Want some?";
          case "cartographer" -> "Cartographer! I make maps. Some lead to treasure... Want one?";
          case "shepherd" -> "Shepherd. Wool in every colour. Want some?";
+         case "baker" -> "I'm the baker! Bread, cookies, cakes, all fresh from my oven. Hungry?";
+         case "carpenter" -> "Carpenter. Chests, doors, ladders, barrels... if it's wood, I make it. Need something built?";
+         case "beekeeper" -> "I keep the bees. Honey, honeycomb, candles. Don't worry, they're friendly. Mostly.";
+         case "miner" -> "Miner. I wash gravel at my sluice for coal, iron, gold... even a diamond, now and then.";
          case "nitwit" -> "Me? I, uh... I look at things. Mostly rocks.";
          default -> "I don't have a trade yet. I'm still looking for a workstation.";
       };

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "H": "minecraft:honeycomb",
+    "B": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    "PHP",
+    "PBP",
+    "PPP"
+  ],
+  "result": {
+    "id": "wildminds:honey_extractor"
+  }
+}

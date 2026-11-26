@@ -8,5 +8,13 @@
   "commands.wildminds.mind.talking": "talking with %s",
   "commands.wildminds.ai.status": "Wild Minds AI: %s at %s, model %s: %s",
   "commands.wildminds.ai.checking": "Wild Minds AI: looking for the model server...",
-  "commands.wildminds.ai.downloading": "Wild Minds AI: downloading %s (see /wildminds ai for progress)"
+  "commands.wildminds.ai.downloading": "Wild Minds AI: downloading %s (see /wildminds ai for progress)",
+  "block.wildminds.bread_oven": "Bread Oven",
+  "block.wildminds.joinery_bench": "Joinery Bench",
+  "block.wildminds.honey_extractor": "Honey Extractor",
+  "block.wildminds.ore_sluice": "Ore Sluice",
+  "entity.wildminds.villager.baker": "Baker",
+  "entity.wildminds.villager.carpenter": "Carpenter",
+  "entity.wildminds.villager.beekeeper": "Beekeeper",
+  "entity.wildminds.villager.miner": "Miner"
 }

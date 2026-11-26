@@ -8,5 +8,13 @@
   "commands.wildminds.mind.talking": "im Gespräch mit %s",
   "commands.wildminds.ai.status": "Wild Minds KI: %s unter %s, Modell %s: %s",
   "commands.wildminds.ai.checking": "Wild Minds KI: suche den Modellserver...",
-  "commands.wildminds.ai.downloading": "Wild Minds KI: lade %s herunter (Fortschritt: /wildminds ai)"
+  "commands.wildminds.ai.downloading": "Wild Minds KI: lade %s herunter (Fortschritt: /wildminds ai)",
+  "block.wildminds.bread_oven": "Brotofen",
+  "block.wildminds.joinery_bench": "Hobelbank",
+  "block.wildminds.honey_extractor": "Honigschleuder",
+  "block.wildminds.ore_sluice": "Erzwaschrinne",
+  "entity.wildminds.villager.baker": "Bäcker",
+  "entity.wildminds.villager.carpenter": "Zimmermann",
+  "entity.wildminds.villager.beekeeper": "Imker",
+  "entity.wildminds.villager.miner": "Bergmann"
 }

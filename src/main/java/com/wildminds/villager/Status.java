@@ -46,14 +46,7 @@ public final class Status {
 
    /** Its trade, as the game names it. */
    static Component job(Villager v) {
-      if (v.isBaby()) {
-         return Component.literal("Child");
-      }
-
-      return v.getVillagerData().profession().unwrapKey()
-         .map(k -> k.identifier().getPath().equals("none") ? Component.translatable("entity.minecraft.villager")
-            : (Component)Component.translatable("entity.minecraft.villager." + k.identifier().getPath()))
-         .orElse(Component.translatable("entity.minecraft.villager"));
+      return com.wildminds.job.Workshop.job(v);
    }
 
    /** What it is doing, in a few words (from its brain's running behaviours, as the game's debug view reads them). */
@@ -74,6 +67,13 @@ public final class Status {
                case "watching" -> "Hiding from " + what;
                default -> "Fleeing from " + what;
             };
+         }
+
+         if (b instanceof com.wildminds.job.Craft) {
+            String making = com.wildminds.job.Workshop.doing(v);
+            if (making != null) {
+               return making;
+            }
          }
 
          if (b instanceof Wary) {

@@ -37,10 +37,12 @@ public final class WildMinds implements ModInitializer {
    public void onInitialize() {
       Config.load();
       Memories.init();
+      com.wildminds.job.Jobs.init();
       com.wildminds.net.Net.register();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
+            com.wildminds.job.Workshop.loaded(v);
          } else if (entity instanceof net.minecraft.world.entity.item.ItemEntity item) {
             // dropped looking at a villager: a gift for them
             com.wildminds.villager.Gifts.dropped(item);
@@ -60,6 +62,7 @@ public final class WildMinds implements ModInitializer {
          com.wildminds.villager.ChatTalk.heard(sender, message.signedContent()));
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.ChatTalk::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Gifts::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Workshop::tick);
       // the local language model: looked for (and its model downloaded, if allowed) as the world opens
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(

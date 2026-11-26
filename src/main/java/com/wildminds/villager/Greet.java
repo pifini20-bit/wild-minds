@@ -34,7 +34,7 @@ public final class Greet extends Behavior<Villager> {
    }
 
    /** How they feel about {@code p}: above 0 fond (known, or well thought of), below 0 cross or afraid, 0 a stranger. */
-   static float regard(Villager v, Player p) {
+   public static float regard(Villager v, Player p) {
       Representation r = People.mind(v).knowledge().get(p.getUUID());
       float fear = r == null ? 0.0F : Math.max(r.alarm(), r.anger());
       int rep = v.getPlayerReputation(p);

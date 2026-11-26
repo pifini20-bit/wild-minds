@@ -6,6 +6,56 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## Jobs: villagers who make things (1.4)
+
+Villagers with a job really make things now. During work hours each one stands at its workstation, holds what it is making, and works at it with its trade's sounds and sparks, smoke or splashes. When it finishes, the item really exists:
+- **Orders come first.** Ask a villager in chat to make something ("can you make me an iron sword?", "I need 16 arrows", "how much for a cake?"). It names a price in emeralds and how long it will take, and asks "Deal?". Say yes and the emeralds come out of your inventory. When it's done it calls you (in chat too, if you're further away), walks over when you're near, and throws it to you; nobody else can pick it up. If it already has one ready, you get it at once. It also works on orders in its free hours, not just at work.
+- **A chest or barrel touching its workstation** (beside, above, below or on a corner) is a workshop: it makes things from the materials in it and puts them back in it. Put iron and sticks next to a weaponsmith's grindstone and swords come out. No emeralds needed, just its time.
+- **Otherwise it makes things to sell**, up to four, from its own supplies. Ask what it has ready.
+
+Prices are lower for a friend (15% off) or the Hero of the Village (30% off), and 50% higher for someone it dislikes. Better-trained villagers work faster, and some things need experience: a novice weaponsmith makes iron swords and axes, a master makes diamond ones.
+
+You can also ask: "what do you make?", "what are you making?", "is my order ready?", and "cancel my order" (you get your emeralds back while it's still being made). Ask a smith for bread and they'll send you to whoever bakes it, by name. The status tag shows the work too: *Forging an iron sword for Steve (45%)*.
+
+What each trade makes:
+
+| Trade | Makes |
+|---|---|
+| Armourer | iron helmets, boots, leggings and chestplates, shields; diamond helmets and chestplates (expert, master) |
+| Weaponsmith | iron swords, axes and spears; diamond swords and axes (expert, master) |
+| Toolsmith | stone pickaxes, iron shovels, pickaxes and hoes, shears; diamond shovels and pickaxes |
+| Librarian | books, bookshelves, books and quills, lanterns, clocks |
+| Cleric | potions of healing, swiftness, fire resistance and regeneration; bottles o' enchanting |
+| Butcher | steak, cooked pork, chicken and mutton, mushroom and rabbit stew |
+| Fisherman | cooked cod and salmon, fishing rods, campfires |
+| Fletcher | arrows (eight at a time), bows, crossbows |
+| Leatherworker | leather caps, tunics, pants and boots, bundles, saddles |
+| Mason | stone bricks, brick blocks, polished andesite, chiseled stone bricks, quartz blocks |
+| Cartographer | maps, compasses, item frames, glass panes |
+| Shepherd | wool, carpets, beds, paintings, shears |
+| Farmer | bread, hay bales, beetroot soup, pumpkin pie, golden carrots |
+| **Baker** | bread, cookies, baked potatoes, pumpkin pie, cake |
+| **Carpenter** | crafting tables, chests, ladders, bowls, fences, barrels, doors, boats, armour stands, jukeboxes |
+| **Beekeeper** | honey bottles, honeycomb, candles, honeycomb and honey blocks, beehives |
+| **Miner** | flint, coal, torches, and raw copper, iron and gold, redstone, lapis, and the odd diamond, washed out of gravel |
+
+### Four new jobs
+
+Each has its own workstation, outfit and trades at all five levels:
+
+| Job | Workstation | Recipe |
+|---|---|---|
+| Baker | Bread Oven (smokes from its chimney) | a furnace with five bricks over it |
+| Carpenter | Joinery Bench | a crafting table with an iron ingot over it, planks around |
+| Beekeeper | Honey Extractor (drips honey) | a honeycomb and a glass bottle in planks |
+| Miner | Ore Sluice (splashes) | iron bars and gravel in planks, on two sticks |
+
+The workstations are under Functional Blocks in creative. A jobless villager takes one up like any other workstation. All the art (blocks and outfits) was drawn for this mod; `tools/textures.py` draws it again.
+
+### At most two of each job
+
+In each village (64 blocks around), no more than two villagers take the same job. A jobless villager passes over a workstation whose job is already full and finds other work. Villagers who already had a job before you installed this keep it. Change the number with `/wildminds set jobs.limit 3` (0 means no limit).
+
 ## Villagers that answer anything: a local AI model (1.3)
 
 With a language model running on your own PC, villagers answer whatever you type, in character. Each one plays itself: its name and job, its personality, its mood and the reason for it, the time and weather, the village (how many live there, whether a golem guards it, where its home and the bell are), its friends, what has happened to it lately, and what it thinks of you and of other players. Each villager remembers your conversation as it goes. The model can also make it act: follow you, stop following, warm to you, or take offence, which changes its prices.
@@ -191,6 +241,13 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `ai.maxWords` | `40` | How long villagers' answers may be (about) |
 | `ai.temperature` | `0.8` | How inventive their answers are |
 | `ai.timeoutSeconds` | `40` | How long to wait before a villager answers in its own words |
+| `jobs.limit` | `2` | At most this many villagers per job in a village (0: no limit) |
+| `jobs.limitRadius` | `64` | How far (blocks) a village reaches, for the limit |
+| `jobs.crafting` | `true` | Villagers make things at their workstations |
+| `jobs.orders` | `true` | Players can order things in chat |
+| `jobs.useChests` | `true` | A chest or barrel by a workstation is used for materials and output |
+| `jobs.stock` | `4` | How many things each villager keeps ready to sell |
+| `jobs.speed` | `1.0` | How fast they work (2: twice as fast) |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
 
@@ -218,13 +275,14 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 34 server game tests, which cover:
+The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 38 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
 - chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, following, directions home, and opinions of a neighbour;
 - gifts: flowers tossed, caught, held and pocketed; bread dropped, taken and eaten;
 - its own words: counting, remembering a name, steady favourites, opinions;
+- jobs: four jobless villagers with three bread ovens and a lectern end up as two bakers and a librarian, and the fourth may not take the third oven; a weaponsmith makes an iron sword from the iron and stick in the chest by its grindstone, into the chest; an order in chat is priced, paid (three emeralds), made, called out and handed over, and saved; asked for arrows, a smith names the fletcher; and requests are read correctly ("16 arrows" is two batches);
 - the local model, against a stand-in server: through Ollama it answers as itself and its follow request is acted on, a missing model is downloaded, an OpenAI-style server is asked the right way with its key, and with no server it answers in its own words.
 
-The client test (`xvfb-run -a ./gradlew runClientGameTest`) puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage.
+The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the four new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid.

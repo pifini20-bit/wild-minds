@@ -129,7 +129,7 @@ public class DepthTests {
       FaunaMind m = FaunaMind.of(cow);
       m.reservoirs().set(Reservoirs.HUNGER, 1.0F);
       boolean[] reached = new boolean[1];
-      HerdTests.poll(helper, 20, 590, () -> {
+      HerdTests.poll(helper, 1, 590, () -> {
          // at the grass (on it, or at its edge, head down to it), at some time
          for (BlockPos q : BlockPos.betweenClosed(cow.blockPosition().offset(-2, -2, -2), cow.blockPosition().offset(2, 0, 2))) {
             reached[0] |= helper.getLevel().getBlockState(q).is(Blocks.GRASS_BLOCK);

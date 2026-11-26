@@ -26,6 +26,25 @@ public final class Config {
    public Villagers villagers = new Villagers();
    public Memory memory = new Memory();
    public Ai ai = new Ai();
+   public Jobs jobs = new Jobs();
+
+   /** Villagers' work: what they make at their workstations, orders players place with them, how many may share a trade. */
+   public static final class Jobs {
+      /** At most this many villagers in one village take the same trade (0: no limit). Those already employed keep theirs. */
+      public int limit = 2;
+      /** How far (blocks) a villager looks for others of a trade when it counts them for the limit. */
+      public int limitRadius = 64;
+      /** They really make things at their workstations, while at work (a smith tools and weapons, a baker bread...). */
+      public boolean crafting = true;
+      /** Players can ask them in chat to make something, for emeralds; they make it and hand it over. */
+      public boolean orders = true;
+      /** A chest or barrel by a workstation: they make things from what is in it, and put what they make in it. */
+      public boolean useChests = true;
+      /** How many things of their own each keeps ready to sell. */
+      public int stock = 4;
+      /** How fast they work (1 as made; 2 twice as fast). */
+      public double speed = 1.0;
+   }
 
    /**
     * Villagers' conversation by a language model running on this computer (or this network), so they answer whatever

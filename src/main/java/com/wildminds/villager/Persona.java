@@ -45,6 +45,7 @@ public final class Persona {
       place(s, v, MemoryModuleType.HOME, "Your home");
       place(s, v, MemoryModuleType.MEETING_POINT, "The village bell");
       place(s, v, MemoryModuleType.JOB_SITE, "Your workstation");
+      s.append(com.wildminds.job.Workshop.persona(v));
       List<String> friends = new ArrayList<>();
       List<String> others = new ArrayList<>();
       for (Representation r : mind.knowledge().all()) {

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "wildminds:block/joinery_bench_front",
+    "side": "wildminds:block/joinery_bench_side",
+    "top": "wildminds:block/joinery_bench_top"
+  }
+}

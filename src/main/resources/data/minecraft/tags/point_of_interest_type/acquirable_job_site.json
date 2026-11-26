@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "wildminds:baker",
+    "wildminds:carpenter",
+    "wildminds:beekeeper",
+    "wildminds:miner"
+  ]
+}

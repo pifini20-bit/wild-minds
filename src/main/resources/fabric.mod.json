@@ -3,7 +3,7 @@
   "id": "wildminds",
   "version": "${version}",
   "name": "Wild Minds",
-  "description": "Animals with minds of their own: herds that keep together, stampede and gather strays, tempers that differ from one animal to the next; and villagers who behave like people. Villagers talk in speech bubbles (drawn by the client, when it has the mod). Settings in config/wildminds.json or /wildminds.",
+  "description": "Animals with minds of their own: herds that keep together, stampede and gather strays, tempers that differ from one animal to the next; and villagers who behave like people. Villagers talk in speech bubbles (drawn by the client, when it has the mod), and really make things at their workstations, take orders in chat, and include four new jobs (baker, carpenter, beekeeper, miner); at most two villagers per job in a village. Settings in config/wildminds.json or /wildminds.",
   "authors": [
     "infinit"
   ],

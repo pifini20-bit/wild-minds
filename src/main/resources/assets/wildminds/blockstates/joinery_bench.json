@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wildminds:block/joinery_bench"
+    },
+    "facing=east": {
+      "model": "wildminds:block/joinery_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wildminds:block/joinery_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wildminds:block/joinery_bench",
+      "y": 270
+    }
+  }
+}

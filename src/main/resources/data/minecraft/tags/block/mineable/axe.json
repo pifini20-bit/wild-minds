@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "wildminds:joinery_bench",
+    "wildminds:honey_extractor",
+    "wildminds:ore_sluice"
+  ]
+}

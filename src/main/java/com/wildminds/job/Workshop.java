@@ -1,0 +1,618 @@
+package com.wildminds.job;
+
+import com.wildminds.Config;
+import com.wildminds.net.Net;
+import com.wildminds.net.Speech;
+import com.wildminds.villager.Gifts;
+import com.wildminds.villager.Names;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
+import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Villagers' real work. At work (and, for an order, any time of the day they are free), a villager with a trade stands
+ * at its workstation and makes things: first what players have ordered from it, then, if a chest or barrel stands by
+ * its workstation, things from what is in it (put back in it), then things to keep ready to sell. It holds what it is
+ * making, works at it (the trade's sound, its sparks or smoke or splashes), and when it is done the thing is really
+ * there: in the chest, in its stock, or handed over (thrown to whoever ordered it, when they come by; it calls out to
+ * them, and comes to them, when they are near).
+ */
+public final class Workshop {
+   /** How near its workstation it must be to work at it. */
+   static final double AT = 2.2;
+   /** How near a player must be to be handed what they ordered. */
+   static final double HAND = 5.0;
+   /** Villagers with orders done, waiting to hand them over. */
+   private static final Map<Villager, Long> READY = new WeakHashMap<>();
+   /** What a villager was given to hold while working (cleared when it stops, if it still holds it). */
+   private static final Map<Villager, ItemStack> HELD = new WeakHashMap<>();
+
+   private Workshop() {
+   }
+
+   public static boolean on() {
+      return Config.get.jobs.crafting;
+   }
+
+   /** Its workstation, if it has one in this world. */
+   static @Nullable BlockPos site(ServerLevel level, Villager v) {
+      GlobalPos at = v.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null);
+      return at != null && at.dimension() == level.dimension() ? at.pos() : null;
+   }
+
+   static boolean working(Villager v) {
+      return v.getBrain().isActive(Activity.WORK);
+   }
+
+   // ---- what to make
+
+   /**
+    * Decides what {@code v} makes next, if it is not making something already; true if it has something to make. Orders
+    * come first (any time); at work only, things from the chest by its workstation, and things to sell.
+    */
+   static boolean choose(ServerLevel level, Villager v, BlockPos site) {
+      Products.Trade trade = Products.of(v);
+      Work w = Work.of(v);
+      if (trade == null) {
+         if (w.making != null) {
+            w.making = null;
+            w.progress = 0;
+            w.save();
+         }
+
+         return false;
+      }
+
+      Work.Order open = w.open();
+      if (open != null) {
+         if (w.source != Work.Source.ORDER || !open.product().equals(w.making)) {
+            // (what it was making for itself becomes the order, if it is the same thing)
+            if (!open.product().equals(w.making)) {
+               w.progress = 0;
+            }
+
+            w.making = open.product();
+            w.source = Work.Source.ORDER;
+            w.save();
+         }
+
+         return true;
+      }
+
+      if (w.source == Work.Source.ORDER) {
+         w.making = null;
+         w.progress = 0;
+      }
+
+      if (w.making != null && Products.product(trade, w.making) != null) {
+         if (w.source != Work.Source.CHEST) {
+            return true;
+         }
+
+         Container chest = chest(level, site);
+         Products.Product p = Products.product(trade, w.making);
+         if (chest != null && has(chest, p.needs())) {
+            return true;
+         }
+
+         // (its materials gone from the chest: it finishes this one from its own, to sell)
+         w.source = Work.Source.STOCK;
+         return true;
+      }
+
+      if (!working(v)) {
+         return false;
+      }
+
+      int skill = v.getVillagerData().level();
+      RandomSource r = v.getRandom();
+      if (Config.get.jobs.useChests) {
+         Container chest = chest(level, site);
+         if (chest != null) {
+            List<Products.Product> can = new ArrayList<>();
+            for (Products.Product p : trade.products()) {
+               if (p.level() <= skill && !p.needs().isEmpty() && has(chest, p.needs()) && room(chest, p.make().get())) {
+                  can.add(p);
+               }
+            }
+
+            if (!can.isEmpty()) {
+               begin(w, can.get(r.nextInt(can.size())), Work.Source.CHEST);
+               return true;
+            }
+         }
+      }
+
+      if (w.stocked() < Config.get.jobs.stock) {
+         List<Products.Product> can = new ArrayList<>();
+         for (Products.Product p : trade.products()) {
+            if (p.level() <= skill && w.stock.getOrDefault(p.key(), 0) < 2) {
+               can.add(p);
+            }
+         }
+
+         if (!can.isEmpty()) {
+            begin(w, can.get(r.nextInt(can.size())), Work.Source.STOCK);
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   private static void begin(Work w, Products.Product p, Work.Source source) {
+      w.making = p.key();
+      w.source = source;
+      w.progress = 0;
+      w.save();
+   }
+
+   /** How long (ticks of work) {@code v} takes to make {@code p}: the more skilled, the quicker. */
+   public static int ticks(Villager v, Products.Product p) {
+      int skill = Math.max(1, v.getVillagerData().level());
+      double speed = Math.max(0.05, Config.get.jobs.speed);
+      return Math.max(20, (int)Math.ceil(p.ticks() * (1.0 - 0.08 * (skill - 1)) / speed));
+   }
+
+   // ---- working
+
+   /** {@code v} works a tick at its workstation, {@code site}: on with what it is making; done, it is there. */
+   static void work(ServerLevel level, Villager v, BlockPos site) {
+      Products.Trade trade = Products.of(v);
+      Work w = Work.of(v);
+      Products.Product p = trade == null || w.making == null ? null : Products.product(trade, w.making);
+      if (p == null) {
+         return;
+      }
+
+      hold(v, p);
+      v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(site));
+      w.progress++;
+      RandomSource r = v.getRandom();
+      if (w.progress % 16 == 0) {
+         v.swing(InteractionHand.MAIN_HAND);
+         level.playSound(null, site, trade.sound(), SoundSource.NEUTRAL, 0.5F, 0.9F + r.nextFloat() * 0.2F);
+         level.sendParticles(trade.particle(), site.getX() + 0.5, site.getY() + 1.05, site.getZ() + 0.5, 4, 0.2, 0.05, 0.2, 0.01);
+      }
+
+      if (w.progress % 100 == 0) {
+         w.save();
+      }
+
+      if (w.progress >= ticks(v, p)) {
+         finish(level, v, site, trade, p, w);
+      }
+   }
+
+   /** Done: the thing is made, and goes where it should. */
+   static void finish(ServerLevel level, Villager v, BlockPos site, Products.Trade trade, Products.Product p, Work w) {
+      ItemStack made = p.make().get();
+      String said = null;
+      RandomSource r = v.getRandom();
+      switch (w.source) {
+         case CHEST -> {
+            Container chest = chest(level, site);
+            if (chest != null && has(chest, p.needs())) {
+               take(chest, p.needs());
+               ItemStack left = put(chest, made);
+               if (!left.isEmpty()) {
+                  drop(level, site, left);
+               }
+
+               if (r.nextInt(3) == 0) {
+                  said = ChatLines.pick(r, "Another " + p.name() + " done.", "That's " + p.some() + " in the chest.", "There. Good as any.");
+               }
+            } else {
+               // (its materials taken meanwhile: kept to sell, made from its own)
+               w.stock.merge(p.key(), 1, Integer::sum);
+            }
+         }
+         case STOCK -> {
+            w.stock.merge(p.key(), 1, Integer::sum);
+            if (r.nextInt(4) == 0) {
+               said = ChatLines.pick(r, "Another " + p.name() + " done.", "Fine work, if I say so myself.", "One more for the shelf.");
+            }
+         }
+         case ORDER -> {
+            for (int i = 0; i < w.orders.size(); i++) {
+               Work.Order o = w.orders.get(i);
+               if (!o.ready() && o.product().equals(p.key())) {
+                  Work.Order now = o.made();
+                  w.orders.set(i, now);
+                  if (now.ready()) {
+                     READY.put(v, level.getGameTime());
+                     announce(level, v, now, p);
+                  }
+
+                  break;
+               }
+            }
+         }
+      }
+
+      level.playSound(null, site, SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6F, v.getVoicePitch());
+      level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + v.getBbHeight() + 0.2, v.getZ(), 3, 0.3, 0.2,
+         0.3, 0.0);
+      w.making = null;
+      w.progress = 0;
+      w.save();
+      letGo(v);
+      if (said != null) {
+         Speech.say(v, Net.SPEECH, Component.literal(said), 70);
+      }
+   }
+
+   /** It holds what it is making (unless it holds a gift). */
+   static void hold(Villager v, Products.Product p) {
+      if (!Gifts.holding(v).isEmpty()) {
+         return;
+      }
+
+      ItemStack held = HELD.get(v);
+      ItemStack hand = v.getMainHandItem();
+      if (held != null && hand == held) {
+         return;
+      }
+
+      if (hand.isEmpty() || held != null) {
+         ItemStack show = p.make().get().copyWithCount(1);
+         v.setItemSlot(EquipmentSlot.MAINHAND, show);
+         HELD.put(v, show);
+      }
+   }
+
+   /** It puts down what it was holding while working. */
+   static void letGo(Villager v) {
+      ItemStack held = HELD.remove(v);
+      if (held != null && v.getMainHandItem() == held) {
+         v.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+      }
+   }
+
+   // ---- the chest by the workstation
+
+   /** A chest or barrel next to {@code site} (beside, above or below it, or on its corners), or null. */
+   public static @Nullable Container chest(ServerLevel level, BlockPos site) {
+      if (!Config.get.jobs.useChests) {
+         return null;
+      }
+
+      for (BlockPos at : BlockPos.betweenClosed(site.offset(-1, -1, -1), site.offset(1, 1, 1))) {
+         if (at.equals(site)) {
+            continue;
+         }
+
+         BlockEntity be = level.getBlockEntity(at);
+         if (be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) {
+            return (Container)be;
+         }
+      }
+
+      return null;
+   }
+
+   static boolean has(Container c, List<Products.Need> needs) {
+      for (Products.Need n : needs) {
+         if (ContainerHelper.clearOrCountMatchingItems(c, n::test, 0, true) < n.count()) {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
+   static void take(Container c, List<Products.Need> needs) {
+      for (Products.Need n : needs) {
+         ContainerHelper.clearOrCountMatchingItems(c, n::test, n.count(), false);
+      }
+
+      c.setChanged();
+   }
+
+   /** Room in {@code c} for all of {@code s}. */
+   static boolean room(Container c, ItemStack s) {
+      int room = 0;
+      for (int i = 0; i < c.getContainerSize(); i++) {
+         ItemStack in = c.getItem(i);
+         if (in.isEmpty()) {
+            room += s.getMaxStackSize();
+         } else if (ItemStack.isSameItemSameComponents(in, s)) {
+            room += in.getMaxStackSize() - in.getCount();
+         }
+
+         if (room >= s.getCount()) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   /** Puts {@code s} in {@code c}; what did not fit is returned. */
+   static ItemStack put(Container c, ItemStack s) {
+      ItemStack left = s.copy();
+      for (int i = 0; i < c.getContainerSize() && !left.isEmpty(); i++) {
+         ItemStack in = c.getItem(i);
+         if (!in.isEmpty() && ItemStack.isSameItemSameComponents(in, left) && in.getCount() < in.getMaxStackSize()) {
+            int move = Math.min(left.getCount(), in.getMaxStackSize() - in.getCount());
+            in.grow(move);
+            left.shrink(move);
+         }
+      }
+
+      for (int i = 0; i < c.getContainerSize() && !left.isEmpty(); i++) {
+         if (c.getItem(i).isEmpty()) {
+            int move = Math.min(left.getCount(), left.getMaxStackSize());
+            c.setItem(i, left.split(move));
+         }
+      }
+
+      c.setChanged();
+      return left;
+   }
+
+   static void drop(ServerLevel level, BlockPos site, ItemStack s) {
+      ItemEntity item = new ItemEntity(level, site.getX() + 0.5, site.getY() + 1.1, site.getZ() + 0.5, s);
+      item.setDefaultPickUpDelay();
+      level.addFreshEntity(item);
+   }
+
+   // ---- orders done: handed over
+
+   /** An order is done: whoever placed it is told (if they are about). */
+   static void announce(ServerLevel level, Villager v, Work.Order o, Products.Product p) {
+      ServerPlayer player = level.getServer().getPlayerList().getPlayer(o.player());
+      String line = ChatLines.pick(v.getRandom(), "Your " + ordered(p, o.times()) + " " + (o.times() * p.each() == 1 ? "is" : "are") + " ready, " + o.name() + "!",
+         o.name() + "! Your order's done. Come and get it!", "Finished! " + cap(p.some(o.times())) + ", just as you asked, " + o.name() + ".");
+      ChatLines.say(v, line);
+      // (and to them in chat, if they are further off than its voice carries)
+      if (player != null && player.level() == level && player.distanceTo(v) >= 16.0 && player.distanceTo(v) < 96.0) {
+         tell(v, player, line);
+      }
+   }
+
+   /** A villager comes into the world: if it has orders done (from before the world was saved), it hands them over. */
+   public static void loaded(Villager v) {
+      if (v.hasAttached(Work.WORK)) {
+         for (Work.Order o : Work.of(v).orders) {
+            if (o.ready()) {
+               READY.put(v, v.level().getGameTime());
+               break;
+            }
+         }
+      }
+   }
+
+   /** Once a second or so: those with orders done hand them over to whoever placed them, when they are near (and go to them). */
+   public static void tick(MinecraftServer server) {
+      if (server.getTickCount() % 10 != 0 || READY.isEmpty()) {
+         return;
+      }
+
+      for (Iterator<Map.Entry<Villager, Long>> it = READY.entrySet().iterator(); it.hasNext(); ) {
+         Villager v = it.next().getKey();
+         if (!v.isAlive() || !(v.level() instanceof ServerLevel level)) {
+            it.remove();
+            continue;
+         }
+
+         Work w = Work.of(v);
+         boolean waiting = false;
+         for (Iterator<Work.Order> orders = w.orders.iterator(); orders.hasNext(); ) {
+            Work.Order o = orders.next();
+            if (!o.ready()) {
+               continue;
+            }
+
+            waiting = true;
+            ServerPlayer p = server.getPlayerList().getPlayer(o.player());
+            if (p == null || p.level() != level || p.isSpectator() || v.isSleeping()) {
+               continue;
+            }
+
+            double d = p.distanceTo(v);
+            if (d < HAND && v.hasLineOfSight(p)) {
+               Products.Product product = Products.product(Products.of(v), o.product());
+               if (product != null) {
+                  give(v, p, product, o.times());
+                  ChatLines.say(v, ChatLines.pick(v.getRandom(), "Here you are, " + o.name() + ": " + product.some(o.times()) + ". Made it myself!",
+                     "There you go! " + cap(product.some(o.times())) + ". Enjoy!", "All yours, " + o.name() + ". Thanks for the work!"));
+               }
+
+               orders.remove();
+               w.save();
+            } else if (d < 14.0 && !v.getBrain().isActive(Activity.PANIC)) {
+               // it comes to them with it
+               v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(p, false), 0.55F, 2));
+               v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(p, true));
+            }
+         }
+
+         if (!waiting) {
+            it.remove();
+         }
+      }
+   }
+
+   /** Whether {@code v} has something made to hand over to someone near (it sees to that before more work). */
+   static boolean delivering(Villager v) {
+      if (!READY.containsKey(v) || !(v.level() instanceof ServerLevel level)) {
+         return false;
+      }
+
+      for (Work.Order o : Work.of(v).orders) {
+         ServerPlayer p = o.ready() ? level.getServer().getPlayerList().getPlayer(o.player()) : null;
+         if (p != null && p.level() == level && p.distanceTo(v) < 14.0) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   /** {@code v} hands {@code times} makings of {@code p} to {@code to}: thrown to them, theirs alone to pick up. */
+   public static void give(Villager v, ServerPlayer to, Products.Product p, int times) {
+      ServerLevel level = (ServerLevel)v.level();
+      Vec3 from = v.getEyePosition().add(0.0, -0.3, 0.0);
+      Vec3 at = to.position().add(0.0, 0.6, 0.0);
+      for (int i = 0; i < times; i++) {
+         ItemStack s = p.make().get();
+         Vec3 throwV = at.subtract(from).scale(0.1).add(0.0, 0.15, 0.0);
+         ItemEntity item = new ItemEntity(level, from.x, from.y, from.z, s, throwV.x, throwV.y, throwV.z);
+         item.setThrower(v);
+         item.setTarget(to.getUUID());
+         item.setPickUpDelay(8);
+         level.addFreshEntity(item);
+      }
+
+      v.swing(InteractionHand.MAIN_HAND);
+      level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.5F, 1.2F);
+      v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(to, true));
+   }
+
+   /** A line said by {@code v} straight to {@code p}, wherever they are near (and over its head). */
+   static void tell(Villager v, ServerPlayer p, String text) {
+      if (!Config.get.villagers.chatLines) {
+         return;
+      }
+
+      p.sendSystemMessage(Component.literal(Names.of(v)).withStyle(ChatFormatting.GOLD)
+         .append(Component.literal(" (").withStyle(ChatFormatting.DARK_GRAY)).append(job(v).copy().withStyle(ChatFormatting.GRAY))
+         .append(Component.literal("): ").withStyle(ChatFormatting.DARK_GRAY)).append(Component.literal(text).withStyle(ChatFormatting.WHITE)));
+   }
+
+   /** {@code v}'s trade, as the game names it. */
+   public static Component job(Villager v) {
+      if (v.isBaby()) {
+         return Component.literal("Child");
+      }
+
+      var profession = v.getVillagerData().profession();
+      return profession.unwrapKey().filter(k -> !k.identifier().getPath().equals("none")).isPresent() ? profession.value().name()
+         : Component.translatable("entity.minecraft.villager");
+   }
+
+   static String ordered(Products.Product p, int times) {
+      int n = p.each() * times;
+      return n == 1 ? p.name() : p.plural();
+   }
+
+   static String cap(String s) {
+      return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+   }
+
+   // ---- telling about it
+
+   /** What {@code v} is doing at work, for its status ("Forging an iron sword for Steve (45%)"); null if not crafting. */
+   public static @Nullable String doing(Villager v) {
+      Products.Trade trade = Products.of(v);
+      Work w = Work.of(v);
+      Products.Product p = trade == null || w.making == null ? null : Products.product(trade, w.making);
+      if (p == null) {
+         return null;
+      }
+
+      int percent = Math.min(99, w.progress * 100 / Math.max(1, ticks(v, p)));
+      String what = trade.verb() + (trade.verb().contains(" ") ? ": " : " ") + Products.article(p.name()) + " " + p.name();
+      if (w.source == Work.Source.ORDER) {
+         Work.Order o = w.open();
+         if (o != null) {
+            what += " for " + o.name();
+         }
+      }
+
+      return what + " (" + percent + "%)";
+   }
+
+   /** What {@code v} makes, has and is working on, for its persona (the language model's notes). */
+   public static String persona(Villager v) {
+      Products.Trade trade = Products.of(v);
+      if (trade == null) {
+         return "";
+      }
+
+      int skill = v.getVillagerData().level();
+      StringBuilder s = new StringBuilder("At your workstation you make: ");
+      List<String> can = new ArrayList<>();
+      List<String> later = new ArrayList<>();
+      for (Products.Product p : trade.products()) {
+         (p.level() <= skill ? can : later).add(p.plural() + " (" + p.price() + " emerald" + (p.price() == 1 ? "" : "s") + ")");
+      }
+
+      s.append(String.join(", ", can)).append(".");
+      if (!later.isEmpty()) {
+         s.append(" Not skilled enough yet for: ").append(String.join(", ", later)).append(".");
+      }
+
+      Work w = Work.of(v);
+      if (w.stocked() > 0) {
+         List<String> have = new ArrayList<>();
+         for (Map.Entry<String, Integer> e : w.stock.entrySet()) {
+            Products.Product p = Products.product(trade, e.getKey());
+            if (p != null && e.getValue() > 0) {
+               have.add(p.some(e.getValue()));
+            }
+         }
+
+         s.append(" Ready to sell now: ").append(String.join(", ", have)).append(".");
+      }
+
+      if (!w.orders.isEmpty()) {
+         List<String> doing = new ArrayList<>();
+         for (Work.Order o : w.orders) {
+            Products.Product p = Products.product(trade, o.product());
+            if (p != null) {
+               doing.add(o.name() + "'s " + ordered(p, o.times()) + (o.ready() ? " (done, waiting to hand over)" : " (" + o.done() + " of " + o.times() + " made)"));
+            }
+         }
+
+         s.append(" Orders: ").append(String.join("; ", doing)).append(".");
+      }
+
+      s.append(" Players order things by asking you to make them; you tell them the price and they say yes.\n");
+      return s.toString();
+   }
+
+   /** Its ways of saying things (here so the workshop does not reach into the villager's conversation for them). */
+   static final class ChatLines {
+      private ChatLines() {
+      }
+
+      static String pick(RandomSource r, String... lines) {
+         return lines[r.nextInt(lines.length)];
+      }
+
+      static void say(Villager v, String text) {
+         com.wildminds.villager.ChatTalk.speak(v, text);
+      }
+   }
+}

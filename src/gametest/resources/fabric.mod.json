@@ -12,10 +12,12 @@
       "com.wildminds.test.SettingsTests",
       "com.wildminds.test.DepthTests",
       "com.wildminds.test.ChatTests",
-      "com.wildminds.test.AiTests"
+      "com.wildminds.test.AiTests",
+      "com.wildminds.test.JobTests"
     ],
     "fabric-client-gametest": [
-      "com.wildminds.test.client.BubbleClientTest"
+      "com.wildminds.test.client.BubbleClientTest",
+      "com.wildminds.test.client.JobsClientTest"
     ]
   },
   "mixins": [

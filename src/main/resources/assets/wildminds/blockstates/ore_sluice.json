@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wildminds:block/ore_sluice"
+    },
+    "facing=east": {
+      "model": "wildminds:block/ore_sluice",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wildminds:block/ore_sluice",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wildminds:block/ore_sluice",
+      "y": 270
+    }
+  }
+}
