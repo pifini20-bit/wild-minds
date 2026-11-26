@@ -291,7 +291,7 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 40 server game tests, which cover:
+The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 41 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;

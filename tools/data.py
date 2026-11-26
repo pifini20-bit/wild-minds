@@ -185,7 +185,8 @@ TRADES = {
         2: [buy("minecraft:sugar_cane", 24), sell(1, "minecraft:cookie", 12)],
         3: [buy("minecraft:cocoa_beans", 10), sell(2, "minecraft:pumpkin_pie", 4)],
         4: [buy("minecraft:pumpkin", 6), sell(3, "minecraft:cake", 1)],
-        5: [sell(1, "minecraft:baked_potato", 10), sell(5, "minecraft:cake", 2)],
+        # (a trade's goods must fit one stack: two cakes in one is no thing at all, and a trade of nothing cannot be shown)
+        5: [sell(1, "minecraft:baked_potato", 10), sell(3, "minecraft:pumpkin_pie", 8)],
     },
     "carpenter": {
         1: [buy("minecraft:oak_log", 6), sell(1, "minecraft:ladder", 6)],

@@ -339,6 +339,40 @@ public class JobTests {
    }
 
    @GameTest(environment = "wildminds-test:day")
+   public void everyNewTradeOffersItsTradesAtEveryLevel(GameTestHelper helper) {
+      for (var job : List.of(Workstations.BAKER, Workstations.CARPENTER, Workstations.BEEKEEPER, Workstations.MINER, Workstations.LUMBERJACK)) {
+         for (int lvl = 1; lvl <= 5; lvl++) {
+            Villager v = EntityTypes.VILLAGER.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            v.setVillagerData(v.getVillagerData().withProfession(job(job)).withLevel(lvl));
+            int n;
+            try {
+               n = v.getOffers().size();
+            } catch (RuntimeException e) {
+               throw new AssertionError(job.identifier() + " at level " + lvl + ": " + e, e);
+            }
+
+            check(helper, n > 0, job.identifier() + " at level " + lvl + " offers trades: " + n);
+            for (var offer : v.getOffers()) {
+               // (an empty thing in a trade cannot be sent to a player's game: it would drop them from the world)
+               check(helper, !offer.getResult().isEmpty() && !offer.getCostA().isEmpty(), job.identifier() + " at level " + lvl
+                  + ": a trade with nothing in it: " + offer.getCostA() + " -> " + offer.getResult());
+            }
+            v.discard();
+         }
+      }
+
+      // a trade with nothing in it (as one already kept by a villager in an older world) is dropped, never shown
+      Villager v = EntityTypes.VILLAGER.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      v.setVillagerData(v.getVillagerData().withProfession(job(Workstations.BAKER)).withLevel(1));
+      int before = v.getOffers().size();
+      v.getOffers().add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 5),
+         ItemStack.EMPTY, 12, 30, 0.05F));
+      check(helper, v.getOffers().size() == before, "an empty trade is dropped: " + v.getOffers().size() + " trades, " + before + " before");
+      v.discard();
+      helper.succeed();
+   }
+
+   @GameTest(environment = "wildminds-test:day")
    public void ordersAreReadFromWhatIsSaid(GameTestHelper helper) {
       var smith = Products.trade("minecraft:weaponsmith");
       var fletcher = Products.trade("minecraft:fletcher");
