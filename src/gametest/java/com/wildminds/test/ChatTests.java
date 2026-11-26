@@ -1,14 +1,11 @@
 package com.wildminds.test;
 
 import com.wildminds.fauna.Representation;
-import com.wildminds.net.Net;
-import com.wildminds.net.Speech;
 import com.wildminds.villager.ChatTalk;
 import com.wildminds.villager.Names;
 import com.wildminds.villager.People;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -34,14 +31,15 @@ public class ChatTests {
 
    /** What {@code v} answers (its speech, not its "..."), during the test. */
    static List<String> answers(GameTestHelper helper, Villager v, int until) {
-      List<String> heard = new ArrayList<>();
-      Consumer<Speech.Said> ear = s -> {
-         if (s.who() == v && s.kind() == Net.SPEECH) {
-            heard.add(s.text().getString());
+      // (its answers in a conversation only, not its other words: greetings and the like)
+      List<String> heard = new java.util.concurrent.CopyOnWriteArrayList<>();
+      java.util.function.BiConsumer<Villager, String> ear = (who, text) -> {
+         if (who == v) {
+            heard.add(text);
          }
       };
-      Speech.LISTENERS.add(ear);
-      helper.runAfterDelay(until, () -> Speech.LISTENERS.remove(ear));
+      ChatTalk.ANSWERED.add(ear);
+      helper.runAfterDelay(until, () -> ChatTalk.ANSWERED.remove(ear));
       return heard;
    }
 
@@ -148,23 +146,89 @@ public class ChatTests {
       helper.runAfterDelay(75, () -> check(helper, false, "it walks after them"));
    }
 
-   @GameTest(environment = "wildminds-test:day", maxTicks = 80)
-   public void aGiftOfFlowersDelightsIt(GameTestHelper helper) {
+   @GameTest(environment = "wildminds-test:day", maxTicks = 220)
+   public void aGiftOfFlowersIsCaughtHeldAndKept(GameTestHelper helper) {
       Arena a = new Arena(helper, 280);
       Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 3, "giver");
       p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POPPY, 2));
-      List<String> heard = answers(helper, v, 75);
+      List<String> heard = answers(helper, v, 215);
+      boolean[] held = new boolean[1];
       helper.runAfterDelay(5, () -> {
          p.lookAt(EntityAnchorArgument.Anchor.EYES, v.getEyePosition());
          ChatTalk.heard(p, "this is for you");
-         check(helper, p.getMainHandItem().getCount() == 1, "it takes one: " + p.getMainHandItem());
-         Representation r = People.mind(v).knowledge().get(p.getUUID());
-         check(helper, r != null && r.familiarity() > 0.1F, "and warms to the giver: " + r);
-         check(helper, v.getPlayerReputation(p) > 0, "and its prices");
+         check(helper, p.getMainHandItem().getCount() == 1, "one leaves their hand: " + p.getMainHandItem());
+         check(helper, !helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, v.getBoundingBox().inflate(6.0),
+            i -> i.getItem().is(net.minecraft.world.item.Items.POPPY)).isEmpty(), "tossed to the villager");
       });
-      helper.runAfterDelay(70, () -> {
+      HerdTests.poll(helper, 6, 60, () -> held[0] = held[0] || v.getMainHandItem().is(net.minecraft.world.item.Items.POPPY));
+      helper.runAfterDelay(210, () -> {
+         check(helper, held[0], "caught, and held up in its hands");
          check(helper, heard.stream().anyMatch(l -> l.toLowerCase(java.util.Locale.ROOT).contains("flower") || l.contains("beautiful")), "delighted: " + heard);
+         check(helper, v.getInventory().countItem(net.minecraft.world.item.Items.POPPY) == 1 && v.getMainHandItem().isEmpty(), "and then pocketed");
+         Representation r = People.mind(v).knowledge().get(p.getUUID());
+         check(helper, r != null && r.familiarity() > 0.1F && v.getPlayerReputation(p) > 0, "warmer to the giver: " + r);
+         v.discard();
+         a.done();
+         helper.succeed();
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:day", maxTicks = 160)
+   public void breadDroppedBeforeItIsTakenAndEaten(GameTestHelper helper) {
+      Arena a = new Arena(helper, 290);
+      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      ServerPlayer p = facing(helper, a, v, 0, 3, "baker");
+      boolean[] held = new boolean[1];
+      helper.runAfterDelay(5, () -> {
+         p.lookAt(EntityAnchorArgument.Anchor.EYES, v.getEyePosition());
+         // dropped (Q), looking at the villager
+         var item = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), p.getX(), p.getEyeY() - 0.3, p.getZ(),
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 0.0, 0.1, -0.3);
+         item.setThrower(p);
+         item.setPickUpDelay(40);
+         helper.getLevel().addFreshEntity(item);
+      });
+      HerdTests.poll(helper, 6, 120, () -> held[0] = held[0] || v.getMainHandItem().is(net.minecraft.world.item.Items.BREAD));
+      helper.runAfterDelay(155, () -> {
+         check(helper, held[0], "it goes to it, takes it, holds it");
+         check(helper, v.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == 0 && v.getMainHandItem().isEmpty(), "and eats it");
+         v.discard();
+         a.done();
+         helper.succeed();
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:day", maxTicks = 260)
+   public void itCountsRemembersNamesAndHasFavourites(GameTestHelper helper) {
+      Arena a = new Arena(helper, 300);
+      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      ServerPlayer p = facing(helper, a, v, 0, 3, "pupil");
+      List<String> heard = answers(helper, v, 255);
+      String[] says = {"what is 6 times 7?", "my name is Zed", "what's my name?", "what's your favourite colour?", "what's your favourite colour?",
+         "do you like cheese?"};
+      for (int i = 0; i < says.length; i++) {
+         int k = i;
+         helper.runAfterDelay(5 + 40 * i, () -> {
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, v.getEyePosition());
+            ChatTalk.heard(p, says[k]);
+         });
+      }
+
+      helper.runAfterDelay(250, () -> {
+         check(helper, heard.size() >= 6, "an answer to each: " + heard);
+         check(helper, heard.get(0).contains("42"), "it counts: " + heard.get(0));
+         check(helper, heard.get(1).contains("Zed") && heard.get(2).contains("Zed"), "it remembers a name: " + heard.subList(1, 3));
+         String fav = null;
+         for (String c : new String[]{"green", "blue", "gold", "red", "purple", "white", "orange", "brown"}) {
+            if (heard.get(3).toLowerCase(java.util.Locale.ROOT).contains(c)) {
+               fav = c;
+            }
+         }
+
+         check(helper, fav != null && heard.get(4).toLowerCase(java.util.Locale.ROOT).contains(fav), "a favourite of its own, the same when asked again: "
+            + heard.subList(3, 5));
+         check(helper, heard.get(5).toLowerCase(java.util.Locale.ROOT).contains("cheese"), "an opinion: " + heard.get(5));
          v.discard();
          a.done();
          helper.succeed();

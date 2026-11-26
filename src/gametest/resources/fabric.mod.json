@@ -11,7 +11,8 @@
       "com.wildminds.test.PeopleTests",
       "com.wildminds.test.SettingsTests",
       "com.wildminds.test.DepthTests",
-      "com.wildminds.test.ChatTests"
+      "com.wildminds.test.ChatTests",
+      "com.wildminds.test.AiTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest"

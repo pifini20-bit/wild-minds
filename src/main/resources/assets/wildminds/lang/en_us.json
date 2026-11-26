@@ -5,5 +5,8 @@
   "commands.wildminds.mind.none": "No creature with a mind within 32 blocks",
   "commands.wildminds.mind.of": "The mind of %s:",
   "commands.wildminds.mind.line": "%s",
-  "commands.wildminds.mind.talking": "talking with %s"
+  "commands.wildminds.mind.talking": "talking with %s",
+  "commands.wildminds.ai.status": "Wild Minds AI: %s at %s, model %s: %s",
+  "commands.wildminds.ai.checking": "Wild Minds AI: looking for the model server...",
+  "commands.wildminds.ai.downloading": "Wild Minds AI: downloading %s (see /wildminds ai for progress)"
 }

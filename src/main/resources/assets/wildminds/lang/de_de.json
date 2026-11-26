@@ -5,5 +5,8 @@
   "commands.wildminds.mind.none": "Kein Wesen mit eigenem Geist im Umkreis von 32 Blöcken",
   "commands.wildminds.mind.of": "Der Geist von %s:",
   "commands.wildminds.mind.line": "%s",
-  "commands.wildminds.mind.talking": "im Gespräch mit %s"
+  "commands.wildminds.mind.talking": "im Gespräch mit %s",
+  "commands.wildminds.ai.status": "Wild Minds KI: %s unter %s, Modell %s: %s",
+  "commands.wildminds.ai.checking": "Wild Minds KI: suche den Modellserver...",
+  "commands.wildminds.ai.downloading": "Wild Minds KI: lade %s herunter (Fortschritt: /wildminds ai)"
 }

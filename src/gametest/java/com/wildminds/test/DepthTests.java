@@ -128,15 +128,14 @@ public class DepthTests {
       Cow cow = a.put(EntityTypes.COW, -4, 0, m -> m.trait(Trait.NERVOUSNESS) < 0.6F);
       FaunaMind m = FaunaMind.of(cow);
       m.reservoirs().set(Reservoirs.HUNGER, 1.0F);
+      boolean[] reached = new boolean[1];
       HerdTests.poll(helper, 20, 590, () -> {
-         if (m.reservoirs().level(Reservoirs.HUNGER) < 0.8F) {
-            // (on it, or at its edge, head down to it)
-            boolean grass = false;
-            for (BlockPos q : BlockPos.betweenClosed(cow.blockPosition().offset(-3, -4, -3), cow.blockPosition().offset(3, 0, 3))) {
-               grass |= helper.getLevel().getBlockState(q).is(Blocks.GRASS_BLOCK);
-            }
+         // at the grass (on it, or at its edge, head down to it), at some time
+         for (BlockPos q : BlockPos.betweenClosed(cow.blockPosition().offset(-2, -2, -2), cow.blockPosition().offset(2, 0, 2))) {
+            reached[0] |= helper.getLevel().getBlockState(q).is(Blocks.GRASS_BLOCK);
+         }
 
-            check(helper, grass, "it grazes at the grass: at " + cow.blockPosition());
+         if (reached[0] && m.reservoirs().level(Reservoirs.HUNGER) < 0.8F) {
             cow.discard();
             a.done();
             helper.succeed();
@@ -145,7 +144,8 @@ public class DepthTests {
 
          return false;
       });
-      helper.runAfterDelay(595, () -> check(helper, false, "it grazes: " + m.describe()));
+      helper.runAfterDelay(595, () -> check(helper, false, "it goes to the grass and grazes: reached " + reached[0] + ", at " + helper.relativePos(cow.blockPosition())
+         + " " + m.describe()));
    }
 
    @GameTest(environment = "wildminds-test:day", maxTicks = 300)

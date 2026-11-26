@@ -131,6 +131,20 @@ public class BubbleClientTest implements FabricClientGameTest {
          context.runOnClient(mc -> mc.player.connection.sendChat("How are you?"));
          context.waitTicks(55);
          context.takeScreenshot("wildminds-chat");
+         // a gift, handed over: tossed, caught, held up (a poppy)
+         server.runCommand("item replace entity @a weapon.mainhand with minecraft:poppy 2");
+         context.waitTicks(2);
+         context.runOnClient(mc -> mc.player.connection.sendChat("This is for you!"));
+         boolean[] held = new boolean[1];
+         for (int t = 0; t < 40 && !held[0]; t++) {
+            context.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mc.level.getEntity(ids[1]).getEyePosition()));
+            context.waitTicks(1);
+            held[0] = context.computeOnClient(mc -> ((Villager)mc.level.getEntity(ids[1])).getMainHandItem().is(net.minecraft.world.item.Items.POPPY));
+         }
+
+         context.waitTicks(12);
+         context.takeScreenshot("wildminds-gift");
+         check(held[0], "the villager holds the gift (as its client sees it)");
          server.runOnServer(s -> Speech.LISTENERS.remove(ear));
          Config.get.villagers.chattiness = 1.0;
          check(answers.stream().anyMatch(l -> l.contains(name)), "asked in chat, it says its name (" + name + "): " + answers);

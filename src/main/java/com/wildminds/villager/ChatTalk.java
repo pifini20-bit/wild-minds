@@ -1,6 +1,7 @@
 package com.wildminds.villager;
 
 import com.wildminds.Config;
+import com.wildminds.ai.LocalModel;
 import com.wildminds.fauna.FaunaMind;
 import com.wildminds.fauna.Representation;
 import com.wildminds.fauna.Trait;
@@ -58,6 +59,13 @@ public final class ChatTalk {
       int rudeness;
       int exchanges;
       int wakeTries;
+      /** The conversation so far, for the language model (what they said, what it answered). */
+      final List<LocalModel.Line> history = new ArrayList<>();
+      /** Waiting for the model's answer; what was said meanwhile, to answer next. */
+      boolean waiting;
+      @Nullable String queued;
+      /** What was said last, as written (sums need its signs). */
+      String lastText = "";
 
       Session(UUID player, long now) {
          this.player = player;
@@ -114,15 +122,156 @@ public final class ChatTalk {
 
       s.last = now;
       s.exchanges++;
+      s.lastText = text;
       // (a talk with a neighbour is broken off: someone is speaking to it)
       Conversations.end(v);
       // a moment's thought
-      Speech.force(v, Net.THOUGHT, Component.literal("..."), 25, 0);
+      Speech.force(v, Net.THOUGHT, Component.literal("..."), 30, 0);
+      Intents intent = Intents.of(norm);
+      if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby()) {
+         // a gift, handed over for real (Gifts): its answer comes when it has it
+         var held = p.getMainHandItem();
+         if (!held.isEmpty()) {
+            var one = held.copyWithCount(1);
+            if (!p.getAbilities().instabuild) {
+               held.shrink(1);
+            }
+
+            Gifts.toss(v, p, one);
+            return;
+         }
+      }
+
+      if (LocalModel.usable() && !v.isSleeping() && !v.getBrain().isActive(Activity.PANIC) && s.rudeness < 3) {
+         // anything at all: the language model answers, as this villager
+         if (s.waiting) {
+            s.queued = s.queued == null ? text : s.queued + " " + text;
+         } else {
+            ask(v, p, s, text, norm);
+         }
+
+         return;
+      }
+
+      hint(p);
       String answer = answer(v, p, norm, s);
       if (answer != null) {
          long delay = 15L + Math.min(35L, answer.length() / 2L);
          PENDING.add(new Pending(v, p, answer, now + delay));
+         s.history.add(new LocalModel.Line("user", text));
+         s.history.add(new LocalModel.Line("assistant", answer));
       }
+   }
+
+   // ---- the language model
+
+   /** Asks the model for {@code v}'s answer to {@code text}; said when it comes (its own words if it does not). */
+   static void ask(Villager v, ServerPlayer p, Session s, String text, String norm) {
+      s.waiting = true;
+      ServerLevel level = (ServerLevel)v.level();
+      List<LocalModel.Line> lines = new ArrayList<>();
+      lines.add(new LocalModel.Line("system", Persona.of(level, v, p)));
+      int from = Math.max(0, s.history.size() - 12);
+      lines.addAll(s.history.subList(from, s.history.size()));
+      lines.add(new LocalModel.Line("user", text));
+      MinecraftServer server = level.getServer();
+      LocalModel.chat(lines).thenAccept(raw -> server.execute(() -> answered(v, p, s, text, norm, raw)));
+   }
+
+   /** The model answered (or did not: null): it is said, and what it asked for done. */
+   static void answered(Villager v, ServerPlayer p, Session s, String text, String norm, @Nullable String raw) {
+      s.waiting = false;
+      if (!v.isAlive()) {
+         return;
+      }
+
+      String line;
+      s.lastText = text;
+      Persona.Said said = raw == null ? null : Persona.clean(raw, Names.of(v));
+      if (said == null || said.text().isBlank()) {
+         line = answer(v, p, norm, s);
+      } else {
+         line = said.text();
+         act(v, p, s, said);
+      }
+
+      if (line != null) {
+         say(v, line);
+         s.history.add(new LocalModel.Line("user", text));
+         s.history.add(new LocalModel.Line("assistant", line));
+      }
+
+      if (Intents.of(norm) == Intents.BYE) {
+         SESSIONS.remove(v);
+         return;
+      }
+
+      if (s.queued != null && p.isAlive()) {
+         String next = s.queued;
+         s.queued = null;
+         ask(v, p, s, next, Intents.norm(next));
+      }
+   }
+
+   /** What the model asked for: following, staying, warming to them, or being offended. */
+   static void act(Villager v, ServerPlayer p, Session s, Persona.Said said) {
+      long now = v.level().getGameTime();
+      FaunaMind mind = People.mind(v);
+      mind.knowledge().feel(mind, p, 0.0F, 0.0F);
+      Representation known = mind.knowledge().get(p.getUUID());
+      if (said.follow() && Greet.regard(v, p) >= 0.0F) {
+         s.followUntil = now + 600L;
+      }
+
+      if (said.stay()) {
+         s.followUntil = 0L;
+      }
+
+      if (said.like() && known != null) {
+         known.befriend(0.04F);
+         Life life = Life.of(v);
+         if (!life.within(Life.PRAISED, 1200L, now)) {
+            v.getGossips().add(p.getUUID(), GossipType.MINOR_POSITIVE, 2);
+         }
+
+         life.note(Life.PRAISED, p.getName().getString(), now);
+      }
+
+      if (said.dislike()) {
+         s.rudeness++;
+         mind.knowledge().feel(mind, p, 0.0F, 0.12F);
+         v.getGossips().add(p.getUUID(), GossipType.MINOR_NEGATIVE, 3);
+         v.setUnhappyCounter(40);
+         Life.of(v).note(Life.INSULTED, p.getName().getString(), now);
+      }
+   }
+
+   /** Something said to {@code v} outside chat (a gift handed over), and its answer: kept in their conversation. */
+   static void remember(Villager v, @Nullable ServerPlayer p, String what, String answer) {
+      Session s = SESSIONS.get(v);
+      if (p != null && s != null && s.player.equals(p.getUUID())) {
+         s.history.add(new LocalModel.Line("user", what));
+         s.history.add(new LocalModel.Line("assistant", answer));
+      }
+   }
+
+   private static final java.util.Set<UUID> HINTED = new java.util.HashSet<>();
+
+   /** Once, to a player talking with villagers while a model is set but not ready: why, and what to do. */
+   static void hint(ServerPlayer p) {
+      LocalModel.State st = LocalModel.state();
+      if (st == LocalModel.State.OFF || st == LocalModel.State.READY || !HINTED.add(p.getUUID())) {
+         return;
+      }
+
+      String msg = switch (st) {
+         case DOWNLOADING -> "Wild Minds: downloading the villagers' language model (" + Config.get.ai.model + ", " + LocalModel.progress()
+            + ")... until it is ready they answer in their own words.";
+         case NO_MODEL -> "Wild Minds: the model " + Config.get.ai.model + " is not on your model server. Run: ollama pull " + Config.get.ai.model;
+         default -> "Wild Minds: villagers can answer anything with a local language model, but none answers at " + Config.get.ai.url
+            + ". Install Ollama (ollama.com) and start it; Wild Minds downloads the model itself. Until then they answer in their own words.";
+      };
+      p.sendSystemMessage(Component.literal(msg).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
    }
 
    /**
@@ -152,18 +301,7 @@ public final class ChatTalk {
          return called;
       }
 
-      Vec3 eye = p.getEyePosition();
-      Vec3 end = eye.add(p.getViewVector(1.0F).scale(LOOK_REACH));
-      Villager looked = null;
-      double best = Double.MAX_VALUE;
-      for (Villager v : level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(LOOK_REACH), Villager::isAlive)) {
-         var hit = v.getBoundingBox().inflate(0.3).clip(eye, end);
-         if (hit.isPresent() && hit.get().distanceToSqr(eye) < best && v.hasLineOfSight(p)) {
-            best = hit.get().distanceToSqr(eye);
-            looked = v;
-         }
-      }
-
+      Villager looked = lookedAt(p, LOOK_REACH);
       if (looked != null) {
          return looked;
       }
@@ -183,6 +321,23 @@ public final class ChatTalk {
       return null;
    }
 
+   /** The villager {@code p} looks at, within {@code reach}, if any. */
+   static @Nullable Villager lookedAt(ServerPlayer p, double reach) {
+      Vec3 eye = p.getEyePosition();
+      Vec3 end = eye.add(p.getViewVector(1.0F).scale(reach));
+      Villager looked = null;
+      double best = Double.MAX_VALUE;
+      for (Villager v : p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(reach), Villager::isAlive)) {
+         var hit = v.getBoundingBox().inflate(0.3).clip(eye, end);
+         if (hit.isPresent() && hit.get().distanceToSqr(eye) < best && v.hasLineOfSight(p)) {
+            best = hit.get().distanceToSqr(eye);
+            looked = v;
+         }
+      }
+
+      return looked;
+   }
+
    // ---- each tick: answers given, conversations ended
 
    public static void tick(MinecraftServer server) {
@@ -196,6 +351,13 @@ public final class ChatTalk {
          }
       }
 
+      for (var e : SESSIONS.entrySet()) {
+         // still thinking (the model at work): the "..." stays up
+         if (e.getValue().waiting && e.getKey().level().getGameTime() % 25L == 0L) {
+            Speech.force(e.getKey(), Net.THOUGHT, Component.literal("..."), 30, 0);
+         }
+      }
+
       SESSIONS.entrySet().removeIf(e -> {
          Villager v = e.getKey();
          Session s = e.getValue();
@@ -205,8 +367,15 @@ public final class ChatTalk {
       });
    }
 
+   /** Tests (and anything else on the server) hear every answer a villager gives in a conversation. */
+   public static final List<java.util.function.BiConsumer<Villager, String>> ANSWERED = new ArrayList<>();
+
    /** Says an answer: over its head, and in chat to those near. */
    static void say(Villager v, String text) {
+      for (var l : ANSWERED) {
+         l.accept(v, text);
+      }
+
       Speech.force(v, Net.SPEECH, Component.literal(text), Voice.ticks(text) + 20, 0);
       v.playSound(SoundEvents.VILLAGER_AMBIENT, 0.8F, v.getVoicePitch());
       if (!Config.get.villagers.chatLines || !(v.level() instanceof ServerLevel level)) {
@@ -281,6 +450,12 @@ public final class ChatTalk {
          return hello + about;
       }
 
+      // what it understands exactly (sums, names, likings, favourites)
+      String exact = Ramble.precise(v, player, p.getUUID(), s.lastText, norm, r);
+      if (exact != null) {
+         return hello + exact;
+      }
+
       // an answer to what it asked
       String awaited = s.awaiting;
       s.awaiting = null;
@@ -329,7 +504,7 @@ public final class ChatTalk {
             return pick(r, "Oh, thank you!", "You're too kind!", "Aw, that made my day.", "Why, thank you, " + player + "!", "Hehe, stop it!");
          }
          case GIFT -> {
-            return gift(v, p, known, r, now);
+            return pick(r, "A gift? Your hands are empty!", "...Is it invisible?");
          }
          case MARRY -> {
             return pick(r, "Ha! I hardly know you.", "Oh my! Let's start with trading, shall we?", "I'm married to my work.");
@@ -440,67 +615,10 @@ public final class ChatTalk {
                      "Hi there, traveller.", "Oh! Hello.");
             }
 
-            return pick(r, "Hmm?", "I'm not sure what you mean.", "Hrm. Interesting.", "You talk funny, traveller.", "Is that so?", "Huh.");
+            String own = Ramble.loose(v, player, p.getUUID(), norm, r);
+            return own != null ? own : pick(r, "Hmm?", "I'm not sure what you mean.", "Hrm. Interesting.", "You talk funny, traveller.", "Is that so?", "Huh.");
          }
       }
-   }
-
-   /**
-    * A gift (one of what the player holds): it takes it, and is delighted by flowers, grateful for treasure, thankful
-    * for food, disgusted by the rotten, puzzled by the rest. Gifts it likes warm it (and, once in a while, its prices).
-    */
-   static String gift(Villager v, ServerPlayer p, @Nullable Representation known, RandomSource r, long now) {
-      var held = p.getMainHandItem();
-      if (held.isEmpty()) {
-         return pick(r, "A gift? Your hands are empty!", "...Is it invisible?");
-      }
-
-      var one = held.copyWithCount(1);
-      if (!p.getAbilities().instabuild) {
-         held.shrink(1);
-      }
-
-      v.getInventory().addItem(one);
-      float warmth;
-      String answer;
-      if (one.is(net.minecraft.world.item.Items.ROTTEN_FLESH) || one.is(net.minecraft.world.item.Items.SPIDER_EYE)
-         || one.is(net.minecraft.world.item.Items.POISONOUS_POTATO)) {
-         warmth = -0.05F;
-         answer = pick(r, "Ew! What is this?!", "Is this a joke? Disgusting!", "I'm not eating that!");
-         v.setUnhappyCounter(40);
-      } else if (one.getItem() instanceof net.minecraft.world.item.BlockItem flower && flower.getBlock().defaultBlockState().is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) {
-         warmth = 0.15F;
-         answer = pick(r, "Flowers! For me? How lovely!", "Oh, they're beautiful! Thank you!", "Flowers! You've made my day!");
-      } else if (one.is(net.minecraft.world.item.Items.EMERALD) || one.is(net.minecraft.world.item.Items.DIAMOND)
-         || one.is(net.minecraft.world.item.Items.GOLD_INGOT)) {
-         warmth = 0.12F;
-         answer = pick(r, "Oh my! That's very generous!", "For me? You're too kind!", "I'll treasure it!");
-      } else if (one.has(net.minecraft.core.component.DataComponents.FOOD)) {
-         warmth = 0.08F;
-         answer = pick(r, "Thank you, I was getting hungry!", "Oh, a snack! Thanks!", "Delicious. You're a good one.");
-      } else {
-         warmth = 0.03F;
-         answer = pick(r, "Oh, thank you. ...What is it?", "Um... thanks? I'll find a use for it.", "How... thoughtful.");
-      }
-
-      if (known != null) {
-         known.befriend(warmth);
-      }
-
-      Life life = Life.of(v);
-      if (warmth > 0.05F) {
-         v.level().broadcastEntityEvent(v, (byte)14);
-         if (!life.within(Life.PRAISED, 1200L, now)) {
-            v.getGossips().add(p.getUUID(), GossipType.MINOR_POSITIVE, warmth > 0.1F ? 5 : 3);
-         }
-
-         life.note(Life.PRAISED, p.getName().getString(), now);
-      } else if (warmth < 0.0F) {
-         v.level().broadcastEntityEvent(v, (byte)13);
-         life.note(Life.INSULTED, p.getName().getString(), now);
-      }
-
-      return answer;
    }
 
    /** An answer to a question it asked (null: what was said is not an answer to it). */

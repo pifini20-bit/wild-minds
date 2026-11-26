@@ -25,6 +25,30 @@ public final class Config {
    public Animals animals = new Animals();
    public Villagers villagers = new Villagers();
    public Memory memory = new Memory();
+   public Ai ai = new Ai();
+
+   /**
+    * Villagers' conversation by a language model running on this computer (or this network), so they answer whatever
+    * a player says. Nothing leaves the machine the model runs on.
+    */
+   public static final class Ai {
+      /** "ollama" (Ollama), "openai" (any server with the OpenAI chat API: LM Studio, llama.cpp, KoboldCpp...), or "off". */
+      public String provider = "ollama";
+      /** Where the model server is. */
+      public String url = "http://127.0.0.1:11434";
+      /** A key, for an OpenAI-style service that wants one (a hosted free tier, say); empty for a local server. */
+      public String apiKey = "";
+      /** Which model (for Ollama, as `ollama pull` names it). */
+      public String model = "llama3.2";
+      /** With Ollama: download the model by itself if it is not there yet. */
+      public boolean autoDownload = true;
+      /** How long a villager's answers may be (words, about). */
+      public int maxWords = 40;
+      /** How inventive their answers are (0 to 1.5). */
+      public double temperature = 0.8;
+      /** How long to wait for an answer before a villager uses its own words (seconds). */
+      public int timeoutSeconds = 40;
+   }
 
    /** What creatures remember. */
    public static final class Memory {

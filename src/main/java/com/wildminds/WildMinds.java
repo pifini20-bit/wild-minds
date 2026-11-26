@@ -41,6 +41,9 @@ public final class WildMinds implements ModInitializer {
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
+         } else if (entity instanceof net.minecraft.world.entity.item.ItemEntity item) {
+            // dropped looking at a villager: a gift for them
+            com.wildminds.villager.Gifts.dropped(item);
          } else if (entity instanceof PathfinderMob mob) {
             AnimalMinds.install(mob);
          }
@@ -56,11 +59,28 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.message.v1.ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) ->
          com.wildminds.villager.ChatTalk.heard(sender, message.signedContent()));
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.ChatTalk::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Gifts::tick);
+      // the local language model: looked for (and its model downloaded, if allowed) as the world opens
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
          Commands.literal("wildminds")
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .then(Commands.literal("ai")
+               .executes(WildMinds::aiStatus)
+               .then(Commands.literal("check").executes(ctx -> {
+                  com.wildminds.ai.LocalModel.reset();
+                  com.wildminds.ai.LocalModel.check();
+                  ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.ai.checking"), false);
+                  return 1;
+               }))
+               .then(Commands.literal("download").executes(ctx -> {
+                  com.wildminds.ai.LocalModel.pull();
+                  ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.ai.downloading", Config.get.ai.model), false);
+                  return 1;
+               })))
             .then(Commands.literal("reload").executes(ctx -> {
                Config.load();
+               com.wildminds.ai.LocalModel.reset();
                People.refreshAll(ctx.getSource().getServer());
                ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.reloaded"), true);
                return 1;
@@ -93,6 +113,7 @@ public final class WildMinds implements ModInitializer {
                   }
 
                   People.refreshAll(ctx.getSource().getServer());
+                  com.wildminds.ai.LocalModel.reset();
                   ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.value", path, Config.read(path)), true);
                   return 1;
                }))))
@@ -124,6 +145,16 @@ public final class WildMinds implements ModInitializer {
             m.knowledge().feel(m, killer, 0.5F, 0.3F);
          }
       }
+   }
+
+   /** /wildminds ai: the language model's state (where, which, whether it answers, its download). */
+   static int aiStatus(CommandContext<CommandSourceStack> ctx) {
+      var ai = Config.get.ai;
+      var state = com.wildminds.ai.LocalModel.state();
+      String progress = com.wildminds.ai.LocalModel.progress();
+      ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.ai.status", ai.provider, ai.url, ai.model,
+         state.name().toLowerCase(java.util.Locale.ROOT) + (progress.isEmpty() ? "" : " " + progress)), false);
+      return 1;
    }
 
    /** /wildminds mind: the mind of the nearest creature that has one. */

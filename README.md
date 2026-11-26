@@ -6,6 +6,54 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## Villagers that answer anything: a local AI model (1.3)
+
+With a language model running on your own PC, villagers answer whatever you type, in character. Each one plays itself: its name and job, its personality, its mood and the reason for it, the time and weather, the village (how many live there, whether a golem guards it, where its home and the bell are), its friends, what has happened to it lately, and what it thinks of you and of other players. Each villager remembers your conversation as it goes. The model can also make it act: follow you, stop following, warm to you, or take offence, which changes its prices.
+
+Everything stays on your computer: no account, no limits, no cost.
+
+**Setting it up (Ollama):**
+1. Install Ollama from https://ollama.com/download (Windows, macOS or Linux). It runs in the background.
+2. Start Minecraft with Wild Minds. The first time, the mod downloads the model by itself (the default, `llama3.2`, is about 2 GB). `/wildminds ai` shows progress. You can also download it yourself with `ollama pull llama3.2`.
+3. Look at a villager and type. While the model thinks, a "…" floats over the villager's head.
+
+**Which model:**
+- `llama3.2` (default, about 2 GB): quick and good.
+- `llama3.2:1b`: for slower PCs.
+- `gemma3:4b` or `qwen2.5:3b`: chattier and cleverer, a bit heavier.
+
+Change it with `/wildminds set ai.model gemma3:4b`; the mod downloads it the next time it's needed. The model uses your graphics card (or processor) alongside the game, so pick a smaller one if Minecraft stutters.
+
+**Other model servers:**
+- LM Studio, llama.cpp's server, KoboldCpp and any other server with the OpenAI chat API: set `ai.provider` to `openai` and `ai.url` to its address (LM Studio: `http://127.0.0.1:1234`, llama.cpp: `http://127.0.0.1:8080`). `ai.model` is the model it serves.
+- A hosted service with a free API tier works the same way, with its address, model name and `ai.apiKey`. Note that those services have their own limits, and your messages then leave your computer.
+
+`/wildminds ai` shows the model's status, `/wildminds ai check` looks for the server again, and `/wildminds ai download` downloads the model. Set `ai.provider` to `off` to turn AI mode off.
+
+**Without a model** (or if it doesn't answer in time), villagers answer in their own words, which now cover much more:
+- They work out sums ("what is 6 times 7?").
+- They remember your name ("my name is Zed", then "what's my name?") and what you like.
+- Each has favourites of its own (colour, food, animal, block, season, flower...), the same every time you ask.
+- Each has steady opinions on anything you ask about ("do you like cheese?").
+- They know a villager's share of the world: diamonds, creepers, the Nether, the End, pillagers, phantoms...
+- They answer yes/no questions, "can you…", "where is…", "what is…" and "why…".
+- They turn what you say about yourself back to you, and take up the main word of anything else.
+
+## Gifts (1.3)
+
+Gifts are handed over physically.
+- **By chat:** hold something and say "this is for you" (or "a gift", "here you go"). One item is tossed from your hand to the villager, who catches it.
+- **By dropping it:** drop an item (Q) while looking at a villager within 6 blocks, and it goes over to take it.
+
+What happens next depends on the gift:
+- **Flowers:** delighted; it keeps them in hand a while, then pockets them.
+- **Treasure** (emeralds, diamonds, gold): grateful; into its pockets.
+- **Food:** eaten on the spot, crumbs, munching and all.
+- **Rotten things:** thrown back down in disgust.
+- **Anything else:** puzzled thanks, then into its pockets.
+
+If its pockets are full, it sets the item down. Nothing is ever lost.
+
 ## Talking with villagers in chat (1.2)
 
 Type in normal chat to talk to a villager. It hears you if:
@@ -24,7 +72,7 @@ What it understands, and how it answers from what it knows:
 - **What do you do / trade / prices:** describes its job and invites you to trade.
 - **The village / the golem / danger:** says how many villagers live nearby, whether a golem guards them, and whether something's out there right now.
 - **Weather, time of day, food, jokes,** and "marry me" (it declines).
-- **Gifts:** hold something and say "this is for you" (or "a gift", "here you go"). It takes one and reacts to what it is: delighted by flowers, grateful for emeralds, diamonds or gold, thankful for food, disgusted by rotten flesh, puzzled by anything else. Gifts it likes warm it to you and, once in a while, lower its prices.
+- **Gifts:** see Gifts above. Gifts it likes warm it to you and, once in a while, lower its prices.
 - **"Follow me":** it follows you for a while if it likes you; "stay" or "wait" stops it.
 - **Feelings and answers:** "I'm good", "I'm sad", "yes" and "no" get fitting replies, including to questions it asked you ("And you?").
 - **Kindness and rudeness:** kind words warm it to you and lower its prices a little (the game's own gossip system). Rude words make it cross and raise its prices, and after three in a row it refuses to talk to you.
@@ -135,6 +183,14 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `animals.protectYoung` | `true` | Parents guard their young |
 | `animals.emotes` | `true` | Marks over animals' heads when their mood changes |
 | `memory.persistent` | `true` | Animals and villagers remember players (and villagers their friends) across saves |
+| `ai.provider` | `"ollama"` | `"ollama"`, `"openai"` (any OpenAI-style chat server), or `"off"` |
+| `ai.url` | `"http://127.0.0.1:11434"` | Where the model server is |
+| `ai.model` | `"llama3.2"` | Which model |
+| `ai.apiKey` | `""` | A key, only for a service that needs one |
+| `ai.autoDownload` | `true` | With Ollama, download the model by itself |
+| `ai.maxWords` | `40` | How long villagers' answers may be (about) |
+| `ai.temperature` | `0.8` | How inventive their answers are |
+| `ai.timeoutSeconds` | `40` | How long to wait before a villager answers in its own words |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
 
@@ -162,10 +218,13 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 31 server game tests, which cover:
+The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 34 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
-- chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, a gift of flowers, following, directions home, and opinions of a neighbour.
+- chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, following, directions home, and opinions of a neighbour;
+- gifts: flowers tossed, caught, held and pocketed; bread dropped, taken and eaten;
+- its own words: counting, remembering a name, steady favourites, opinions;
+- the local model, against a stand-in server: through Ollama it answers as itself and its follow request is acted on, a missing model is downloaded, an OpenAI-style server is asked the right way with its key, and with no server it answers in its own words.
 
 The client test (`xvfb-run -a ./gradlew runClientGameTest`) puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage.
