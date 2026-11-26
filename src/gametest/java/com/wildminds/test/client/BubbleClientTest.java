@@ -105,8 +105,36 @@ public class BubbleClientTest implements FabricClientGameTest {
             }
          }
 
-         Config.get.villagers.chattiness = 1.0;
+         Config.get.villagers.chattiness = 0.0;
          check(talked >= 50, "two villagers fall to talking: " + talked + " ticks");
+
+         // talking with one in chat: typed, as a player does; it answers (over its head and in chat)
+         java.util.List<String> answers = new java.util.ArrayList<>();
+         java.util.function.Consumer<Speech.Said> ear = said -> {
+            if (said.who().getId() == ids[1] && said.kind() == Net.SPEECH) {
+               answers.add(said.text().getString());
+            }
+         };
+         server.runOnServer(s -> Speech.LISTENERS.add(ear));
+         String name = server.computeOnServer(s -> com.wildminds.villager.Names.of((Villager)s.overworld().getEntity(ids[1])));
+         for (int t = 0; t < 10; t++) {
+            context.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mc.level.getEntity(ids[1]).getEyePosition()));
+            context.waitTicks(1);
+         }
+
+         context.runOnClient(mc -> mc.player.connection.sendChat("Hello! What's your name?"));
+         for (int t = 0; t < 60; t++) {
+            context.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mc.level.getEntity(ids[1]).getEyePosition()));
+            context.waitTicks(1);
+         }
+
+         context.runOnClient(mc -> mc.player.connection.sendChat("How are you?"));
+         context.waitTicks(55);
+         context.takeScreenshot("wildminds-chat");
+         server.runOnServer(s -> Speech.LISTENERS.remove(ear));
+         Config.get.villagers.chattiness = 1.0;
+         check(answers.stream().anyMatch(l -> l.contains(name)), "asked in chat, it says its name (" + name + "): " + answers);
+         check(answers.size() >= 2, "and answers the next: " + answers);
       }
    }
 

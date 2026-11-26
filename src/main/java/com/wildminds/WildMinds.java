@@ -52,6 +52,10 @@ public final class WildMinds implements ModInitializer {
       });
       ServerLivingEntityEvents.AFTER_DEATH.register(WildMinds::mourn);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Status::tick);
+      // talking with villagers in chat
+      net.fabricmc.fabric.api.message.v1.ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) ->
+         com.wildminds.villager.ChatTalk.heard(sender, message.signedContent()));
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.ChatTalk::tick);
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
          Commands.literal("wildminds")
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

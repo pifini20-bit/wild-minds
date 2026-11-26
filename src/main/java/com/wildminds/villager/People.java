@@ -69,6 +69,7 @@ public final class People {
          .add(Pair.of(1, new PersonalSpace()))
          .add(Pair.of(1, new Wary()))
          .add(Pair.of(2, new Greet()))
+         .add(Pair.of(0, new Listen()))
          .build();
    }
 

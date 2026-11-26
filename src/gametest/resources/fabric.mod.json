@@ -10,7 +10,8 @@
       "com.wildminds.test.HerdTests",
       "com.wildminds.test.PeopleTests",
       "com.wildminds.test.SettingsTests",
-      "com.wildminds.test.DepthTests"
+      "com.wildminds.test.DepthTests",
+      "com.wildminds.test.ChatTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest"

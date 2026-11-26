@@ -6,6 +6,33 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## Talking with villagers in chat (1.2)
+
+Type in normal chat to talk to a villager. It hears you if:
+- you're looking at it (within 8 blocks),
+- you start your message with its name ("Bram, how are you?" or "hey Bram"), from up to 24 blocks away,
+- you've just been talking to it.
+
+It stops and turns to you, shows a "…" bubble while it thinks, then answers in a speech bubble. The answer also appears in chat for players within 16 blocks, as "Bram (Farmer): …". Chat aimed at no villager is left alone.
+
+What it understands, and how it answers from what it knows:
+- **Hello / who are you / what's your name:** greets you (warmly, coldly, or as a stranger) and tells you its name and job.
+- **How are you? / why?:** answers by its mood, and when asked why, gives the real reason: a friend who died, someone who was rude, a zombie earlier, good business.
+- **What do you think of me? / do you trust me?:** answers by what it thinks of you. Asking about someone by name ("what about Ada?", "do you know Steve?") gets its opinion of that neighbour or player, or grief if they've died.
+- **Your friends / news / gossip:** names its friends, or shares what it's heard (a death, a danger, a player to watch out for, a good trade).
+- **Where do you live? / the bell / where do you work?:** gives the distance and compass direction and looks that way ("My home is 12 blocks north-east of here.").
+- **What do you do / trade / prices:** describes its job and invites you to trade.
+- **The village / the golem / danger:** says how many villagers live nearby, whether a golem guards them, and whether something's out there right now.
+- **Weather, time of day, food, jokes,** and "marry me" (it declines).
+- **"Follow me":** it follows you for a while if it likes you; "stay" or "wait" stops it.
+- **Feelings and answers:** "I'm good", "I'm sad", "yes" and "no" get fitting replies, including to questions it asked you ("And you?").
+- **Kindness and rudeness:** kind words warm it to you and lower its prices a little (the game's own gossip system). Rude words make it cross and raise its prices, and after three in a row it refuses to talk to you.
+- **Goodbye:** ends the conversation.
+- **Special cases:**
+  - A sleeping villager mumbles, and wakes up cross if you keep at it.
+  - A panicking villager tells you to run.
+  - Children answer like children.
+
 ## Speech bubbles and status tags (1.1)
 
 - **Bubbles** float over a villager's head when they speak, with their name on a small tab. The words type out as they're said, and the bubble fades in and out.
@@ -99,6 +126,8 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `villagers.dialogue` | `true` | They speak (speech bubbles) |
 | `villagers.chatter` | `1.0` | How often they talk to themselves at work, at play and at leisure (0 never) |
 | `villagers.statusTags` | `true` | Players with the mod see each villager's name, job, mood and activity |
+| `villagers.chat` | `true` | Players can talk with villagers in chat |
+| `villagers.chatLines` | `true` | Villagers' answers also appear in chat for players nearby |
 | `animals.grazing` | `true` | Grazers get hungry and graze, together |
 | `animals.drinking` | `true` | They get thirsty and go to water |
 | `animals.predators` | `true` | Prey fear their hunters on sight |
@@ -132,9 +161,10 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 24 server game tests, which cover:
+The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 30 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
-- names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload.
+- names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
+- chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, following, directions home, and opinions of a neighbour.
 
-The client test (`xvfb-run -a ./gradlew runClientGameTest`) puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, and saves screenshots of each stage.
+The client test (`xvfb-run -a ./gradlew runClientGameTest`) puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage.

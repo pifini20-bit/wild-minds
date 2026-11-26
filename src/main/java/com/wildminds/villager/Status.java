@@ -90,6 +90,11 @@ public final class Status {
          return "Trading with " + v.getTradingPlayer().getName().getString();
       }
 
+      var player = ChatTalk.talkingWith(v);
+      if (player != null) {
+         return (ChatTalk.following(v) ? "Following " : "Talking with ") + player.getName().getString();
+      }
+
       Villager partner = Conversations.partnerOf(v);
       if (partner != null) {
          return "Talking with " + Names.of(partner);

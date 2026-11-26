@@ -24,6 +24,8 @@ public final class Life {
    public static final String FRIEND_DIED = "friend_died";
    public static final String CROWDED = "crowded";
    public static final String DANGER = "danger";
+   public static final String INSULTED = "insulted";
+   public static final String PRAISED = "praised";
    static final int KEPT = 16;
 
    /** One thing that happened: what, when (game time), and who it was about. */

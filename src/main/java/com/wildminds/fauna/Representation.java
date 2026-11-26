@@ -97,7 +97,7 @@ public final class Representation {
 
    /** It meets {@code by} as friends do (talking together): familiarity grows. */
    public void befriend(float by) {
-      this.familiarity = Math.min(1.0F, this.familiarity + by);
+      this.familiarity = Math.max(0.0F, Math.min(1.0F, this.familiarity + by));
    }
 
    public int entityId() {

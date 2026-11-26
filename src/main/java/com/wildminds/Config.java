@@ -95,6 +95,10 @@ public final class Config {
       public boolean dialogue = true;
       /** How often they talk to themselves at work, at play and at leisure (1 as made; 0 never). */
       public double chatter = 1.0;
+      /** Players can talk with them in chat: look at one (or say its name) and say something; it answers. */
+      public boolean chat = true;
+      /** Their answers also go into the chat of players near (as well as over their heads). */
+      public boolean chatLines = true;
       /** Players with Wild Minds see each villager's name, trade, mood and what they are doing (looking at them). */
       public boolean statusTags = true;
    }

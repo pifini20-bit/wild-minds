@@ -26,7 +26,7 @@ final class Converse extends Behavior<Villager> {
    }
 
    static boolean free(Villager v) {
-      return v.isAlive() && !v.isBaby() && !v.isSleeping() && !v.isTrading() && Conversations.of(v) == null
+      return v.isAlive() && !v.isBaby() && !v.isSleeping() && !v.isTrading() && Conversations.of(v) == null && ChatTalk.talkingWith(v) == null
          && (v.getBrain().isActive(Activity.IDLE) || v.getBrain().isActive(Activity.MEET)) && !v.getBrain().isActive(Activity.PANIC);
    }
 
@@ -86,7 +86,7 @@ final class Converse extends Behavior<Villager> {
    @Override
    protected boolean canStillUse(ServerLevel level, Villager v, long time) {
       Villager o = Conversations.partnerOf(v);
-      return o != null && o.isAlive() && o.distanceTo(v) < 12.0 && !v.isSleeping() && !v.isTrading() && !v.getBrain().isActive(Activity.PANIC)
+      return o != null && o.isAlive() && o.distanceTo(v) < 12.0 && ChatTalk.talkingWith(v) == null && !v.isSleeping() && !v.isTrading() && !v.getBrain().isActive(Activity.PANIC)
          && People.on() && Config.get.villagers.conversations;
    }
 

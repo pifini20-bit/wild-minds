@@ -54,7 +54,7 @@ public enum Mood {
          return GRIEVING;
       }
 
-      if (anger > 0.3F || life.within(Life.CROWDED, 1200L, now)) {
+      if (anger > 0.3F || life.within(Life.CROWDED, 1200L, now) || life.within(Life.INSULTED, 1200L, now)) {
          return CROSS;
       }
 
@@ -66,6 +66,7 @@ public enum Mood {
       float happy = (mind.trait(Trait.SYMPATHY) + mind.trait(Trait.ENERGY)) / 2.0F - 0.5F;
       happy += 0.15F * Math.min(3, life.count(Life.TRADED, 24000L, now));
       happy += 0.08F * Math.min(3, friendsNear);
+      happy += 0.12F * Math.min(2, life.count(Life.PRAISED, 12000L, now));
       if (level.isRaining()) {
          happy -= 0.2F * (1.0F - mind.trait(Trait.ENERGY));
       }
