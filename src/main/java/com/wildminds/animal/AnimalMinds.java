@@ -43,7 +43,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class AnimalMinds {
    static final Set<String> URGENT = Set.of(Drives.THREAT, Drives.ENMITY);
-   static final Set<String> SOCIAL = Set.of(Drives.SPACE, Drives.PACK, Drives.PLAY, Drives.CURIOUS);
+   static final Set<String> SOCIAL = Set.of(Drives.SPACE, Drives.PACK, Drives.PLAY, Drives.CURIOUS, Drives.GRAZE, Drives.DRINK);
    /** Each animal's strolling speed (the game's, from the goal its herd's strolling replaced). */
    private static final Map<Mob, Double> PACE = new java.util.WeakHashMap<>();
 
@@ -89,6 +89,8 @@ public final class AnimalMinds {
       b.put(Drives.PACK, new HerdBehaviors.Rejoin());
       b.put(Drives.PLAY, new HerdBehaviors.Play());
       b.put(Drives.CURIOUS, new HerdBehaviors.Investigate());
+      b.put(Drives.GRAZE, new HerdBehaviors.Graze(HerdBehaviors.foodOf(id)));
+      b.put(Drives.DRINK, new HerdBehaviors.Drink());
       HerdBehaviors.Stroll stroll = new HerdBehaviors.Stroll();
       if (strollPriority >= 0) {
          b.put(Drives.WANDER, stroll);
@@ -103,7 +105,10 @@ public final class AnimalMinds {
 
       FaunaMind mind = new FaunaMind(mob, species, Drives.wild(), b, () -> 1.0).behavedByGoals()
          // someone holding its food is no stranger to shy from (the game's tempting has them come)
-         .calmWith(e -> mob instanceof Animal a && e instanceof Player p && (a.isFood(p.getMainHandItem()) || a.isFood(p.getOffhandItem())));
+         .calmWith(e -> mob instanceof Animal a && e instanceof Player p && (a.isFood(p.getMainHandItem()) || a.isFood(p.getOffhandItem())))
+         .senses(new Emotes(mob));
+      mind.permits = AnimalMinds::allowed;
+      com.wildminds.Memories.restore(mind, mob);
       for (WrappedGoal g : replace) {
          goals.removeGoal(g.getGoal());
          if (g.getGoal() instanceof PanicGoal) {
@@ -145,6 +150,9 @@ public final class AnimalMinds {
          case Drives.PACK -> a.herding;
          case Drives.PLAY -> a.play;
          case Drives.CURIOUS -> a.curiosity;
+         case Drives.REST -> a.rest;
+         case Drives.GRAZE -> a.grazing;
+         case Drives.DRINK -> a.drinking;
          default -> true;
       };
    }
@@ -174,11 +182,14 @@ public final class AnimalMinds {
       @Override
       public void tick() {
          this.mind.catchesFear = Config.get.animals.stampede;
+         this.mind.fearsHunters = Config.get.animals.predators;
+         this.mind.guardsYoung = Config.get.animals.protectYoung;
          if (this.mob.getNoActionTime() >= 100 && this.mind.fear() < 0.05F && this.mob.tickCount % 10 != 0) {
             return;
          }
 
          this.mind.tick();
+         com.wildminds.Memories.keep(this.mind, this.mob);
          if (this.delegates && Config.get.animals.fightBack && this.mind.holds(Drives.ENMITY) && active(this.mob)) {
             LivingEntity foe = HerdBehaviors.entity(this.mob, Drives.worstEnemy(this.mind, null));
             if (foe != null && this.mob.getTarget() != foe) {
@@ -253,6 +264,50 @@ public final class AnimalMinds {
       @Override
       public void stop() {
          this.mob.getNavigation().stop();
+      }
+   }
+
+   /**
+    * A mark over its head as its mood changes (the settings' emotes): "!" startled or afraid, "!!" angry, "?" curious, a
+    * note at play, "z" settling to rest; and lonely, it calls to its herd.
+    */
+   static final class Emotes implements FaunaMind.Senses {
+      private final PathfinderMob mob;
+
+      Emotes(PathfinderMob mob) {
+         this.mob = mob;
+      }
+
+      private boolean on() {
+         return Config.get.animals.emotes && active(this.mob);
+      }
+
+      @Override
+      public void startled(FaunaMind mind, LivingEntity by) {
+         if (this.on() && !mind.holds(Drives.THREAT) && !com.wildminds.net.Speech.spokeWithin(this.mob, 60)) {
+            com.wildminds.net.Speech.emote(this.mob, "!", 0xFFFF6A4D);
+         }
+      }
+
+      @Override
+      public void changed(FaunaMind mind, String from, String to) {
+         if (!this.on()) {
+            return;
+         }
+
+         switch (to) {
+            case Drives.THREAT -> com.wildminds.net.Speech.emote(this.mob, "!", 0xFFFF5050);
+            case Drives.ENMITY -> com.wildminds.net.Speech.emote(this.mob, "!!", 0xFFE02020);
+            case Drives.CURIOUS -> com.wildminds.net.Speech.emote(this.mob, "?", 0xFFFFE066);
+            case Drives.PLAY -> com.wildminds.net.Speech.emote(this.mob, "\u266A", 0xFFFF8AD8);
+            case Drives.REST -> com.wildminds.net.Speech.emote(this.mob, "z", 0xFF9AD0F5);
+            case Drives.PACK -> {
+               this.mob.playAmbientSound();
+               com.wildminds.net.Speech.emote(this.mob, "\u2026", 0xFFDDDDDD);
+            }
+            default -> {
+            }
+         }
       }
    }
 

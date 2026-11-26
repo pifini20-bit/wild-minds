@@ -40,6 +40,31 @@ public final class AnimalSpecies {
       herbivore("minecraft:turtle", 0.1F, 0.3F, 0.8F, 0.0F, 0.4F).band(Trait.ENERGY, 0.0F, 0.3F).sight(16).flock(8).space(3).safe(8);
    }
 
+   static {
+      // grazers and drinkers
+      for (String id : new String[]{"minecraft:cow", "minecraft:mooshroom", "minecraft:sheep", "minecraft:pig", "minecraft:chicken", "minecraft:horse",
+         "minecraft:donkey", "minecraft:mule", "minecraft:llama", "minecraft:trader_llama", "minecraft:rabbit"}) {
+         KINDS.get(id).weight(Drives.GRAZE, 1.0F);
+      }
+
+      for (String id : new String[]{"minecraft:cow", "minecraft:mooshroom", "minecraft:sheep", "minecraft:pig", "minecraft:horse", "minecraft:donkey",
+         "minecraft:mule", "minecraft:llama", "minecraft:trader_llama", "minecraft:wolf", "minecraft:fox", "minecraft:polar_bear"}) {
+         KINDS.get(id).weight(Drives.DRINK, 1.0F);
+      }
+
+      // who hunts whom
+      KINDS.get("minecraft:sheep").hunted("minecraft:wolf", 1.0F);
+      KINDS.get("minecraft:rabbit").hunted("minecraft:wolf", 1.0F).hunted("minecraft:fox", 1.0F).hunted("minecraft:cat", 0.6F)
+         .hunted("minecraft:ocelot", 0.6F);
+      KINDS.get("minecraft:chicken").hunted("minecraft:fox", 1.0F).hunted("minecraft:cat", 0.7F).hunted("minecraft:ocelot", 0.8F);
+      KINDS.get("minecraft:fox").hunted("minecraft:wolf", 0.8F).hunted("minecraft:polar_bear", 0.6F);
+      for (String id : new String[]{"minecraft:cow", "minecraft:mooshroom", "minecraft:pig", "minecraft:horse", "minecraft:donkey", "minecraft:mule"}) {
+         KINDS.get(id).hunted("minecraft:wolf", 0.35F);
+      }
+
+      KINDS.get("minecraft:turtle").hunted("minecraft:fox", 0.3F).hunted("minecraft:wolf", 0.3F);
+   }
+
    private AnimalSpecies() {
    }
 

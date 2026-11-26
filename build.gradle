@@ -9,12 +9,27 @@ base {
 	archivesName = project.archives_base_name
 }
 
+loom {
+	// common code in src/main, the client's (its bubbles) in src/client
+	splitEnvironmentSourceSets()
+
+	mods {
+		"wildminds" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
 fabricApi {
 	// server game tests in src/gametest (mod id wildminds-test)
 	configureTests {
 		createSourceSet = true
 		modId = "wildminds-test"
 		eula = true
+		if (project.hasProperty("keepRunDir")) {
+			clearRunDirectory = false
+		}
 	}
 }
 
@@ -30,6 +45,15 @@ processResources {
 
 	filesMatching("fabric.mod.json") {
 		expand "version": version
+	}
+}
+
+// Some client tests only, by class name: ./gradlew runClientGameTest -Ponly=BubbleClientTest
+if (project.hasProperty("only")) {
+	afterEvaluate {
+		tasks.named("runClientGameTest") {
+			jvmArgs "-Dwildminds.only=${project.property('only')}"
+		}
 	}
 }
 

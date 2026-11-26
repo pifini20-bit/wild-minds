@@ -13,7 +13,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Representation {
    final UUID id;
-   final int entityId;
+   /** Its entity's id in this world (-1 until seen again, when remembered from before). */
+   int entityId;
+   /** What it is called (a player's name, a villager's), for what is said about it. */
+   String name = "";
+   /** How much it fears this one as a hunter of its kind (0: not one). */
+   float predator;
+   /** One of the young. */
+   boolean young;
    final boolean player;
    final boolean kin;
    final boolean hostile;
@@ -84,6 +91,15 @@ public final class Representation {
       return this.id;
    }
 
+   public String name() {
+      return this.name;
+   }
+
+   /** It meets {@code by} as friends do (talking together): familiarity grows. */
+   public void befriend(float by) {
+      this.familiarity = Math.min(1.0F, this.familiarity + by);
+   }
+
    public int entityId() {
       return this.entityId;
    }
@@ -94,6 +110,10 @@ public final class Representation {
 
    public boolean kin() {
       return this.kin;
+   }
+
+   public boolean young() {
+      return this.young;
    }
 
    public boolean visible() {
@@ -118,7 +138,7 @@ public final class Representation {
 
    @Override
    public String toString() {
-      return String.format(java.util.Locale.ROOT, "%s%s alarm=%.2f anger=%.2f heat=%.2f fam=%.2f crowd=%.2f", this.player ? "player " : "",
-         this.id.toString().substring(0, 8), this.alarm, this.anger, this.heat, this.familiarity, this.crowding);
+      return String.format(java.util.Locale.ROOT, "%s%s%s alarm=%.2f anger=%.2f heat=%.2f fam=%.2f crowd=%.2f", this.player ? "player " : "",
+         this.name.isEmpty() ? "" : this.name + " ", this.id.toString().substring(0, 8), this.alarm, this.anger, this.heat, this.familiarity, this.crowding);
    }
 }

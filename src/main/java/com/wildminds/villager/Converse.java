@@ -111,14 +111,24 @@ final class Converse extends Behavior<Villager> {
       v.getNavigation().stop();
       long now = level.getGameTime();
       if (t.speaking == v && now >= t.turnEnds) {
-         // a turn spoken; the other's turn now (or still ours, a while)
-         if (t.turnEnds != 0L && v.getRandom().nextFloat() < 0.6F) {
-            t.speaking = o;
+         // its turn: an answer to what was said, or something new to say (Voice)
+         String said;
+         if (t.tone != null) {
+            Voice.reply(v, t.tone);
+            t.tone = null;
+            said = "reply";
+         } else {
+            t.tone = Voice.opener(level, v, o);
+            said = "opener";
          }
 
-         float talkative = 0.5F + People.mind(t.speaking).trait(Trait.SYMPATHY);
-         t.turnEnds = now + 40 + v.getRandom().nextInt((int)(40 + 50 * talkative));
-         t.speaking.playSound(SoundEvents.VILLAGER_AMBIENT, 0.7F, t.speaking.getVoicePitch());
+         v.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6F, v.getVoicePitch());
+         // talking together, they grow closer
+         befriend(v, o, 0.015F);
+         float talkative = 0.5F + People.mind(v).trait(Trait.SYMPATHY);
+         t.turnEnds = now + 50 + v.getRandom().nextInt((int)(30 + 40 * talkative));
+         // the other answers; after an answer, either may go on
+         t.speaking = said.equals("opener") || v.getRandom().nextFloat() < 0.6F ? o : v;
       }
 
       if (t.speaking != v && v.getRandom().nextInt(50) == 0) {
@@ -129,8 +139,26 @@ final class Converse extends Behavior<Villager> {
       }
    }
 
+   /** {@code a} and {@code b} know each other a little better (each of the other). */
+   static void befriend(Villager a, Villager b, float by) {
+      Representation ra = People.mind(a).knowledge().get(b.getUUID());
+      Representation rb = People.mind(b).knowledge().get(a.getUUID());
+      if (ra != null) {
+         ra.befriend(by);
+      }
+
+      if (rb != null) {
+         rb.befriend(by);
+      }
+   }
+
    @Override
    protected void stop(ServerLevel level, Villager v, long time) {
+      Villager o = Conversations.partnerOf(v);
+      if (o != null) {
+         befriend(v, o, 0.04F);
+      }
+
       Conversations.end(v);
       v.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
    }

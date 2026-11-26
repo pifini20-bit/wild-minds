@@ -17,6 +17,8 @@ public final class Species {
    double flock = 20.0;
    double space = 8.0;
    double safe = 24.0;
+   /** What hunts it (entity type ids), and how much it fears each. */
+   final Map<String, Float> predators = new HashMap<>();
 
    public Species(String name) {
       this.name = name;
@@ -53,12 +55,24 @@ public final class Species {
       return this;
    }
 
+   /** {@code id} hunts it: it fears it on sight, {@code fear} as much as a monster (1). */
+   public Species hunted(String id, float fear) {
+      this.predators.put(id, fear);
+      return this;
+   }
+
+   /** How much it fears {@code id} on sight as a predator (0: not one). */
+   public float predator(String id) {
+      return this.predators.getOrDefault(id, 0.0F);
+   }
+
    float[] band(Trait trait) {
       return this.bands.getOrDefault(trait, new float[]{0.0F, 1.0F});
    }
 
+   /** How strongly {@code drive} bids in it: 1 unless set (grazing and drinking: 0 unless set, for those that do). */
    public float weight(String drive) {
-      return this.weights.getOrDefault(drive, 1.0F);
+      return this.weights.getOrDefault(drive, Drives.GRAZE.equals(drive) || Drives.DRINK.equals(drive) ? 0.0F : 1.0F);
    }
 
    @Override

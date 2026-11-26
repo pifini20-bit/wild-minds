@@ -1,0 +1,125 @@
+package com.wildminds.test.client;
+
+import com.wildminds.Config;
+import com.wildminds.client.Bubbles;
+import com.wildminds.net.Net;
+import com.wildminds.net.Speech;
+import com.wildminds.villager.Conversations;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The bubbles in play (Wild Minds' client): villagers before the player say a line, shout and think, animals show their
+ * marks, a villager looked at shows its status tag; then two villagers, left to themselves (made chatty), fall to
+ * talking, each line coming up over its speaker. Screenshots of each land in the run's screenshots folder.
+ */
+public class BubbleClientTest implements FabricClientGameTest {
+   @Override
+   public void runTest(ClientGameTestContext context) {
+      String only = System.getProperty("wildminds.only");
+      if (only != null && !only.contains(this.getClass().getSimpleName())) {
+         return;
+      }
+
+      context.getInput().resizeWindow(1280, 720);
+      try (TestSingleplayerContext world = context.worldBuilder().create()) {
+         TestServerContext server = world.getServer();
+         server.runCommand("gamerule advance_time false");
+         server.runCommand("time set 1000");
+         server.runCommand("gamerule spawn_mobs false");
+         server.runCommand("kill @e[type=!player]");
+         server.runCommand("tp @a 0.5 ~ 0.5 0 15");
+         context.waitTicks(20);
+         world.getConnection().waitForChunksRender();
+         int[] ids = server.computeOnServer(s -> {
+            ServerLevel level = s.overworld();
+            var p = s.getPlayerList().getPlayers().get(0);
+            Vec3 at = p.position();
+            int[] out = new int[6];
+            out[0] = put(level, EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND), at.add(-2.2, 0.0, 5.0), 160.0F).getId();
+            out[1] = put(level, EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND), at.add(1.0, 0.0, 6.5), 200.0F).getId();
+            out[2] = put(level, EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND), at.add(4.0, 0.0, 9.0), 180.0F).getId();
+            out[3] = put(level, EntityTypes.COW.create(level, EntitySpawnReason.COMMAND), at.add(-6.0, 0.0, 10.0), 0.0F).getId();
+            out[4] = put(level, EntityTypes.SHEEP.create(level, EntitySpawnReason.COMMAND), at.add(-4.5, 0.0, 12.0), 0.0F).getId();
+            out[5] = put(level, EntityTypes.WOLF.create(level, EntitySpawnReason.COMMAND), at.add(7.0, 0.0, 11.0), 0.0F).getId();
+            return out;
+         });
+         context.waitTicks(10);
+         server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            Speech.force(level.getEntity(ids[0]), Net.SPEECH, Component.literal("Lovely weather today! Have you seen the new houses by the river?"), 200, 0);
+            Speech.force(level.getEntity(ids[1]), Net.THOUGHT, Component.literal("Hmm... where did I put that book..."), 200, 0);
+            Speech.force(level.getEntity(ids[2]), Net.SHOUT, Component.literal("Help! A Zombie!"), 200, 0);
+            Speech.emote(level.getEntity(ids[3]), "?", 0xFFFFE066);
+            Speech.emote(level.getEntity(ids[4]), "!", 0xFFFF5050);
+            Speech.emote(level.getEntity(ids[5]), "♪", 0xFFFF8AD8);
+         });
+         context.waitTicks(30);
+         check(context.computeOnClient(mc -> Bubbles.sayingOf(ids[0])) != null, "the client has the villager's line");
+         context.takeScreenshot("wildminds-bubbles");
+         // looking at the first villager: its status tag
+         // (it may stroll: kept in sight)
+         for (int t = 0; t < 25; t++) {
+            context.runOnClient(mc -> {
+               Entity v = mc.level.getEntity(ids[0]);
+               mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v.getEyePosition());
+            });
+            context.waitTicks(1);
+         }
+
+         check(context.computeOnClient(mc -> Bubbles.lookedAt(mc, 1.0F) != null && Bubbles.lookedAt(mc, 1.0F).getId() == ids[0]), "the villager looked at is known");
+         context.takeScreenshot("wildminds-status-tag");
+         // left to themselves, chatty, two of them fall to talking
+         Config.get.villagers.chattiness = 300.0;
+         server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            level.getEntity(ids[2]).discard();
+         });
+         int talked = 0;
+         for (int t = 0; t < 400 && talked < 60; t++) {
+            context.waitTicks(1);
+            boolean talking = server.computeOnServer(s -> Conversations.partnerOf((Villager)s.overworld().getEntity(ids[0])) != null);
+            if (talking) {
+               talked++;
+               if (talked == 45) {
+                  // between the two, a little back
+                  context.runOnClient(mc -> {
+                     Vec3 mid = mc.level.getEntity(ids[0]).position().add(mc.level.getEntity(ids[1]).position()).scale(0.5).add(0.0, 1.6, 0.0);
+                     mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mid);
+                  });
+               }
+
+               if (talked == 50) {
+                  context.takeScreenshot("wildminds-conversation");
+               }
+            }
+         }
+
+         Config.get.villagers.chattiness = 1.0;
+         check(talked >= 50, "two villagers fall to talking: " + talked + " ticks");
+      }
+   }
+
+   private static Mob put(ServerLevel level, Mob mob, Vec3 at, float yaw) {
+      mob.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+      mob.setPersistenceRequired();
+      level.addFreshEntity(mob);
+      return mob;
+   }
+
+   private static void check(boolean ok, String what) {
+      if (!ok) {
+         throw new AssertionError(what);
+      }
+   }
+}

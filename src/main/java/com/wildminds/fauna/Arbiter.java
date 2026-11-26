@@ -49,7 +49,7 @@ public final class Arbiter {
       this.lastScoreAge = now;
       for (int i = 0; i < this.drives.size(); i++) {
          Drive d = this.drives.get(i);
-         float target = Mth.clamp(d.score(mind) * mind.species().weight(d.id()), 0.0F, 1.0F);
+         float target = mind.permits.test(d.id()) ? Mth.clamp(d.score(mind) * mind.species().weight(d.id()), 0.0F, 1.0F) : 0.0F;
          this.raw[i] = target;
          if (target > this.smoothed[i]) {
             this.smoothed[i] += (target - this.smoothed[i]) * (d.instant() ? 1.0F : RISE);

@@ -15,6 +15,8 @@ public final class Conversations {
       final Villager b;
       Villager speaking;
       long turnEnds;
+      /** The tone of the opener said last, awaiting its reply (null: none awaited). */
+      @Nullable String tone;
 
       Talk(Villager a, Villager b) {
          this.a = a;

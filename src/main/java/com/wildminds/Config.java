@@ -24,6 +24,13 @@ public final class Config {
 
    public Animals animals = new Animals();
    public Villagers villagers = new Villagers();
+   public Memory memory = new Memory();
+
+   /** What creatures remember. */
+   public static final class Memory {
+      /** They remember players (and villagers their friends) across saving and loading the world. */
+      public boolean persistent = true;
+   }
 
    /** The animals' minds. */
    public static final class Animals {
@@ -50,6 +57,16 @@ public final class Config {
       public boolean play = true;
       /** They gather and rest at night. */
       public boolean rest = true;
+      /** Grazers get hungry and graze (together, as a herd); grass-eaters on grass, chickens peck, pigs root. */
+      public boolean grazing = true;
+      /** They get thirsty and go to water to drink. */
+      public boolean drinking = true;
+      /** Prey fear their hunters on sight: sheep and rabbits wolves, chickens foxes and cats. */
+      public boolean predators = true;
+      /** Parents guard their young: anger at what threatens or hurts them. */
+      public boolean protectYoung = true;
+      /** A mark over an animal's head when its mood changes ("!" startled, "?" curious, a note at play, "z" resting). */
+      public boolean emotes = true;
    }
 
    /** The villagers. */
@@ -74,6 +91,12 @@ public final class Config {
       public boolean mourning = true;
       /** Each walks at their own pace: brisk or unhurried, by their temper. */
       public boolean personalPace = true;
+      /** They speak: speech bubbles over their heads (drawn by players' clients that have Wild Minds). */
+      public boolean dialogue = true;
+      /** How often they talk to themselves at work, at play and at leisure (1 as made; 0 never). */
+      public double chatter = 1.0;
+      /** Players with Wild Minds see each villager's name, trade, mood and what they are doing (looking at them). */
+      public boolean statusTags = true;
    }
 
    public boolean people() {

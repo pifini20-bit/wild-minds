@@ -64,9 +64,22 @@ public final class SeekSafety extends Behavior<Villager> {
          // a cry, and the neighbours are warned
          this.warned = time;
          v.playSound(SoundEvents.VILLAGER_NO, 1.6F, v.getVoicePitch() * 1.15F);
+         String what = Names.call(d);
+         Life.of(v).note(Life.DANGER, what, time);
+         if (d instanceof net.minecraft.world.entity.player.Player) {
+            Voice.force(v, "danger.player", com.wildminds.net.Net.SHOUT, "player", what);
+         } else {
+            Voice.force(v, "danger.mob", com.wildminds.net.Net.SHOUT, "mob", what);
+         }
+
+         boolean warning = false;
          for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(16.0), o -> o != v)) {
             FaunaMind m = People.mind(o);
             m.knowledge().feel(m, d, 0.4F, 0.0F);
+            if (!warning && !o.isSleeping()) {
+               // one of them passes the word on
+               warning = Voice.force(o, "warn", com.wildminds.net.Net.SHOUT) != null;
+            }
          }
       }
    }
@@ -144,6 +157,10 @@ public final class SeekSafety extends Behavior<Villager> {
    }
 
    private void watch(Villager v, LivingEntity d) {
+      if (!"watching".equals(this.plan)) {
+         Voice.say(v, "safe", com.wildminds.net.Net.THOUGHT);
+      }
+
       this.plan = "watching";
       v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
       v.getNavigation().stop();

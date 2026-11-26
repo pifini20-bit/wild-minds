@@ -35,6 +35,19 @@ public final class FaunaMind {
    private float exertion;
    private java.util.function.Predicate<LivingEntity> calmWith = e -> false;
    private boolean autoBehave = true;
+   private Senses senses = new Senses() {
+   };
+   private java.util.function.Function<LivingEntity, String> namer = e -> e.getName().getString();
+   /** Until when it knows of no water near (it looked, and found none). */
+   public long dryUntil;
+   /** Eating, drinking (its behaviour says so each tick it does). */
+   private boolean eating;
+   private boolean drinking;
+   /** Which drives may bid at all (the settings may turn some off). */
+   public java.util.function.Predicate<String> permits = d -> true;
+   /** Whether it fears its hunters on sight, and guards its young (its kind's settings). */
+   public boolean fearsHunters = true;
+   public boolean guardsYoung = true;
    /** Whether it catches its kin's fear (a stampede). */
    public boolean catchesFear = true;
    /** Fear caught from its kin (a stampede), and the way they are running. */
@@ -58,6 +71,53 @@ public final class FaunaMind {
    /** The mind of {@code e}, if it has one. */
    public static @Nullable FaunaMind of(net.minecraft.world.entity.Entity e) {
       return MINDS.get(e);
+   }
+
+   /**
+    * What its kind does on noticing things (a villager speaks up; an animal shows it): told when it is startled, when it
+    * sees one of its kin hurt, when it is hurt, and when what it is doing changes.
+    */
+   public interface Senses {
+      default void startled(FaunaMind mind, LivingEntity by) {
+      }
+
+      default void witnessed(FaunaMind mind, LivingEntity victim, LivingEntity attacker) {
+      }
+
+      default void hurt(FaunaMind mind, @Nullable LivingEntity by) {
+      }
+
+      default void changed(FaunaMind mind, String from, String to) {
+      }
+   }
+
+   public FaunaMind senses(Senses senses) {
+      this.senses = senses;
+      return this;
+   }
+
+   public Senses senses() {
+      return this.senses;
+   }
+
+   /** How it names those it knows (for what it says of them). */
+   public FaunaMind namer(java.util.function.Function<LivingEntity, String> namer) {
+      this.namer = namer;
+      return this;
+   }
+
+   String nameOf(LivingEntity e) {
+      return this.namer.apply(e);
+   }
+
+   /** Its behaviour: it eats this tick (grazing). */
+   public void eat() {
+      this.eating = true;
+   }
+
+   /** Its behaviour: it drinks this tick. */
+   public void drink() {
+      this.drinking = true;
    }
 
    /** Its behaviour is ticked by its body's goals (tickBehavior), not by its mind's tick. */
@@ -86,6 +146,9 @@ public final class FaunaMind {
       }
 
       this.reservoirs.tick(this.resting(), this.exertion, this.inCompany(), this.holds(Drives.PLAY), this.holds(Drives.CURIOUS) || this.holds(Drives.EXPLORE));
+      this.reservoirs.tickBody(this.species.weight(Drives.GRAZE) > 0.0F, this.species.weight(Drives.DRINK) > 0.0F, this.eating, this.drinking, this.exertion);
+      this.eating = false;
+      this.drinking = false;
       this.exertion *= 0.95F;
       if (this.age % 4 == 1) {
          this.think();
@@ -105,8 +168,10 @@ public final class FaunaMind {
             this.behavior.stop(this.body, this);
          }
 
+         String from = this.running == null ? "" : this.running.id();
          this.running = next;
          this.behavior = next == null ? null : this.behaviors.get(next.id());
+         this.senses.changed(this, from, next == null ? "" : next.id());
          if (this.behavior != null) {
             this.behavior.start(this.body, this);
          }
@@ -116,6 +181,7 @@ public final class FaunaMind {
    /** Hurt by {@code attacker}: it feels it at once, and thinks again at once. */
    public void hurtBy(@Nullable LivingEntity attacker, float amount) {
       this.knowledge.hurtBy(this, attacker, amount);
+      this.senses.hurt(this, attacker);
       this.exertion = 1.0F;
       this.think();
    }
@@ -285,8 +351,8 @@ public final class FaunaMind {
       long kin = this.knowledge.all().stream().filter(r -> r.kin).count();
       out.add(String.format(Locale.ROOT, "knows %d (%d kin), in sight %d", this.knowledge.all().size(), kin, this.knowledge.all().stream().filter(r -> r.visible).count()));
       out.add(String.format(Locale.ROOT, "fear=%.2f (caught %.2f)", this.fear, this.contagion));
-      out.add(String.format(Locale.ROOT, "needs: fatigue=%.2f company=%.2f play=%.2f curiosity=%.2f", this.reservoirs.fatigue, this.reservoirs.company,
-         this.reservoirs.play, this.reservoirs.curiosity));
+      out.add(String.format(Locale.ROOT, "needs: fatigue=%.2f company=%.2f play=%.2f curiosity=%.2f hunger=%.2f thirst=%.2f", this.reservoirs.fatigue,
+         this.reservoirs.company, this.reservoirs.play, this.reservoirs.curiosity, this.reservoirs.hunger, this.reservoirs.thirst));
       for (Representation r : this.knowledge.all()) {
          if (r.alarm > 0.01F || r.anger > 0.01F || r.familiarity > 0.05F || r.visible && !r.kin) {
             out.add("  " + r);

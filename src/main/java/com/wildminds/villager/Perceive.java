@@ -18,6 +18,9 @@ final class Perceive extends Behavior<Villager> {
 
    @Override
    protected void tick(ServerLevel level, Villager v, long time) {
-      People.mind(v).tick();
+      var mind = People.mind(v);
+      mind.tick();
+      com.wildminds.Memories.keep(mind, v);
+      Voice.tick(level, v);
    }
 }

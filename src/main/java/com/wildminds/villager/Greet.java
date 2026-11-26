@@ -67,7 +67,8 @@ public final class Greet extends Behavior<Villager> {
          } else if (d < 7.0 && present.add(p.getUUID()) && v.hasLineOfSight(p)) {
             // just come by
             long last = greeted.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2);
-            if (level.getGameTime() - last > AGAIN && regard(v, p) != 0.0F) {
+            if (level.getGameTime() - last > AGAIN && (regard(v, p) != 0.0F || last < 0L && v.getRandom().nextFloat() < 0.35F)) {
+               // one it knows (or, now and then, a stranger come by for the first time)
                this.who = p;
             }
          }
@@ -88,17 +89,25 @@ public final class Greet extends Behavior<Villager> {
       v.getBrain().eraseMemory(MemoryModuleType.PATH);
       v.getNavigation().stop();
       v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(p, true));
-      if (regard(v, p) > 0.0F) {
+      String name = p.getName().getString();
+      float regard = regard(v, p);
+      if (regard > 0.0F) {
          v.playSound(SoundEvents.VILLAGER_YES, 1.0F, v.getVoicePitch());
-      } else {
+         Voice.force(v, p.hasEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE) ? "greet.hero" : "greet.friend",
+            com.wildminds.net.Net.SPEECH, "player", name);
+      } else if (regard < 0.0F) {
          v.setUnhappyCounter(40);
          v.playSound(SoundEvents.VILLAGER_NO, 1.0F, v.getVoicePitch());
+         Voice.force(v, "greet.cold", com.wildminds.net.Net.SPEECH, "player", name);
+      } else {
+         Voice.force(v, "greet.stranger", com.wildminds.net.Net.SPEECH, "player", name);
       }
    }
 
    @Override
    protected boolean canStillUse(ServerLevel level, Villager v, long time) {
-      return this.who != null && this.who.isAlive() && this.who.distanceTo(v) < 10.0 && !v.getBrain().isActive(Activity.PANIC);
+      // (not with them standing right in it: then it steps aside, PersonalSpace)
+      return this.who != null && this.who.isAlive() && this.who.distanceTo(v) < 10.0 && this.who.distanceTo(v) > 1.2 && !v.getBrain().isActive(Activity.PANIC);
    }
 
    @Override

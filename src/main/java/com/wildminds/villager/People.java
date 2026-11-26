@@ -46,7 +46,9 @@ public final class People {
    public static FaunaMind mind(Villager v) {
       FaunaMind m = FaunaMind.of(v);
       if (m == null) {
-         m = new FaunaMind(v, SPECIES, List.of(), Map.of(), () -> 1.0).calmWith(e -> v.getTradingPlayer() == e);
+         m = new FaunaMind(v, SPECIES, List.of(), Map.of(), () -> 1.0).calmWith(e -> v.getTradingPlayer() == e).namer(Names::call)
+            .senses(Voice.SENSES);
+         com.wildminds.Memories.restore(m, v);
       }
 
       return m;
@@ -80,6 +82,38 @@ public final class People {
 
    public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> panic(float speed) {
       return ImmutableList.of(Pair.of(0, VillagerCalmDown.create()), Pair.of(1, new SeekSafety(speed * 1.5F)));
+   }
+
+   /** {@code w} saw {@code name} die (killed by {@code killer}, if anyone): says so. */
+   public static void mourn(Villager w, String name, net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity killer) {
+      if (killer instanceof net.minecraft.world.entity.player.Player p && w.hasLineOfSight(p) && w.getRandom().nextBoolean()) {
+         Voice.force(w, "mourn.killer", com.wildminds.net.Net.SHOUT, "friend", name, "player", p.getName().getString());
+      } else {
+         Voice.force(w, "mourn", com.wildminds.net.Net.SPEECH, "friend", name);
+      }
+   }
+
+   /** A trade made: remembered (and with whom), whoever traded is a little better known, and thanked. */
+   public static void traded(Villager v) {
+      var p = v.getTradingPlayer();
+      if (!on() || p == null || v.level().isClientSide()) {
+         return;
+      }
+
+      long now = v.level().getGameTime();
+      Life life = Life.of(v);
+      boolean thanked = life.within(Life.TRADED, 200L, now);
+      life.note(Life.TRADED, p.getName().getString(), now);
+      FaunaMind m = mind(v);
+      m.knowledge().feel(m, p, 0.0F, 0.0F);
+      var r = m.knowledge().get(p.getUUID());
+      if (r != null) {
+         r.befriend(0.05F);
+      }
+
+      if (!thanked) {
+         Voice.force(v, "thanks", com.wildminds.net.Net.SPEECH, "player", p.getName().getString());
+      }
    }
 
    // ---- each one's own pace, and the settings applied to those already about

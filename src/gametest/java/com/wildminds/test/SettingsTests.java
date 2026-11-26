@@ -28,20 +28,24 @@ public class SettingsTests {
       HerdTests.check(helper, ok, what);
    }
 
-   @GameTest(environment = "wildminds-test:chatty", maxTicks = 400)
+   @GameTest(environment = "wildminds-test:chatty", maxTicks = 500)
    public void neighboursStopToTalk(GameTestHelper helper) {
       Config.get.villagers.chattiness = 200.0;
       Arena a = new Arena(helper, 30);
       Villager one = a.put(EntityTypes.VILLAGER, -3, 0, m -> true);
       Villager two = a.put(EntityTypes.VILLAGER, 3, 0, m -> true);
       int[] together = new int[1];
-      HerdTests.poll(helper, 5, 390, () -> {
+      HerdTests.poll(helper, 5, 490, () -> {
          if (Conversations.partnerOf(one) == two && one.distanceTo(two) < 3.4) {
             together[0]++;
          }
 
-         if (together[0] > 40) {
+         if (together[0] > 120) {
             check(helper, Conversations.partnerOf(two) == one, "both in the one conversation");
+            var known = People.mind(one).knowledge().get(two.getUUID());
+            check(helper, known != null && known.familiarity() > 0.0F, "talking, they grow closer: " + known);
+            check(helper, com.wildminds.villager.Status.doing(helper.getLevel(), one).startsWith("Talking with"), "its status: "
+               + com.wildminds.villager.Status.doing(helper.getLevel(), one));
             Config.get.villagers.chattiness = 1.0;
             one.discard();
             two.discard();
@@ -52,7 +56,7 @@ public class SettingsTests {
 
          return false;
       });
-      helper.runAfterDelay(395, () -> {
+      helper.runAfterDelay(495, () -> {
          Config.get.villagers.chattiness = 1.0;
          check(helper, false, "they stop and talk, together a while: " + together[0] + " ticks; activity idle "
             + one.getBrain().isActive(Activity.IDLE) + ", partner " + Conversations.partnerOf(one) + ", " + one.distanceTo(two));

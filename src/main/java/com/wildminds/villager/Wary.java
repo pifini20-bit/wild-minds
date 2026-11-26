@@ -56,6 +56,9 @@ final class Wary extends Behavior<Villager> {
    @Override
    protected void start(ServerLevel level, Villager v, long time) {
       this.away(v);
+      if (this.who != null) {
+         Voice.say(v, "wary", com.wildminds.net.Net.SPEECH, "player", this.who.getName().getString());
+      }
    }
 
    @Override

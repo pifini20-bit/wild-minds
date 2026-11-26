@@ -49,6 +49,9 @@ public final class EyeContact extends Behavior<Villager> {
    @Override
    protected void start(ServerLevel level, Villager v, long time) {
       STARE.computeIfAbsent(v, k -> new int[1])[0] = 0;
+      if (v.getRandom().nextBoolean()) {
+         Voice.say(v, "eye", com.wildminds.net.Net.SPEECH);
+      }
    }
 
    @Override

@@ -20,6 +20,8 @@ import org.jspecify.annotations.Nullable;
  * <li>curious: looking into a stranger it does not know, when curiosity has built (the bold, the calm);</li>
  * <li>rest: fatigue, more at night, when it feels safe;</li>
  * <li>explore: new ground round it, once curiosity has built (the energetic);</li>
+ * <li>graze: hunger (sooner when its kin about are grazing: a herd grazes together), when it feels safe;</li>
+ * <li>drink: thirst, when it feels safe and knows of water (not having found any lately);</li>
  * <li>wander: always, a little: what it does when nothing else calls.</li>
  * </ul>
  */
@@ -33,13 +35,16 @@ public final class Drives {
    public static final String REST = "rest";
    public static final String EXPLORE = "explore";
    public static final String WANDER = "wander";
+   public static final String GRAZE = "graze";
+   public static final String DRINK = "drink";
 
    private Drives() {
    }
 
    /** All of them, the order they are listed in when shown. */
    public static List<Drive> wild() {
-      return List.of(new Threat(), new Enmity(), new Space(), new Pack(), new Play(), new Curious(), new Rest(), new Explore(), new Wander());
+      return List.of(new Threat(), new Enmity(), new Space(), new Pack(), new Play(), new Curious(), new Rest(), new Graze(), new Drink(), new Explore(),
+         new Wander());
    }
 
    // ---- threat
@@ -342,6 +347,66 @@ public final class Drives {
          float asleep = BidShape.threshold(languor, 0.2F, 0.4F);
          float theta = mind.resting() ? 0.05F : Mth.lerp(mind.nightness(), awake, asleep);
          return BidShape.felt(debt, theta) * (1.0F - unease(mind));
+      }
+   }
+
+   /** Whether any of its kin in sight is grazing now. */
+   static boolean kinGrazing(FaunaMind mind) {
+      for (Representation r : mind.knowledge().all()) {
+         if (r.kin && r.visible && r.pos.distanceTo(mind.body().position()) < mind.flockRadius()) {
+            FaunaMind km = mind.body().level().getEntity(r.entityId) instanceof net.minecraft.world.entity.LivingEntity e ? FaunaMind.of(e) : null;
+            if (km != null && km.holds(GRAZE)) {
+               return true;
+            }
+         }
+      }
+
+      return false;
+   }
+
+   static final class Graze implements Drive {
+      @Override
+      public String id() {
+         return GRAZE;
+      }
+
+      @Override
+      public String store() {
+         return Reservoirs.HUNGER;
+      }
+
+      @Override
+      public float score(FaunaMind mind) {
+         float hunger = mind.reservoirs().level(Reservoirs.HUNGER);
+         if (hunger <= 0.05F) {
+            return 0.0F;
+         }
+
+         // (seeing its herd grazing, it is soon hungry too)
+         float theta = (kinGrazing(mind) ? 0.27F : 0.45F) + 0.15F * mind.nightness();
+         return BidShape.felt(hunger, theta) * (1.0F - unease(mind));
+      }
+   }
+
+   static final class Drink implements Drive {
+      @Override
+      public String id() {
+         return DRINK;
+      }
+
+      @Override
+      public String store() {
+         return Reservoirs.THIRST;
+      }
+
+      @Override
+      public float score(FaunaMind mind) {
+         float thirst = mind.reservoirs().level(Reservoirs.THIRST);
+         if (thirst <= 0.05F || mind.age() < mind.dryUntil) {
+            return 0.0F;
+         }
+
+         return BidShape.felt(thirst, 0.5F) * (1.0F - unease(mind));
       }
    }
 

@@ -228,6 +228,227 @@ public final class HerdBehaviors {
       }
    }
 
+   /** What {@code id} eats where it grazes (the block it eats from, or the plant). */
+   static java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> foodOf(String id) {
+      java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> grass = s -> s.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+         || s.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS) || s.is(net.minecraft.world.level.block.Blocks.TALL_GRASS)
+         || s.is(net.minecraft.world.level.block.Blocks.FERN);
+      return switch (id) {
+         case "minecraft:mooshroom" -> grass.or(s -> s.is(net.minecraft.world.level.block.Blocks.MYCELIUM));
+         case "minecraft:pig" -> grass.or(s -> s.is(net.minecraft.world.level.block.Blocks.DIRT) || s.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT)
+            || s.is(net.minecraft.world.level.block.Blocks.PODZOL) || s.is(net.minecraft.world.level.block.Blocks.ROOTED_DIRT));
+         case "minecraft:chicken" -> grass.or(s -> s.is(net.minecraft.world.level.block.Blocks.DIRT) || s.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT));
+         case "minecraft:rabbit" -> grass.or(s -> s.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS));
+         default -> grass;
+      };
+   }
+
+   /** Whether {@code at} is a place it can stand. */
+   static boolean standable(PathfinderMob m, net.minecraft.core.BlockPos at) {
+      var level = m.level();
+      return level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()
+         && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP) && level.getFluidState(at).isEmpty();
+   }
+
+   /**
+    * The nearest places (rings outward from {@code here}, to {@code radius}) where {@code found} gives a place to stand;
+    * all of those at the nearest ring that has any, so one of them can be taken at random.
+    */
+   static List<net.minecraft.core.BlockPos[]> nearest(net.minecraft.core.BlockPos here, int radius, int down, int up,
+      java.util.function.Function<net.minecraft.core.BlockPos, net.minecraft.core.BlockPos[]> found) {
+      List<net.minecraft.core.BlockPos[]> out = new ArrayList<>();
+      var at = new net.minecraft.core.BlockPos.MutableBlockPos();
+      for (int r = 0; r <= radius && out.isEmpty(); r++) {
+         for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+               if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                  continue;
+               }
+
+               for (int dy = -down; dy <= up; dy++) {
+                  var hit = found.apply(at.set(here.getX() + dx, here.getY() + dy, here.getZ() + dz));
+                  if (hit != null) {
+                     out.add(hit);
+                  }
+               }
+            }
+         }
+      }
+
+      return out;
+   }
+
+   /**
+    * Grazing: to what it eats near (the nearest of a few places looked at), head down, eating a while, then on a little;
+    * where it finds nothing, it nibbles at what is under it.
+    */
+   static final class Graze implements Behavior<PathfinderMob> {
+      private final java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> food;
+      private net.minecraft.core.@Nullable BlockPos target;
+      private net.minecraft.core.@Nullable BlockPos stand;
+      private long until;
+      private long nextLook;
+      private int misses;
+      private boolean eating;
+
+      Graze(java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> food) {
+         this.food = food;
+      }
+
+      @Override
+      public void start(PathfinderMob m, FaunaMind mind) {
+         this.target = null;
+         this.nextLook = 0L;
+      }
+
+      private void look(PathfinderMob m, FaunaMind mind) {
+         this.nextLook = mind.age() + 40;
+         var level = m.level();
+         // the nearest of what it eats (a plant: stood in; ground: stood on), one of them
+         var found = nearest(m.blockPosition(), 10, 2, 1, at -> {
+            var state = level.getBlockState(at);
+            if (!this.food.test(state)) {
+               return null;
+            }
+
+            var stand = state.getCollisionShape(level, at).isEmpty() ? at.immutable() : at.above();
+            return standable(m, stand) ? new net.minecraft.core.BlockPos[]{at.immutable(), stand} : null;
+         });
+         if (found.isEmpty()) {
+            this.target = null;
+            this.misses++;
+         } else {
+            var pick = found.get(m.getRandom().nextInt(found.size()));
+            this.target = pick[0];
+            this.stand = pick[1];
+            this.misses = 0;
+         }
+
+         // (it has a while to get there; once there, a while to eat)
+         this.until = mind.age() + 300;
+         this.eating = false;
+      }
+
+      @Override
+      public void tick(PathfinderMob m, FaunaMind mind) {
+         if ((this.target == null || mind.age() > this.until) && mind.age() >= this.nextLook) {
+            this.look(m, mind);
+         }
+
+         if (this.target == null || this.stand == null) {
+            if (this.misses < 2) {
+               return;
+            }
+
+            // nothing to be found: a nibble at what is underfoot (slower)
+            m.getNavigation().stop();
+            Vec3 down = m.position().add(m.getLookAngle().multiply(0.8, 0.0, 0.8));
+            m.getLookControl().setLookAt(down.x, m.getY() - 0.5, down.z, 10.0F, 90.0F);
+            if (m.tickCount % 4 == 0) {
+               mind.eat();
+            }
+
+            return;
+         }
+
+         Vec3 standAt = Vec3.atBottomCenterOf(this.stand);
+         if (m.position().distanceToSqr(standAt) > 2.0 * 2.0) {
+            if (m.getNavigation().isDone() || mind.age() % 20 == 0) {
+               go(m, standAt, 0.9 * AnimalMinds.pace(m));
+            }
+
+            return;
+         }
+
+         // head down, eating (a while here, then on a little)
+         if (!this.eating) {
+            this.eating = true;
+            this.until = mind.age() + 80 + m.getRandom().nextInt(80);
+         }
+
+         m.getNavigation().stop();
+         Vec3 at = Vec3.atCenterOf(this.target);
+         m.getLookControl().setLookAt(at.x, this.target.getY() + 0.9, at.z, 10.0F, 90.0F);
+         mind.eat();
+         if (mind.age() % 15 == 0 && m.level() instanceof ServerLevel level) {
+            var state = level.getBlockState(this.target);
+            if (!state.isAir()) {
+               level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                  at.x, this.target.getY() + 1.0, at.z, 3, 0.2, 0.05, 0.2, 0.05);
+            }
+         }
+      }
+   }
+
+   /** Drinking: to the water's edge it knows of (looking about for one), head down to the water, drinking a while. */
+   static final class Drink implements Behavior<PathfinderMob> {
+      private net.minecraft.core.@Nullable BlockPos water;
+      private net.minecraft.core.@Nullable BlockPos stand;
+
+      @Override
+      public void start(PathfinderMob m, FaunaMind mind) {
+         this.water = null;
+         var level = m.level();
+         var found = nearest(m.blockPosition(), 16, 4, 2, at -> {
+            if (!level.getFluidState(at).is(net.minecraft.tags.FluidTags.WATER) || !level.getBlockState(at.above()).isAir()) {
+               return null;
+            }
+
+            for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+               var bank = at.relative(side);
+               for (var stand : new net.minecraft.core.BlockPos[]{bank, bank.above()}) {
+                  if (standable(m, stand)) {
+                     return new net.minecraft.core.BlockPos[]{at.immutable(), stand.immutable()};
+                  }
+               }
+            }
+
+            return null;
+         });
+         if (!found.isEmpty()) {
+            var pick = found.get(m.getRandom().nextInt(found.size()));
+            this.water = pick[0];
+            this.stand = pick[1];
+         }
+
+         if (this.water == null) {
+            // none near: it will not look again for a couple of minutes
+            mind.dryUntil = mind.age() + 2400L;
+         }
+      }
+
+      @Override
+      public void tick(PathfinderMob m, FaunaMind mind) {
+         if (this.water == null || this.stand == null) {
+            return;
+         }
+
+         Vec3 standAt = Vec3.atBottomCenterOf(this.stand);
+         // (there: within its reach, head down; the game's paths end a step short)
+         if (m.position().distanceToSqr(standAt) > 2.0 * 2.0) {
+            if (m.getNavigation().isDone() || mind.age() % 20 == 0) {
+               if (!go(m, standAt, AnimalMinds.pace(m)) && mind.age() % 200 == 0) {
+                  // cannot get there
+                  mind.dryUntil = mind.age() + 1200L;
+               }
+            }
+
+            return;
+         }
+
+         m.getNavigation().stop();
+         Vec3 at = Vec3.atCenterOf(this.water);
+         m.getLookControl().setLookAt(at.x, this.water.getY() + 0.8, at.z, 10.0F, 90.0F);
+         mind.drink();
+         if (mind.age() % 20 == 0 && m.level() instanceof ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, at.x, this.water.getY() + 0.95, at.z, 4, 0.2, 0.0, 0.2, 0.0);
+            if (mind.age() % 40 == 0) {
+               m.playSound(net.minecraft.sounds.SoundEvents.GENERIC_DRINK.value(), 0.25F, 0.8F + m.getRandom().nextFloat() * 0.3F);
+            }
+         }
+      }
+   }
+
    /**
     * Strolling as a herd: the leader goes where it likes (exploring, towards new ground), the others follow it, keeping
     * in the herd; resting, it gathers in and stands still. With herding off, or alone, it strolls as the game has it.

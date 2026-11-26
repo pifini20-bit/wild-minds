@@ -36,6 +36,8 @@ public final class WildMinds implements ModInitializer {
    @Override
    public void onInitialize() {
       Config.load();
+      Memories.init();
+      com.wildminds.net.Net.register();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
@@ -49,6 +51,7 @@ public final class WildMinds implements ModInitializer {
          }
       });
       ServerLivingEntityEvents.AFTER_DEATH.register(WildMinds::mourn);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Status::tick);
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
          Commands.literal("wildminds")
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -101,8 +104,15 @@ public final class WildMinds implements ModInitializer {
 
       Conversations.end((Villager)dead);
       LivingEntity killer = source.getEntity() instanceof LivingEntity k ? k : null;
+      String name = com.wildminds.villager.Names.of((Villager)dead);
       for (Villager w : level.getEntitiesOfClass(Villager.class, dead.getBoundingBox().inflate(16.0), w -> w != dead && w.isAlive() && w.hasLineOfSight(dead))) {
          w.setUnhappyCounter(60);
+         // a friend, or a neighbour: grieved for long, or a while (Life, Mood); and said so
+         var known = People.mind(w).knowledge().get(dead.getUUID());
+         boolean friend = known != null && known.familiarity() > 0.4F;
+         com.wildminds.villager.Life.of(w).note(friend ? com.wildminds.villager.Life.FRIEND_DIED : com.wildminds.villager.Life.SAW_DEATH, name,
+            level.getGameTime());
+         com.wildminds.villager.People.mourn(w, name, killer);
          w.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
          w.getBrain().setMemoryWithExpiry(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(dead.position()), 60L);
          if (killer != null && Config.get.villagers.rememberAttackers) {

@@ -77,6 +77,7 @@ public final class PersonalSpace extends Behavior<Villager> {
       Vec3 to = v.position().add(away.add(side).normalize().scale(2.5));
       v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, 0.55F, 0));
       v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(c, true));
+      Voice.say(v, "crowd", com.wildminds.net.Net.SPEECH);
       if (c instanceof Player p) {
          Deque<Long> bumps = BUMPS.computeIfAbsent(v, k -> new java.util.HashMap<>()).computeIfAbsent(p.getUUID(), k -> new ArrayDeque<>());
          bumps.addLast(time);
@@ -89,6 +90,8 @@ public final class PersonalSpace extends Behavior<Villager> {
             v.setUnhappyCounter(40);
             v.playSound(SoundEvents.VILLAGER_NO, 1.0F, v.getVoicePitch());
             People.mind(v).knowledge().feel(People.mind(v), p, 0.0F, 0.12F);
+            Life.of(v).note(Life.CROWDED, p.getName().getString(), time);
+            Voice.force(v, "crowd.cross", com.wildminds.net.Net.SHOUT);
             bumps.clear();
          }
       }

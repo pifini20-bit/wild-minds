@@ -6,6 +6,7 @@
     "MobAccessor",
     "PanicGoalAccessor",
     "RandomStrollGoalAccessor",
+    "AbstractVillagerMixin",
     "VillagerGoalPackagesMixin"
   ],
   "injectors": {
