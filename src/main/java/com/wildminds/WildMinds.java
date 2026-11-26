@@ -67,8 +67,9 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
          Commands.literal("wildminds")
-            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-            .then(Commands.literal("ai")
+            // (anyone: who is who in the village near them, and what they are about)
+            .then(Commands.literal("village").executes(ctx -> com.wildminds.job.Ledger.show(ctx.getSource())))
+            .then(Commands.literal("ai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                .executes(WildMinds::aiStatus)
                .then(Commands.literal("check").executes(ctx -> {
                   com.wildminds.ai.LocalModel.reset();
@@ -81,14 +82,14 @@ public final class WildMinds implements ModInitializer {
                   ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.ai.downloading", Config.get.ai.model), false);
                   return 1;
                })))
-            .then(Commands.literal("reload").executes(ctx -> {
+            .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
                Config.load();
                com.wildminds.ai.LocalModel.reset();
                People.refreshAll(ctx.getSource().getServer());
                ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.reloaded"), true);
                return 1;
             }))
-            .then(Commands.literal("get").then(Commands.argument("setting", StringArgumentType.word()).executes(ctx -> {
+            .then(Commands.literal("get").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("setting", StringArgumentType.word()).executes(ctx -> {
                String path = StringArgumentType.getString(ctx, "setting");
                String value = Config.read(path);
                if (value == null) {
@@ -99,7 +100,7 @@ public final class WildMinds implements ModInitializer {
                ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.value", path, value), false);
                return 1;
             })))
-            .then(Commands.literal("set").then(Commands.argument("setting", StringArgumentType.word())
+            .then(Commands.literal("set").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("setting", StringArgumentType.word())
                .then(Commands.argument("value", StringArgumentType.greedyString()).executes(ctx -> {
                   String path = StringArgumentType.getString(ctx, "setting");
                   String value = StringArgumentType.getString(ctx, "value");
@@ -120,7 +121,7 @@ public final class WildMinds implements ModInitializer {
                   ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.value", path, Config.read(path)), true);
                   return 1;
                }))))
-            .then(Commands.literal("mind").executes(WildMinds::showMind))
+            .then(Commands.literal("mind").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(WildMinds::showMind))
       ));
    }
 

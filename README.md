@@ -22,6 +22,8 @@ Villagers with a job really make things now. During work hours each one stands a
 
 Prices are lower for a friend (15% off) or the Hero of the Village (30% off), and 50% higher for someone it dislikes. Better-trained villagers work faster, and some things need experience: a novice weaponsmith makes iron swords and axes, a master makes diamond ones.
 
+To see the whole village at a glance, type `/wildminds village` (anyone can use it): how many of each job there are and which are full, then every villager nearby with their job and level, what they're doing, the materials they have or are carrying for others, and their orders.
+
 You can also ask: "what do you make?", "what are you making?", "is my order ready?", and "cancel my order" (you get your emeralds back while it's still being made). Ask a smith for bread and they'll send you to whoever bakes it, by name. The status tag shows the work too: *Forging an iron sword for Steve (45%)*.
 
 What each trade makes:
@@ -273,13 +275,16 @@ Each player also has their own client settings in `config/wildminds-client.json`
 
 The dialogue is in English. The status tags show professions in the player's own language.
 
-## Commands (operators)
+## Commands
+
+All of these need operator rights except `/wildminds village`.
 
 - `/wildminds get <setting>`: show one setting, for example `/wildminds get villagers.mode`.
 - `/wildminds set <setting> <value>`: change one setting and save it. Examples:
   - `/wildminds set villagers.mode vanilla`
   - `/wildminds set animals.mobs minecraft:cow,minecraft:sheep`
 - `/wildminds reload`: read the file again after editing it by hand.
+- `/wildminds village` (anyone): the villagers near you, their jobs, work, materials and orders.
 - `/wildminds mind`: show the mind of the nearest creature that has one: its personality, what it is doing, how strongly it wants each thing, its needs, how afraid it is and how much of that fear came from its herd, and how it feels about each creature it knows.
 
 Villager changes apply right away to the villagers nearby. The animal list applies to animals as they load.

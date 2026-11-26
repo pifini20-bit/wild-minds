@@ -136,6 +136,10 @@ public class JobTests {
       chest.setItem(0, new ItemStack(Items.IRON_INGOT, 2));
       chest.setItem(1, new ItemStack(Items.STICK, 1));
       Villager smith = worker(helper, a, VillagerProfession.WEAPONSMITH, 0, 1);
+      // a customer at its elbow, emeralds in hand (the game would have it show its wares)
+      ServerPlayer customer = TestPlayers.inLevel(helper, GameType.SURVIVAL, 1.5, a.y + 1.0, -1.5, "customer");
+      customer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.EMERALD, 8));
+      int[] atWork = {0, 0};
       boolean[] sawWork = {false};
       helper.runAfterDelay(1590, () -> check(helper, false, "no sword: smith at " + helper.relativePos(smith.blockPosition()) + " alive " + smith.isAlive()
          + " site " + smith.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).map(g -> helper.relativePos(g.pos()).toString()).orElse("-")
@@ -146,6 +150,12 @@ public class JobTests {
          String doing = Workshop.doing(smith);
          if (doing != null && doing.startsWith("Forging an iron sword")) {
             sawWork[0] = true;
+         }
+
+         customer.lookAt(EntityAnchorArgument.Anchor.EYES, smith.getEyePosition());
+         if (Workshop.atBench(smith)) {
+            atWork[0]++;
+            atWork[1] += smith.getMainHandItem().is(Items.IRON_SWORD) ? 1 : 0;
          }
 
          boolean sword = false;
@@ -163,6 +173,10 @@ public class JobTests {
             }
 
             check(helper, iron == 0 && sticks == 0, "made of what was in the chest: " + iron + " iron, " + sticks + " sticks left");
+            check(helper, atWork[0] > 100 && atWork[1] >= atWork[0] * 9 / 10, "at its bench it held up the sword it was making, "
+               + "not its wares: " + atWork[1] + " of " + atWork[0] + " ticks");
+            String ledger = com.wildminds.job.Ledger.line(helper.getLevel(), smith).getString();
+            check(helper, ledger.startsWith(Names.of(smith)) && ledger.contains("(level 1)"), "the village ledger names it: " + ledger);
             smith.discard();
             a.done();
             helper.succeed();

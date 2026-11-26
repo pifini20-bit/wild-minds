@@ -55,6 +55,8 @@ public final class Workshop {
    private static final Map<Villager, Long> READY = new WeakHashMap<>();
    /** What a villager was given to hold while working (cleared when it stops, if it still holds it). */
    private static final Map<Villager, ItemStack> HELD = new WeakHashMap<>();
+   /** When each villager last worked at its workstation (game time). */
+   private static final Map<Villager, Long> AT_BENCH = new WeakHashMap<>();
 
    private Workshop() {
    }
@@ -304,6 +306,7 @@ public final class Workshop {
       }
 
       hold(v, p.make().get());
+      AT_BENCH.put(v, level.getGameTime());
       v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(site));
       w.progress++;
       RandomSource r = v.getRandom();
@@ -393,6 +396,7 @@ public final class Workshop {
       }
 
       hold(v, new ItemStack(s.raw));
+      AT_BENCH.put(v, level.getGameTime());
       v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(site));
       w.progress++;
       RandomSource r = v.getRandom();
@@ -518,6 +522,15 @@ public final class Workshop {
       w.task = Work.Task.CRAFT;
       w.tree = null;
       letGo(v);
+   }
+
+   /**
+    * Whether {@code v} is at work at its workstation just now: it shows what it is making, not its wares (the game's
+    * own showing of its trades to a player near waits until it has finished).
+    */
+   public static boolean atBench(Villager v) {
+      Long t = AT_BENCH.get(v);
+      return t != null && v.level().getGameTime() - t <= 2L;
    }
 
    /** It holds {@code sample} (unless it holds a gift). */
