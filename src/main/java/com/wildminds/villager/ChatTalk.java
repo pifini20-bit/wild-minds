@@ -301,6 +301,17 @@ public final class ChatTalk {
          return called;
       }
 
+      // the one they are talking with, still in their sight line (others may step between): it keeps the conversation
+      Vec3 eye = p.getEyePosition();
+      Vec3 end = eye.add(p.getViewVector(1.0F).scale(LOOK_REACH));
+      for (var e : SESSIONS.entrySet()) {
+         Villager v = e.getKey();
+         if (e.getValue().player.equals(p.getUUID()) && v.isAlive() && v.level() == level && level.getGameTime() - e.getValue().last < QUIET
+            && v.getBoundingBox().inflate(0.5).clip(eye, end).isPresent()) {
+            return v;
+         }
+      }
+
       Villager looked = lookedAt(p, LOOK_REACH);
       if (looked != null) {
          return looked;
