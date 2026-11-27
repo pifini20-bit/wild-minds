@@ -1,0 +1,24 @@
+{
+  "modifiers": {
+    "tconstruct:dyed": {
+      "type": "tconstruct:material_has_fallback",
+      "fallback": "bone",
+      "if_false": {
+        "type": "tconstruct:dyed",
+        "texture": "tconstruct:item/tool/armor/slime/chestplate/ribcage"
+      },
+      "if_true": {
+        "type": "tconstruct:dyed",
+        "texture": "tconstruct:item/tool/armor/slime/chestplate/ribcage_bone"
+      },
+      "index": 0
+    },
+    "tconstruct:emerald": {
+      "type": "tconstruct:empty"
+    },
+    "tconstruct:trim": {
+      "type": "tconstruct:armor_trim",
+      "slot": "chestplate"
+    }
+  }
+}

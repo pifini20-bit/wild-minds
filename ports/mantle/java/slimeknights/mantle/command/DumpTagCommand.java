@@ -41,7 +41,7 @@ public class DumpTagCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> sender.hasPermission(MantleCommand.PERMISSION_EDIT_SPAWN))
+    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_EDIT_SPAWN))
       .then(Action.LOG.build())
       .then(Action.SAVE.build())
       .then(Action.SOURCES.build());
@@ -118,7 +118,7 @@ public class DumpTagCommand {
    * @throws CommandSyntaxException  If invalid values are passed
    */
   private static <T> int runGeneric(CommandContext<CommandSourceStack> context, TagSource<T> registry, Action action) throws CommandSyntaxException {
-    Identifier regName = registry.key().location();
+    Identifier regName = registry.key().identifier();
     Identifier name = context.getArgument("name", Identifier.class);
     ResourceManager manager = context.getSource().getServer().getResourceManager();
 

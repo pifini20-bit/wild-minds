@@ -84,7 +84,32 @@ public abstract class GenericDataProvider implements DataProvider {
    * @param object     Object to save, will be converted using the passed codec
    */
   protected <T> CompletableFuture<?> saveJson(CachedOutput output, Identifier location, Codec<T> codec, T object) {
-    return saveJson(output, location, codec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(false, Mantle.logger::error));
+    return saveJson(output, location, codec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(error -> new IllegalStateException("Failed to encode data: " + error)));
+  }
+
+  /**
+   * Saves the given object to JSON using a wrapper object that exposes getId().
+   */
+  protected CompletableFuture<?> saveJson(CachedOutput output, Object location, Object object) {
+    return saveJson(output, locationAsIdentifier(location), object);
+  }
+
+  /**
+   * Saves the given object to JSON using a wrapper object that exposes getId().
+   */
+  protected <T> CompletableFuture<?> saveJson(CachedOutput output, Object location, Codec<T> codec, T object) {
+    return saveJson(output, locationAsIdentifier(location), codec, object);
+  }
+
+  private static Identifier locationAsIdentifier(Object location) {
+    if (location instanceof Identifier identifier) {
+      return identifier;
+    }
+    try {
+      return (Identifier) location.getClass().getMethod("getId").invoke(location);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalArgumentException("Unsupported location type: " + location, e);
+    }
   }
 
   /** Combines a stream of completable futures into a single completable future */

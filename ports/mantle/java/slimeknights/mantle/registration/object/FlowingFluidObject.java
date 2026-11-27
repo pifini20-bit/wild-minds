@@ -1,14 +1,14 @@
 package slimeknights.mantle.registration.object;
 
 import lombok.Getter;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
-import com.wildminds.port.forge.fluids.FluidType;
-import slimeknights.mantle.recipe.ingredient.FluidIngredient;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
+
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -31,7 +31,7 @@ public class FlowingFluidObject<F extends FlowingFluid> extends FluidObject<F> {
   /** Main constructor */
   public FlowingFluidObject(Identifier id, @Nullable String tagName, Supplier<? extends FluidType> type, Supplier<? extends F> still, Supplier<? extends F> flowing, @Nullable Supplier<? extends LiquidBlock> block) {
     super(id, tagName, type, still);
-    this.localTag = FluidTags.create(id);
+    this.localTag = TagKey.create(Registries.FLUID, id);
     this.flowing = flowing;
     this.block = block;
   }
@@ -73,8 +73,4 @@ public class FlowingFluidObject<F extends FlowingFluid> extends FluidObject<F> {
     return commonTag != null ? commonTag : localTag;
   }
 
-  @Override
-  public FluidIngredient ingredient(int amount) {
-    return FluidIngredient.of(getTag(), amount);
-  }
 }

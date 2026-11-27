@@ -1,6 +1,5 @@
 package slimeknights.mantle.client.screen.book.element;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,8 +10,8 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import com.wildminds.port.forge.client.extensions.common.IClientItemExtensions;
-import com.wildminds.port.forge.client.extensions.common.IClientItemExtensions.FontContext;
+import com.wildminds.port.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import com.wildminds.port.neoforged.neoforge.client.extensions.common.IClientItemExtensions.FontContext;
 import slimeknights.mantle.client.book.action.StringActionProcessor;
 
 import javax.annotation.Nullable;
@@ -101,18 +100,18 @@ public class ItemElement extends SizedBookElement {
     if (this.currentItem < this.itemCycle.size()) {
       // Lighting.turnBackOn(); TODO: still needed?
 
-      PoseStack matrices = graphics.pose();
-      matrices.pushPose();
-      matrices.translate(x, y, 0);
-      matrices.scale(scale, scale, 1.0F);
+      var matrices = graphics.pose();
+      matrices.pushMatrix();
+      matrices.translate(x, y);
+      matrices.scale(scale, scale);
 
       ItemStack stack = this.itemCycle.get(this.currentItem);
-      graphics.renderItem(stack, 0, 0);
+      graphics.item(stack, 0, 0);
       Font font = IClientItemExtensions.of(stack).getFont(stack, FontContext.TOOLTIP);
       if (font == null) font = mc.font;
-      graphics.renderItemDecorations(font, stack, 0, 0);
+      graphics.itemDecorations(font, stack, 0, 0);
 
-      matrices.popPose();
+      matrices.popMatrix();
     }
   }
 

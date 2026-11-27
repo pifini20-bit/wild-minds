@@ -7,6 +7,7 @@ import lombok.Getter;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -27,7 +28,7 @@ import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 
 /** Simple loader mapping from a registry object to a piece of data parsed from JSON. Supports parenting to reuse data from another file */
-public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener {
+public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener<JsonElement> {
   /** Merges data from the parent JSON into the passed JSOn */
   public static final BiConsumer<JsonObject,JsonObject> COPY_PARENT_DATA = (json, parentJson) -> {
     for (Entry<String,JsonElement> entry : parentJson.entrySet()) {
@@ -68,7 +69,7 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
    * @param merger      Logic to copy data from the parent into the target element
    */
   public RegistryDataMapLoader(String name, String folder, Registry<R> registry, RecordLoadable<D> dataLoader, BiConsumer<JsonObject,JsonObject> merger) {
-    super(JsonHelper.DEFAULT_GSON, folder);
+    super(JsonHelper.JSON_ELEMENT_CODEC, FileToIdConverter.json(folder));
     this.name = name;
     this.registry = registry;
     this.dataLoader = dataLoader;
@@ -87,7 +88,7 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
     // we only care about registry entry JSONs, so load by iterating the registry and seeing which ones have a JSON in the list
     // any in the list that are not in the registry may be used in parenting but won't be used directly.
     for (Entry<ResourceKey<R>,R> entry : registry.entrySet()) {
-      Identifier location = entry.getKey().location();
+      Identifier location = entry.getKey().identifier();
       JsonElement element = jsons.get(location);
       if (element != null) {
         try {
@@ -168,7 +169,7 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
   private static JsonFile processParents(String name, Map<Identifier,JsonElement> jsons, List<Identifier> loadingStack, Identifier location, JsonObject json, BiConsumer<JsonObject,JsonObject> merger) {
     // process the parent until we no longer have one
     while (json.has("parent")) {
-      Identifier parentLocation = JsonHelper.getResourceLocation(json, "parent");
+      Identifier parentLocation = JsonHelper.getIdentifier(json, "parent");
       JsonObject parentJson = fetchParent(name, jsons, parentLocation, location, loadingStack);
 
       // if the parent is the only key, treat this as a redirect, don't mutate the JSON, may have to resolve the parent again

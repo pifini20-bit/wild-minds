@@ -16,22 +16,28 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
-import com.wildminds.port.forge.common.SoundAction;
-import com.wildminds.port.forge.common.SoundActions;
-import com.wildminds.port.forge.common.capabilities.ForgeCapabilities;
-import com.wildminds.port.forge.common.util.LazyOptional;
-import com.wildminds.port.forge.fluids.FluidStack;
-import com.wildminds.port.forge.fluids.FluidType;
-import com.wildminds.port.forge.fluids.capability.IFluidHandler;
-import com.wildminds.port.forge.fluids.capability.IFluidHandler.FluidAction;
-import com.wildminds.port.forge.fluids.capability.IFluidHandlerItem;
-import com.wildminds.port.forge.fluids.capability.templates.EmptyFluidHandler;
-import com.wildminds.port.forge.items.ItemHandlerHelper;
+import com.wildminds.port.neoforged.neoforge.common.SoundAction;
+import com.wildminds.port.neoforged.neoforge.common.SoundActions;
+import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.FluidResourceHandlerItemAdapter;
+import com.wildminds.port.neoforged.neoforge.items.ItemHandlerHelper;
+import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
+import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import com.wildminds.port.neoforged.neoforge.transfer.access.ItemAccess;
+import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidResource;
+import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidUtil;
+import com.wildminds.port.neoforged.neoforge.transfer.transaction.Transaction;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer;
@@ -43,7 +49,7 @@ import javax.annotation.Nullable;
 import static slimeknights.mantle.util.TranslationHelper.COMMA_FORMAT;
 
 /**
- * Alternative to {@link com.wildminds.port.forge.fluids.FluidUtil} since no one has time to make the forge util not a buggy mess
+ * Alternative to {@link com.wildminds.port.neoforged.neoforge.fluids.FluidUtil} since no one has time to make the forge util not a buggy mess
  */
 @SuppressWarnings("unused")
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -94,19 +100,23 @@ public class FluidTransferHelper {
       int simulatedFill = output.fill(fluid.copy(), FluidAction.SIMULATE);
       if (simulatedFill > 0) {
         // actually drain, use the fluid we successfully filled with just in case that changes
-        FluidStack drainedFluid = input.drain(new FluidStack(fluid, simulatedFill), FluidAction.EXECUTE);
+        FluidStack drainedFluid = input.drain(fluid.copyWithAmount(simulatedFill), FluidAction.EXECUTE);
         if (!drainedFluid.isEmpty()) {
           // actually fill
           int actualFill = output.fill(drainedFluid.copy(), FluidAction.EXECUTE);
           // failed to fill everything we drained, so try putting the extra back
           if (actualFill < drainedFluid.getAmount()) {
             int toReturn = drainedFluid.getAmount() - actualFill;
+            FluidStack returnedFluid = drainedFluid.copyWithAmount(toReturn);
             drainedFluid.setAmount(actualFill);
-            int returned = input.fill(new FluidStack(drainedFluid, toReturn), FluidAction.EXECUTE);
+            int returned = input.fill(returnedFluid, FluidAction.EXECUTE);
             // failed to put the rest back, so all that's left to do is delete it
             if (returned < toReturn) {
               Mantle.logger.error("Lost {} fluid during transfer", toReturn - returned);
             }
+          }
+          if (actualFill <= 0) {
+            return FluidStack.EMPTY;
           }
         }
         return drainedFluid;
@@ -115,6 +125,133 @@ public class FluidTransferHelper {
     return FluidStack.EMPTY;
   }
 
+  /** Adapts NeoForge 26 transfer handlers to Mantle's legacy fluid helper API. */
+  private record ResourceFluidHandler(ResourceHandler<FluidResource> handler) implements IFluidHandler {
+    @Override
+    public int getTanks() {
+      return handler.size();
+    }
+
+    @Override
+    public FluidStack getFluidInTank(int tank) {
+      return FluidUtil.getStack(handler, tank);
+    }
+
+    @Override
+    public int getTankCapacity(int tank) {
+      return handler.getCapacityAsInt(tank, FluidResource.EMPTY);
+    }
+
+    @Override
+    public boolean isFluidValid(int tank, FluidStack stack) {
+      return !stack.isEmpty() && handler.isValid(tank, FluidResource.of(stack));
+    }
+
+    @Override
+    public int fill(FluidStack resource, FluidAction action) {
+      if (resource.isEmpty()) {
+        return 0;
+      }
+      try (Transaction tx = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
+        int inserted = handler.insert(FluidResource.of(resource), resource.getAmount(), tx);
+        if (action.execute()) {
+          tx.commit();
+        }
+        return inserted;
+      }
+    }
+
+    @Override
+    public FluidStack drain(FluidStack resource, FluidAction action) {
+      if (resource.isEmpty()) {
+        return FluidStack.EMPTY;
+      }
+      try (Transaction tx = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
+        int extracted = handler.extract(FluidResource.of(resource), resource.getAmount(), tx);
+        if (action.execute()) {
+          tx.commit();
+        }
+        return extracted == 0 ? FluidStack.EMPTY : resource.copyWithAmount(extracted);
+      }
+    }
+
+    @Override
+    public FluidStack drain(int maxDrain, FluidAction action) {
+      if (maxDrain <= 0) {
+        return FluidStack.EMPTY;
+      }
+      try (Transaction tx = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
+        var extracted = ResourceHandlerUtil.extractFirst(handler, resource -> true, maxDrain, tx);
+        if (action.execute()) {
+          tx.commit();
+        }
+        return extracted == null ? FluidStack.EMPTY : extracted.resource().toStack(extracted.amount());
+      }
+    }
+  }
+
+  @Nullable
+  public static IFluidHandler getFluidHandler(Level world, BlockPos pos, @Nullable Direction side) {
+    ResourceHandler<FluidResource> handler = world.getCapability(Capabilities.Fluid.BLOCK, pos, side);
+    if (true) {
+    }
+    return handler == null ? null : new ResourceFluidHandler(handler);
+  }
+
+  @Nullable
+  private static IFluidHandlerItem getFluidItemHandler(ItemStack stack) {
+    if (stack.isEmpty()) {
+      return null;
+    }
+    ItemAccess access = ItemAccess.forStack(stack).oneByOne();
+    ResourceHandler<FluidResource> handler = access.getCapability(Capabilities.Fluid.ITEM);
+    return handler == null ? null : new FluidResourceHandlerItemAdapter(handler, access);
+  }
+
+  /** Gets how much fluid can be drained from an item fluid handler. */
+  private static int getDrainableAmount(IFluidHandlerItem handler) {
+    int amount = 0;
+    for (int i = 0; i < handler.getTanks(); i++) {
+      amount += handler.getFluidInTank(i).getAmount();
+    }
+    return amount;
+  }
+
+  /** Gets how much of the given fluid can fit in an item fluid handler. */
+  private static int getFillableAmount(IFluidHandlerItem handler, FluidStack fluid) {
+    if (fluid.isEmpty()) {
+      return 0;
+    }
+    int amount = 0;
+    for (int i = 0; i < handler.getTanks(); i++) {
+      if (handler.isFluidValid(i, fluid)) {
+        FluidStack contained = handler.getFluidInTank(i);
+        if (contained.isEmpty() || FluidStack.isSameFluidSameComponents(contained, fluid)) {
+          amount += Math.max(0, handler.getTankCapacity(i) - contained.getAmount());
+        }
+      }
+    }
+    return amount;
+  }
+
+  /** Transfers fluid from a tank into an item, capped to the item's free space. */
+  private static FluidStack tryFillItem(IFluidHandler teHandler, IFluidHandlerItem itemHandler) {
+    FluidStack available = teHandler.drain(Integer.MAX_VALUE, FluidAction.SIMULATE);
+    int fillable = getFillableAmount(itemHandler, available);
+    if (fillable <= 0) {
+      return FluidStack.EMPTY;
+    }
+    return tryTransfer(teHandler, itemHandler, available.copyWithAmount(Math.min(available.getAmount(), fillable)));
+  }
+
+  /** Transfers fluid from an item into a tank, capped to the fluid actually stored in the item. */
+  private static FluidStack tryEmptyItem(IFluidHandlerItem itemHandler, IFluidHandler teHandler) {
+    int drainable = getDrainableAmount(itemHandler);
+    if (drainable <= 0) {
+      return FluidStack.EMPTY;
+    }
+    return tryTransfer(itemHandler, teHandler, drainable);
+  }
   /** Return options for interaction methods */
   public enum FluidInteractionResult {
     /** Indicates fluid filled the item stack, draining the block entity */
@@ -143,9 +280,9 @@ public class FluidTransferHelper {
     if (player.getItemInHand(hand).getItem() instanceof BucketItem) {
       BlockEntity te = world.getBlockEntity(pos);
       if (te != null) {
-        LazyOptional<IFluidHandler> teCapability = te.getCapability(ForgeCapabilities.FLUID_HANDLER, hit);
-        if (teCapability.isPresent()) {
-          return interactWithFilledBucket(world, pos, teCapability.orElse(EmptyFluidHandler.INSTANCE), player, hand, offset).hasContainer();
+        IFluidHandler teCapability = getFluidHandler(world, pos, hit);
+        if (teCapability != null) {
+          return interactWithFilledBucket(world, pos, teCapability, player, hand, offset).hasContainer();
         }
       }
     }
@@ -165,39 +302,69 @@ public class FluidTransferHelper {
   public static FluidInteractionResult interactWithFilledBucket(Level world, BlockPos pos, IFluidHandler handler, Player player, InteractionHand hand, Direction offset) {
     ItemStack held = player.getItemInHand(hand);
     if (held.getItem() instanceof BucketItem bucket) {
-      Fluid fluid = bucket.getFluid();
+      Fluid fluid = bucket.getContent();
       if (fluid != Fluids.EMPTY) {
         if (!world.isClientSide()) {
-          FluidStack fluidStack = new FluidStack(bucket.getFluid(), FluidType.BUCKET_VOLUME);
+          FluidStack fluidStack = new FluidStack(bucket.getContent(), FluidType.BUCKET_VOLUME);
           // must empty the whole bucket
           if (handler.fill(fluidStack, FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME) {
             SoundEvent sound = getEmptySound(fluidStack);
             handler.fill(fluidStack, FluidAction.EXECUTE);
             bucket.checkExtraContent(player, world, held, pos.relative(offset));
             world.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
-            player.displayClientMessage(Component.translatable(KEY_FILLED, COMMA_FORMAT.format(FluidType.BUCKET_VOLUME), fluidStack.getDisplayName()), true);
+            sendStatusMessage(player, Component.translatable(KEY_FILLED, COMMA_FORMAT.format(FluidType.BUCKET_VOLUME), fluidStack.getHoverName()));
             if (!player.isCreative()) {
-              player.setItemInHand(hand, held.getCraftingRemainingItem());
+              player.setItemInHand(hand, new ItemStack(Items.BUCKET));
             }
             return FluidInteractionResult.DRAINED_STACK;
           }
         }
         return FluidInteractionResult.CONTAINER;
       }
+      // NeoForge 26 does not expose the vanilla empty bucket as an item fluid handler.
+      // Keep the manual bucket path bidirectional so empty buckets can drain tanks just
+      // like filled buckets can fill tanks, including custom bucket items from FluidType.
+      FluidStack drained = handler.drain(FluidType.BUCKET_VOLUME, FluidAction.SIMULATE);
+      if (!drained.isEmpty() && drained.getAmount() == FluidType.BUCKET_VOLUME) {
+        ItemStack filledBucket = drained.getFluidType().getBucket(drained);
+        if (!filledBucket.isEmpty()) {
+          if (!world.isClientSide()) {
+            FluidStack actual = handler.drain(drained.copy(), FluidAction.EXECUTE);
+            if (actual.getAmount() == FluidType.BUCKET_VOLUME) {
+              world.playSound(null, pos, getFillSound(actual), SoundSource.BLOCKS, 1.0F, 1.0F);
+              sendStatusMessage(player, Component.translatable(KEY_DRAINED, COMMA_FORMAT.format(FluidType.BUCKET_VOLUME), actual.getHoverName()));
+              if (!player.isCreative()) {
+                player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, filledBucket));
+              }
+              return FluidInteractionResult.FILLED_STACK;
+            }
+            handler.fill(actual, FluidAction.EXECUTE);
+          }
+          return FluidInteractionResult.CONTAINER;
+        }
+      }
     }
     return FluidInteractionResult.MISSING;
   }
 
+  /** Sends an action-bar style status message when possible. */
+  private static void sendStatusMessage(Player player, Component message) {
+    if (player instanceof ServerPlayer serverPlayer) {
+      serverPlayer.sendSystemMessage(message, true);
+    } else {
+      player.sendSystemMessage(message);
+    }
+  }
   /** Plays the sound from filling a TE */
   public static void playEmptySound(Level world, BlockPos pos, Player player, FluidStack transferred) {
     world.playSound(null, pos, getEmptySound(transferred), SoundSource.BLOCKS, 1.0F, 1.0F);
-    player.displayClientMessage(Component.translatable(KEY_FILLED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getDisplayName()), true);
+    sendStatusMessage(player, Component.translatable(KEY_FILLED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getHoverName()));
   }
 
   /** Plays the sound from draining a TE */
   public static void playFillSound(Level world, BlockPos pos, Player player, FluidStack transferred) {
     world.playSound(null, pos, getFillSound(transferred), SoundSource.BLOCKS, 1.0F, 1.0F);
-    player.displayClientMessage(Component.translatable(KEY_DRAINED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getDisplayName()), true);
+    sendStatusMessage(player, Component.translatable(KEY_DRAINED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getHoverName()));
   }
 
   /** @deprecated use {@link #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult)} */
@@ -221,9 +388,9 @@ public class FluidTransferHelper {
       BlockEntity te = world.getBlockEntity(pos);
       if (te != null) {
         // TE must have a capability
-        LazyOptional<IFluidHandler> teCapability = te.getCapability(ForgeCapabilities.FLUID_HANDLER, hit.getDirection());
-        if (teCapability.isPresent()) {
-          return interactWithContainer(world, pos, teCapability.orElse(EmptyFluidHandler.INSTANCE), player, hand);
+        IFluidHandler teCapability = getFluidHandler(world, pos, hit.getDirection());
+        if (teCapability != null) {
+          return interactWithContainer(world, pos, teCapability, player, hand);
         }
       }
     }
@@ -265,20 +432,19 @@ public class FluidTransferHelper {
     }
 
     // if the item has a capability, do a direct transfer
-    ItemStack copy = ItemHandlerHelper.copyStackWithSize(stack, 1);
-    LazyOptional<IFluidHandlerItem> itemCapability = copy.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-    if (itemCapability.isPresent()) {
+    ItemStack copy = stack.copyWithCount(1);
+    IFluidHandlerItem itemHandler = getFluidItemHandler(copy);
+    if (itemHandler != null) {
       FluidInteractionResult result = FluidInteractionResult.CONTAINER;
       if (!world.isClientSide()) {
-        IFluidHandlerItem itemHandler = itemCapability.resolve().orElseThrow();
         // first, try filling the TE from the item
-        FluidStack transferred = tryTransfer(itemHandler, teHandler, Integer.MAX_VALUE);
+        FluidStack transferred = tryEmptyItem(itemHandler, teHandler);
         if (!transferred.isEmpty()) {
           playEmptySound(world, pos, player, transferred);
           result = FluidInteractionResult.DRAINED_STACK;
         } else {
           // if that failed, try filling the item handler from the TE
-          transferred = tryTransfer(teHandler, itemHandler, Integer.MAX_VALUE);
+          transferred = tryFillItem(teHandler, itemHandler);
           if (!transferred.isEmpty()) {
             playFillSound(world, pos, player, transferred);
             result = FluidInteractionResult.FILLED_STACK;
@@ -326,11 +492,16 @@ public class FluidTransferHelper {
     if (!player.getItemInHand(hand).isEmpty()) {
       BlockEntity te = world.getBlockEntity(pos);
       if (te != null) {
-        LazyOptional<IFluidHandler> teCapability = te.getCapability(ForgeCapabilities.FLUID_HANDLER, hit);
-        if (teCapability.isPresent()) {
-          IFluidHandler handler = teCapability.orElse(EmptyFluidHandler.INSTANCE);
-          return interactWithContainer(world, pos, handler, player, hand).hasContainer()
-            || interactWithFilledBucket(world, pos, handler, player, hand, offset).hasContainer();
+        IFluidHandler handler = getFluidHandler(world, pos, hit);
+        if (handler != null) {
+          // NeoForge exposes many bucket-like items through item fluid capabilities now.
+          // Try the dedicated bucket path first so real buckets are not swallowed by
+          // the generic dynamic-transfer path before the tank receives fluid.
+          FluidInteractionResult bucketResult = interactWithFilledBucket(world, pos, handler, player, hand, offset);
+          if (bucketResult.hasContainer()) {
+            return true;
+          }
+          return interactWithContainer(world, pos, handler, player, hand).hasContainer();
         }
       }
     }
@@ -374,27 +545,26 @@ public class FluidTransferHelper {
       }
 
       // if the item has a capability, do a direct transfer
-      ItemStack copy = ItemHandlerHelper.copyStackWithSize(stack, 1);
-      LazyOptional<IFluidHandlerItem> itemCapability = copy.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-      if (itemCapability.isPresent()) {
-        IFluidHandlerItem itemHandler = itemCapability.resolve().orElseThrow();
+      ItemStack copy = stack.copyWithCount(1);
+      IFluidHandlerItem itemHandler = getFluidItemHandler(copy);
+      if (itemHandler != null) {
         // first, try filling the TE from the item
         FluidStack transferred = FluidStack.EMPTY;
         // reverse means try TE to item first
         boolean didFill = true;
         if (direction == TransferDirection.REVERSE) {
-          transferred = tryTransfer(teHandler, itemHandler, Integer.MAX_VALUE);
+          transferred = tryFillItem(teHandler, itemHandler);
         }
         // if not reverse or reverse failed, try filling TE from item
         if (direction.canEmpty() && transferred.isEmpty()) {
-          transferred = tryTransfer(itemHandler, teHandler, Integer.MAX_VALUE);
+          transferred = tryEmptyItem(itemHandler, teHandler);
           if (!transferred.isEmpty()) {
             didFill = false;
           }
         }
         // if that failed, try filling the item handler from the TE
         if (direction != TransferDirection.REVERSE && direction.canFill() && transferred.isEmpty()) {
-          transferred = tryTransfer(teHandler, itemHandler, Integer.MAX_VALUE);
+          transferred = tryFillItem(teHandler, itemHandler);
         }
         // if either worked, update the player's inventory
         if (!transferred.isEmpty()) {
@@ -444,12 +614,12 @@ public class FluidTransferHelper {
       }
 
       // if the item has a capability, do a direct transfer
-      ItemStack copy = ItemHandlerHelper.copyStackWithSize(stack, 1);
-      LazyOptional<IFluidHandlerItem> itemCapability = copy.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-      if (itemCapability.isPresent()) {
-        IFluidHandlerItem itemHandler = itemCapability.resolve().orElseThrow();
+      ItemStack copy = stack.copyWithCount(1);
+      IFluidHandlerItem itemHandler = getFluidItemHandler(copy);
+      if (itemHandler != null) {
         // first, try filling the TE from the item
-        FluidStack transferred = tryTransfer(teHandler, itemHandler, fluid.copy());
+        int fillable = getFillableAmount(itemHandler, fluid);
+        FluidStack transferred = fillable <= 0 ? FluidStack.EMPTY : tryTransfer(teHandler, itemHandler, fluid.copyWithAmount(Math.min(fluid.getAmount(), fillable)));
         if (!transferred.isEmpty()) {
           stack.shrink(1);
           return new TransferResult(itemHandler.getContainer(), transferred, true);

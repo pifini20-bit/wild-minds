@@ -4,8 +4,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
-import com.wildminds.port.forge.eventbus.api.IEventBus;
-import com.wildminds.port.forge.registries.DeferredRegister;
+import com.wildminds.port.neoforged.bus.api.IEventBus;
+import com.wildminds.port.neoforged.neoforge.registries.DeferredRegister;
 import slimeknights.mantle.registration.object.EnumObject;
 
 import java.util.Locale;

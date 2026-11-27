@@ -6,7 +6,7 @@ import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.data.loadable.field.LoadableField;
-import slimeknights.mantle.data.loadable.primitive.ResourceLocationLoadable;
+import slimeknights.mantle.data.loadable.primitive.IdentifierLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
 
 import javax.annotation.Nullable;
@@ -14,7 +14,7 @@ import java.util.Collection;
 import java.util.function.Function;
 
 /** Shared logic for registries that map a resource location to an object. */
-public abstract class AbstractNamedComponentRegistry<T> implements ResourceLocationLoadable<T> {
+public abstract class AbstractNamedComponentRegistry<T> implements IdentifierLoadable<T> {
   /** Name to make exceptions clearer */
   protected final String errorText;
 

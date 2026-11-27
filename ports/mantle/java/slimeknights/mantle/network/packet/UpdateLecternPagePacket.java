@@ -1,52 +1,21 @@
 package slimeknights.mantle.network.packet;
 
-import lombok.AllArgsConstructor;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
-import com.wildminds.port.forge.network.NetworkEvent.Context;
+import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.Mantle;
-import slimeknights.mantle.client.book.BookHelper;
 import slimeknights.mantle.util.BlockEntityHelper;
+import slimeknights.mantle.util.BookPageHelper;
 
-/**
- * Packet to update the book page in a lectern
- */
-@AllArgsConstructor
-public class UpdateLecternPagePacket implements IThreadsafePacket {
-  private final BlockPos pos;
-  private final String page;
-  public UpdateLecternPagePacket(FriendlyByteBuf buffer) {
-    this.pos = buffer.readBlockPos();
-    this.page = buffer.readUtf(100);
-  }
-
-  @Override
-  public void encode(FriendlyByteBuf buf) {
-    buf.writeBlockPos(pos);
-    buf.writeUtf(page);
-  }
-
-  @Override
-  public void handleThreadsafe(Context context) {
-    Player player = context.getSender();
-    if (player != null && this.page != null) {
-      Level world = player.getCommandSenderWorld();
-      if (BlockEntityHelper.isBlockLoaded(world, pos)) {
-        if (world.getBlockEntity(pos) instanceof LecternBlockEntity te) {
-          ItemStack stack = te.getBook();
-          if (!stack.isEmpty()) {
-            BookHelper.writeSavedPageToBook(stack, this.page);
-          }
-        } else {
-          Mantle.logger.error("Failed to find lectern at {} to update page for {}.", pos, player.getScoreboardName());
-        }
-      } else {
-        Mantle.logger.error("Attempted to update lectern page at {} for {}, but world is not loaded", pos, player.getScoreboardName());
-      }
-    }
-  }
+/** Updates the saved page in a book placed on a lectern. */
+public record UpdateLecternPagePacket(BlockPos pos, String page) implements CustomPacketPayload {
+  public static final Type<UpdateLecternPagePacket> TYPE = new Type<>(Mantle.getResource("update_lectern_page"));
+  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateLecternPagePacket> STREAM_CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, UpdateLecternPagePacket::pos, ByteBufCodecs.stringUtf8(100), UpdateLecternPagePacket::page, UpdateLecternPagePacket::new);
+  @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+  public void handle(IPayloadContext context) { context.enqueueWork(() -> { if(context.player() != null && page != null) { BlockEntityHelper.get(LecternBlockEntity.class, context.player().level(), pos).ifPresent(te -> { ItemStack stack=te.getBook(); if(!stack.isEmpty()) BookPageHelper.writeSavedPageToBook(stack,page); }); } }); }
 }

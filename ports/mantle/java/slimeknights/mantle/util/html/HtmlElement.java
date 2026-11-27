@@ -1,7 +1,5 @@
 package slimeknights.mantle.util.html;
 
-import slimeknights.mantle.data.loadable.common.ColorLoadable;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -146,7 +144,7 @@ public class HtmlElement extends HtmlGroup {
 
   /** Adds a color element to the style */
   public HtmlElement color(String name, int color) {
-    return style(name, '#' + ColorLoadable.NO_ALPHA.getStringOr(color, ""));
+    return style(name, String.format("#%06X", color & 0xFFFFFF));
   }
 
   /** Adds the color element to the style */
@@ -211,7 +209,7 @@ public class HtmlElement extends HtmlGroup {
       StringBuilder minetipBuilder = new StringBuilder();
       this.minetip.toHtml(minetipBuilder, indent + "  ");
       builder.append(" data-minetip-title='")
-        .append(minetipBuilder.toString().replaceAll("'", "&#39;"))
+        .append(minetipBuilder.toString().replaceAll("'", "&quot;"))
         .append('\'');
     }
 
@@ -254,11 +252,6 @@ public class HtmlElement extends HtmlGroup {
   /** Creates a div element */
   public static HtmlElement div() {
     return indent("div");
-  }
-
-  /** Creates an ordered list element */
-  public static HtmlElement ol() {
-    return indent("ol");
   }
 
   /** Creates an unordered list element */

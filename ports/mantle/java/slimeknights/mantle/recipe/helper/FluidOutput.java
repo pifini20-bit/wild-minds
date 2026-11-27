@@ -3,11 +3,16 @@ package slimeknights.mantle.recipe.helper;
 import com.google.gson.JsonObject;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
-import com.wildminds.port.forge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.common.FluidStackLoadable;
 import slimeknights.mantle.data.loadable.common.NBTLoadable;
@@ -42,11 +47,6 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
    */
   public final FluidStack copy() {
     return get().copy();
-  }
-
-  /** Creates a copy of the fluid stack with the given amount */
-  public final FluidStack copyWithAmount(int amount) {
-    return new FluidStack(get(), amount);
   }
 
   /**
@@ -127,7 +127,11 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
    * @param buffer  Packet buffer instance
    */
   public void write(FriendlyByteBuf buffer) {
-    buffer.writeFluidStack(get());
+    if (buffer instanceof RegistryFriendlyByteBuf registryBuffer) {
+      FluidStack.OPTIONAL_STREAM_CODEC.encode(registryBuffer, get());
+      return;
+    }
+    throw new IllegalArgumentException("FluidOutput network encoding requires RegistryFriendlyByteBuf");
   }
 
   /**
@@ -136,7 +140,10 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
    * @return  Item output
    */
   public static FluidOutput read(FriendlyByteBuf buffer) {
-    return fromStack(buffer.readFluidStack());
+    if (buffer instanceof RegistryFriendlyByteBuf registryBuffer) {
+      return fromStack(FluidStack.OPTIONAL_STREAM_CODEC.decode(registryBuffer));
+    }
+    throw new IllegalArgumentException("FluidOutput network decoding requires RegistryFriendlyByteBuf");
   }
 
   /** Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set */
@@ -149,8 +156,13 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
 
     @Override
     public FluidStack get() {
-      if (cachedStack == null) {
-        cachedStack = new FluidStack(fluid, amount);
+      if (cachedStack == null || !fluid.builtInRegistryHolder().areComponentsBound()) {
+        Holder.Reference<Fluid> holder = fluid.builtInRegistryHolder();
+        if (holder.areComponentsBound()) {
+          cachedStack = new FluidStack(holder, amount);
+        } else {
+          return new FluidStack(Holder.direct(fluid, DataComponentMap.EMPTY), amount);
+        }
       }
       return cachedStack;
     }
@@ -168,9 +180,19 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
   @RequiredArgsConstructor
   private static class OfStack extends FluidOutput {
     private final FluidStack stack;
+    private FluidStack registeredStack;
 
     @Override
     public FluidStack get() {
+      if (stack.typeHolder().unwrapKey().isEmpty()) {
+        Holder.Reference<Fluid> holder = stack.getFluid().builtInRegistryHolder();
+        if (holder.areComponentsBound()) {
+          if (registeredStack == null) {
+            registeredStack = new FluidStack(holder, stack.getAmount(), stack.getComponentsPatch());
+          }
+          return registeredStack;
+        }
+      }
       return stack;
     }
 
@@ -181,7 +203,7 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
 
     @Override
     public void serialize(JsonObject json) {
-      FluidStackLoadable.OPTIONAL_STACK_NBT.serialize(stack, json);
+      FluidStackLoadable.OPTIONAL_STACK_NBT.serialize(get(), json);
     }
   }
 
@@ -208,7 +230,16 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
         if (preference.isEmpty()) {
           return FluidStack.EMPTY;
         }
-        cachedResult = new FluidStack(preference.orElseThrow(), amount, nbt);
+        Fluid fluid = preference.orElseThrow();
+        Holder.Reference<Fluid> holder = fluid.builtInRegistryHolder();
+        if (holder.areComponentsBound()) {
+          cachedResult = new FluidStack(holder, amount);
+          if (nbt != null) cachedResult.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt.copy()));
+        } else {
+          FluidStack earlyResult = new FluidStack(Holder.direct(fluid, DataComponentMap.EMPTY), amount);
+          if (nbt != null) earlyResult.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt.copy()));
+          return earlyResult;
+        }
       }
       return cachedResult;
     }
@@ -234,6 +265,7 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
 
     private final boolean nonEmpty;
     private final RecordLoadable<FluidStack> stack;
+    private final RecordLoadable<FluidStack> networkStack;
     Loadable(boolean nonEmpty) {
       this.nonEmpty = nonEmpty;
       // figure out the stack serializer to use based on the two parameters
@@ -243,6 +275,10 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
       } else {
         this.stack = FluidStackLoadable.OPTIONAL_STACK_NBT;
       }
+      // Network sync must tolerate empty resolved tag outputs from third-party datapacks.
+      // JSON/datagen still validates required outputs; this just prevents bad pack data from
+      // disconnecting clients while NeoForge sends recipe_content.
+      this.networkStack = FluidStackLoadable.OPTIONAL_STACK_NBT;
     }
 
     @Override
@@ -266,12 +302,12 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
 
     @Override
     public FluidOutput decode(FriendlyByteBuf buffer, TypedMap context) {
-      return fromStack(stack.decode(buffer, context));
+      return fromStack(networkStack.decode(buffer, context));
     }
 
     @Override
     public void encode(FriendlyByteBuf buffer, FluidOutput object) {
-      stack.encode(buffer, object.get());
+      networkStack.encode(buffer, object.get());
     }
 
 

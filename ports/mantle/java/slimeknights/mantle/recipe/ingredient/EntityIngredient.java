@@ -2,17 +2,14 @@ package slimeknights.mantle.recipe.ingredient;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonElement;
-import lombok.RequiredArgsConstructor;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
-import com.wildminds.port.forge.common.ForgeSpawnEggItem;
-import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.data.loadable.IAmLoadable;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -23,9 +20,9 @@ import slimeknights.mantle.util.RegistryHelper;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * Ingredient accepting an entity or an entity tag as an input
@@ -55,7 +52,7 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
   /** Loadable for a tag match */
   private static final RecordLoadable<TagMatch> TAG_MATCH = RecordLoadable.create(Loadables.ENTITY_TYPE_TAG.requiredField("tag", t -> t.tag), TagMatch::new);
   /** Loadable disallows nested lists, just handles nested tags and sets */
-  private static final Loadable<Compound> COMPOUND = EntityIngredient.loadableBuilder().build(SET_MATCH).list(2).map(Compound::new, c -> c.ingredients);
+  private static final Loadable<Compound> COMPOUND = EntityIngredient.loadableBuilder().build(SET_MATCH).list(2).flatXmap(Compound::new, c -> c.ingredients);
   /** Loadable for any fluid ingredient */
   public static final Loadable<EntityIngredient> LOADABLE = loadableBuilder().array(COMPOUND).build(SET_MATCH);
 
@@ -130,7 +127,6 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
 
   private List<EntityInput> display;
   private List<ItemStack> eggs;
-  private List<@Nullable ItemStack> displayEggs;
 
   /** Gets the list of eggs matching this ingredient, used for display in JEI as it cannot do entity type */
   public List<EntityInput> getDisplay() {
@@ -140,32 +136,13 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
     return display;
   }
 
-  /** @deprecated use {@link #getDisplayEggs()} as it better supports JEI focus links. */
-  @Deprecated(forRemoval = true)
+  /** Gets the list of eggs matching this ingredient, used for focus links in JEI */
   public List<ItemStack> getEggs() {
     if (eggs == null) {
       // use getDisplay to guarantee order is the same, just in case
-      eggs = getDisplay().stream().map(type -> new ItemStack(Objects.requireNonNullElse(ForgeSpawnEggItem.fromEntityType(type.type), Items.AIR))).toList();
+      eggs = getDisplay().stream().map(type -> new ItemStack(SpawnEggItem.byId(type.type).map(h -> h.value()).orElse(Items.AIR))).toList();
     }
     return eggs;
-  }
-
-  /**
-   * Gets the list of eggs matching this ingredient, used for focus links in JEI.
-   * Note the list may contain null for any entities whose egg does not exist.
-   */
-  public List<@Nullable ItemStack> getDisplayEggs() {
-    if (displayEggs == null) {
-      // use getDisplay to guarantee order is the same, just in case
-      displayEggs = getTypes().stream().map(type -> {
-        Item item = SpawnEggItem.byId(type);
-        if (item == null) {
-          return null;
-        }
-        return new ItemStack(item);
-      }).toList();
-    }
-    return displayEggs;
   }
 
 
@@ -173,9 +150,12 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
   /* Impls */
 
   /** Ingredient that matches any entity from a set */
-  @RequiredArgsConstructor
-  private static class SetMatch extends EntityIngredient {
+    private static class SetMatch extends EntityIngredient {
     private final Set<EntityType<?>> types;
+
+    private SetMatch(Set<EntityType<?>> types) {
+      this.types = types;
+    }
 
     @Override
     public Loadable<? extends EntityIngredient> loadable() {
@@ -194,9 +174,12 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
   }
 
   /** Ingredient that matches any entity from a tag */
-  @RequiredArgsConstructor
-  private static class TagMatch extends EntityIngredient {
+    private static class TagMatch extends EntityIngredient {
     private final TagKey<EntityType<?>> tag;
+
+    private TagMatch(TagKey<EntityType<?>> tag) {
+      this.tag = tag;
+    }
     private Set<EntityType<?>> types;
 
     @Override
@@ -206,23 +189,26 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
 
     @Override
     public boolean test(EntityType<?> type) {
-      return type.is(tag);
+      return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type).is(tag);
     }
 
     @SuppressWarnings("deprecation")
     @Override
     public Set<EntityType<?>> getTypes() {
       if (types == null) {
-        types = RegistryHelper.getTagValueStream(BuiltInRegistries.ENTITY_TYPE, tag).collect(ImmutableSet.toImmutableSet());
+        types = RegistryHelper.getTagValueStream(BuiltInRegistries.ENTITY_TYPE, tag).collect(Collectors.toUnmodifiableSet());
       }
       return types;
     }
   }
 
   /** Ingredient combining multiple */
-  @RequiredArgsConstructor
-  private static class Compound extends EntityIngredient {
+    private static class Compound extends EntityIngredient {
     private final List<EntityIngredient> ingredients;
+
+    private Compound(List<EntityIngredient> ingredients) {
+      this.ingredients = ingredients;
+    }
     private Set<EntityType<?>> allTypes;
 
     @Override
@@ -245,7 +231,7 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
       if (allTypes == null) {
         allTypes = ingredients.stream()
                               .flatMap(ingredient -> ingredient.getTypes().stream())
-                              .collect(ImmutableSet.toImmutableSet());
+                              .collect(Collectors.toUnmodifiableSet());
       }
       return allTypes;
     }
@@ -253,6 +239,7 @@ public abstract class EntityIngredient implements Predicate<EntityType<?>>, IAmL
 
   /** Simple wrapper around entity type for usage in JEI */
   public record EntityInput(EntityType<?> type) {
+    public static final Codec<EntityInput> CODEC = BuiltInRegistries.ENTITY_TYPE.byNameCodec().xmap(EntityInput::new, EntityInput::type);
     /** Wraps the given list into a list of entity inputs */
     public static List<EntityInput> wrap(Collection<EntityType<?>> types) {
       return types.stream().map(EntityInput::new).toList();

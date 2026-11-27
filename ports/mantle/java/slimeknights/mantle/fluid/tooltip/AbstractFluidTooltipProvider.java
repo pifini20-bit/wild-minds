@@ -1,9 +1,12 @@
 package slimeknights.mantle.fluid.tooltip;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.util.Util;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
@@ -11,6 +14,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import slimeknights.mantle.data.GenericDataProvider;
+import slimeknights.mantle.data.gson.TagKeySerializer;
+import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -23,12 +28,22 @@ import java.util.stream.Stream;
 /** Provider for fluid tooltip information */
 @SuppressWarnings({"unused", "SameParameterValue"})  // API
 public abstract class AbstractFluidTooltipProvider extends GenericDataProvider {
+  /** Folder for saving the logic */
+  public static final String FOLDER = "mantle/fluid_tooltips";
+  /** GSON instance matching the runtime fluid tooltip loader. */
+  public static final Gson GSON = (new GsonBuilder())
+    .registerTypeAdapter(Identifier.class, slimeknights.mantle.data.gson.IdentifierSerializer.resourceLocation(slimeknights.mantle.Mantle.modId))
+    .registerTypeAdapter(FluidIngredient.class, FluidIngredient.LOADABLE)
+    .registerTypeAdapter(TagKey.class, new TagKeySerializer<>(Registries.FLUID))
+    .setPrettyPrinting()
+    .disableHtmlEscaping()
+    .create();
   private final Map<Identifier,Identifier> redirects = new HashMap<>();
   private final Map<Identifier,FluidUnitListBuilder> builders = new HashMap<>();
   private final String modId;
 
   public AbstractFluidTooltipProvider(PackOutput output, String modId) {
-    super(output, Target.RESOURCE_PACK, FluidTooltipHandler.FOLDER, FluidTooltipHandler.GSON);
+    super(output, Target.RESOURCE_PACK, FOLDER, GSON);
     this.modId = modId;
   }
 

@@ -1,26 +1,20 @@
 package slimeknights.mantle.client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.Level;
-import com.wildminds.port.forge.client.extensions.common.IClientFluidTypeExtensions;
-import com.wildminds.port.forge.fluids.FluidStack;
-import com.wildminds.port.forge.fluids.FluidType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import com.wildminds.port.neoforged.neoforge.client.fluid.FluidTintSource;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import slimeknights.mantle.client.render.FluidCuboid.FluidFace;
@@ -35,7 +29,43 @@ public class FluidRenderer {
    * @return  Sprite location
    */
   public static TextureAtlasSprite getBlockSprite(Identifier sprite) {
-    return Minecraft.getInstance().getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(sprite);
+    return Minecraft.getInstance().getAtlasManager().get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, sprite));
+  }
+
+  /**
+   * Still sprite registered for this fluid. Mods publish this on the fluid model;
+   * Mantle's fluid texture map only contains fluids that opted into that JSON.
+   */
+  public static TextureAtlasSprite getStillSprite(FluidStack fluid) {
+    return fluidModel(fluid).stillMaterial().sprite();
+  }
+
+  /** Flowing sprite registered for this fluid. */
+  public static TextureAtlasSprite getFlowingSprite(FluidStack fluid) {
+    return fluidModel(fluid).flowingMaterial().sprite();
+  }
+
+  /**
+   * Tint from the fluid model. No tint means the texture is already colored.
+   * A tint with a zero alpha is made opaque; a completely empty tint is white so the texture stays visible.
+   */
+  public static int getFluidColor(FluidStack fluid) {
+    FluidTintSource tint = fluidModel(fluid).fluidTintSource();
+    if (tint == null) {
+      return 0xFFFFFFFF;
+    }
+    int color = tint.colorAsStack(fluid);
+    if ((color & 0xFF000000) == 0) {
+      color |= 0xFF000000;
+      if ((color & 0x00FFFFFF) == 0) {
+        return 0xFFFFFFFF;
+      }
+    }
+    return color;
+  }
+
+  private static FluidModel fluidModel(FluidStack fluid) {
+    return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState());
   }
 
   /**
@@ -59,16 +89,13 @@ public class FluidRenderer {
    * @return  UV mapped between 0 and 1
    */
   private static float boundUV(float value, boolean upper) {
-    // to get the remainder, we effectively do `value - Math.floor(value)`
-    // its optimized by using the implementation from `Mth.floor`,
-    // and further optimized by inlining the implementation to allow simplifying the zero check
-    int floor = (int) value;
-    if (value == floor) {
-      // if the value is a whole number, map that to 1 for larger UV and 0 for smaller
+    value = value % 1;
+    if (value == 0) {
+      // if it lands exactly on the 0 bound, map that to 1 instead for the larger UV
       return upper ? 1 : 0;
     }
-    // if negative, need to add an extra 1 to ensure the result is positive
-    return value - (value < floor ? floor - 1 : floor);
+    // modulo returns a negative result if the input is negative, so add 1 to account for that
+    return value < 0 ? (value + 1) : value;
   }
 
   /**
@@ -140,8 +167,9 @@ public class FluidRenderer {
 
     // if rotating by 90 or 270, swap U and V
     float minU, maxU, minV, maxV;
-    double size = flowing ? 8 : 16;
-    if (rotation == 90 || rotation == 270) {
+    // MC 26.1 TextureAtlasSprite#getU/getV expects normalized 0..1 offsets, not 0..16 pixel offsets.
+    float size = flowing ? 0.5f : 1.0f;
+    if ((rotation % 180) == 90) {
       minU = sprite.getU(v1 * size);
       maxU = sprite.getU(v2 * size);
       minV = sprite.getV(u1 * size);
@@ -189,48 +217,42 @@ public class FluidRenderer {
     int b = color & 0xFF;
     switch (face) {
       case DOWN -> {
-        renderer.vertex(matrix, x1, y1, z2).color(r, g, b, a).uv(u1, v1).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y1, z1).color(r, g, b, a).uv(u2, v2).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y1, z1).color(r, g, b, a).uv(u3, v3).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y1, z2).color(r, g, b, a).uv(u4, v4).uv2(light1, light2).endVertex();
+        renderer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, -1, 0);
+        renderer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, -1, 0);
+        renderer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, -1, 0);
+        renderer.addVertex(matrix, x2, y1, z2).setColor(r, g, b, a).setUv(u4, v4).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, -1, 0);
       }
       case UP -> {
-        renderer.vertex(matrix, x1, y2, z1).color(r, g, b, a).uv(u1, v1).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y2, z2).color(r, g, b, a).uv(u2, v2).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y2, z2).color(r, g, b, a).uv(u3, v3).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y2, z1).color(r, g, b, a).uv(u4, v4).uv2(light1, light2).endVertex();
+        renderer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 1, 0);
+        renderer.addVertex(matrix, x1, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 1, 0);
+        renderer.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 1, 0);
+        renderer.addVertex(matrix, x2, y2, z1).setColor(r, g, b, a).setUv(u4, v4).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 1, 0);
       }
       case NORTH -> {
-        renderer.vertex(matrix, x1, y1, z1).color(r, g, b, a).uv(u1, v1).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y2, z1).color(r, g, b, a).uv(u2, v2).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y2, z1).color(r, g, b, a).uv(u3, v3).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y1, z1).color(r, g, b, a).uv(u4, v4).uv2(light1, light2).endVertex();
+        renderer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, -1);
+        renderer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, -1);
+        renderer.addVertex(matrix, x2, y2, z1).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, -1);
+        renderer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u4, v4).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, -1);
       }
       case SOUTH -> {
-        renderer.vertex(matrix, x2, y1, z2).color(r, g, b, a).uv(u1, v1).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y2, z2).color(r, g, b, a).uv(u2, v2).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y2, z2).color(r, g, b, a).uv(u3, v3).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y1, z2).color(r, g, b, a).uv(u4, v4).uv2(light1, light2).endVertex();
+        renderer.addVertex(matrix, x2, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, 1);
+        renderer.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, 1);
+        renderer.addVertex(matrix, x1, y2, z2).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, 1);
+        renderer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u4, v4).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(0, 0, 1);
       }
       case WEST -> {
-        renderer.vertex(matrix, x1, y1, z2).color(r, g, b, a).uv(u1, v1).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y2, z2).color(r, g, b, a).uv(u2, v2).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y2, z1).color(r, g, b, a).uv(u3, v3).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x1, y1, z1).color(r, g, b, a).uv(u4, v4).uv2(light1, light2).endVertex();
+        renderer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(-1, 0, 0);
+        renderer.addVertex(matrix, x1, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(-1, 0, 0);
+        renderer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(-1, 0, 0);
+        renderer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u4, v4).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(-1, 0, 0);
       }
       case EAST -> {
-        renderer.vertex(matrix, x2, y1, z1).color(r, g, b, a).uv(u1, v1).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y2, z1).color(r, g, b, a).uv(u2, v2).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y2, z2).color(r, g, b, a).uv(u3, v3).uv2(light1, light2).endVertex();
-        renderer.vertex(matrix, x2, y1, z2).color(r, g, b, a).uv(u4, v4).uv2(light1, light2).endVertex();
+        renderer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(1, 0, 0);
+        renderer.addVertex(matrix, x2, y2, z1).setColor(r, g, b, a).setUv(u2, v2).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(1, 0, 0);
+        renderer.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a).setUv(u3, v3).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(1, 0, 0);
+        renderer.addVertex(matrix, x2, y1, z2).setColor(r, g, b, a).setUv(u4, v4).setOverlay(OverlayTexture.NO_OVERLAY).setUv2(light1, light2).setNormal(1, 0, 0);
       }
     }
-  }
-
-  /** @deprecated use {@link #renderCuboid(PoseStack, VertexConsumer, FluidCuboid, TextureAtlasSprite, TextureAtlasSprite, Vector3f, Vector3f, int, int)} */
-  @Deprecated(forRemoval = true)
-  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, TextureAtlasSprite still, TextureAtlasSprite flowing, Vector3f from, Vector3f to, int color, int light, boolean isGas) {
-    renderCuboid(matrices, buffer, cube, still, flowing, from, to, color, light);
   }
 
   /**
@@ -244,14 +266,17 @@ public class FluidRenderer {
    * @param to        Fluid end
    * @param color     Fluid color
    * @param light     Quad lighting
+   * @param isGas     If true, fluid is a gas
    */
-  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, TextureAtlasSprite still, TextureAtlasSprite flowing, Vector3f from, Vector3f to, int color, int light) {
+  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, TextureAtlasSprite still, TextureAtlasSprite flowing, Vector3f from, Vector3f to, int color, int light, boolean isGas) {
     Matrix4f matrix = matrices.last().pose();
+    int rotation = isGas ? 180 : 0;
     for (Direction dir : Direction.values()) {
       FluidFace face = cube.getFace(dir);
       if (face != null) {
         boolean isFlowing = face.isFlowing();
-        putTexturedQuad(buffer, matrix, isFlowing ? flowing : still, from, to, dir, color, light, face.rotation(), isFlowing);
+        int faceRot = (rotation + face.rotation()) % 360;
+        putTexturedQuad(buffer, matrix, isFlowing ? flowing : still, from, to, dir, color, light, faceRot, isFlowing);
       }
     }
   }
@@ -270,29 +295,16 @@ public class FluidRenderer {
     }
 
     // fluid attributes, fetch once for all fluids to save effort
-    IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-    TextureAtlasSprite still = getBlockSprite(clientFluid.getStillTexture(fluid));
-    TextureAtlasSprite flowing = getBlockSprite(clientFluid.getFlowingTexture(fluid));
-    int color = clientFluid.getTintColor(fluid);
     FluidType type = fluid.getFluid().getFluidType();
+    TextureAtlasSprite still = getStillSprite(fluid);
+    TextureAtlasSprite flowing = getFlowingSprite(fluid);
+    int color = getFluidColor(fluid);
     light = withBlockLight(light, type.getLightLevel(fluid));
+    boolean isGas = type.isLighterThanAir();
 
     // render all given cuboids
     for (FluidCuboid cube : cubes) {
-      renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
-    }
-  }
-
-  /** @deprecated use {@link #renderCuboid(PoseStack, VertexConsumer, FluidCuboid, TextureAtlasSprite, TextureAtlasSprite, int, int)} */
-  @Deprecated(forRemoval = true)
-  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, float yOffset, TextureAtlasSprite still, TextureAtlasSprite flowing, int color, int light, boolean isGas) {
-    if (yOffset != 0) {
-      matrices.pushPose();
-      matrices.translate(0, yOffset, 0);
-    }
-    renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
-    if (yOffset != 0) {
-      matrices.popPose();
+      renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light, isGas);
     }
   }
 
@@ -301,50 +313,22 @@ public class FluidRenderer {
    * @param matrices  Matrix stack instance
    * @param buffer    Buffer type
    * @param cube      Fluid cuboid
+   * @param yOffset   Amount to offset the cube in the Y direction, used in faucets for rendering fluid in lower block
    * @param still     Still sprite
    * @param flowing   Flowing sprite
    * @param color     Fluid color
    * @param light     Quad lighting from TER
+   * @param isGas     If true, fluid is a gas
    */
-  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, TextureAtlasSprite still, TextureAtlasSprite flowing, int color, int light) {
-    renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
-  }
-
-
-  /* Scaling */
-
-  /**
-   * Renders a fluid cuboid scaled to the given height
-   * @param matrices  Matrix stack instance
-   * @param consumer  Vertex consumer for the fluid
-   * @param cube      Fluid cuboid instance
-   * @param still     Still sprite
-   * @param flowing   Flowing sprite
-   * @param scaledY   Y value to stop the fluid. If {@code flip} this is a minimum, otherwise a maximum.
-   * @param light     Quad lighting from TER
-   */
-  public static void renderScaledCuboid(PoseStack matrices, VertexConsumer consumer, FluidCuboid cube, float scaledY, boolean flip, TextureAtlasSprite still, TextureAtlasSprite flowing, int color, int light) {
-    Vector3f from = cube.getFromScaled();
-    Vector3f to = cube.getToScaled();
-    if (flip) {
-      // if the scaled min is above the end, skip this cube entirely
-      if (scaledY > to.y) return;
-      // if the scaled min is below our start, render the full thing
-      if (scaledY > from.y) {
-        from = new Vector3f(from);
-        from.y = scaledY;
-      }
-    } else {
-      // if the scaled max is below the start, skip this cube entirely
-      if (scaledY < from.y) return;
-      // if the scaled max is above our end, render the full thing
-      if (scaledY < to.y) {
-        to = new Vector3f(to);
-        to.y = scaledY;
-      }
+  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, float yOffset, TextureAtlasSprite still, TextureAtlasSprite flowing, int color, int light, boolean isGas) {
+    if (yOffset != 0) {
+      matrices.pushPose();
+      matrices.translate(0, yOffset, 0);
     }
-    // draw cuboid
-    renderCuboid(matrices, consumer, cube, still, flowing, from, to, color, light);
+    renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light, isGas);
+    if (yOffset != 0) {
+      matrices.popPose();
+    }
   }
 
   /**
@@ -357,110 +341,58 @@ public class FluidRenderer {
    * @param light     Quad lighting from TER
    * @param cube      Fluid cuboid instance
    * @param flipGas   If true, flips gas cubes
-   * @deprecated use {@link #renderScaledModel(PoseStack, MultiBufferSource, FluidModel, FluidStack, float, int, int, boolean)}
    */
-  @Deprecated
   public static void renderScaledCuboid(PoseStack matrices, MultiBufferSource buffer, FluidCuboid cube, FluidStack fluid, float offset, int capacity, int light, boolean flipGas) {
     // nothing to render
     if (fluid.isEmpty() || capacity <= 0) {
       return;
     }
-    IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-    FluidType type = fluid.getFluid().getFluidType();
 
-    // figure out the height to render the fluids
-    float minY = cube.getFromScaled().y;
-    float maxY = cube.getToScaled().y;
+    // fluid attributes
+    FluidType type = fluid.getFluid().getFluidType();
+    TextureAtlasSprite still = getStillSprite(fluid);
+    TextureAtlasSprite flowing = getFlowingSprite(fluid);
+    boolean isGas = type.isLighterThanAir();
+    int color = getFluidColor(fluid);
+    light = withBlockLight(light, type.getLightLevel(fluid));
+
+    // determine height based on fluid amount
+    Vector3f from = cube.getFromScaled();
+    Vector3f to = cube.getToScaled();
+    // gas renders upside down
+    float minY = from.y();
+    float maxY = to.y();
     float height = (fluid.getAmount() - offset) / capacity;
-    boolean flip = flipGas && type.isLighterThanAir();
-    float scaledY;
-    if (flip) {
-      scaledY = maxY + (height * (minY - maxY));
+    if (isGas && flipGas) {
+      from = new Vector3f(from);
+      from.y = maxY + (height * (minY - maxY));
     } else {
-      scaledY = minY + (height * (maxY - minY));
+      to = new Vector3f(to);
+      to.y = minY + (height * (maxY - minY));
     }
-    renderScaledCuboid(
-      matrices, buffer.getBuffer(MantleRenderTypes.FLUID), cube, scaledY, flip,
-      getBlockSprite(clientFluid.getStillTexture(fluid)), getBlockSprite(clientFluid.getFlowingTexture(fluid)),
-      clientFluid.getTintColor(fluid), withBlockLight(light, type.getLightLevel(fluid))
-    );
+
+    // draw cuboid
+    renderCuboid(matrices, buffer.getBuffer(MantleRenderTypes.FLUID), cube, still, flowing, from, to, color, light, isGas);
   }
 
   /**
-   * Renders a fluid cuboid with partial height based on the capacity
-   * @param matrices  Matrix stack instance
-   * @param buffer    Render type buffer instance
-   * @param model     Fluid model instance
-   * @param fluid     Fluid to render
-   * @param offset    Fluid amount offset, used to animate transitions
-   * @param capacity  Fluid tank capacity, must be above 0
-   * @param light     Quad lighting from TER
-   * @param flipGas   If true, flips gas cubes
+   * Renders a full-screen camera overlay (e.g. fluid submerge effect).
+   * Uses the entity translucent pipeline with the block atlas texture.
    */
-  public static void renderScaledModel(PoseStack matrices, MultiBufferSource buffer, FluidModel model, FluidStack fluid, float offset, int capacity, int light, boolean flipGas) {
-    // nothing to render
-    if (fluid.isEmpty() || capacity <= 0 || model.isEmpty()) {
-      return;
-    }
-
-    // fluid attributes
-    IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-    TextureAtlasSprite still = getBlockSprite(clientFluid.getStillTexture(fluid));
-    TextureAtlasSprite flowing = getBlockSprite(clientFluid.getFlowingTexture(fluid));
-    FluidType type = fluid.getFluid().getFluidType();
-    int color = clientFluid.getTintColor(fluid);
-    light = withBlockLight(light, type.getLightLevel(fluid));
-    VertexConsumer consumer = buffer.getBuffer(MantleRenderTypes.FLUID);
-
-    // figure out the height to render the fluids
-    float minY = model.getMinScaled().y;
-    float maxY = model.getMaxScaled().y;
-    float height = (fluid.getAmount() - offset) / capacity;
-    boolean flip = flipGas && type.isLighterThanAir();
-    float scaledY;
-    if (flip) {
-      scaledY = maxY + (height * (minY - maxY));
-    } else {
-      scaledY = minY + (height * (maxY - minY));
-    }
-
-    // render cuboids
-    for (FluidCuboid cube : model.getFluids()) {
-      // draw cuboid
-      renderScaledCuboid(matrices, consumer, cube, scaledY, flip, still, flowing, color, light);
-    }
-  }
-
-  /** Same as {@link net.minecraft.client.renderer.ScreenEffectRenderer#renderFluid(Minecraft, PoseStack, Identifier)} but with opacity and color control */
   public static void renderCamera(Minecraft minecraft, PoseStack poseStack, Identifier texture, float opacity, int color) {
-    assert minecraft.player != null;
-    RenderSystem.setShader(GameRenderer::getPositionTexShader);
-    RenderSystem.setShaderTexture(0, texture);
-    BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-    BlockPos pos = BlockPos.containing(minecraft.player.getX(), minecraft.player.getEyeY(), minecraft.player.getZ());
-    Level level = minecraft.player.level();
-    float brightness = LightCoordsUtil.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(pos));
-    RenderSystem.enableBlend();
-    // apply fluid tint if one is set
-    if (color != -1) {
-      RenderSystem.setShaderColor(
-        brightness * (color >> 16 & 255) / 255f,
-        brightness * (color >> 8 & 255) / 255f,
-        brightness * (color & 255) / 255f,
-        opacity * (color >>> 24) / 255f);
-    } else {
-      RenderSystem.setShaderColor(brightness, brightness, brightness, opacity);
-    }
-    float yRot = -minecraft.player.getYRot() / 64;
-    float xRot = minecraft.player.getXRot() / 64;
+    VertexConsumer builder = minecraft.renderBuffers().bufferSource().getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+    TextureAtlasSprite sprite = getBlockSprite(texture);
+    if (sprite == null) return;
+
     Matrix4f matrix = poseStack.last().pose();
-    buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-    buffer.vertex(matrix, -1, -1, -0.5f).uv(4 + yRot, 4 + xRot).endVertex();
-    buffer.vertex(matrix,  1, -1, -0.5f).uv(0 + yRot, 4 + xRot).endVertex();
-    buffer.vertex(matrix,  1,  1, -0.5f).uv(0 + yRot, 0 + xRot).endVertex();
-    buffer.vertex(matrix, -1,  1, -0.5f).uv(4 + yRot, 0 + xRot).endVertex();
-    BufferUploader.drawWithShader(buffer.end());
-    RenderSystem.setShaderColor(1, 1, 1, 1);
-    RenderSystem.disableBlend();
+    int a = (int) ((color >> 24 & 0xFF) * opacity);
+    int r = color >> 16 & 0xFF;
+    int g = color >> 8 & 0xFF;
+    int b = color & 0xFF;
+
+    builder.addVertex(matrix, -1, -1, -0.5F).setColor(r, g, b, a).setUv(sprite.getU0(), sprite.getV0()).setUv2(240, 240);
+    builder.addVertex(matrix,  1, -1, -0.5F).setColor(r, g, b, a).setUv(sprite.getU1(), sprite.getV0()).setUv2(240, 240);
+    builder.addVertex(matrix,  1,  1, -0.5F).setColor(r, g, b, a).setUv(sprite.getU1(), sprite.getV1()).setUv2(240, 240);
+    builder.addVertex(matrix, -1,  1, -0.5F).setColor(r, g, b, a).setUv(sprite.getU0(), sprite.getV1()).setUv2(240, 240);
   }
 }

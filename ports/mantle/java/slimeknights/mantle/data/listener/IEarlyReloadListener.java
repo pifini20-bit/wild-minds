@@ -13,10 +13,8 @@ import java.util.concurrent.Executor;
  */
 public interface IEarlyReloadListener extends PreparableReloadListener {
   @Override
-  default CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
-    return CompletableFuture.runAsync(() -> {
-      this.onResourceManagerReload(resourceManager);
-    }, backgroundExecutor).thenCompose(stage::wait);
+  default CompletableFuture<Void> reload(SharedState state, Executor backgroundExecutor, PreparationBarrier barrier, Executor gameExecutor) {
+    return CompletableFuture.runAsync(() -> this.onResourceManagerReload(state.resourceManager()), backgroundExecutor).thenCompose(barrier::wait);
   }
 
   /** @param resourceManager the resource manager being reloaded */

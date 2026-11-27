@@ -3,8 +3,8 @@ package slimeknights.mantle.fluid.transfer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.forge.fluids.FluidStack;
-import com.wildminds.port.forge.fluids.capability.IFluidHandler;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
 import slimeknights.mantle.data.gson.GenericRegisteredSerializer.IJsonSerializable;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 

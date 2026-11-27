@@ -2,27 +2,31 @@ package slimeknights.mantle.client.model.builder;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.wildminds.port.forge.client.model.generators.ModelBuilder;
-import com.wildminds.port.forge.common.data.ExistingFileHelper;
+import com.wildminds.port.neoforged.neoforge.client.model.generators.template.CustomLoaderBuilder;
 import slimeknights.mantle.Mantle;
 
-public class RetexturedModelBuilder<T extends ModelBuilder<T>> extends ColoredModelBuilder<T> {
+public class RetexturedModelBuilder extends ColoredModelBuilder {
   private final JsonArray retextured = new JsonArray();
-  public RetexturedModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
-    super(Mantle.getResource("retextured"), parent, existingFileHelper);
+
+  public RetexturedModelBuilder() {
+    super(Mantle.getResource("retextured"), false);
   }
 
   /** Marks the given texture as retextured. Uses the texture name, not path. */
-  public RetexturedModelBuilder<T> retexture(String name) {
+  public RetexturedModelBuilder retexture(String name) {
     this.retextured.add(name);
     return this;
   }
 
   @Override
+  protected CustomLoaderBuilder copyInternal() {
+    RetexturedModelBuilder copy = new RetexturedModelBuilder();
+    retextured.forEach(e -> copy.retextured.add(e.deepCopy()));
+    return copy;
+  }
+
+  @Override
   public JsonObject toJson(JsonObject json) {
-    if (retextured.isEmpty()) {
-      throw new IllegalStateException("Must have at least 1 texture to be retextured.");
-    }
     json = super.toJson(json);
     json.add("retextured", retextured);
     return json;

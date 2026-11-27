@@ -72,7 +72,7 @@ public class MapLoadable<K, V> implements Loadable<Map<K,V>> {
     JsonObject json = new JsonObject();
     for (Entry<K,V> entry : map.entrySet()) {
       json.add(
-        keyLoadable.getStringOr(entry.getKey(), ""),
+        keyLoadable.getString(entry.getKey()),
         valueLoadable.serialize(entry.getValue()));
     }
     return json;

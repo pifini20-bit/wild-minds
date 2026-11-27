@@ -20,32 +20,47 @@ sourceSets {
 		resources.srcDir 'ports/overgeared/resources'
 		java.srcDir 'ports/immersive_smithing/java'
 		resources.srcDir 'ports/immersive_smithing/resources'
-		// the Forge shim (ports/forge) is always built: fabric.mod.json injects its interfaces into vanilla classes
-		java.srcDir 'ports/forge/java'
-		resources.srcDir 'ports/forge/resources'
-		// Tinkers' Construct and Mantle (ports/tconstruct, ports/mantle) are being ported in stages; until a stage works they
-		// are only compiled with -Ptconstruct, so the default build stays green
+		// Tinkers' Construct and Mantle (ports/tconstruct: Myrlin's Tinkers' Construct 3.12.4, ports/mantle: Continuum
+		// Mantle 1.12.3, both MIT ports to NeoForge 26.1.2) run on a NeoForge shim (ports/neoforge, NeoForge's own LGPL-2.1
+		// classes where they stand alone, relocated to com.wildminds.port.neoforged). They are ported in stages; until a
+		// stage works they are only compiled with -Ptconstruct, so the default build stays green
 		if (project.hasProperty('tconstruct')) {
+			java.srcDir 'ports/neoforge/java'
 			java.srcDir 'ports/mantle/java'
 			resources.srcDir 'ports/mantle/resources'
-			// stage 1: common code only; the client side follows once 26.2's model and screen APIs are bridged
-			java.exclude 'slimeknights/mantle/client/**'
-			java.exclude 'slimeknights/**/*Provider.java'
-			java.exclude 'slimeknights/mantle/data/predicate/**/client/**'
-			// data generation (Forge datagen) isn't ported: the ported mods ship the data it generated
-			java.exclude 'slimeknights/**/*Builder.java'
-			java.exclude 'slimeknights/**/*Generator.java'
-			java.exclude 'slimeknights/**/data/**/*Helper.java'
-			java.exclude 'slimeknights/mantle/recipe/data/**'
-			java.exclude 'slimeknights/mantle/data/GenericDataProvider.java'
-			java.exclude 'slimeknights/mantle/recipe/helper/SimpleFinishedRecipe.java'
+			resources.srcDir 'ports/mantle/generated'
+			java.srcDir 'ports/tconstruct/java'
+			resources.srcDir 'ports/tconstruct/resources'
+			resources.srcDir 'ports/tconstruct/generated'
+			resources.srcDir 'ports/tconstruct/generated-client'
+			// recipe viewer, Jade, JSON Things, Crafting Tweaks and Apotheosis plugins: later
+			java.exclude 'slimeknights/tconstruct/plugin/**'
+			// data generation (NeoForge datagen) isn't ported: the mods ship the data it generated
 			java.exclude 'slimeknights/mantle/datagen/**'
+			java.exclude 'slimeknights/tconstruct/*/data/**/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/common/data/DatagenComponentBootstrap.java'
+			// fabric.mod.json plus the NeoForge shim's injected interfaces (which vanilla classes NeoForge makes implement which
+			// extension interfaces): written to a folder Loom reads first, so src/main/resources/fabric.mod.json stays the one
+			// hand-edited copy
+			def modJsonDir = file("${buildDir}/generated/tconstruct-modjson")
+			def modJson = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json'))
+			modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
+			modJsonDir.mkdirs()
+			new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
+			resources.srcDirs = [modJsonDir] + resources.srcDirs
+			resources.exclude 'META-INF/neoforge.mods.toml'
+			resources.exclude 'META-INF/accesstransformer.cfg'
+			resources.exclude 'META-INF/enumextensions.json'
 		}
 	}
 }
 
 loom {
 	accessWidenerPath = file('src/main/resources/wildminds.accesswidener')
+	// with -Ptconstruct, the generated fabric.mod.json (with the NeoForge shim's injected interfaces) is the one Loom reads
+	if (project.hasProperty('tconstruct')) {
+		fabricModJsonPath = file("${buildDir}/generated/tconstruct-modjson/fabric.mod.json")
+	}
 }
 
 fabricApi {
@@ -65,6 +80,12 @@ dependencies {
 	// The Forge shim's event bus resolves lambda listeners' event types as Forge does (typetools, Apache-2.0, bundled)
 	implementation "net.jodah:typetools:0.6.3"
 	include "net.jodah:typetools:0.6.3"
+	// NeoForge's config specs (the NeoForge shim) are TOML files read with night-config (MIT, bundled)
+	implementation "com.electronwill.night-config:core:3.8.3"
+	implementation "com.electronwill.night-config:toml:3.8.3"
+	include "com.electronwill.night-config:core:3.8.3"
+	include "com.electronwill.night-config:toml:3.8.3"
+	compileOnly "com.google.errorprone:error_prone_annotations:2.36.0"
 	// Mantle and Tinkers' Construct use Lombok
 	compileOnly "org.projectlombok:lombok:1.18.42"
 	annotationProcessor "org.projectlombok:lombok:1.18.42"
@@ -84,6 +105,8 @@ dependencies {
 }
 
 processResources {
+	// with -Ptconstruct the generated fabric.mod.json (first resource folder) wins over src/main/resources'
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	def version = project.version
 	inputs.property "version", version
 

@@ -2,8 +2,8 @@ package slimeknights.mantle.fluid.texture;
 
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
-import com.wildminds.port.forge.common.data.ExistingFileHelper;
-import com.wildminds.port.forge.fluids.FluidType;
+import net.minecraft.server.packs.resources.ResourceManager;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.data.client.DeanimateTextureGenerator;
 
 import java.util.Map.Entry;
@@ -15,14 +15,14 @@ public class FluidTextureCameraProvider extends DeanimateTextureGenerator {
   /** Fluid types from the provider to ignore */
   private final Set<FluidType> skip;
 
-  public FluidTextureCameraProvider(PackOutput packOutput, ExistingFileHelper existingFileHelper, AbstractFluidTextureProvider provider, Set<FluidType> skip) {
-    super(packOutput, existingFileHelper);
+  public FluidTextureCameraProvider(PackOutput packOutput, ResourceManager resourceManager, AbstractFluidTextureProvider provider, Set<FluidType> skip) {
+    super(packOutput, resourceManager);
     this.provider = provider;
     this.skip = skip;
   }
 
-  public FluidTextureCameraProvider(PackOutput packOutput, ExistingFileHelper existingFileHelper, AbstractFluidTextureProvider provider) {
-    this(packOutput, existingFileHelper, provider, Set.of());
+  public FluidTextureCameraProvider(PackOutput packOutput, ResourceManager resourceManager, AbstractFluidTextureProvider provider) {
+    this(packOutput, resourceManager, provider, Set.of());
   }
 
   @Override

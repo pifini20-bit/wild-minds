@@ -3,12 +3,12 @@ package slimeknights.mantle.inventory;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.forge.items.IItemHandler;
+import com.wildminds.port.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 
 /**
- * Item handler that contains no items. Use similarly to {@link com.wildminds.port.forge.fluids.capability.templates.EmptyFluidHandler}
+ * Item handler that contains no items. Use similarly to {@link com.wildminds.port.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler}
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class EmptyItemHandler implements IItemHandler {

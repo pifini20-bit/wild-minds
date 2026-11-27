@@ -10,19 +10,20 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.material.Fluid;
-import com.wildminds.port.forge.client.event.RegisterClientReloadListenersEvent;
-import com.wildminds.port.forge.common.MinecraftForge;
-import com.wildminds.port.forge.event.TagsUpdatedEvent;
-import com.wildminds.port.forge.eventbus.api.EventPriority;
-import com.wildminds.port.forge.fluids.FluidStack;
-import com.wildminds.port.forge.fml.ModContainer;
-import com.wildminds.port.forge.fml.ModList;
+import com.wildminds.port.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import com.wildminds.port.neoforged.neoforge.common.NeoForge;
+import com.wildminds.port.neoforged.neoforge.event.TagsUpdatedEvent;
+import com.wildminds.port.neoforged.bus.api.EventPriority;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
+import com.wildminds.port.neoforged.fml.ModContainer;
+import com.wildminds.port.neoforged.fml.ModList;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.client.TooltipKey;
@@ -43,7 +44,7 @@ import java.util.function.BiConsumer;
 /** Handles fluid units displaying in tooltips */
 @SuppressWarnings("unused")
 @Log4j2
-public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
+public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonElement> {
   /** Tooltip when not holding shift mentioning that is possible */
   public static final Component HOLD_SHIFT = Mantle.makeComponent("gui", "fluid.hold_shift").withStyle(ChatFormatting.GRAY);
   /** Folder for saving the logic */
@@ -51,7 +52,7 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
   /** GSON instance */
   // TODO: do we even need GSON here? I feel a classical serializer is sufficient as this class is pretty simple
   public static final Gson GSON = (new GsonBuilder())
-    .registerTypeAdapter(Identifier.class, new Identifier.Serializer())
+    .registerTypeAdapter(Identifier.class, slimeknights.mantle.data.gson.IdentifierSerializer.resourceLocation(slimeknights.mantle.Mantle.modId))
     .registerTypeAdapter(FluidIngredient.class, FluidIngredient.LOADABLE)
     .registerTypeAdapter(TagKey.class, new TagKeySerializer<>(Registries.FLUID))
     .setPrettyPrinting()
@@ -84,14 +85,14 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
    * Initializes this manager, registering it with the resource manager
    * @param manager  Manager
    */
-  public static void init(RegisterClientReloadListenersEvent manager) {
-    manager.registerReloadListener(INSTANCE);
+  public static void init(AddClientReloadListenersEvent manager) {
+    manager.addListener(Mantle.getResource("fluid_tooltips"), INSTANCE);
     // clear the cache on tag reload, if the tags changed it might be wrong
-    MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TagsUpdatedEvent.class, event -> INSTANCE.listCache.clear());
+    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TagsUpdatedEvent.class, event -> INSTANCE.listCache.clear());
   }
 
   private FluidTooltipHandler() {
-    super(GSON, FOLDER);
+    super(JsonHelper.JSON_ELEMENT_CODEC, FileToIdConverter.json(FOLDER));
   }
 
   /** Loads from JSON */
@@ -118,7 +119,7 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
       if (element.isJsonObject()) {
         JsonObject object = element.getAsJsonObject();
         if (object.has("redirect")) {
-          Identifier redirect = JsonHelper.getResourceLocation(object, "redirect");
+          Identifier redirect = JsonHelper.getIdentifier(object, "redirect");
           redirects.put(key, redirect);
           continue;
         }
@@ -209,7 +210,7 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
     List<Component> tooltip = new ArrayList<>();
     Identifier key = BuiltInRegistries.FLUID.getKey(fluid.getFluid());
     // fluid name, not sure if there is a cleaner way to do this
-    tooltip.add(fluid.getDisplayName());
+    tooltip.add(fluid.getHoverName());
     // add ID if advanced
     appendAdvanced(key, tooltip);
     // material

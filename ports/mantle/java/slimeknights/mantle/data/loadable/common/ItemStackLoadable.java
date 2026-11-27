@@ -4,6 +4,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.netty.handler.codec.EncoderException;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,12 +46,12 @@ public class ItemStackLoadable {
   /** Field for item stack count that allows empty */
   private static final LoadableField<Integer,ItemStack> COUNT = IntLoadable.FROM_ZERO.defaultField("count", 1, true, ItemStack::getCount);
   /** Field for item stack count that allows empty */
-  private static final LoadableField<CompoundTag,ItemStack> NBT = NBTLoadable.ALLOW_STRING.nullableField("nbt", ItemStack::getTag);
+  private static final LoadableField<CompoundTag,ItemStack> NBT = NBTLoadable.ALLOW_STRING.nullableField("nbt", stack -> { CustomData data = stack.get(DataComponents.CUSTOM_DATA); return data == null ? null : data.copyTag(); });
 
 
   /* Optional */
   /** Single item which may be empty with a count of 1 */
-  public static final Loadable<ItemStack> OPTIONAL_ITEM = Loadables.ITEM.map(item -> makeStack(item, 1, null), ITEM_GETTER);
+  public static final Loadable<ItemStack> OPTIONAL_ITEM = Loadables.ITEM.flatXmap(item -> makeStack(item, 1, null), ITEM_GETTER);
   /** Loadable for a stack that may be empty with variable count */
   public static final RecordLoadable<ItemStack> OPTIONAL_STACK = RecordLoadable.create(ITEM, COUNT, (item, count) -> makeStack(item, count, null))
                                                                                .compact(OPTIONAL_ITEM, stack -> stack.getCount() == 1);
@@ -74,13 +78,21 @@ public class ItemStackLoadable {
     if (item == Items.AIR || count == 0) {
       return ItemStack.EMPTY;
     }
-    ItemStack stack = new ItemStack(item, count);
+    ItemStack stack = newStack(item, count);
     if (nbt != null) {
-      stack.setTag(nbt);
+      stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
     }
     return stack;
   }
 
+  /** Creates stacks during early datapack reloads, before registry holders have bound components. */
+  private static ItemStack newStack(Item item, int count) {
+    Holder.Reference<Item> holder = item.builtInRegistryHolder();
+    if (holder.areComponentsBound()) {
+      return new ItemStack(holder, count);
+    }
+    return new ItemStack(Holder.direct(item, DataComponentMap.EMPTY), count);
+  }
   /** Creates a non-empty variant of the loadable */
   public static Loadable<ItemStack> notEmpty(Loadable<ItemStack> loadable) {
     return loadable.validate(NOT_EMPTY);
@@ -132,7 +144,7 @@ public class ItemStackLoadable {
 
     @Override
     public JsonElement serialize(ItemStack stack) {
-      if ((this == FIXED_COUNT || stack.getCount() == 1) && !stack.hasTag()) {
+      if ((this == FIXED_COUNT || stack.getCount() == 1) && !stack.has(DataComponents.CUSTOM_DATA)) {
         return OPTIONAL_ITEM.serialize(stack);
       }
       return RecordLoadable.super.serialize(stack);
@@ -154,8 +166,8 @@ public class ItemStackLoadable {
       if (item == Items.AIR || count <= 0) {
         return ItemStack.EMPTY;
       }
-      ItemStack stack = new ItemStack(item, count);
-      stack.readShareTag(nbt);
+      ItemStack stack = newStack(item, count);
+      if (nbt != null) { stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt)); }
       return stack;
     }
 
@@ -165,7 +177,8 @@ public class ItemStackLoadable {
       if (this == READ_COUNT) {
         COUNT.encode(buffer, stack);
       }
-      buffer.writeNbt(stack.getShareTag());
+      CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+      buffer.writeNbt(data == null ? null : data.copyTag());
     }
   }
 }

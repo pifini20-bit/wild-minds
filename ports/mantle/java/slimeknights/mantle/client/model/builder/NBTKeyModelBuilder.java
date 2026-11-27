@@ -4,26 +4,30 @@ import com.google.gson.JsonObject;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.resources.Identifier;
-import com.wildminds.port.forge.client.model.generators.CustomLoaderBuilder;
-import com.wildminds.port.forge.client.model.generators.ModelBuilder;
-import com.wildminds.port.forge.common.data.ExistingFileHelper;
+import com.wildminds.port.neoforged.neoforge.client.model.generators.template.CustomLoaderBuilder;
 import slimeknights.mantle.Mantle;
 
 /** Loader for {@link slimeknights.mantle.client.model.NBTKeyModel} */
 @Setter
 @Accessors(fluent = true)
-public class NBTKeyModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBuilder<T> {
+public class NBTKeyModelBuilder extends CustomLoaderBuilder {
   private String key = null;
   private Identifier extraTexturesKey = null;
-  public NBTKeyModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
-    super(Mantle.getResource("nbt_key"), parent, existingFileHelper);
+
+  public NBTKeyModelBuilder() {
+    this(Mantle.getResource("nbt_key"), false);
   }
 
-  /** @deprecated use {@link #NBTKeyModelBuilder(T, ExistingFileHelper)} */
-  @SuppressWarnings("unused")
-  @Deprecated(forRemoval = true)
-  public NBTKeyModelBuilder(Identifier loaderId, T parent, ExistingFileHelper existingFileHelper) {
-    this(parent, existingFileHelper);
+  public NBTKeyModelBuilder(Identifier loaderId, boolean allowInlineElements) {
+    super(loaderId, allowInlineElements);
+  }
+
+  @Override
+  protected CustomLoaderBuilder copyInternal() {
+    NBTKeyModelBuilder copy = new NBTKeyModelBuilder(loaderId, allowInlineElements);
+    copy.key = this.key;
+    copy.extraTexturesKey = this.extraTexturesKey;
+    return copy;
   }
 
   @Override

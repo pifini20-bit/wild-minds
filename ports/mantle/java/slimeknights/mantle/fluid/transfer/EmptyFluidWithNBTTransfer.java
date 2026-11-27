@@ -4,9 +4,11 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import com.wildminds.port.forge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.ItemOutput;
@@ -27,7 +29,10 @@ public class EmptyFluidWithNBTTransfer extends EmptyFluidContainerTransfer {
   @Override
   protected FluidStack getFluid(ItemStack stack) {
     // TODO: merge NBT?
-    return new FluidStack(fluid.get().getFluid(), fluid.getAmount(), stack.getTag());
+    FluidStack result = new FluidStack(fluid.get().getFluid(), fluid.getAmount());
+    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+    if (data != null) result.set(DataComponents.CUSTOM_DATA, CustomData.of(data.copyTag()));
+    return result;
   }
 
   @Override

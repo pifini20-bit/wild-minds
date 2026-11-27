@@ -7,6 +7,7 @@ import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -28,7 +29,7 @@ import java.util.Map.Entry;
  * Generic JSON serializer which reads data from a block state style file for a mapping from block state to data.
  * @param <T>  Type of data
  */
-public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener {
+public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener<JsonElement> {
   private final String name;
   @Getter
   private final String folder;
@@ -38,7 +39,7 @@ public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener
   private Map<BlockState,T> dataMap = Map.of();
 
   public BlockStateDataMapLoader(String name, String folder, Loadable<T> dataLoader) {
-    super(JsonHelper.DEFAULT_GSON, folder);
+    super(JsonHelper.JSON_ELEMENT_CODEC, FileToIdConverter.json(folder));
     this.name = name;
     this.folder = folder;
     this.dataLoader = dataLoader;
@@ -65,7 +66,7 @@ public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener
 
     // parse through block registry, don't care about non-block entries
     for (Entry<ResourceKey<Block>,Block> entry : BuiltInRegistries.BLOCK.entrySet()) {
-      Identifier location = entry.getKey().location();
+      Identifier location = entry.getKey().identifier();
       JsonElement element = jsons.get(location);
       if (element != null) {
         try {
@@ -85,7 +86,7 @@ public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener
             // if its a string, treat it as a location to another JSON
             T data;
             if (variantElement.isJsonPrimitive()) {
-              Identifier parent = JsonHelper.convertToResourceLocation(variantElement, key);
+              Identifier parent = JsonHelper.convertToIdentifier(variantElement, key);
               data = locationMap.get(parent);
               if (data == null) {
                 JsonElement parentElement = jsons.get(parent);

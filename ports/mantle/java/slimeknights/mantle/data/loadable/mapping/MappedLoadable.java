@@ -22,22 +22,21 @@ public class MappedLoadable<F,T> implements Loadable<T> {
   protected final BiFunction<T,ErrorFactory,F> to;
 
   /** Creates a new loadable for a non-record loadable */
-  public static <T,F> Loadable<T> of(Loadable<F> base, BiFunction<F,ErrorFactory,T> constructor, BiFunction<T,ErrorFactory,F> getter) {
-    return new MappedLoadable<>(base, constructor, getter);
+  public static <T,F> Loadable<T> of(Loadable<F> base, BiFunction<F,ErrorFactory,T> from, BiFunction<T,ErrorFactory,F> to) {
+    return new MappedLoadable<>(base, from, to);
   }
 
   /** Creates a new loadable for a record loadable */
-  public static <T,F> RecordLoadable<T> of(RecordLoadable<F> base, BiFunction<F,ErrorFactory,T> constructor, BiFunction<T,ErrorFactory,F> getter) {
-    return new Record<>(base, constructor, getter);
+  public static <T,F> RecordLoadable<T> of(RecordLoadable<F> base, BiFunction<F,ErrorFactory,T> from, BiFunction<T,ErrorFactory,F> to) {
+    return new Record<>(base, from, to);
   }
 
   /** Creates a new loadable for a record loadable */
-  public static <T,F> StringLoadable<T> of(StringLoadable<F> base, BiFunction<F,ErrorFactory,T> constructor, BiFunction<T,ErrorFactory,F> getter) {
-    return new StringMapped<>(base, constructor, getter);
+  public static <T,F> StringLoadable<T> of(StringLoadable<F> base, BiFunction<F,ErrorFactory,T> from, BiFunction<T,ErrorFactory,F> to) {
+    return new StringMapped<>(base, from, to);
   }
 
-  /** @deprecated moved to {@link Loadable#noErrors(Function)} */
-  @Deprecated(forRemoval = true)
+  /** Flattens the given mapping function */
   public static <T,R> BiFunction<T,ErrorFactory,R> flatten(Function<T,R> function) {
     return (value, error) -> function.apply(value);
   }
@@ -65,8 +64,8 @@ public class MappedLoadable<F,T> implements Loadable<T> {
   /** Implementation for records */
   private static class Record<F,T> extends MappedLoadable<F,T> implements RecordLoadable<T> {
     private final RecordLoadable<F> base;
-    protected Record(RecordLoadable<F> base, BiFunction<F,ErrorFactory,T> constructor, BiFunction<T,ErrorFactory,F> getter) {
-      super(base, constructor, getter);
+    protected Record(RecordLoadable<F> base, BiFunction<F,ErrorFactory,T> from, BiFunction<T,ErrorFactory,F> to) {
+      super(base, from, to);
       this.base = base;
     }
 
@@ -89,8 +88,8 @@ public class MappedLoadable<F,T> implements Loadable<T> {
   /** Implementation for strings */
   private static class StringMapped<F,T> extends MappedLoadable<F,T> implements StringLoadable<T> {
     private final StringLoadable<F> base;
-    protected StringMapped(StringLoadable<F> base, BiFunction<F,ErrorFactory,T> constructor, BiFunction<T,ErrorFactory,F> getter) {
-      super(base, constructor, getter);
+    protected StringMapped(StringLoadable<F> base, BiFunction<F,ErrorFactory,T> from, BiFunction<T,ErrorFactory,F> to) {
+      super(base, from, to);
       this.base = base;
     }
 
@@ -101,7 +100,7 @@ public class MappedLoadable<F,T> implements Loadable<T> {
 
     @Override
     public String getString(T object) {
-      return base.getStringOr(to.apply(object, ErrorFactory.RUNTIME), "");
+      return base.getString(to.apply(object, ErrorFactory.RUNTIME));
     }
   }
 }

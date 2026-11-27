@@ -39,7 +39,7 @@ public class GenericRegisteredSerializer<T extends IJsonSerializable> implements
   @Override
   public T deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
     JsonObject object = GsonHelper.convertToJsonObject(json, "transformer");
-    Identifier type = JsonHelper.getResourceLocation(object, "type");
+    Identifier type = JsonHelper.getIdentifier(object, "type");
     JsonDeserializer<? extends T> deserializer = deserializers.get(type);
     if (deserializer == null) {
       throw new JsonSyntaxException("Unknown serializer " + type);

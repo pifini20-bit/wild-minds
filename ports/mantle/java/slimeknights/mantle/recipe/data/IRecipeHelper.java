@@ -1,23 +1,25 @@
 package slimeknights.mantle.recipe.data;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import com.wildminds.port.forge.common.crafting.conditions.ICondition;
-import com.wildminds.port.forge.registries.RegistryObject;
+import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition;
+import com.wildminds.port.neoforged.neoforge.registries.DeferredHolder;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
 import slimeknights.mantle.registration.object.IdAwareObject;
 
 import java.util.Objects;
-import java.util.function.Consumer;
 
 /**
  * Interface for common resource location and condition methods
@@ -68,6 +70,12 @@ public interface IRecipeHelper {
   }
 
 
+  /** Converts a recipe identifier to the ResourceKey used by modern recipe datagen. */
+  default ResourceKey<Recipe<?>> recipeKey(Identifier id) {
+    return ResourceKey.create(Registries.RECIPE, id);
+  }
+
+
   /* Location extending with namespace */
 
   /** Wraps the given path under our ID */
@@ -95,8 +103,12 @@ public interface IRecipeHelper {
    * @param suffix    Path suffix
    * @return  Location with the given prefix and suffix
    */
-  default Identifier wrap(RegistryObject<?> location, String prefix, String suffix) {
+  default Identifier wrap(DeferredHolder<?, ?> location, String prefix, String suffix) {
     return wrap(location.getId(), prefix, suffix);
+  }
+
+  default Identifier wrap(Holder<?> location, String prefix, String suffix) {
+    return wrap(location.unwrapKey().map(ResourceKey::identifier).orElseThrow(), prefix, suffix);
   }
 
   /**
@@ -105,8 +117,12 @@ public interface IRecipeHelper {
    * @param prefix    Path prefix
    * @return  Location with the given prefix
    */
-  default Identifier prefix(RegistryObject<?> location, String prefix) {
+  default Identifier prefix(DeferredHolder<?, ?> location, String prefix) {
     return prefix(location.getId(), prefix);
+  }
+
+  default Identifier prefix(Holder<?> location, String prefix) {
+    return prefix(location.unwrapKey().map(ResourceKey::identifier).orElseThrow(), prefix);
   }
 
   /**
@@ -115,8 +131,12 @@ public interface IRecipeHelper {
    * @param suffix    Path suffix
    * @return  Location with the given suffix
    */
-  default Identifier suffix(RegistryObject<?> location, String suffix) {
+  default Identifier suffix(DeferredHolder<?, ?> location, String suffix) {
     return suffix(location.getId(), suffix);
+  }
+
+  default Identifier suffix(Holder<?> location, String suffix) {
+    return suffix(location.unwrapKey().map(ResourceKey::identifier).orElseThrow(), suffix);
   }
 
 
@@ -191,11 +211,8 @@ public interface IRecipeHelper {
    * @param conditions  Extra conditions
    * @return  Wrapped consumer
    */
-  default Consumer<FinishedRecipe> withCondition(Consumer<FinishedRecipe> consumer, ICondition... conditions) {
-    ConsumerWrapperBuilder builder = ConsumerWrapperBuilder.wrap();
-    for (ICondition condition : conditions) {
-      builder.addCondition(condition);
-    }
-    return builder.build(consumer);
+  default RecipeOutput withCondition(RecipeOutput consumer, ICondition... conditions) {
+    return consumer.withConditions(conditions);
   }
 }
+

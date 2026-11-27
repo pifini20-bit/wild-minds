@@ -51,7 +51,6 @@ public class PageIconLinkElement extends SizedBookElement implements IHTML {
       graphics.fill(this.x, this.y, this.x + this.width, this.y + this.height, this.parent.book.appearance.hoverColor | (0x77 << 24));
     }
 
-    RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
     this.displayElement.draw(graphics, mouseX, mouseY, partialTicks, fontRenderer);
   }
 
@@ -78,6 +77,8 @@ public class PageIconLinkElement extends SizedBookElement implements IHTML {
     if (target == null) {
       return HtmlSerializable.EMPTY;
     }
-    return HtmlElement.indent("a").href("../page-" + (bookPage / 2) + "/#" + location).add(HtmlElement.div().classes("grid-icon").minetip(target.getTitle()));
+    return HtmlElement.div().minetip(target.getTitle())
+      .add(HtmlElement.a().href("../page-" + (bookPage / 2) + "/#" + location)
+        .add(HtmlElement.img().src("/assets/images/book/icons/blank.png"))); // TODO: replace blank with something else
   }
 }

@@ -2,8 +2,8 @@ package slimeknights.mantle.loot;
 
 import lombok.RequiredArgsConstructor;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import com.wildminds.port.forge.common.data.GlobalLootModifierProvider;
-import com.wildminds.port.forge.common.loot.LootModifier;
+import com.wildminds.port.neoforged.neoforge.common.data.GlobalLootModifierProvider;
+import com.wildminds.port.neoforged.neoforge.common.loot.LootModifier;
 
 import java.util.ArrayList;
 import java.util.List;

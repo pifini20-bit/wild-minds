@@ -1,10 +1,8 @@
 package slimeknights.mantle.util;
 
-import com.wildminds.port.forge.common.util.LazyOptional;
-import org.jetbrains.annotations.Contract;
-
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Optional;
 
 public class LogicHelper {
   private LogicHelper() {}
@@ -31,9 +29,7 @@ public class LogicHelper {
    * @param <E>  List type
    * @return  List value or default
    */
-  @Nullable
-  @Contract("_,_,!null->!null")
-  public static <E> E getOrDefault(List<E> list, int index, @Nullable E defaultValue) {
+  public static <E> E getOrDefault(List<E> list, int index, E defaultValue) {
     if (index < 0 || index >= list.size()) {
       return defaultValue;
     }
@@ -53,7 +49,7 @@ public class LogicHelper {
   /** Resolves a lazy optional, returning null if absent. Exists as the base method isn't properly annotated. */
   @SuppressWarnings("DataFlowIssue")
   @Nullable
-  public static <T> T orElseNull(LazyOptional<T> optional) {
+  public static <T> T orElseNull(Optional<T> optional) {
     return optional.orElse(null);
   }
 }

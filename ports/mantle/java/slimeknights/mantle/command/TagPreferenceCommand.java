@@ -21,7 +21,7 @@ public class TagPreferenceCommand {
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> sender.hasPermission(MantleCommand.PERMISSION_EDIT_SPAWN))
+    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_EDIT_SPAWN))
       .then(RegistryArgument.argument().then(TagSourceArgument.tagArgument("name").executes(TagPreferenceCommand::run)));
   }
 
@@ -47,10 +47,10 @@ public class TagPreferenceCommand {
     TagKey<T> tag = TagKey.create(registry.key(), name);
     T preference = TagPreference.getPreference(tag).orElse(null);
     if (preference == null) {
-      context.getSource().sendSuccess(() -> Component.translatable(EMPTY_TAG, registry.key().location(), name), true);
+      context.getSource().sendSuccess(() -> Component.translatable(EMPTY_TAG, registry.key().identifier(), name), true);
       return 0;
     } else {
-      context.getSource().sendSuccess(() -> Component.translatable(PREFERENCE, registry.key().location(), name, registry.getKey(preference)), true);
+      context.getSource().sendSuccess(() -> Component.translatable(PREFERENCE, registry.key().identifier(), name, registry.getKey(preference)), true);
       return 1;
     }
   }

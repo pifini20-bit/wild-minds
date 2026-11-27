@@ -5,12 +5,14 @@ import com.google.gson.JsonObject;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import com.wildminds.port.forge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.IAmLoadable;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -23,6 +25,7 @@ import slimeknights.mantle.util.RegistryHelper;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -33,6 +36,12 @@ public abstract class FluidIngredient implements IAmLoadable {
   /** Empty fluid ingredient, matching empty stacks. This ingredient does not parse from JSON, use use defaulting methods if you wish to use it */
   public static final FluidMatch EMPTY = new FluidMatch(Fluids.EMPTY, 0);
 
+  /** Creates a fluid stack without requiring bound registry components during datagen bootstrap. */
+  private static FluidStack stack(Fluid fluid, int amount) {
+    Holder.Reference<Fluid> holder = fluid.builtInRegistryHolder();
+    return holder.isBound() ? new FluidStack(holder, amount) : new FluidStack(Holder.direct(fluid, DataComponentMap.EMPTY), amount);
+  }
+
 
   /* Loadables */
 
@@ -41,13 +50,13 @@ public abstract class FluidIngredient implements IAmLoadable {
     return EitherLoadable.<FluidIngredient>typed().key("fluid", FLUID_MATCH).key("tag", TAG_MATCH).key("name", FLUID_MATCH);
   }
   /** Loadable for network writing of fluids, we use optional stack here for the sake of empty ingredients; thats the only way empty gets in here */
-  private static final Loadable<FluidIngredient> NETWORK = FluidStackLoadable.OPTIONAL_STACK.list(0).map(fluids -> FluidIngredient.of(fluids.stream().map(FluidIngredient::of).toList()), FluidIngredient::getAllFluids);
+  private static final Loadable<FluidIngredient> NETWORK = FluidStackLoadable.OPTIONAL_STACK.list(0).flatXmap(fluids -> FluidIngredient.of(fluids.stream().map(FluidIngredient::of).toList()), FluidIngredient::getAllFluids);
   /** Loadable for fluid matches */
   private static final RecordLoadable<FluidMatch> FLUID_MATCH = RecordLoadable.create(new LegacyField<>(Loadables.FLUID.requiredField("fluid", i -> i.fluid), "name"), IntLoadable.FROM_ONE.requiredField("amount", i -> i.amount), FluidIngredient::of);
   /** Loadable for tag matches */
   private static final RecordLoadable<TagMatch> TAG_MATCH = RecordLoadable.create(Loadables.FLUID_TAG.requiredField("tag", i -> i.tag), IntLoadable.FROM_ONE.requiredField("amount", i -> i.amount), FluidIngredient::of);
   /** Loadable for tag matches */
-  private static final Loadable<Compound> COMPOUND = loadableBuilder().build(NETWORK).list(2).map(Compound::new, c -> c.ingredients);
+  private static final Loadable<Compound> COMPOUND = loadableBuilder().build(NETWORK).list(2).flatXmap(Compound::new, c -> c.ingredients);
   /** Loadable for any fluid ingredient */
   public static final Loadable<FluidIngredient> LOADABLE = loadableBuilder().array(COMPOUND).build(NETWORK);
 
@@ -204,7 +213,7 @@ public abstract class FluidIngredient implements IAmLoadable {
 
     @Override
     public boolean test(Fluid fluid) {
-      return fluid == this.fluid;
+      return fluid.isSame(this.fluid) || Objects.equals(BuiltInRegistries.FLUID.getKey(fluid), BuiltInRegistries.FLUID.getKey(this.fluid));
     }
 
     @Override
@@ -214,7 +223,7 @@ public abstract class FluidIngredient implements IAmLoadable {
 
     @Override
     public List<FluidStack> getAllFluids() {
-      return Collections.singletonList(new FluidStack(fluid, amount));
+      return Collections.singletonList(stack(fluid, amount));
     }
   }
 
@@ -231,10 +240,9 @@ public abstract class FluidIngredient implements IAmLoadable {
       return TAG_MATCH;
     }
 
-    @SuppressWarnings("deprecation")  // its a perfectly reasonable method to use mojang
     @Override
     public boolean test(Fluid fluid) {
-      return fluid.is(tag);
+      return fluid.builtInRegistryHolder().is(tag) || RegistryHelper.contains(BuiltInRegistries.FLUID, tag, fluid);
     }
 
     @Override
@@ -246,7 +254,7 @@ public abstract class FluidIngredient implements IAmLoadable {
     @Override
     public List<FluidStack> getAllFluids() {
       return RegistryHelper.getTagValueStream(BuiltInRegistries.FLUID, tag)
-                          .map(fluid -> new FluidStack(fluid, amount))
+                          .map(fluid -> stack(fluid, amount))
                           .toList();
     }
   }
@@ -296,7 +304,7 @@ public abstract class FluidIngredient implements IAmLoadable {
     @Override
     public List<FluidStack> getAllFluids() {
       return ingredients.stream()
-                        .flatMap(ingredient -> ingredient.getFluids().stream())
+                        .flatMap(ingredient -> ingredient.getAllFluids().stream())
                         .collect(Collectors.toList());
     }
   }

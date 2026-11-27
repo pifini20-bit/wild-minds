@@ -12,15 +12,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import com.wildminds.port.forge.fluids.FluidStack;
-import com.wildminds.port.forge.fluids.capability.IFluidHandler;
-import com.wildminds.port.forge.fluids.capability.IFluidHandler.FluidAction;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import org.apache.commons.lang3.function.TriFunction;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.data.loadable.common.IngredientLoadable;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.util.JsonHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 
 import java.lang.reflect.Type;
 import java.util.function.Consumer;
@@ -42,11 +44,13 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.With
 
   @Override
   public void addRepresentativeItems(Consumer<Item> consumer) {
-    for (ItemStack stack : input.getItems()) {
-      consumer.accept(stack.getItem());
+    try {
+      input.items().forEach(holder -> consumer.accept(holder.value()));
+    } catch (UnsupportedOperationException ignored) {
+      // NeoForge may leave tag ingredients unresolved while constructing the sync payload.
+      // Skip those representatives instead of preventing players from joining the world.
     }
   }
-
   @Override
   public boolean matches(ItemStack stack, FluidStack fluid) {
     return input.test(stack);
@@ -81,7 +85,7 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.With
   public JsonObject serialize(JsonSerializationContext context) {
     JsonObject json = new JsonObject();
     json.addProperty("type", ID.toString());
-    json.add("input", input.toJson());
+    json.add("input", Ingredient.CODEC.encodeStart(JsonHelper.REGISTRY_OPS, input).getOrThrow(IllegalStateException::new));
     if (!result.isEmpty()) {
       json.add("result", result.serialize(false));
     }
@@ -109,7 +113,7 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.With
     @Override
     public T deserialize(JsonElement element, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
       JsonObject json = element.getAsJsonObject();
-      Ingredient input = Ingredient.fromJson(JsonHelper.getElement(json, "input"));
+      Ingredient input = IngredientLoadable.DISALLOW_EMPTY.convert(JsonHelper.getElement(json, "input"), "input", TypedMap.EMPTY);
       ItemOutput result = getResult(json);
       FluidOutput fluid = FluidOutput.Loadable.REQUIRED.getIfPresent(json, "fluid");
       return factory.apply(input, result, fluid);

@@ -6,12 +6,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -19,11 +21,11 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -38,20 +40,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import com.wildminds.port.forge.common.ForgeMod;
-import com.wildminds.port.forge.common.capabilities.ForgeCapabilities;
-import com.wildminds.port.forge.common.util.LazyOptional;
-import com.wildminds.port.forge.fluids.FluidStack;
-import com.wildminds.port.forge.fluids.capability.IFluidHandler;
-import com.wildminds.port.forge.fluids.capability.IFluidHandlerItem;
-import com.wildminds.port.forge.fluids.capability.templates.EmptyFluidHandler;
+import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.FluidResourceHandlerItemAdapter;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
+import com.wildminds.port.neoforged.neoforge.transfer.access.ItemAccess;
+import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidResource;
 import slimeknights.mantle.command.argument.RegistryTagSource;
 import slimeknights.mantle.command.argument.TagSource;
 import slimeknights.mantle.command.argument.TagSourceArgument;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -122,7 +123,7 @@ public class TagsForCommand {
    * @return  Number of tags printed
    */
   private static <T> int printOwningTags(CommandContext<CommandSourceStack> context, TagSource<T> registry, T value, @Nullable Identifier key) {
-    MutableComponent output = Component.translatable("command.mantle.tags_for.success", registry.key().location(), key);
+    MutableComponent output = Component.translatable("command.mantle.tags_for.success", registry.key().identifier(), key);
     List<Identifier> tags = registry.tagsFor(value).map(TagKey::location).toList();
     if (tags.isEmpty()) {
       output.append("\n* ").append(NO_TAGS);
@@ -136,6 +137,20 @@ public class TagsForCommand {
   }
 
 
+  /** Prints owning tags for a holder from a dynamic registry. */
+  private static <T> int printOwningTags(CommandContext<CommandSourceStack> context, ResourceKey<? extends Registry<T>> registryKey, Holder<T> holder) {
+    MutableComponent output = Component.translatable("command.mantle.tags_for.success", registryKey.identifier(), holder.unwrapKey().map(ResourceKey::identifier).orElse(null));
+    List<Identifier> tags = holder.tags().map(TagKey::location).toList();
+    if (tags.isEmpty()) {
+      output.append("\n* ").append(NO_TAGS);
+    } else {
+      tags.stream()
+          .sorted(Identifier::compareNamespaced)
+          .forEach(tag -> output.append("\n* " + tag));
+    }
+    context.getSource().sendSuccess(() -> output, true);
+    return tags.size();
+  }
   /* Standard way: by ID */
 
   /** Run the registry ID subcommand */
@@ -149,7 +164,7 @@ public class TagsForCommand {
     // first, fetch value
     T value = registry.getValue(name);
     if (value == null) {
-      throw VALUE_NOT_FOUND.create(registry.key().location(), name);
+      throw VALUE_NOT_FOUND.create(registry.key().identifier(), name);
     }
     return printOwningTags(context, registry, value, name);
   }
@@ -179,14 +194,14 @@ public class TagsForCommand {
   private static int heldFluid(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
-    LazyOptional<IFluidHandlerItem> capability = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-    if (capability.isPresent()) {
-      IFluidHandler handler = capability.map(h -> (IFluidHandler) h).orElse(EmptyFluidHandler.INSTANCE);
+    ItemAccess access = ItemAccess.forStack(stack).oneByOne();
+    ResourceHandler<FluidResource> resourceHandler = access.getCapability(Capabilities.Fluid.ITEM);
+    if (resourceHandler != null) {
+      IFluidHandler handler = new FluidResourceHandlerItemAdapter(resourceHandler, access);
       if (handler.getTanks() > 0) {
         FluidStack fluidStack = handler.getFluidInTank(0);
         if (!fluidStack.isEmpty()) {
-          Fluid fluid = fluidStack.getFluid();
-          return printOwningTags(context, BuiltInRegistries.FLUID, fluid);
+          return printOwningTags(context, BuiltInRegistries.FLUID, fluidStack.getFluid());
         }
       }
     }
@@ -198,9 +213,9 @@ public class TagsForCommand {
   private static int heldPotion(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
-    Potion potion = PotionUtils.getPotion(stack);
-    if (potion != Potions.EMPTY) {
-      return printOwningTags(context, BuiltInRegistries.POTION, potion);
+    PotionContents potion = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+    if (potion.potion().isPresent()) {
+      return printOwningTags(context, Registries.POTION, potion.potion().get());
     }
     source.sendSuccess(() -> NO_HELD_POTION, true);
     return 0;
@@ -210,12 +225,11 @@ public class TagsForCommand {
   private static int heldEnchantments(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
-    Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
+    ItemEnchantments enchantments = stack.getEnchantments();
     if (!enchantments.isEmpty()) {
       int totalTags = 0;
-      // print tags for each contained enchantment
-      for (Enchantment enchantment : enchantments.keySet()) {
-        totalTags += printOwningTags(context, BuiltInRegistries.ENCHANTMENT, enchantment);
+      for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+        totalTags += printOwningTags(context, Registries.ENCHANTMENT, enchantment);
       }
       return totalTags;
     }
@@ -227,8 +241,8 @@ public class TagsForCommand {
   private static int heldEntity(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
-    if (stack.getItem() instanceof SpawnEggItem egg) {
-      EntityType<?> type = egg.getType(stack.getTag());
+    EntityType<?> type = SpawnEggItem.getType(stack);
+    if (type != null) {
       return printOwningTags(context, BuiltInRegistries.ENTITY_TYPE, type);
     }
     source.sendSuccess(() -> NO_HELD_ENTITY, true);
@@ -267,27 +281,13 @@ public class TagsForCommand {
     CommandSourceStack source = context.getSource();
     Player player = source.getPlayerOrException();
     Level level = source.getLevel();
-    // first try fluid block
     BlockHitResult blockTrace = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
     if (blockTrace.getType() == HitResult.Type.BLOCK) {
-      BlockPos pos = blockTrace.getBlockPos();
-      FluidState fluid = level.getFluidState(pos);
+      FluidState fluid = level.getFluidState(blockTrace.getBlockPos());
       if (fluid.getType() != Fluids.EMPTY) {
         return printOwningTags(context, BuiltInRegistries.FLUID, fluid.getType());
       }
-      // next try fluid capability
-      BlockEntity be = level.getBlockEntity(pos);
-      if (be != null) {
-        IFluidHandler fluidHandler = be.getCapability(ForgeCapabilities.FLUID_HANDLER, blockTrace.getDirection()).orElse(EmptyFluidHandler.INSTANCE);
-        if (fluidHandler.getTanks() > 0) {
-          FluidStack fluidStack = fluidHandler.getFluidInTank(0);
-          if (!fluidStack.isEmpty()) {
-            return printOwningTags(context, BuiltInRegistries.FLUID, fluidStack.getFluid());
-          }
-        }
-      }
     }
-
     // failed
     source.sendSuccess(() -> NO_TARGETED_FLUID, true);
     return 0;
@@ -327,10 +327,10 @@ public class TagsForCommand {
     Player player = source.getPlayerOrException();
     Vec3 start = player.getEyePosition(1F);
     Vec3 look = player.getLookAngle();
-    double range = Objects.requireNonNull(player.getAttribute(ForgeMod.ENTITY_REACH.get())).getValue();
+    double range = player.entityInteractionRange();
     Vec3 direction = start.add(look.x * range, look.y * range, look.z * range);
     AABB bb = player.getBoundingBox().expandTowards(look.x * range, look.y * range, look.z * range).expandTowards(1, 1, 1);
-    EntityHitResult entityTrace = ProjectileUtil.getEntityHitResult(source.getLevel(), player, start, direction, bb, e -> true);
+    EntityHitResult entityTrace = ProjectileUtil.getEntityHitResult(player, start, direction, bb, e -> true, range * range);
     if (entityTrace != null) {
       EntityType<?> target = entityTrace.getEntity().getType();
       return printOwningTags(context, BuiltInRegistries.ENTITY_TYPE, target);

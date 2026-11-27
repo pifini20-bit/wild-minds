@@ -3,7 +3,7 @@ package slimeknights.mantle.recipe.data;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
-import com.wildminds.port.forge.fluids.FluidStack;
+import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
