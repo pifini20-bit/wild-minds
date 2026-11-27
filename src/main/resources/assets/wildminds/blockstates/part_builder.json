@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wildminds:block/part_builder"
+    },
+    "facing=east": {
+      "model": "wildminds:block/part_builder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wildminds:block/part_builder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wildminds:block/part_builder",
+      "y": 270
+    }
+  }
+}

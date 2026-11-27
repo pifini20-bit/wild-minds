@@ -13,14 +13,15 @@ import java.util.Map;
  * tool here never breaks away: worn out, it stops working until repaired), and how deep it was last used (for dwarven
  * tools).
  */
-public record ToolData(List<String> materials, Map<String, Integer> modifiers, int xp, int level, boolean broken, int depth) {
+public record ToolData(List<String> materials, Map<String, Integer> modifiers, int xp, int level, boolean broken, int depth, Grade grade) {
    public static final Codec<ToolData> CODEC = RecordCodecBuilder.create(i -> i.group(
       Codec.STRING.listOf().fieldOf("materials").forGetter(ToolData::materials),
       Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("modifiers", Map.of()).forGetter(ToolData::modifiers),
       Codec.INT.optionalFieldOf("xp", 0).forGetter(ToolData::xp),
       Codec.INT.optionalFieldOf("level", 1).forGetter(ToolData::level),
       Codec.BOOL.optionalFieldOf("broken", false).forGetter(ToolData::broken),
-      Codec.INT.optionalFieldOf("depth", 0).forGetter(ToolData::depth)
+      Codec.INT.optionalFieldOf("depth", 0).forGetter(ToolData::depth),
+      Grade.CODEC.optionalFieldOf("grade", Grade.PLAIN).forGetter(ToolData::grade)
    ).apply(i, ToolData::new));
 
    public static final int MAX_LEVEL = 6;
@@ -86,18 +87,18 @@ public record ToolData(List<String> materials, Map<String, Integer> modifiers, i
    public ToolData withModifier(Modifier m) {
       Map<String, Integer> mods = new LinkedHashMap<>(this.modifiers);
       mods.merge(m.id, 1, Integer::sum);
-      return new ToolData(this.materials, mods, this.xp, this.level, this.broken, this.depth);
+      return new ToolData(this.materials, mods, this.xp, this.level, this.broken, this.depth, this.grade);
    }
 
    public ToolData withXp(int xp, int level) {
-      return new ToolData(this.materials, this.modifiers, xp, level, this.broken, this.depth);
+      return new ToolData(this.materials, this.modifiers, xp, level, this.broken, this.depth, this.grade);
    }
 
    public ToolData withBroken(boolean broken) {
-      return new ToolData(this.materials, this.modifiers, this.xp, this.level, broken, this.depth);
+      return new ToolData(this.materials, this.modifiers, this.xp, this.level, broken, this.depth, this.grade);
    }
 
    public ToolData withDepth(int depth) {
-      return new ToolData(this.materials, this.modifiers, this.xp, this.level, this.broken, depth);
+      return new ToolData(this.materials, this.modifiers, this.xp, this.level, this.broken, depth, this.grade);
    }
 }

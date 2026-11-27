@@ -14,12 +14,14 @@
       "com.wildminds.test.ChatTests",
       "com.wildminds.test.AiTests",
       "com.wildminds.test.JobTests",
-      "com.wildminds.test.VillageTests"
+      "com.wildminds.test.VillageTests",
+      "com.wildminds.test.SmithingTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest",
       "com.wildminds.test.client.JobsClientTest",
-      "com.wildminds.test.client.VillageClientTest"
+      "com.wildminds.test.client.VillageClientTest",
+      "com.wildminds.test.client.SmithingClientTest"
     ],
     "main": [
       "com.wildminds.test.QuietWorld"

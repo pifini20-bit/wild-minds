@@ -78,6 +78,10 @@ public final class Tools {
 
       speed += 2.0F * d.modifier(Modifier.HASTE) * (type == ToolType.HAMMER ? 0.5F : 1.0F);
       attack += 1.25F * d.modifier(Modifier.SHARPNESS);
+      // how well its parts were made
+      dur *= d.grade().durability();
+      speed *= d.grade().efficacy();
+      attack *= d.grade().efficacy();
       return new Stats(Math.max(1, Math.round(dur)), speed, attack, tier);
    }
 
@@ -93,13 +97,17 @@ public final class Tools {
 
    /** A new tool of {@code type}, of {@code materials} (head, handle, binding or guard). */
    public static ItemStack make(ToolType type, List<Material> materials, HolderLookup.Provider registries) {
+      return make(type, materials, Grade.PLAIN, registries);
+   }
+
+   public static ItemStack make(ToolType type, List<Material> materials, Grade grade, HolderLookup.Provider registries) {
       ItemStack s = new ItemStack(Smithing.tool(type));
       List<String> ids = new ArrayList<>();
       for (Material m : materials) {
          ids.add(m.id);
       }
 
-      s.set(Smithing.TOOL_DATA, new ToolData(ids, Map.of(), 0, 1, false, 0));
+      s.set(Smithing.TOOL_DATA, new ToolData(ids, Map.of(), 0, 1, false, 0, grade));
       rebuild(s, registries);
       return s;
    }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wildminds:block/stone_anvil",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "wildminds:block/stone_anvil",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "wildminds:block/stone_anvil"
+    },
+    "facing=west": {
+      "model": "wildminds:block/stone_anvil",
+      "y": 90
+    }
+  }
+}

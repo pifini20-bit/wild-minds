@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "wildminds:item/tool/hammer_handle",
+    "layer1": "wildminds:item/tool/hammer_head",
+    "layer2": "wildminds:item/tool/hammer_extra"
+  }
+}

@@ -1,6 +1,16 @@
 {
   "replace": false,
   "values": [
-    "wildminds:bread_oven"
+    "wildminds:bread_oven",
+    "wildminds:seared_bricks",
+    "wildminds:smeltery_controller",
+    "wildminds:seared_tank",
+    "wildminds:seared_drain",
+    "wildminds:seared_faucet",
+    "wildminds:casting_table",
+    "wildminds:casting_basin",
+    "wildminds:smiths_forge",
+    "wildminds:smithing_anvil",
+    "wildminds:stone_anvil"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "wildminds:item/tool/hatchet_handle",
+    "layer1": "wildminds:item/tool/hatchet_head",
+    "layer2": "wildminds:item/tool/hatchet_extra"
+  }
+}

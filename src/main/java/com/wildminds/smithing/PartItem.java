@@ -67,7 +67,27 @@ public class PartItem extends Item {
       }
 
       out.accept(Component.translatable("smithing.wildminds.part.used", in.toString()).withStyle(ChatFormatting.DARK_GRAY));
+      grade(s.get(Smithing.GRADE), out);
    }
+
+   /** How well it was made, and by whom. */
+   static void grade(Grade g, Consumer<Component> out) {
+      if (g == null) {
+         return;
+      }
+
+      var q = g.quality();
+      out.accept(Component.translatable("smithing.wildminds.grade", Component.literal(q.said).withStyle(q.colour), g.forge(), g.anvil())
+         .withStyle(ChatFormatting.GRAY));
+      if (!g.polished()) {
+         out.accept(Component.translatable("smithing.wildminds.grade.unpolished").withStyle(ChatFormatting.DARK_GRAY));
+      }
+
+      if (!g.maker().isEmpty()) {
+         out.accept(Component.translatable("smithing.wildminds.grade.maker", g.maker()).withStyle(ChatFormatting.DARK_GRAY));
+      }
+   }
+
 
    static String fmt(float f) {
       return String.format(java.util.Locale.ROOT, f == Math.round(f) ? "%.0f" : "%.2f", f);

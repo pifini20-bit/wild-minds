@@ -4,6 +4,8 @@
     "wildminds:joinery_bench",
     "wildminds:honey_extractor",
     "wildminds:ore_sluice",
-    "wildminds:chopping_block"
+    "wildminds:chopping_block",
+    "wildminds:part_builder",
+    "wildminds:tool_station"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "wildminds:block/seared_tank_4",
+    "top": "wildminds:block/seared_stone",
+    "bottom": "wildminds:block/seared_stone"
+  }
+}

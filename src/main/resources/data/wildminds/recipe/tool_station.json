@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "minecraft:flint",
+    "T": "minecraft:crafting_table"
+  },
+  "pattern": [
+    "F",
+    "T"
+  ],
+  "result": {
+    "id": "wildminds:tool_station"
+  }
+}

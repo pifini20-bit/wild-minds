@@ -86,6 +86,9 @@ public class ModularTool extends Item {
       out.accept(d.level() >= ToolData.MAX_LEVEL ? Component.translatable("smithing.wildminds.level_max", d.level()).withStyle(ChatFormatting.YELLOW)
          : Component.translatable("smithing.wildminds.level", d.level(), d.xp(), d.next()).withStyle(ChatFormatting.YELLOW));
       out.accept(Component.translatable("smithing.wildminds.slots", d.free(), d.slots()).withStyle(ChatFormatting.DARK_AQUA));
+      if (!d.grade().equals(Grade.PLAIN)) {
+         PartItem.grade(d.grade(), out);
+      }
    }
 
    static String roman(int n) {

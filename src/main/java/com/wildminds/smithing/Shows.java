@@ -40,11 +40,19 @@ final class Shows {
 
    /** Shows {@code stack} lying flat on top of the block at {@code pos} ({@code dx}, {@code dz} from its middle), or nothing. */
    static void flat(ServerLevel level, BlockPos pos, String key, ItemStack stack, float dx, float y, float dz, float scale, float spin) {
-      item(level, pos, key, stack, new Vector3f(dx, y, dz), scale, new Quaternionf().rotateX((float)(-Math.PI / 2)).rotateZ(spin));
+      item(level, pos, key, stack, new Vector3f(dx, y, dz), scale, new Quaternionf().rotateX((float)(-Math.PI / 2)).rotateZ(spin), false);
    }
 
    static void item(ServerLevel level, BlockPos pos, String key, ItemStack stack, Vector3f at, float scale, Quaternionf turn) {
-      Display found = find(level, pos, key, 2.0);
+      item(level, pos, key, stack, at, scale, turn, false);
+   }
+
+   /**
+    * Shows {@code stack} at {@code at} from the block at {@code pos}'s lower middle ({@code glow}: as bright as it is hot);
+    * the display stands where it is shown, so it is lit as the world about it is.
+    */
+   static void item(ServerLevel level, BlockPos pos, String key, ItemStack stack, Vector3f at, float scale, Quaternionf turn, boolean glow) {
+      Display found = find(level, pos, key, 12.0);
       if (stack.isEmpty()) {
          if (found != null) {
             found.discard();
@@ -54,6 +62,9 @@ final class Shows {
       }
 
       Display.ItemDisplay d = found instanceof Display.ItemDisplay i ? i : null;
+      double x = pos.getX() + 0.5 + at.x;
+      double y = pos.getY() + at.y;
+      double z = pos.getZ() + 0.5 + at.z;
       if (d == null) {
          if (found != null) {
             found.discard();
@@ -62,8 +73,10 @@ final class Shows {
          d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
          d.addTag(TAG);
          d.addTag(key(pos, key));
-         d.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+         d.setPos(x, y, z);
          level.addFreshEntity(d);
+      } else if (d.position().distanceToSqr(x, y, z) > 1.0E-4) {
+         d.setPos(x, y, z);
       }
 
       if (!ItemStack.matches(d.getItemStack(), stack)) {
@@ -71,7 +84,12 @@ final class Shows {
       }
 
       d.setItemTransform(ItemDisplayContext.FIXED);
-      d.setTransformation(new Transformation(at, turn, new Vector3f(scale, scale, scale), new Quaternionf()));
+      d.setTransformation(new Transformation(new Vector3f(), turn, new Vector3f(scale, scale, scale), new Quaternionf()));
+      if (glow) {
+         d.setBrightnessOverride(Brightness.FULL_BRIGHT);
+      } else {
+         d.setBrightnessOverride(null);
+      }
    }
 
    /** Shows {@code state} as a box {@code size} big, its corner {@code from} the block at {@code pos} (or nothing), glowing. */

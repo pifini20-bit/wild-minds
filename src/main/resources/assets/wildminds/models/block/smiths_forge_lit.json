@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "wildminds:block/smiths_forge_top_lit",
+    "bottom": "minecraft:block/bricks",
+    "side": "wildminds:block/smiths_forge_side",
+    "front": "wildminds:block/smiths_forge_front_lit"
+  }
+}
