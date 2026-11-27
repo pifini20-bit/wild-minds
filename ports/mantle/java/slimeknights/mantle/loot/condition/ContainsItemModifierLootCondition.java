@@ -95,7 +95,7 @@ public class ContainsItemModifierLootCondition implements ILootModifierCondition
         return new ContainsItemModifierLootCondition(TagKey.create(Registries.ITEM, tagId), needed);
       }
     }
-    Ingredient ingredient = Ingredient.CODEC.parse(JsonHelper.REGISTRY_OPS, ingredientJson).getOrThrow(JsonParseException::new);
+    Ingredient ingredient = Ingredient.CODEC.parse(JsonHelper.loadingOps(), ingredientJson).getOrThrow(JsonParseException::new);
     return new ContainsItemModifierLootCondition(ingredient, needed);
   }
 }

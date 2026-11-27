@@ -358,6 +358,12 @@ public class JsonHelper {
   /** Registry-aware JSON ops for codecs such as ingredients that may contain tags or registry holders. */
   public static final RegistryOps<JsonElement> REGISTRY_OPS = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
 
+  /** Wild Minds: the ops of the data file being loaded (they see the reload's pending tags), else {@link #REGISTRY_OPS} */
+  public static com.mojang.serialization.DynamicOps<JsonElement> loadingOps() {
+    com.mojang.serialization.DynamicOps<JsonElement> ops = com.wildminds.port.neoforged.compat.LoadingOps.current();
+    return ops != null ? ops : REGISTRY_OPS;
+  }
+
   /** Parses the given JSON element using the passed codec */
   public static <T> T parse(Codec<T> codec, Reader reader) throws JsonParseException {
     return parse(codec, GsonHelper.parse(reader));

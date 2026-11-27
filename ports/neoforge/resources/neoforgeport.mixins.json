@@ -10,7 +10,8 @@
     "EntityMixin",
     "BlockEntityMixin",
     "LootTableMixin",
-    "LootPoolMixin"
+    "LootPoolMixin",
+    "SimpleJsonResourceReloadListenerMixin"
   ],
   "client": [],
   "injectors": {

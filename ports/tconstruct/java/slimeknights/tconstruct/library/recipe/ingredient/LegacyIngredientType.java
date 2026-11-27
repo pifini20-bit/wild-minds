@@ -37,7 +37,7 @@ public final class LegacyIngredientType {
     if (json instanceof JsonObject object && object.has("tag")) {
       return ofTag(TagKey.create(Registries.ITEM, Identifier.parse(object.get("tag").getAsString())));
     }
-    return Ingredient.CODEC.parse(JsonHelper.REGISTRY_OPS, json).getOrThrow(JsonParseException::new);
+    return Ingredient.CODEC.parse(JsonHelper.loadingOps(), json).getOrThrow(JsonParseException::new);
   }
 
   /** Creates a tag ingredient without forcing tag contents to be bound during registry bootstrap. */

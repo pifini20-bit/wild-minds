@@ -39,7 +39,7 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
       return EmptyIngredient.VANILLA;
     }
     try {
-      return Ingredient.CODEC.parse(JsonHelper.REGISTRY_OPS, element).getOrThrow(JsonParseException::new);
+      return Ingredient.CODEC.parse(JsonHelper.loadingOps(), element).getOrThrow(JsonParseException::new);
     } catch (JsonParseException e) {
       Ingredient item = itemIngredient(element);
       if (item != null) {

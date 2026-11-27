@@ -52,6 +52,7 @@ public abstract class ReloadableServerResourcesMixin implements ReloadableServer
         this.neoport$registryAccess = fullLayers.compositeAccess();
         this.neoport$loadingContext = loadingContext;
         this.neoport$context = new ConditionContext(this.postponedTags, this.neoport$registryAccess, enabledFeatures);
+        ConditionContext.current = this.neoport$context;
     }
 
     @WrapOperation(method = "lambda$loadResources$2", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/ReloadableServerResources;listeners()Ljava/util/List;"))

@@ -21,6 +21,10 @@ import net.minecraft.world.flag.FeatureFlagSet;
  * read through each pending registry's lookup, which already sees the pending tags.
  */
 public class ConditionContext implements ICondition.IContext {
+    /** The context of the reload in progress (set by the port's ReloadableServerResources mixin), for data loaders that
+     * get no condition context of their own. */
+    public static volatile ICondition.IContext current = ICondition.IContext.EMPTY;
+
     private final List<Registry.PendingTags<?>> pendingTags;
     private final FeatureFlagSet enabledFeatures;
     private final RegistryAccess registryAccess;
@@ -38,9 +42,22 @@ public class ConditionContext implements ICondition.IContext {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     private <T> Optional<HolderSet.Named<T>> find(TagKey<T> key) {
         for (Registry.PendingTags<?> tags : pendingTags) {
-            if (tags.key() == key.registry()) return ((Registry.PendingTags) tags).lookup().get(key);
+            if (tags.key() == key.registry()) {
+                Optional<HolderSet.Named<T>> set = ((Registry.PendingTags) tags).lookup().get(key);
+                // a tag the reload doesn't define comes back as the registry's unbound set
+                return set.filter(ConditionContext::bound);
+            }
         }
         return Optional.empty();
+    }
+
+    private static boolean bound(HolderSet.Named<?> set) {
+        try {
+            set.size();
+            return true;
+        } catch (IllegalStateException unbound) {
+            return false;
+        }
     }
 
     @Override
