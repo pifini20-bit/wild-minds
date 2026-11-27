@@ -72,7 +72,7 @@ public final class ModLoader {
         active = container;
         try {
             construct(modClass, container);
-            registerSubscribers(modId, packagePrefix, container);
+            registerSubscribers(modId, packagePrefix, container, modClass);
         } finally {
             active = previous;
         }
@@ -118,16 +118,27 @@ public final class ModLoader {
 
     private static final String SUBSCRIBER = Type.getDescriptor(EventBusSubscriber.class);
 
-    private static void registerSubscribers(String modId, String packagePrefix, ModContainer container) {
+    private static void registerSubscribers(String modId, String packagePrefix, ModContainer container, Class<?> modClass) {
         List<String> classes = new ArrayList<>();
-        for (Path root : FabricLoader.getInstance().getModContainer("wildminds").orElseThrow().getRootPaths()) {
+        // the mod's own class root first (in a dev run the Fabric container's roots may not hold the classes)
+        java.util.LinkedHashSet<Path> roots = new java.util.LinkedHashSet<>();
+        try {
+            Path self = Path.of(modClass.getProtectionDomain().getCodeSource().getLocation().toURI());
+            if (Files.isDirectory(self)) roots.add(self);
+            else roots.add(java.nio.file.FileSystems.newFileSystem(self).getPath("/"));
+        } catch (Exception e) {
+            LOGGER.debug("No code source for {}", modClass.getName(), e);
+        }
+        roots.addAll(FabricLoader.getInstance().getModContainer("wildminds").orElseThrow().getRootPaths());
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (Path root : roots) {
             Path dir = root.resolve(packagePrefix);
             if (!Files.isDirectory(dir)) continue;
             try (Stream<Path> files = Files.walk(dir)) {
                 files.filter(p -> p.toString().endsWith(".class")).sorted().forEach(p -> {
                     try (InputStream in = Files.newInputStream(p)) {
-                        String name = subscriberName(in.readAllBytes(), modId);
-                        if (name != null) classes.add(name);
+                        String name = subscriberName(in.readAllBytes(), modId, FMLEnvironment.getDist());
+                        if (name != null && seen.add(name)) classes.add(name);
                     } catch (IOException e) {
                         LOGGER.warn("Could not read {}", p, e);
                     }
@@ -137,13 +148,14 @@ public final class ModLoader {
             }
         }
         Dist dist = FMLEnvironment.getDist();
+        LOGGER.info("{}: {} event subscriber classes", modId, classes.size());
         for (String name : classes) {
             try {
                 Class<?> c = Class.forName(name, true, ModLoader.class.getClassLoader());
                 EventBusSubscriber sub = c.getAnnotation(EventBusSubscriber.class);
                 if (sub == null || !List.of(sub.value()).contains(dist)) continue;
                 registerStatic(c, container.getEventBus());
-            } catch (ClassNotFoundException | LinkageError e) {
+            } catch (ClassNotFoundException | LinkageError | RuntimeException e) {
                 LOGGER.error("Could not register event subscriber {}", name, e);
             }
         }
@@ -179,9 +191,11 @@ public final class ModLoader {
 
     /** The class's name if it is an {@code @EventBusSubscriber} of this mod (or of no mod in particular). */
     @Nullable
-    private static String subscriberName(byte[] bytes, String modId) {
+    private static String subscriberName(byte[] bytes, String modId, Dist dist) {
         String[] found = new String[1];
         boolean[] matches = {false};
+        boolean[] distSeen = {false};
+        boolean[] distOk = {false};
         ClassReader reader = new ClassReader(bytes);
         reader.accept(new ClassVisitor(Opcodes.ASM9) {
             @Override
@@ -194,10 +208,22 @@ public final class ModLoader {
                     public void visit(String name, Object value) {
                         if ("modid".equals(name) && !modId.equals(value) && !"".equals(value)) matches[0] = false;
                     }
+
+                    @Override
+                    public AnnotationVisitor visitArray(String name) {
+                        if (!"value".equals(name)) return null;
+                        distSeen[0] = true;
+                        return new AnnotationVisitor(Opcodes.ASM9) {
+                            @Override
+                            public void visitEnum(String n, String desc, String value) {
+                                if (dist.name().equals(value)) distOk[0] = true;
+                            }
+                        };
+                    }
                 };
             }
         }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-        return matches[0] ? found[0] : null;
+        return matches[0] && (!distSeen[0] || distOk[0]) ? found[0] : null;
     }
 
     private ModLoader() {}

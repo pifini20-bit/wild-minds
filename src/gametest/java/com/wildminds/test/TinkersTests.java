@@ -91,6 +91,15 @@ public class TinkersTests {
       checks("faucetCastsAnIngot", helper);
    }
 
+   @GameTest(environment = "wildminds-test:work", maxTicks = 40)
+   public void aTinkerStationBuildsAnIronPickaxe(GameTestHelper helper) throws Exception {
+      if (!ported()) {
+         helper.succeed();
+         return;
+      }
+      checks("stationBuildsAPickaxe", helper);
+   }
+
    /** Runs a check from src/gametest-tconstruct (compiled only with the port). */
    static void checks(String name, GameTestHelper helper) throws Exception {
       try {

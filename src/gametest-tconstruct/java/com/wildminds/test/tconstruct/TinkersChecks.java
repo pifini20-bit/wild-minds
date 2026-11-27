@@ -73,5 +73,50 @@ public final class TinkersChecks {
         });
     }
 
+    /** A tinker station puts an iron pick head, tool handle and tool binding together into an iron pickaxe. */
+    public static void stationBuildsAPickaxe(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(at, slimeknights.tconstruct.tables.TinkerTables.tinkerStation.get().defaultBlockState(), 3);
+        var station = (slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity) level.getBlockEntity(at);
+        helper.assertTrue(station != null, "the tinker station has its block entity");
+        var iron = slimeknights.tconstruct.tools.data.material.MaterialIds.iron;
+        int slot = slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity.INPUT_SLOT;
+        station.setItem(slot, slimeknights.tconstruct.tools.TinkerToolParts.pickHead.get().withMaterial(iron));
+        station.setItem(slot + 1, slimeknights.tconstruct.tools.TinkerToolParts.toolHandle.get().withMaterial(iron));
+        station.setItem(slot + 2, slimeknights.tconstruct.tools.TinkerToolParts.toolBinding.get().withMaterial(iron));
+        ItemStack result = station.calcResult(null);
+        if (!result.is(slimeknights.tconstruct.tools.TinkerTools.pickaxe.get())) {
+            long recipes = level.getServer().getRecipeManager().getRecipes().stream()
+                    .filter(h -> h.value().getType() == slimeknights.tconstruct.library.recipe.TinkerRecipeTypes.TINKER_STATION.get()).count();
+            var definition = slimeknights.tconstruct.library.tools.definition.ToolDefinitionLoader.getInstance();
+            String error;
+            try {
+                var f = station.getClass().getDeclaredField("currentError");
+                f.setAccessible(true);
+                error = String.valueOf(f.get(station));
+                var w = station.getClass().getDeclaredField("inventoryWrapper");
+                w.setAccessible(true);
+                Object wrapper = w.get(station);
+                var pick = level.getServer().getRecipeManager().getRecipes().stream()
+                        .filter(h -> h.id().identifier().getPath().equals("tools/building/pickaxe")).findFirst().orElse(null);
+                var input = (net.minecraft.world.item.crafting.RecipeInput) wrapper;
+                error += "; pickaxe recipe " + (pick == null ? "missing" : pick.value().getClass().getSimpleName() + " matches "
+                        + ((slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe) pick.value()).matches((slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationContainer) wrapper, level))
+                        + "; input size " + input.size() + " empty " + input.isEmpty()
+                        + "; parts " + ((slimeknights.tconstruct.library.recipe.tinkerstation.building.ToolBuildingRecipe) pick.value()).getToolParts();
+            } catch (ReflectiveOperationException e) {
+                error = e.toString();
+            }
+            helper.fail("the station makes a pickaxe (made " + result + "; " + recipes + " station recipes; error " + error
+                    + "; pickaxe parts " + slimeknights.tconstruct.tools.ToolDefinitions.PICKAXE.getData() + ")");
+        }
+        var tool = slimeknights.tconstruct.library.tools.nbt.ToolStack.from(result);
+        helper.assertTrue(tool.getMaterials().size() == 3 && tool.getMaterial(0).getId().equals(iron), "the pickaxe is made of iron (" + tool.getMaterials() + ")");
+        Integer durability = result.get(net.minecraft.core.component.DataComponents.MAX_DAMAGE);
+        helper.assertTrue(durability != null && durability > 0, "the pickaxe has durability (" + durability + ")");
+        helper.succeed();
+    }
+
     private TinkersChecks() {}
 }
