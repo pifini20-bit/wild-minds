@@ -148,7 +148,7 @@ public final class Products {
          p("item_frame", "item frame", Items.ITEM_FRAME, 1, 2, 300, 2, n(Items.STICK, 8), n(Items.LEATHER, 1)).also("frame"),
          p("glass_pane", "glass pane", Items.GLASS_PANE, 8, 3, 300, 1, n(Items.GLASS, 3)).also("window"));
       trade("minecraft:shepherd", "shepherd", "Weaving", SoundEvents.VILLAGER_WORK_SHEPHERD, ParticleTypes.CLOUD,
-         p("white_wool", "block of wool", "blocks of wool", Items.WOOL.white(), 1, 1, 300, 1, n(Items.STRING, 4)).also("wool", "white wool"),
+         p("white_wool", "block of wool", "blocks of wool", Items.WOOL.white(), 2, 1, 300, 1).also("wool", "white wool"),
          p("white_carpet", "carpet", Items.CARPET.white(), 3, 1, 240, 1, n(ItemTags.WOOL, 2)).also("rug"),
          p("shepherd_shears", "pair of shears", "pairs of shears", Items.SHEARS, 1, 1, 240, 2, n(Items.IRON_INGOT, 2)).also("shears"),
          p("white_bed", "bed", Items.BED.white(), 1, 2, 400, 3, n(ItemTags.WOOL, 3), n(ItemTags.PLANKS, 3)),
@@ -176,6 +176,7 @@ public final class Products {
          p("barrel", "barrel", Items.BARREL, 1, 2, 300, 2, n(ItemTags.PLANKS, 7)),
          p("oak_door", "door", Items.OAK_DOOR, 3, 2, 300, 1, n(ItemTags.PLANKS, 6)).also("oak door"),
          p("oak_boat", "boat", Items.OAK_BOAT, 1, 2, 300, 1, n(ItemTags.PLANKS, 5)).also("oak boat", "canoe"),
+         p("white_bed", "bed", Items.BED.white(), 1, 2, 400, 3, n(ItemTags.WOOL, 3), n(ItemTags.PLANKS, 3)),
          p("armor_stand", "armour stand", Items.ARMOR_STAND, 1, 3, 400, 2, n(Items.STICK, 6), n(Items.SMOOTH_STONE_SLAB, 1)).also("armor stand", "stand"),
          p("jukebox", "jukebox", "jukeboxes", Items.JUKEBOX, 1, 5, 600, 8, n(ItemTags.PLANKS, 8), n(Items.DIAMOND, 1)).also("music box"));
       trade("wildminds:beekeeper", "beekeeper", "Pressing honey", SoundEvents.BEEHIVE_WORK, ParticleTypes.FALLING_HONEY,

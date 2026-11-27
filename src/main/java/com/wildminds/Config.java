@@ -27,6 +27,22 @@ public final class Config {
    public Memory memory = new Memory();
    public Ai ai = new Ai();
    public Jobs jobs = new Jobs();
+   public Villages villages = new Villages();
+
+   /** The villages: workshops in those the world makes, and villages that grow. */
+   public static final class Villages {
+      /** The game's villages have Wild Minds' workshops among their houses (a bakery, a carpenter's workshop, an apiary...). */
+      public boolean workshops = true;
+      /** How often a workshop is chosen for a house (the game's own houses weigh 2 or 3 each; a village has about 90 in all). */
+      public int workshopWeight = 2;
+      /**
+       * A village with a workstation no one works at, no one free to take it up and no bed to spare votes on building a
+       * house; if the vote carries, a builder builds it and a newcomer moves in to take up the work.
+       */
+      public boolean growth = true;
+      /** How fast a house goes up (1 as made; 2 twice as fast). */
+      public double buildSpeed = 1.0;
+   }
 
    /** Villagers' work: what they make at their workstations, orders players place with them, how many may share a trade. */
    public static final class Jobs {
@@ -52,6 +68,8 @@ public final class Config {
       public boolean supplyChain = true;
       /** Lumberjacks fell trees that grew near their chopping block (never placed logs), and plant saplings in their place. */
       public boolean fellTrees = true;
+      /** Shepherds shear the sheep about their loom; miners go out to ore lying open near the village and dig it. */
+      public boolean trips = true;
    }
 
    /**

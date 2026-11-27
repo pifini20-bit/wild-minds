@@ -338,6 +338,99 @@ public class JobTests {
       });
    }
 
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void aFarmerBringsItsHarvestToTheBakerWhoBakesTheOrderWithIt(GameTestHelper helper) {
+      Arena a = new Arena(helper, 135);
+      set(helper, a, 0, -6, Workstations.BREAD_OVEN);
+      set(helper, a, -6, 6, Blocks.COMPOSTER);
+      Villager baker = worker(helper, a, Workstations.BAKER, 0, -4);
+      Villager farmer = worker(helper, a, VillagerProfession.FARMER, -6, 4);
+      farmer.getInventory().addItem(new ItemStack(Items.WHEAT, 24));
+      Work.of(baker).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "bread", 1, 0, 1));
+      boolean[] saw = new boolean[2];
+      helper.onEachTick(() -> {
+         saw[1] |= Work.of(baker).supplies().getOrDefault("grain", 0) >= 9;
+         if (Work.of(baker).orders().getFirst().ready()) {
+            // (it may have waited for it, or had it before it looked)
+            int left = farmer.getInventory().countItem(Items.WHEAT);
+            check(helper, left <= 6, "the farmer took its harvest from its stores (keeping a little): " + left + " wheat left");
+            check(helper, saw[1], "and brought it to the baker");
+            baker.discard();
+            farmer.discard();
+            a.done();
+            helper.succeed();
+         }
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void aShepherdShearsItsSheepAndBringsTheWoolToTheLeatherworker(GameTestHelper helper) {
+      Arena a = new Arena(helper, 155);
+      set(helper, a, -6, -6, Blocks.LOOM);
+      set(helper, a, 6, -6, Blocks.CAULDRON);
+      Villager shepherd = worker(helper, a, VillagerProfession.SHEPHERD, -6, -4);
+      Villager leatherworker = worker(helper, a, VillagerProfession.LEATHERWORKER, 6, -4);
+      leatherworker.setVillagerData(leatherworker.getVillagerData().withLevel(2));
+      List<net.minecraft.world.entity.animal.sheep.Sheep> flock = new java.util.ArrayList<>();
+      for (int i = 0; i < 2; i++) {
+         flock.add(a.put(EntityTypes.SHEEP, -3 + 2 * i, 3, m -> true));
+      }
+
+      Work.of(leatherworker).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "bundle", 1, 0, 2));
+      boolean[] saw = new boolean[2];
+      helper.onEachTick(() -> {
+         saw[0] |= flock.stream().anyMatch(net.minecraft.world.entity.animal.sheep.Sheep::isSheared);
+         saw[1] |= Work.of(leatherworker).supplies().getOrDefault("wool", 0) >= 1;
+         if (Work.of(leatherworker).orders().getFirst().ready()) {
+            check(helper, saw[0], "the shepherd sheared a sheep");
+            check(helper, saw[1], "and brought the leatherworker its wool");
+            shepherd.discard();
+            leatherworker.discard();
+            flock.forEach(net.minecraft.world.entity.animal.sheep.Sheep::discard);
+            a.done();
+            helper.succeed();
+         }
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void aMinerDigsOreLyingOpenAndTheSmithForgesWithIt(GameTestHelper helper) {
+      Arena a = new Arena(helper, 125);
+      ServerLevel level = helper.getLevel();
+      set(helper, a, 0, -6, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR));
+      set(helper, a, -6, -6, Workstations.ORE_SLUICE);
+      // a face of rock with iron in it, open to the arena
+      BlockPos face = helper.absolutePos(new BlockPos(6, a.y + 1, 6));
+      for (BlockPos p : BlockPos.betweenClosed(face.offset(0, 0, -1), face.offset(2, 2, 1))) {
+         level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+      }
+
+      level.setBlock(face, Blocks.IRON_ORE.defaultBlockState(), 2);
+      level.setBlock(face.above(), Blocks.IRON_ORE.defaultBlockState(), 2);
+      Villager smith = worker(helper, a, VillagerProfession.WEAPONSMITH, 0, -4);
+      Villager miner = worker(helper, a, Workstations.MINER, -6, -4);
+      Work.of(smith).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "iron_sword", 1, 0, 3));
+      boolean[] saw = new boolean[1];
+      helper.onEachTick(() -> {
+         String doing = Workshop.doing(miner);
+         saw[0] |= doing != null && doing.equals("Mining iron");
+         if (Work.of(smith).orders().getFirst().ready()) {
+            check(helper, saw[0], "the miner went out mining iron");
+            check(helper, !level.getBlockState(face).is(Blocks.IRON_ORE) && !level.getBlockState(face.above()).is(Blocks.IRON_ORE),
+               "and dug the ore out of the rock");
+            check(helper, level.getBlockState(face.east()).is(Blocks.STONE), "leaving the rock about it");
+            for (BlockPos p : BlockPos.betweenClosed(face.offset(0, 0, -1), face.offset(2, 2, 1))) {
+               level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            }
+
+            smith.discard();
+            miner.discard();
+            a.done();
+            helper.succeed();
+         }
+      });
+   }
+
    @GameTest(environment = "wildminds-test:day")
    public void everyNewTradeOffersItsTradesAtEveryLevel(GameTestHelper helper) {
       for (var job : List.of(Workstations.BAKER, Workstations.CARPENTER, Workstations.BEEKEEPER, Workstations.MINER, Workstations.LUMBERJACK)) {

@@ -84,6 +84,16 @@ public final class Craft extends Behavior<Villager> {
          return;
       }
 
+      if (w.task == Work.Task.SHEAR) {
+         Trips.shear(level, v, w);
+         return;
+      }
+
+      if (w.task == Work.Task.MINE) {
+         Trips.dig(level, v, w);
+         return;
+      }
+
       Vec3 at = Vec3.atBottomCenterOf(site);
       double dx = at.x - v.getX();
       double dz = at.z - v.getZ();
@@ -105,6 +115,10 @@ public final class Craft extends Behavior<Villager> {
    @Override
    protected void stop(ServerLevel level, Villager v, long time) {
       Work w = Work.of(v);
+      if (w.task == Work.Task.SHEAR || w.task == Work.Task.MINE) {
+         Trips.done(v, w);
+      }
+
       if (w.task == Work.Task.FELL && w.tree != null && w.chop < Workshop.CHOP) {
          // (put off: the tree stands, unmarked, for another time)
          level.destroyBlockProgress(v.getId(), w.tree.base(), -1);

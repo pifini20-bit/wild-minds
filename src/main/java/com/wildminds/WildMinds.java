@@ -38,6 +38,7 @@ public final class WildMinds implements ModInitializer {
       Config.load();
       Memories.init();
       com.wildminds.job.Jobs.init();
+      com.wildminds.village.Growth.init();
       com.wildminds.net.Net.register();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
@@ -63,8 +64,11 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.ChatTalk::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Gifts::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Workshop::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Growth::tick);
       // the local language model: looked for (and its model downloaded, if allowed) as the world opens
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
+      // the workshops, among the houses of the game's villages (before any world is made)
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(com.wildminds.village.Workshops::addTo);
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
          Commands.literal("wildminds")
             // (anyone: who is who in the village near them, and what they are about)

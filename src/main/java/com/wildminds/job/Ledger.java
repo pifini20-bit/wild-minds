@@ -52,6 +52,13 @@ public final class Ledger {
       trades.forEach((job, n) -> counts.add(n + " " + job + (limit > 0 && n >= limit && !job.equals("Villager") && !job.equals("Nitwit") ? " (full)" : "")));
       source.sendSuccess(() -> Component.literal("The village (" + all.size() + "): ").withStyle(ChatFormatting.GOLD)
          .append(Component.literal(String.join(", ", counts)).withStyle(ChatFormatting.GRAY)), false);
+      for (var p : com.wildminds.village.Growth.projects(level)) {
+         if (p.bell().closerToCenterThan(at, r + 16.0)) {
+            source.sendSuccess(() -> Component.literal("A new house is going up (" + p.stage() + "), "
+               + (int)Math.sqrt(p.site().distToCenterSqr(at)) + " blocks away.").withStyle(ChatFormatting.AQUA), false);
+         }
+      }
+
       int shown = 0;
       for (Villager v : all) {
          if (shown++ >= MOST) {

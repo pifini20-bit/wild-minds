@@ -105,6 +105,11 @@ public final class Status {
          return "Mourning " + lost.who();
       }
 
+      String building = com.wildminds.village.Growth.building(v);
+      if (building != null) {
+         return building;
+      }
+
       String waiting = com.wildminds.job.Workshop.waiting(v);
       if (waiting != null && (brain.isActive(Activity.WORK) || brain.isActive(Activity.IDLE))) {
          return waiting;

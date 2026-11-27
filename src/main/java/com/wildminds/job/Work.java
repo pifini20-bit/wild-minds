@@ -74,7 +74,9 @@ public final class Work {
    public enum Task {
       CRAFT,
       DELIVER,
-      FELL
+      FELL,
+      SHEAR,
+      MINE
    }
 
    private final Villager v;
@@ -99,6 +101,12 @@ public final class Work {
    Supplies.@Nullable Wait waiting;
    long treeLooked = Long.MIN_VALUE;
    Lumber.@Nullable Tree treeFound;
+   /** A shepherd's sheep; a miner's vein, how far through it, the ore it gave up on, and when it last looked. */
+   net.minecraft.world.entity.animal.sheep.@Nullable Sheep sheep;
+   Trips.@Nullable Vein vein;
+   int oreAt;
+   final java.util.Set<net.minecraft.core.BlockPos> given = new java.util.HashSet<>();
+   long veinLooked = Long.MIN_VALUE;
 
    private Work(Villager v) {
       this.v = v;

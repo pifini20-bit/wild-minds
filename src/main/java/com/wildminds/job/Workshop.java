@@ -107,6 +107,10 @@ public final class Workshop {
          return true;
       }
 
+      if ((w.task == Work.Task.SHEAR && w.sheep != null) || (w.task == Work.Task.MINE && w.vein != null)) {
+         return true;
+      }
+
       w.task = Work.Task.CRAFT;
       w.deliverTo = null;
       w.tree = null;
@@ -147,6 +151,8 @@ public final class Workshop {
 
       boolean supplier = Supplies.supplier(v);
       if (supplier) {
+         // (a farmer's harvest, in its stores, is what it carries)
+         Supplies.gather(v);
          // what it carries, to whoever is short of it
          Villager to = Supplies.customer(level, v);
          if (to != null) {
@@ -201,6 +207,31 @@ public final class Workshop {
                return true;
             }
 
+            if (s == Supplies.Supply.WOOL) {
+               // the sheep about its loom, shorn
+               net.minecraft.world.entity.animal.sheep.Sheep sheep = Trips.sheep(level, site);
+               if (sheep != null) {
+                  w.task = Work.Task.SHEAR;
+                  w.sheep = sheep;
+                  w.since = now;
+                  return true;
+               }
+            }
+
+            if (s.ore()) {
+               // ore lying open near the village, dug out
+               Trips.Vein vein = vein(level, site, s, w);
+               if (vein != null) {
+                  w.task = Work.Task.MINE;
+                  w.vein = vein;
+                  w.oreAt = 0;
+                  w.chop = 0;
+                  w.since = now;
+                  w.veinLooked = Long.MIN_VALUE;
+                  return true;
+               }
+            }
+
             w.making = "haul:" + s.key();
             w.source = Work.Source.HAUL;
             w.progress = 0;
@@ -251,6 +282,17 @@ public final class Workshop {
       }
 
       return false;
+   }
+
+   /** A vein of {@code s} for a miner at {@code site} to dig (looked for now and then, not every time). */
+   static Trips.@Nullable Vein vein(ServerLevel level, BlockPos site, Supplies.Supply s, Work w) {
+      long now = level.getGameTime();
+      if (w.veinLooked != Long.MIN_VALUE && now - w.veinLooked < 400L) {
+         return null;
+      }
+
+      w.veinLooked = now;
+      return Trips.find(level, site, s, w.given);
    }
 
    /** A tree for a lumberjack at {@code site} to fell (looked for now and then, not every time). */
@@ -815,11 +857,19 @@ public final class Workshop {
          return w.chop < CHOP ? "Felling a tree" : "Timber!";
       }
 
+      if (w.task == Work.Task.SHEAR && w.sheep != null) {
+         return "Shearing a sheep";
+      }
+
+      if (w.task == Work.Task.MINE && w.vein != null) {
+         return "Mining " + w.vein.supply().said;
+      }
+
       if (trade != null && w.source == Work.Source.HAUL && w.making != null) {
          Supplies.Supply s = Supplies.Supply.of(w.making.substring(w.making.indexOf(':') + 1));
          if (s != null) {
             int percent = Math.min(99, w.progress * 100 / Math.max(1, ticks(v, s.ticks)));
-            return (s == Supplies.Supply.WOOD ? "Splitting logs for the village" : "Washing gravel for " + s.said) + " (" + percent + "%)";
+            return s.getting() + " (" + percent + "%)";
          }
       }
 

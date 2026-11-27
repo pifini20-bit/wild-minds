@@ -29,11 +29,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where a village's iron and wood come from. The miner washes gravel at its ore sluice for what the village is short
+ * Where a village's iron, wood, grain and wool come from. The miner washes gravel at its ore sluice for what the village is short
  * of (iron, coal, stone; gold, redstone and lapis as it gains skill; at last diamonds), and the lumberjack fells trees
  * (Lumber) for wood; each carries what it has to those who need it (the smiths, the mason, the carpenter, the fletcher
  * and the rest), walks it over and hands it to them. A smith makes things with the iron it has been brought, and waits
- * for the miner when it has none. A village with no miner (or none skilled enough), or no lumberjack, does without:
+ * for the miner when it has none. The farmer hands over the wheat and the vegetables it has harvested (from its own
+ * stores; with none, it works its fields at its composter for more), to the baker above all; the shepherd shears the
+ * sheep about its loom and brings the wool (as yarn too) to the leatherworker, the fletcher, and whoever makes beds,
+ * carpets or paintings. A village with no miner (or none skilled enough), or no lumberjack, does without:
  * its villagers fetch their own, which takes them half as long again.
  */
 public final class Supplies {
@@ -46,7 +49,10 @@ public final class Supplies {
       REDSTONE("redstone", Items.REDSTONE, Items.REDSTONE, 6, 4, 500, 3),
       LAPIS("lapis", Items.LAPIS_LAZULI, Items.LAPIS_LAZULI, 6, 4, 500, 3),
       DIAMOND("diamonds", Items.DIAMOND, Items.DIAMOND, 2, 1, 1200, 4),
-      WOOD("wood", Items.OAK_LOG, Items.OAK_LOG, 24, 16, 300, 1);
+      WOOD("wood", Items.OAK_LOG, Items.OAK_LOG, 24, 16, 300, 1),
+      GRAIN("wheat", Items.WHEAT, Items.WHEAT, 18, 9, 300, 1),
+      PRODUCE("produce", Items.POTATO, Items.CARROT, 8, 6, 300, 1),
+      WOOL("wool", Items.WOOL.white(), Items.WOOL.white(), 8, 3, 300, 1);
 
       public final String said;
       /** What it is handed over as, and what its supplier holds while getting it. */
@@ -70,7 +76,28 @@ public final class Supplies {
 
       /** The trade that brings it. */
       public String supplier() {
-         return this == WOOD ? "wildminds:lumberjack" : "wildminds:miner";
+         return switch (this) {
+            case WOOD -> "wildminds:lumberjack";
+            case GRAIN, PRODUCE -> "minecraft:farmer";
+            case WOOL -> "minecraft:shepherd";
+            default -> "wildminds:miner";
+         };
+      }
+
+      /** Whether it is dug as ore (a miner can go out to it where it lies open). */
+      public boolean ore() {
+         return this == IRON || this == COAL || this == GOLD || this == REDSTONE || this == LAPIS || this == DIAMOND;
+      }
+
+      /** What its supplier is doing, getting it at its workstation. */
+      public String getting() {
+         return switch (this) {
+            case WOOD -> "Splitting logs for the village";
+            case GRAIN -> "Threshing wheat for the village";
+            case PRODUCE -> "Gathering produce for the village";
+            case WOOL -> "Carding wool for the village";
+            default -> "Washing gravel for " + this.said;
+         };
       }
 
       public String key() {
@@ -135,6 +162,15 @@ public final class Supplies {
             } else if (i == Items.STICK) {
                s = Supply.WOOD;
                count = (count + 1) / 2;
+            } else if (i == Items.WHEAT) {
+               s = Supply.GRAIN;
+            } else if (i == Items.POTATO || i == Items.CARROT || i == Items.BEETROOT || i == Items.PUMPKIN || i == Items.SUGAR
+               || i == Items.COCOA_BEANS || i == Items.EGG) {
+               s = Supply.PRODUCE;
+            } else if (i == Items.STRING) {
+               // (yarn: four to a block of wool)
+               s = Supply.WOOL;
+               count = (count + 3) / 4;
             }
          } else if (n.tag() == ItemTags.PLANKS) {
             s = Supply.WOOD;
@@ -143,6 +179,8 @@ public final class Supplies {
             count *= 4;
          } else if (n.tag() == ItemTags.COALS) {
             s = Supply.COAL;
+         } else if (n.tag() == ItemTags.WOOL) {
+            s = Supply.WOOL;
          }
 
          if (s != null) {
@@ -300,6 +338,36 @@ public final class Supplies {
       }
 
       return false;
+   }
+
+   /** Crops a farmer, {@code v}, has harvested (in its own stores), taken up to carry round; keeps a little for itself. */
+   static void gather(Villager v) {
+      if (!brings(v, Supply.GRAIN)) {
+         return;
+      }
+
+      var inv = v.getInventory();
+      Work w = Work.of(v);
+      boolean took = false;
+      for (int i = 0; i < inv.getContainerSize(); i++) {
+         ItemStack st = inv.getItem(i);
+         Supply s = st.is(Items.WHEAT) ? Supply.GRAIN : st.is(Items.POTATO) || st.is(Items.CARROT) || st.is(Items.BEETROOT) ? Supply.PRODUCE : null;
+         if (s == null) {
+            continue;
+         }
+
+         // (six of each kept: its bread, and food to share)
+         int spare = st.getCount() - 6;
+         if (spare > 0) {
+            st.shrink(spare);
+            w.carry.merge(s.key(), spare, Integer::sum);
+            took = true;
+         }
+      }
+
+      if (took) {
+         w.save();
+      }
    }
 
    /** What a supplier, {@code v}, should get next: the material its village (itself too) is shortest of; null if none. */

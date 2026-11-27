@@ -23,33 +23,41 @@ final class Arena {
    private final Runnable release;
 
    Arena(GameTestHelper helper, int y) {
+      this(helper, y, 12, Blocks.STONE);
+   }
+
+   /** A floor {@code radius} blocks out from its middle each way, of {@code floor}. */
+   Arena(GameTestHelper helper, int y, int radius, net.minecraft.world.level.block.Block floor) {
       this.helper = helper;
       this.y = y;
       ServerLevel level = helper.getLevel();
       BlockPos c = helper.absolutePos(new BlockPos(0, y, 0));
-      for (int x = -12; x <= 12; x++) {
-         for (int z = -12; z <= 12; z++) {
-            level.setBlock(c.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 2);
+      for (int x = -radius; x <= radius; x++) {
+         for (int z = -radius; z <= radius; z++) {
+            level.setBlock(c.offset(x, 0, z), floor.defaultBlockState(), 2);
          }
       }
 
       int cx = c.getX() >> 4;
       int cz = c.getZ() >> 4;
-      for (int x = cx - 2; x <= cx + 2; x++) {
-         for (int z = cz - 2; z <= cz + 2; z++) {
+      int chunks = radius / 16 + 2;
+      for (int x = cx - chunks; x <= cx + chunks; x++) {
+         for (int z = cz - chunks; z <= cz + chunks; z++) {
             TestChunks.hold(level, x, z);
          }
       }
 
       this.release = () -> {
-         for (int x = -12; x <= 12; x++) {
-            for (int z = -12; z <= 12; z++) {
-               level.setBlock(c.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 2);
+         for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+               for (int dy = 0; dy <= (radius > 12 ? 10 : 0); dy++) {
+                  level.setBlock(c.offset(x, dy, z), Blocks.AIR.defaultBlockState(), 2);
+               }
             }
          }
 
-         for (int x = cx - 2; x <= cx + 2; x++) {
-            for (int z = cz - 2; z <= cz + 2; z++) {
+         for (int x = cx - chunks; x <= cx + chunks; x++) {
+            for (int z = cz - chunks; z <= cz + chunks; z++) {
                TestChunks.release(level, x, z);
             }
          }

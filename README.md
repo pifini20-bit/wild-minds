@@ -2,9 +2,23 @@
 
 A standalone Fabric mod (Minecraft 26.2, Fabric API, Java 25) that gives vanilla animals minds of their own and makes villagers behave more like people. Villagers talk in speech bubbles drawn over their heads. It does not need Sigmund.
 
+**Needs, beside Fabric API (1.6):** Moog's Structure Lib (3.4.2 or later) and Moog's Paths (1.2.0 or later), by FinnDog. Just Enough Structures is recommended alongside (its structure browser shows the workshops in the villages they're found in). Put all three in your mods folder next to Wild Minds.
+
 Install it on your client (single player) or on both the server and the clients. A server can also run it alone: the behaviour all works, but its players won't see bubbles or status tags unless they have the mod too.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
+
+## Villages that grow (1.6)
+
+**Workshops in the game's own villages.** New villages now have Wild Minds' workshops among their houses: a bakery (with its bread oven), a carpenter's workshop, an apiary with beehives and flowers, a miner's hut with its gravel pile, and a lumber camp with its log stacks. Each comes in all five village styles (oak for plains, spruce for taiga and snowy villages, acacia for savanna, sandstone for desert). A dozen-house village usually has one or two. Each workshop comes with a villager of the village to work in it, a bed, and a chest by the workstation, so whatever you put in the chest gets made into things. They join the streets like the game's own houses, and their stone footings reach down to the ground on slopes. This uses Moog's Structure Lib: its template pool access adds them to the game's villages without overwriting them (other village mods still work), and its pillar processor makes the footings. Only newly generated chunks get them. Turn them off with `/wildminds set villages.workshops false`, or change how often they appear with `villages.workshopWeight` (2 by default; the game's houses weigh 2 or 3 each).
+
+**More supply chains:**
+- The **farmer** hands over the wheat and vegetables it actually harvested (keeping six of each for itself) to the baker first, and to anyone else who needs them (the butcher's stews). With nothing harvested, it threshes at its composter.
+- The **shepherd** walks out to the sheep around its loom and shears them. The wool goes to whoever makes beds (the shepherd itself and now the carpenter), carpets or paintings. It also goes as yarn to the leatherworker (bundles), the fletcher (bowstrings) and the fisherman (fishing lines). With no sheep about, it cards wool at its loom.
+
+**Mining trips.** The miner goes out to ore lying open near the village (in a cave mouth, a cliff face or a ravine) and digs it out block by block, with the cracking animation and "There's iron here!". It only takes ore set in natural stone that it can stand next to in the open, never anything built, and gives up for good on ore it can't reach. It mines whatever the village is short of and its level allows: iron and coal at first, then gold, then redstone and lapis, and diamonds at expert. With no open ore nearby, it washes gravel at its sluice as before. Turn trips off with `/wildminds set jobs.trips false`.
+
+**Villages that grow.** When a village has a workstation nobody works at (and whose job isn't full), but no jobless villager to take it and no spare bed, the villagers gathered at the bell put it to a vote. One of them asks "Shall we build a house?", each says "Aye!" or "Nay." in a bubble depending on their mood, and the first announces the count. If the vote carries, a builder (the carpenter if there is one, else the mason, else whoever's handiest) goes to a clear, level spot near the bell and builds a cottage there one block at a time, facing the bell, in the village's style. When it's done, a path is laid from its door to the bell using Moog's Paths (its path finder, plus its dirt, snowy or desert path types). Then a newcomer walks in from beyond the house to take up the spare job. A "no" vote waits until the next day. Players within 48 blocks see the vote and the news in chat. The status tag shows "Building a new house (40%)", and `/wildminds village` lists houses going up. Progress is saved with the world. Turn it off with `/wildminds set villages.growth false`, or speed it up with `villages.buildSpeed`.
 
 ## Jobs: villagers who make things (1.4)
 
@@ -41,10 +55,10 @@ What each trade makes:
 | Leatherworker | leather caps, tunics, pants and boots, bundles, saddles |
 | Mason | stone bricks, brick blocks, polished andesite, chiseled stone bricks, quartz blocks |
 | Cartographer | maps, compasses, item frames, glass panes |
-| Shepherd | wool, carpets, beds, paintings, shears |
-| Farmer | bread, hay bales, beetroot soup, pumpkin pie, golden carrots |
+| Shepherd | wool (from its own sheep), carpets, beds, paintings, shears; and the village's wool |
+| Farmer | bread, hay bales, beetroot soup, pumpkin pie, golden carrots; and the village's wheat and produce |
 | **Baker** | bread, cookies, baked potatoes, pumpkin pie, cake |
-| **Carpenter** | crafting tables, chests, ladders, bowls, fences, barrels, doors, boats, armour stands, jukeboxes |
+| **Carpenter** | crafting tables, chests, ladders, bowls, fences, barrels, doors, boats, beds, armour stands, jukeboxes |
 | **Beekeeper** | honey bottles, honeycomb, candles, honeycomb and honey blocks, beehives |
 | **Miner** | flint, coal, torches, and raw copper, iron and gold, redstone, lapis, and the odd diamond, washed out of gravel; and the village's iron, coal, stone, gold, redstone, lapis and diamonds |
 | **Lumberjack** | oak, spruce, birch, dark oak and cherry logs, planks, sticks, saplings, charcoal, apples; and the village's wood |
@@ -261,6 +275,11 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `jobs.speed` | `1.0` | How fast they work (2: twice as fast) |
 | `jobs.supplyChain` | `true` | The miner and the lumberjack bring the others their materials; others wait for them |
 | `jobs.fellTrees` | `true` | Lumberjacks fell naturally grown trees near their chopping block, and replant |
+| `jobs.trips` | `true` | Shepherds shear the sheep around their loom; miners go out to open ore near the village and dig it |
+| `villages.workshops` | `true` | New villages have Wild Minds' workshops among their houses |
+| `villages.workshopWeight` | `2` | How often a workshop is chosen for a house (the game's own houses weigh 2 or 3) |
+| `villages.growth` | `true` | Villages vote to build a house when they need a worker, build it, and a newcomer arrives |
+| `villages.buildSpeed` | `1.0` | How fast a house goes up |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
 
@@ -291,14 +310,15 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 41 server game tests, which cover:
+The project builds on its own with `./gradlew build` (run from `wildminds/`). That also runs the 47 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
 - chat: a villager you look at answers and gives its name, a villager called by name from far away answers, chat aimed at no one gets no answer, rudeness and kindness, following, directions home, and opinions of a neighbour;
 - gifts: flowers tossed, caught, held and pocketed; bread dropped, taken and eaten;
 - its own words: counting, remembering a name, steady favourites, opinions;
-- jobs: four jobless villagers with three bread ovens and a lectern end up as two bakers and a librarian, and the fourth may not take the third oven; a weaponsmith makes an iron sword from the iron and stick in the chest by its grindstone, into the chest; an order in chat is priced, paid (three emeralds), made, called out and handed over, and saved; asked for arrows, a smith names the fletcher; a smith's order waits for iron until the miner washes some and brings it, then is forged; a lumberjack fells a naturally grown tree but not a built log column with placed leaves, plants a sapling, and brings the wood to a carpenter whose order waits on it; and requests are read correctly ("16 arrows" is two batches);
+- jobs: four jobless villagers with three bread ovens and a lectern end up as two bakers and a librarian, and the fourth may not take the third oven; a weaponsmith makes an iron sword from the iron and stick in the chest by its grindstone, into the chest; an order in chat is priced, paid (three emeralds), made, called out and handed over, and saved; asked for arrows, a smith names the fletcher; a smith's order waits for iron until the miner washes some and brings it, then is forged; a lumberjack fells a naturally grown tree but not a built log column with placed leaves, plants a sapling, and brings the wood to a carpenter whose order waits on it; requests are read correctly ("16 arrows" is two batches); every level of every new job makes real trades, never an empty one; a farmer's harvest feeds a baker's order; a shepherd shears its sheep and brings the wool to a leatherworker; a miner digs ore out of a rock face (leaving the rock) for a smith's order;
+- villages: each village style's houses include the five workshops; a workshop placed over a drop stands on its stone footings carried down to the ground; a village with a spare workstation, nobody jobless and no spare bed votes, builds a cottage with its door toward the bell, lays a path to it, and a newcomer comes;
 - the local model, against a stand-in server: through Ollama it answers as itself and its follow request is acted on, a missing model is downloaded, an OpenAI-style server is asked the right way with its key, and with no server it answers in its own words.
 
-The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the five new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid; then it watches a lumberjack fell a tree and carry the wood to a carpenter.
+The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the five new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid; then it watches a lumberjack fell a tree and carry the wood to a carpenter. The third places real plains villages until one has a workshop among its houses and photographs it, then watches a village vote, build a cottage and lay a road to it, and welcome a newcomer. It also passes with Just Enough Structures loaded (`-PwithJes`). In two of those runs, though, the test harness deadlocked while closing the world after every check had passed, so the normal run leaves Just Enough Structures out.
