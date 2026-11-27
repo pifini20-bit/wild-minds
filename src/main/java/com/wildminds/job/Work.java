@@ -42,7 +42,7 @@ public final class Work {
 
    /** As saved. */
    public record Saved(List<Order> orders, Map<String, Integer> stock, String making, int progress, String source, Map<String, Integer> supplies,
-      Map<String, Integer> carry) {
+      Map<String, Integer> carry, Map<String, List<Integer>> made) {
       public static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
          Order.CODEC.listOf().optionalFieldOf("orders", List.of()).forGetter(Saved::orders),
          Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("stock", Map.of()).forGetter(Saved::stock),
@@ -50,7 +50,8 @@ public final class Work {
          Codec.INT.optionalFieldOf("progress", 0).forGetter(Saved::progress),
          Codec.STRING.optionalFieldOf("source", "").forGetter(Saved::source),
          Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("supplies", Map.of()).forGetter(Saved::supplies),
-         Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("carry", Map.of()).forGetter(Saved::carry)
+         Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("carry", Map.of()).forGetter(Saved::carry),
+         Codec.unboundedMap(Codec.STRING, Codec.INT.listOf()).optionalFieldOf("made", Map.of()).forGetter(Saved::made)
       ).apply(i, Saved::new));
    }
 
@@ -89,6 +90,18 @@ public final class Work {
    /** Materials it has been brought (iron, wood...), to make things with; a supplier's hauls, to hand on. */
    final Map<String, Integer> supplies = new HashMap<>();
    final Map<String, Integer> carry = new HashMap<>();
+   /** How well each thing made and not yet handed over was made (Quality, by product, oldest first). */
+   final Map<String, List<Integer>> made = new HashMap<>();
+   // this making, step by step (for now only): the step it is at, the steps it has had its chance of a mishap at, the
+   // ticks of work done at the right station and in all, the hands lent and the mishaps
+   int step = -1;
+   int rolled;
+   int rightTicks;
+   int allTicks;
+   int helped;
+   int mishaps;
+   /** The station it works at for this step (its workstation, if it makes do). */
+   net.minecraft.core.@Nullable BlockPos spot;
    // (for now only: not saved)
    Task task = Task.CRAFT;
    @Nullable Villager deliverTo;
@@ -124,6 +137,7 @@ public final class Work {
 
          this.supplies.putAll(saved.supplies());
          this.carry.putAll(saved.carry());
+         saved.made().forEach((k, l) -> this.made.put(k, new ArrayList<>(l)));
       }
    }
 
@@ -134,7 +148,55 @@ public final class Work {
    /** Writes it down (on the villager, saved with it). */
    void save() {
       this.v.setAttached(WORK, new Saved(List.copyOf(this.orders), Map.copyOf(this.stock), this.making == null ? "" : this.making,
-         this.progress, this.source.name(), Map.copyOf(this.supplies), Map.copyOf(this.carry)));
+         this.progress, this.source.name(), Map.copyOf(this.supplies), Map.copyOf(this.carry), madeCopy()));
+   }
+
+   private Map<String, List<Integer>> madeCopy() {
+      Map<String, List<Integer>> out = new HashMap<>();
+      this.made.forEach((k, l) -> {
+         if (!l.isEmpty()) {
+            out.put(k, List.copyOf(l));
+         }
+      });
+      return out;
+   }
+
+   /** A new making begins: its steps afresh. */
+   void fresh() {
+      this.step = -1;
+      this.rolled = 0;
+      this.rightTicks = 0;
+      this.allTicks = 0;
+      this.helped = 0;
+      this.mishaps = 0;
+      this.spot = null;
+   }
+
+   /** One more of {@code product} made, at {@code q}. */
+   void made(String product, Quality q) {
+      List<Integer> l = this.made.computeIfAbsent(product, k -> new ArrayList<>());
+      l.add(q.ordinal());
+      while (l.size() > 64) {
+         l.remove(0);
+      }
+   }
+
+   /** How well the next {@code product} to be handed over was made (and it is handed over); common if not known. */
+   Quality takeMade(String product) {
+      List<Integer> l = this.made.get(product);
+      if (l == null || l.isEmpty()) {
+         return Quality.COMMON;
+      }
+
+      // (the best first: a customer gets the best of what is ready)
+      int best = 0;
+      for (int i = 1; i < l.size(); i++) {
+         if (l.get(i) > l.get(best)) {
+            best = i;
+         }
+      }
+
+      return Quality.of(l.remove(best));
    }
 
    public List<Order> orders() {
@@ -196,6 +258,7 @@ public final class Work {
    void clear() {
       this.orders.clear();
       this.stock.clear();
+      this.made.clear();
       this.making = null;
       this.progress = 0;
       this.save();

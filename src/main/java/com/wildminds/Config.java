@@ -70,6 +70,17 @@ public final class Config {
       public boolean fellTrees = true;
       /** Shepherds shear the sheep about their loom; miners go out to ore lying open near the village and dig it. */
       public boolean trips = true;
+      /**
+       * Their work goes step by step, each at its own station near the workstation (a smith heats the iron at a furnace,
+       * hammers it at an anvil, quenches it in water...); without the station, they make do at the workstation, slower.
+       */
+      public boolean steps = true;
+      /** What they make comes out crude, common, fine, superior or a masterwork, as their skill, workshop and luck allow. */
+      public boolean quality = true;
+      /** Now and then something goes wrong (a blade warps, bread burns) and a step is done again. */
+      public boolean mishaps = true;
+      /** A player who crouches and uses the block a villager is working at lends a hand: the work goes quicker and better. */
+      public boolean helping = true;
    }
 
    /**

@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Craft extends Behavior<Villager> {
    private final boolean ordersOnly;
    private long nextLook;
+   private int stuck;
 
    public Craft(boolean ordersOnly) {
       super(ImmutableMap.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT, MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED,
@@ -94,17 +95,27 @@ public final class Craft extends Behavior<Villager> {
          return;
       }
 
-      Vec3 at = Vec3.atBottomCenterOf(site);
+      // (to the station of the step it is at: the anvil, the water, the fire; or its workstation)
+      BlockPos spot = Workshop.spot(level, v, site);
+      Vec3 at = Vec3.atBottomCenterOf(spot);
       double dx = at.x - v.getX();
       double dz = at.z - v.getZ();
       double dy = at.y - v.getY();
       if (dx * dx + dz * dz > Workshop.AT * Workshop.AT || Math.abs(dy) > 2.0) {
          if (time % 20L == 0L || !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
-            v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(site, 0.5F, 1));
+            v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(spot, 0.5F, 1));
+         }
+
+         // (a station it cannot get to, after a while: it does the step at its workstation)
+         if (!spot.equals(site) && ++this.stuck > 200) {
+            Workshop.unreachable(v, spot);
+            this.stuck = 0;
          }
 
          return;
       }
+
+      this.stuck = 0;
 
       // at its bench: it stays, and works
       v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);

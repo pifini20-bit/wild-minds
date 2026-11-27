@@ -39,6 +39,16 @@ public final class Jobs {
       Workstations.init();
       // (what each villager is making and has been asked for, saved with it)
       Objects.requireNonNull(Work.WORK);
+      // a player who crouches and uses the block a villager is working at lends it a hand
+      net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+         if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
+            && world instanceof ServerLevel level && player instanceof net.minecraft.server.level.ServerPlayer sp
+            && Workshop.help(level, sp, hit.getBlockPos())) {
+            return net.minecraft.world.InteractionResult.SUCCESS;
+         }
+
+         return net.minecraft.world.InteractionResult.PASS;
+      });
    }
 
    public static void building(@Nullable Villager v) {
