@@ -317,6 +317,11 @@ public class JobTests {
       Villager carpenter = worker(helper, a, Workstations.CARPENTER, 6, -4);
       Work.of(carpenter).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "chest", 1, 0, 1));
       boolean[] saw = new boolean[2];
+      helper.runAfterDelay(2390, () -> check(helper, false, "timed out: lumberjack " + Workshop.doing(lumberjack) + " at "
+         + helper.relativePos(lumberjack.blockPosition()) + " carries " + Work.of(lumberjack).carry() + " task " + Work.of(lumberjack).task()
+         + "; carpenter " + Workshop.doing(carpenter) + " / " + Workshop.waiting(carpenter) + " has " + Work.of(carpenter).supplies()
+         + "; grown " + level.getBlockState(grown.above()) + "; saw " + saw[0] + saw[1] + "; removed " + lumberjack.getRemovalReason() + "/"
+         + carpenter.getRemovalReason()));
       helper.onEachTick(() -> {
          saw[0] |= "Waiting for wood from " .concat(Names.of(lumberjack)).equals(Workshop.waiting(carpenter));
          saw[1] |= Work.of(carpenter).supplies().getOrDefault("wood", 0) >= 8;
@@ -378,6 +383,12 @@ public class JobTests {
 
       Work.of(leatherworker).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "bundle", 1, 0, 2));
       boolean[] saw = new boolean[2];
+      helper.runAfterDelay(2390, () -> check(helper, false, "timed out: shepherd " + Workshop.doing(shepherd) + " at "
+         + helper.relativePos(shepherd.blockPosition()) + " carries " + Work.of(shepherd).carry() + " task " + Work.of(shepherd).task() + " site "
+         + shepherd.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent() + "; leatherworker "
+         + Workshop.doing(leatherworker) + " / " + Workshop.waiting(leatherworker) + " has " + Work.of(leatherworker).supplies() + " site "
+         + leatherworker.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent() + "; sheep "
+         + flock.stream().map(sh -> helper.relativePos(sh.blockPosition()).toShortString() + (sh.isSheared() ? " shorn" : "")).toList()));
       helper.onEachTick(() -> {
          saw[0] |= flock.stream().anyMatch(net.minecraft.world.entity.animal.sheep.Sheep::isSheared);
          saw[1] |= Work.of(leatherworker).supplies().getOrDefault("wool", 0) >= 1;
@@ -411,6 +422,11 @@ public class JobTests {
       Villager miner = worker(helper, a, Workstations.MINER, -6, -4);
       Work.of(smith).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "iron_sword", 1, 0, 3));
       boolean[] saw = new boolean[1];
+      helper.runAfterDelay(2390, () -> check(helper, false, "timed out: miner " + Workshop.doing(miner) + " at " + helper.relativePos(miner.blockPosition())
+         + " carries " + Work.of(miner).carry() + " task " + Work.of(miner).task() + " site " + miner.getBrain().getMemory(
+            net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent() + "; smith " + Workshop.doing(smith) + " / " + Workshop.waiting(smith)
+         + " has " + Work.of(smith).supplies() + " site " + smith.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent()
+         + " ore " + level.getBlockState(face) + "; saw " + saw[0] + "; removed " + smith.getRemovalReason() + "/" + miner.getRemovalReason()));
       helper.onEachTick(() -> {
          String doing = Workshop.doing(miner);
          saw[0] |= doing != null && doing.equals("Mining iron");

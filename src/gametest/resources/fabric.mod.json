@@ -20,6 +20,9 @@
       "com.wildminds.test.client.BubbleClientTest",
       "com.wildminds.test.client.JobsClientTest",
       "com.wildminds.test.client.VillageClientTest"
+    ],
+    "main": [
+      "com.wildminds.test.QuietWorld"
     ]
   },
   "mixins": [

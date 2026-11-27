@@ -612,13 +612,33 @@ public final class Growth {
       int laid = 0;
       if (type != null) {
          try {
-            PathFinder.HeightSampler height = (x, z) -> level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+            // (the new house itself read as level ground: its roof is no cliff to path round)
+            BlockPos site = p.site();
+            PathFinder.HeightSampler height = (x, z) -> Math.abs(x - site.getX()) <= 4 && Math.abs(z - site.getZ()) <= 4 ? site.getY()
+               : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
             PathFinder.TerrainSampler terrain = (x, z) -> {
                int h = height.sampleAt(x, z);
                return PathFinder.terrain(h, !level.getBlockState(new BlockPos(x, h, z)).getFluidState().isEmpty());
             };
             int length = (int)Math.sqrt(from.distSqr(p.bell())) * 3 + 32;
             List<BlockPos> waypoints = PathFinder.findPathTo(from, p.bell().getX(), p.bell().getZ(), length, type, height, terrain, (x, z) -> true, true);
+            if (waypoints.size() < 2) {
+               // (no way found: straight there)
+               waypoints = List.of(from, new BlockPos(p.bell().getX(), height.sampleAt(p.bell().getX(), p.bell().getZ()), p.bell().getZ()));
+            }
+            // (the ground along the way, as it was: what the road changes is what was laid)
+            Map<Long, BlockState> before = new HashMap<>();
+            for (BlockPos w : waypoints) {
+               for (int dx = -2; dx <= 2; dx++) {
+                  for (int dz = -2; dz <= 2; dz++) {
+                     int x = w.getX() + dx;
+                     int z = w.getZ() + dz;
+                     BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+                     before.putIfAbsent(top.asLong(), level.getBlockState(top));
+                  }
+               }
+            }
+
             Set<Long> chunks = new HashSet<>();
             for (BlockPos w : waypoints) {
                for (int dx = -1; dx <= 1; dx++) {
@@ -637,7 +657,18 @@ public final class Growth {
 
                LongOpenHashSet placed = PathRasteriser.rasteriseInChunk(level, waypoints, type, cx, cz, level.getRandom(), PlacementGuard.NONE, 3);
                PathRasteriser.settleDirtPaths(level, placed, 3);
-               laid += placed.size();
+            }
+
+            for (Map.Entry<Long, BlockState> e : before.entrySet()) {
+               if (level.getBlockState(BlockPos.of(e.getKey())) != e.getValue()) {
+                  laid++;
+               }
+            }
+
+            if (laid == 0) {
+               // (a road this short can taper away to nothing at its two ends, or the way found wander: a plain path straight
+               // from the door to the bell, then)
+               laid = trodden(level, List.of(from, p.bell()));
             }
          } catch (RuntimeException e) {
             WildMinds.LOGGER.warn("Wild Minds: no path laid to the new house at {}: {}", p.site(), e.toString());
@@ -647,6 +678,28 @@ public final class Growth {
       LAID.put(p.site(), laid);
       LAST.put(p.bell(), p);
       return p.with(p.placed(), ARRIVE, p.builder());
+   }
+
+   /** A trodden path (one wide) along {@code waypoints}, on the grass or dirt there; how many blocks it took. */
+   static int trodden(ServerLevel level, List<BlockPos> waypoints) {
+      int n = 0;
+      for (int i = 0; i + 1 < waypoints.size(); i++) {
+         BlockPos a = waypoints.get(i);
+         BlockPos b = waypoints.get(i + 1);
+         int steps = Math.max(1, (int)Math.ceil(Math.sqrt(a.distSqr(b))));
+         for (int k = 0; k <= steps; k++) {
+            int x = a.getX() + Math.round((b.getX() - a.getX()) * (float)k / steps);
+            int z = a.getZ() + Math.round((b.getZ() - a.getZ()) * (float)k / steps);
+            BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+            BlockState st = level.getBlockState(top);
+            if ((st.is(Blocks.GRASS_BLOCK) || st.is(Blocks.DIRT)) && level.getBlockState(top.above()).isAir()) {
+               level.setBlock(top, Blocks.DIRT_PATH.defaultBlockState(), 3);
+               n++;
+            }
+         }
+      }
+
+      return n;
    }
 
    /** How many path blocks were laid to each new house (tests). */

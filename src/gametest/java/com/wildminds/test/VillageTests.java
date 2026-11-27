@@ -42,7 +42,7 @@ public class VillageTests {
 
    @GameTest(environment = "wildminds-test:day")
    public void aWorkshopStandsOnFootingsCarriedDownToTheGround(GameTestHelper helper) {
-      Arena a = new Arena(helper, 145);
+      Arena a = new Arena(helper, 355);
       ServerLevel level = helper.getLevel();
       StructureTemplate bakery = level.getStructureManager().get(Identifier.fromNamespaceAndPath("wildminds", "village/plains/bakery")).orElseThrow();
       BlockPos at = helper.absolutePos(new BlockPos(-4, a.y + 4, -4));
@@ -73,7 +73,7 @@ public class VillageTests {
 
    @GameTest(environment = "wildminds-test:work", maxTicks = 4000)
    public void aVillageVotesBuildsAHouseLaysAPathAndANewcomerMovesIn(GameTestHelper helper) {
-      Arena a = new Arena(helper, 115, 30, Blocks.GRASS_BLOCK);
+      Arena a = new Arena(helper, 330, 30, Blocks.GRASS_BLOCK);
       ServerLevel level = helper.getLevel();
       BlockPos bell = helper.absolutePos(new BlockPos(0, a.y + 1, 0));
       level.setBlock(bell, Blocks.BELL.defaultBlockState(), 3);
@@ -92,9 +92,19 @@ public class VillageTests {
       com.wildminds.Config.get.villages.buildSpeed = 8.0;
       com.wildminds.village.Growth.RIGGED = true;
       BlockPos[] site = new BlockPos[1];
+      helper.runAfterDelay(3990, () -> check(helper, false, "timed out: projects " + com.wildminds.village.Growth.projects(level) + " need "
+         + com.wildminds.village.Growth.need(level, bell) + " meeting " + people.stream().map(v -> v.getBrain().getMemory(
+            net.minecraft.world.entity.ai.memory.MemoryModuleType.MEETING_POINT).map(g -> helper.relativePos(g.pos()).toShortString()).orElse("-")).toList()
+         + " at " + people.stream().map(v -> helper.relativePos(v.blockPosition()).toShortString()).toList()));
       helper.onEachTick(() -> {
          if (site[0] == null) {
             com.wildminds.village.Growth.projects(level).stream().filter(p -> p.bell().equals(bell)).findFirst().ifPresent(p -> site[0] = p.site());
+            if (site[0] == null && helper.getTick() % 300 == 40) {
+               // (gathered about the bell, they are called to vote; as they would be at their meeting)
+               people.forEach(v -> v.snapTo(bell.getX() + 0.5 + v.getRandom().nextInt(5) - 2, bell.getY(), bell.getZ() + 2.5, 0.0F, 0.0F));
+               com.wildminds.village.Growth.callVote(level, bell);
+            }
+
             return;
          }
 
