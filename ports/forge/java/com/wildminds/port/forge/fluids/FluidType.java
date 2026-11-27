@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -147,7 +147,7 @@ public class FluidType {
 
     public int getLightLevel() { return this.lightLevel; }
     public int getLightLevel(FluidStack stack) { return getLightLevel(); }
-    public int getLightLevel(FluidState state, BlockAndTintGetter getter, BlockPos pos) { return getLightLevel(); }
+    public int getLightLevel(FluidState state, BlockGetter getter, BlockPos pos) { return getLightLevel(); }
     public int getDensity() { return this.density; }
     public int getDensity(FluidStack stack) { return getDensity(); }
     public int getTemperature() { return this.temperature; }

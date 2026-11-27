@@ -48,5 +48,21 @@
     "StirDrem (Overgeared)",
     "Otectus (Immersive Smithing)",
     "SlimeKnights (Tinkers' Construct textures)"
-  ]
+  ],
+  "custom": {
+    "loom:injected_interfaces": {
+      "net/minecraft/world/item/Item": [
+        "com/wildminds/port/forge/common/extensions/IForgeItem"
+      ],
+      "net/minecraft/world/level/block/entity/BlockEntity": [
+        "com/wildminds/port/forge/common/capabilities/ICapabilityProvider"
+      ],
+      "net/minecraft/world/entity/Entity": [
+        "com/wildminds/port/forge/common/capabilities/ICapabilityProvider"
+      ],
+      "net/minecraft/world/item/ItemStack": [
+        "com/wildminds/port/forge/common/capabilities/ICapabilityProvider"
+      ]
+    }
+  }
 }

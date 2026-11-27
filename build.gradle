@@ -9,31 +9,23 @@ base {
 	archivesName = project.archives_base_name
 }
 
-loom {
-	// common code in src/main, the client's (its bubbles) in src/client
-	splitEnvironmentSourceSets()
-
-	mods {
-		"wildminds" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
-}
-
-// Ported mods merged into the Wild Minds jar, each under its own packages and namespace (see ports/*/LICENSE).
-// They mix client and common code the way their own unsplit builds do, so they compile with the client source set
-// (against the whole game); everything still ships in the one jar and client classes load only on the client.
+// One source set for everything (Wild Minds' common code, its client in src/client, and the ported mods): the Forge
+// mods were written against the whole game, and the interfaces the port injects into vanilla classes (IForgeItem...)
+// name client types. Client classes still load only on the client.
 sourceSets {
-	client {
+	main {
+		java.srcDir 'src/client/java'
+		resources.srcDir 'src/client/resources'
 		java.srcDir 'ports/overgeared/java'
 		resources.srcDir 'ports/overgeared/resources'
 		java.srcDir 'ports/immersive_smithing/java'
 		resources.srcDir 'ports/immersive_smithing/resources'
+		// the Forge shim (ports/forge) is always built: fabric.mod.json injects its interfaces into vanilla classes
+		java.srcDir 'ports/forge/java'
+		resources.srcDir 'ports/forge/resources'
 		// Tinkers' Construct and Mantle (ports/tconstruct, ports/mantle) are being ported in stages; until a stage works they
 		// are only compiled with -Ptconstruct, so the default build stays green
 		if (project.hasProperty('tconstruct')) {
-			java.srcDir 'ports/forge/java'
 			java.srcDir 'ports/mantle/java'
 			resources.srcDir 'ports/mantle/resources'
 			// stage 1: common code only; the client side follows once 26.2's model and screen APIs are bridged
@@ -61,10 +53,13 @@ fabricApi {
 }
 
 dependencies {
-	clientCompileOnly "com.google.code.findbugs:jsr305:3.0.2"
+	compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+	// The Forge shim's event bus resolves lambda listeners' event types as Forge does (typetools, Apache-2.0, bundled)
+	implementation "net.jodah:typetools:0.6.3"
+	include "net.jodah:typetools:0.6.3"
 	// Mantle and Tinkers' Construct use Lombok
-	clientCompileOnly "org.projectlombok:lombok:1.18.42"
-	clientAnnotationProcessor "org.projectlombok:lombok:1.18.42"
+	compileOnly "org.projectlombok:lombok:1.18.42"
+	annotationProcessor "org.projectlombok:lombok:1.18.42"
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
