@@ -11,7 +11,17 @@
     "BlockEntityMixin",
     "LootTableMixin",
     "LootPoolMixin",
-    "SimpleJsonResourceReloadListenerMixin"
+    "SimpleJsonResourceReloadListenerMixin",
+    "LivingEntityEventsMixin",
+    "PlayerEventsMixin",
+    "ServerPlayerEventsMixin",
+    "ServerPlayerGameModeMixin",
+    "ServerLevelEventsMixin",
+    "ProjectileEventsMixin",
+    "ResultSlotMixin",
+    "BlockDestroyProgressMixin",
+    "ItemStackExtensionMixin",
+    "EnchantmentHelperMixin"
   ],
   "client": [],
   "injectors": {

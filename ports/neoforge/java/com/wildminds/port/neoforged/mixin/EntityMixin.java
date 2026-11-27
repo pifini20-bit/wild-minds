@@ -7,6 +7,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -64,5 +67,16 @@ public abstract class EntityMixin implements IEntityExtension {
     @Inject(method = "load", at = @At("TAIL"))
     private void neoport$loadPersistent(ValueInput input, CallbackInfo ci) {
         input.read("NeoForgeData", CompoundTag.CODEC).ifPresent(tag -> neoport$persistentData = tag);
+    }
+
+    /** NeoForge: drops spawned while captured (death loot, shearing) go to the capture list instead of the level. */
+    @WrapOperation(method = "spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/entity/item/ItemEntity;",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
+    private boolean neoport$captureDrop(ServerLevel level, Entity entity, Operation<Boolean> original) {
+        if (neoport$captureDrops != null && entity instanceof ItemEntity item) {
+            neoport$captureDrops.add(item);
+            return true;
+        }
+        return original.call(level, entity);
     }
 }

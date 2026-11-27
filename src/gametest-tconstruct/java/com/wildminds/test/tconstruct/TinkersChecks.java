@@ -73,8 +73,8 @@ public final class TinkersChecks {
         });
     }
 
-    /** A tinker station puts an iron pick head, tool handle and tool binding together into an iron pickaxe. */
-    public static void stationBuildsAPickaxe(GameTestHelper helper) {
+    /** Builds an iron pickaxe in a tinker station placed at relative (2, 2, 2). */
+    static ItemStack ironPickaxe(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
         level.setBlock(at, slimeknights.tconstruct.tables.TinkerTables.tinkerStation.get().defaultBlockState(), 3);
@@ -86,36 +86,62 @@ public final class TinkersChecks {
         station.setItem(slot + 1, slimeknights.tconstruct.tools.TinkerToolParts.toolHandle.get().withMaterial(iron));
         station.setItem(slot + 2, slimeknights.tconstruct.tools.TinkerToolParts.toolBinding.get().withMaterial(iron));
         ItemStack result = station.calcResult(null);
-        if (!result.is(slimeknights.tconstruct.tools.TinkerTools.pickaxe.get())) {
-            long recipes = level.getServer().getRecipeManager().getRecipes().stream()
-                    .filter(h -> h.value().getType() == slimeknights.tconstruct.library.recipe.TinkerRecipeTypes.TINKER_STATION.get()).count();
-            var definition = slimeknights.tconstruct.library.tools.definition.ToolDefinitionLoader.getInstance();
-            String error;
-            try {
-                var f = station.getClass().getDeclaredField("currentError");
-                f.setAccessible(true);
-                error = String.valueOf(f.get(station));
-                var w = station.getClass().getDeclaredField("inventoryWrapper");
-                w.setAccessible(true);
-                Object wrapper = w.get(station);
-                var pick = level.getServer().getRecipeManager().getRecipes().stream()
-                        .filter(h -> h.id().identifier().getPath().equals("tools/building/pickaxe")).findFirst().orElse(null);
-                var input = (net.minecraft.world.item.crafting.RecipeInput) wrapper;
-                error += "; pickaxe recipe " + (pick == null ? "missing" : pick.value().getClass().getSimpleName() + " matches "
-                        + ((slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe) pick.value()).matches((slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationContainer) wrapper, level))
-                        + "; input size " + input.size() + " empty " + input.isEmpty()
-                        + "; parts " + ((slimeknights.tconstruct.library.recipe.tinkerstation.building.ToolBuildingRecipe) pick.value()).getToolParts();
-            } catch (ReflectiveOperationException e) {
-                error = e.toString();
-            }
-            helper.fail("the station makes a pickaxe (made " + result + "; " + recipes + " station recipes; error " + error
-                    + "; pickaxe parts " + slimeknights.tconstruct.tools.ToolDefinitions.PICKAXE.getData() + ")");
-        }
+        helper.assertTrue(result.is(slimeknights.tconstruct.tools.TinkerTools.pickaxe.get()), "the station makes a pickaxe (made " + result
+                + "; pickaxe definition " + slimeknights.tconstruct.tools.ToolDefinitions.PICKAXE.getData() + ")");
+        level.removeBlock(at, false);
+        return result;
+    }
+
+    /** A tinker station puts an iron pick head, tool handle and tool binding together into an iron pickaxe. */
+    public static void stationBuildsAPickaxe(GameTestHelper helper) {
+        ItemStack result = ironPickaxe(helper);
         var tool = slimeknights.tconstruct.library.tools.nbt.ToolStack.from(result);
+        var iron = slimeknights.tconstruct.tools.data.material.MaterialIds.iron;
         helper.assertTrue(tool.getMaterials().size() == 3 && tool.getMaterial(0).getId().equals(iron), "the pickaxe is made of iron (" + tool.getMaterials() + ")");
         Integer durability = result.get(net.minecraft.core.component.DataComponents.MAX_DAMAGE);
         helper.assertTrue(durability != null && durability > 0, "the pickaxe has durability (" + durability + ")");
         helper.succeed();
+    }
+
+    /** The iron pickaxe mines stone much faster than a bare hand, and can harvest iron ore. */
+    public static void pickaxeMinesStone(GameTestHelper helper) {
+        ItemStack pickaxe = ironPickaxe(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos stone = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlock(stone, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        var player = com.wildminds.test.TestPlayers.inLevel(helper, net.minecraft.world.level.GameType.SURVIVAL, 1.5, 2, 3.5);
+        var state = level.getBlockState(stone);
+        float hand = state.getDestroyProgress(player, level, stone);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pickaxe);
+        float withPick = state.getDestroyProgress(player, level, stone);
+        helper.assertTrue(withPick > hand * 4, "the pickaxe mines stone faster (hand " + hand + ", pickaxe " + withPick + ")");
+        helper.assertTrue(player.hasCorrectToolForDrops(net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState()), "the iron pickaxe harvests iron ore");
+        helper.succeed();
+    }
+
+    /** Hitting a zombie with the pickaxe hurts it and wears the tool; killing it drops its loot through the drops event. */
+    public static void pickaxeFightsAZombie(GameTestHelper helper) {
+        ItemStack pickaxe = ironPickaxe(helper);
+        ServerLevel level = helper.getLevel();
+        var player = com.wildminds.test.TestPlayers.inLevel(helper, net.minecraft.world.level.GameType.SURVIVAL, 1.5, 2, 1.5);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pickaxe);
+        var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 2));
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        zombie.setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 2.0F);
+        float before = zombie.getHealth();
+        player.resetAttackStrengthTicker();
+        for (int i = 0; i < 40; i++) player.tick();
+        player.attack(zombie);
+        float after = zombie.getHealth();
+        helper.assertTrue(after < before, "the pickaxe hurts the zombie (health " + before + " -> " + after + ")");
+        ItemStack held = player.getMainHandItem();
+        helper.assertTrue(held.getDamageValue() > 0, "attacking wears the pickaxe (damage " + held.getDamageValue() + ")");
+        zombie.hurtServer(level, level.damageSources().playerAttack(player), 1000);
+        helper.assertTrue(zombie.isDeadOrDying(), "the zombie dies");
+        helper.succeedWhen(() -> {
+            var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(8));
+            helper.assertTrue(items.stream().anyMatch(e -> e.getItem().is(Items.LEATHER_HELMET)), "the zombie dropped its helmet (items " + items + ")");
+        });
     }
 
     private TinkersChecks() {}

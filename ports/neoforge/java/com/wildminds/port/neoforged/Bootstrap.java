@@ -97,6 +97,19 @@ public final class Bootstrap implements ModInitializer {
         Map<EntityType<? extends LivingEntity>, AttributeSupplier> attributes = new HashMap<>();
         ModLoader.postModEvent(c -> new EntityAttributeCreationEvent(attributes));
         attributes.forEach((type, supplier) -> FabricDefaultAttributeRegistry.register(type, supplier));
+        // NeoForge: EntityAttributeModificationEvent adds attributes to existing types (Tinkers adds its own to every living entity)
+        Map<EntityType<? extends LivingEntity>, net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder> additions = new HashMap<>();
+        ModLoader.postModEvent(c -> new com.wildminds.port.neoforged.neoforge.event.entity.EntityAttributeModificationEvent(additions));
+        additions.forEach((type, added) -> {
+            Map<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, Double> values = new java.util.LinkedHashMap<>();
+            if (net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(type)) {
+                net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(type).instances.forEach((attribute, instance) -> values.put(attribute, instance.getBaseValue()));
+            }
+            added.build().instances.forEach((attribute, instance) -> values.put(attribute, instance.getBaseValue()));
+            var merged = net.minecraft.world.entity.ai.attributes.AttributeSupplier.builder();
+            values.forEach(merged::add);
+            FabricDefaultAttributeRegistry.register(type, merged);
+        });
 
         RegisterCapabilitiesEvent capabilities = new RegisterCapabilitiesEvent();
         ModLoader.postModEvent(c -> capabilities);
@@ -110,6 +123,7 @@ public final class Bootstrap implements ModInitializer {
                 com.wildminds.port.neoforged.neoforge.server.command.ModIdArgument.class,
                 net.minecraft.commands.synchronization.SingletonArgumentInfo.contextFree(com.wildminds.port.neoforged.neoforge.server.command.ModIdArgument::modIdArgument));
         bridgeServerEvents();
+        bridgeGameplayEvents();
         // NeoForge's game bus holds events until mod loading is done (FML starts it)
         NeoForge.EVENT_BUS.start();
         ModLoader.postModEvent(c -> new FMLLoadCompleteEvent(c, DeferredWorkQueue.INSTANCE));
@@ -142,6 +156,42 @@ public final class Bootstrap implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         });
+    }
+
+    /** Fabric's interaction and player events, as NeoForge's game events (the rest are fired by the port's mixins). */
+    private static void bridgeGameplayEvents() {
+        var bus = NeoForge.EVENT_BUS;
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (hit != null) {
+                var specific = bus.post(new com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific(player, hand, entity, hit.getLocation().subtract(entity.position())));
+                return specific.isCanceled() ? specific.getCancellationResult() : net.minecraft.world.InteractionResult.PASS;
+            }
+            var event = bus.post(new com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract(player, hand, entity));
+            return event.isCanceled() ? event.getCancellationResult() : net.minecraft.world.InteractionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            var event = bus.post(new com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
+            return event.isCanceled() ? event.getCancellationResult() : net.minecraft.world.InteractionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, face) -> {
+            var event = bus.post(new com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(player, pos, face,
+                    com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START));
+            return event.isCanceled() ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS;
+        });
+        // AttackEntityEvent is posted from Player.attack by the port's mixin, like NeoForge does
+        ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, from, to) ->
+                bus.post(new com.wildminds.port.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent(entity, slot, from, to)));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) ->
+                bus.post(new PlayerEvent.Clone(newPlayer, oldPlayer, !alive)));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
+                bus.post(new PlayerEvent.PlayerRespawnEvent(newPlayer, alive)));
+        net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) ->
+                bus.post(new PlayerEvent.PlayerChangedDimensionEvent(player, from.dimension(), to.dimension())));
+        net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((entity, player) ->
+                bus.post(new PlayerEvent.StartTracking(player, entity)));
+        net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents.TAGS_LOADED.register((registries, client) ->
+                bus.post(client ? new com.wildminds.port.neoforged.neoforge.event.TagsUpdatedEvent.ClientPacketReceived(registries, false)
+                        : new com.wildminds.port.neoforged.neoforge.event.TagsUpdatedEvent.ServerDataLoad(null, registries)));
     }
 
     @Override

@@ -100,6 +100,24 @@ public class TinkersTests {
       checks("stationBuildsAPickaxe", helper);
    }
 
+   @GameTest(environment = "wildminds-test:work", maxTicks = 40)
+   public void aTinkersPickaxeMinesStoneFasterThanAHand(GameTestHelper helper) throws Exception {
+      if (!ported()) {
+         helper.succeed();
+         return;
+      }
+      checks("pickaxeMinesStone", helper);
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 100)
+   public void aTinkersPickaxeHurtsAndKillsAZombie(GameTestHelper helper) throws Exception {
+      if (!ported()) {
+         helper.succeed();
+         return;
+      }
+      checks("pickaxeFightsAZombie", helper);
+   }
+
    /** Runs a check from src/gametest-tconstruct (compiled only with the port). */
    static void checks(String name, GameTestHelper helper) throws Exception {
       try {
