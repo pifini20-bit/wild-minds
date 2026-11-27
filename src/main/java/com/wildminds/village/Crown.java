@@ -750,6 +750,11 @@ public final class Crown {
       HEIRS.remove(k);
    }
 
+   /** Tests: {@code s} made its kingdom's capital (its court otherwise as it was). */
+   public static void capital(ServerLevel level, Realm.Settlement s) {
+      put(level, court(level, s.realm()).withCapital(s.id()));
+   }
+
    /** Tests: forgets the ceremonies under way at {@code bell}. */
    public static void forget(BlockPos bell) {
       CEREMONIES.removeIf(c -> c.bell.equals(bell));

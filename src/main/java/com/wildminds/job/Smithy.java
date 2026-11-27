@@ -253,6 +253,8 @@ public final class Smithy {
          facing = Direction.NORTH;
       }
 
+      // (nobody where it goes: whoever stands there, the builder too, steps aside first, never built into it)
+      stepAside(level, at);
       level.setBlock(at, state(block, facing), 3);
       level.playSound(null, at, block.defaultBlockState().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
       level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 8, 0.4, 0.3, 0.4,
@@ -270,6 +272,28 @@ public final class Smithy {
       // (anything more it lacks: looked for again straight away)
       w.buildLooked = level.getGameTime() - LOOK - 1L;
       w.save();
+   }
+
+   /** Whoever stands at {@code at} (a villager, an animal, a player) moved to a free place beside it: room to stand, firm below. */
+   static void stepAside(ServerLevel level, BlockPos at) {
+      for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+         new net.minecraft.world.phys.AABB(at), net.minecraft.world.entity.LivingEntity::isAlive)) {
+         BlockPos to = null;
+         for (int r = 1; r <= 3 && to == null; r++) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+               BlockPos p = at.relative(d, r);
+               if (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                  && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) {
+                  to = p;
+                  break;
+               }
+            }
+         }
+
+         if (to != null) {
+            e.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+         }
+      }
    }
 
    static void stop(Villager v, Work w) {

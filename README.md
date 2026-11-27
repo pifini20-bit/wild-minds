@@ -10,6 +10,47 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## Structure library (2.2)
+
+Wild Minds now has a library of buildings made outside the game: in a builder like Bloxelizer, with a schematic mod, or with structure blocks. Villages use them:
+- **New villages:** the library's homes and workshops appear among the game's own houses, in all five village styles.
+- **Growing villages build from it:**
+  - **A family home:** one with beds for both newlyweds, or a home for someone with no bed.
+  - **A workshop for a trade they have nobody of:** once a village has five grown villagers, it builds the workshop for a trade it lacks and sends for a worker ("We've no baker in this village. Shall we build a bakery, and send word for a baker?"). A traveller then comes and takes up the work. Wild Minds' own five workshops count too, so this works before you've added anything.
+  - **Town buildings:** once a settlement has grown into a town ("We're a town now, and a town wants a tavern"), it builds each of the library's town buildings in turn.
+  - **A hall for the Sovereign:** a kingdom's capital builds the library's capital building ("Our Sovereign holds court in a cottage!"). The Sovereign thanks the builders when it's done.
+- **Building them:** everything from 2.1 still applies. The house's wood and stone are real, neighbours help, the builders work from outside the walls, and the beds are kept for whoever the house is for. Status tags and `/wildminds village` name the building ("Building a tavern (40%)").
+- **Empty library:** villages build as before, and only the workshop-for-a-missing-trade reason is new.
+
+Turn it off with `villages.library`.
+
+**Adding a build.**
+1. **Make it** in Bloxelizer (or any builder) and export it for Java Edition as a `.schem` (Sponge schematic), `.litematic` or `.nbt` (structure file). Bedrock's `.mcstructure` and old MCEdit `.schematic` files aren't read.
+2. **Give it:**
+   - a door in its front wall;
+   - beds in a home (two or more for a family home);
+   - a workstation in a workshop (its trade is taken from it).
+
+   Build it standing on its floor, and keep it under about 24 blocks wide if you want it among a village's streets.
+3. **Check the builder's terms** allow you to use what it makes in a mod. Wild Minds is MIT-licensed.
+4. **Add it:** upload the file to me, or run the tool yourself:
+
+   ```
+   python3 tools/library.py add family_house.schem --kind home --title "family house"
+   python3 tools/library.py add tavern.litematic --kind town
+   python3 tools/library.py add great_hall.schem --kind capital --title "great hall"
+   python3 tools/library.py add smithy.nbt --kind workshop
+   python3 tools/library.py list
+   ```
+
+**What the tool does.** It turns the export into a village piece:
+- trims it, and finds the front door (give it with `--door X,Y,Z`, or a side with `--front`, if it can't);
+- adds a doorstep that joins the village streets, a footing that's carried down to the ground on slopes, and, for homes and workshops, a villager who comes with it;
+- makes it in all five village styles. Its main wood becomes oak (plains), spruce (taiga and snowy) or acacia (savanna), and in the desert it becomes sandstone with jungle doors and fences. `--keep-materials` keeps it as built, and `--styles` limits it to some styles.
+- writes the building into `src/main/resources/data/wildminds/structure/library/` and a short description of it (kind, title, beds, trade, size, door) into `data/wildminds/library/`.
+
+A datapack can add to the library the same way.
+
 ## Natural progress: villagers and villages (2.1)
 
 **Villagers learn by doing.** A villager gets better at its trade by working at it, not only by trading with you:
@@ -449,6 +490,7 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `villages.workshopWeight` | `2` | How often a workshop is chosen for a house (the game's own houses weigh 2 or 3) |
 | `villages.growth` | `true` | Villages vote to build a house when they need a worker, build it, and a newcomer arrives |
 | `villages.buildSpeed` | `1.0` | How fast a house goes up |
+| `villages.library` | `true` | The structure library: its homes and workshops in new villages; growing villages build its homes, workshops for missing trades, town buildings and a capital's hall |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
 
@@ -480,7 +522,7 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build`. That also runs the 63 server game tests, which cover:
+The project builds on its own with `./gradlew build`. That also runs the 66 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
@@ -492,6 +534,7 @@ The project builds on its own with `./gradlew build`. That also runs the 63 serv
 - the counter's options: leather dyed, wool, a bed and a shield coloured, a name engraved; prices with your materials, a master's care and an enchantment; requests cleaned to what can be done; an order made from the player's own iron (taken, and all given back when called off), enchanted no higher than the villager can (Sharpness II asked as V from a journeyman), made without waiting on anyone, and collected with its enchantment, engraving and maker's mark;
 - village life: an armourer with no anvil or water builds both by its blast furnace from its own iron; a child watches a worker and learns its trade, a grown child who watched long enough takes up the trade as a journeyman with a journeyman's trades, and a novice working by a master rises a level; on market day a baker sets up a stall by the bell, sells a quarter cheaper, and a wandering trader buys from it;
 - families, meals and requests: two good friends court and marry at the bell (a neighbour comes to the wedding), share a family name, and say to whom when asked; a baby born to two villagers knows them as its parents, takes their name, and its parents run to it when it is hurt and are angry with whoever did it; meals eat into the baker's shelf, a bare shelf leaves a villager hungry until it is fed; a smith short of iron nobody brings asks for exactly what its order needs, takes it when handed it, and pays;
+- the structure library, with four test builds (`tools/fixtures.py` writes them as a builder would export them, one in each format the importer reads, and runs them through it; they're only in the tests): it's read, each build made in all five styles (sandstone in the desert) with its doorstep joined to the streets; its homes and workshops are among the game's village houses, its town and capital buildings aren't; a capital builds its Sovereign the hall, then, a town, its tavern, and then wants for nothing more; a village of five with nobody of a trade builds that trade's workshop, with its workstation in it, and a traveller comes for the work;
 - natural progress: a novice baker gets better by baking, with no trade at all, rises to apprentice the game's own way (it glows, has an apprentice's trades and remembers it), and doesn't rise again the same day however much more it knows; a toolsmith with its shelf full works a practice piece between jobs and is the better for it, with nothing added to its shelf; newlyweds with no home get one built, by a carpenter who waits for the lumberjack's wood, with the couple lending a hand, and move in, each to a bed of it (a second bed put in for them);
 - settlements and the crown: a bell is a named settlement of its land's kingdom (a hamlet, village, town or city by how many live there), another bell of the same town is of it and a far one is not, a player coming in is shown it, and its villagers say where they live; a capital of seven crowns its master smith Sovereign at the bell with a Hand and a Commander, its status tag says so, anyone says who rules, a stranger asking to be knighted is told to serve first while a friend of the crown is knighted and pays less after, and when the Sovereign dies the Hand is crowned and a market day decreed opens the capital's market;
 - villages: each village style's houses include the five workshops; a workshop placed over a drop stands on its stone footings carried down to the ground; a village with a spare workstation, nobody jobless and no spare bed votes, builds a cottage with its door toward the bell, lays a path to it, and a newcomer comes;

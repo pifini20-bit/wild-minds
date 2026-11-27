@@ -194,6 +194,13 @@ public final class Realm {
       return true;
    }
 
+   /** Tests: {@code id}'s size set to {@code rank} (as if counted so). */
+   public static void rank(ServerLevel level, UUID id, String rank) {
+      List<Settlement> all = new ArrayList<>(settlements(level));
+      all.replaceAll(s -> s.id().equals(id) ? s.withRank(rank) : s);
+      save(level, all, saved(level).courts());
+   }
+
    /** Settlements that have grown (tests): by id, into what. */
    public static final Map<UUID, String> GREW = new HashMap<>();
 

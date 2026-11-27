@@ -95,7 +95,7 @@ public final class Growth {
     * why it is built, for whom, and (for work going begging) the trade wanted.
     */
    public record Project(BlockPos bell, BlockPos site, String style, int turns, int placed, String stage, Optional<UUID> builder, String why,
-      List<UUID> movers, String trade) {
+      List<UUID> movers, String trade, String piece) {
       static final Codec<Project> CODEC = RecordCodecBuilder.create(i -> i.group(
          BlockPos.CODEC.fieldOf("bell").forGetter(Project::bell),
          BlockPos.CODEC.fieldOf("site").forGetter(Project::site),
@@ -106,37 +106,121 @@ public final class Growth {
          UUIDUtil.CODEC.optionalFieldOf("builder").forGetter(Project::builder),
          Codec.STRING.optionalFieldOf("why", "work").forGetter(Project::why),
          UUIDUtil.CODEC.listOf().optionalFieldOf("movers", List.of()).forGetter(Project::movers),
-         Codec.STRING.optionalFieldOf("trade", "").forGetter(Project::trade)
+         Codec.STRING.optionalFieldOf("trade", "").forGetter(Project::trade),
+         Codec.STRING.optionalFieldOf("piece", "").forGetter(Project::piece)
       ).apply(i, Project::new));
 
       Project with(int placed, String stage, Optional<UUID> builder) {
-         return new Project(this.bell, this.site, this.style, this.turns, placed, stage, builder, this.why, this.movers, this.trade);
+         return new Project(this.bell, this.site, this.style, this.turns, placed, stage, builder, this.why, this.movers, this.trade, this.piece);
       }
+   }
+
+   /**
+    * What a project builds: its template, its size, its doorstep (in the template: where it joins the street) and which way
+    * its door looks out, its beds, and what it is called. A building of the library ({@link Library}), one of Wild Minds'
+    * own workshops ("workshop:bakery"), or else the settler's cottage ("").
+    */
+   public record Piece(Identifier template, net.minecraft.core.Vec3i size, BlockPos door, net.minecraft.core.Direction front, int beds, String title,
+      String trade) {
+   }
+
+   /** Wild Minds' own workshops, with their trades (a village lacking one may build it). */
+   static final Map<String, String> WORKSHOPS = Map.of("bakery", "wildminds:baker", "carpentry", "wildminds:carpenter", "apiary", "wildminds:beekeeper",
+      "miners_hut", "wildminds:miner", "lumber_camp", "wildminds:lumberjack");
+   static final Map<String, String> WORKSHOP_TITLES = Map.of("bakery", "bakery", "carpentry", "carpenter's workshop", "apiary", "apiary", "miners_hut",
+      "miner's hut", "lumber_camp", "lumber camp");
+
+   /** The piece called {@code name} in {@code style} (the settler's cottage if there is no such piece in it). */
+   public static Piece piece(ServerLevel level, String style, String name) {
+      if (name.startsWith("workshop:")) {
+         String house = name.substring("workshop:".length());
+         if (WORKSHOPS.containsKey(house)) {
+            Identifier id = Identifier.fromNamespaceAndPath("wildminds", "village/" + style + "/" + house);
+            return new Piece(id, size(level, id), new BlockPos(0, 0, 4), net.minecraft.core.Direction.WEST, 1, WORKSHOP_TITLES.get(house),
+               WORKSHOPS.get(house));
+         }
+      } else if (!name.isEmpty()) {
+         Library.Entry e = Library.byName(name);
+         if (e != null && e.styles().contains(style)) {
+            return new Piece(e.template(style), new net.minecraft.core.Vec3i(e.size()[0], e.size()[1], e.size()[2]), e.door(), e.front(), e.beds(), e.title(),
+               e.trade());
+         }
+      }
+
+      Identifier id = Identifier.fromNamespaceAndPath("wildminds", "village/" + style + "/settler");
+      return new Piece(id, size(level, id), new BlockPos(0, 0, 4), net.minecraft.core.Direction.WEST, 1, "house", "");
+   }
+
+   static Piece piece(ServerLevel level, Project p) {
+      return piece(level, p.style(), p.piece());
+   }
+
+   static net.minecraft.core.Vec3i size(ServerLevel level, Identifier id) {
+      return level.getStructureManager().get(id).map(StructureTemplate::getSize).orElse(new net.minecraft.core.Vec3i(9, 8, 9));
+   }
+
+   /** Half its width (the larger way): how far from its middle it reaches. */
+   static int half(Piece pc) {
+      return Math.max(pc.size().getX(), pc.size().getZ()) / 2;
+   }
+
+   /** How it is placed: turned, about its middle. */
+   static StructurePlaceSettings placing(Piece pc, int turns) {
+      return new StructurePlaceSettings().setRotation(Rotation.values()[turns & 3]).setRotationPivot(new BlockPos(pc.size().getX() / 2, 0,
+         pc.size().getZ() / 2));
+   }
+
+   /** Where its template's corner goes, for {@code site} its middle. */
+   static BlockPos origin(Piece pc, BlockPos site) {
+      return site.offset(-pc.size().getX() / 2, 0, -pc.size().getZ() / 2);
    }
 
    /** Why a village would build, and for whom (those who would move in), and for work going begging, its workstation's kind. */
-   public record Need(String why, @Nullable Holder<PoiType> site, List<Villager> movers) {
-      /** The trade wanted ("librarian"), for work going begging; "" otherwise. */
+   public record Need(String why, @Nullable Holder<PoiType> site, List<Villager> movers, String piece) {
+      Need(String why, @Nullable Holder<PoiType> site, List<Villager> movers) {
+         this(why, site, movers, "");
+      }
+
+      /** The trade wanted ("librarian"), for work going begging or a workshop for a trade it lacks; "" otherwise. */
       public String trade() {
-         if (this.site == null) {
-            return "";
+         if (this.site != null) {
+            return BuiltInRegistries.VILLAGER_PROFESSION.listElements().filter(p -> !p.is(VillagerProfession.NONE) && p.value().heldJobSite().test(this.site))
+               .findFirst().map(p -> p.key().identifier().getPath().replace('_', ' ')).orElse("");
          }
 
-         return BuiltInRegistries.VILLAGER_PROFESSION.listElements().filter(p -> !p.is(VillagerProfession.NONE) && p.value().heldJobSite().test(this.site))
-            .findFirst().map(p -> p.key().identifier().getPath().replace('_', ' ')).orElse("");
+         String t = this.piece.startsWith("workshop:") ? WORKSHOPS.getOrDefault(this.piece.substring("workshop:".length()), "")
+            : Library.byName(this.piece) != null ? Library.byName(this.piece).trade() : "";
+         return t.isEmpty() ? "" : t.substring(t.indexOf(':') + 1).replace('_', ' ');
+      }
+
+      /** What it would build, called ("bakery", "tavern"), if it is set already. */
+      String title() {
+         if (this.piece.startsWith("workshop:")) {
+            return WORKSHOP_TITLES.getOrDefault(this.piece.substring("workshop:".length()), "workshop");
+         }
+
+         Library.Entry e = Library.byName(this.piece);
+         return e == null ? "house" : e.title();
       }
    }
 
-   /** Why: newlyweds with no home of their own; work going begging; someone without a bed. */
+   /**
+    * Why: newlyweds with no home of their own; work going begging; someone without a bed; a trade the village has
+    * nobody of (its workshop); a town's buildings, once it is a town; a hall for its Sovereign, once it is the capital.
+    */
    public static final String WED = "newlyweds";
    public static final String WORK = "work";
    public static final String CROWDED = "crowded";
+   public static final String TRADE = "trade";
+   public static final String CIVIC = "civic";
+   public static final String HALL = "hall";
 
    /** What a world's villages are building, and when each last voted (game day). */
-   public record Saved(List<Project> projects, Map<String, Long> voted) {
+   public record Saved(List<Project> projects, Map<String, Long> voted, Map<String, List<String>> built) {
       static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
          Project.CODEC.listOf().optionalFieldOf("projects", List.of()).forGetter(Saved::projects),
-         Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("voted", Map.of()).forGetter(Saved::voted)
+         Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("voted", Map.of()).forGetter(Saved::voted),
+         Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()).optionalFieldOf("built", Map.of()).forGetter(Saved::built)
       ).apply(i, Saved::new));
    }
 
@@ -176,11 +260,26 @@ public final class Growth {
 
    static Saved saved(ServerLevel level) {
       Saved s = level.getAttached(GROWTH);
-      return s == null ? new Saved(List.of(), Map.of()) : s;
+      return s == null ? new Saved(List.of(), Map.of(), Map.of()) : s;
    }
 
    static void save(ServerLevel level, List<Project> projects, Map<String, Long> voted) {
-      level.setAttached(GROWTH, new Saved(List.copyOf(projects), Map.copyOf(voted)));
+      level.setAttached(GROWTH, new Saved(List.copyOf(projects), Map.copyOf(voted), saved(level).built()));
+   }
+
+   /** What the village at {@code bell} has built (its pieces' names). */
+   static List<String> built(ServerLevel level, BlockPos bell) {
+      return saved(level).built().getOrDefault(bell.toShortString(), List.of());
+   }
+
+   /** The village at {@code bell} has built {@code piece}. */
+   static void built(ServerLevel level, BlockPos bell, String piece) {
+      Saved s = saved(level);
+      Map<String, List<String>> built = new HashMap<>(s.built());
+      List<String> here = new ArrayList<>(built.getOrDefault(bell.toShortString(), List.of()));
+      here.add(piece);
+      built.put(bell.toShortString(), List.copyOf(here));
+      level.setAttached(GROWTH, new Saved(s.projects(), s.voted(), Map.copyOf(built)));
    }
 
    // ---- each tick
@@ -276,8 +375,8 @@ public final class Growth {
       }
 
       if (spare > 0) {
-         // a bed to spare: someone may come by the game's own ways, or a child grow into it
-         return null;
+         // a bed to spare: someone may come by the game's own ways, or a child grow into it (and nobody wants for a home)
+         return wants(level, bell, people);
       }
 
       boolean free = false;
@@ -311,7 +410,80 @@ public final class Growth {
          }
       }
 
-      return rough != null || child ? new Need(CROWDED, null, rough == null ? List.of() : List.of(rough)) : null;
+      return rough != null || child ? new Need(CROWDED, null, rough == null ? List.of() : List.of(rough)) : wants(level, bell, people);
+   }
+
+   /**
+    * Nobody wanting for a home: what the village lacks as it grows. A workshop for a trade it has nobody of (and no
+    * workstation for), once it has a few grown villagers; a hall for its Sovereign, once it is its kingdom's capital; a
+    * town's buildings, once it is a town. Each the library (or Wild Minds' own workshops) has, and it has not built.
+    */
+   static @Nullable Need wants(ServerLevel level, BlockPos bell, List<Villager> near) {
+      // (its own people: those who meet at its bell, or have no meeting place and live about it)
+      List<Villager> people = near.stream().filter(v -> v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).filter(g -> g.dimension() == level.dimension())
+         .map(g -> g.pos().equals(bell)).orElse(Math.abs(v.getX() - bell.getX()) <= 24.0 && Math.abs(v.getZ() - bell.getZ()) <= 24.0
+            && Math.abs(v.getY() - bell.getY()) <= 4.0)).toList();
+      List<Villager> grown = people.stream().filter(v -> !v.isBaby()).toList();
+      if (grown.isEmpty()) {
+         return null;
+      }
+
+      String style = style(grown.getFirst());
+      List<String> built = built(level, bell);
+      net.minecraft.util.RandomSource r = level.getRandom();
+      if (grown.size() >= 5) {
+         List<String> lacking = new ArrayList<>();
+         for (String house : WORKSHOPS.keySet()) {
+            if (lacks(level, bell, people, WORKSHOPS.get(house))) {
+               lacking.add("workshop:" + house);
+            }
+         }
+
+         for (Library.Entry e : Library.of(Library.WORKSHOP, style, e -> !e.trade().isEmpty())) {
+            if (lacks(level, bell, people, e.trade()) && !built.contains(e.name())) {
+               lacking.add(e.name());
+            }
+         }
+
+         if (!lacking.isEmpty()) {
+            lacking.sort(Comparator.naturalOrder());
+            return new Need(TRADE, null, List.of(), lacking.get(r.nextInt(lacking.size())));
+         }
+      }
+
+      Realm.Settlement town = Realm.on() ? Realm.at(level, bell) : null;
+      if (town != null && Crown.on() && Crown.isCapital(level, town)) {
+         Library.Entry hall = Library.pick(Library.of(Library.CAPITAL, style, e -> !built.contains(e.name())), r);
+         if (hall != null) {
+            return new Need(HALL, null, List.of(), hall.name());
+         }
+      }
+
+      if (town != null && ("town".equals(town.rank()) || "city".equals(town.rank()))) {
+         Library.Entry civic = Library.pick(Library.of(Library.TOWN, style, e -> !built.contains(e.name())), r);
+         if (civic != null) {
+            return new Need(CIVIC, null, List.of(), civic.name());
+         }
+      }
+
+      return null;
+   }
+
+   /** Whether the village at {@code bell} has nobody of {@code trade}, and no workstation of it (and has room for one). */
+   static boolean lacks(ServerLevel level, BlockPos bell, List<Villager> people, String trade) {
+      var key = net.minecraft.resources.ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.parse(trade));
+      var job = BuiltInRegistries.VILLAGER_PROFESSION.get(key).orElse(null);
+      if (job == null) {
+         return false;
+      }
+
+      for (Villager v : people) {
+         if (v.getVillagerData().profession().is(key)) {
+            return false;
+         }
+      }
+
+      return level.getPoiManager().getCountInRange(job.value().heldJobSite(), bell, (int)VILLAGE, PoiManager.Occupancy.ANY) == 0;
    }
 
    /** Where {@code v}'s bed is, if it has one. */
@@ -418,17 +590,28 @@ public final class Growth {
          }
 
          String style = style(speaker);
-         Project p = site(level, bell, style);
+         String piece = vote.need.piece();
+         if (piece.isEmpty()) {
+            // a home: of the library's (one with beds enough for a couple, for newlyweds), if it has any; else a cottage
+            int beds = WED.equals(vote.need.why()) ? 2 : 1;
+            List<Library.Entry> homes = Library.of(Library.HOME, style, h -> h.beds() >= beds);
+            Library.Entry home = Library.pick(homes.isEmpty() ? Library.of(Library.HOME, style, h -> h.beds() >= 1) : homes, level.getRandom());
+            piece = home == null ? "" : home.name();
+         }
+
+         Project p = site(level, bell, style, piece);
          if (p == null) {
             RESULTS.put(bell, RESULTS.get(bell) + ", no room");
             say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ": we build! ...though where, I can't think. There's no room.", 120);
             continue;
          }
 
-         say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ": it's decided. We build a new house" + (WED.equals(vote.need.why())
-            && vote.need.movers().size() == 2 ? " for " + Names.of(vote.need.movers().get(0)) + " and " + Names.of(vote.need.movers().get(1)) : "") + "!", 120);
+         String what = piece(level, style, piece).title();
+         say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ": it's decided. We build " + com.wildminds.job.Products.article(what) + " "
+            + what + (WED.equals(vote.need.why()) && vote.need.movers().size() == 2 ? " for " + Names.of(vote.need.movers().get(0)) + " and "
+            + Names.of(vote.need.movers().get(1)) : "") + "!", 120);
          p = new Project(p.bell(), p.site(), p.style(), p.turns(), 0, BUILD, Optional.empty(), vote.need.why(),
-            vote.need.movers().stream().map(Villager::getUUID).toList(), vote.need.trade());
+            vote.need.movers().stream().map(Villager::getUUID).toList(), vote.need.trade(), piece);
          List<Project> projects = new ArrayList<>(saved(level).projects());
          projects.add(p);
          save(level, projects, saved(level).voted());
@@ -446,6 +629,22 @@ public final class Growth {
       if (CROWDED.equals(need.why())) {
          return "We're bursting at the seams" + (m.isEmpty() ? ", and the little ones will want beds of their own" : ": " + Names.of(m.getFirst())
             + " hasn't even a bed to call their own") + ". Shall we build another house?";
+      }
+
+      if (TRADE.equals(need.why())) {
+         String trade = need.trade();
+         return "Everyone! We've no " + trade + " in this village. Shall we build " + com.wildminds.job.Products.article(need.title()) + " " + need.title()
+            + ", and send word for " + com.wildminds.job.Products.article(trade) + " " + trade + "?";
+      }
+
+      if (CIVIC.equals(need.why())) {
+         return "Neighbours! We're a town now, and a town wants " + com.wildminds.job.Products.article(need.title()) + " " + need.title()
+            + ". Shall we build one?";
+      }
+
+      if (HALL.equals(need.why())) {
+         return "Our Sovereign holds court in a cottage! Shall we build " + com.wildminds.job.Products.article(need.title()) + " " + need.title()
+            + " worthy of the crown?";
       }
 
       String trade = need.trade();
@@ -481,6 +680,14 @@ public final class Growth {
       } else if (WED.equals(need.why()) && !need.movers().isEmpty()) {
          aye += 0.1F;
          yes = pick(v, "Aye, for " + Names.of(need.movers().getFirst()) + "!", "Aye! Every couple needs a home.");
+      } else if (HALL.equals(need.why()) && v.level() instanceof ServerLevel level && Crown.office(level, v) != null) {
+         aye = 0.95F;
+         yes = pick(v, "Aye, for the crown!", "Aye. The realm deserves it.");
+      } else if (TRADE.equals(need.why())) {
+         aye += 0.1F;
+         yes = pick(v, "Aye! We could use " + com.wildminds.job.Products.article(need.trade()) + " " + need.trade() + ".", "Aye, high time.");
+      } else if (CIVIC.equals(need.why())) {
+         yes = pick(v, "Aye! A proper town needs " + com.wildminds.job.Products.article(need.title()) + " " + need.title() + ".", "Aye, let's do it right.");
       }
 
       boolean out = v.getRandom().nextFloat() < Math.min(0.97F, aye);
@@ -521,10 +728,12 @@ public final class Growth {
 
    // ---- where
 
-   /** A clear, level spot near {@code bell} for a cottage (its door toward the bell), away from other buildings; null if none. */
-   static @Nullable Project site(ServerLevel level, BlockPos bell, String style) {
+   /** A clear, level spot near {@code bell} for {@code piece} (its door toward the bell), away from other buildings; null if none. */
+   static @Nullable Project site(ServerLevel level, BlockPos bell, String style, String piece) {
+      Piece pc = piece(level, style, piece);
+      int half = half(pc);
       List<BlockPos> tried = new ArrayList<>();
-      for (int r = 10; r <= 28; r += 3) {
+      for (int r = Math.max(10, half + 6); r <= 28 + half; r += 3) {
          for (int a = 0; a < 16; a++) {
             double t = Math.PI * 2.0 * a / 16.0 + r;
             tried.add(new BlockPos(bell.getX() + (int)Math.round(Math.cos(t) * r), 0, bell.getZ() + (int)Math.round(Math.sin(t) * r)));
@@ -537,15 +746,21 @@ public final class Growth {
          }
 
          int ground = ground(level, c.getX(), c.getZ(), bell.getY());
-         if (ground == Integer.MIN_VALUE || !clear(level, c.getX(), ground, c.getZ())) {
+         if (ground == Integer.MIN_VALUE || !clear(level, c.getX(), ground, c.getZ(), half, pc.size().getY())) {
             continue;
          }
 
-         // turned so its door (the template's west side) faces the bell
+         // turned so its door faces the bell
          double dx = bell.getX() - c.getX();
          double dz = bell.getZ() - c.getZ();
-         int turns = Math.abs(dx) >= Math.abs(dz) ? (dx < 0 ? 0 : 2) : (dz < 0 ? 1 : 3);
-         return new Project(bell, new BlockPos(c.getX(), ground, c.getZ()), style, turns, 0, BUILD, Optional.empty(), WORK, List.of(), "");
+         net.minecraft.core.Direction want = Math.abs(dx) >= Math.abs(dz) ? (dx < 0 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST)
+            : (dz < 0 ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.SOUTH);
+         int turns = 0;
+         for (net.minecraft.core.Direction d = pc.front(); d != want && turns < 4; d = d.getClockWise()) {
+            turns++;
+         }
+
+         return new Project(bell, new BlockPos(c.getX(), ground, c.getZ()), style, turns & 3, 0, BUILD, Optional.empty(), WORK, List.of(), "", piece);
       }
 
       return null;
@@ -557,11 +772,12 @@ public final class Growth {
     * an overhang or another level of a big town, the ground is where the village is.)
     */
    static int ground(ServerLevel level, int x, int z, int near) {
-      BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
       for (int y = near + 6; y >= near - 6; y--) {
-         BlockState here = level.getBlockState(m.set(x, y, z));
-         BlockState above = level.getBlockState(m.set(x, y + 1, z));
-         if (here.blocksMotion() && !here.is(BlockTags.LEAVES) && (above.isAir() || above.canBeReplaced() && above.getFluidState().isEmpty())) {
+         BlockPos at = new BlockPos(x, y, z);
+         BlockState here = level.getBlockState(at);
+         BlockState above = level.getBlockState(at.above());
+         if (!here.getCollisionShape(level, at).isEmpty() && !here.is(BlockTags.LEAVES) && (above.isAir() || above.canBeReplaced()
+            && above.getFluidState().isEmpty())) {
             return y;
          }
       }
@@ -569,11 +785,11 @@ public final class Growth {
       return Integer.MIN_VALUE;
    }
 
-   /** Whether the nine by nine about {@code x}, {@code z} is level enough, dry, empty above, and clear of other buildings. */
-   static boolean clear(ServerLevel level, int x, int ground, int z) {
+   /** Whether the square {@code half} each way about {@code x}, {@code z} is level enough, dry, empty above, and clear of other buildings. */
+   static boolean clear(ServerLevel level, int x, int ground, int z, int half, int height) {
       BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-      for (int dx = -4; dx <= 4; dx++) {
-         for (int dz = -4; dz <= 4; dz++) {
+      for (int dx = -half; dx <= half; dx++) {
+         for (int dz = -half; dz <= half; dz++) {
             int h = ground(level, x + dx, z + dz, ground);
             if (h == Integer.MIN_VALUE || h < ground - 2 || h > ground + 1) {
                return false;
@@ -584,7 +800,7 @@ public final class Growth {
                return false;
             }
 
-            for (int y = ground + 1; y <= ground + 8; y++) {
+            for (int y = ground + 1; y <= ground + Math.max(8, height); y++) {
                BlockState s = level.getBlockState(m.set(x + dx, y, z + dz));
                if (!s.isAir() && !s.canBeReplaced() && !s.is(BlockTags.LEAVES)) {
                   return false;
@@ -593,7 +809,7 @@ public final class Growth {
          }
       }
 
-      return level.getPoiManager().getCountInRange(h -> true, new BlockPos(x, ground, z), 8, PoiManager.Occupancy.ANY) == 0;
+      return level.getPoiManager().getCountInRange(h -> true, new BlockPos(x, ground, z), half + 4, PoiManager.Occupancy.ANY) == 0;
    }
 
    // ---- building
@@ -601,19 +817,20 @@ public final class Growth {
    /** The blocks of {@code p}'s house, where they go and in the order they are placed (its footing laid first). */
    static List<StructureTemplate.StructureBlockInfo> plan(ServerLevel level, Project p) {
       return PLANS.computeIfAbsent(p.site(), k -> {
-         StructureTemplate t = level.getStructureManager().get(Identifier.fromNamespaceAndPath("wildminds", "village/" + p.style() + "/settler")).orElse(null);
+         Piece pc = piece(level, p);
+         StructureTemplate t = level.getStructureManager().get(pc.template()).orElse(null);
          if (t == null) {
             return List.of();
          }
 
-         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(Rotation.values()[p.turns() & 3]).setRotationPivot(new BlockPos(4, 0, 4));
+         StructurePlaceSettings settings = placing(pc, p.turns());
          StructureProcessorList footing = level.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST)
             .getValue(Identifier.fromNamespaceAndPath("wildminds", "footing"));
          if (footing != null) {
             footing.list().forEach(settings::addProcessor);
          }
 
-         BlockPos origin = p.site().offset(-4, 0, -4);
+         BlockPos origin = origin(pc, p.site());
          List<StructureTemplate.StructureBlockInfo> raw = ((TemplateAccessor)t).moogs_structures_getPalettes().getFirst().blocks();
          List<StructureTemplate.StructureBlockInfo> placed = new ArrayList<>(StructureTemplate.processBlockInfos(level, origin, origin, settings, raw));
          // the site cleared first; then footing, walls and roof, from the ground up, the outside of each course first;
@@ -625,23 +842,43 @@ public final class Growth {
                }
 
                int dy = b.pos().getY() - c.getY();
-               boolean inside = dy >= 1 && dy <= 3 && Math.abs(b.pos().getX() - c.getX()) <= 2 && Math.abs(b.pos().getZ() - c.getZ()) <= 2;
+               int in = Math.max(2, Math.min(pc.size().getX(), pc.size().getZ()) / 2 - 2);
+               boolean inside = dy >= 1 && dy <= 3 && Math.abs(b.pos().getX() - c.getX()) <= in && Math.abs(b.pos().getZ() - c.getZ()) <= in;
                return inside ? 2 : 1;
             })
             .thenComparingInt(b -> b.pos().getY()).thenComparingDouble(b -> -b.pos().distSqr(c)));
          // (turned as the house is: stairs, doors and beds face as they should)
          List<StructureTemplate.StructureBlockInfo> out = new ArrayList<>();
          for (StructureTemplate.StructureBlockInfo b : placed) {
-            out.add(new StructureTemplate.StructureBlockInfo(b.pos(), b.state().rotate(Rotation.values()[p.turns() & 3]), b.nbt()));
+            BlockState st = b.state();
+            if (st.is(Blocks.JIGSAW)) {
+               // (a jigsaw is the block it stands in for: the doorstep, the floor where a villager came with it)
+               st = finalState(level, b.nbt());
+               if (st == null) {
+                  continue;
+               }
+            }
+
+            out.add(new StructureTemplate.StructureBlockInfo(b.pos(), st.rotate(Rotation.values()[p.turns() & 3]), st == b.state() ? b.nbt() : null));
          }
 
-         if (WED.equals(p.why())) {
+         if (WED.equals(p.why()) && pc.beds() < 2) {
             // (for a couple: a second bed, beside the first)
             out.addAll(secondBed(out));
          }
 
          return out;
       });
+   }
+
+   /** What a jigsaw block of a template becomes, by its "final_state" (air if it says none). */
+   static @Nullable BlockState finalState(ServerLevel level, net.minecraft.nbt.@Nullable CompoundTag nbt) {
+      String text = nbt == null ? "minecraft:air" : nbt.getStringOr("final_state", "minecraft:air");
+      try {
+         return net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), text, false).blockState();
+      } catch (Exception e) {
+         return Blocks.AIR.defaultBlockState();
+      }
    }
 
    /** Whether {@code pos} is under the house's roof (indoors), by its plan. */
@@ -1008,8 +1245,9 @@ public final class Growth {
       double dz = p.bell().getZ() - site.getZ();
       double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
       // (along the front, a little to one side or the other for each of them)
-      int x = site.getX() + (int)Math.round(dx / len * 6.5 - dz / len * lean);
-      int z = site.getZ() + (int)Math.round(dz / len * 6.5 + dx / len * lean);
+      double out = half(piece(level, p)) + 2.5;
+      int x = site.getX() + (int)Math.round(dx / len * out - dz / len * lean);
+      int z = site.getZ() + (int)Math.round(dz / len * out + dx / len * lean);
       int g = ground(level, x, z, site.getY());
       return new BlockPos(x, g == Integer.MIN_VALUE ? site.getY() + 1 : g + 1, z);
    }
@@ -1155,7 +1393,9 @@ public final class Growth {
 
       int of = Math.max(1, plan(level, now).size());
       int hands = HELPERS.getOrDefault(now.site(), Set.of()).size();
-      return "Building a new house (" + Math.min(99, now.placed() * 100 / of) + "%)" + (hands > 0 ? ", " + hands + " helping" : "");
+      String what = now.piece().isEmpty() ? "new house" : piece(level, now).title();
+      return "Building " + (now.piece().isEmpty() ? "a " : com.wildminds.job.Products.article(what) + " ") + what + " (" + Math.min(99, now.placed() * 100 / of)
+         + "%)" + (hands > 0 ? ", " + hands + " helping" : "");
    }
 
    /**
@@ -1200,20 +1440,21 @@ public final class Growth {
    // ---- the path
 
    /** Where the new house's door is (just outside it). */
-   static BlockPos door(Project p) {
-      BlockPos rel = StructureTemplate.calculateRelativePosition(new StructurePlaceSettings().setRotation(Rotation.values()[p.turns() & 3])
-         .setRotationPivot(new BlockPos(4, 0, 4)), new BlockPos(0, 0, 4));
-      return p.site().offset(-4, 0, -4).offset(rel);
+   static BlockPos door(ServerLevel level, Project p) {
+      Piece pc = piece(level, p);
+      return origin(pc, p.site()).offset(StructureTemplate.calculateRelativePosition(placing(pc, p.turns()), pc.door()));
    }
 
-   /** Tests: where the door of the house last built for {@code bell} is (the block of its lower half). */
+   /** Tests: where the door of the house last built for {@code bell} is (the block of its lower half: in from the doorstep, and up one). */
    public static BlockPos doorOf(ServerLevel level, BlockPos bell) {
       Project p = LAST.get(bell);
-      return p == null ? BlockPos.ZERO : door(p).offset(
-         StructureTemplate.calculateRelativePosition(new StructurePlaceSettings().setRotation(Rotation.values()[p.turns() & 3])
-            .setRotationPivot(new BlockPos(4, 0, 4)), new BlockPos(1, 1, 4))
-            .subtract(StructureTemplate.calculateRelativePosition(new StructurePlaceSettings().setRotation(Rotation.values()[p.turns() & 3])
-               .setRotationPivot(new BlockPos(4, 0, 4)), new BlockPos(0, 0, 4))));
+      if (p == null) {
+         return BlockPos.ZERO;
+      }
+
+      Piece pc = piece(level, p);
+      BlockPos in = pc.door().relative(pc.front().getOpposite()).above();
+      return origin(pc, p.site()).offset(StructureTemplate.calculateRelativePosition(placing(pc, p.turns()), in));
    }
 
    /** The last house built for each bell (tests). */
@@ -1221,7 +1462,7 @@ public final class Growth {
 
    /** A path from its door to the bell, by Moog's Paths' path finder, laid in the path type of the village's style. */
    static Project path(ServerLevel level, Project p) {
-      BlockPos from = door(p);
+      BlockPos from = door(level, p);
       Identifier kind = Identifier.fromNamespaceAndPath("moogs_paths", switch (p.style()) {
          case "desert" -> "desert_highway";
          case "snowy" -> "snowy_trail";
@@ -1339,6 +1580,28 @@ public final class Growth {
       }
 
       HELD.remove(p.site());
+      if (!p.piece().isEmpty()) {
+         built(level, p.bell(), p.piece());
+      }
+
+      if (CIVIC.equals(p.why()) || HALL.equals(p.why())) {
+         // a town's building, or the Sovereign's hall: there it stands
+         SETTLED.put(p.site(), "built");
+         String what = piece(level, p).title();
+         Villager b = builder(level, p);
+         Realm.Settlement town = Realm.on() ? Realm.at(level, p.bell()) : null;
+         Villager sovereign = HALL.equals(p.why()) && town != null ? Crown.courtOf(level, town.realm()).sovereign()
+            .map(id -> level.getEntity(id) instanceof Villager sv && sv.isAlive() ? sv : null).orElse(null) : null;
+         if (sovereign != null) {
+            say(level, sovereign, pick(sovereign, "A " + what + " worthy of " + town.realm().said + "! I thank you all.",
+               "From this " + what + " I shall hold court. Well built, my people!"), 120);
+         } else if (b != null) {
+            say(level, b, pick(b, "There stands our new " + what + "!", "Done! The finest " + what + " for miles."), 120);
+         }
+
+         return null;
+      }
+
       List<BlockPos> beds = beds(level, p);
       List<Villager> movers = new ArrayList<>();
       for (UUID id : p.movers()) {
@@ -1351,7 +1614,7 @@ public final class Growth {
          List<UUID> moved = new ArrayList<>();
          for (int i = 0; i < movers.size(); i++) {
             Villager v = movers.get(i);
-            move(level, v, i < beds.size() ? beds.get(i) : null, door(p));
+            move(level, v, i < beds.size() ? beds.get(i) : null, door(level, p));
             moved.add(v.getUUID());
          }
 
@@ -1389,7 +1652,7 @@ public final class Growth {
          default -> VillagerType.PLAINS;
       }));
       level.addFreshEntity(v);
-      move(level, v, beds.isEmpty() ? null : beds.getFirst(), door(p));
+      move(level, v, beds.isEmpty() ? null : beds.getFirst(), door(level, p));
       ARRIVED.put(p.site(), v.getUUID());
       SETTLED.put(p.site(), "traveller");
       Realm.Settlement here = Realm.on() ? Realm.at(level, p.bell()) : null;
@@ -1417,8 +1680,11 @@ public final class Growth {
    /** The free beds in {@code p}'s house. */
    static List<BlockPos> beds(ServerLevel level, Project p) {
       BlockPos c = p.site();
-      return level.getPoiManager().findAll(h -> h.is(PoiTypes.HOME), b -> Math.abs(b.getX() - c.getX()) <= 5 && Math.abs(b.getZ() - c.getZ()) <= 5
-         && b.getY() >= c.getY() - 1 && b.getY() <= c.getY() + 5, c, 8, PoiManager.Occupancy.HAS_SPACE).sorted(Comparator.comparingLong(BlockPos::asLong)).toList();
+      Piece pc = piece(level, p);
+      int h = half(pc) + 1;
+      return level.getPoiManager().findAll(t -> t.is(PoiTypes.HOME), b -> Math.abs(b.getX() - c.getX()) <= h && Math.abs(b.getZ() - c.getZ()) <= h
+         && b.getY() >= c.getY() - 1 && b.getY() <= c.getY() + pc.size().getY(), c, h + 3, PoiManager.Occupancy.HAS_SPACE)
+         .sorted(Comparator.comparingLong(BlockPos::asLong)).toList();
    }
 
    /** {@code v} moves into the new house: its bed there (its old one given up), and it walks to its door. */
@@ -1476,7 +1742,7 @@ public final class Growth {
 
    /** Tests: the world's projects and votes forgotten (the test world is kept from one run to the next). */
    public static void forgetAll(ServerLevel level) {
-      level.setAttached(GROWTH, new Saved(List.of(), Map.of()));
+      level.setAttached(GROWTH, new Saved(List.of(), Map.of(), Map.of()));
       VOTES.clear();
       PLANS.clear();
    }
@@ -1522,6 +1788,19 @@ public final class Growth {
 
       if (CROWDED.equals(p.why())) {
          return names.isEmpty() ? "for the children to grow into" : "for " + names.getFirst() + ", who had no bed";
+      }
+
+      String what = piece(level, p).title();
+      if (CIVIC.equals(p.why())) {
+         return "the town's new " + what;
+      }
+
+      if (HALL.equals(p.why())) {
+         return "a " + what + " for the Sovereign";
+      }
+
+      if (TRADE.equals(p.why())) {
+         return com.wildminds.job.Products.article(what) + " " + what + ", for a new " + p.trade();
       }
 
       return p.trade().isEmpty() ? "for a newcomer" : "for a new " + p.trade();

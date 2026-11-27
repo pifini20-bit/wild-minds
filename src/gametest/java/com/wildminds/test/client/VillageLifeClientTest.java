@@ -138,6 +138,8 @@ public class VillageLifeClientTest implements FabricClientGameTest {
             }
 
             Villager a = worker(level, VillagerProfession.ARMORER, feet.offset(0, 0, -2), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
+            // (in front of its blast furnace: behind it is the wall)
+            a.snapTo(feet.getX() + 0.5, feet.getY(), feet.getZ() - 0.5, 180.0F, 0.0F);
             Work.of(a).supplies().put("iron", 20);
             armourer[0] = feet.offset(0, 0, -2);
             return a.getId();
@@ -160,7 +162,13 @@ public class VillageLifeClientTest implements FabricClientGameTest {
             });
          }
 
-         check(built, "the armourer builds an anvil and water by its blast furnace");
+         String how = built ? "" : server.computeOnServer(s -> {
+            Villager v = (Villager)s.overworld().getEntity(arm);
+            return v == null ? "gone" : com.wildminds.job.Workshop.doing(v) + "; supplies " + Work.of(v).supplies() + "; activity "
+               + v.getBrain().getActiveNonCoreActivity() + "; site " + v.getBrain().getMemory(MemoryModuleType.JOB_SITE) + "; level "
+               + v.getVillagerData().level() + "; stock " + Work.of(v).stock() + "; clock " + (s.overworld().getOverworldClockTime() % 24000L);
+         });
+         check(built, "the armourer builds an anvil and water by its blast furnace: " + how);
          server.runOnServer(s -> s.getPlayerList().getPlayers().get(0).teleportTo(site.getX() + 2.5, site.getY() + 1.0, site.getZ() + 7.5));
          context.waitTicks(5);
          look(context, Vec3.atCenterOf(site));

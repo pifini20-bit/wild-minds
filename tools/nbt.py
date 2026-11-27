@@ -118,6 +118,12 @@ def _write(f, kind, v):
     elif kind == INT_ARRAY:
         f.write(struct.pack(">i", len(v)))
         f.write(struct.pack(f">{len(v)}i", *v))
+    elif kind == BYTE_ARRAY:
+        f.write(struct.pack(">i", len(v)))
+        f.write(bytes(b & 0xFF for b in v))
+    elif kind == LONG_ARRAY:
+        f.write(struct.pack(">i", len(v)))
+        f.write(struct.pack(f">{len(v)}q", *v))
     else:
         raise ValueError(kind)
 

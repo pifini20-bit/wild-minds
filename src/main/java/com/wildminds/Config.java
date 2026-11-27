@@ -43,6 +43,12 @@ public final class Config {
       /** How fast a house goes up (1 as made; 2 twice as fast). */
       public double buildSpeed = 1.0;
       /**
+       * The structure library (data/wildminds/library, made with tools/library.py from exported builds): its homes and
+       * workshops in new villages; growing villages build its homes for families, its workshops for trades they lack, its
+       * town buildings once they are towns, and a capital's hall.
+       */
+      public boolean library = true;
+      /**
        * A villager whose work calls for a station its workshop lacks (a furnace, an anvil, water...) builds one by its
        * workstation, in a village, from materials its village's suppliers bring.
        */

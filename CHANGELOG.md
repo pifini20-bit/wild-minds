@@ -165,3 +165,29 @@ Wild Minds 2.1.0 (`release/wildminds-2.1.0.jar`).
   - Only bells the growth tests name vote on their own.
   - The growth arenas are walled and placed out of reach of other tests.
   - Two chat tests call the villager by name.
+
+## 2.2.0
+
+**Asked:** "https://bloxelizer.com/ use this website to make a structure library for this mod and apply them to the villages"
+
+Wild Minds 2.2.0 (`release/wildminds-2.2.0.jar`). Bloxelizer couldn't be used from here: it blocks automated visits with a Cloudflare bot check, and that wasn't worked around. So the user makes the builds there and uploads the exports, and this release is the library they go into. No Bloxelizer builds are in it yet.
+
+- **The importer** (`tools/library.py`): reads Sponge schematics (v1 to v3), Litematica files and structure `.nbt` files. It:
+  - trims the build and finds its front door, adding a doorstep that joins the village streets;
+  - adds a footing (cobblestone, or sandstone in the desert) carried down to the ground on slopes, and a villager for homes and workshops;
+  - remakes it in the five village styles (main wood becomes the style's; sandstone with jungle doors in the desert);
+  - writes what it is beside it: kind (home, workshop, town or capital building), title, beds, trade, size and door.
+
+  `list` and `remove` manage the library.
+- **The library in the mod** (`village/Library`): read as a world starts and when data is reloaded.
+  - Its homes and workshops join the game's village house pools.
+  - Growing villages build from it: a library home for a family (one with two or more beds for newlyweds), a workshop for a trade the village has nobody of (Wild Minds' own five workshops count too), a town's buildings once it's a town, and a hall once it's its kingdom's capital.
+  - Each reason has its own vote speech and voter reasons; status tags and the ledger name the building.
+  - These buildings use 2.1's materials, helpers and bed-keeping. The library's sizes, doors and beds come from its descriptions.
+- **What the village lacks:** a village of five or more with nobody of a trade (and no workstation for it) votes to build that trade's workshop, and a traveller comes for the work. It counts only its own people: those who meet at its bell.
+- **Fixed:**
+  - A villager putting in a station its workshop lacks (an anvil, a water cauldron...) could put it where it, or someone else, was standing and be built into it. Whoever stands there now steps aside first.
+  - The ground check used a call the game has deprecated.
+  - In the tests, the village-life client test spawned its armourer inside the wall behind its blast furnace.
+- **Tests:** 66 server game tests (three new: the library read and in the village pools; a capital's hall then a town's tavern; a workshop for a missing trade with a traveller). The full suite passed in most runs. Failures were the long-standing AI-model test flake, and one run where the test harness stalled with tests never started (also seen once in 2.1).
+  - Four test builds, one per format, are written by `tools/fixtures.py` and imported into the test resources only. They're not in the mod.

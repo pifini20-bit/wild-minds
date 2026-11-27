@@ -1,0 +1,27 @@
+{
+  "kind": "workshop",
+  "title": "forge",
+  "styles": [
+    "plains",
+    "taiga",
+    "snowy",
+    "savanna",
+    "desert"
+  ],
+  "weight": 2,
+  "beds": 0,
+  "trade": "minecraft:armorer",
+  "size": [
+    10,
+    6,
+    9
+  ],
+  "door": [
+    9,
+    1,
+    4
+  ],
+  "front": "east",
+  "source": "test_forge.nbt",
+  "credit": "Wild Minds tests"
+}

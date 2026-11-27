@@ -93,6 +93,16 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
       // the workshops, among the houses of the game's villages (before any world is made)
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(com.wildminds.village.Workshops::addTo);
+      // the structure library: read, and its homes and workshops added to the villages (read again when the data is reloaded)
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(s -> {
+         com.wildminds.village.Library.load(s);
+         com.wildminds.village.Library.addTo(s);
+      });
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, resources, ok) -> {
+         if (ok) {
+            com.wildminds.village.Library.load(s);
+         }
+      });
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
          Commands.literal("wildminds")
             // (anyone: who is who in the village near them, and what they are about)

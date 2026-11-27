@@ -33,7 +33,7 @@ public class VillageTests {
          long ours = pool.getTemplates().stream().map(p -> Workshops.location(p.getFirst())).distinct()
             .filter(l -> l.startsWith("wildminds:village/" + style + "/")).count();
          check(helper, ours == Workshops.HOUSES.size(), style + " villages have the " + Workshops.HOUSES.size() + " workshops among their houses: " + ours);
-         long weight = pool.getTemplates().stream().filter(p -> Workshops.location(p.getFirst()).startsWith("wildminds:")).mapToInt(p -> p.getSecond()).sum();
+         long weight = pool.getTemplates().stream().filter(p -> Workshops.location(p.getFirst()).startsWith("wildminds:village/")).mapToInt(p -> p.getSecond()).sum();
          check(helper, weight == 2L * Workshops.HOUSES.size(), "each as likely as one of the game's houses: " + weight);
       }
 
@@ -115,7 +115,11 @@ public class VillageTests {
 
    /** The house built at {@code site} taken down again (its beds and all), so no other test finds it. */
    static void clearHouse(ServerLevel level, BlockPos site) {
-      for (BlockPos p : BlockPos.betweenClosed(site.offset(-6, 0, -6), site.offset(6, 12, 6))) {
+      clearHouse(level, site, 6);
+   }
+
+   static void clearHouse(ServerLevel level, BlockPos site, int r) {
+      for (BlockPos p : BlockPos.betweenClosed(site.offset(-r, 0, -r), site.offset(r, 14, r))) {
          if (!level.getBlockState(p).isAir()) {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
          }
@@ -214,7 +218,7 @@ public class VillageTests {
       });
    }
 
-   private static String built0() {
+   static String built0() {
       built();
       return "speed restored";
    }
