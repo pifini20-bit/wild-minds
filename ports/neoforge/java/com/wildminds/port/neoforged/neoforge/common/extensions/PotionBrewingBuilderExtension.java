@@ -6,8 +6,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * NeoForge's PotionBrewing.Builder#addRecipe (injected into the builder): item to item brewing recipes beyond vanilla's
- * potion mixes. They are collected here; applying them needs NeoForge's PotionBrewing patch (to do: a PotionBrewing mixin
- * consulting {@link #RECIPES}).
+ * potion mixes. They are collected here and used by the port's PotionBrewing mixin.
  */
 public interface PotionBrewingBuilderExtension {
     List<IBrewingRecipe> RECIPES = new CopyOnWriteArrayList<>();

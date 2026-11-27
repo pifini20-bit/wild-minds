@@ -118,6 +118,15 @@ public class TinkersTests {
       checks("pickaxeFightsAZombie", helper);
    }
 
+   @GameTest(environment = "wildminds-test:work", maxTicks = 20)
+   public void tinkersBrewingRecipesWorkInVanillaBrewing(GameTestHelper helper) throws Exception {
+      if (!ported()) {
+         helper.succeed();
+         return;
+      }
+      checks("brewsASplashBottle", helper);
+   }
+
    /** Runs a check from src/gametest-tconstruct (compiled only with the port). */
    static void checks(String name, GameTestHelper helper) throws Exception {
       try {

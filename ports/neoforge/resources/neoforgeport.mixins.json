@@ -21,7 +21,8 @@
     "ResultSlotMixin",
     "BlockDestroyProgressMixin",
     "ItemStackExtensionMixin",
-    "EnchantmentHelperMixin"
+    "EnchantmentHelperMixin",
+    "PotionBrewingMixin"
   ],
   "client": [],
   "injectors": {

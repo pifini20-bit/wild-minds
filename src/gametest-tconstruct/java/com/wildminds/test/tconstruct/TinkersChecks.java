@@ -144,5 +144,16 @@ public final class TinkersChecks {
         });
     }
 
+    /** Tinkers' item brewing recipes reach vanilla brewing: gunpowder turns a glass bottle into a splash bottle. */
+    public static void brewsASplashBottle(GameTestHelper helper) {
+        var brewing = helper.getLevel().potionBrewing();
+        ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+        ItemStack gunpowder = new ItemStack(Items.GUNPOWDER);
+        helper.assertTrue(brewing.isIngredient(gunpowder) && brewing.hasMix(bottle, gunpowder), "gunpowder brews with a glass bottle");
+        ItemStack out = brewing.mix(gunpowder, bottle);
+        helper.assertTrue(out.is(slimeknights.tconstruct.fluids.TinkerFluids.splashBottle.get()), "the glass bottle becomes a splash bottle (got " + out + ")");
+        helper.succeed();
+    }
+
     private TinkersChecks() {}
 }
