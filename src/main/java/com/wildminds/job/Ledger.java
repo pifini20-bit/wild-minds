@@ -134,6 +134,16 @@ public final class Ledger {
          extra.add(fine + " of fine make or better ready");
       }
 
+      String request = Requests.ledger(v);
+      if (!request.isEmpty()) {
+         extra.add(request);
+      }
+
+      String family = com.wildminds.villager.Families.said(v);
+      if (!family.isEmpty()) {
+         extra.add(family);
+      }
+
       if (!extra.isEmpty()) {
          line.append(Component.literal(" [" + String.join("; ", extra) + "]").withStyle(ChatFormatting.DARK_AQUA));
       }

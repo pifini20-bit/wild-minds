@@ -209,7 +209,13 @@ public final class Gifts {
          default -> 60L;
       };
       HELD.put(v, new Held(stack, before, now + hold, kind));
-      String line = react(v, kind, from, giver);
+      boolean hungry = kind == Kind.FOOD && Meals.hungry(v);
+      if (kind == Kind.FOOD) {
+         Meals.fed(v, from);
+      }
+
+      String line = hungry ? Meals.pick(v.getRandom(), "Oh, thank you! I haven't eaten all day.", "Food! You're a lifesaver, " + from + ".",
+         "Bless you. I was starving.") : react(v, kind, from, giver);
       if (kind == Kind.ROTTEN && v.level() instanceof ServerLevel level) {
          // thrown back down
          ItemEntity away = v.spawnAtLocation(level, stack.copy());

@@ -33,6 +33,10 @@ public final class Persona {
       s.append(v.isBaby() ? "a child" : job.equals("none") ? "a villager without a trade yet" : job.equals("nitwit") ? "the village simpleton"
          : "the village " + job).append(" in a small Minecraft village. Stay in character always.\n");
       s.append("Your nature: ").append(temper(mind)).append(".\n");
+      if (Families.on()) {
+         s.append(Families.persona(v)).append("\n");
+      }
+
       Mood mood = Voice.mood(v);
       String why = ChatTalk.why(v, mood, v.getRandom());
       s.append("Your mood now: ").append(mood.label.toLowerCase(Locale.ROOT)).append(". (").append(why).append(")\n");

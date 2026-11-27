@@ -98,3 +98,14 @@ Wild Minds 1.8.0 (`release/wildminds-1.8.0.jar`).
 - **The intermittent lumberjack test failure, found and fixed.** The tests stand about 15 blocks apart at different heights, and the lumberjack looked for trees from the top of each column, so another test's floor overhead hid its tree. It now looks near its own height, which also finds trees under cliffs and overhangs in real worlds. While at it, I found three more ways tests could reach into each other, and fixed them: global resets of chat offers and open counters, a bell found across tests, and jobless villagers taking another test's workstation. The bell fix also applies in game: without a meeting place of its own, a villager uses only a bell at its own height.
 - Fixed: villagers no longer shy away from wandering traders and their llamas.
 - Tests: 54 server game tests (five new) and five client tests (one new, with screenshots of the counter's options, a market, an apprentice and a smithy).
+
+## 1.9.0
+
+**Asked:** "continue expanding the villagers"
+
+Wild Minds 1.9.0 (`release/wildminds-1.9.0.jar`). This is the next version on `main`. The smithing session's branch numbers its own work 1.7.0 to 1.9.0; none of that branch is merged here.
+
+- **Families**: good friends court, and marry at the bell with the village gathered; they share a family name. Babies know their parents (from the game's own breeding), and parents call children home at dusk and run to them when they are hurt. Spouses, children and parents grieve long. Villagers answer questions about their family, and the ledger and the language model know it.
+- **Meals**: lunch and supper are eaten from the cooks' shelves (nearest first). Bare shelves leave villagers hungry: glum, slower at work, and grateful for food. Meals run on game ticks, so they work with the daylight cycle off.
+- **Requests**: a villager short of a material for an order, that nobody in its village brings or that it has waited on long, asks players for it and pays when it is handed over in chat. It answers "do you need anything?", and the ledger lists requests.
+- Tests: 58 server game tests (four new) and six client tests (one new: the wedding, lunch, and a request answered in chat).

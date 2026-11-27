@@ -50,7 +50,7 @@ public enum Mood {
          return AFRAID;
       }
 
-      if (life.within(Life.FRIEND_DIED, 24000L, now) || life.within(Life.SAW_DEATH, 6000L, now)) {
+      if (life.within(Life.FRIEND_DIED, 24000L, now) || life.within(Life.SAW_DEATH, 6000L, now) || life.within(Life.SPOUSE_DIED, 72000L, now)) {
          return GRIEVING;
       }
 
@@ -67,6 +67,16 @@ public enum Mood {
       happy += 0.15F * Math.min(3, life.count(Life.TRADED, 24000L, now));
       happy += 0.08F * Math.min(3, friendsNear);
       happy += 0.12F * Math.min(2, life.count(Life.PRAISED, 12000L, now));
+      // newly wed; fed, or gone hungry
+      if (life.within(Life.MARRIED, 48000L, now)) {
+         happy += 0.4F;
+      }
+
+      if (life.within(Life.HUNGRY, 12000L, now) && !life.within(Life.ATE, 6000L, now)) {
+         happy -= 0.45F;
+      } else if (life.within(Life.ATE, 6000L, now)) {
+         happy += 0.05F;
+      }
       if (level.isRaining()) {
          happy -= 0.2F * (1.0F - mind.trait(Trait.ENERGY));
       }

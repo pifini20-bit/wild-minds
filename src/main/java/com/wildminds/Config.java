@@ -191,6 +191,15 @@ public final class Config {
       public boolean rememberAttackers = true;
       /** They mourn a neighbour who dies before them. */
       public boolean mourning = true;
+      /**
+       * Families: good friends court and marry at the bell (the village gathered), share a family name, and have
+       * children who know their parents; parents call their children home at dusk and run to them when they are hurt.
+       */
+      public boolean families = true;
+      /** Lunch and supper eaten together, from what the village's cooks have made; with none to be had, they go hungry. */
+      public boolean meals = true;
+      /** A villager short of a material nobody in its village brings asks players for it, and pays for it. */
+      public boolean requests = true;
       /** Each walks at their own pace: brisk or unhurried, by their temper. */
       public boolean personalPace = true;
       /** They speak: speech bubbles over their heads (drawn by players' clients that have Wild Minds). */

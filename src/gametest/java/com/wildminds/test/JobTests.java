@@ -332,7 +332,11 @@ public class JobTests {
          + helper.relativePos(lumberjack.blockPosition()) + " carries " + Work.of(lumberjack).carry() + " task " + Work.of(lumberjack).task()
          + "; carpenter " + Workshop.doing(carpenter) + " / " + Workshop.waiting(carpenter) + " has " + Work.of(carpenter).supplies()
          + "; grown " + level.getBlockState(grown.above()) + "; saw " + saw[0] + saw[1] + "; removed " + lumberjack.getRemovalReason() + "/"
-         + carpenter.getRemovalReason()));
+         + carpenter.getRemovalReason() + "; statuses " + com.wildminds.villager.Status.doing(level, lumberjack) + " / "
+         + com.wildminds.villager.Status.doing(level, carpenter) + "; families " + com.wildminds.villager.Families.said(lumberjack) + " / "
+         + com.wildminds.villager.Families.said(carpenter) + "; sites " + lumberjack.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE)
+         .isPresent() + "/" + carpenter.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent() + "; activity "
+         + lumberjack.getBrain().getActiveNonCoreActivity() + "; clock " + (level.getOverworldClockTime() % 24000L)));
       helper.onEachTick(() -> {
          saw[0] |= "Waiting for wood from " .concat(Names.of(lumberjack)).equals(Workshop.waiting(carpenter));
          saw[1] |= Work.of(carpenter).supplies().getOrDefault("wood", 0) >= 8;

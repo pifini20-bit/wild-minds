@@ -29,7 +29,7 @@ public final class Craft extends Behavior<Villager> {
 
    private boolean able(ServerLevel level, Villager v) {
       if (!Workshop.on() || v.isBaby() || v.isSleeping() || v.isTrading() || v.isPassenger() || ChatTalk.following(v) || Products.of(v) == null
-         || Workshop.delivering(v) || com.wildminds.village.Market.selling(v)) {
+         || Workshop.delivering(v) || com.wildminds.village.Market.selling(v) || com.wildminds.villager.Families.wedding(v)) {
          return false;
       }
 

@@ -105,6 +105,16 @@ public final class Status {
          return "Mourning " + lost.who();
       }
 
+      String eating = Meals.doing(v);
+      if (eating != null) {
+         return eating;
+      }
+
+      String family = Families.doing(v);
+      if (family != null) {
+         return family;
+      }
+
       String market = com.wildminds.village.Market.doing(v);
       if (market != null) {
          return market;

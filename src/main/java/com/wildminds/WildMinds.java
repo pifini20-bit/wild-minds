@@ -43,10 +43,12 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.net.Net.register();
       com.wildminds.job.Counter.register();
       com.wildminds.job.Apprentices.init();
+      com.wildminds.villager.Families.init();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
             com.wildminds.job.Workshop.loaded(v);
+            com.wildminds.villager.Families.born(level, v);
          } else if (entity instanceof net.minecraft.world.entity.item.ItemEntity item) {
             // dropped looking at a villager: a gift for them
             com.wildminds.villager.Gifts.dropped(item);
@@ -57,6 +59,10 @@ public final class WildMinds implements ModInitializer {
       ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
          if (taken > 0.0F && FaunaMind.of(entity) instanceof FaunaMind mind) {
             mind.hurtBy(source.getEntity() instanceof LivingEntity by ? by : null, taken);
+         }
+
+         if (taken > 0.0F) {
+            com.wildminds.villager.Families.hurt(entity, source);
          }
       });
       ServerLivingEntityEvents.AFTER_DEATH.register(WildMinds::mourn);
@@ -70,6 +76,9 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Counter::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Apprentices::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Market::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Families::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Meals::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Requests::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Growth::tick);
       // the local language model: looked for (and its model downloaded, if allowed) as the world opens
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
@@ -142,6 +151,7 @@ public final class WildMinds implements ModInitializer {
       }
 
       Conversations.end((Villager)dead);
+      com.wildminds.villager.Families.died(level, (Villager)dead);
       LivingEntity killer = source.getEntity() instanceof LivingEntity k ? k : null;
       String name = com.wildminds.villager.Names.of((Villager)dead);
       for (Villager w : level.getEntitiesOfClass(Villager.class, dead.getBoundingBox().inflate(16.0), w -> w != dead && w.isAlive() && w.hasLineOfSight(dead))) {

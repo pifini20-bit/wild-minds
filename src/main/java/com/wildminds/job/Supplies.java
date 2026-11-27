@@ -248,7 +248,7 @@ public final class Supplies {
    }
 
    /** How much of {@code s} {@code v} has to work with (what it was brought; a supplier, what it carries too). */
-   static int have(Villager v, Supply s) {
+   public static int have(Villager v, Supply s) {
       Work w = Work.of(v);
       return w.supplies.getOrDefault(s.key(), 0) + (brings(v, s) ? w.carry.getOrDefault(s.key(), 0) : 0);
    }

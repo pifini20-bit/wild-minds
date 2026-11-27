@@ -15,14 +15,16 @@
       "com.wildminds.test.AiTests",
       "com.wildminds.test.JobTests",
       "com.wildminds.test.VillageTests",
-      "com.wildminds.test.CounterTests"
+      "com.wildminds.test.CounterTests",
+      "com.wildminds.test.LifeTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest",
       "com.wildminds.test.client.JobsClientTest",
       "com.wildminds.test.client.VillageClientTest",
       "com.wildminds.test.client.CounterClientTest",
-      "com.wildminds.test.client.VillageLifeClientTest"
+      "com.wildminds.test.client.VillageLifeClientTest",
+      "com.wildminds.test.client.FamilyClientTest"
     ],
     "main": [
       "com.wildminds.test.QuietWorld"

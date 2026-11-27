@@ -128,6 +128,11 @@ public final class ChatTalk {
       // a moment's thought
       Speech.force(v, Net.THOUGHT, Component.literal("..."), 30, 0);
       Intents intent = Intents.of(norm);
+      if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby() && com.wildminds.job.Requests.handed(v, p, p.getMainHandItem())) {
+         // what it asked for, handed over (Requests): taken, paid for, thanked
+         return;
+      }
+
       if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby()) {
          // a gift, handed over for real (Gifts): its answer comes when it has it
          var held = p.getMainHandItem();
@@ -143,6 +148,22 @@ public final class ChatTalk {
       }
 
       if (!v.isSleeping() && !v.getBrain().isActive(Activity.PANIC) && s.rudeness < 3) {
+         // what it needs, when asked
+         String needs = com.wildminds.job.Requests.heard(v, norm);
+         if (needs != null) {
+            PENDING.add(new Pending(v, p, needs, now + 15L + Math.min(30L, needs.length() / 3L)));
+            return;
+         }
+
+         // its family, when asked
+         String family = Families.heard(v, norm);
+         if (family != null) {
+            PENDING.add(new Pending(v, p, family, now + 15L + Math.min(30L, family.length() / 3L)));
+            s.history.add(new LocalModel.Line("user", text));
+            s.history.add(new LocalModel.Line("assistant", family));
+            return;
+         }
+
          // its work: ordering something, what it makes, how an order is coming along (answered as it is, model or not)
          String work = com.wildminds.job.Orders.heard(v, p, text, norm);
          if (work != null) {

@@ -134,7 +134,7 @@ public final class Market {
    }
 
    /** {@code v}'s village's bell (its meeting place, or the nearest bell): looked for now and then. */
-   static @Nullable BlockPos bell(ServerLevel level, Villager v) {
+   public static @Nullable BlockPos bell(ServerLevel level, Villager v) {
       long now = level.getGameTime();
       Bell b = BELLS.get(v);
       if (b != null && now - b.when() < 200L) {
@@ -179,7 +179,7 @@ public final class Market {
    }
 
    /** A stall's spot, about the bell at {@code angle}: standing room on firm ground, near the bell's height. */
-   static @Nullable BlockPos spot(ServerLevel level, BlockPos bell, double angle) {
+   public static @Nullable BlockPos spot(ServerLevel level, BlockPos bell, double angle) {
       for (double r : new double[] {RING, RING - 1.0, RING + 1.0, RING - 2.0}) {
          int x = bell.getX() + (int)Math.round(Math.cos(angle) * r);
          int z = bell.getZ() + (int)Math.round(Math.sin(angle) * r);

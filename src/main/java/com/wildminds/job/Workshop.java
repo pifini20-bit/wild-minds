@@ -339,6 +339,11 @@ public final class Workshop {
       int t = ticks(v, p.ticks()) * (w.own && p.key().equals(w.making) ? 3 : 2) / 2;
       // (an order's care and enchantment: a quick job is quicker, a master's care and an enchantment take longer)
       Work.Order o = p.key().equals(w.making) ? w.current() : null;
+      // (hungry: slower at it)
+      if (com.wildminds.villager.Meals.hungry(v)) {
+         t = t * 5 / 4;
+      }
+
       return o == null || o.extras().plain() ? t : Math.max(20, (int)Math.round(t * o.extras().time()));
    }
 

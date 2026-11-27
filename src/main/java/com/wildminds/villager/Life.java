@@ -26,6 +26,10 @@ public final class Life {
    public static final String DANGER = "danger";
    public static final String INSULTED = "insulted";
    public static final String PRAISED = "praised";
+   public static final String MARRIED = "married";
+   public static final String SPOUSE_DIED = "spouse_died";
+   public static final String HUNGRY = "hungry";
+   public static final String ATE = "ate";
    static final int KEPT = 16;
 
    /** One thing that happened: what, when (game time), and who it was about. */
