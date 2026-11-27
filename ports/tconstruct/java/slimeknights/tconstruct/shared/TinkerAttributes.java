@@ -61,11 +61,11 @@ public class TinkerAttributes {
   @SubscribeEvent
   void addAttributes(EntityAttributeModificationEvent event) {
     // player attributes
-    event.add(EntityType.PLAYER, USE_ITEM_SPEED);
-    event.add(EntityType.PLAYER, CRITICAL_DAMAGE);
-    event.add(EntityType.PLAYER, MINING_SPEED_MULTIPLIER);
-    event.add(EntityType.PLAYER, EXPERIENCE_MULTIPLIER);
-    event.add(EntityType.PLAYER, JUMP_COUNT);
+    event.add(net.minecraft.world.entity.EntityTypes.PLAYER, USE_ITEM_SPEED);
+    event.add(net.minecraft.world.entity.EntityTypes.PLAYER, CRITICAL_DAMAGE);
+    event.add(net.minecraft.world.entity.EntityTypes.PLAYER, MINING_SPEED_MULTIPLIER);
+    event.add(net.minecraft.world.entity.EntityTypes.PLAYER, EXPERIENCE_MULTIPLIER);
+    event.add(net.minecraft.world.entity.EntityTypes.PLAYER, JUMP_COUNT);
     // general attributes
     addToAll(event, BOUNCY);
     addToAll(event, PROTECTION_CAP);

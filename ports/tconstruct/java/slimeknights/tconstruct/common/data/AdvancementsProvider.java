@@ -421,7 +421,7 @@ public class AdvancementsProvider extends GenericDataProvider {
     builder(TinkerGadgets.piggyBackpack, resource("world/piggybackpack"), tinkersGadgetry, AdvancementType.GOAL, builder ->
       builder.addCriterion("used_pack", PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
         ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, TinkerGadgets.piggyBackpack.asItem()),
-        Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(BuiltInRegistries.ENTITY_TYPE, EntityType.PIG).build())))));
+        Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(BuiltInRegistries.ENTITY_TYPE, net.minecraft.world.entity.EntityTypes.PIG).build())))));
     AdvancementHolder slimesuit = builder(TinkerTools.slimesuit.get(ArmorType.CHESTPLATE), resource("world/slimesuit"), skyslimeIsland, AdvancementType.GOAL, builder ->
       TinkerTools.slimesuit.forEach((type, armor) -> builder.addCriterion("crafted_" + type.getName(), hasItem(armor))));
     builder(TinkerTools.slimesuit.get(ArmorType.HELMET),

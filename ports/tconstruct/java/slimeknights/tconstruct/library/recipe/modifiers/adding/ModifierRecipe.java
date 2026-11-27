@@ -214,7 +214,7 @@ public class ModifierRecipe extends AbstractModifierRecipe {
 
   @Override
   public List<ItemStack> getDisplayItems(int slot) {
-    return getDisplayItems(slot, ContextMap.EMPTY);
+    return getDisplayItems(slot, com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
   }
 
   @Override

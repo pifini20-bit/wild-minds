@@ -23,7 +23,8 @@ public class CongealedSlimeBlock extends Block {
 
   private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 15, 15);
   public CongealedSlimeBlock(Properties properties) {
-    super(properties);
+    // 26.2: bouncing is the bounceRestitution block property (Tinkers' overrode the removed updateEntityMovementAfterFallOn)
+    super(properties.bounceRestitution(1.0F));
   }
 
   @Deprecated
@@ -36,27 +37,6 @@ public class CongealedSlimeBlock extends Block {
     return false;
   }
 
-  @Override
-  public void updateEntityMovementAfterFallOn(BlockGetter worldIn, Entity entity) {
-    if (entity.isSuppressingBounce() || !(entity instanceof LivingEntity) && !(entity instanceof ItemEntity)) {
-      super.updateEntityMovementAfterFallOn(worldIn, entity);
-      // this is mostly needed to prevent XP orbs from bouncing. which completely breaks the game.
-      return;
-    }
-
-    Vec3 vec3d = entity.getDeltaMovement();
-
-    if (vec3d.y < 0) {
-      double speed = entity instanceof LivingEntity ? 1.0D : 0.8D;
-      entity.setDeltaMovement(vec3d.x, -vec3d.y * speed, vec3d.z);
-      entity.fallDistance = 0;
-      if (entity instanceof ItemEntity) {
-        entity.setOnGround(false);
-      }
-    } else {
-      super.updateEntityMovementAfterFallOn(worldIn, entity);
-    }
-  }
 
   @Override
   public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, double fallDistance) {

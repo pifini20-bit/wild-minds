@@ -71,7 +71,7 @@ public class ContentModifier extends PageContent {
   private transient List<IDisplayModifierRecipe> recipes;
   @Nullable
   private transient TagKey<Item> toolFilterTag;
-  private transient ContextMap displayContext = ContextMap.EMPTY;
+  private transient ContextMap displayContext = com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP;
 
   private transient int currentRecipe = 0;
   private final transient List<BookElement> parts = new ArrayList<>();

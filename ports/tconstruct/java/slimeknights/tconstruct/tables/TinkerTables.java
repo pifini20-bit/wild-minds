@@ -82,10 +82,9 @@ import java.util.function.Predicate;
 public final class TinkerTables extends TinkerModule {
   /** Creative tab for general items, or those that lack another tab */
   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> tabTables = CREATIVE_TABS.register(
-    "tables", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tables"))
+    "tables", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tables"))
                                    .icon(() -> new ItemStack(TinkerTables.craftingStation))
                                    .displayItems(TinkerTables::addTabItems)
-                                   .withTabsBefore(TinkerCommons.tabGeneral.getId())
                                    .build());
   /*
    * Blocks

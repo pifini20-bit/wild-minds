@@ -465,7 +465,7 @@ public class ModifierEvents {
                 if (projectile instanceof AbstractHurtingProjectile hurting) {
                   hurting.setDeltaMovement(reboundAngle.normalize().scale(0.1));
                 }
-                if (target.getType() == EntityType.PLAYER) {
+                if (target.getType() == net.minecraft.world.entity.EntityTypes.PLAYER) {
                   TinkerNetwork.getInstance().sendVanillaPacket(new ClientboundSetEntityMotionPacket(projectile), target);
                 }
                 level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 1.5F + level.getRandom().nextFloat() * 0.4F);

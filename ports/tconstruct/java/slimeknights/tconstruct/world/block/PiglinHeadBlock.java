@@ -30,7 +30,7 @@ public class PiglinHeadBlock extends SkullBlock {
   @Nullable
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level pLevel, BlockState pState, BlockEntityType<T> pBlockEntityType) {
     if (pLevel.isClientSide()) {
-      return createTickerHelper(pBlockEntityType, BlockEntityType.SKULL, SkullBlockEntity::animation);
+      return createTickerHelper(pBlockEntityType, net.minecraft.world.level.block.entity.BlockEntityTypes.SKULL, SkullBlockEntity::animation);
     }
     return null;
   }

@@ -75,7 +75,7 @@ public class DisplayModifierRecipe implements IDisplayModifierRecipe {
    * Resolves a list of sized ingredients into a list of item stack lists
    */
   private static List<List<ItemStack>> resolve(List<SizedIngredient> ingredients) {
-    return ingredients.stream().map(ingredient -> AbstractModifierRecipe.getDisplayStacks(ingredient.getIngredient(), ingredient.getAmountNeeded(), ContextMap.EMPTY)).toList();
+    return ingredients.stream().map(ingredient -> AbstractModifierRecipe.getDisplayStacks(ingredient.getIngredient(), ingredient.getAmountNeeded(), com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP)).toList();
   }
 
 

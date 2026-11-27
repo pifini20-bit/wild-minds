@@ -56,7 +56,7 @@ public final class FluidMovement {
   private static void travelLikeLava(FluidType type, LivingEntity entity, Vec3 input, double gravity, boolean falling, double oldY) {
     entity.moveRelative(0.02F, input);
     entity.move(MoverType.SELF, entity.getDeltaMovement());
-    if (entity.getFluidHeight(type) <= entity.getFluidJumpThreshold()) {
+    if (entity.getFluidTypeHeight(type) <= entity.getFluidJumpThreshold()) {
       entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.5, 0.8F, 0.5));
       entity.setDeltaMovement(entity.getFluidFallingAdjustedMovement(gravity, falling, entity.getDeltaMovement()));
     } else {

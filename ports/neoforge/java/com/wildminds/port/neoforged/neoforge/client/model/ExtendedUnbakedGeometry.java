@@ -21,7 +21,7 @@ import net.minecraft.util.context.ContextMap;
 public interface ExtendedUnbakedGeometry extends UnbakedGeometry {
     @Override
     default QuadCollection bake(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState, ModelDebugName name) {
-        return bake(textureSlots, modelBaker, modelState, name, ContextMap.EMPTY);
+        return bake(textureSlots, modelBaker, modelState, name, com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
     }
 
     // Re-abstract the extended version

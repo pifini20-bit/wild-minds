@@ -53,7 +53,7 @@ public class NBTNameIngredient implements ICustomIngredient {
    * @return  Ingredient
    */
   public static Ingredient from(Identifier name, CompoundTag nbt) {
-    return new Ingredient(new NBTNameIngredient(name, nbt));
+    return com.wildminds.port.neoforged.compat.Ingredients.of(new NBTNameIngredient(name, nbt));
   }
 
   /**
@@ -62,7 +62,7 @@ public class NBTNameIngredient implements ICustomIngredient {
    * @return  Ingredient
    */
   public static Ingredient from(Identifier name) {
-    return new Ingredient(new NBTNameIngredient(name, null));
+    return com.wildminds.port.neoforged.compat.Ingredients.of(new NBTNameIngredient(name, null));
   }
 
   @Override

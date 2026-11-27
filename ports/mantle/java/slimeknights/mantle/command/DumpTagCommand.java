@@ -79,7 +79,7 @@ public class DumpTagCommand {
           list.clear();
         }
         tagfile.entries().forEach(tag -> list.add(new TagLoader.EntryWithSource(tag, packId)));
-        tagfile.remove().forEach(tag -> list.add(new TagLoader.EntryWithSource(tag, packId, true)));
+        // NeoForge's tag removals do not exist on 26.2
       } catch (RuntimeException | IOException ex) {
         // failed to parse
         Mantle.logger.error("Couldn't read {} tag list {} from {} in data pack {}", regName, tagName, path, packId, ex);
@@ -91,9 +91,8 @@ public class DumpTagCommand {
   public static String tagToJson(List<TagLoader.EntryWithSource> entries) {
     return GSON.toJson(JsonHelper.serialize(TagFile.CODEC, new TagFile(
       // TODO: cancel out matching entries?
-      entries.stream().filter(e -> !e.remove()).map(EntryWithSource::entry).toList(),
-      true,
-      entries.stream().filter(EntryWithSource::remove).map(EntryWithSource::entry).toList()
+      entries.stream().map(EntryWithSource::entry).toList(),
+      true
     )));
   }
 
@@ -157,7 +156,7 @@ public class DumpTagCommand {
         StringBuilder builder = new StringBuilder();
         builder.append("Tag list dump of ").append(regName).append(" tag ").append(name).append(" with sources:");
         for (TagLoader.EntryWithSource entry : list) {
-          if (entry.remove()) {
+          if (false) { // NeoForge tag removals do not exist on 26.2
             builder.append("\n- '");
           } else {
             builder.append("\n+ '");

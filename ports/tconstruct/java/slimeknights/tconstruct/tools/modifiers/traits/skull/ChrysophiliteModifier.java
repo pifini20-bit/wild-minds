@@ -128,7 +128,7 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
    * Checks if the given stack has the vanishing curse.
    */
   private static boolean hasVanishingCurse(LivingEntity target, ItemStack stack) {
-    return EnchantmentHelper.getTagEnchantmentLevel(target.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE), stack) > 0;
+    return EnchantmentHelper.getItemEnchantmentLevel(target.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE), stack) > 0;
   }
 
   /**

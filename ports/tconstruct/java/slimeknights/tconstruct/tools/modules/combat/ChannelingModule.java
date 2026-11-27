@@ -65,7 +65,7 @@ public record ChannelingModule(float clearChance, float rainChance, float thunde
       }
       // if the chance passes, spawn lightning
       if (chance >= 1 || level.getRandom().nextFloat() < chance) {
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.TRIGGERED);
+        LightningBolt lightning = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.TRIGGERED);
         if (lightning != null) {
           lightning.snapTo(Vec3.atBottomCenterOf(target));
           if (attacker instanceof ServerPlayer player) {

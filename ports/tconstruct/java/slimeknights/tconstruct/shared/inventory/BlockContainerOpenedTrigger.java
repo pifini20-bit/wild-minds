@@ -35,7 +35,7 @@ public class BlockContainerOpenedTrigger extends SimpleCriterionTrigger<BlockCon
         }
 
         public static Criterion<Instance> container(BlockEntityType<?> type) {
-            return container(type.getValidBlocks().iterator().next());
+            return container(type.validBlocks.iterator().next());
         }
 
         public boolean matches(Block block) {

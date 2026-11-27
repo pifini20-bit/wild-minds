@@ -572,10 +572,10 @@ public class ItemTagProvider extends TagsProvider<Item> {
     this.tag(TinkerTags.Items.FIREBALLS).add(Items.FIRE_CHARGE);
     this.tag(TinkerTags.Items.TOOL_INVENTORY_BLACKLIST)
         .add(Items.BUNDLE, Items.SHULKER_BOX,
-             Items.WHITE_SHULKER_BOX, Items.ORANGE_SHULKER_BOX, Items.MAGENTA_SHULKER_BOX, Items.LIGHT_BLUE_SHULKER_BOX,
-             Items.YELLOW_SHULKER_BOX, Items.LIME_SHULKER_BOX, Items.PINK_SHULKER_BOX, Items.GRAY_SHULKER_BOX,
-             Items.LIGHT_GRAY_SHULKER_BOX, Items.CYAN_SHULKER_BOX, Items.PURPLE_SHULKER_BOX, Items.BLUE_SHULKER_BOX,
-             Items.BROWN_SHULKER_BOX, Items.GREEN_SHULKER_BOX, Items.RED_SHULKER_BOX, Items.BLACK_SHULKER_BOX);
+             Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.WHITE), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.ORANGE), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.MAGENTA), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE),
+             Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.YELLOW), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.LIME), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.PINK), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.GRAY),
+             Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.CYAN), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.PURPLE), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.BLUE),
+             Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.BROWN), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.GREEN), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.RED), Items.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.BLACK));
     this.tag(TinkerTags.Items.THROWABLE)
       .add(Items.SNOWBALL, Items.EGG, Items.ENDER_PEARL, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.EXPERIENCE_BOTTLE, Items.ENDER_EYE, Items.FIREWORK_ROCKET)
       .add(TinkerGadgets.efln.get(), TinkerGadgets.flintShuriken.get(), TinkerGadgets.quartzShuriken.get(), TinkerGadgets.glowBall.get())

@@ -29,6 +29,6 @@ public class PiggybackCapability {
 
   /** Registers the capability with the event bus */
   private static void register(RegisterCapabilitiesEvent event) {
-    event.registerEntity(PIGGYBACK, EntityType.PLAYER, (Entity entity, Void ctx) -> entity instanceof Player player ? new PiggybackHandler(player) : null);
+    event.registerEntity(PIGGYBACK, net.minecraft.world.entity.EntityTypes.PLAYER, (Entity entity, Void ctx) -> entity instanceof Player player ? new PiggybackHandler(player) : null);
   }
 }

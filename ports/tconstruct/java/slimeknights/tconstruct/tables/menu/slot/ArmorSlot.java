@@ -43,6 +43,6 @@ public class ArmorSlot extends Slot {
   @Override
   public boolean mayPickup(Player player) {
     ItemStack stack = this.getItem();
-    return stack.isEmpty() || player.isCreative() || EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), stack) == 0;
+    return stack.isEmpty() || player.isCreative() || EnchantmentHelper.getItemEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), stack) == 0;
   }
 }

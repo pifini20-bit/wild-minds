@@ -289,7 +289,7 @@ public class WorldgenProvider {
       .addTree(configured.getOrThrow(earthSlimeIslandTree), 1)
       .addTree(configured.getOrThrow(skySlimeIslandTree), 1)
       .addSlimyGrass(FoliageType.EARTH)
-      .build(new StructureSettings(biomes.getOrThrow(TinkerTags.Biomes.EARTHSLIME_ISLANDS), monsterOverride(EntityType.SLIME, 4, 4), Decoration.SURFACE_STRUCTURES, TerrainAdjustment.NONE)));
+      .build(new StructureSettings(biomes.getOrThrow(TinkerTags.Biomes.EARTHSLIME_ISLANDS), monsterOverride(net.minecraft.world.entity.EntityTypes.SLIME, 4, 4), Decoration.SURFACE_STRUCTURES, TerrainAdjustment.NONE)));
     // skyslime island
     context.register(skySlimeIsland, IslandStructure.skyBuilder()
       .addDefaultTemplates(getResource("islands/sky/"))
@@ -319,7 +319,7 @@ public class WorldgenProvider {
     context.register(bloodIsland, IslandStructure.seaBuilder().addDefaultTemplates(getResource("islands/blood/"))
       .addTree(configured.getOrThrow(bloodSlimeIslandFungus), 1)
       .addSlimyGrass(FoliageType.BLOOD)
-      .build(new StructureSettings(biomes.getOrThrow(TinkerTags.Biomes.BLOOD_ISLANDS), monsterOverride(EntityType.MAGMA_CUBE, 4, 6), Decoration.UNDERGROUND_DECORATION, TerrainAdjustment.NONE)));
+      .build(new StructureSettings(biomes.getOrThrow(TinkerTags.Biomes.BLOOD_ISLANDS), monsterOverride(net.minecraft.world.entity.EntityTypes.MAGMA_CUBE, 4, 6), Decoration.UNDERGROUND_DECORATION, TerrainAdjustment.NONE)));
     // enderslime
     context.register(endSlimeIsland, IslandStructure.skyBuilder().addDefaultTemplates(getResource("islands/ender/"))
       .addTree(configured.getOrThrow(enderSlimeTree), 3)

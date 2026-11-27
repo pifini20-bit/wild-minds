@@ -57,7 +57,7 @@ public class SlimeFungusFeature extends HugeFungusFeature {
     return checkNonReplaceablePlants && config.replaceableBlocks.test(level, pos);
   }
 
-  private void placeStem(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos surfaceOrigin, int totalHeight, boolean isHuge) {
+  public void placeStem(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos surfaceOrigin, int totalHeight, boolean isHuge) {
     BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
     BlockState stem = config.stemState;
     int stemRadius = isHuge ? 1 : 0;
@@ -86,7 +86,7 @@ public class SlimeFungusFeature extends HugeFungusFeature {
     }
   }
 
-  private void placeHat(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos surfaceOrigin, int totalHeight, boolean isHuge) {
+  public void placeHat(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos surfaceOrigin, int totalHeight, boolean isHuge) {
     BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
     boolean placeVines = config.hatState.is(Blocks.NETHER_WART_BLOCK);
     int hatHeight = Math.min(random.nextInt(1 + totalHeight / 3) + 5, totalHeight);

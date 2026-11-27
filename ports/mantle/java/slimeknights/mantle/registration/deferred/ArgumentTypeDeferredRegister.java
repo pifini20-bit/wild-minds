@@ -28,7 +28,12 @@ public class ArgumentTypeDeferredRegister extends DeferredRegisterWrapper<Argume
    */
   @SuppressWarnings("unchecked")
   public <A extends ArgumentType<?>,T extends ArgumentTypeInfo.Template<A>,I extends ArgumentTypeInfo<A,T>> DeferredHolder register(String name, Class<? super A> argumentClass, Supplier<I> supplier) {
-    return register.register(name, () -> ArgumentTypeInfos.registerByClass((Class<A>) argumentClass, supplier.get()));
+    return register.register(name, () -> {
+      // NeoForge's ArgumentTypeInfos.registerByClass: the registry entry plus vanilla's class -> info map
+      I info = supplier.get();
+      ArgumentTypeInfos.BY_CLASS.put(argumentClass, info);
+      return info;
+    });
   }
 
   /**

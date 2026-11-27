@@ -41,9 +41,9 @@ public class BlockEntityTypeTagProvider extends IntrinsicHolderTagsProvider<Bloc
   protected void addTags(Provider provider) {
     TagAppender<BlockEntityType<?>, BlockEntityType<?>> sideInventories = tag(TinkerTags.TileEntityTypes.SIDE_INVENTORIES);
     sideInventories.add(
-      BlockEntityType.CHEST, BlockEntityType.TRAPPED_CHEST, BlockEntityType.BARREL, BlockEntityType.SHULKER_BOX,
-      BlockEntityType.DISPENSER, BlockEntityType.DROPPER, BlockEntityType.HOPPER);
-    // TODO 1.21: verify if BlockEntityType.CHISELED_BOOKSHELF has fixed the bug where setItem(ItemStack.EMPTY) doesn't work so it can be whitelisted.
+      net.minecraft.world.level.block.entity.BlockEntityTypes.CHEST, net.minecraft.world.level.block.entity.BlockEntityTypes.TRAPPED_CHEST, net.minecraft.world.level.block.entity.BlockEntityTypes.BARREL, net.minecraft.world.level.block.entity.BlockEntityTypes.SHULKER_BOX,
+      net.minecraft.world.level.block.entity.BlockEntityTypes.DISPENSER, net.minecraft.world.level.block.entity.BlockEntityTypes.DROPPER, net.minecraft.world.level.block.entity.BlockEntityTypes.HOPPER);
+    // TODO 1.21: verify if net.minecraft.world.level.block.entity.BlockEntityTypes.CHISELED_BOOKSHELF has fixed the bug where setItem(ItemStack.EMPTY) doesn't work so it can be whitelisted.
     sideInventories.add(TagEntry.optionalElement(Identifier.fromNamespaceAndPath("immersiveengineering", "woodencrate")));
     ironchest(sideInventories, "iron");
     ironchest(sideInventories, "gold");

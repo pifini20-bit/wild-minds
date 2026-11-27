@@ -44,7 +44,7 @@ import java.util.function.Supplier;
 public final class TinkerToolParts extends TinkerModule {
   /** Tab for all tool parts or tool components with many variants */
   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> tabToolParts = CREATIVE_TABS.register(
-    "tool_parts", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tool_parts"))
+    "tool_parts", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tool_parts"))
                                        .icon(() -> {
                                          MaterialVariantId material;
                                          if (MaterialRegistry.isFullyLoaded()) {
@@ -55,7 +55,6 @@ public final class TinkerToolParts extends TinkerModule {
                                          return TinkerToolParts.pickHead.get().withMaterialForDisplay(material);
                                        })
                                        .displayItems(TinkerToolParts::addTabItems)
-                                       .withTabsBefore(TinkerTools.tabTools.getId())
                                        .withSearchBar()
                                        .build());
 

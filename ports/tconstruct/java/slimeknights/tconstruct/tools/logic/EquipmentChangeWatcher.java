@@ -52,7 +52,7 @@ public class EquipmentChangeWatcher {
 
   /** Registers the capability */
   private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-    event.registerEntity(CAPABILITY, EntityType.PLAYER, (entity, ctx) -> new PlayerLastEquipment((Player) entity));
+    event.registerEntity(CAPABILITY, net.minecraft.world.entity.EntityTypes.PLAYER, (entity, ctx) -> new PlayerLastEquipment((Player) entity));
   }
 
   /** Serverside modifier hooks */

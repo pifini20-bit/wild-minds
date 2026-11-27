@@ -90,10 +90,9 @@ public final class TinkerFluids extends TinkerModule {
 
   /** Creative tab for general items, or those that lack another tab */
   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> tabFluids = CREATIVE_TABS.register(
-    "fluids", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "fluids"))
+    "fluids", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "fluids"))
                                    .icon(() -> new ItemStack(TinkerFluids.moltenIron))
                                    .displayItems(TinkerFluids::addTabItems)
-                                   .withTabsBefore(TinkerSmeltery.tabSmeltery.getId())
                                    .withSearchBar()
                                    .build());
 

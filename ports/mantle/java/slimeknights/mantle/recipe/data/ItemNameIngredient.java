@@ -45,7 +45,7 @@ public class ItemNameIngredient implements ICustomIngredient {
 
   /** Creates a new ingredient from a list of names */
   public static Ingredient from(List<Identifier> names) {
-    return new Ingredient(new ItemNameIngredient(names));
+    return com.wildminds.port.neoforged.compat.Ingredients.of(new ItemNameIngredient(names));
   }
 
   /** Creates a new ingredient from a list of names */

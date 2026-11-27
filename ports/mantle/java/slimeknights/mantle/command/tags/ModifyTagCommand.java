@@ -139,7 +139,7 @@ public class ModifyTagCommand {
 
     // save the new tag
     if (changed > 0) {
-      saveTag(regName, tag, tagPath, new TagFile(add, replace, remove));
+      saveTag(regName, tag, tagPath, new TagFile(add, replace));
     }
 
     // success
@@ -163,7 +163,7 @@ public class ModifyTagCommand {
     Path tagPath = getPath(pack, registry, tag);
 
     // add an empty tag at the target
-    saveTag(regName, tag, tagPath, new TagFile(List.of(), true, List.of()));
+    saveTag(regName, tag, tagPath, new TagFile(List.of(), true));
 
     // success
     source.sendSuccess(() -> Component.translatable("command.mantle.modify_tag.success.clear", regName, tagComponent(tag, tagPath), GeneratePackHelper.getOutputComponent(pack)), true);

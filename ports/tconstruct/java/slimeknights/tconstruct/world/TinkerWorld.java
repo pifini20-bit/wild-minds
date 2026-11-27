@@ -114,10 +114,9 @@ public final class TinkerWorld extends TinkerModule {
 
   /** Creative tab for anything that is naturally found in the world */
   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> tabWorld = CREATIVE_TABS.register(
-    "world", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "world"))
+    "world", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "world"))
                                   .icon(() -> new ItemStack(TinkerWorld.cobaltOre))
                                   .displayItems(TinkerWorld::addTabItems)
-                                  .withTabsBefore(TinkerFluids.tabFluids.getId())
                                   .build());
 
   /*
@@ -277,20 +276,17 @@ public final class TinkerWorld extends TinkerModule {
   // our own copy of the slime to make spawning a bit easier
   public static final EntityObject<SkySlimeEntity> skySlimeEntity = ENTITIES.registerWithEgg("sky_slime", () ->
     EntityType.Builder.of(SkySlimeEntity::new, MobCategory.MONSTER)
-                      .setShouldReceiveVelocityUpdates(true)
-                      .setTrackingRange(20)
+                      .clientTrackingRange(20)
                       .sized(0.52F, 0.52F).spawnDimensionsScale(4.0F),
                       0x47eff5, 0xacfff4);
   public static final EntityObject<EnderSlimeEntity> enderSlimeEntity = ENTITIES.registerWithEgg("ender_slime", () ->
     EntityType.Builder.of(EnderSlimeEntity::new, MobCategory.MONSTER)
-                      .setShouldReceiveVelocityUpdates(true)
-                      .setTrackingRange(32)
+                      .clientTrackingRange(32)
                       .sized(0.52F, 0.52F).spawnDimensionsScale(4.0F),
                       0x6300B0, 0xD37CFF);
   public static final EntityObject<TerracubeEntity> terracubeEntity = ENTITIES.registerWithEgg("terracube", () ->
     EntityType.Builder.of(TerracubeEntity::new, MobCategory.MONSTER)
-                      .setShouldReceiveVelocityUpdates(true)
-                      .setTrackingRange(8)
+                      .clientTrackingRange(8)
                       .sized(0.52F, 0.52F).spawnDimensionsScale(4.0F),
                       0xAFB9D6, 0xA1A7B1);
 
@@ -345,7 +341,7 @@ public final class TinkerWorld extends TinkerModule {
 
   @SubscribeEvent
   void registerSpawnPlacement(RegisterSpawnPlacementsEvent event) {
-    event.register(EntityType.SLIME, null, null, new SlimePlacementPredicate<>(TinkerTags.Blocks.EARTH_SLIME_SPAWN), Operation.OR);
+    event.register(net.minecraft.world.entity.EntityTypes.SLIME, null, null, new SlimePlacementPredicate<>(TinkerTags.Blocks.EARTH_SLIME_SPAWN), Operation.OR);
     event.register(skySlimeEntity.get(),   SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.SKY_SLIME_SPAWN), Operation.OR);
     event.register(enderSlimeEntity.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new SlimePlacementPredicate<>(TinkerTags.Blocks.ENDER_SLIME_SPAWN), Operation.OR);
     event.register(terracubeEntity.get(),  SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TerracubeEntity::canSpawnHere, Operation.OR);
@@ -354,8 +350,8 @@ public final class TinkerWorld extends TinkerModule {
 
   @SubscribeEvent
   void addBlockEntityBlocks(BlockEntityTypeAddBlocksEvent event) {
-    heads.forEach((type, head) -> event.modify(BlockEntityType.SKULL, head));
-    wallHeads.forEach((type, head) -> event.modify(BlockEntityType.SKULL, wallHeads.get(type)));
+    heads.forEach((type, head) -> event.modify(net.minecraft.world.level.block.entity.BlockEntityTypes.SKULL, head));
+    wallHeads.forEach((type, head) -> event.modify(net.minecraft.world.level.block.entity.BlockEntityTypes.SKULL, wallHeads.get(type)));
   }
 
   @SubscribeEvent

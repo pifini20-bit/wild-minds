@@ -51,7 +51,7 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
    * Creates the runtime material recipe from a decoded vanilla shapeless recipe.
    */
   ShapelessMaterialsRecipe(ShapelessRecipe recipe, ItemStackTemplate result, List<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
-    super(new Recipe.CommonInfo(recipe.showNotification()), new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()), template(result), NonNullList.copyOf(ingredients));
+    super(new Recipe.CommonInfo(recipe.showNotification()), new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()), template(result), com.wildminds.port.neoforged.compat.Lists.nonNullCopyOf(ingredients));
     this.id = TConstruct.getResource("decoded_shapeless_materials");
     this.partCount = partCount;
     this.extraMaterials = List.copyOf(extraMaterials);

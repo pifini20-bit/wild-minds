@@ -23,7 +23,7 @@ import slimeknights.mantle.recipe.container.IEmptyContainer;
 public class PlayerBeheadingRecipe extends SeveringRecipe {
   public static final RecordLoadable<PlayerBeheadingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, PlayerBeheadingRecipe::new);
   public PlayerBeheadingRecipe(Identifier id, float baseChance, float lootingBonus) {
-    super(id, EntityIngredient.of(EntityType.PLAYER), ItemOutput.fromItem(Items.PLAYER_HEAD), baseChance, lootingBonus);
+    super(id, EntityIngredient.of(net.minecraft.world.entity.EntityTypes.PLAYER), ItemOutput.fromItem(Items.PLAYER_HEAD), baseChance, lootingBonus);
   }
 
   @Override

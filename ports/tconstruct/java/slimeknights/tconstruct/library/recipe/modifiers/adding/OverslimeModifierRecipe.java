@@ -141,7 +141,7 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
 
   @Override
   public List<ItemStack> getDisplayItems(int slot) {
-    return getDisplayItems(slot, ContextMap.EMPTY);
+    return getDisplayItems(slot, com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
   }
 
   @Override
@@ -155,7 +155,7 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
   @Override
   public List<ItemStack> getToolWithoutModifier() {
     if (toolWithoutModifier == null) {
-      toolWithoutModifier = getToolWithoutModifier(ContextMap.EMPTY);
+      toolWithoutModifier = getToolWithoutModifier(com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
     }
     return toolWithoutModifier;
   }
@@ -168,7 +168,7 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
   @Override
   public List<ItemStack> getToolWithModifier() {
     if (toolWithModifier == null) {
-      toolWithModifier = getToolWithModifier(ContextMap.EMPTY);
+      toolWithModifier = getToolWithModifier(com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
     }
     return toolWithModifier;
   }

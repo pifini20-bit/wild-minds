@@ -23,7 +23,8 @@ public class IndestructibleItemEntity extends ItemEntity {
     super(entityType, world);
     // using setUnlimitedLifetime() makes the item no longer spin, dumb design
     // since age is a short, this value should never be reachable so the item will never despawn
-    this.lifespan = Integer.MAX_VALUE;
+    // Wild Minds: NeoForge's ItemEntity lifespan field does not exist on 26.2; never despawn the vanilla way (it stops the spin)
+    this.setUnlimitedLifetime();
   }
 
   public IndestructibleItemEntity(Level worldIn, double x, double y, double z, ItemStack stack) {

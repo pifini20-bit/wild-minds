@@ -25,7 +25,7 @@ public interface ResolvedModelExtension {
     static ContextMap findTopAdditionalProperties(ResolvedModel topModel) {
         var builder = new ContextMap.Builder();
         fillAdditionalProperties(topModel, builder);
-        return builder.create(ContextKeySet.EMPTY);
+        return builder.create(com.wildminds.port.neoforged.compat.Contexts.EMPTY_KEYS);
     }
 
     private static void fillAdditionalProperties(@Nullable ResolvedModel model, ContextMap.Builder propertiesBuilder) {

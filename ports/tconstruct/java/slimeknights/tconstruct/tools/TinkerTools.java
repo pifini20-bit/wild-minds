@@ -165,10 +165,9 @@ public final class TinkerTools extends TinkerModule {
 
   /** Creative tab for complete tools */
   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> tabTools = CREATIVE_TABS.register(
-    "tools", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tools"))
+    "tools", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tools"))
                                   .icon(() -> TinkerTools.pickaxe.get().getRenderTool())
                                   .displayItems(TinkerTools::addTabItems)
-                                  .withTabsBefore(TinkerTables.tabTables.getId())
                                   .withSearchBar()
                                   .build());
 
@@ -327,7 +326,7 @@ public final class TinkerTools extends TinkerModule {
             player.stopUsingItem();
           }
         }
-      }, EntityType.PLAYER);
+      }, net.minecraft.world.entity.EntityTypes.PLAYER);
     });
     ModifierHooks.init();
     ToolHooks.init();

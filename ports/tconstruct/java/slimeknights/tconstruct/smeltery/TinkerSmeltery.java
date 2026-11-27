@@ -155,10 +155,9 @@ public final class TinkerSmeltery extends TinkerModule {
   private static final StatePredicate NEVER = (state, getter, pos) -> false;
   /** Creative tab for smeltery, all contents related to the multiblocks */
   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> tabSmeltery = CREATIVE_TABS.register(
-    "smeltery", () -> CreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "smeltery"))
+    "smeltery", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "smeltery"))
                                      .icon(() -> new ItemStack(TinkerSmeltery.smelteryController))
                                      .displayItems(TinkerSmeltery::addTabItems)
-                                     .withTabsBefore(TinkerToolParts.tabToolParts.getId())
                                      .build());
 
   /* Bricks */

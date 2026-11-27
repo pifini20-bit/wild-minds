@@ -161,5 +161,35 @@
   ],
   "net/minecraft/world/level/storage/loot/LootPool": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/LootPoolExtension"
+  ],
+  "net/minecraft/resources/Identifier": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/IdentifierExtension"
+  ],
+  "net/minecraft/tags/TagEntry": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/TagEntryExtension"
+  ],
+  "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen": [
+    "com/wildminds/port/neoforged/neoforge/client/extensions/ContainerScreenExtension"
+  ],
+  "net/minecraft/client/renderer/texture/TextureAtlasSprite": [
+    "com/wildminds/port/neoforged/neoforge/client/extensions/TextureAtlasSpriteExtension"
+  ],
+  "net/minecraft/world/item/crafting/Ingredient": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/IngredientExtension"
+  ],
+  "net/minecraft/world/item/crafting/RecipeManager": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/RecipeManagerExtension"
+  ],
+  "net/minecraft/server/packs/resources/SimplePreparableReloadListener": [
+    "com/wildminds/port/neoforged/neoforge/resource/ContextAwareListenerExtension"
+  ],
+  "net/minecraft/world/item/Item$TooltipContext": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/TooltipContextExtension"
+  ],
+  "net/minecraft/world/item/DyeColor": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/DyeColorExtension"
+  ],
+  "net/minecraft/world/item/alchemy/PotionBrewing$Builder": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/PotionBrewingBuilderExtension"
   ]
 }

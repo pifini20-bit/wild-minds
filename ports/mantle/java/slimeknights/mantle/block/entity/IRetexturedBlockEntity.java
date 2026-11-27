@@ -12,9 +12,8 @@ import slimeknights.mantle.util.RetexturedHelper;
  *
  * Use alongside {@link RetexturedBlock} and {@link slimeknights.mantle.item.RetexturedBlockItem}. See {@link DefaultRetexturedBlockEntity} for implementation.
  */
-public interface IRetexturedBlockEntity {
+public interface IRetexturedBlockEntity extends com.wildminds.port.neoforged.neoforge.common.extensions.IBlockEntityExtension {
   /* Gets the Forge tile data for the tile entity */
-  CompoundTag getPersistentData();
 
   /**
    * Gets the current texture block name. Encouraged to override this to not use {@link #getPersistentData()}

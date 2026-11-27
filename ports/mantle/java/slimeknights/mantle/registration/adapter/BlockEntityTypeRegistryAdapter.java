@@ -59,7 +59,7 @@ public class BlockEntityTypeRegistryAdapter extends RegistryAdapter<BlockEntityT
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> BlockEntityType<T> register(BlockEntityFactory<? extends T> factory, Block block, String name) {
-    return register(new BlockEntityType<>(factory::create, block), name);
+    return register(new BlockEntityType<>(factory::create, java.util.Set.of(block)), name);
   }
 
   /**
@@ -72,7 +72,7 @@ public class BlockEntityTypeRegistryAdapter extends RegistryAdapter<BlockEntityT
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> BlockEntityType<T> register(BlockEntityFactory<? extends T> factory, Collection<? extends Block> blocks, String name) {
-    return register(new BlockEntityType<>(factory::create, blocks.toArray(new Block[0])), name);
+    return register(new BlockEntityType<>(factory::create, java.util.Set.copyOf(blocks)), name);
   }
 
   /**

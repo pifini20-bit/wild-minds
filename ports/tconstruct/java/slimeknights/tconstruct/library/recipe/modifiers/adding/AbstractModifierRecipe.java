@@ -271,7 +271,7 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
    * Resolves representative tool stacks for JEI/book displays without dereferencing tags during recipe construction.
    */
   protected static List<ItemStack> getToolInputStacks(Ingredient ingredient) {
-    return getToolInputStacks(ingredient, ContextMap.EMPTY);
+    return getToolInputStacks(ingredient, com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
   }
 
   /**

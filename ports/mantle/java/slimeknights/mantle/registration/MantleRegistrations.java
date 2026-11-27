@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class MantleRegistrations {
   private MantleRegistrations() {}
 
-  public static final BlockEntityType<?> SIGN = BlockEntityType.SIGN;
+  public static final BlockEntityType<?> SIGN = net.minecraft.world.level.block.entity.BlockEntityTypes.SIGN;
 
-  public static final BlockEntityType<?> HANGING_SIGN = BlockEntityType.HANGING_SIGN;
+  public static final BlockEntityType<?> HANGING_SIGN = net.minecraft.world.level.block.entity.BlockEntityTypes.HANGING_SIGN;
 }

@@ -41,7 +41,7 @@ public class FancyArmorStandRenderer extends ArmorStandRenderer {
     super.extractRenderState(entity, state, partialTicks);
     // Armor and held-item layers special-case vanilla ARMOR_STAND so small stands keep
     // adult equipment assets on the small models instead of HUMANOID_BABY transforms.
-    state.entityType = EntityType.ARMOR_STAND;
+    state.entityType = net.minecraft.world.entity.EntityTypes.ARMOR_STAND;
     state.isBaby = entity.isSmall();
     if (entity instanceof FancyArmorStandEntity stand && state instanceof FancyArmorStandRenderState fancy) {
       fancy.standType = stand.getStandType();

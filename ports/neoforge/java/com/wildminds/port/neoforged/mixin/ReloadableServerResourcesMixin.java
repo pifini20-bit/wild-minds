@@ -60,6 +60,7 @@ public abstract class ReloadableServerResourcesMixin implements ReloadableServer
         List<PreparableReloadListener> listeners = EventHooks.onResourceReload(result, self.neoport$registryAccess, self.neoport$retainedListeners);
         for (PreparableReloadListener listener : listeners) {
             if (listener instanceof ContextAwareReloadListener aware) aware.injectContext(self.neoport$context, self.neoport$loadingContext);
+            else if (listener instanceof com.wildminds.port.neoforged.neoforge.resource.ContextAwareListenerExtension aware) aware.injectContext(self.neoport$context, self.neoport$loadingContext);
         }
         return listeners;
     }

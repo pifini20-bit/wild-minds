@@ -353,4 +353,13 @@ public interface IEntityExtension {
         FluidType eye = com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.eyeType(entity);
         return eye != null && predicate.test(entity, eye, entity.getEyeHeight());
     }
+
+    /** NeoForge's Entity#getCapability (patched into Entity). */
+    default <T, C extends @Nullable Object> @Nullable T getCapability(com.wildminds.port.neoforged.neoforge.capabilities.EntityCapability<T, C> capability, C context) {
+        return capability.getCapability(self(), context);
+    }
+
+    default <T> @Nullable T getCapability(com.wildminds.port.neoforged.neoforge.capabilities.EntityCapability<T, @Nullable Void> capability) {
+        return capability.getCapability(self(), null);
+    }
 }

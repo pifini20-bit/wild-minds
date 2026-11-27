@@ -80,7 +80,7 @@ public interface EnchantmentModifierHook {
    * @return  Enchantment level
    */
   static int getEnchantmentLevel(ItemInstance stack, Holder<Enchantment> enchantment) {
-    int level = EnchantmentHelper.getTagEnchantmentLevel(enchantment, stack);
+    int level = EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack);
     if (stack instanceof ItemStack itemStack && !HarvestEnchantmentsModifierHook.hasBakedEnchantments(itemStack)) {
       IToolStackView tool = ToolStack.from(itemStack);
       for (ModifierEntry entry : tool.getModifierList()) {
@@ -98,7 +98,7 @@ public interface EnchantmentModifierHook {
    * @return  Enchantment level
    */
   static int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
-    int level = EnchantmentHelper.getTagEnchantmentLevel(Holder.direct(enchantment), stack);
+    int level = EnchantmentHelper.getItemEnchantmentLevel(Holder.direct(enchantment), stack);
     if (!HarvestEnchantmentsModifierHook.hasBakedEnchantments(stack)) {
       IToolStackView tool = ToolStack.from(stack);
       for (ModifierEntry entry : tool.getModifierList()) {

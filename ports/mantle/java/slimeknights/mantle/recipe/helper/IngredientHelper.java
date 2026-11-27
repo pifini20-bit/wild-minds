@@ -23,7 +23,7 @@ public final class IngredientHelper {
     if (ingredient == null) {
       return stack == null || stack.isEmpty();
     }
-    ICustomIngredient custom = ingredient.getCustomIngredient();
+    ICustomIngredient custom = ingredient.getNeoCustomIngredient();
     ItemStack tested = stack == null ? ItemStack.EMPTY : stack;
     if (custom != null) {
       return custom.test(tested);

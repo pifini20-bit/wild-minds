@@ -78,10 +78,10 @@ public class BlockTagProvider extends TagsProvider<Block> {
     var silicaPanes = tag(TinkerTags.Blocks.GLASS_PANES_SILICA);
     silicaPanes.add(
       key(Blocks.GLASS_PANE), key(TinkerCommons.clearGlassPane.get()),
-      key(Blocks.BLACK_STAINED_GLASS_PANE), key(Blocks.BLUE_STAINED_GLASS_PANE), key(Blocks.BROWN_STAINED_GLASS_PANE), key(Blocks.CYAN_STAINED_GLASS_PANE),
-      key(Blocks.GRAY_STAINED_GLASS_PANE), key(Blocks.GREEN_STAINED_GLASS_PANE), key(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE), key(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE),
-      key(Blocks.LIME_STAINED_GLASS_PANE), key(Blocks.MAGENTA_STAINED_GLASS_PANE), key(Blocks.ORANGE_STAINED_GLASS_PANE), key(Blocks.PINK_STAINED_GLASS_PANE),
-      key(Blocks.PURPLE_STAINED_GLASS_PANE), key(Blocks.RED_STAINED_GLASS_PANE), key(Blocks.WHITE_STAINED_GLASS_PANE), key(Blocks.YELLOW_STAINED_GLASS_PANE));
+      key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.BLACK)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.BLUE)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.BROWN)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.CYAN)),
+      key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.GRAY)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.GREEN)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY)),
+      key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.LIME)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.MAGENTA)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.ORANGE)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.PINK)),
+      key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.PURPLE)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.RED)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.WHITE)), key(Blocks.STAINED_GLASS_PANE.pick(net.minecraft.world.item.DyeColor.YELLOW)));
     this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass/colorless"))).add(key(TinkerCommons.clearGlass.get()));
     this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass_panes/colorless"))).add(key(TinkerCommons.clearGlassPane.get()));
     addGlass(TinkerCommons.clearStainedGlass, "glass/", tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass/stained"))));

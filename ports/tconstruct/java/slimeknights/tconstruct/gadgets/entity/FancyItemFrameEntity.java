@@ -138,7 +138,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityWithComple
     setRotation(rotationIn, true);
   }
 
-  protected void setRotation(int rotationIn, boolean updateComparator) {
+  public void setRotation(int rotationIn, boolean updateComparator) {
     this.rotationTimer = 0;
     int id = getFrameId();
     if (FrameType.hasMoreRotations(id)) {

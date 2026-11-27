@@ -134,7 +134,7 @@ public class FancyArmorStandEntity extends ArmorStand {
    * Replaces the vanilla stand drop while retaining the parent equipment-drop path.
    */
   @Override
-  protected void brokenByPlayer(ServerLevel level, DamageSource source) {
+  public void brokenByPlayer(ServerLevel level, DamageSource source) {
     ItemStack stack = new ItemStack(getStandItem());
     if (this.hasCustomName()) {
       stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());

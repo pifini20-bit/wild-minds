@@ -170,7 +170,7 @@ public class IncrementalModifierRecipe extends AbstractModifierRecipe {
 
   /** Gets the list of input stacks for display */
   protected List<List<ItemStack>> getInputs() {
-    return getInputs(ContextMap.EMPTY);
+    return getInputs(com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
   }
 
   /** Gets the list of input stacks for display using a recipe display context. */
@@ -211,7 +211,7 @@ public class IncrementalModifierRecipe extends AbstractModifierRecipe {
 
   @Override
   public List<ItemStack> getDisplayItems(int slot) {
-    return getDisplayItems(slot, ContextMap.EMPTY);
+    return getDisplayItems(slot, com.wildminds.port.neoforged.compat.Contexts.EMPTY_MAP);
   }
 
   @Override

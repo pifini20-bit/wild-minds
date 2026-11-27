@@ -92,7 +92,7 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
     for (int i = 0; i < inv.getInputCount(); i++) {
       ItemStack stack = inv.getInput(i);
       if (!stack.isEmpty()) {
-        DyeColor dye = DyeColor.getColor(stack);
+        DyeColor dye = com.wildminds.port.neoforged.neoforge.common.extensions.DyeColorExtension.colorOf(stack);
         if (dye != null) {
           int color = dye.getTextureDiffuseColor();
           int r = color >> 16 & 255;
