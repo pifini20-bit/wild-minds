@@ -37,9 +37,11 @@ public final class WildMinds implements ModInitializer {
    public void onInitialize() {
       Config.load();
       Memories.init();
+      com.wildminds.smithing.Smithing.init();
       com.wildminds.job.Jobs.init();
       com.wildminds.village.Growth.init();
       com.wildminds.net.Net.register();
+      com.wildminds.job.Counter.register();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
@@ -64,6 +66,7 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.ChatTalk::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Gifts::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Workshop::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Counter::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Growth::tick);
       // the local language model: looked for (and its model downloaded, if allowed) as the world opens
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());

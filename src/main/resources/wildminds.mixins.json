@@ -9,7 +9,8 @@
     "AbstractVillagerMixin",
     "VillagerMixin",
     "VillagerGoalPackagesMixin",
-    "ShowTradesToPlayerMixin"
+    "ShowTradesToPlayerMixin",
+    "VillagerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

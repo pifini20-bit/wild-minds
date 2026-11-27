@@ -19,7 +19,11 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
+import com.wildminds.mixin.VillagerAccessor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
@@ -34,9 +38,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Orders {
    /** How many orders one villager takes on at once. */
-   static final int MAX_ORDERS = 4;
+   public static final int MAX_ORDERS = 4;
    /** How many makings one order may be. */
-   static final int MAX_TIMES = 4;
+   public static final int MAX_TIMES = 4;
    static final long OFFER_TICKS = 1200L;
    private static final Map<Villager, Offer> OFFERS = new WeakHashMap<>();
    private static final Pattern DIGITS = Pattern.compile("\\b(\\d{1,3})\\b");
@@ -163,6 +167,12 @@ public final class Orders {
             : " I'm out of " + wait.supply().said + ", though. " + Names.of(wait.from()) + " brings it, so it'll be a little longer.";
       }
 
+      if (product.brought() != null) {
+         String it = new ItemStack(product.brought()).getHoverName().getString().toLowerCase(java.util.Locale.ROOT);
+         int bring = bring(product, times);
+         when += " You'll have to bring me " + (bring == 1 ? Products.article(it) + " " + it : bring + " " + Products.plural(it)) + " for it, mind.";
+      }
+
       return more + pick(r, cap(product.some(times)) + "? I can make that for " + cost + ". " + when + " Deal?",
          "Sure, " + product.some(times) + " for " + cost + ". " + when + " Deal?",
          cost + " and I'll make you " + product.some(times) + ". " + when + " Deal?");
@@ -170,50 +180,136 @@ public final class Orders {
 
    /** It takes them up on its offer: the emeralds, and the thing now or once made. */
    static String accept(ServerLevel level, Villager v, ServerPlayer p, Products.@Nullable Trade trade, Work w, Offer offer) {
-      RandomSource r = v.getRandom();
       Products.Product product = Products.product(trade, offer.product);
       OFFERS.remove(v);
       if (product == null) {
          return "Hm, I can't make that any more. Sorry.";
       }
 
-      int have = p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.EMERALD), 0, p.inventoryMenu.getCraftSlots());
-      if (have < offer.price) {
+      Result r = place(level, v, p, product, offer.times, offer.price, false);
+      if (r.placed() == Placed.SHORT || r.placed() == Placed.UNBROUGHT) {
          OFFERS.put(v, offer);
-         return pick(r, "You're short. That's " + offer.price + " emeralds, and you've got " + have + ".",
-            "Come back when you have " + offer.price + " emeralds, friend.");
       }
 
-      p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.EMERALD), offer.price, p.inventoryMenu.getCraftSlots());
+      return r.line();
+   }
+
+   /** How placing an order went: to be made, handed over from the shelf, or why not. */
+   public enum Placed {
+      MADE,
+      HANDED,
+      SHORT,
+      UNBROUGHT,
+      FULL,
+      UNSKILLED
+   }
+
+   public record Result(Placed placed, String line) {
+      public boolean ok() {
+         return this.placed == Placed.MADE || this.placed == Placed.HANDED;
+      }
+   }
+
+   /** What {@code p} must bring for {@code times} makings of {@code product} (a netherite ingot each), or 0. */
+   static int bring(Products.Product product, int times) {
+      return product.brought() == null ? 0 : times;
+   }
+
+   /**
+    * {@code p} orders {@code times} makings of {@code product} from {@code v} for {@code price} emeralds (and what it must
+    * bring): paid for now, then handed over from its shelf if it has them ready ({@code toHand}: straight into their
+    * inventory, else thrown to them), or made, in turn. A trade with it, as a trade is: it warms to them and gains the
+    * experience a trade would give it.
+    */
+   public static Result place(ServerLevel level, Villager v, ServerPlayer p, Products.Product product, int times, int price, boolean toHand) {
+      RandomSource r = v.getRandom();
+      Work w = Work.of(v);
+      if (product.level() > v.getVillagerData().level()) {
+         return new Result(Placed.UNSKILLED, pick(r, "I'm not skilled enough for that yet.", cap(product.plural()) + " take a more practised hand than mine, for now."));
+      }
+
+      boolean shelf = w.stock.getOrDefault(product.key(), 0) >= times;
+      if (!shelf && w.orders.size() >= MAX_ORDERS) {
+         return new Result(Placed.FULL, pick(r, "I've got my hands full with orders. Come back a bit later?", "Sorry, I'm swamped. Ask me again once I've caught up."));
+      }
+
+      int have = p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.EMERALD), 0, p.inventoryMenu.getCraftSlots());
+      if (have < price) {
+         return new Result(Placed.SHORT, pick(r, "You're short. That's " + price + " emeralds, and you've got " + have + ".",
+            "Come back when you have " + price + " emeralds, friend."));
+      }
+
+      int bring = bring(product, times);
+      if (bring > 0) {
+         Item what = product.brought();
+         int brought = p.getInventory().clearOrCountMatchingItems(s -> s.is(what), 0, p.inventoryMenu.getCraftSlots());
+         if (brought < bring) {
+            String it = new ItemStack(what).getHoverName().getString().toLowerCase(java.util.Locale.ROOT);
+            return new Result(Placed.UNBROUGHT, pick(r, "I'll need " + (bring == 1 ? Products.article(it) + " " + it : bring + " of " + Products.plural(it))
+               + " from you for that. I can't make netherite out of thin air.", "Bring me the " + it + (bring == 1 ? "" : "s") + " first, and I'll get to it."));
+         }
+
+         p.getInventory().clearOrCountMatchingItems(s -> s.is(what), bring, p.inventoryMenu.getCraftSlots());
+      }
+
+      p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.EMERALD), price, p.inventoryMenu.getCraftSlots());
       p.containerMenu.broadcastChanges();
       v.getGossips().add(p.getUUID(), GossipType.TRADING, 2);
       Life.of(v).note(Life.TRADED, p.getName().getString(), level.getGameTime());
+      // (the experience a trade would give it: orders count towards its next level)
+      int xp = Math.min(60, times * Math.min(30, 2 + product.price()));
+      ((VillagerAccessor)v).wildminds$rewardTradeXp(new MerchantOffer(new ItemCost(Items.EMERALD, Math.max(1, Math.min(64, price))), product.make().get(), 1, xp, 0.0F));
       String name = p.getName().getString();
-      if (offer.ready && w.stock.getOrDefault(product.key(), 0) >= offer.times) {
-         w.stock.merge(product.key(), -offer.times, Integer::sum);
+      if (shelf) {
+         w.stock.merge(product.key(), -times, Integer::sum);
          w.stock.values().removeIf(n -> n <= 0);
          w.save();
-         Workshop.give(v, p, product, offer.times);
-         return pick(r, "Pleasure doing business! Here you go.", "Here, catch! Enjoy it, " + name + ".", "Done! Take good care of it.");
+         if (toHand) {
+            hand(v, p, product, times);
+         } else {
+            Workshop.give(v, p, product, times);
+         }
+
+         return new Result(Placed.HANDED, pick(r, "Pleasure doing business! Here you go.", "Here, catch! Enjoy it, " + name + ".", "Done! Take good care of it."));
       }
 
-      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), offer.times, 0, offer.price));
+      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring));
       w.save();
       boolean night = v.getBrain().isActive(Activity.REST);
-      return night ? pick(r, "Deal! First thing in the morning, I'll start on it.", "Deal. I'll get to it tomorrow, it's late.")
+      return new Result(Placed.MADE, night ? pick(r, "Deal! First thing in the morning, I'll start on it.", "Deal. I'll get to it tomorrow, it's late.")
          : pick(r, "Deal! I'll get to work. I'll call you when it's ready.", "Deal! Give me a little while. I'll shout when it's done.",
-            "Deal. Come back in a bit and it'll be ready, " + name + ".");
+            "Deal. Come back in a bit and it'll be ready, " + name + "."));
+   }
+
+   /** {@code times} makings of {@code product}, from {@code v} straight into {@code p}'s inventory (what does not fit, at their feet). */
+   static void hand(Villager v, ServerPlayer p, Products.Product product, int times) {
+      Work w = Work.of(v);
+      for (int i = 0; i < times; i++) {
+         Quality q = w.takeMade(product.key());
+         ItemStack s = Config.get.jobs.quality ? q.apply((ServerLevel)v.level(), v, product.make().get()) : product.make().get();
+         if (!p.getInventory().add(s)) {
+            p.drop(s, false);
+         }
+      }
+
+      w.save();
+      p.containerMenu.broadcastChanges();
+      v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+      v.level().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.4F, 1.3F);
    }
 
    /** It calls off their orders still being made, and gives back what they paid. */
    static String cancel(Villager v, ServerPlayer p, Products.@Nullable Trade trade, Work w, List<Work.Order> theirs) {
       int back = 0;
       int called = 0;
+      Work.Order first = w.open();
+      boolean working = first != null && theirs.contains(first) && w.source == Work.Source.ORDER;
       for (Work.Order o : theirs) {
          if (!o.ready()) {
             w.orders.remove(o);
             back += o.paid();
             called++;
+            refund(p, trade, o);
          }
       }
 
@@ -221,13 +317,13 @@ public final class Orders {
          return "It's already done! Come and get it.";
       }
 
-      if (w.source == Work.Source.ORDER) {
+      if (working) {
          w.making = null;
          w.progress = 0;
+         Workshop.letGo(v);
       }
 
       w.save();
-      Workshop.letGo(v);
       if (back > 0) {
          ItemStack emeralds = new ItemStack(Items.EMERALD, back);
          if (!p.getInventory().add(emeralds)) {
@@ -238,6 +334,17 @@ public final class Orders {
       v.getGossips().add(p.getUUID(), GossipType.MINOR_NEGATIVE, 1);
       return pick(v.getRandom(), "Oh. Fine. Here's your " + back + " emerald" + (back == 1 ? "" : "s") + " back.",
          "Cancelled. Your emeralds, " + back + " of them. Shame, it was coming along nicely.");
+   }
+
+   /** What {@code p} brought for order {@code o} (a netherite ingot each), back to them. */
+   static void refund(ServerPlayer p, Products.@Nullable Trade trade, Work.Order o) {
+      Products.Product product = Products.product(trade, o.product());
+      if (o.brought() > 0 && product != null && product.brought() != null) {
+         ItemStack back = new ItemStack(product.brought(), o.brought());
+         if (!p.getInventory().add(back)) {
+            p.drop(back, false);
+         }
+      }
    }
 
    /** How their orders are coming along. */
@@ -254,8 +361,10 @@ public final class Orders {
                + (o.times() * p.each() == 1 ? "it" : "them") + " over");
          } else if (o.product().equals(w.making) && w.source == Work.Source.ORDER) {
             int percent = Math.min(99, w.progress * 100 / Math.max(1, Workshop.ticks(v, p)));
+            List<Steps.Step> steps = Workshop.stepsOf(trade, p);
+            String step = steps.size() > 1 ? " (" + steps.get(Math.max(0, Workshop.stage(v, trade, p))).doing() + " now)" : "";
             parts.add("your " + Workshop.ordered(p, o.times()) + ": " + (o.times() > 1 ? o.done() + " of " + o.times() + " done, the next " : "") + "about "
-               + percent + "% along");
+               + percent + "% along" + step);
          } else if (w.waiting != null && Supplies.needs(p).containsKey(w.waiting.supply())) {
             parts.add("your " + Workshop.ordered(p, o.times()) + ": I'm waiting for " + w.waiting.supply().said
                + (w.waiting.from() == v ? "" : " from " + Names.of(w.waiting.from())));

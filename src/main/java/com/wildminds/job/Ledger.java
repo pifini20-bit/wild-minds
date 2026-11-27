@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -105,6 +106,32 @@ public final class Ledger {
          }
 
          extra.add("orders: " + String.join(", ", orders));
+      }
+
+      Products.Trade trade = Products.of(v);
+      BlockPos site = trade == null || v.isBaby() ? null : Workshop.site(level, v);
+      if (site != null && Workshop.steps()) {
+         List<String> lack = new ArrayList<>();
+         for (Steps.Station st : Steps.missing(level, v, site, trade)) {
+            lack.add(st.said);
+         }
+
+         if (!lack.isEmpty()) {
+            extra.add("workshop needs " + Orders.join(lack));
+         }
+      }
+
+      int fine = 0;
+      for (List<Integer> made : w.made.values()) {
+         for (int q : made) {
+            if (q >= Quality.FINE.ordinal()) {
+               fine++;
+            }
+         }
+      }
+
+      if (fine > 0) {
+         extra.add(fine + " of fine make or better ready");
       }
 
       if (!extra.isEmpty()) {

@@ -197,7 +197,7 @@ public class JobsClientTest implements FabricClientGameTest {
                out[i++] = v.getId();
             }
 
-            Work.of((Villager)level.getEntity(out[1])).orders().add(new Work.Order(java.util.UUID.randomUUID(), "Player0", "chest", 1, 0, 1));
+            Work.of((Villager)level.getEntity(out[1])).orders().add(new Work.Order(java.util.UUID.randomUUID(), "Player0", "chest", 1, 0, 1, 0));
             return out;
          });
          boolean chopping = false;

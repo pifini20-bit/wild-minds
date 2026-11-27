@@ -333,6 +333,34 @@ public final class Workshop {
 
    // ---- working
 
+   /** Whether its work goes step by step (Steps). */
+   static boolean steps() {
+      return Config.get.jobs.steps;
+   }
+
+   /**
+    * Where {@code v} should be to get on with what it is making: the station of the step it is at (an anvil, the water,
+    * the fire...), or its workstation, {@code site}, if the step is done there or there is no such station near.
+    */
+   static BlockPos spot(ServerLevel level, Villager v, BlockPos site) {
+      Products.Trade trade = Products.of(v);
+      Work w = Work.of(v);
+      Products.Product p = trade == null || w.making == null || w.source == Work.Source.HAUL ? null : Products.product(trade, w.making);
+      if (p == null || !steps()) {
+         return site;
+      }
+
+      List<Steps.Step> steps = Steps.of(trade, p);
+      Steps.Step step = steps.get(Steps.index(steps, w.progress, ticks(v, p)));
+      BlockPos at = Steps.station(level, v, site, step.at());
+      return at == null ? site : at;
+   }
+
+   /** {@code v} cannot get to the station at {@code at}: it does without it for a while. */
+   static void unreachable(Villager v, BlockPos at) {
+      Steps.unreachable(v, at);
+   }
+
    /** {@code v} works a tick at its workstation, {@code site}: on with what it is making; done, it is there. */
    static void work(ServerLevel level, Villager v, BlockPos site) {
       Products.Trade trade = Products.of(v);
@@ -347,31 +375,209 @@ public final class Workshop {
          return;
       }
 
-      hold(v, p.make().get());
-      AT_BENCH.put(v, level.getGameTime());
-      v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(site));
-      w.progress++;
+      if (w.progress == 0) {
+         w.fresh();
+      }
+
+      int total = ticks(v, p);
+      List<Steps.Step> steps = stepsOf(trade, p);
+      int i = Steps.index(steps, w.progress, total);
+      Steps.Step step = steps.get(i);
+      BlockPos station = step.at() == Steps.Station.BENCH ? site : Steps.station(level, v, site, step.at());
+      boolean right = station != null;
+      BlockPos at = right ? station : site;
       RandomSource r = v.getRandom();
-      if (w.progress % 16 == 0) {
+      if (i != w.step) {
+         if (w.step >= 0 && i > w.step) {
+            // (a step done: the trade's own sound, and on to the next)
+            level.playSound(null, w.spot != null ? w.spot : site, trade.sound(), SoundSource.NEUTRAL, 0.7F, 1.0F);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 1.2, at.getZ() + 0.5, 2, 0.2,
+               0.1, 0.2, 0.0);
+         }
+
+         w.step = i;
+         w.spot = at;
+         begun(level, v, p, step, right, r);
+      }
+
+      hold(v, step.held().apply(p));
+      AT_BENCH.put(v, level.getGameTime());
+      v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(at));
+      w.allTicks++;
+      // (making do without the station the step calls for: a third slower)
+      if (right) {
+         w.rightTicks++;
+         w.progress++;
+      } else if (level.getGameTime() % 3L != 0L) {
+         w.progress++;
+      }
+
+      if (w.allTicks % 16 == 0) {
          v.swing(InteractionHand.MAIN_HAND);
-         level.playSound(null, site, trade.sound(), SoundSource.NEUTRAL, 0.5F, 0.9F + r.nextFloat() * 0.2F);
-         level.sendParticles(trade.particle(), site.getX() + 0.5, site.getY() + 1.05, site.getZ() + 0.5, 4, 0.2, 0.05, 0.2, 0.01);
+         level.playSound(null, at, step.sound(), SoundSource.NEUTRAL, 0.5F, 0.9F + r.nextFloat() * 0.2F);
+         level.sendParticles(step.particle(), at.getX() + 0.5, at.getY() + 1.05, at.getZ() + 0.5, 4, 0.2, 0.05, 0.2, 0.01);
+      }
+
+      // halfway through a step: its chance of going wrong (less, the more skilled; more, making do; less with a hand)
+      int from = Steps.start(steps, i, total);
+      int to = i + 1 < steps.size() ? Steps.start(steps, i + 1, total) : total;
+      if (Config.get.jobs.mishaps && !step.oops().isEmpty() && (w.rolled & (1 << i)) == 0 && w.progress >= (from + to) / 2) {
+         w.rolled |= 1 << i;
+         int skill = Math.max(1, v.getVillagerData().level());
+         double chance = Math.max(0.01, 0.14 - 0.025 * skill) * (right ? 1.0 : 1.6) * (w.helped > 0 ? 0.5 : 1.0);
+         if (r.nextDouble() < chance) {
+            mishap(level, v, at, step, w, Math.max(1, from));
+         }
       }
 
       if (w.progress % 100 == 0) {
          w.save();
       }
 
-      if (w.progress >= ticks(v, p)) {
+      if (w.progress >= total) {
          finish(level, v, site, trade, p, w);
       }
    }
 
+   /** The steps {@code trade} makes {@code p} in (its material's own, for a smith's), or one at its workstation, with steps off. */
+   public static List<Steps.Step> stepsOf(Products.Trade trade, Products.Product p) {
+      return steps() ? Steps.of(trade, p) : List.of(new Steps.Step(trade.verb(), Steps.Station.BENCH, x -> x.make().get(), trade.sound(),
+         trade.particle(), 1, "You lend a hand.", ""));
+   }
+
+   /** The step {@code v} is at, making {@code p}; -1 if it is not making {@code p} now. */
+   public static int stage(Villager v, Products.Trade trade, Products.Product p) {
+      Work w = Work.of(v);
+      if (!p.key().equals(w.making) || w.source == Work.Source.HAUL) {
+         return -1;
+      }
+
+      return Steps.index(stepsOf(trade, p), w.progress, ticks(v, p));
+   }
+
+   /** How far (0 to 100) {@code v} is through the step it is at, making {@code p}. */
+   public static int within(Villager v, Products.Trade trade, Products.Product p) {
+      Work w = Work.of(v);
+      List<Steps.Step> steps = stepsOf(trade, p);
+      int total = ticks(v, p);
+      int i = Steps.index(steps, w.progress, total);
+      int from = Steps.start(steps, i, total);
+      int to = i + 1 < steps.size() ? Steps.start(steps, i + 1, total) : total;
+      return Math.max(0, Math.min(100, (w.progress - from) * 100 / Math.max(1, to - from)));
+   }
+
+   /** A step begins: it may say what it is about (to a player watching, as a master to an apprentice). */
+   private static void begun(ServerLevel level, Villager v, Products.Product p, Steps.Step step, boolean right, RandomSource r) {
+      if (Speech.spokeWithin(v, 200) || r.nextInt(3) != 0) {
+         return;
+      }
+
+      ServerPlayer near = level.getNearestPlayer(v, 6.0) instanceof ServerPlayer sp && !sp.isSpectator() ? sp : null;
+      String line;
+      if (!right) {
+         line = ChatLines.pick(r, "No " + step.at().said + " here. I'll make do.", "If only I had " + step.at().said + " near...",
+            "Makeshift work, this, without " + step.at().said + ".");
+      } else if (near != null) {
+         String who = near.getName().getString();
+         line = ChatLines.pick(r, "Watch, " + who + ": now for " + step.doing() + ".", "Next, " + step.doing() + ". Want to lend a hand, " + who + "?",
+            cap(step.doing()) + " now. Mind your fingers, " + who + ".");
+      } else {
+         line = ChatLines.pick(r, "Now, " + step.doing() + "...", cap(step.doing()) + ". Steady does it.", "On to " + step.doing() + ".");
+      }
+
+      Speech.say(v, Net.SPEECH, Component.literal(line), 70);
+   }
+
+   /** Something went wrong: it grumbles, and the step is done again (from {@code back}). */
+   private static void mishap(ServerLevel level, Villager v, BlockPos at, Steps.Step step, Work w, int back) {
+      w.mishaps++;
+      w.progress = back;
+      level.playSound(null, at, SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, v.getVoicePitch());
+      level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 6, 0.2, 0.1, 0.2,
+         0.01);
+      level.sendParticles(net.minecraft.core.particles.ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getY() + v.getBbHeight() + 0.3, v.getZ(), 1, 0.1, 0.1,
+         0.1, 0.0);
+      Speech.force(v, Net.SPEECH, Component.literal(step.oops()), 70, 0);
+   }
+
+   /**
+    * {@code player}, crouching, uses {@code pos}: if a villager near is working there just now, they lend it a hand (the
+    * step goes quicker, the thing comes out better, and the villager thinks the better of them). True if they did.
+    */
+   public static boolean help(ServerLevel level, ServerPlayer player, BlockPos pos) {
+      if (!on() || !Config.get.jobs.helping) {
+         return false;
+      }
+
+      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(pos).inflate(4.0), Workshop::atBench)) {
+         Work w = Work.of(v);
+         Products.Trade trade = Products.of(v);
+         Products.Product p = trade == null || w.making == null || w.source == Work.Source.HAUL ? null : Products.product(trade, w.making);
+         if (p == null || w.spot == null || !w.spot.equals(pos)) {
+            continue;
+         }
+
+         long now = level.getGameTime();
+         Long last = HELPED.get(player);
+         if (last != null && now - last < 10L) {
+            return true;
+         }
+
+         HELPED.put(player, now);
+         List<Steps.Step> steps = steps() ? Steps.of(trade, p) : List.of();
+         Steps.Step step = steps.isEmpty() ? null : steps.get(Math.min(steps.size() - 1, Math.max(0, w.step)));
+         int total = ticks(v, p);
+         w.progress = Math.min(total - 1, w.progress + Math.max(6, total / 40));
+         w.rightTicks += Math.max(6, total / 40);
+         w.allTicks += Math.max(6, total / 40);
+         if (w.helped++ == 0 || v.getRandom().nextInt(4) == 0) {
+            String who = player.getName().getString();
+            RandomSource r = v.getRandom();
+            String line = ChatLines.pick(r, "Thanks, " + who + "!", "That's it, " + who + ", just like that.", "Good hands, " + who + ".",
+               "With help like yours we'll be done in no time.");
+            Speech.force(v, Net.SPEECH, Component.literal(line), 60, 0);
+            if (step != null) {
+               player.sendOverlayMessage(Component.literal(step.help()).withStyle(ChatFormatting.GRAY));
+            }
+         }
+
+         player.swing(InteractionHand.MAIN_HAND, true);
+         level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 2, 0.3,
+            0.2, 0.3, 0.0);
+         if (step != null) {
+            level.playSound(null, pos, step.sound(), SoundSource.PLAYERS, 0.5F, 1.0F + v.getRandom().nextFloat() * 0.2F);
+         }
+
+         var mind = com.wildminds.villager.People.mind(v);
+         mind.knowledge().feel(mind, player, 0.0F, 0.0F);
+         var known = mind.knowledge().get(player.getUUID());
+         if (known != null) {
+            known.befriend(0.004F);
+         }
+
+         return true;
+      }
+
+      return false;
+   }
+
+   /** When each player last lent a hand. */
+   private static final Map<ServerPlayer, Long> HELPED = new WeakHashMap<>();
+
    /** Done: the thing is made, and goes where it should. */
    static void finish(ServerLevel level, Villager v, BlockPos site, Products.Trade trade, Products.Product p, Work w) {
-      ItemStack made = p.make().get();
-      String said = null;
       RandomSource r = v.getRandom();
+      Quality q = Config.get.jobs.quality ? Quality.roll(v, w.allTicks == 0 ? 1.0 : (double)w.rightTicks / w.allTicks, w.helped, w.mishaps, r)
+         : Quality.COMMON;
+      ItemStack made = q.apply(level, v, p.make().get());
+      String said = null;
+      if (w.helped > 0) {
+         // whoever lent a hand learns a little from it
+         ServerPlayer helper = level.getNearestPlayer(v, 8.0) instanceof ServerPlayer sp ? sp : null;
+         if (helper != null) {
+            net.minecraft.world.entity.ExperienceOrb.award(level, helper.position(), 1 + Math.min(4, w.helped / 2));
+         }
+      }
       switch (w.source) {
          case CHEST -> {
             Container chest = chest(level, site);
@@ -388,11 +594,13 @@ public final class Workshop {
             } else {
                // (its materials taken meanwhile: kept to sell, made from its own)
                w.stock.merge(p.key(), 1, Integer::sum);
+               w.made(p.key(), q);
             }
          }
          case STOCK -> {
             Supplies.used(v, p);
             w.stock.merge(p.key(), 1, Integer::sum);
+            w.made(p.key(), q);
             if (r.nextInt(4) == 0) {
                said = ChatLines.pick(r, "Another " + p.name() + " done.", "Fine work, if I say so myself.", "One more for the shelf.");
             }
@@ -401,6 +609,7 @@ public final class Workshop {
          }
          case ORDER -> {
             Supplies.used(v, p);
+            w.made(p.key(), q);
             for (int i = 0; i < w.orders.size(); i++) {
                Work.Order o = w.orders.get(i);
                if (!o.ready() && o.product().equals(p.key())) {
@@ -420,8 +629,19 @@ public final class Workshop {
       level.playSound(null, site, SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6F, v.getVoicePitch());
       level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + v.getBbHeight() + 0.2, v.getZ(), 3, 0.3, 0.2,
          0.3, 0.0);
+      if (q.ordinal() >= Quality.SUPERIOR.ordinal() && made.getMaxStackSize() == 1) {
+         // proud of it
+         said = q == Quality.MASTERWORK ? ChatLines.pick(r, "A masterwork! Look at that " + p.name() + "!", "My best " + p.name() + " yet!",
+            "Now THAT is a " + p.name() + ".") : ChatLines.pick(r, "Oh, that came out well.", "A fine " + p.name() + ", if I say so myself.");
+         level.sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, site.getX() + 0.5, site.getY() + 1.2, site.getZ() + 0.5,
+            q == Quality.MASTERWORK ? 24 : 8, 0.3, 0.3, 0.3, 0.2);
+      } else if (q == Quality.CRUDE && made.getMaxStackSize() == 1) {
+         said = ChatLines.pick(r, "Hm. Rough, but it'll do.", "Not my best work.", "Don't tell anyone I made that one.");
+      }
+
       w.making = null;
       w.progress = 0;
+      w.fresh();
       w.save();
       letGo(v);
       if (said != null) {
@@ -740,7 +960,8 @@ public final class Workshop {
 
             waiting = true;
             ServerPlayer p = server.getPlayerList().getPlayer(o.player());
-            if (p == null || p.level() != level || p.isSpectator() || v.isSleeping()) {
+            if (p == null || p.level() != level || p.isSpectator() || v.isSleeping() || Counter.viewing(p, v)) {
+               // (at its counter, they collect it there)
                continue;
             }
 
@@ -789,8 +1010,10 @@ public final class Workshop {
       ServerLevel level = (ServerLevel)v.level();
       Vec3 from = v.getEyePosition().add(0.0, -0.3, 0.0);
       Vec3 at = to.position().add(0.0, 0.6, 0.0);
+      Work w = Work.of(v);
       for (int i = 0; i < times; i++) {
-         ItemStack s = p.make().get();
+         Quality q = w.takeMade(p.key());
+         ItemStack s = Config.get.jobs.quality ? q.apply(level, v, p.make().get()) : p.make().get();
          Vec3 throwV = at.subtract(from).scale(0.1).add(0.0, 0.15, 0.0);
          ItemEntity item = new ItemEntity(level, from.x, from.y, from.z, s, throwV.x, throwV.y, throwV.z);
          item.setThrower(v);
@@ -799,6 +1022,7 @@ public final class Workshop {
          level.addFreshEntity(item);
       }
 
+      w.save();
       v.swing(InteractionHand.MAIN_HAND);
       level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.5F, 1.2F);
       v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(to, true));
@@ -878,13 +1102,25 @@ public final class Workshop {
          return null;
       }
 
-      int percent = Math.min(99, w.progress * 100 / Math.max(1, ticks(v, p)));
+      int total = ticks(v, p);
+      int percent = Math.min(99, w.progress * 100 / Math.max(1, total));
       String what = trade.verb() + (trade.verb().contains(" ") ? ": " : " ") + Products.article(p.name()) + " " + p.name();
       if (w.source == Work.Source.ORDER) {
          Work.Order o = w.open();
          if (o != null) {
             what += " for " + o.name();
          }
+      }
+
+      if (steps()) {
+         List<Steps.Step> steps = Steps.of(trade, p);
+         int i = Steps.index(steps, w.progress, total);
+         Steps.Step step = steps.get(i);
+         // (making do: the step's station is not to be had near its workstation; its workstation may be that station itself)
+         BlockPos site = step.at() != Steps.Station.BENCH && v.level() instanceof ServerLevel level ? site(level, v) : null;
+         boolean makeshift = site != null && Steps.station((ServerLevel)v.level(), v, site, step.at()) == null;
+         what += ", " + step.doing() + (makeshift ? " (no " + step.at().said.replaceFirst("^(an?|a) ", "") + ")" : "") + " " + (i + 1) + "/"
+            + steps.size();
       }
 
       return what + " (" + percent + "%)";
@@ -965,6 +1201,29 @@ public final class Workshop {
 
       if (w.waiting != null) {
          s.append(" You are waiting for ").append(w.waiting.supply().said).append(" from ").append(Names.of(w.waiting.from())).append(".");
+      }
+
+      if (steps() && v.level() instanceof ServerLevel level) {
+         List<String> how = new ArrayList<>();
+         for (Steps.Step st : Steps.of(trade)) {
+            how.add(st.doing() + (st.at() == Steps.Station.BENCH ? "" : " (at " + st.at().said + ")"));
+         }
+
+         s.append(" Your work goes: ").append(String.join(", then ", how)).append(".");
+         BlockPos site = site(level, v);
+         if (site != null) {
+            List<String> lack = new ArrayList<>();
+            for (Steps.Station st : Steps.missing(level, v, site, trade)) {
+               lack.add(st.said);
+            }
+
+            if (!lack.isEmpty()) {
+               s.append(" Your workshop lacks ").append(Orders.join(lack)).append(", so you make do (slower, rougher work); you would like ")
+                  .append(lack.size() == 1 ? "it" : "them").append(" put near your workstation.");
+            }
+         }
+
+         s.append(" A player can crouch and use the block you are working at to lend you a hand.");
       }
 
       s.append(" Players order things by asking you to make them; you tell them the price and they say yes.\n");

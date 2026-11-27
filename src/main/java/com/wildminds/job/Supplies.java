@@ -43,6 +43,7 @@ public final class Supplies {
    /** A material a village's own supplier brings: how much a villager who uses it likes to keep, a haul, and its time. */
    public enum Supply {
       IRON("iron", Items.IRON_INGOT, Items.RAW_IRON, 8, 3, 400, 1),
+      COPPER("copper", Items.COPPER_INGOT, Items.RAW_COPPER, 6, 3, 400, 1),
       COAL("coal", Items.COAL, Items.COAL, 6, 4, 300, 1),
       STONE("stone", Items.COBBLESTONE, Items.COBBLESTONE, 16, 8, 300, 1),
       GOLD("gold", Items.GOLD_INGOT, Items.RAW_GOLD, 4, 2, 500, 2),
@@ -86,7 +87,7 @@ public final class Supplies {
 
       /** Whether it is dug as ore (a miner can go out to it where it lies open). */
       public boolean ore() {
-         return this == IRON || this == COAL || this == GOLD || this == REDSTONE || this == LAPIS || this == DIAMOND;
+         return this == IRON || this == COPPER || this == COAL || this == GOLD || this == REDSTONE || this == LAPIS || this == DIAMOND;
       }
 
       /** What its supplier is doing, getting it at its workstation. */
@@ -146,6 +147,8 @@ public final class Supplies {
             } else if (i == Items.IRON_NUGGET) {
                s = Supply.IRON;
                count = (count + 8) / 9;
+            } else if (i == Items.COPPER_INGOT) {
+               s = Supply.COPPER;
             } else if (i == Items.GOLD_INGOT) {
                s = Supply.GOLD;
             } else if (i == Items.GOLD_NUGGET) {
@@ -373,6 +376,14 @@ public final class Supplies {
    /** What a supplier, {@code v}, should get next: the material its village (itself too) is shortest of; null if none. */
    static @Nullable Supply next(ServerLevel level, Villager v) {
       List<Villager> all = village(level, v);
+      // what an order waits on comes first (orders come first)
+      for (Villager o : all) {
+         Wait wait = Work.of(o).waiting;
+         if (wait != null && brings(v, wait.supply()) && short_(o, wait.supply()) > Work.of(v).carry.getOrDefault(wait.supply().key(), 0)) {
+            return wait.supply();
+         }
+      }
+
       Supply best = null;
       int most = 0;
       for (Supply s : Supply.values()) {

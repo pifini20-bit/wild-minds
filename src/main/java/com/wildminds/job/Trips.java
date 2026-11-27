@@ -103,6 +103,7 @@ public final class Trips {
    // ---- the miner's ore
 
    private static final TagKey<Block> COAL = tag("coal_ores");
+   private static final TagKey<Block> COPPER = tag("copper_ores");
    private static final TagKey<Block> REDSTONE = tag("redstone_ores");
    private static final TagKey<Block> LAPIS = tag("lapis_ores");
    private static final TagKey<Block> DIAMOND = tag("diamond_ores");
@@ -116,6 +117,7 @@ public final class Trips {
       return switch (s) {
          case IRON -> state.is(BlockTags.IRON_ORES) ? 1 : 0;
          case COAL -> state.is(COAL) ? 2 : 0;
+         case COPPER -> state.is(COPPER) ? 2 : 0;
          case GOLD -> state.is(BlockTags.GOLD_ORES) ? 1 : 0;
          case REDSTONE -> state.is(REDSTONE) ? 4 : 0;
          case LAPIS -> state.is(LAPIS) ? 5 : 0;

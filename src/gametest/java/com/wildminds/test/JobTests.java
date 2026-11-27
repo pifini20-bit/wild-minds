@@ -155,7 +155,8 @@ public class JobTests {
          customer.lookAt(EntityAnchorArgument.Anchor.EYES, smith.getEyePosition());
          if (Workshop.atBench(smith)) {
             atWork[0]++;
-            atWork[1] += smith.getMainHandItem().is(Items.IRON_SWORD) ? 1 : 0;
+            // (the iron while it heats it, then the sword taking shape)
+            atWork[1] += smith.getMainHandItem().is(Items.IRON_SWORD) || smith.getMainHandItem().is(Items.IRON_INGOT) ? 1 : 0;
          }
 
          boolean sword = false;
@@ -173,7 +174,7 @@ public class JobTests {
             }
 
             check(helper, iron == 0 && sticks == 0, "made of what was in the chest: " + iron + " iron, " + sticks + " sticks left");
-            check(helper, atWork[0] > 100 && atWork[1] >= atWork[0] * 9 / 10, "at its bench it held up the sword it was making, "
+            check(helper, atWork[0] > 100 && atWork[1] >= atWork[0] * 9 / 10, "at its bench it held up the iron it worked, then the sword it was making, "
                + "not its wares: " + atWork[1] + " of " + atWork[0] + " ticks");
             String ledger = com.wildminds.job.Ledger.line(helper.getLevel(), smith).getString();
             check(helper, ledger.startsWith(Names.of(smith)) && ledger.contains("(level 1)"), "the village ledger names it: " + ledger);
@@ -238,7 +239,7 @@ public class JobTests {
       });
    }
 
-   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   @GameTest(environment = "wildminds-test:work", maxTicks = 3600)
    public void aMinerBringsIronToTheSmithWhoForgesTheOrderWithIt(GameTestHelper helper) {
       // (well away from the lumberjack's test: its lumberjack would be this village's too)
       Arena a = new Arena(helper, 205);
@@ -246,7 +247,7 @@ public class JobTests {
       set(helper, a, -6, 4, Workstations.ORE_SLUICE);
       Villager smith = worker(helper, a, VillagerProfession.WEAPONSMITH, 0, -2);
       Villager miner = worker(helper, a, Workstations.MINER, -6, 2);
-      Work.of(smith).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "iron_sword", 1, 0, 3));
+      Work.of(smith).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "iron_sword", 1, 0, 3, 0));
       boolean[] saw = new boolean[3];
       List<String> story = new java.util.ArrayList<>();
       String[] was = {"", ""};
@@ -268,7 +269,7 @@ public class JobTests {
             was[1] = b1;
          }
       });
-      helper.runAfterDelay(2390, () -> check(helper, false, String.join(" | ", story) + " -- the order not done: smith " + Workshop.waiting(smith) + " / " + Workshop.doing(smith)
+      helper.runAfterDelay(3590, () -> check(helper, false, String.join(" | ", story) + " -- the order not done: smith " + Workshop.waiting(smith) + " / " + Workshop.doing(smith)
          + " " + Work.of(smith).supplies() + " making " + Work.of(smith).making() + " " + Work.of(smith).progress() + "; miner " + Workshop.doing(miner)
          + " carries " + Work.of(miner).carry() + " task " + Work.of(miner).task() + "; saw " + java.util.Arrays.toString(saw)));
       helper.onEachTick(() -> {
@@ -315,7 +316,7 @@ public class JobTests {
 
       Villager lumberjack = worker(helper, a, Workstations.LUMBERJACK, 0, -2);
       Villager carpenter = worker(helper, a, Workstations.CARPENTER, 6, -4);
-      Work.of(carpenter).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "chest", 1, 0, 1));
+      Work.of(carpenter).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "chest", 1, 0, 1, 0));
       boolean[] saw = new boolean[2];
       helper.runAfterDelay(2390, () -> check(helper, false, "timed out: lumberjack " + Workshop.doing(lumberjack) + " at "
          + helper.relativePos(lumberjack.blockPosition()) + " carries " + Work.of(lumberjack).carry() + " task " + Work.of(lumberjack).task()
@@ -327,7 +328,10 @@ public class JobTests {
          saw[1] |= Work.of(carpenter).supplies().getOrDefault("wood", 0) >= 8;
          if (Work.of(carpenter).orders().getFirst().ready()) {
             for (int y = 1; y <= 5; y++) {
-               check(helper, !level.getBlockState(grown.above(y)).is(Blocks.OAK_LOG), "the grown tree is felled: a log left at " + y);
+               int column = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, grown.getX(), grown.getZ());
+               check(helper, !level.getBlockState(grown.above(y)).is(Blocks.OAK_LOG), "the grown tree is felled: a log left at " + y + " (column top "
+                  + column + ", tree base " + grown.getY() + ", found now " + com.wildminds.job.Lumber.find(level, helper.absolutePos(new BlockPos(0, a.y + 1, -4)))
+                  + ", lumberjack's last " + Workshop.doing(lumberjack) + ")");
                check(helper, level.getBlockState(built.above(y)).is(Blocks.OAK_LOG), "the built one stands: no log at " + y);
             }
 
@@ -351,7 +355,7 @@ public class JobTests {
       Villager baker = worker(helper, a, Workstations.BAKER, 0, -4);
       Villager farmer = worker(helper, a, VillagerProfession.FARMER, -6, 4);
       farmer.getInventory().addItem(new ItemStack(Items.WHEAT, 24));
-      Work.of(baker).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "bread", 1, 0, 1));
+      Work.of(baker).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "bread", 1, 0, 1, 0));
       boolean[] saw = new boolean[2];
       helper.onEachTick(() -> {
          saw[1] |= Work.of(baker).supplies().getOrDefault("grain", 0) >= 9;
@@ -381,7 +385,7 @@ public class JobTests {
          flock.add(a.put(EntityTypes.SHEEP, -3 + 2 * i, 3, m -> true));
       }
 
-      Work.of(leatherworker).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "bundle", 1, 0, 2));
+      Work.of(leatherworker).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "bundle", 1, 0, 2, 0));
       boolean[] saw = new boolean[2];
       helper.runAfterDelay(2390, () -> check(helper, false, "timed out: shepherd " + Workshop.doing(shepherd) + " at "
          + helper.relativePos(shepherd.blockPosition()) + " carries " + Work.of(shepherd).carry() + " task " + Work.of(shepherd).task() + " site "
@@ -404,7 +408,7 @@ public class JobTests {
       });
    }
 
-   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   @GameTest(environment = "wildminds-test:work", maxTicks = 3600)
    public void aMinerDigsOreLyingOpenAndTheSmithForgesWithIt(GameTestHelper helper) {
       Arena a = new Arena(helper, 125);
       ServerLevel level = helper.getLevel();
@@ -420,9 +424,9 @@ public class JobTests {
       level.setBlock(face.above(), Blocks.IRON_ORE.defaultBlockState(), 2);
       Villager smith = worker(helper, a, VillagerProfession.WEAPONSMITH, 0, -4);
       Villager miner = worker(helper, a, Workstations.MINER, -6, -4);
-      Work.of(smith).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "iron_sword", 1, 0, 3));
+      Work.of(smith).orders().add(new Work.Order(java.util.UUID.randomUUID(), "tester", "iron_sword", 1, 0, 3, 0));
       boolean[] saw = new boolean[1];
-      helper.runAfterDelay(2390, () -> check(helper, false, "timed out: miner " + Workshop.doing(miner) + " at " + helper.relativePos(miner.blockPosition())
+      helper.runAfterDelay(3590, () -> check(helper, false, "timed out: miner " + Workshop.doing(miner) + " at " + helper.relativePos(miner.blockPosition())
          + " carries " + Work.of(miner).carry() + " task " + Work.of(miner).task() + " site " + miner.getBrain().getMemory(
             net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent() + "; smith " + Workshop.doing(smith) + " / " + Workshop.waiting(smith)
          + " has " + Work.of(smith).supplies() + " site " + smith.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent()
@@ -492,7 +496,9 @@ public class JobTests {
       check(helper, Products.named(" how much for a sword ", smith).getFirst().product().key().equals("iron_sword"), "a sword: an iron one");
       check(helper, Products.named(" a cake please ", smith).getFirst().trade() == Products.trade("wildminds:baker"), "a cake: the baker's");
       check(helper, Products.trade("minecraft:fletcher").products().getFirst().some(2).equals("16 arrows"), "two makings of arrows are 16");
-      check(helper, Products.trade("minecraft:armorer").products().get(1).some(1).equals("a pair of iron boots"), "a pair of iron boots");
+      check(helper, Products.product(Products.trade("minecraft:armorer"), "iron_boots").some(1).equals("a pair of iron boots"), "a pair of iron boots");
+      check(helper, Products.named(" a diamond pickaxe please ", smith).getFirst().product().key().equals("diamond_pickaxe"), "a diamond pickaxe");
+      check(helper, Products.named(" some copper leggings ", smith).getFirst().product().key().equals("copper_leggings"), "copper leggings");
       helper.succeed();
    }
 }
