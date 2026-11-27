@@ -30,6 +30,17 @@ sourceSets {
 		resources.srcDir 'ports/overgeared/resources'
 		java.srcDir 'ports/immersive_smithing/java'
 		resources.srcDir 'ports/immersive_smithing/resources'
+		// Tinkers' Construct and Mantle (ports/tconstruct, ports/mantle) are being ported in stages; until a stage works they
+		// are only compiled with -Ptconstruct, so the default build stays green
+		if (project.hasProperty('tconstruct')) {
+			java.srcDir 'ports/forge/java'
+			java.srcDir 'ports/mantle/java'
+			resources.srcDir 'ports/mantle/resources'
+			// stage 1: common code only; the client side follows once 26.2's model and screen APIs are bridged
+			java.exclude 'slimeknights/mantle/client/**'
+			java.exclude '**/*Provider.java'
+			java.exclude 'slimeknights/mantle/data/predicate/**/client/**'
+		}
 	}
 }
 
@@ -51,6 +62,9 @@ fabricApi {
 
 dependencies {
 	clientCompileOnly "com.google.code.findbugs:jsr305:3.0.2"
+	// Mantle and Tinkers' Construct use Lombok
+	clientCompileOnly "org.projectlombok:lombok:1.18.42"
+	clientAnnotationProcessor "org.projectlombok:lombok:1.18.42"
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
