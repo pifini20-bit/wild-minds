@@ -51,6 +51,11 @@ public final class Ledger {
       List<String> counts = new ArrayList<>();
       int limit = Config.get.jobs.limit;
       trades.forEach((job, n) -> counts.add(n + " " + job + (limit > 0 && n >= limit && !job.equals("Villager") && !job.equals("Nitwit") ? " (full)" : "")));
+      String realm = com.wildminds.village.Realm.said(level, BlockPos.containing(at));
+      if (!realm.isEmpty()) {
+         source.sendSuccess(() -> Component.literal(realm).withStyle(ChatFormatting.YELLOW), false);
+      }
+
       source.sendSuccess(() -> Component.literal("The village (" + all.size() + "): ").withStyle(ChatFormatting.GOLD)
          .append(Component.literal(String.join(", ", counts)).withStyle(ChatFormatting.GRAY)), false);
       for (var p : com.wildminds.village.Growth.projects(level)) {

@@ -109,3 +109,23 @@ Wild Minds 1.9.0 (`release/wildminds-1.9.0.jar`). This is the next version on `m
 - **Meals**: lunch and supper are eaten from the cooks' shelves (nearest first). Bare shelves leave villagers hungry: glum, slower at work, and grateful for food. Meals run on game ticks, so they work with the daylight cycle off.
 - **Requests**: a villager short of a material for an order, that nobody in its village brings or that it has waited on long, asks players for it and pays when it is handed over in chat. It answers "do you need anything?", and the ledger lists requests.
 - Tests: 58 server game tests (four new) and six client tests (one new: the wedding, lunch, and a request answered in chat).
+
+## 2.0.0
+
+**Asked:** "use these for the mod" (with three jars: Epic Structures: Villages 2.0.0, MCA Capitals 1.3.7 and MCA Kingdoms 0.3.1)
+
+Wild Minds 2.0.0 (`release/wildminds-2.0.0.jar`). The two MCA mods are Forge 1.20.1 add-ons to Minecraft Comes Alive. They can't run on Fabric 26.2, and their licences (one All Rights Reserved, one GPL-3.0) don't allow their code or text in an MIT mod. So their ideas are written anew here, with Wild Minds' own kingdoms, names, words and code. Epic Structures: Villages (data only, All Rights Reserved) is a suggested companion, tested alongside, not included.
+
+- **Settlements and kingdoms** (`village/Realm`): every village is a named settlement of one of five kingdoms by its land (Aldermere, Thornwald, Whitecrest, Sunreach, Ambervale). A town's bells are one settlement. Arriving shows its name and kingdom on screen. Villagers say where they live and which kingdom, and the ledger and language model know it. Saved with the world.
+- **The crown** (`village/Crown`): each kingdom's biggest settlement (at least six grown villagers) is its capital. Its most respected villager is crowned Sovereign at the bell with the town gathered, with a Hand and a Commander. Heirs succeed: a grown child, else the Hand, else the most respected. The kingdom mourns its dead Sovereign. Morning decrees of a feast or a market day. Offices show in status tags, and anyone answers "who rules here?".
+- **Knighthood**: a player in good standing with the Sovereign (reputation 20, or Hero of the Village) asks to be knighted and is: "Ser Steve, Knight of Aldermere", welcomed as such and charged a tenth less by the kingdom's villagers. "Your Majesty, ..." in chat speaks to the Sovereign if one is near.
+- `/wildminds kingdoms` (anyone): the kingdoms, settlements, capitals, courts and knights. Settings `villages.kingdoms`, `crown`, `crownMinimum`, `decrees`, `knightStanding`.
+- **Epic Structures: Villages**: its towns load with Wild Minds in 26.2. Their streets take Wild Minds' workshops, villages grow in them, and their several bells count as one settlement. It's listed as suggested in the mod's metadata.
+- Fixed: a supplier (lumberjack, miner, farmer, shepherd) that can't get to whoever it's taking things to, because they're up on another level or walled off, now gives up on them after a few seconds of getting no closer. It takes what it carries to someone else and leaves them be for two minutes. Before, it kept trying forever.
+- Fixed: a child picks someone to watch, and a novice a master to learn from, only on its own level (within three blocks up or down), so never someone it can't walk to.
+- Tests made steady. Three more intermittent failures were tracked down to tests reaching into each other, or to 1.9's courtship. Each of these now passes:
+  - the opinion-of-a-neighbour chat test: good friends now court and keep together, so the friend could step into the player's line of sight;
+  - the apprentice test: a child could pick a worker from the test four blocks below;
+  - the lumberjack test: its wood went to a smith in another test.
+  Only the crown's own tests may crown anyone in the test world, so another test's bell can't hold a coronation that calls workers away. The full server suite then passed ten runs in a row, and again in the release build.
+- Tests: 60 server game tests (two new) and seven client tests (one new: arriving in a settlement, a coronation, a knighthood asked in real chat, and the kingdoms list).

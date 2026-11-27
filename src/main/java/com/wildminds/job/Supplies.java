@@ -408,6 +408,20 @@ public final class Supplies {
       return best;
    }
 
+   /** Those each supplier could not get to, and till when it leaves them be. */
+   private static final Map<Villager, Map<java.util.UUID, Long>> UNREACHABLE = new java.util.WeakHashMap<>();
+
+   /** {@code v} could not get to {@code to}: it takes its things to others for a couple of minutes. */
+   static void unreachable(Villager v, Villager to, long now) {
+      UNREACHABLE.computeIfAbsent(v, k -> new java.util.HashMap<>()).put(to.getUUID(), now + 2400L);
+   }
+
+   static boolean reachable(Villager v, Villager to, long now) {
+      Map<java.util.UUID, Long> m = UNREACHABLE.get(v);
+      Long until = m == null ? null : m.get(to.getUUID());
+      return until == null || now >= until;
+   }
+
    /** Whom a supplier, {@code v}, should take what it carries to: the one most short of it (the nearer, of equals). */
    static @Nullable Villager customer(ServerLevel level, Villager v) {
       Work w = Work.of(v);
@@ -417,7 +431,12 @@ public final class Supplies {
 
       Villager best = null;
       double score = 0.0;
+      long now = level.getGameTime();
       for (Villager o : village(level, v)) {
+         if (!reachable(v, o, now)) {
+            continue;
+         }
+
          int lack = 0;
          for (Map.Entry<String, Integer> e : w.carry.entrySet()) {
             Supply s = Supply.of(e.getKey());

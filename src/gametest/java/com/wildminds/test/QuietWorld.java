@@ -8,10 +8,15 @@ import net.minecraft.world.level.gamerules.GameRules;
  * The test world spawns no monsters of its own. The arenas float high over the ground, and the big ones shade the
  * smaller ones under them; in that shade zombies spawned in broad day and killed (or chased off the edge) the villagers
  * of other tests. No test wants creatures it did not put there.
+ *
+ * <p>Nor does any test want a coronation it did not ask for: the arenas stand close together, so a bell in one gathers
+ * the villagers of others into a town, which would crown one of them and call the rest to the bell. Only the settlements
+ * the crown's own tests name may be capitals.
  */
 public final class QuietWorld implements ModInitializer {
    @Override
    public void onInitialize() {
+      com.wildminds.village.Crown.ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
       ServerLifecycleEvents.SERVER_STARTED.register(server -> server.overworld().getGameRules().set(GameRules.SPAWN_MOBS, false, server));
    }
 }

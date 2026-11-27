@@ -2,13 +2,40 @@
 
 A standalone Fabric mod (Minecraft 26.2, Fabric API, Java 25) that gives vanilla animals minds of their own and makes villagers behave more like people. Villagers talk in speech bubbles drawn over their heads. It does not need Sigmund.
 
-**Needs, beside Fabric API (1.6):** Moog's Structure Lib (3.4.2 or later) and Moog's Paths (1.2.0 or later), by FinnDog. Just Enough Structures is recommended alongside (its structure browser shows the workshops in the villages they're found in). Put all three in your mods folder next to Wild Minds.
+**Needs, beside Fabric API (1.6):** Moog's Structure Lib (3.4.2 or later) and Moog's Paths (1.2.0 or later), by FinnDog. Just Enough Structures is recommended alongside (its structure browser shows the workshops in the villages they're found in). Put all three in your mods folder next to Wild Minds. Epic Structures: Villages works alongside too (2.0), for bigger towns.
 
 **Download:** the newest jar is in [`release/`](release/) (each version is kept there; [`CHANGELOG.md`](CHANGELOG.md) says what each one changed).
 
 Install it on your client (single player) or on both the server and the clients. A server can also run it alone: the behaviour all works, but its players won't see bubbles or status tags unless they have the mod too.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
+
+## Settlements, kingdoms and the crown (2.0)
+
+**Settlements.** Every village is a settlement with a name of its own, given the first time it's found:
+- It belongs to one of five kingdoms, by the land it stands in: **Aldermere** (plains), **Thornwald** (pine forests), **Whitecrest** (snows), **Sunreach** (deserts) and **Ambervale** (savannas). Names fit the land: Hayhollow and Millford in Aldermere, Wolfholt in Thornwald, Frostcrest in Whitecrest, Dunewell in Sunreach.
+- A big town with several bells is one settlement, not several. Bells within about 100 blocks of each other count as the same town.
+- Walk into a settlement and its name and kingdom come up on screen ("Hayhollow / The Kingdom of Aldermere"), marked if it's the capital.
+- Ask a villager "what is this place?" or "which kingdom is this?" and it tells you. `/wildminds village` and the language model know it too.
+
+**The crown.** Each kingdom's biggest settlement, once at least six grown villagers live around its bell, is its capital:
+- Its most respected villager (the most skilled at its trade) is crowned **Sovereign** at the bell. The town gathers round, the Sovereign swears an oath, the bell rings, and players nearby are told in chat ("Ulric is crowned Sovereign of Aldermere! Long live Sovereign Ulric!").
+- The next most respected becomes the **Hand of the Sovereign**, and a smith (or else the next in line) the **Commander**. Status tags show the office ("Weaponsmith, Sovereign of Aldermere").
+- When the Sovereign dies, the kingdom mourns and the heir is crowned: a grown child, else the Hand, else the most respected.
+- Some mornings the Sovereign decrees a **feast** at the bell that evening, or a **market day** in the capital (it opens even when it isn't the usual day).
+- Ask anyone "who rules here?" and they'll tell you.
+
+**Knighthood.** Stand well with the Sovereign (a reputation of 20 with it, or Hero of the Village) and ask to be knighted ("Your Majesty, will you knight me?"):
+- You kneel, and rise as "Ser Steve, Knight of Aldermere". The whole town hears of it.
+- From then on the kingdom's settlements greet you as their knight when you arrive, and its villagers charge you a tenth less, at the counter and in chat.
+- Ask before you've earned it and you're told to serve the realm first.
+- "Your Majesty" (or "Your Grace", "my liege", "Sovereign") speaks to the Sovereign if one is near, without having to look at them.
+
+`/wildminds kingdoms` (open to everyone) lists every kingdom: its settlements, its capital, and its court and knights. All of it is saved with the world. Turn it off with `villages.kingdoms` (all of it) or `villages.crown` (just the crown).
+
+**With Epic Structures: Villages.** Wild Minds works alongside it. Its bigger towns are settlements like any other, and with several bells each they still count as one town. Wild Minds' workshops are built among their houses, and its villages grow as before. Epic Structures is not included: install it yourself if you want it.
+
+The settlements and the crown were inspired by the ideas of the Forge mods MCA Kingdoms and MCA Capitals (named villages, kingdoms, a ruler and knighthood). Nothing of theirs is used: they're for Forge 1.20.1 and need Minecraft Comes Alive. This is written anew for Fabric 26.2, with its own kingdoms, names, words and code.
 
 ## Families, meals and requests (1.9)
 
@@ -355,6 +382,11 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `villages.market` | `true` | Market day: stalls about the bell, what is ready a quarter cheaper |
 | `villages.marketEvery` | `7` | Market day comes every so many days |
 | `villages.marketTraders` | `true` | A wandering trader may come to market to buy |
+| `villages.kingdoms` | `true` | Every village is a named settlement of a kingdom (by its land); arriving shows its name |
+| `villages.crown` | `true` | Each kingdom's biggest settlement is its capital, with a Sovereign, a Hand and a Commander; heirs succeed |
+| `villages.crownMinimum` | `6` | How many grown villagers a settlement needs to be a capital |
+| `villages.decrees` | `true` | The Sovereign now and then decrees a feast or a market day |
+| `villages.knightStanding` | `20` | The reputation with the Sovereign a player needs to be knighted (a Hero of the Village always may) |
 | `jobs.useChests` | `true` | A chest or barrel by a workstation is used for materials and output |
 | `jobs.stock` | `4` | How many things each villager keeps ready to sell |
 | `jobs.speed` | `1.0` | How fast they work (2: twice as fast) |
@@ -381,7 +413,7 @@ The dialogue is in English. The status tags show professions in the player's own
 
 ## Commands
 
-All of these need operator rights except `/wildminds village`.
+All of these need operator rights except `/wildminds village` and `/wildminds kingdoms`.
 
 - `/wildminds get <setting>`: show one setting, for example `/wildminds get villagers.mode`.
 - `/wildminds set <setting> <value>`: change one setting and save it. Examples:
@@ -389,13 +421,14 @@ All of these need operator rights except `/wildminds village`.
   - `/wildminds set animals.mobs minecraft:cow,minecraft:sheep`
 - `/wildminds reload`: read the file again after editing it by hand.
 - `/wildminds village` (anyone): the villagers near you, their jobs, work, materials and orders.
+- `/wildminds kingdoms` (anyone): every kingdom, its settlements and capital, its Sovereign, Hand, Commander and knights.
 - `/wildminds mind`: show the mind of the nearest creature that has one: its personality, what it is doing, how strongly it wants each thing, its needs, how afraid it is and how much of that fear came from its herd, and how it feels about each creature it knows.
 
 Villager changes apply right away to the villagers nearby. The animal list applies to animals as they load.
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build`. That also runs the 58 server game tests, which cover:
+The project builds on its own with `./gradlew build`. That also runs the 60 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
@@ -407,7 +440,8 @@ The project builds on its own with `./gradlew build`. That also runs the 58 serv
 - the counter's options: leather dyed, wool, a bed and a shield coloured, a name engraved; prices with your materials, a master's care and an enchantment; requests cleaned to what can be done; an order made from the player's own iron (taken, and all given back when called off), enchanted no higher than the villager can (Sharpness II asked as V from a journeyman), made without waiting on anyone, and collected with its enchantment, engraving and maker's mark;
 - village life: an armourer with no anvil or water builds both by its blast furnace from its own iron; a child watches a worker and learns its trade, a grown child who watched long enough takes up the trade as a journeyman with a journeyman's trades, and a novice working by a master rises a level; on market day a baker sets up a stall by the bell, sells a quarter cheaper, and a wandering trader buys from it;
 - families, meals and requests: two good friends court and marry at the bell (a neighbour comes to the wedding), share a family name, and say to whom when asked; a baby born to two villagers knows them as its parents, takes their name, and its parents run to it when it is hurt and are angry with whoever did it; meals eat into the baker's shelf, a bare shelf leaves a villager hungry until it is fed; a smith short of iron nobody brings asks for exactly what its order needs, takes it when handed it, and pays;
+- settlements and the crown: a bell is a named settlement of its land's kingdom, another bell of the same town is of it and a far one is not, a player coming in is shown it, and its villagers say where they live; a capital of seven crowns its master smith Sovereign at the bell with a Hand and a Commander, its status tag says so, anyone says who rules, a stranger asking to be knighted is told to serve first while a friend of the crown is knighted and pays less after, and when the Sovereign dies the Hand is crowned and a market day decreed opens the capital's market;
 - villages: each village style's houses include the five workshops; a workshop placed over a drop stands on its stone footings carried down to the ground; a village with a spare workstation, nobody jobless and no spare bed votes, builds a cottage with its door toward the bell, lays a path to it, and a newcomer comes;
 - the local model, against a stand-in server: through Ollama it answers as itself and its follow request is acted on, a missing model is downloaded, an OpenAI-style server is asked the right way with its key, and with no server it answers in its own words.
 
-The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the five new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid; then it watches a lumberjack fell a tree and carry the wood to a carpenter. The third places real plains villages until one has a workshop among its houses and photographs it, then watches a village vote, build a cottage and lay a road to it, and welcome a newcomer. The fourth right-clicks a journeyman toolsmith and checks its counter opens. It chooses an iron pickaxe (price, time, materials and steps) and a diamond one (greyed, needing an expert), orders two iron pickaxes, and watches the counter light each step as it is worked. The smith has a furnace, an anvil and a water cauldron by its smithing table, and the test photographs it at the anvil, not making do, collects both pickaxes at the counter, and checks that a sneaking right-click opens the classic trades. It also photographs the counter's options (a master's care, an enchantment, an engraving) and the details with them. The fifth sets up a market day around a bell, where a baker and a toolsmith take their stalls and a wandering trader comes to buy. Then a child watches one of them back at work, and an armourer with only a blast furnace builds an anvil and a water cauldron against its wall. The sixth watches two good friends wed at the bell, with hearts, vows and the chat announcement, then a lunch eaten from the baker's shelf. Last, a smith asks the player for iron, and the player hands it over in real chat and is paid. The third test also passes with Just Enough Structures loaded (`-PwithJes`). In two of those runs, though, the test harness deadlocked while closing the world after every check had passed, so the normal run leaves Just Enough Structures out.
+The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the five new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid; then it watches a lumberjack fell a tree and carry the wood to a carpenter. The third places real plains villages until one has a workshop among its houses and photographs it, then watches a village vote, build a cottage and lay a road to it, and welcome a newcomer. The fourth right-clicks a journeyman toolsmith and checks its counter opens. It chooses an iron pickaxe (price, time, materials and steps) and a diamond one (greyed, needing an expert), orders two iron pickaxes, and watches the counter light each step as it is worked. The smith has a furnace, an anvil and a water cauldron by its smithing table, and the test photographs it at the anvil, not making do, collects both pickaxes at the counter, and checks that a sneaking right-click opens the classic trades. It also photographs the counter's options (a master's care, an enchantment, an engraving) and the details with them. The fifth sets up a market day around a bell, where a baker and a toolsmith take their stalls and a wandering trader comes to buy. Then a child watches one of them back at work, and an armourer with only a blast furnace builds an anvil and a water cauldron against its wall. The sixth watches two good friends wed at the bell, with hearts, vows and the chat announcement, then a lunch eaten from the baker's shelf. Last, a smith asks the player for iron, and the player hands it over in real chat and is paid. The seventh walks the player into a settlement and photographs its name and kingdom on screen, then waits for its townsfolk to crown their master smith Sovereign at the bell. The player, well thought of, asks "Your Majesty, will you knight me?" in real chat and is knighted, and `/wildminds kingdoms` lists the court. The third test also passes with Just Enough Structures loaded (`-PwithJes`). In two of those runs, though, the test harness deadlocked while closing the world after every check had passed, so the normal run leaves Just Enough Structures out.

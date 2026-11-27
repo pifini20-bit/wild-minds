@@ -43,7 +43,8 @@ public class VillageClientTest implements FabricClientGameTest {
          context.waitTicks(20);
          // villages, until one has a workshop
          BlockPos found = null;
-         for (int i = 0; i < 6 && found == null; i++) {
+         // (a town of Epic Structures: Villages, if it is installed, is bigger and taller than the game's own villages)
+         for (int i = 0; i < 12 && found == null; i++) {
             int x = 200 + i * 160;
             server.runCommand("tp @a " + x + " 100 0");
             context.waitTicks(40);
@@ -53,7 +54,7 @@ public class VillageClientTest implements FabricClientGameTest {
             found = server.computeOnServer(s -> {
                ServerLevel level = s.overworld();
                List<Block> ours = Workstations.all();
-               for (BlockPos p : BlockPos.betweenClosed(new BlockPos(fx - 80, -62, -80), new BlockPos(fx + 80, -52, 80))) {
+               for (BlockPos p : BlockPos.betweenClosed(new BlockPos(fx - 100, -64, -100), new BlockPos(fx + 100, -40, 100))) {
                   if (ours.contains(level.getBlockState(p).getBlock())) {
                      return p.immutable();
                   }

@@ -57,6 +57,8 @@ public final class Market {
    private static final Map<WanderingTrader, Visit> VISITS = new WeakHashMap<>();
    /** The markets a trader has been asked to (bell and day), so it is asked once. */
    private static final Set<String> ASKED = new HashSet<>();
+   /** Bells that keep market by decree, and the day. */
+   public static final Map<BlockPos, Long> DECREED = new java.util.concurrent.ConcurrentHashMap<>();
    /** Tests: bells that keep market whatever the day. */
    public static final Set<BlockPos> FORCED = new HashSet<>();
 
@@ -87,6 +89,13 @@ public final class Market {
    /** Whether the village of {@code bell} keeps market just now. */
    public static boolean open(ServerLevel level, BlockPos bell) {
       if (FORCED.contains(bell)) {
+         return true;
+      }
+
+      // a market day by the Sovereign's decree
+      Long decreed = DECREED.get(bell);
+      long clockNow = level.getOverworldClockTime();
+      if (on() && decreed != null && decreed == clockNow / 24000L && clockNow % 24000L >= OPEN && clockNow % 24000L < CLOSE) {
          return true;
       }
 

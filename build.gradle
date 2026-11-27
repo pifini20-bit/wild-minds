@@ -47,6 +47,11 @@ dependencies {
 	if (project.hasProperty("withJes")) {
 		runtimeOnly files("libs/JustEnoughStructures-fabric-26.2-1.2.0.jar")
 	}
+	// other mods to play alongside, for trying them out (never committed: their licences may not allow it):
+	// ./gradlew runClientGameTest -PextraMods=/path/one.jar,/path/two.jar
+	if (project.hasProperty("extraMods")) {
+		runtimeOnly files(project.property("extraMods").toString().split(","))
+	}
 }
 
 processResources {

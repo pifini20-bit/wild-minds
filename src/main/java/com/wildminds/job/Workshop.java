@@ -716,6 +716,9 @@ public final class Workshop {
    }
 
    /** A miner or lumberjack takes what it carries to {@code w.deliverTo}: walks over, and hands it to them. */
+   /** How each supplier is getting on towards whom it is taking things to: the nearest it has come, when, and to whom. */
+   private static final Map<Villager, double[]> CLOSING = new java.util.WeakHashMap<>();
+
    static void deliver(ServerLevel level, Villager v, Work w) {
       Villager to = w.deliverTo;
       if (to == null || !to.isAlive() || to.level() != level) {
@@ -732,14 +735,34 @@ public final class Workshop {
          }
       }
 
-      if (v.distanceTo(to) > 2.5) {
-         if (level.getGameTime() % 20L == 0L || !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+      double d = v.distanceTo(to);
+      if (d > 2.5) {
+         long now = level.getGameTime();
+         double[] c = CLOSING.get(v);
+         if (c == null || c[2] != to.getId()) {
+            CLOSING.put(v, new double[] {d, now, to.getId()});
+         } else if (d < c[0] - 0.5) {
+            c[0] = d;
+            c[1] = now;
+         } else if (now - c[1] > 160L) {
+            // no nearer in a good while: it cannot get to them (up on another level, walled off), so it sets them aside for
+            // a time and takes what it carries to someone else
+            Supplies.unreachable(v, to, now);
+            CLOSING.remove(v);
+            v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            w.task = Work.Task.CRAFT;
+            w.deliverTo = null;
+            return;
+         }
+
+         if (now % 20L == 0L || !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
             v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(to, false), 0.55F, 1));
          }
 
          return;
       }
 
+      CLOSING.remove(v);
       v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
       Supplies.handOver(level, v, to);
       letGo(v);

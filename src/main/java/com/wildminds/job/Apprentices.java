@@ -106,7 +106,9 @@ public final class Apprentices {
       if (mentor == null || !mentor.isAlive() || mentor.distanceTo(child) > LOOK || !working(mentor)) {
          mentor = null;
          double best = LOOK * LOOK;
-         for (Villager o : level.getEntitiesOfClass(Villager.class, child.getBoundingBox().inflate(LOOK, 4.0, LOOK), o -> !o.isBaby() && working(o))) {
+         // (on its own level: one it could walk to)
+         for (Villager o : level.getEntitiesOfClass(Villager.class, child.getBoundingBox().inflate(LOOK, 3.0, LOOK), o -> !o.isBaby()
+            && Math.abs(o.getY() - child.getY()) <= 3.0 && working(o))) {
             double d = o.distanceToSqr(child);
             if (d < best) {
                best = d;
@@ -210,8 +212,8 @@ public final class Apprentices {
       Villager master = MASTER.get(v);
       if (master == null || !master.isAlive() || master.distanceTo(v) > 16.0 || !working(master)) {
          master = null;
-         List<Villager> near = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(16.0, 4.0, 16.0), o -> o != v && !o.isBaby()
-            && o.getVillagerData().level() >= 4 && trade != null && trade.equals(profession(o)) && working(o));
+         List<Villager> near = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(16.0, 3.0, 16.0), o -> o != v && !o.isBaby()
+            && Math.abs(o.getY() - v.getY()) <= 3.0 && o.getVillagerData().level() >= 4 && trade != null && trade.equals(profession(o)) && working(o));
          if (!near.isEmpty()) {
             master = near.getFirst();
          }

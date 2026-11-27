@@ -44,6 +44,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.job.Counter.register();
       com.wildminds.job.Apprentices.init();
       com.wildminds.villager.Families.init();
+      com.wildminds.village.Realm.init();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
@@ -79,6 +80,12 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Families::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Meals::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Requests::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Realm::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+         if (s.getTickCount() % 10 == 0) {
+            com.wildminds.village.Crown.ceremonies(s);
+         }
+      });
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Growth::tick);
       // the local language model: looked for (and its model downloaded, if allowed) as the world opens
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
@@ -88,6 +95,7 @@ public final class WildMinds implements ModInitializer {
          Commands.literal("wildminds")
             // (anyone: who is who in the village near them, and what they are about)
             .then(Commands.literal("village").executes(ctx -> com.wildminds.job.Ledger.show(ctx.getSource())))
+            .then(Commands.literal("kingdoms").executes(ctx -> com.wildminds.village.Realm.list(ctx.getSource())))
             .then(Commands.literal("ai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                .executes(WildMinds::aiStatus)
                .then(Commands.literal("check").executes(ctx -> {
@@ -152,6 +160,7 @@ public final class WildMinds implements ModInitializer {
 
       Conversations.end((Villager)dead);
       com.wildminds.villager.Families.died(level, (Villager)dead);
+      com.wildminds.village.Crown.died(level, (Villager)dead);
       LivingEntity killer = source.getEntity() instanceof LivingEntity k ? k : null;
       String name = com.wildminds.villager.Names.of((Villager)dead);
       for (Villager w : level.getEntitiesOfClass(Villager.class, dead.getBoundingBox().inflate(16.0), w -> w != dead && w.isAlive() && w.hasLineOfSight(dead))) {

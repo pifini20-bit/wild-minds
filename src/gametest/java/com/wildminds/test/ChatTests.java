@@ -262,15 +262,24 @@ public class ChatTests {
       Villager friend = a.put(EntityTypes.VILLAGER, 4, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 3, "asker");
       List<String> heard = answers(helper, v, 85);
+      // (for the record, should it fail: whoever answered, and how things stood)
+      List<String> anyone = new java.util.concurrent.CopyOnWriteArrayList<>();
+      java.util.function.BiConsumer<Villager, String> ear = (who, text) -> anyone.add(Names.of(who) + "@" + who.blockPosition() + ": " + text);
+      ChatTalk.ANSWERED.add(ear);
+      helper.runAfterDelay(85, () -> ChatTalk.ANSWERED.remove(ear));
       helper.runAfterDelay(20, () -> {
          Representation r = People.mind(v).knowledge().get(friend.getUUID());
          check(helper, r != null, "it knows its neighbour");
          r.befriend(0.7F);
          p.lookAt(EntityAnchorArgument.Anchor.EYES, v.getEyePosition());
-         ChatTalk.heard(p, "what do you think of " + Names.of(friend) + "?");
+         // (called by name: good friends now, the two keep together, and the friend may come into the player's sight line)
+         ChatTalk.heard(p, Names.of(v) + ", what do you think of " + Names.of(friend) + "?");
       });
       helper.runAfterDelay(80, () -> {
-         check(helper, heard.stream().anyMatch(l -> l.contains(Names.of(friend)) && l.contains("friend")), "a dear friend: " + heard);
+         check(helper, heard.stream().anyMatch(l -> l.contains(Names.of(friend)) && l.contains("friend")), "a dear friend: " + heard + "; asked "
+            + Names.of(v) + "@" + v.blockPosition() + " of " + Names.of(friend) + "@" + friend.blockPosition() + ", player at " + p.blockPosition()
+            + "; sleeping " + v.isSleeping() + ", panic " + v.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC) + ", model "
+            + com.wildminds.ai.LocalModel.state() + "; said near: " + anyone);
          v.discard();
          friend.discard();
          a.done();

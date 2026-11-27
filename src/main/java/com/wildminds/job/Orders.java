@@ -524,6 +524,8 @@ public final class Orders {
          each *= 0.7;
       }
 
+      // a knight of its kingdom: a tenth off
+      each *= com.wildminds.village.Crown.discount(v, buyer);
       // market day: what is ready on its shelf, a quarter off
       if (com.wildminds.village.Market.selling(v) && Work.of(v).stock.getOrDefault(p.key(), 0) >= times) {
          each *= 0.75;

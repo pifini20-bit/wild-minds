@@ -52,6 +52,21 @@ public final class Config {
        * mid-afternoon, every {@code marketEvery} days; a wandering trader may come to buy.
        */
       public boolean market = true;
+      /**
+       * Settlements and kingdoms: every village is named and belongs to a kingdom by its land (Aldermere, Thornwald,
+       * Whitecrest, Sunreach, Ambervale); a player coming into one sees its name.
+       */
+      public boolean kingdoms = true;
+      /**
+       * The crown: each kingdom's biggest settlement (with at least {@code crownMinimum} grown villagers) is its capital,
+       * and its most respected villager is crowned Sovereign there, with a Hand and a Commander; heirs succeed.
+       */
+      public boolean crown = true;
+      public int crownMinimum = 6;
+      /** The Sovereign decrees a feast or a market day now and then. */
+      public boolean decrees = true;
+      /** How well a player must stand with the Sovereign (its reputation of them) to be knighted. */
+      public int knightStanding = 20;
       public int marketEvery = 7;
       public boolean marketTraders = true;
    }
