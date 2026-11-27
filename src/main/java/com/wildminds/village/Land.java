@@ -398,6 +398,7 @@ public final class Land {
    public static void forget(ServerPlayer p) {
       WHERE.remove(p.getUUID());
       OFFERS.remove(p.getUUID());
+      TOLD.remove(p.getUUID());
    }
 
    // ---- border posts

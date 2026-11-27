@@ -210,3 +210,4 @@ Wild Minds 2.3.0 (`release/wildminds-2.3.0.jar`): territories (`village/Land`).
   - The test world now forgets old settlements at start, and the growth tests clear theirs.
   - Border posts are set only by the tests that ask for them.
   - The family client test's smith now gets a name no villager nearby shares. Two were once both Ulric, and the nearer one was handed the iron.
+  - What a player was last told on crossing is forgotten when they log out. The territory client test read one left over from the test before it.

@@ -93,6 +93,7 @@ public class TerritoryClientTest implements FabricClientGameTest {
          context.waitTicks(90);
          context.takeScreenshot("wildminds-territory-post");
          // over the border: Thornwald
+         server.runOnServer(s -> Land.TOLD.clear());
          server.runCommand("tp @a " + (post.getX() + 6.5) + " " + bell.getY() + " " + (bell.getZ() + 0.5) + " -90 5");
          String over = null;
          for (int t = 0; t < 60 && over == null; t++) {
@@ -105,6 +106,7 @@ public class TerritoryClientTest implements FabricClientGameTest {
          context.takeScreenshot("wildminds-territory-border");
          context.waitTicks(90);
          // off into the wild
+         server.runOnServer(s -> Land.TOLD.clear());
          server.runCommand("tp @a " + (post.getX() + 6.5) + " " + bell.getY() + " " + (bell.getZ() + 140.5) + " 0 5");
          String out = null;
          for (int t = 0; t < 60; t++) {
