@@ -29,7 +29,7 @@ public interface IHolderSetExtension<T> {
      */
     default public SerializationType serializationType() {
         // handle vanilla holderset types
-        return this instanceof ListBacked<T> listBacked
+        return ((Object) this) instanceof ListBacked<?> listBacked
                 ? listBacked.unwrap().map(
                         // serializes as tag name if this holderset is named 
                         tag -> SerializationType.STRING,

@@ -132,8 +132,8 @@ import static slimeknights.tconstruct.common.TinkerTags.Items.WORN_ARMOR;
 @SuppressWarnings({"unchecked", "removal"})
 public class ItemTagProvider extends TagsProvider<Item> {
   /** Twlight forest uncrafting table blacklist */
-  private static final TagKey<Item> BANNED_UNCRAFTABLE = ItemTags.create(Identifier.fromNamespaceAndPath("twilightforest", "banned_uncraftables"));
-  private final Function<Identifier, TagAppender<ResourceKey<Item>, Item>> MAKE_TAG = identifier -> rawTag(ItemTags.create(identifier));
+  private static final TagKey<Item> BANNED_UNCRAFTABLE = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("twilightforest", "banned_uncraftables"));
+  private final Function<Identifier, TagAppender<ResourceKey<Item>, Item>> MAKE_TAG = identifier -> rawTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, identifier));
   private final CompletableFuture<TagsProvider.TagLookup<Block>> blockTags;
 
   public ItemTagProvider(PackOutput output, CompletableFuture<Provider> lookupProvider, CompletableFuture<TagsProvider.TagLookup<Block>> blockTags) {
@@ -161,7 +161,7 @@ public class ItemTagProvider extends TagsProvider<Item> {
     this.tag(TinkerTags.Items.BOOKS).addTag(TinkerTags.Items.GUIDEBOOKS);
 
     var slimeballs = this.tag(Tags.Items.SLIME_BALLS);
-    var legacySlimeballs = this.tag(ItemTags.create(Identifier.parse("c:slimeballs")));
+    var legacySlimeballs = this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:slimeballs")));
     var slimeballAmmo = this.tag(TinkerTags.Items.SLIMEBALL_AMMO);
     for (SlimeType type : SlimeType.values()) {
       slimeballs.addTag(type.getSlimeballTag());
@@ -174,36 +174,36 @@ public class ItemTagProvider extends TagsProvider<Item> {
     });
     this.tag(TinkerTags.Items.SLIMEBALL_AMMO).add(Items.MAGMA_CREAM);
 
-    this.tag(ItemTags.create(Identifier.parse("c:ingots/iron"))).add(Items.IRON_INGOT);
-    this.tag(ItemTags.create(Identifier.parse("c:ingots/gold"))).add(Items.GOLD_INGOT);
-    this.tag(ItemTags.create(Identifier.parse("c:ingots/copper"))).add(Items.COPPER_INGOT);
-    this.tag(ItemTags.create(Identifier.parse("c:ingots/netherite"))).add(Items.NETHERITE_INGOT);
-    this.tag(ItemTags.create(Identifier.parse("c:nuggets/iron"))).add(Items.IRON_NUGGET);
-    this.tag(ItemTags.create(Identifier.parse("c:nuggets/gold"))).add(Items.GOLD_NUGGET);
-    this.tag(ItemTags.create(Identifier.parse("c:raw_materials/iron"))).add(Items.RAW_IRON);
-    this.tag(ItemTags.create(Identifier.parse("c:raw_materials/gold"))).add(Items.RAW_GOLD);
-    this.tag(ItemTags.create(Identifier.parse("c:raw_materials/copper"))).add(Items.RAW_COPPER);
-    this.tag(ItemTags.create(Identifier.parse("c:raw_materials"))).addTags(
-      ItemTags.create(Identifier.parse("c:raw_materials/iron")),
-      ItemTags.create(Identifier.parse("c:raw_materials/gold")),
-      ItemTags.create(Identifier.parse("c:raw_materials/copper")));
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/iron"))).add(Items.IRON_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/gold"))).add(Items.GOLD_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/copper"))).add(Items.COPPER_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/raw_iron"))).add(Items.RAW_IRON_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/raw_gold"))).add(Items.RAW_GOLD_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/raw_copper"))).add(Items.RAW_COPPER_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/netherite"))).add(Items.NETHERITE_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/diamond"))).add(Items.DIAMOND_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/emerald"))).add(Items.EMERALD_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/lapis"))).add(Items.LAPIS_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:storage_blocks/quartz"))).add(Items.QUARTZ_BLOCK);
-    this.tag(ItemTags.create(Identifier.parse("c:gems/diamond"))).add(Items.DIAMOND);
-    this.tag(ItemTags.create(Identifier.parse("c:gems/emerald"))).add(Items.EMERALD);
-    this.tag(ItemTags.create(Identifier.parse("c:gems/lapis"))).add(Items.LAPIS_LAZULI);
-    this.tag(ItemTags.create(Identifier.parse("c:gems/quartz"))).add(Items.QUARTZ);
-    this.tag(ItemTags.create(Identifier.parse("c:ingots"))).add(TinkerSmeltery.searedBrick.get(), TinkerSmeltery.scorchedBrick.get(), TinkerToolParts.fakeIngot.get()).addTag(TinkerTags.Items.INGOTS_NETHERITE_SCRAP);
-    this.tag(ItemTags.create(Identifier.parse("c:nuggets"))).addTags(TinkerTags.Items.NUGGETS_COPPER, TinkerTags.Items.NUGGETS_NETHERITE, TinkerTags.Items.NUGGETS_NETHERITE_SCRAP);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ingots/iron"))).add(Items.IRON_INGOT);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ingots/gold"))).add(Items.GOLD_INGOT);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ingots/copper"))).add(Items.COPPER_INGOT);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ingots/netherite"))).add(Items.NETHERITE_INGOT);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:nuggets/iron"))).add(Items.IRON_NUGGET);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:nuggets/gold"))).add(Items.GOLD_NUGGET);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials/iron"))).add(Items.RAW_IRON);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials/gold"))).add(Items.RAW_GOLD);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials/copper"))).add(Items.RAW_COPPER);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials"))).addTags(
+      net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials/iron")),
+      net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials/gold")),
+      net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials/copper")));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/iron"))).add(Items.IRON_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/gold"))).add(Items.GOLD_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/copper"))).add(Items.COPPER_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/raw_iron"))).add(Items.RAW_IRON_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/raw_gold"))).add(Items.RAW_GOLD_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/raw_copper"))).add(Items.RAW_COPPER_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/netherite"))).add(Items.NETHERITE_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/diamond"))).add(Items.DIAMOND_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/emerald"))).add(Items.EMERALD_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/lapis"))).add(Items.LAPIS_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks/quartz"))).add(Items.QUARTZ_BLOCK);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:gems/diamond"))).add(Items.DIAMOND);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:gems/emerald"))).add(Items.EMERALD);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:gems/lapis"))).add(Items.LAPIS_LAZULI);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:gems/quartz"))).add(Items.QUARTZ);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ingots"))).add(TinkerSmeltery.searedBrick.get(), TinkerSmeltery.scorchedBrick.get(), TinkerToolParts.fakeIngot.get()).addTag(TinkerTags.Items.INGOTS_NETHERITE_SCRAP);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:nuggets"))).addTags(TinkerTags.Items.NUGGETS_COPPER, TinkerTags.Items.NUGGETS_NETHERITE, TinkerTags.Items.NUGGETS_NETHERITE_SCRAP);
     this.tag(TinkerTags.Items.BONES).add(Items.BONE);
     this.tag(TinkerTags.Items.WITHER_BONES).add(TinkerMaterials.necroticBone.get()).addTag(TinkerTags.Items.WEIRD_WITHER_BONES_TAG);
     this.tag(TinkerTags.Items.WEIRD_WITHER_BONES_TAG).add(TinkerMaterials.necroticBone.get());
@@ -245,16 +245,16 @@ public class ItemTagProvider extends TagsProvider<Item> {
     // tier 5
     addMetalTags(TinkerMaterials.knightmetal);
     addMetalTags(TinkerMaterials.knightslime);
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:storage_blocks")), ItemTags.create(Identifier.parse("c:storage_blocks")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:storage_blocks")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:storage_blocks")));
 
     // glass
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/silica")), ItemTags.create(Identifier.parse("c:glass/silica")));
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/tinted")), ItemTags.create(Identifier.parse("c:glass/tinted")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/silica")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:glass/silica")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/tinted")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:glass/tinted")));
     copy(TinkerTags.Blocks.GLASS_PANES_SILICA, TinkerTags.Items.GLASS_PANES_SILICA);
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/colorless")), ItemTags.create(Identifier.parse("c:glass/colorless")));
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass_panes/colorless")), ItemTags.create(Identifier.parse("c:glass_panes/colorless")));
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/stained")), ItemTags.create(Identifier.parse("c:glass/stained")));
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass_panes/stained")), ItemTags.create(Identifier.parse("c:glass_panes/stained")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/colorless")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:glass/colorless")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass_panes/colorless")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:glass_panes/colorless")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass/stained")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:glass/stained")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:glass_panes/stained")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:glass_panes/stained")));
     // parity/materials: NeoForge 26.1 names for the official forge:glass family (see BlockTagProvider)
     copy(Tags.Blocks.GLASS_BLOCKS, Tags.Items.GLASS_BLOCKS);
     copy(Tags.Blocks.GLASS_BLOCKS_COLORLESS, Tags.Items.GLASS_BLOCKS_COLORLESS);
@@ -329,7 +329,7 @@ public class ItemTagProvider extends TagsProvider<Item> {
   }
 
   private void addWorld() {
-    var heads = this.tag(ItemTags.create(Identifier.parse("c:heads")));
+    var heads = this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:heads")));
     heads.add(Items.PIGLIN_HEAD);
     TinkerWorld.heads.forEach(head -> heads.add(head.asItem()));
 
@@ -344,13 +344,13 @@ public class ItemTagProvider extends TagsProvider<Item> {
     this.tag(ItemTags.LEAVES).addTag(TinkerTags.Items.SLIMY_LEAVES);
     this.tag(ItemTags.SAPLINGS).addTag(TinkerTags.Items.SLIMY_SAPLINGS);
 
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:ores")), ItemTags.create(Identifier.parse("c:ores")));
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:ore_rates/singular")), ItemTags.create(Identifier.parse("c:ore_rates/singular")));
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:ores_in_ground/netherrack")), ItemTags.create(Identifier.parse("c:ores_in_ground/netherrack")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:ores")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ores")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:ore_rates/singular")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ore_rates/singular")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:ores_in_ground/netherrack")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ores_in_ground/netherrack")));
     copy(TinkerTags.Blocks.ORES_COBALT, TinkerTags.Items.ORES_COBALT);
     copy(TinkerTags.Blocks.RAW_BLOCK_COBALT, TinkerTags.Items.RAW_BLOCK_COBALT);
     this.tag(TinkerTags.Items.RAW_COBALT).add(TinkerWorld.rawCobalt.get());
-    this.tag(ItemTags.create(Identifier.parse("c:raw_materials"))).addTag(TinkerTags.Items.RAW_COBALT);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:raw_materials"))).addTag(TinkerTags.Items.RAW_COBALT);
 
     // wood
     this.addNonFlammableTag(TinkerWorld.greenheart);
@@ -371,8 +371,8 @@ public class ItemTagProvider extends TagsProvider<Item> {
     // doors
     this.tag(ItemTags.WOODEN_FENCES).add(TinkerWorld.greenheart.getFence().asItem(), TinkerWorld.skyroot.getFence().asItem(), TinkerWorld.bloodshroom.getFence().asItem(), TinkerWorld.enderbark.getFence().asItem());
     this.tag(ItemTags.FENCE_GATES).add(TinkerWorld.greenheart.getFenceGate().asItem(), TinkerWorld.skyroot.getFenceGate().asItem(), TinkerWorld.bloodshroom.getFenceGate().asItem(), TinkerWorld.enderbark.getFenceGate().asItem());
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:fences/wooden")), ItemTags.create(Identifier.parse("c:fences/wooden")));
-    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:fence_gates/wooden")), ItemTags.create(Identifier.parse("c:fence_gates/wooden")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:fences/wooden")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:fences/wooden")));
+    copy(TagKey.create(Registries.BLOCK, Identifier.parse("c:fence_gates/wooden")), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:fence_gates/wooden")));
     this.tag(ItemTags.WOODEN_DOORS).add(TinkerWorld.greenheart.getDoor().asItem(), TinkerWorld.skyroot.getDoor().asItem(), TinkerWorld.bloodshroom.getDoor().asItem(), TinkerWorld.enderbark.getDoor().asItem());
     this.tag(ItemTags.WOODEN_TRAPDOORS).add(TinkerWorld.greenheart.getTrapdoor().asItem(), TinkerWorld.skyroot.getTrapdoor().asItem(), TinkerWorld.bloodshroom.getTrapdoor().asItem(), TinkerWorld.enderbark.getTrapdoor().asItem());
     // redstone
@@ -402,10 +402,10 @@ public class ItemTagProvider extends TagsProvider<Item> {
     addToolTags(TinkerTools.sword,   MULTIPART_TOOL, DURABILITY, HARVEST, MELEE_PRIMARY, INTERACTABLE_RIGHT, SWORD, SMALL_TOOLS, BONUS_SLOTS, ItemTags.SWORDS, AOE);
     addToolTags(TinkerTools.cleaver, MULTIPART_TOOL, DURABILITY, HARVEST, MELEE_PRIMARY, INTERACTABLE_RIGHT, SWORD, BROAD_TOOLS, BONUS_SLOTS, ItemTags.SWORDS, AOE);
     // ranged
-    addToolTags(TinkerTools.crossbow,   MULTIPART_TOOL, DURABILITY, MELEE_WEAPON, CROSSBOWS,    INTERACTABLE_LEFT,  SMALL_RANGED, BONUS_SLOTS, ItemTags.create(Identifier.parse("c:tools/crossbow")));
-    addToolTags(TinkerTools.longbow,    MULTIPART_TOOL, DURABILITY, MELEE_WEAPON, LONGBOWS,     INTERACTABLE_LEFT,  BROAD_RANGED, BONUS_SLOTS, ItemTags.create(Identifier.parse("c:tools/bow")), BALLISTAS);
-    addToolTags(TinkerTools.fishingRod, MULTIPART_TOOL, DURABILITY, MELEE_WEAPON, FISHING_RODS, INTERACTABLE_DUAL,  SMALL_RANGED, BONUS_SLOTS, ItemTags.create(Identifier.parse("c:tools/fishing_rod")));
-    addToolTags(TinkerTools.javelin,    MULTIPART_TOOL, DURABILITY, MELEE_PRIMARY, RANGED,      INTERACTABLE_RIGHT, BROAD_RANGED, BONUS_SLOTS, ItemTags.create(Identifier.parse("c:tools/trident")));
+    addToolTags(TinkerTools.crossbow,   MULTIPART_TOOL, DURABILITY, MELEE_WEAPON, CROSSBOWS,    INTERACTABLE_LEFT,  SMALL_RANGED, BONUS_SLOTS, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/crossbow")));
+    addToolTags(TinkerTools.longbow,    MULTIPART_TOOL, DURABILITY, MELEE_WEAPON, LONGBOWS,     INTERACTABLE_LEFT,  BROAD_RANGED, BONUS_SLOTS, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/bow")), BALLISTAS);
+    addToolTags(TinkerTools.fishingRod, MULTIPART_TOOL, DURABILITY, MELEE_WEAPON, FISHING_RODS, INTERACTABLE_DUAL,  SMALL_RANGED, BONUS_SLOTS, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/fishing_rod")));
+    addToolTags(TinkerTools.javelin,    MULTIPART_TOOL, DURABILITY, MELEE_PRIMARY, RANGED,      INTERACTABLE_RIGHT, BROAD_RANGED, BONUS_SLOTS, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/trident")));
     addToolTags(TinkerTools.arrow,       MULTIPART_TOOL, AMMO,        UNSALVAGABLE, UNSWAPPABLE, SINGLE_USE, DYEABLE, ItemTags.ARROWS);
     addToolTags(TinkerTools.shuriken,    MULTIPART_TOOL, THROWN_AMMO, UNSALVAGABLE, UNSWAPPABLE, SINGLE_USE);
     addToolTags(TinkerTools.throwingAxe, MULTIPART_TOOL, THROWN_AMMO, UNSALVAGABLE, UNSWAPPABLE, SINGLE_USE);
@@ -417,8 +417,8 @@ public class ItemTagProvider extends TagsProvider<Item> {
     addToolTags(TinkerTools.enderStaff,    DURABILITY, STAFFS, SPECIAL_TOOLS, HELD_ARMOR, INTERACTABLE_DUAL, AOE, DYEABLE, EMBELLISHMENT_WOOD, BONUS_SLOTS); // parity (oracle): no EMBELLISHMENT_SLIME, official has none
     // ancient
     addToolTags(TinkerTools.meltingPan, MULTIPART_TOOL, DURABILITY, ANCIENT_TOOLS, TRADER_TOOLS, HARVEST_PRIMARY, STAFFS, HELD_ARMOR, INTERACTABLE_DUAL, AOE, BONUS_SLOTS);
-    addToolTags(TinkerTools.warPick,    MULTIPART_TOOL, DURABILITY, ANCIENT_TOOLS, TRADER_TOOLS, HARVEST_PRIMARY, STONE_HARVEST, MELEE_WEAPON, HELD, AOE, CLUSTER_MAX_HARVESTABLES, CROSSBOWS, BONUS_SLOTS, ItemTags.PICKAXES, ItemTags.create(Identifier.parse("c:tools/crossbow")));
-    addToolTags(TinkerTools.battlesign, MULTIPART_TOOL, DURABILITY, ANCIENT_TOOLS, TRADER_TOOLS, MELEE_PRIMARY, SHIELDS, BONUS_SLOTS, ItemTags.create(Identifier.parse("c:tools/shield")));
+    addToolTags(TinkerTools.warPick,    MULTIPART_TOOL, DURABILITY, ANCIENT_TOOLS, TRADER_TOOLS, HARVEST_PRIMARY, STONE_HARVEST, MELEE_WEAPON, HELD, AOE, CLUSTER_MAX_HARVESTABLES, CROSSBOWS, BONUS_SLOTS, ItemTags.PICKAXES, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/crossbow")));
+    addToolTags(TinkerTools.battlesign, MULTIPART_TOOL, DURABILITY, ANCIENT_TOOLS, TRADER_TOOLS, MELEE_PRIMARY, SHIELDS, BONUS_SLOTS, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/shield")));
     addToolTags(TinkerTools.swasher,    MULTIPART_TOOL, DURABILITY, ANCIENT_TOOLS, TRADER_TOOLS, HARVEST, MELEE_PRIMARY, LAUNCHERS, HELD, BONUS_SLOTS, ItemTags.SWORDS, RANGED_POWER, RANGED_QUICK_CHARGE, RANGED_BOUNCE, INTERACTABLE_CHARGE_MODIFIER);
     // parity (oracle): official registers the minotaur axe only with Twilight Forest. The port keeps the item registered so
     // saved copies survive, and adds these same tags from resources/compat/twilightforest_minotaur_axe, a built-in data pack
@@ -443,12 +443,12 @@ public class ItemTagProvider extends TagsProvider<Item> {
         slimeMultipart.add(TinkerTools.slimesuit.get(type));
       }
     }
-    addToolTags(TinkerTools.slimeWings, DURABILITY, BONUS_SLOTS, DYEABLE, TRIM, MULTIPART_TOOL, CHESTPLATES, ItemTags.create(Identifier.parse("c:armors/chestplates")), Tags.Items.ARMORS_HUMANOID);
+    addToolTags(TinkerTools.slimeWings, DURABILITY, BONUS_SLOTS, DYEABLE, TRIM, MULTIPART_TOOL, CHESTPLATES, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:armors/chestplates")), Tags.Items.ARMORS_HUMANOID);
     addToolTags(TinkerTools.slimesuit.get(ArmorType.HELMET), MULTIPART_TOOL, SWAPPABLE_SKULLS, UNRECYCLABLE);
 
     // shields
-    addToolTags(TinkerTools.travelersShield, DURABILITY, BONUS_SLOTS, SHIELDS, INTERACTABLE_LEFT, ItemTags.create(Identifier.parse("c:tools/shield")), MULTIPART_TOOL, UNRECYCLABLE, BANNER, DYEABLE);
-    addToolTags(TinkerTools.plateShield,     DURABILITY, BONUS_SLOTS, SHIELDS, INTERACTABLE_LEFT, ItemTags.create(Identifier.parse("c:tools/shield")), MULTIPART_TOOL, UNRECYCLABLE, BANNER);
+    addToolTags(TinkerTools.travelersShield, DURABILITY, BONUS_SLOTS, SHIELDS, INTERACTABLE_LEFT, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/shield")), MULTIPART_TOOL, UNRECYCLABLE, BANNER, DYEABLE);
+    addToolTags(TinkerTools.plateShield,     DURABILITY, BONUS_SLOTS, SHIELDS, INTERACTABLE_LEFT, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:tools/shield")), MULTIPART_TOOL, UNRECYCLABLE, BANNER);
 
     // care about order for armor in the book
     tag(BASIC_ARMOR);
@@ -510,7 +510,7 @@ public class ItemTagProvider extends TagsProvider<Item> {
     this.tag(UNSWAPPABLE_TOOLS).addTag(UNSWAPPABLE);
     this.tag(UNSWAPPABLE_PARTS).addTag(UNSWAPPABLE);
     // headlight support
-    this.tag(ItemTags.create(Identifier.fromNamespaceAndPath("headlight", "headlight_helmets"))).addTag(HELMETS);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("headlight", "headlight_helmets"))).addTag(HELMETS);
 
     // general
     // parity (oracle): official only references the single part tag optionally, so it never exists unless a pack fills it
@@ -520,7 +520,7 @@ public class ItemTagProvider extends TagsProvider<Item> {
     this.tag(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("parry", "excluded_shields"))).addTag(HELD);
 
     // kamas are a shear type, when broken we don't pass it to loot tables
-    this.tag(ItemTags.create(Identifier.parse("c:shears"))).add(TinkerTools.kama.get());
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:shears"))).add(TinkerTools.kama.get());
     // mark kama and scythe for mods like thermal to use
     this.tag(TinkerTags.Items.SCYTHES).add(TinkerTools.kama.get(), TinkerTools.scythe.get());
     // nothing to blacklist, just want the empty tag so it appears in datapacks
@@ -818,9 +818,9 @@ public class ItemTagProvider extends TagsProvider<Item> {
    */
   private void addMetalTags(MetalItemObject metal) {
     this.tag(metal.getIngotTag()).add(metal.getIngot());
-    this.tag(ItemTags.create(Identifier.parse("c:ingots"))).addTag(metal.getIngotTag());
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ingots"))).addTag(metal.getIngotTag());
     this.tag(metal.getNuggetTag()).add(metal.getNugget());
-    this.tag(ItemTags.create(Identifier.parse("c:nuggets"))).addTag(metal.getNuggetTag());
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:nuggets"))).addTag(metal.getNuggetTag());
     copy(metal.getBlockTag(), metal.getBlockItemTag());
   }
 
@@ -852,11 +852,11 @@ public class ItemTagProvider extends TagsProvider<Item> {
 
   private TagKey<Item> getCommonArmorTag(ArmorType slotType) {
     return switch (slotType) {
-      case BOOTS -> ItemTags.create(Identifier.parse("c:armors/boots"));
-      case LEGGINGS -> ItemTags.create(Identifier.parse("c:armors/leggings"));
-      case CHESTPLATE -> ItemTags.create(Identifier.parse("c:armors/chestplates"));
-      case HELMET -> ItemTags.create(Identifier.parse("c:armors/helmets"));
-      default -> ItemTags.create(Identifier.parse("c:armors/helmets"));
+      case BOOTS -> net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:armors/boots"));
+      case LEGGINGS -> net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:armors/leggings"));
+      case CHESTPLATE -> net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:armors/chestplates"));
+      case HELMET -> net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:armors/helmets"));
+      default -> net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:armors/helmets"));
     };
   }
 

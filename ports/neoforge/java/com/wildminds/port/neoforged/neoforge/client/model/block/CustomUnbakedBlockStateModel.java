@@ -7,7 +7,6 @@ package com.wildminds.port.neoforged.neoforge.client.model.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import com.wildminds.port.neoforged.neoforge.client.event.RegisterBlockStateModels;
 
 /**
  * Interface for modded {@link BlockStateModel.Unbaked} implementations.

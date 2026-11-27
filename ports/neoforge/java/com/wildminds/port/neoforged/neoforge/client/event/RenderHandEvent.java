@@ -11,8 +11,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.bus.api.Event;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.fml.LogicalSide;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.ApiStatus;
 
 /**

@@ -14,8 +14,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
 import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.fml.LogicalSide;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.ApiStatus;

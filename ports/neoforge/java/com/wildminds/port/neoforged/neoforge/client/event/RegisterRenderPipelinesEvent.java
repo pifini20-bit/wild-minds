@@ -8,8 +8,6 @@ package com.wildminds.port.neoforged.neoforge.client.event;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.util.function.Consumer;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.fml.LogicalSide;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 import org.jetbrains.annotations.ApiStatus;
 

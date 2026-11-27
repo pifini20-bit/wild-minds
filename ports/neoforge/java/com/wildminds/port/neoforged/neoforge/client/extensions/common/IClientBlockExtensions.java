@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
-import com.wildminds.port.neoforged.fml.LogicalSide;
 import org.joml.Vector3d;
 import org.jspecify.annotations.Nullable;
 

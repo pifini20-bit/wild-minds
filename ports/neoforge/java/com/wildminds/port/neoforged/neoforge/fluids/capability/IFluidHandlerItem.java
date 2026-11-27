@@ -6,11 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.fluids.capability;
 
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
-import com.wildminds.port.neoforged.neoforge.fluids.FluidUtil;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.access.ItemAccess;
-import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidResource;
 
 /**
  * ItemStacks handled by an {@link IFluidHandler} may change, so this class allows

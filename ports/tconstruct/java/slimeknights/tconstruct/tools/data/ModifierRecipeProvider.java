@@ -1864,7 +1864,7 @@ public class ModifierRecipeProvider extends BaseRecipeProvider {
     // Tinkers added its own heads; NeoForge 26.1 has no c:heads of its own, so the vanilla heads come from #minecraft:skulls
     // and the Tinkers heads from the #c:heads tag Tinkers populates. Continuum used #minecraft:skulls alone, which lost them.
     SizedIngredient standardSkulls = SizedIngredient.of(DifferenceIngredient.of(
-      CompoundIngredient.of(tagIngredient(ItemTags.SKULLS), tagIngredient(ItemTags.create(Identifier.parse("c:heads")))),
+      CompoundIngredient.of(tagIngredient(ItemTags.SKULLS), tagIngredient(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:heads")))),
       Ingredient.of(Items.DRAGON_HEAD)));
     ModifierRecipeBuilder.modifier(ModifierIds.recapitated)
       .setTools(bonusNoSkull)

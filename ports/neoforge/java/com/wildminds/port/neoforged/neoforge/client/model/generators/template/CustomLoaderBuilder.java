@@ -14,7 +14,6 @@ import java.util.function.Consumer;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.resources.Identifier;
-import com.wildminds.port.neoforged.neoforge.client.model.UnbakedModelLoader;
 
 public abstract class CustomLoaderBuilder {
     private static final Identifier DUMMY = Identifier.fromNamespaceAndPath("dummy", "dummy");

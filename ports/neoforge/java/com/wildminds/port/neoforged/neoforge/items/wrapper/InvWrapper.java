@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.items.wrapper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.items.IItemHandlerModifiable;
-import com.wildminds.port.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 
 /**
  * @deprecated Use {@link VanillaContainerWrapper#of} instead.

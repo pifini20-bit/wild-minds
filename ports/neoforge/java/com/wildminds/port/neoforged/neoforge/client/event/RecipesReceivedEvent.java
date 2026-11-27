@@ -9,8 +9,6 @@ import java.util.Set;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.fml.LogicalSide;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.ApiStatus;
 
 /**

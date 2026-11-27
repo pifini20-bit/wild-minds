@@ -5,8 +5,6 @@
 
 package com.wildminds.port.neoforged.neoforge.capabilities;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface

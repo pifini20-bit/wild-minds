@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.common.extensions;
 import com.mojang.math.Transformation;
 import net.minecraft.core.Direction;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -44,7 +43,7 @@ public interface ITransformationExtension {
      * @param normal the normal to transform
      */
     default void transformNormal(Vector3f normal) {
-        normal.mul(self().getNormalMatrix());
+        normal.mul(new org.joml.Matrix3f(self().getMatrix()).invert().transpose());
         normal.normalize();
     }
 

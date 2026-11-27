@@ -9,12 +9,6 @@ import com.google.common.collect.Sets;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.common.extensions.IBlockExtension;
-import com.wildminds.port.neoforged.neoforge.common.extensions.IItemExtension;
 
 public class ItemAbilities {
     /**

@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.common.extensions;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 /**

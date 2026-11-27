@@ -97,9 +97,12 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
      * @throws IllegalStateException If the backing registry is unavailable or not yet ready.
      * @throws NullPointerException  If the underlying Holder has not been populated (the target object is not registered).
      */
+    /** NeoForge caches each fluid's default resource on the Fluid (a patch); here in an identity map. */
+    private static final java.util.Map<Fluid, FluidResource> DEFAULTS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+
     public static FluidResource of(Fluid fluid) {
         if (fluid == Fluids.EMPTY) return EMPTY;
-        return fluid.computeDefaultResource(f -> new FluidResource(new FluidStack(f, FluidType.BUCKET_VOLUME)));
+        return DEFAULTS.computeIfAbsent(fluid, f -> new FluidResource(new FluidStack(f, FluidType.BUCKET_VOLUME)));
     }
 
     /**

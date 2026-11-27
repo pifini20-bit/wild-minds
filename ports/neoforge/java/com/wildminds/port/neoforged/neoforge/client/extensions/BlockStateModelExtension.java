@@ -14,8 +14,6 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import com.wildminds.port.neoforged.neoforge.common.extensions.IBlockGetterExtension;
-import com.wildminds.port.neoforged.neoforge.common.extensions.IBlockStateExtension;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 

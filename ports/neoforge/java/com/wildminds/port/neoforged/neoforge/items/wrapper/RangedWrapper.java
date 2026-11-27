@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.items.wrapper;
 import com.google.common.base.Preconditions;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.items.IItemHandlerModifiable;
-import com.wildminds.port.neoforged.neoforge.transfer.RangedResourceHandler;
 
 /**
  * A wrapper that composes another IItemHandlerModifiable, exposing only a range of the composed slots.

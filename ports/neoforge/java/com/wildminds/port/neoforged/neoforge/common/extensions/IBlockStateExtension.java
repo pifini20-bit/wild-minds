@@ -17,12 +17,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
@@ -34,19 +31,14 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
-import com.wildminds.port.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import com.wildminds.port.neoforged.neoforge.common.ItemAbilities;
 import com.wildminds.port.neoforged.neoforge.common.ItemAbility;
 import com.wildminds.port.neoforged.neoforge.common.enums.BubbleColumnDirection;
 import com.wildminds.port.neoforged.neoforge.common.util.BlockRelocability;
-import com.wildminds.port.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import com.wildminds.port.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 
@@ -764,21 +756,6 @@ public interface IBlockStateExtension {
      */
     default boolean canBeHydrated(BlockGetter getter, BlockPos pos, FluidState fluid, BlockPos fluidPos) {
         return self().getBlock().canBeHydrated(self(), getter, pos, fluid, fluidPos);
-    }
-
-    /**
-     * Returns the {@link BlockState} that this state reports to look like on the given side for querying by other mods.
-     *
-     * @param level      The level this block is in
-     * @param pos        The block's position in the level
-     * @param side       The side of the block that is being queried
-     * @param queryState The state of the block that is querying the appearance, or {@code null} if not applicable
-     * @param queryPos   The position of the block that is querying the appearance, or {@code null} if not applicable
-     * @return The appearance of this block from the given side
-     * @see IBlockExtension#getAppearance(BlockState, BlockAndLightGetter, BlockPos, Direction, BlockState, BlockPos)
-     */
-    default BlockState getAppearance(BlockAndLightGetter level, BlockPos pos, Direction side, @Nullable BlockState queryState, @Nullable BlockPos queryPos) {
-        return self().getBlock().getAppearance(self(), level, pos, side, queryState, queryPos);
     }
 
     /**

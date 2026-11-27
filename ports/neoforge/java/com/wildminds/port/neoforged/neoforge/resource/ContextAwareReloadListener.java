@@ -12,7 +12,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ConditionalOps;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition.IContext;

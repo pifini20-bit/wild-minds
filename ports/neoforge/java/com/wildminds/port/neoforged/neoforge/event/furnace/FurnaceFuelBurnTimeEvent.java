@@ -5,14 +5,11 @@
 
 package com.wildminds.port.neoforged.neoforge.event.furnace;
 
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.FuelValues;
 import com.wildminds.port.neoforged.bus.api.Event;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
-import com.wildminds.port.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 
 /**

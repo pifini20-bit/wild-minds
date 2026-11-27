@@ -5,8 +5,6 @@
 
 package com.wildminds.port.neoforged.neoforge.common.extensions;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +12,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.ValueInput;
 import com.wildminds.port.neoforged.neoforge.model.data.ModelData;
 import org.jetbrains.annotations.ApiStatus;
@@ -72,14 +69,7 @@ public interface IBlockEntityExtension {
      * Call this every time your {@link #getModelData()} changes
      */
     default void requestModelDataUpdate() {
-        BlockEntity te = self();
-        Level level = te.getLevel();
-        if (level != null && level.isClientSide()) {
-            var modelDataManager = level.getModelDataManager();
-            if (modelDataManager != null) {
-                modelDataManager.requestRefresh(te);
-            }
-        }
+        // model data is not ported yet (client): nothing to refresh
     }
 
     /**

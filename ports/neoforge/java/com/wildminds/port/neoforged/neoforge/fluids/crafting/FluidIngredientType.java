@@ -9,7 +9,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import com.wildminds.port.neoforged.neoforge.common.crafting.IngredientType;
 
 /**
  * This represents the "type" of a {@link FluidIngredient}, providing means of serializing

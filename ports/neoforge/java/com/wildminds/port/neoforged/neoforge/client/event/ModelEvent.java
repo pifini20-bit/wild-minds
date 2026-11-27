@@ -14,8 +14,6 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.fml.LogicalSide;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 import com.wildminds.port.neoforged.neoforge.client.model.UnbakedModelLoader;
 import com.wildminds.port.neoforged.neoforge.client.model.standalone.StandaloneModelKey;

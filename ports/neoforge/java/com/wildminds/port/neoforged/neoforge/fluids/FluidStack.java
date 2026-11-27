@@ -162,7 +162,7 @@ public final class FluidStack implements MutableDataComponentHolder, FluidInstan
     }
 
     public boolean isComponentsPatchEmpty() {
-        return !this.isEmpty() ? this.components.isPatchEmpty() : true;
+        return !this.isEmpty() ? this.components.asPatch().isEmpty() : true;
     }
 
     public FluidStack(Fluid fluid, int amount, DataComponentPatch patch) {
@@ -330,7 +330,7 @@ public final class FluidStack implements MutableDataComponentHolder, FluidInstan
         if (a.isEmpty() || b == null) {
             return a.isEmpty() == (b == null);
         } else {
-            return a.is(b.fluid()) && a.components.patchEquals(b.components());
+            return a.is(b.fluid()) && a.components.asPatch().equals(b.components());
         }
     }
 

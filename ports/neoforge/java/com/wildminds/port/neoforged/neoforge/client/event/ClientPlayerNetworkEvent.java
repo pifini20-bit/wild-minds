@@ -9,8 +9,6 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.fml.LogicalSide;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 

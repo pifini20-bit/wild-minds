@@ -24,21 +24,21 @@ public class HarvestTiers {
   private HarvestTiers() {}
 
   public static final ToolMaterial ALLTHEMODIUM = new ToolMaterial(
-    BlockTags.create(Identifier.fromNamespaceAndPath("allthemodium", "incorrect_for_allthemodium_tool")),
+    net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.fromNamespaceAndPath("allthemodium", "incorrect_for_allthemodium_tool")),
     Short.MAX_VALUE, 15.0F, 12.0F, 85,
-    ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/allthemodium"))
+    net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/allthemodium"))
   );
 
   public static final ToolMaterial VIBRANIUM = new ToolMaterial(
-    BlockTags.create(Identifier.fromNamespaceAndPath("allthemodium", "incorrect_for_vibranium_tool")),
+    net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.fromNamespaceAndPath("allthemodium", "incorrect_for_vibranium_tool")),
     Short.MAX_VALUE, 20.0F, 25.0F, 100,
-    ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/vibranium"))
+    net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/vibranium"))
   );
 
   public static final ToolMaterial UNOBTAINIUM = new ToolMaterial(
-    BlockTags.create(Identifier.fromNamespaceAndPath("allthemodium", "incorrect_for_unobtainium_tool")),
+    net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.fromNamespaceAndPath("allthemodium", "incorrect_for_unobtainium_tool")),
     Short.MAX_VALUE, 25.0F, 35.0F, 125,
-    ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/unobtainium"))
+    net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/unobtainium"))
   );
 
   private static final List<ToolMaterial> ORDER = List.of(

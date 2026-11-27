@@ -29,7 +29,6 @@ import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import com.wildminds.port.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import com.wildminds.port.neoforged.neoforge.common.util.VanillaClassToKey;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;

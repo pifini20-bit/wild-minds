@@ -16,8 +16,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.SharedSuggestionProvider;
-import com.wildminds.port.neoforged.fml.ModContainer;
-import com.wildminds.port.neoforged.fml.ModList;
 
 public class ModIdArgument implements ArgumentType<String> {
     private static final List<String> EXAMPLES = Arrays.asList("neoforge", "inventorysorter");
@@ -33,7 +31,7 @@ public class ModIdArgument implements ArgumentType<String> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(ModList.get().applyForEachModContainer(ModContainer::getModId), builder);
+        return SharedSuggestionProvider.suggest(net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods().stream().map(m -> m.getMetadata().getId()).toList(), builder);
     }
 
     @Override

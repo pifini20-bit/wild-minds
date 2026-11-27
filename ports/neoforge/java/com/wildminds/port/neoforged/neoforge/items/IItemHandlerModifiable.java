@@ -6,8 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.items;
 
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.transfer.IndexModifier;
-import com.wildminds.port.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 /**
  * @deprecated Replaced by the {@link IndexModifier} interface for usage in {@link ResourceHandlerSlot}.

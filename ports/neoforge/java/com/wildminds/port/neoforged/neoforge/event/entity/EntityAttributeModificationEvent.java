@@ -52,7 +52,7 @@ public class EntityAttributeModificationEvent extends Event implements IModBusEv
 
     public boolean has(EntityType<? extends LivingEntity> entityType, Holder<Attribute> attribute) {
         AttributeSupplier globalMap = DefaultAttributes.getSupplier(entityType);
-        return globalMap.hasAttribute(attribute) || (entityAttributes.get(entityType) != null && entityAttributes.get(entityType).hasAttribute(attribute));
+        return globalMap.hasAttribute(attribute);
     }
 
     public List<EntityType<? extends LivingEntity>> getTypes() {

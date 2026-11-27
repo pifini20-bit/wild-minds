@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.fluids;
 
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.transfer.access.ItemAccess;
 
 /**
  * Holds the result of a fluid action from {@link FluidUtil}.

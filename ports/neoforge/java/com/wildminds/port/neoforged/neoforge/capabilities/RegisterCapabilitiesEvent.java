@@ -7,18 +7,15 @@ package com.wildminds.port.neoforged.neoforge.capabilities;
 
 import java.util.ArrayList;
 import java.util.Objects;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.bus.api.EventPriority;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -66,7 +63,7 @@ public class RegisterCapabilitiesEvent extends Event implements IModBusEvent {
             return provider.getCapability((BE) blockEntity, context);
         };
 
-        for (Block block : blockEntityType.getValidBlocks()) {
+        for (Block block : blockEntityType.validBlocks) {
             Objects.requireNonNull(block);
             capability.providers.computeIfAbsent(block, b -> new ArrayList<>()).add(adaptedProvider);
         }

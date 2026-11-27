@@ -5,7 +5,6 @@
 
 package com.wildminds.port.neoforged.neoforge.client.gui;
 
-import net.minecraft.client.gui.Gui;
 import net.minecraft.resources.Identifier;
 
 /**

@@ -16,13 +16,10 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.material.Fluid;
-import com.wildminds.port.neoforged.neoforge.common.crafting.ICustomIngredient;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import com.wildminds.port.neoforged.neoforge.fluids.crafting.display.FluidSlotDisplay;
-import com.wildminds.port.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 

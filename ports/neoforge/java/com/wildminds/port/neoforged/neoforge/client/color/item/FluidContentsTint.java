@@ -12,7 +12,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.client.fluid.FluidTintSource;
-import com.wildminds.port.neoforged.neoforge.client.model.item.DynamicFluidContainerModel;
 import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jspecify.annotations.Nullable;
 

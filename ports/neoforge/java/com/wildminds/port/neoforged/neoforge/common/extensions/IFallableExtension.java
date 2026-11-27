@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.common.extensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Fallable;
 
 public interface IFallableExtension {
     /**

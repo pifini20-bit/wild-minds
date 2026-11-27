@@ -5,7 +5,6 @@
 
 package com.wildminds.port.neoforged.fml.event.lifecycle;
 
-import java.util.function.Consumer;
 import com.wildminds.port.neoforged.fml.DeferredWorkQueue;
 import com.wildminds.port.neoforged.fml.ModContainer;
 

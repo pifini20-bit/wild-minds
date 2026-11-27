@@ -7,8 +7,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity.living;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
-import com.wildminds.port.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 
 /**
  * This event is fired when a living entity attempts to get a projectile with the

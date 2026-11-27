@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -63,7 +62,7 @@ public final class BlockCapabilityCache<T, C extends @Nullable Object> {
         pos = pos.immutable();
 
         var cache = new BlockCapabilityCache<>(capability, level, pos, context, isValid, invalidationListener);
-        level.registerCapabilityListener(pos, cache.listener);
+        CapabilityListeners.register(level, pos, cache.listener);
         return cache;
     }
 

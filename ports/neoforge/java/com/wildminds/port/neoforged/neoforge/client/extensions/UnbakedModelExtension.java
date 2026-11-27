@@ -5,13 +5,8 @@
 
 package com.wildminds.port.neoforged.neoforge.client.extensions;
 
-import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
-import com.wildminds.port.neoforged.neoforge.client.model.NeoForgeModelProperties;
 import org.jetbrains.annotations.ApiStatus;
 
 /**

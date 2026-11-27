@@ -5,11 +5,7 @@
 
 package com.wildminds.port.neoforged.neoforge.event.tick;
 
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**

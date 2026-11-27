@@ -548,7 +548,7 @@ public final class TinkerFluids extends TinkerModule {
    * Accepts the given item if the passed ingot is present
    */
   private static void acceptCompat(Output output, ItemLike item, String ingot) {
-    acceptIfTag(output, item, ItemTags.create(commonResource("ingots/" + ingot)));
+    acceptIfTag(output, item, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, commonResource("ingots/" + ingot)));
   }
 
   /** Accepts the given item if the passed ingot or material is present */

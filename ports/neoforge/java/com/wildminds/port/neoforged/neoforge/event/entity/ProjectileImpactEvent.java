@@ -8,8 +8,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.HitResult;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
-import com.wildminds.port.neoforged.neoforge.event.EventHooks;
 
 /**
  * This event is fired on the {@link NeoForge#EVENT_BUS}.<br>

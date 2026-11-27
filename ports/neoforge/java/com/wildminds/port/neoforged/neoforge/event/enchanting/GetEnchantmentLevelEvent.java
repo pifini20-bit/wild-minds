@@ -13,8 +13,6 @@ import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.neoforge.common.extensions.IItemStackExtension;
-import com.wildminds.port.neoforged.neoforge.common.extensions.ItemInstanceExtension;
 import org.jspecify.annotations.Nullable;
 
 /**

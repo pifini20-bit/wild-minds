@@ -52,7 +52,7 @@ public abstract sealed class RegisterCauldronInteractionEvent extends Event impl
         /// @param interaction  The cauldron interaction to be registered for the specified item.
         /// @throws IllegalArgumentException If no dispatcher is found for the given identifier.
         public void register(Identifier dispatcherId, Item item, CauldronInteraction interaction) {
-            CauldronInteraction.Dispatcher dispatcher = idMapper.getValue(dispatcherId.toShortString());
+            CauldronInteraction.Dispatcher dispatcher = idMapper.idToValue.get(dispatcherId.toShortString());
             if (dispatcher == null) {
                 throw new IllegalArgumentException("No dispatcher registered with id: " + dispatcherId);
             }
@@ -66,7 +66,7 @@ public abstract sealed class RegisterCauldronInteractionEvent extends Event impl
         /// @param interaction  The cauldron interaction to be registered for the specified item tag.
         /// @throws IllegalArgumentException If no dispatcher is found with the given identifier,
         public void register(Identifier dispatcherId, TagKey<Item> itemTag, CauldronInteraction interaction) {
-            CauldronInteraction.Dispatcher dispatcher = idMapper.getValue(dispatcherId.toShortString());
+            CauldronInteraction.Dispatcher dispatcher = idMapper.idToValue.get(dispatcherId.toShortString());
             if (dispatcher == null) {
                 throw new IllegalArgumentException("No dispatcher registered with id: " + dispatcherId);
             }

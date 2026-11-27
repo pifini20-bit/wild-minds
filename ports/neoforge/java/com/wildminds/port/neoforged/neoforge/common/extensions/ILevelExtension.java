@@ -7,13 +7,11 @@ package com.wildminds.port.neoforged.neoforge.common.extensions;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import com.wildminds.port.neoforged.neoforge.capabilities.BlockCapability;
-import com.wildminds.port.neoforged.neoforge.model.data.ModelDataManager;
 import org.jspecify.annotations.Nullable;
 
 public interface ILevelExtension {
@@ -45,17 +43,6 @@ public interface ILevelExtension {
      * @return The new max radius
      */
     public double increaseMaxEntityRadius(double value);
-
-    /**
-     * Retrieves the model data manager for the given level. May be null on a server level.
-     *
-     * <p>For model data retrieval, prefer calling {@link IBlockGetterExtension#getModelData(BlockPos)} rather than this method,
-     * as it works on more than just a level.
-     */
-    @Nullable
-    default ModelDataManager getModelDataManager() {
-        return null;
-    }
 
     /**
      * Retrieve a block capability.
@@ -124,7 +111,9 @@ public interface ILevelExtension {
      *
      * <p>If you already have a block entity at that position, you can call {@link BlockEntity#invalidateCapabilities()} instead.
      */
-    default void invalidateCapabilities(BlockPos pos) {}
+    default void invalidateCapabilities(BlockPos pos) {
+        com.wildminds.port.neoforged.neoforge.capabilities.CapabilityListeners.invalidate((Level) this, pos);
+    }
 
     /**
      * Notify all listeners that the capabilities at all the positions in a chunk might have changed.
@@ -133,7 +122,9 @@ public interface ILevelExtension {
      * <p>This method will only do something on {@link ServerLevel}s,
      * but it is safe to call on any {@link Level}, without the need for an {@code instanceof} check.
      */
-    default void invalidateCapabilities(ChunkPos pos) {}
+    default void invalidateCapabilities(ChunkPos pos) {
+        com.wildminds.port.neoforged.neoforge.capabilities.CapabilityListeners.invalidate((Level) this, pos);
+    }
 
     /**
      * Returns the translation key for this dimension.

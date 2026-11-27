@@ -6,8 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.fluids;
 
 import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidResource;
 
 /**
  * This interface represents a Fluid Tank. IT IS NOT REQUIRED but is provided for convenience.

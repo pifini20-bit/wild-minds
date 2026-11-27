@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.client.extensions;
 import net.minecraft.Optionull;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
 import org.jspecify.annotations.Nullable;

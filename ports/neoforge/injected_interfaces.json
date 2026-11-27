@@ -1,36 +1,6 @@
 {
-  "com/mojang/blaze3d/vertex/VertexConsumer": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/IVertexConsumerExtension"
-  ],
   "com/mojang/math/Transformation": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/ITransformationExtension"
-  ],
-  "net/minecraft/advancements/Advancement$Builder": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IAdvancementBuilderExtension"
-  ],
-  "net/minecraft/client/KeyMapping": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/IKeyMappingExtension"
-  ],
-  "net/minecraft/client/Minecraft": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/IMinecraftExtension"
-  ],
-  "net/minecraft/client/data/models/ModelProvider": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/IModelProviderExtension"
-  ],
-  "net/minecraft/client/data/models/model/TexturedModel": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/ITexturedModelExtension"
-  ],
-  "net/minecraft/client/gui/Font": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/IFontExtension"
-  ],
-  "net/minecraft/client/gui/GuiGraphicsExtractor": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/GuiGraphicsExtractorExtension"
-  ],
-  "net/minecraft/client/renderer/OrderedSubmitNodeCollector": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/OrderedSubmitNodeCollectorExtension"
-  ],
-  "net/minecraft/client/renderer/SubmitNodeStorage": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/SubmitNodeStorageExtension"
   ],
   "net/minecraft/client/renderer/block/dispatch/BlockStateModel": [
     "com/wildminds/port/neoforged/neoforge/client/extensions/BlockStateModelExtension"
@@ -47,20 +17,8 @@
   "net/minecraft/client/renderer/block/dispatch/multipart/MultiPartModel": [
     "com/wildminds/port/neoforged/neoforge/client/model/DynamicBlockStateModel"
   ],
-  "net/minecraft/client/renderer/blockentity/BlockEntityRenderer": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/IBlockEntityRendererExtension"
-  ],
-  "net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection": [
-    "com/wildminds/port/neoforged/neoforge/client/IRenderableSection"
-  ],
-  "net/minecraft/client/renderer/texture/atlas/SpriteSource": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/SpriteSourceExtension"
-  ],
   "net/minecraft/client/resources/model/ModelBaker": [
     "com/wildminds/port/neoforged/neoforge/client/extensions/ModelBakerExtension"
-  ],
-  "net/minecraft/client/resources/model/ModelBaker$Interner": [
-    "com/wildminds/port/neoforged/neoforge/client/extensions/ModelBakerInternerExtension"
   ],
   "net/minecraft/client/resources/model/ResolvedModel": [
     "com/wildminds/port/neoforged/neoforge/client/extensions/ResolvedModelExtension"
@@ -74,12 +32,6 @@
   "net/minecraft/client/resources/model/geometry/UnbakedGeometry": [
     "com/wildminds/port/neoforged/neoforge/client/extensions/UnbakedGeometryExtension"
   ],
-  "net/minecraft/commands/CommandSource": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/ICommandSourceExtension"
-  ],
-  "net/minecraft/commands/CommandSourceStack": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/ICommandSourceStackExtension"
-  ],
   "net/minecraft/core/Holder": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IHolderExtension"
   ],
@@ -92,62 +44,17 @@
   "net/minecraft/core/Registry": [
     "com/wildminds/port/neoforged/neoforge/registries/IRegistryExtension"
   ],
-  "net/minecraft/core/Registry$PendingTags": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/PendingTagsExtension"
-  ],
   "net/minecraft/core/TypedInstance": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/TypedInstanceExtension"
   ],
   "net/minecraft/core/component/DataComponentHolder": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IDataComponentHolderExtension"
   ],
-  "net/minecraft/core/component/DataComponentMap$Builder": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IDataComponentMapBuilderExtensions"
-  ],
-  "net/minecraft/data/loot/LootTableSubProvider": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/LootTableSubProviderExtension"
-  ],
-  "net/minecraft/data/recipes/RecipeOutput": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IRecipeOutputExtension"
-  ],
-  "net/minecraft/data/tags/TagAppender": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/ITagAppenderExtension"
-  ],
-  "net/minecraft/gametest/framework/GameTestHelper": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/GameTestHelperExtension"
-  ],
   "net/minecraft/network/FriendlyByteBuf": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IFriendlyByteBufExtension"
   ],
   "net/minecraft/network/PacketProcessor$ListenerAndPacket": [
     "com/wildminds/port/neoforged/neoforge/network/handling/QueuedPacket"
-  ],
-  "net/minecraft/network/protocol/PacketFlow": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IPacketFlowExtension"
-  ],
-  "net/minecraft/network/protocol/common/ClientCommonPacketListener": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IClientCommonPacketListenerExtension"
-  ],
-  "net/minecraft/network/protocol/common/ServerCommonPacketListener": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IServerCommonPacketListenerExtension"
-  ],
-  "net/minecraft/network/protocol/configuration/ServerConfigurationPacketListener": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IServerConfigurationPacketListenerExtension"
-  ],
-  "net/minecraft/network/protocol/game/ServerGamePacketListener": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IServerGamePacketListenerExtension"
-  ],
-  "net/minecraft/server/level/ServerChunkCache": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IServerChunkCacheExtension"
-  ],
-  "net/minecraft/server/packs/PackResources": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IPackResourcesExtension"
-  ],
-  "net/minecraft/server/players/PlayerList": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IPlayerListExtension"
-  ],
-  "net/minecraft/tags/TagBuilder": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/ITagBuilderExtension"
   ],
   "net/minecraft/world/Container": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/ContainerExtension"
@@ -159,7 +66,6 @@
     "com/wildminds/port/neoforged/neoforge/common/extensions/IMobEffectExtension"
   ],
   "net/minecraft/world/entity/Entity": [
-    "com/wildminds/port/neoforged/neoforge/attachment/IAttachmentHolder",
     "com/wildminds/port/neoforged/neoforge/common/extensions/IEntityExtension"
   ],
   "net/minecraft/world/entity/LivingEntity": [
@@ -173,9 +79,6 @@
   ],
   "net/minecraft/world/entity/player/Player": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IPlayerExtension"
-  ],
-  "net/minecraft/world/entity/vehicle/boat/AbstractBoat": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IAbstractBoatExtension"
   ],
   "net/minecraft/world/inventory/MenuType": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IMenuTypeExtension"
@@ -199,21 +102,14 @@
   "net/minecraft/world/item/TooltipFlag": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/TooltipFlagExtension"
   ],
-  "net/minecraft/world/level/BaseSpawner": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IOwnedSpawner"
-  ],
   "net/minecraft/world/level/BlockGetter": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IBlockGetterExtension"
   ],
   "net/minecraft/world/level/Level": [
-    "com/wildminds/port/neoforged/neoforge/attachment/IAttachmentHolder",
     "com/wildminds/port/neoforged/neoforge/common/extensions/ILevelExtension"
   ],
   "net/minecraft/world/level/LevelReader": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/ILevelReaderExtension"
-  ],
-  "net/minecraft/world/level/block/BaseRailBlock": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IBaseRailBlockExtension"
   ],
   "net/minecraft/world/level/block/Block": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IBlockExtension"
@@ -240,20 +136,10 @@
     "com/wildminds/port/neoforged/neoforge/common/IShearable"
   ],
   "net/minecraft/world/level/block/entity/BlockEntity": [
-    "com/wildminds/port/neoforged/neoforge/attachment/IAttachmentHolder",
     "com/wildminds/port/neoforged/neoforge/common/extensions/IBlockEntityExtension"
-  ],
-  "net/minecraft/world/level/block/entity/trialspawner/TrialSpawner": [
-    "com/wildminds/port/neoforged/neoforge/common/extensions/IOwnedSpawner"
   ],
   "net/minecraft/world/level/block/state/BlockState": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IBlockStateExtension"
-  ],
-  "net/minecraft/world/level/chunk/ChunkAccess": [
-    "com/wildminds/port/neoforged/neoforge/attachment/IAttachmentHolder"
-  ],
-  "net/minecraft/world/level/chunk/LevelChunk": [
-    "com/wildminds/port/neoforged/neoforge/attachment/IAttachmentHolder"
   ],
   "net/minecraft/world/level/material/Fluid": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IFluidExtension"
@@ -266,5 +152,11 @@
   ],
   "net/minecraft/world/level/storage/ValueOutput": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/ValueOutputExtension"
+  ],
+  "net/minecraft/server/ReloadableServerResources": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/ReloadableServerResourcesExtension"
+  ],
+  "net/minecraft/world/inventory/Slot": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/SlotExtension"
   ]
 }

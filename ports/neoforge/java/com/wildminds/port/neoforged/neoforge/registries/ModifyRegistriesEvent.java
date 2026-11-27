@@ -9,10 +9,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.fml.LogicalSide;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
-import com.wildminds.port.neoforged.neoforge.registries.callback.RegistryCallback;
 
 /**
  * Fired during startup after builtin registries are constructed.

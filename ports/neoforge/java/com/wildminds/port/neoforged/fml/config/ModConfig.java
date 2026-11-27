@@ -5,7 +5,6 @@
 
 package com.wildminds.port.neoforged.fml.config;
 
-import com.electronwill.nightconfig.core.CommentedConfig;
 import java.nio.file.Path;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;

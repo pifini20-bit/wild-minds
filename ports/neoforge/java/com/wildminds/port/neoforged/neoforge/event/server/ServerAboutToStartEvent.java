@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.event.server;
 
 import net.minecraft.server.MinecraftServer;
-import com.wildminds.port.neoforged.fml.event.lifecycle.InterModProcessEvent;
 
 /**
  * Called before the server begins loading anything. Called after {@link InterModProcessEvent} on the dedicated

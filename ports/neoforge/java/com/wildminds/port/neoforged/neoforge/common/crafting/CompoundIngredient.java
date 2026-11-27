@@ -53,7 +53,7 @@ public record CompoundIngredient(List<Ingredient> children) implements ICustomIn
     @Override
     public boolean isSimple() {
         for (var child : children) {
-            if (!child.isSimple()) {
+            if (child.requiresTesting()) {
                 return false;
             }
         }

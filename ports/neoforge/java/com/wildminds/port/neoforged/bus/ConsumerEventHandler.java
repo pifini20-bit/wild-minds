@@ -15,7 +15,7 @@ import org.jetbrains.annotations.ApiStatus;
  * Wraps a consumer to be used as an event handler, and overrides {@link #toString()} for better debugging.
  */
 @ApiStatus.Internal
-public sealed class ConsumerEventHandler extends EventListener {
+public class ConsumerEventHandler extends EventListener {
     protected final Consumer<Event> consumer;
 
     public ConsumerEventHandler(Consumer<Event> consumer) {

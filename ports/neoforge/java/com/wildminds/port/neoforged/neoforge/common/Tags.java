@@ -5,27 +5,19 @@
 
 package com.wildminds.port.neoforged.neoforge.common;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.TimeCommand;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.Fluid;
@@ -328,11 +320,11 @@ public class Tags {
         public static final TagKey<Block> VILLAGER_FARMLANDS = neoforgeTag("villager_farmlands");
 
         private static TagKey<Block> tag(String name) {
-            return BlockTags.create(Identifier.fromNamespaceAndPath("c", name));
+            return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.fromNamespaceAndPath("c", name));
         }
 
         private static TagKey<Block> neoforgeTag(String name) {
-            return BlockTags.create(Identifier.fromNamespaceAndPath("neoforge", name));
+            return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.fromNamespaceAndPath("neoforge", name));
         }
     }
 
@@ -541,22 +533,22 @@ public class Tags {
         public static final TagKey<Item> DYED_YELLOW = tag("dyed/yellow");
 
         public static final TagKey<Item> DYES = tag("dyes");
-        public static final TagKey<Item> DYES_BLACK = DyeColor.BLACK.getTag();
-        public static final TagKey<Item> DYES_RED = DyeColor.RED.getTag();
-        public static final TagKey<Item> DYES_GREEN = DyeColor.GREEN.getTag();
-        public static final TagKey<Item> DYES_BROWN = DyeColor.BROWN.getTag();
-        public static final TagKey<Item> DYES_BLUE = DyeColor.BLUE.getTag();
-        public static final TagKey<Item> DYES_PURPLE = DyeColor.PURPLE.getTag();
-        public static final TagKey<Item> DYES_CYAN = DyeColor.CYAN.getTag();
-        public static final TagKey<Item> DYES_LIGHT_GRAY = DyeColor.LIGHT_GRAY.getTag();
-        public static final TagKey<Item> DYES_GRAY = DyeColor.GRAY.getTag();
-        public static final TagKey<Item> DYES_PINK = DyeColor.PINK.getTag();
-        public static final TagKey<Item> DYES_LIME = DyeColor.LIME.getTag();
-        public static final TagKey<Item> DYES_YELLOW = DyeColor.YELLOW.getTag();
-        public static final TagKey<Item> DYES_LIGHT_BLUE = DyeColor.LIGHT_BLUE.getTag();
-        public static final TagKey<Item> DYES_MAGENTA = DyeColor.MAGENTA.getTag();
-        public static final TagKey<Item> DYES_ORANGE = DyeColor.ORANGE.getTag();
-        public static final TagKey<Item> DYES_WHITE = DyeColor.WHITE.getTag();
+        public static final TagKey<Item> DYES_BLACK = tag("dyes/black");
+        public static final TagKey<Item> DYES_RED = tag("dyes/red");
+        public static final TagKey<Item> DYES_GREEN = tag("dyes/green");
+        public static final TagKey<Item> DYES_BROWN = tag("dyes/brown");
+        public static final TagKey<Item> DYES_BLUE = tag("dyes/blue");
+        public static final TagKey<Item> DYES_PURPLE = tag("dyes/purple");
+        public static final TagKey<Item> DYES_CYAN = tag("dyes/cyan");
+        public static final TagKey<Item> DYES_LIGHT_GRAY = tag("dyes/light_gray");
+        public static final TagKey<Item> DYES_GRAY = tag("dyes/gray");
+        public static final TagKey<Item> DYES_PINK = tag("dyes/pink");
+        public static final TagKey<Item> DYES_LIME = tag("dyes/lime");
+        public static final TagKey<Item> DYES_YELLOW = tag("dyes/yellow");
+        public static final TagKey<Item> DYES_LIGHT_BLUE = tag("dyes/light_blue");
+        public static final TagKey<Item> DYES_MAGENTA = tag("dyes/magenta");
+        public static final TagKey<Item> DYES_ORANGE = tag("dyes/orange");
+        public static final TagKey<Item> DYES_WHITE = tag("dyes/white");
 
         /**
          * For eggs to use for culinary purposes in recipes such as baking a cake.
@@ -1049,11 +1041,11 @@ public class Tags {
         public static final TagKey<Item> ENCHANTABLES = tag("enchantables");
 
         private static TagKey<Item> tag(String name) {
-            return ItemTags.create(Identifier.fromNamespaceAndPath("c", name));
+            return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("c", name));
         }
 
         private static TagKey<Item> neoforgeTag(String name) {
-            return ItemTags.create(Identifier.fromNamespaceAndPath("neoforge", name));
+            return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath("neoforge", name));
         }
     }
 
@@ -1132,7 +1124,7 @@ public class Tags {
         public static final TagKey<Fluid> HIDDEN_FROM_RECIPE_VIEWERS = tag("hidden_from_recipe_viewers");
 
         private static TagKey<Fluid> tag(String name) {
-            return FluidTags.create(Identifier.fromNamespaceAndPath("c", name));
+            return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, Identifier.fromNamespaceAndPath("c", name));
         }
     }
 

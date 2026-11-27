@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import com.wildminds.port.neoforged.neoforge.client.extensions.BlockStateModelExtension;
 
 /**
  * Convenience interface for block state models that wish to support the NeoForge-added context

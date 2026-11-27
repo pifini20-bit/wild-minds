@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity.living;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.component.BlocksAttacks;
 import com.wildminds.port.neoforged.neoforge.common.damagesource.DamageContainer;
 
 /**

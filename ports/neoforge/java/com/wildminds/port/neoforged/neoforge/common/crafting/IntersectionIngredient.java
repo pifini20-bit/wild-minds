@@ -63,7 +63,7 @@ public record IntersectionIngredient(List<Ingredient> children) implements ICust
     @Override
     public boolean isSimple() {
         for (var child : children) {
-            if (!child.isSimple()) {
+            if (child.requiresTesting()) {
                 return false;
             }
         }

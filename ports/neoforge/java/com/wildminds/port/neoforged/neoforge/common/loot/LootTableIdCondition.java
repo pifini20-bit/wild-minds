@@ -32,7 +32,7 @@ public class LootTableIdCondition implements LootItemCondition {
 
     @Override
     public boolean test(LootContext lootContext) {
-        return lootContext.getQueriedLootTableId().equals(this.targetLootTableId);
+        return this.targetLootTableId.equals(LootTableIdHolder.current());
     }
 
     public static Builder builder(final Identifier targetLootTableId) {

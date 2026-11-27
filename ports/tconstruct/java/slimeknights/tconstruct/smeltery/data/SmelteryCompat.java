@@ -150,6 +150,6 @@ public enum SmelteryCompat {
   /** Checks if the given tag exists */
   @SuppressWarnings("deprecation")
   private static boolean ingotPresent(String name) {
-    return BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(commonResource("ingots/" + name))).iterator().hasNext();
+    return BuiltInRegistries.ITEM.getTagOrEmpty(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, commonResource("ingots/" + name))).iterator().hasNext();
   }
 }

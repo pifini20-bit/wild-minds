@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import com.wildminds.port.neoforged.fml.LogicalSide;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;

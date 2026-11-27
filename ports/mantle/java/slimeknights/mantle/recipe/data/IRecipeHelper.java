@@ -202,7 +202,7 @@ public interface IRecipeHelper {
    * @return  Condition for tag existing
    */
   default ICondition tagCondition(String name) {
-    return new TagFilledCondition<>(ItemTags.create(Mantle.commonResource(name)));
+    return new TagFilledCondition<>(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Mantle.commonResource(name)));
   }
 
   /**

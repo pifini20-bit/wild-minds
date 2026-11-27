@@ -12,8 +12,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.world.level.biome.Biome;
 import com.wildminds.port.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
@@ -51,17 +49,6 @@ public interface BiomeModifier {
      * Can only be used with {@link RegistryOps}.
      */
     Codec<HolderSet<BiomeModifier>> LIST_CODEC = RegistryCodecs.homogeneousList(NeoForgeRegistries.Keys.BIOME_MODIFIERS, DIRECT_CODEC);
-
-    /**
-     * Modifies the information via the provided biome builder.
-     * Allows mob spawns and world-gen features to be added or removed,
-     * and climate and client effects to be modified.
-     *
-     * @param biome   the named biome being modified (with original data readable).
-     * @param phase   biome modification phase. Biome modifiers apply in each phase in order of the enum constants.
-     * @param builder mutable biome info builder. Apply changes to this.
-     */
-    void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder);
 
     /**
      * @return the codec which serializes and deserializes this biome modifier

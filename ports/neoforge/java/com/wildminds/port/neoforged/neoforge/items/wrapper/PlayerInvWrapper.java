@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.items.wrapper;
 
 import net.minecraft.world.entity.player.Inventory;
-import com.wildminds.port.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 
 /**
  * @deprecated Use {@link PlayerInventoryWrapper} instead.

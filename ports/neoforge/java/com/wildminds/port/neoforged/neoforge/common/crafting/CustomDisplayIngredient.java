@@ -42,7 +42,7 @@ public record CustomDisplayIngredient(Ingredient base, SlotDisplay display) impl
 
     @Override
     public boolean isSimple() {
-        return base.isSimple();
+        return !base.requiresTesting();
     }
 
     @Override

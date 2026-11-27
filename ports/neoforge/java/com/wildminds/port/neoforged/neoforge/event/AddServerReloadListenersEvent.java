@@ -11,7 +11,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition;
 import com.wildminds.port.neoforged.neoforge.resource.ContextAwareReloadListener;
 import com.wildminds.port.neoforged.neoforge.resource.ListenerKey;

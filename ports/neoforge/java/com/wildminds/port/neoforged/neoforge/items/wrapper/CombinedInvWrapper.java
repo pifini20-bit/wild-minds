@@ -7,7 +7,6 @@ package com.wildminds.port.neoforged.neoforge.items.wrapper;
 
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.items.IItemHandlerModifiable;
-import com.wildminds.port.neoforged.neoforge.transfer.CombinedResourceHandler;
 
 /**
  * @deprecated Use {@link CombinedResourceHandler} instead.

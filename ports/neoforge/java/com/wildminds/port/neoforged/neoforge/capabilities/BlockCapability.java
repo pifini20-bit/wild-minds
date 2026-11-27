@@ -16,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import com.wildminds.port.neoforged.bus.api.EventPriority;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
@@ -159,7 +158,7 @@ public final class BlockCapability<T, C extends @Nullable Object> extends BaseCa
      * and prevent it from being marked as proxyable.
      */
     public boolean isProxyable() {
-        return proxyable.isTrue();
+        return proxyable == TriState.TRUE;
     }
 
     // INTERNAL

@@ -12,7 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.wildminds.port.neoforged.neoforge.common.util.ValueIOSerializable;
-import com.wildminds.port.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

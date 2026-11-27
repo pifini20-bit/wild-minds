@@ -6,8 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.client.model.standalone;
 
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.ModelManager;
-import com.wildminds.port.neoforged.neoforge.client.event.ModelEvent;
 
 /**
  * A key referring to a model file to be loaded and baked as a standalone model (not bound to a block or item).

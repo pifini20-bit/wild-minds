@@ -16,7 +16,6 @@ import net.minecraft.world.level.material.FluidState;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

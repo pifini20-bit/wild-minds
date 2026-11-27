@@ -5,7 +5,6 @@
 
 package com.wildminds.port.neoforged.neoforge.common.extensions;
 
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;

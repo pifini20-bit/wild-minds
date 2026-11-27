@@ -22,19 +22,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -57,14 +53,12 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.ObserverBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -75,16 +69,12 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
-import com.wildminds.port.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import com.wildminds.port.neoforged.neoforge.common.DataMapHooks;
 import com.wildminds.port.neoforged.neoforge.common.ItemAbilities;
 import com.wildminds.port.neoforged.neoforge.common.ItemAbility;
 import com.wildminds.port.neoforged.neoforge.common.Tags;
 import com.wildminds.port.neoforged.neoforge.common.enums.BubbleColumnDirection;
 import com.wildminds.port.neoforged.neoforge.common.util.BlockRelocability;
-import com.wildminds.port.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import com.wildminds.port.neoforged.neoforge.event.EventHooks;
-import com.wildminds.port.neoforged.neoforge.model.data.ModelData;
 import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("deprecation")
@@ -819,14 +809,15 @@ public interface IBlockExtension {
             return null;
 
         if (ItemAbilities.AXE_STRIP == itemAbility) {
-            return AxeItem.getAxeStrippingState(state);
+            Block stripped = AxeItem.STRIPPABLES.get(state.getBlock());
+            return stripped == null ? null : stripped.withPropertiesOf(state);
         } else if (ItemAbilities.AXE_SCRAPE == itemAbility) {
             return WeatheringCopper.getPrevious(state).orElse(null);
         } else if (ItemAbilities.AXE_WAX_OFF == itemAbility) {
-            Block waxOffBlock = DataMapHooks.getBlockUnwaxed(state.getBlock());
+            Block waxOffBlock = net.minecraft.world.item.HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock());
             return Optional.ofNullable(waxOffBlock).map(block -> block.withPropertiesOf(state)).orElse(null);
         } else if (ItemAbilities.SHOVEL_FLATTEN == itemAbility) {
-            return ShovelItem.getShovelPathingState(state);
+            return ShovelItem.FLATTENABLES.get(state.getBlock());
         } else if (ItemAbilities.HOE_TILL == itemAbility) {
             // Logic copied from HoeItem#TILLABLES; needs to be kept in sync during updating
             Block block = state.getBlock();
@@ -991,33 +982,6 @@ public interface IBlockExtension {
      */
     default MapColor getMapColor(BlockState state, BlockGetter level, BlockPos pos, MapColor defaultColor) {
         return defaultColor;
-    }
-
-    /**
-     * Returns the {@link BlockState} that this block reports to look like on the given side, for querying by other mods.
-     * Note: Overriding this does not change how this block renders. That must still be handled in the block's model.
-     * <p>
-     * Common implementors would be covers and facades, or any other mimic blocks that proxy another block's model.
-     * Common consumers would be models with connected textures that wish to seamlessly connect to mimic blocks.
-     * <p>
-     * <b>Note that this method may be called on the server, or on any of the client's meshing threads.</b><br/>
-     * As such, if you need any data from your {@link BlockEntity}, you should put it in {@link ModelData} to guarantee
-     * safe concurrent access to it on the client.<br/>
-     * Calling {@link ILevelExtension#getModelDataManager()} will return {@code null} if in a server context, where it is
-     * safe to query your {@link BlockEntity} directly. Otherwise, {@link IBlockGetterExtension#getModelData(BlockPos)} will return
-     * the {@link ModelData} for the queried block, or {@link ModelData#EMPTY} if none is present.
-     *
-     * @param state      The state of this block
-     * @param level      The level this block is in
-     * @param pos        The block's position in the level
-     * @param side       The side of the block that is being queried
-     * @param queryState The state of the block that is querying the appearance, or {@code null} if not applicable
-     * @param queryPos   The position of the block that is querying the appearance, or {@code null} if not applicable
-     * @return The appearance of this block on the given side. By default, the current state
-     * @see IBlockStateExtension#getAppearance(BlockAndLightGetter, BlockPos, Direction, BlockState, BlockPos)
-     */
-    default BlockState getAppearance(BlockState state, BlockAndLightGetter level, BlockPos pos, Direction side, @Nullable BlockState queryState, @Nullable BlockPos queryPos) {
-        return state;
     }
 
     /**

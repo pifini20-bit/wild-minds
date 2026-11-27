@@ -11,7 +11,6 @@ import java.util.EnumMap;
 import java.util.stream.Collectors;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
 import com.wildminds.port.neoforged.neoforge.common.damagesource.DamageContainer;
 
 /**

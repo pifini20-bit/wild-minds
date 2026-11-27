@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.common.world;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * Manager for light values controlled by dynamic data in {@link BlockEntity}s.

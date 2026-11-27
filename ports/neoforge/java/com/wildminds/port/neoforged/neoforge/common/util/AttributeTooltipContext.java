@@ -11,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jspecify.annotations.Nullable;
@@ -29,6 +28,10 @@ public interface AttributeTooltipContext extends Item.TooltipContext {
      * {@return the current tooltip flag}
      */
     TooltipFlag flag();
+
+    /** {@return the player the tooltip is for, if known} (NeoForge adds this to TooltipContext) */
+    @Nullable
+    Player player();
 
     public static AttributeTooltipContext of(@Nullable Player player, Item.TooltipContext itemCtx, TooltipDisplay tooltipDisplay, TooltipFlag flag) {
         return new AttributeTooltipContext() {
@@ -49,11 +52,6 @@ public interface AttributeTooltipContext extends Item.TooltipContext {
                 return itemCtx.mapData(id);
             }
 
-            @Override
-            @Nullable
-            public Level level() {
-                return itemCtx.level();
-            }
 
             @Override
             public boolean isPeaceful() {

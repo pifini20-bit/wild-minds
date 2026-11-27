@@ -7,8 +7,6 @@ package com.wildminds.port.neoforged.neoforge.transfer;
 
 import com.google.common.primitives.Ints;
 import com.wildminds.port.neoforged.neoforge.transfer.resource.Resource;
-import com.wildminds.port.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import com.wildminds.port.neoforged.neoforge.transfer.transaction.Transaction;
 import com.wildminds.port.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.ApiStatus;
 

@@ -5,13 +5,10 @@
 
 package com.wildminds.port.neoforged.neoforge.event.entity.player;
 
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * ArrowLooseEvent is fired when a player stops using a bow.<br>

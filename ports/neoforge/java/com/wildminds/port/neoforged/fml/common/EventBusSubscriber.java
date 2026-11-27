@@ -10,9 +10,6 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import com.wildminds.port.neoforged.api.distmarker.Dist;
-import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
-import com.wildminds.port.neoforged.fml.ModContainer;
-import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 
 // @formatter:off - spotless doesn't like @
 /**

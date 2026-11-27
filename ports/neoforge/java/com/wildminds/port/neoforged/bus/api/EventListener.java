@@ -23,7 +23,6 @@ import com.wildminds.port.neoforged.bus.SubscribeEventListener;
 /**
  * Event listeners are wrapped with implementations of this class.
  */
-public abstract sealed class EventListener
-        permits ConsumerEventHandler, GeneratedEventListener, SubscribeEventListener {
+public abstract class EventListener {
     public abstract void invoke(Event event);
 }

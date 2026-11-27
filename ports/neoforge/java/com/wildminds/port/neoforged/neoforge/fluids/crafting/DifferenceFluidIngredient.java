@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.material.Fluid;
 import com.wildminds.port.neoforged.neoforge.common.NeoForgeMod;
-import com.wildminds.port.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 
 /**

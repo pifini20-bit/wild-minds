@@ -5,12 +5,8 @@
 
 package com.wildminds.port.neoforged.neoforge.registries;
 
-import com.mojang.serialization.Lifecycle;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
-import net.minecraft.core.DefaultedMappedRegistry;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -112,19 +108,18 @@ public class RegistryBuilder<T> {
      * @return the created registry
      * @see NewRegistryEvent#register(Registry)
      */
+    @SuppressWarnings("unchecked")
     public Registry<T> create() {
-        BaseMappedRegistry<T> registry = this.defaultKey != null
-                ? new DefaultedMappedRegistry<>(this.defaultKey.toString(), this.registryKey, Lifecycle.stable(), intrusiveHolders)
-                : new MappedRegistry<>(this.registryKey, Lifecycle.stable(), intrusiveHolders);
+        // Fabric's builder registers the registry in BuiltInRegistries.REGISTRY at once (NeoForge does so in
+        // NewRegistryEvent#register, which therefore skips registries that are already there)
+        ResourceKey<Registry<T>> key = (ResourceKey<Registry<T>>) (ResourceKey<?>) this.registryKey;
+        var builder = this.defaultKey != null
+                ? net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder.createDefaulted(key, this.defaultKey)
+                : net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder.create(key);
+        if (this.sync) builder.attribute(net.fabricmc.fabric.api.event.registry.RegistryAttribute.SYNCED);
+        Registry<T> registry = builder.buildAndRegister();
         this.callbacks.forEach(registry::addCallback);
-        if (this.maxId != -1)
-            registry.setMaxId(this.maxId);
-        registry.setSync(this.sync);
-
-        if (this.registrationCheck) {
-            RegistryManager.trackModdedRegistry(registry.key().identifier());
-        }
-
         return registry;
     }
+
 }

@@ -5,11 +5,9 @@
 
 package com.wildminds.port.neoforged.neoforge.client.event;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
-import com.wildminds.port.neoforged.fml.LogicalSide;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 import com.wildminds.port.neoforged.neoforge.client.resources.VanillaClientListeners;
 import com.wildminds.port.neoforged.neoforge.event.SortedReloadListenerEvent;

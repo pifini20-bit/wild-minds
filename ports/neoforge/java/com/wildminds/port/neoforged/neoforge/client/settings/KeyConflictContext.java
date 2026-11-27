@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.client.settings;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 
 public enum KeyConflictContext implements IKeyConflictContext {
     /**

@@ -7,15 +7,13 @@ package com.wildminds.port.neoforged.neoforge.common.extensions;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import com.wildminds.port.neoforged.neoforge.registries.datamaps.IWithData;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Extension for {@link Holder}
  */
-public interface IHolderExtension<T> extends IWithData<T> {
+public interface IHolderExtension<T> {
     /**
      * {@return the holder that this holder wraps}
      *

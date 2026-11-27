@@ -26,22 +26,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import com.wildminds.port.neoforged.neoforge.common.NeoForgeMod;
-import com.wildminds.port.neoforged.neoforge.common.extensions.IAttributeExtension;
 import com.wildminds.port.neoforged.neoforge.event.AddAttributeTooltipsEvent;
 import com.wildminds.port.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent;
-import com.wildminds.port.neoforged.neoforge.event.ItemAttributeModifierEvent;
-import com.wildminds.port.neoforged.neoforge.internal.NeoForgeProxy;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -276,7 +271,7 @@ public class AttributeUtil {
      */
     public static void addPotionTooltip(List<Pair<Holder<Attribute>, AttributeModifier>> list, Consumer<Component> tooltips) {
         for (Pair<Holder<Attribute>, AttributeModifier> pair : list) {
-            tooltips.accept(pair.getFirst().value().toComponent(pair.getSecond(), NeoForgeProxy.INSTANCE.getTooltipFlag()));
+            tooltips.accept(pair.getFirst().value().toComponent(pair.getSecond(), net.minecraft.world.item.TooltipFlag.NORMAL));
         }
     }
 
@@ -284,7 +279,7 @@ public class AttributeUtil {
      * Creates a sorted {@link TreeMultimap} used to ensure a stable iteration order of item attribute modifiers.
      */
     public static Multimap<Holder<Attribute>, AttributeModifier> sortedMap() {
-        return TreeMultimap.create(Comparator.comparing(Holder::getKey), ATTRIBUTE_MODIFIER_COMPARATOR);
+        return TreeMultimap.create(Comparator.comparing((Holder<Attribute> h) -> h.getRegisteredName()), ATTRIBUTE_MODIFIER_COMPARATOR);
     }
 
     /**

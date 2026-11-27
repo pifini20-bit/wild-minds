@@ -23,7 +23,6 @@ import net.minecraft.resources.HolderSetCodec;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.material.Fluid;
 import com.wildminds.port.neoforged.neoforge.common.NeoForgeMod;
-import com.wildminds.port.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import com.wildminds.port.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay;

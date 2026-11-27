@@ -6,10 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.transfer.energy;
 
 import com.google.common.primitives.Ints;
-import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
-import com.wildminds.port.neoforged.neoforge.transfer.TransferPreconditions;
-import com.wildminds.port.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import com.wildminds.port.neoforged.neoforge.transfer.transaction.Transaction;
 import com.wildminds.port.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.ApiStatus;
 

@@ -11,8 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
-import com.wildminds.port.neoforged.neoforge.registries.NeoForgeRegistries;
-import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Interface that modders can implement to create new behaviors for {@link Ingredient}s.
@@ -26,7 +24,7 @@ import org.jetbrains.annotations.ApiStatus;
  * <p>Implementations of this interface <b>must implement {@link Object#equals} and {@link Object#hashCode}</b>
  * to ensure that the ingredient also supports them.
  */
-public interface ICustomIngredient {
+public interface ICustomIngredient extends net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient {
     /**
      * Checks if a stack matches this ingredient.
      * The stack <b>must not</b> be modified in any way.
@@ -84,11 +82,14 @@ public interface ICustomIngredient {
                 .toList());
     }
 
-    /**
-     * {@return a new {@link Ingredient} behaving as defined by this custom ingredient}
-     */
-    @ApiStatus.NonExtendable
-    default Ingredient toVanilla() {
-        return new Ingredient(this);
+    /** Fabric's view: a NeoForge ingredient that isn't simple needs its stacks tested. */
+    @Override
+    default boolean requiresTesting() {
+        return !isSimple();
+    }
+
+    @Override
+    default net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer<?> getSerializer() {
+        return IngredientTypeSerializers.of(getType());
     }
 }

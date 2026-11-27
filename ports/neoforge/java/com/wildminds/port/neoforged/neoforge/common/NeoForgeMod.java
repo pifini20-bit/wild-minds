@@ -5,91 +5,38 @@
 
 package com.wildminds.port.neoforged.neoforge.common;
 
-import com.mojang.datafixers.util.Either;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Function;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.criterion.EntitySubPredicate;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.random.Weighted;
-import net.minecraft.util.random.WeightedList;
-import net.minecraft.world.attribute.AttributeType;
-import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.damagesource.DamageSources;
-import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.Attribute.Sentiment;
-import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MobSpawnSettings;
-import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
-import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import com.wildminds.port.neoforged.api.distmarker.Dist;
-import com.wildminds.port.neoforged.bus.api.EventPriority;
 import com.wildminds.port.neoforged.bus.api.IEventBus;
-import com.wildminds.port.neoforged.fml.CrashReportCallables;
-import com.wildminds.port.neoforged.fml.FMLVersion;
-import com.wildminds.port.neoforged.fml.Logging;
 import com.wildminds.port.neoforged.fml.ModContainer;
-import com.wildminds.port.neoforged.fml.ModLoader;
-import com.wildminds.port.neoforged.fml.ModLoadingIssue;
-import com.wildminds.port.neoforged.fml.VersionChecker;
 import com.wildminds.port.neoforged.fml.common.Mod;
-import com.wildminds.port.neoforged.fml.config.ModConfig;
-import com.wildminds.port.neoforged.fml.config.ModConfigs;
-import com.wildminds.port.neoforged.fml.event.config.ModConfigEvent;
-import com.wildminds.port.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import com.wildminds.port.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
-import com.wildminds.port.neoforged.fml.loading.progress.StartupNotificationManager;
-import com.wildminds.port.neoforged.neoforge.capabilities.CapabilityHooks;
 import com.wildminds.port.neoforged.neoforge.common.advancements.critereon.ItemAbilityPredicate;
 import com.wildminds.port.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate;
-import com.wildminds.port.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate;
-import com.wildminds.port.neoforged.neoforge.common.advancements.critereon.SnowBootsEntityPredicate;
-import com.wildminds.port.neoforged.neoforge.common.advancements.critereon.TridentEntityPredicate;
 import com.wildminds.port.neoforged.neoforge.common.conditions.AlwaysCondition;
 import com.wildminds.port.neoforged.neoforge.common.conditions.AndCondition;
 import com.wildminds.port.neoforged.neoforge.common.conditions.FeatureFlagsEnabledCondition;
@@ -100,8 +47,6 @@ import com.wildminds.port.neoforged.neoforge.common.conditions.NotCondition;
 import com.wildminds.port.neoforged.neoforge.common.conditions.OrCondition;
 import com.wildminds.port.neoforged.neoforge.common.conditions.RegisteredCondition;
 import com.wildminds.port.neoforged.neoforge.common.conditions.TagEmptyCondition;
-import com.wildminds.port.neoforged.neoforge.common.config.NeoForgeCommonConfig;
-import com.wildminds.port.neoforged.neoforge.common.config.NeoForgeServerConfig;
 import com.wildminds.port.neoforged.neoforge.common.crafting.BlockTagIngredient;
 import com.wildminds.port.neoforged.neoforge.common.crafting.CompoundIngredient;
 import com.wildminds.port.neoforged.neoforge.common.crafting.CustomDisplayIngredient;
@@ -109,28 +54,11 @@ import com.wildminds.port.neoforged.neoforge.common.crafting.DataComponentIngred
 import com.wildminds.port.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import com.wildminds.port.neoforged.neoforge.common.crafting.IngredientType;
 import com.wildminds.port.neoforged.neoforge.common.crafting.IntersectionIngredient;
-import com.wildminds.port.neoforged.neoforge.common.extensions.IPlayerExtension;
 import com.wildminds.port.neoforged.neoforge.common.loot.AddTableLootModifier;
 import com.wildminds.port.neoforged.neoforge.common.loot.CanItemPerformAbility;
 import com.wildminds.port.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import com.wildminds.port.neoforged.neoforge.common.loot.LootTableIdCondition;
-import com.wildminds.port.neoforged.neoforge.common.util.SelfTest;
-import com.wildminds.port.neoforged.neoforge.common.world.BiomeModifier;
-import com.wildminds.port.neoforged.neoforge.common.world.BiomeModifiers;
-import com.wildminds.port.neoforged.neoforge.common.world.BiomeModifiers.AddFeaturesBiomeModifier;
-import com.wildminds.port.neoforged.neoforge.common.world.BiomeModifiers.AddSpawnsBiomeModifier;
-import com.wildminds.port.neoforged.neoforge.common.world.BiomeModifiers.RemoveFeaturesBiomeModifier;
-import com.wildminds.port.neoforged.neoforge.common.world.BiomeModifiers.RemoveSpawnsBiomeModifier;
-import com.wildminds.port.neoforged.neoforge.common.world.NeoForgeAttributeTypes;
-import com.wildminds.port.neoforged.neoforge.common.world.NeoForgeEnvironmentAttributes;
-import com.wildminds.port.neoforged.neoforge.common.world.NoneStructureModifier;
-import com.wildminds.port.neoforged.neoforge.common.world.StructureModifier;
-import com.wildminds.port.neoforged.neoforge.common.world.StructureModifiers;
-import com.wildminds.port.neoforged.neoforge.data.loading.DatagenModLoader;
-import com.wildminds.port.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
-import com.wildminds.port.neoforged.neoforge.event.server.ServerStoppingEvent;
 import com.wildminds.port.neoforged.neoforge.fluids.BaseFlowingFluid;
-import com.wildminds.port.neoforged.neoforge.fluids.CauldronFluidContent;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import com.wildminds.port.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
 import com.wildminds.port.neoforged.neoforge.fluids.crafting.CustomDisplayFluidIngredient;
@@ -143,25 +71,13 @@ import com.wildminds.port.neoforged.neoforge.fluids.crafting.SimpleFluidIngredie
 import com.wildminds.port.neoforged.neoforge.fluids.crafting.display.FluidSlotDisplay;
 import com.wildminds.port.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay;
 import com.wildminds.port.neoforged.neoforge.fluids.crafting.display.FluidTagSlotDisplay;
-import com.wildminds.port.neoforged.neoforge.network.ConfigSync;
-import com.wildminds.port.neoforged.neoforge.network.DualStackUtils;
-import com.wildminds.port.neoforged.neoforge.registries.DataPackRegistryEvent;
 import com.wildminds.port.neoforged.neoforge.registries.DeferredHolder;
 import com.wildminds.port.neoforged.neoforge.registries.DeferredRegister;
 import com.wildminds.port.neoforged.neoforge.registries.NeoForgeRegistries;
-import com.wildminds.port.neoforged.neoforge.registries.NeoForgeRegistriesSetup;
 import com.wildminds.port.neoforged.neoforge.registries.RegisterEvent;
-import com.wildminds.port.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import com.wildminds.port.neoforged.neoforge.registries.holdersets.AndHolderSet;
-import com.wildminds.port.neoforged.neoforge.registries.holdersets.AnyHolderSet;
 import com.wildminds.port.neoforged.neoforge.registries.holdersets.HolderSetType;
-import com.wildminds.port.neoforged.neoforge.registries.holdersets.NotHolderSet;
 import com.wildminds.port.neoforged.neoforge.registries.holdersets.OrHolderSet;
-import com.wildminds.port.neoforged.neoforge.server.command.EnumArgument;
-import com.wildminds.port.neoforged.neoforge.server.command.ModIdArgument;
-import com.wildminds.port.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
-import com.wildminds.port.neoforged.neoforge.server.permission.nodes.PermissionNode;
-import com.wildminds.port.neoforged.neoforge.server.permission.nodes.PermissionTypes;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -175,27 +91,14 @@ public class NeoForgeMod {
      * This is NeoForge's Mod Id, used for the NeoForgeMod and resource locations
      */
     public static final String MOD_ID = "neoforge";
-
-    public static final String VERSION_CHECK_CAT = "version_checking";
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Marker NEOFORGEMOD = MarkerManager.getMarker("NEOFORGE-MOD");
 
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, MOD_ID);
-    private static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, MOD_ID);
     private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MOD_ID);
-    private static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, MOD_ID);
-    private static final DeferredRegister<MapCodec<? extends StructureModifier>> STRUCTURE_MODIFIER_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.Keys.STRUCTURE_MODIFIER_SERIALIZERS, MOD_ID);
     private static final DeferredRegister<HolderSetType> HOLDER_SET_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.HOLDER_SET_TYPES, MOD_ID);
-    private static final DeferredRegister<AttributeType<?>> ATTRIBUTE_TYPES = DeferredRegister.create(Registries.ATTRIBUTE_TYPE, MOD_ID);
-    private static final DeferredRegister<EnvironmentAttribute<?>> ENVIRONMENT_ATTRIBUTES = DeferredRegister.create(Registries.ENVIRONMENT_ATTRIBUTE, MOD_ID);
-
-    @SuppressWarnings({ "unchecked", "rawtypes" }) // Uses Holder instead of DeferredHolder as the type due to weirdness between ECJ and javac.
-    private static final Holder<ArgumentTypeInfo<?, ?>> ENUM_COMMAND_ARGUMENT_TYPE = COMMAND_ARGUMENT_TYPES.register("enum", () -> ArgumentTypeInfos.registerByClass(EnumArgument.class, new EnumArgument.Info()));
-    private static final DeferredHolder<ArgumentTypeInfo<?, ?>, SingletonArgumentInfo<ModIdArgument>> MODID_COMMAND_ARGUMENT_TYPE = COMMAND_ARGUMENT_TYPES.register("modid", () -> ArgumentTypeInfos.registerByClass(ModIdArgument.class,
-            SingletonArgumentInfo.contextFree(ModIdArgument::modIdArgument)));
 
     public static final Holder<Attribute> SWIM_SPEED = ATTRIBUTES.register("swim_speed", () -> new PercentageAttribute("neoforge.swim_speed", 1.0D, 0.0D, 1024.0D).setSyncable(true));
-    public static final Holder<Attribute> NAMETAG_DISTANCE = ATTRIBUTES.register("nametag_distance", () -> new RangedAttribute("neoforge.name_tag_distance", 32.0D, 0.0D, 32.0).setSyncable(true).setSentiment(Sentiment.NEUTRAL));
 
     /**
      * This attribute controls if the player may use creative flight when not in creative mode.
@@ -214,124 +117,6 @@ public class NeoForgeMod {
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<AddTableLootModifier>> ADD_TABLE_LOOT_MODIFIER_TYPE = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("add_table", () -> AddTableLootModifier.CODEC);
 
     /**
-     * Stock biome modifier for adding features to biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<AddFeaturesBiomeModifier>> ADD_FEATURES_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("add_features", () -> RecordCodecBuilder.mapCodec(
-            builder -> builder
-                    .group(
-                            Biome.LIST_CODEC.fieldOf("biomes").forGetter(AddFeaturesBiomeModifier::biomes),
-                            PlacedFeature.LIST_CODEC.fieldOf("features").forGetter(AddFeaturesBiomeModifier::features),
-                            Decoration.CODEC.fieldOf("step").forGetter(AddFeaturesBiomeModifier::step))
-                    .apply(builder, AddFeaturesBiomeModifier::new)));
-
-    /**
-     * Stock biome modifier for removing features from biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<RemoveFeaturesBiomeModifier>> REMOVE_FEATURES_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("remove_features", () -> RecordCodecBuilder.mapCodec(
-            builder -> builder
-                    .group(
-                            Biome.LIST_CODEC.fieldOf("biomes").forGetter(RemoveFeaturesBiomeModifier::biomes),
-                            PlacedFeature.LIST_CODEC.fieldOf("features").forGetter(RemoveFeaturesBiomeModifier::features),
-                            Codec.<List<Decoration>, Decoration>either(Decoration.CODEC.listOf(), Decoration.CODEC).<Set<Decoration>>xmap(
-                                    either -> either.map(Set::copyOf, Set::of), // convert list/singleton to set when decoding
-                                    set -> set.size() == 1 ? Either.right(set.toArray(Decoration[]::new)[0]) : Either.left(List.copyOf(set))).optionalFieldOf("steps", EnumSet.allOf(Decoration.class)).forGetter(RemoveFeaturesBiomeModifier::steps))
-                    .apply(builder, RemoveFeaturesBiomeModifier::new)));
-
-    /**
-     * Stock biome modifier for adding mob spawns to biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<AddSpawnsBiomeModifier>> ADD_SPAWNS_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("add_spawns", () -> RecordCodecBuilder.mapCodec(
-            builder -> builder
-                    .group(
-                            Biome.LIST_CODEC.fieldOf("biomes").forGetter(AddSpawnsBiomeModifier::biomes),
-                            // Allow either a list or single spawner, attempting to decode the list format first.
-                            // Uses the better EitherCodec that logs both errors if both formats fail to parse.
-                            Codec.either(WeightedList.codec(SpawnerData.CODEC), Weighted.codec(SpawnerData.CODEC)).xmap(
-                                    either -> either.map(Function.identity(), WeightedList::<SpawnerData>of), // convert list/singleton to list when decoding
-                                    list -> list.unwrap().size() == 1 ? Either.right(list.unwrap().get(0)) : Either.left(list) // convert list to singleton/list when encoding
-                            ).fieldOf("spawners").forGetter(AddSpawnsBiomeModifier::spawners))
-                    .apply(builder, AddSpawnsBiomeModifier::new)));
-
-    /**
-     * Stock biome modifier for removing mob spawns from biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<RemoveSpawnsBiomeModifier>> REMOVE_SPAWNS_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("remove_spawns", () -> RecordCodecBuilder.mapCodec(
-            builder -> builder
-                    .group(
-                            Biome.LIST_CODEC.fieldOf("biomes").forGetter(RemoveSpawnsBiomeModifier::biomes),
-                            RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).fieldOf("entity_types").forGetter(RemoveSpawnsBiomeModifier::entityTypes))
-                    .apply(builder, RemoveSpawnsBiomeModifier::new)));
-
-    /**
-     * Stock biome modifier for adding carvers to biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<BiomeModifiers.AddCarversBiomeModifier>> ADD_CARVERS_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("add_carvers", () -> RecordCodecBuilder.mapCodec(builder -> builder.group(
-            Biome.LIST_CODEC.fieldOf("biomes").forGetter(BiomeModifiers.AddCarversBiomeModifier::biomes),
-            ConfiguredWorldCarver.LIST_CODEC.fieldOf("carvers").forGetter(BiomeModifiers.AddCarversBiomeModifier::carvers)).apply(builder, BiomeModifiers.AddCarversBiomeModifier::new)));
-
-    /**
-     * Stock biome modifier for removing carvers from biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<BiomeModifiers.RemoveCarversBiomeModifier>> REMOVE_CARVERS_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("remove_carvers", () -> RecordCodecBuilder.mapCodec(builder -> builder.group(
-            Biome.LIST_CODEC.fieldOf("biomes").forGetter(BiomeModifiers.RemoveCarversBiomeModifier::biomes),
-            ConfiguredWorldCarver.LIST_CODEC.fieldOf("carvers").forGetter(BiomeModifiers.RemoveCarversBiomeModifier::carvers))
-            .apply(builder, BiomeModifiers.RemoveCarversBiomeModifier::new)));
-
-    /**
-     * Stock biome modifier for adding mob spawn costs to biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<BiomeModifiers.AddSpawnCostsBiomeModifier>> ADD_SPAWN_COSTS_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("add_spawn_costs", () -> RecordCodecBuilder.mapCodec(builder -> builder.group(
-            Biome.LIST_CODEC.fieldOf("biomes").forGetter(BiomeModifiers.AddSpawnCostsBiomeModifier::biomes),
-            RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).fieldOf("entity_types").forGetter(BiomeModifiers.AddSpawnCostsBiomeModifier::entityTypes),
-            MobSpawnSettings.MobSpawnCost.CODEC.fieldOf("spawn_cost").forGetter(BiomeModifiers.AddSpawnCostsBiomeModifier::spawnCost)).apply(builder, BiomeModifiers.AddSpawnCostsBiomeModifier::new)));
-
-    /**
-     * Stock biome modifier for removing mob spawn costs from biomes.
-     */
-    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<BiomeModifiers.RemoveSpawnCostsBiomeModifier>> REMOVE_SPAWN_COSTS_BIOME_MODIFIER_TYPE = BIOME_MODIFIER_SERIALIZERS.register("remove_spawn_costs", () -> RecordCodecBuilder.mapCodec(builder -> builder.group(
-            Biome.LIST_CODEC.fieldOf("biomes").forGetter(BiomeModifiers.RemoveSpawnCostsBiomeModifier::biomes),
-            RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).fieldOf("entity_types").forGetter(BiomeModifiers.RemoveSpawnCostsBiomeModifier::entityTypes)).apply(builder, BiomeModifiers.RemoveSpawnCostsBiomeModifier::new)));
-
-    /**
-     * Noop structure modifier. Can be used in a structure modifier json with "type": "neoforge:none".
-     */
-    public static final DeferredHolder<MapCodec<? extends StructureModifier>, MapCodec<NoneStructureModifier>> NONE_STRUCTURE_MODIFIER_TYPE = STRUCTURE_MODIFIER_SERIALIZERS.register("none", () -> MapCodec.unit(NoneStructureModifier.INSTANCE));
-
-    /**
-     * Stock structure modifier for adding mob spawns to structures.
-     */
-    public static final DeferredHolder<MapCodec<? extends StructureModifier>, MapCodec<StructureModifiers.AddSpawnsStructureModifier>> ADD_SPAWNS_STRUCTURE_MODIFIER_TYPE = STRUCTURE_MODIFIER_SERIALIZERS.register("add_spawns", () -> RecordCodecBuilder.mapCodec(builder -> builder.group(
-            RegistryCodecs.homogeneousList(Registries.STRUCTURE, Structure.DIRECT_CODEC).fieldOf("structures").forGetter(StructureModifiers.AddSpawnsStructureModifier::structures),
-            // Allow either a list or single spawner, attempting to decode the list format first.
-            // Uses the better EitherCodec that logs both errors if both formats fail to parse.
-            Codec.either(WeightedList.codec(SpawnerData.CODEC), Weighted.codec(SpawnerData.CODEC)).xmap(
-                    either -> either.map(Function.identity(), WeightedList::<SpawnerData>of), // convert list/singleton to list when decoding
-                    list -> list.unwrap().size() == 1 ? Either.right(list.unwrap().get(0)) : Either.left(list) // convert list to singleton/list when encoding
-            ).fieldOf("spawners").forGetter(StructureModifiers.AddSpawnsStructureModifier::spawners)).apply(builder, StructureModifiers.AddSpawnsStructureModifier::new)));
-
-    /**
-     * Stock structure modifier for removing mob spawns from structures.
-     */
-    public static final DeferredHolder<MapCodec<? extends StructureModifier>, MapCodec<StructureModifiers.RemoveSpawnsStructureModifier>> REMOVE_SPAWNS_STRUCTURE_MODIFIER_TYPE = STRUCTURE_MODIFIER_SERIALIZERS.register("remove_spawns", () -> RecordCodecBuilder.mapCodec(builder -> builder.group(
-            RegistryCodecs.homogeneousList(Registries.STRUCTURE, Structure.DIRECT_CODEC).fieldOf("structures").forGetter(StructureModifiers.RemoveSpawnsStructureModifier::structures),
-            RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).fieldOf("entity_types").forGetter(StructureModifiers.RemoveSpawnsStructureModifier::entityTypes)).apply(builder, StructureModifiers.RemoveSpawnsStructureModifier::new)));
-
-    /**
-     * Stock structure modifier for removing spawn override lists from structures.
-     */
-    public static final DeferredHolder<MapCodec<? extends StructureModifier>, MapCodec<StructureModifiers.ClearSpawnsStructureModifier>> CLEAR_SPAWNS_STRUCTURE_MODIFIER_TYPE = STRUCTURE_MODIFIER_SERIALIZERS.register("clear_spawns", () -> RecordCodecBuilder.mapCodec(builder -> builder.group(
-            RegistryCodecs.homogeneousList(Registries.STRUCTURE, Structure.DIRECT_CODEC).fieldOf("structures").forGetter(StructureModifiers.ClearSpawnsStructureModifier::structures),
-            Codec.<List<MobCategory>, MobCategory>either(MobCategory.CODEC.listOf(), MobCategory.CODEC).<Set<MobCategory>>xmap(
-                    either -> either.map(Set::copyOf, Set::of), // convert list/singleton to set when decoding
-                    set -> set.size() == 1 ? Either.right(set.toArray(MobCategory[]::new)[0]) : Either.left(List.copyOf(set))).optionalFieldOf("categories", EnumSet.allOf(MobCategory.class)).forGetter(StructureModifiers.ClearSpawnsStructureModifier::categories))
-            .apply(builder, StructureModifiers.ClearSpawnsStructureModifier::new)));
-
-    /**
-     * Stock holder set type that represents any/all values in a registry. Can be used in a holderset object with {@code { "type": "neoforge:any" }}
-     */
-    public static final Holder<HolderSetType> ANY_HOLDER_SET = HOLDER_SET_TYPES.register("any", AnyHolderSet.Type::new);
-
-    /**
      * Stock holder set type that represents an intersection of other holdersets. Can be used in a holderset object with {@code { "type": "neoforge:and", "values": [list of holdersets] }}
      */
     public static final Holder<HolderSetType> AND_HOLDER_SET = HOLDER_SET_TYPES.register("and", AndHolderSet.Type::new);
@@ -340,12 +125,6 @@ public class NeoForgeMod {
      * Stock holder set type that represents a union of other holdersets. Can be used in a holderset object with {@code { "type": "neoforge:or", "values": [list of holdersets] }}
      */
     public static final Holder<HolderSetType> OR_HOLDER_SET = HOLDER_SET_TYPES.register("or", OrHolderSet.Type::new);
-
-    /**
-     * <p>Stock holder set type that represents all values in a registry except those in another given set.
-     * Can be used in a holderset object with {@code { "type": "neoforge:not", "value": holderset }}</p>
-     */
-    public static final Holder<HolderSetType> NOT_HOLDER_SET = HOLDER_SET_TYPES.register("not", NotHolderSet.Type::new);
 
     private static final DeferredRegister<SlotDisplay.Type<?>> SLOT_DISPLAY_TYPES = DeferredRegister.create(Registries.SLOT_DISPLAY, MOD_ID);
 
@@ -381,22 +160,9 @@ public class NeoForgeMod {
     public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<AlwaysCondition>> ALWAYS_CONDITION = CONDITION_CODECS.register("always", () -> AlwaysCondition.CODEC);
     public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<FeatureFlagsEnabledCondition>> FEATURE_FLAGS_ENABLED_CONDITION = CONDITION_CODECS.register("feature_flags_enabled", () -> FeatureFlagsEnabledCondition.CODEC);
 
-    private static final DeferredRegister<MapCodec<? extends EntitySubPredicate>> ENTITY_PREDICATE_CODECS = DeferredRegister.create(Registries.ENTITY_SUB_PREDICATE_TYPE, MOD_ID);
-    public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<PiglinNeutralArmorEntityPredicate>> PIGLIN_NEUTRAL_ARMOR_PREDICATE = ENTITY_PREDICATE_CODECS.register("piglin_neutral_armor", () -> PiglinNeutralArmorEntityPredicate.CODEC);
-    public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<SnowBootsEntityPredicate>> SNOW_BOOTS_PREDICATE = ENTITY_PREDICATE_CODECS.register("snow_boots", () -> SnowBootsEntityPredicate.CODEC);
-    public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<TridentEntityPredicate>> IS_TRIDENT_PREDICATE = ENTITY_PREDICATE_CODECS.register("is_trident", () -> TridentEntityPredicate.CODEC);
-
     private static final DeferredRegister<DataComponentPredicate.Type<?>> DATA_COMPONENT_PREDICATE_TYPES = DeferredRegister.create(Registries.DATA_COMPONENT_PREDICATE_TYPE, MOD_ID);
     public static final DeferredHolder<DataComponentPredicate.Type<?>, DataComponentPredicate.Type<ItemAbilityPredicate>> ITEM_ABILITY_PREDICATE = DATA_COMPONENT_PREDICATE_TYPES.register("item_ability", () -> ItemAbilityPredicate.TYPE);
     public static final DeferredHolder<DataComponentPredicate.Type<?>, DataComponentPredicate.Type<PiglinCurrencyItemPredicate>> PIGLIN_CURRENCY_PREDICATE = DATA_COMPONENT_PREDICATE_TYPES.register("piglin_currency", () -> PiglinCurrencyItemPredicate.TYPE);
-
-    private static final DeferredRegister<TicketType> TICKET_TYPES = DeferredRegister.create(Registries.TICKET_TYPE, MOD_ID);
-    public static final Holder<TicketType> GENERATE_FORCED_TICKET = TICKET_TYPES.register("generate_forced", () -> new TicketType(0L, TicketType.FLAG_LOADING));
-    //Note: We don't persist the tickets via the TicketType, as we keep handle persisting multiple backing sources of the ticket at once and will reinstate any ones that are still valid
-    public static final Holder<TicketType> BLOCK_TICKET = TICKET_TYPES.register("block", () -> new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
-    public static final Holder<TicketType> BLOCK_WITH_NATURAL_SPAWNING_TICKET = TICKET_TYPES.register("block_with_natural_spawning", () -> new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION, true));
-    public static final Holder<TicketType> ENTITY_TICKET = TICKET_TYPES.register("entity", () -> new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
-    public static final Holder<TicketType> ENTITY_WITH_NATURAL_SPAWNING_TICKET = TICKET_TYPES.register("entity_with_natural_spawning", () -> new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION, true));
 
     private static final DeferredRegister<FluidType> VANILLA_FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, "minecraft");
 
@@ -487,15 +253,6 @@ public class NeoForgeMod {
     public static final DeferredHolder<Fluid, Fluid> FLOWING_MILK = DeferredHolder.create(Registries.FLUID, Identifier.withDefaultNamespace("flowing_milk"));
 
     /**
-     * Used in place of {@link DamageSources#magic()} for damage dealt by {@link MobEffects#POISON}.
-     * <p>
-     * May also be used by mods providing poison-like effects.
-     *
-     * @see Tags.DamageTypes#IS_POISON
-     */
-    public static final ResourceKey<DamageType> POISON_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "poison"));
-
-    /**
      * Run this method during mod constructor to enable milk and add it to the Minecraft milk bucket
      */
     public static void enableMilkFluid() {
@@ -526,72 +283,18 @@ public class NeoForgeMod {
     }
 
     public NeoForgeMod(IEventBus modEventBus, Dist dist, ModContainer container) {
-        LOGGER.info(NEOFORGEMOD, "NeoForge mod loading, version {}, for MC {}", NeoForgeVersion.getVersion(), SharedConstants.getCurrentVersion().name());
-
-
-
-
-        // Register environment attributes and types
-        ATTRIBUTE_TYPES.register("identifier", () -> NeoForgeAttributeTypes.IDENTIFIER);
-        ENVIRONMENT_ATTRIBUTES.register("custom_weather_effects", () -> NeoForgeEnvironmentAttributes.CUSTOM_WEATHER_EFFECTS);
-        ENVIRONMENT_ATTRIBUTES.register("custom_clouds", () -> NeoForgeEnvironmentAttributes.CUSTOM_CLOUDS);
-        ENVIRONMENT_ATTRIBUTES.register("custom_skybox", () -> NeoForgeEnvironmentAttributes.CUSTOM_SKYBOX);
-
-        // Forge-provided datapack registries
-        modEventBus.addListener((DataPackRegistryEvent.NewRegistry event) -> {
-            event.dataPackRegistry(NeoForgeRegistries.Keys.BIOME_MODIFIERS, BiomeModifier.DIRECT_CODEC);
-            event.dataPackRegistry(NeoForgeRegistries.Keys.STRUCTURE_MODIFIERS, StructureModifier.DIRECT_CODEC);
-        });
-        modEventBus.addListener(this::loadComplete);
+        LOGGER.info(NEOFORGEMOD, "NeoForge shim loading for MC {}", SharedConstants.getCurrentVersion().name());
         modEventBus.addListener(this::registerFluids);
         modEventBus.addListener(this::registerLootData);
-        modEventBus.addListener(NeoForgeMod::onConfigLoad);
-        modEventBus.addListener(NeoForgeMod::onConfigFileChange);
         ATTRIBUTES.register(modEventBus);
-        COMMAND_ARGUMENT_TYPES.register(modEventBus);
-        BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
-        STRUCTURE_MODIFIER_SERIALIZERS.register(modEventBus);
         HOLDER_SET_TYPES.register(modEventBus);
         VANILLA_FLUID_TYPES.register(modEventBus);
-        ENTITY_PREDICATE_CODECS.register(modEventBus);
         DATA_COMPONENT_PREDICATE_TYPES.register(modEventBus);
-        TICKET_TYPES.register(modEventBus);
         SLOT_DISPLAY_TYPES.register(modEventBus);
         INGREDIENT_TYPES.register(modEventBus);
         FLUID_INGREDIENT_TYPES.register(modEventBus);
         CONDITION_CODECS.register(modEventBus);
         GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
-        ATTRIBUTE_TYPES.register(modEventBus);
-        ENVIRONMENT_ATTRIBUTES.register(modEventBus);
-        NeoForge.EVENT_BUS.addListener(this::serverStopping);
-
-
-
-
-
-        // When the components are bound, we have to reset the default resources too
-        NeoForge.EVENT_BUS.addListener(DefaultDataComponentsBoundEvent.class, event -> {
-            if (event.shouldUpdateStaticData()) {
-                BuiltInRegistries.ITEM.forEach(Item::resetDefaultResource);
-            }
-        });
-
-        modEventBus.register(NeoForgeDataMaps.class);
-
-        modEventBus.register(SpawnEggItem.class); // Registers dispenser behaviour for eggs
-
-    }
-
-
-    public void loadComplete(FMLLoadCompleteEvent event) {}
-
-    public void serverStopping(ServerStoppingEvent evt) {
-        // Reset WORLD type config caches
-        ModConfigs.getFileMap().values().forEach(config -> {
-            if (config.getSpec() instanceof ModConfigSpec spec) {
-                spec.resetCaches(ModConfigSpec.RestartType.WORLD);
-            }
-        });
     }
 
     // done in an event instead of deferred to only enable if a mod requests it
@@ -627,14 +330,4 @@ public class NeoForgeMod {
         event.register(Registries.LOOT_CONDITION_TYPE, Identifier.fromNamespaceAndPath("neoforge", "loot_table_id"), () -> LootTableIdCondition.CODEC);
         event.register(Registries.LOOT_CONDITION_TYPE, Identifier.fromNamespaceAndPath("neoforge", "can_item_perform_ability"), () -> CanItemPerformAbility.CODEC);
     }
-
-    private static void onConfigLoad(final ModConfigEvent.Loading configEvent) {
-        LogManager.getLogger().debug(Logging.FORGEMOD, "Loaded NeoForge config file {}", configEvent.getConfig().getFileName());
-    }
-
-    private static void onConfigFileChange(final ModConfigEvent.Reloading configEvent) {
-        LogManager.getLogger().debug(Logging.FORGEMOD, "NeoForge config just got changed on the file system!");
-    }
-
-
 }

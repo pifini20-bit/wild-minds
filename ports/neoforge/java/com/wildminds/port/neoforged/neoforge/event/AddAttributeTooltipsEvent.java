@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.bus.api.Event;
 import com.wildminds.port.neoforged.neoforge.common.util.AttributeTooltipContext;
-import com.wildminds.port.neoforged.neoforge.common.util.AttributeUtil;
 
 /**
  * This event is fired after attribute tooltip lines have been added to an item stack's tooltip in {@link AttributeUtil#addAttributeTooltips}.

@@ -9,17 +9,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import com.wildminds.port.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import com.wildminds.port.neoforged.neoforge.transfer.item.ItemResource;
-import com.wildminds.port.neoforged.neoforge.transfer.item.ItemUtil;
-import com.wildminds.port.neoforged.neoforge.transfer.resource.Resource;
-import com.wildminds.port.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /**

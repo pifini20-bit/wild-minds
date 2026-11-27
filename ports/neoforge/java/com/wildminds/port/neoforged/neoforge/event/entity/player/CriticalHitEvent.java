@@ -7,7 +7,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity.player;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
 
 /**
  * This event is fired when a player attacks an entity in {@link Player#attack(Entity)}.

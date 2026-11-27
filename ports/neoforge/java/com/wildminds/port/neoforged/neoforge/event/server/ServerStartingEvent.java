@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.event.server;
 
 import net.minecraft.server.MinecraftServer;
-import com.wildminds.port.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Called after {@link ServerAboutToStartEvent} and before {@link ServerStartedEvent}.

@@ -7,7 +7,6 @@ package com.wildminds.port.neoforged.neoforge.fluids.capability.templates;
 
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.EmptyResourceHandler;
 
 /**
  * @deprecated Use {@link EmptyResourceHandler} instead.

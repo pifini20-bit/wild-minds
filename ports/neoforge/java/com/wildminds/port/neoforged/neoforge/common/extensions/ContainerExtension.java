@@ -7,11 +7,6 @@ package com.wildminds.port.neoforged.neoforge.common.extensions;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
-import com.wildminds.port.neoforged.neoforge.transfer.resource.Resource;
-import com.wildminds.port.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import com.wildminds.port.neoforged.neoforge.transfer.transaction.Transaction;
 import com.wildminds.port.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.ApiStatus;
 

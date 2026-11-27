@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.items.wrapper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 
 /**
  * Exposes the player inventory WITHOUT the armor inventory as IItemHandler.

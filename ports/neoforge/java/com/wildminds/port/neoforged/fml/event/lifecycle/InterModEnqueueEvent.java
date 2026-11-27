@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.fml.event.lifecycle;
 
 import com.wildminds.port.neoforged.fml.DeferredWorkQueue;
-import com.wildminds.port.neoforged.fml.InterModComms;
 import com.wildminds.port.neoforged.fml.ModContainer;
 
 /**

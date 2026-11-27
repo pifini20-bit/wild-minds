@@ -5,140 +5,70 @@
 
 package com.wildminds.port.neoforged.neoforge.registries;
 
-import java.util.Map;
+import com.wildminds.port.neoforged.neoforge.registries.callback.AddCallback;
+import com.wildminds.port.neoforged.neoforge.registries.callback.RegistryCallback;
+import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import com.wildminds.port.neoforged.neoforge.registries.callback.AddCallback;
-import com.wildminds.port.neoforged.neoforge.registries.callback.BakeCallback;
-import com.wildminds.port.neoforged.neoforge.registries.callback.ClearCallback;
-import com.wildminds.port.neoforged.neoforge.registries.callback.RegistryCallback;
-import com.wildminds.port.neoforged.neoforge.registries.datamaps.DataMapType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An extension for {@link Registry}, adding some additional functionality to vanilla registries, such as
- * callbacks and ID limits.
- * 
- * @param <T> the type of registry entries
+ * NeoForge's registry extension, injected into vanilla's {@link Registry}. On Fabric there is no NeoForge registry
+ * superclass, so every method has a default: add callbacks use Fabric's entry-added event, aliases resolve to
+ * themselves (Fabric syncs ids by name), and every registry counts as synced.
  */
 public interface IRegistryExtension<T> {
+    @SuppressWarnings("unchecked")
     private Registry<T> self() {
         return (Registry<T>) this;
     }
 
-    /**
-     * {@return whether this registry should be synced to clients}
-     */
-    boolean doesSync();
+    default boolean doesSync() {
+        return true;
+    }
 
-    /**
-     * {@return the highest id that an entry in this registry is <i>allowed</i> to use}
-     * For the size of this registry, see {@link Registry#size()}.
-     */
-    int getMaxId();
+    default int getMaxId() {
+        return Integer.MAX_VALUE - 1;
+    }
 
-    /**
-     * Adds a callback to this registry.
-     * <p>
-     * Depending on the interfaces implemented by the object,
-     * the callback will be called when the registry is
-     * {@linkplain AddCallback added to},
-     * {@linkplain BakeCallback baked},
-     * and/or {@linkplain ClearCallback cleared}.
-     *
-     * @param callback the callback to add
-     */
-    void addCallback(RegistryCallback<T> callback);
+    default void addCallback(RegistryCallback<T> callback) {
+        if (callback instanceof AddCallback<T> add) {
+            Registry<T> registry = self();
+            RegistryEntryAddedCallback.event(registry).register((rawId, id, object) ->
+                    add.onAdd(registry, rawId, ResourceKey.create(registry.key(), id), object));
+        }
+    }
 
-    /**
-     * Adds a lambda-implemented callback to this registry.
-     * <p>
-     * The callback will be called when the registry is added to, baked, or cleared.
-     * The {@code Class} parameter is used to determine the lambda type.
-     *
-     * @param type     the type of the callback to add
-     * @param callback the callback to add
-     */
     default <C extends RegistryCallback<T>> void addCallback(Class<C> type, C callback) {
         addCallback(callback);
     }
 
-    /// Adds an alias that maps from the name specified by `from` to the name specified by `to`.
-    ///
-    /// Any registry lookups that target the first name will resolve as the second name, if the first name is not present.
-    ///
-    /// @param from the source registry name to alias from
-    /// @param to   the target registry name to alias to
-    /// @throws IllegalArgumentException if an alias already exists for the source registry name that does not point to the
-    ///                                  same target registry name, or if the alias would cause a resolution loop
-    void addAlias(Identifier from, Identifier to);
+    default void addAlias(Identifier from, Identifier to) {
+    }
 
-    /**
-     * Resolves a registry name of a potential object in this registry.
-     * The original name will be returned if it is contained in this registry.
-     * If not, the alias map will be checked for entries.
-     * Resolving supports alias chains (A -> B -> C) and will terminate when an alias has an entry
-     * or the last alias in the chain is reached.
-     *
-     * @param name the input registry name of a potential object in this registry
-     * @return the resolved registry name
-     */
-    Identifier resolve(Identifier name);
+    default Identifier resolve(Identifier name) {
+        return name;
+    }
 
-    /**
-     * Resolves a registry key of a potential object in this registry.
-     * The original key will be returned if it is contained in this registry.
-     * If not, the alias map will be checked for entries.
-     * Resolving supports alias chains (A -> B -> C) and will terminate when an alias has an entry
-     * or the last alias in the chain is reached.
-     *
-     * @param key the input registry key of a potential object in this registry
-     * @return the resolved registry key
-     */
-    ResourceKey<T> resolve(ResourceKey<T> key);
+    default ResourceKey<T> resolve(ResourceKey<T> key) {
+        return key;
+    }
 
-    /**
-     * Gets the integer id linked to the given key. If the key is not present in the registry, the default entry's
-     * integer id is returned if the registry is defaulted or {@code -1} if the registry is not defaulted
-     *
-     * @param key the resource key to lookup
-     * @return the integer id linked to the given key
-     */
-    int getId(ResourceKey<T> key);
+    default int getId(ResourceKey<T> key) {
+        return self().getOptional(key).map(self()::getId).orElse(-1);
+    }
 
-    /**
-     * Gets the integer id linked to the given name. If the name is not present in the registry, the default entry's
-     * integer id is returned if the registry is defaulted or {@code -1} if the registry is not defaulted
-     *
-     * @param name the resource name to lookup
-     * @return the integer id linked to the given name
-     */
-    int getId(Identifier name);
+    default int getId(Identifier name) {
+        return self().getOptional(name).map(self()::getId).orElse(-1);
+    }
 
-    /**
-     * {@return {@code true} if this registry contains the {@code value}}
-     *
-     * @param value the object whose existence to check for
-     */
-    boolean containsValue(T value);
+    default boolean containsValue(T value) {
+        return self().getKey(value) != null;
+    }
 
-    /**
-     * {@return the data map of the given {@code type}}
-     *
-     * @param <A> the data type
-     */
-    <A> Map<ResourceKey<T>, A> getDataMap(DataMapType<T, A> type);
-
-    /**
-     * {@return the key of the element, or null if it is not present in this registry}
-     *
-     * @apiNote This method is different from {@link Registry#getKey(Object)} as it does not return the default key for
-     *          {@link net.minecraft.core.DefaultedRegistry defaulted registries}
-     */
     @Nullable
     default Identifier getKeyOrNull(T element) {
-        //Note: We override the cases when getKey would return the default rather than just going via getResourceKey to find it
         return self().getKey(element);
     }
 }

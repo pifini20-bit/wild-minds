@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.fml.config;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
-import com.electronwill.nightconfig.core.Config;
 import com.electronwill.nightconfig.core.UnmodifiableCommentedConfig;
 import org.jetbrains.annotations.Nullable;
 

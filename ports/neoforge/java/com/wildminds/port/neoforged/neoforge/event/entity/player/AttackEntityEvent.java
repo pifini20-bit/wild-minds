@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity.player;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * AttackEntityEvent is fired when a player attacks an Entity.<br>

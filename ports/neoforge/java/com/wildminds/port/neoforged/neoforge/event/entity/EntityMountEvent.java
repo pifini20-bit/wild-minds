@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * This event gets fired whenever a entity mounts/dismounts another entity.<br>

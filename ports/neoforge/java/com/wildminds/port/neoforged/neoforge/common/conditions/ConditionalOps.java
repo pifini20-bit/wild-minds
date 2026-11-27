@@ -26,7 +26,7 @@ public class ConditionalOps<T> extends RegistryOps<T> {
     private final ICondition.IContext context;
 
     public ConditionalOps(RegistryOps<T> ops, ICondition.IContext context) {
-        super(ops);
+        super(ops.delegate, ops.lookupProvider);
         this.context = context;
     }
 

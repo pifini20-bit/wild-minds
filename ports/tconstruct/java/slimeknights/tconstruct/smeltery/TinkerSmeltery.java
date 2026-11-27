@@ -672,7 +672,7 @@ public final class TinkerSmeltery extends TinkerModule {
 
   /** Adds a cast to the tab */
   private static void acceptIfTag(CreativeModeTab.Output output, Function<CastItemObject,ItemLike> getter, CastItemObject cast) {
-    acceptIfTag(output, getter.apply(cast), ItemTags.create(commonResource(cast.getName().getPath() + "s")));
+    acceptIfTag(output, getter.apply(cast), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, commonResource(cast.getName().getPath() + "s")));
   }
 
 

@@ -9,9 +9,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.ReloadableServerResources;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * Commands are rebuilt whenever {@link ReloadableServerResources} is recreated.

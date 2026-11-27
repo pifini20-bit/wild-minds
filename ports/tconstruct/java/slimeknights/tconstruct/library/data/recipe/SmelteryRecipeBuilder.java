@@ -212,7 +212,7 @@ public class SmelteryRecipeBuilder {
   /** Creates a condition for a tag being empty */
   @CheckReturnValue
   public static ICondition tagCondition(Identifier tag) {
-    return new TagFilledCondition<>(ItemTags.create(tag));
+    return new TagFilledCondition<>(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tag));
   }
 
   /** Creates a condition for a tag being empty */
@@ -224,7 +224,7 @@ public class SmelteryRecipeBuilder {
   /** Creates a tag key for an item */
   @CheckReturnValue
   public static TagKey<Item> itemTag(String name) {
-    return ItemTags.create(commonResource(name));
+    return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, commonResource(name));
   }
 
   /** Creates a location under the given domain with the passed prefix  */
@@ -281,7 +281,7 @@ public class SmelteryRecipeBuilder {
     // is added as a direct recipe input, so the recipe loads without the tag and without editing the c: tag
     ItemLike extra = "block".equals(output) ? storageBlockItem : null;
     RecipeOutput wrapped = extra == null && (optional || forceOptional) ? withCondition(tagCondition(tagName)) : consumer;
-    Ingredient input = extra == null ? tagIngredient(ItemTags.create(tagName)) : com.wildminds.port.neoforged.neoforge.common.crafting.CompoundIngredient.of(tagIngredient(ItemTags.create(tagName)), Ingredient.of(extra));
+    Ingredient input = extra == null ? tagIngredient(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tagName)) : com.wildminds.port.neoforged.neoforge.common.crafting.CompoundIngredient.of(tagIngredient(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tagName)), Ingredient.of(extra));
     MeltingRecipeBuilder builder = MeltingRecipeBuilder.melting(input, result((int) (baseUnit * scale)), temperature, factor);
     if (damagable) {
       builder.setDamagable(damageUnits());

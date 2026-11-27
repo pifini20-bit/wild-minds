@@ -6,13 +6,9 @@
 package com.wildminds.port.neoforged.neoforge.items;
 
 import java.util.Objects;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
-import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
 import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
 import com.wildminds.port.neoforged.neoforge.transfer.item.ItemResource;
-import com.wildminds.port.neoforged.neoforge.transfer.item.ItemUtil;
 
 /**
  * @deprecated Use {@link ResourceHandler} with an {@link ItemResource} instead. Code that is written against {@link IItemHandler} but receives

@@ -5,9 +5,7 @@
 
 package com.wildminds.port.neoforged.fml.event.lifecycle;
 
-import java.util.function.Predicate;
 import com.wildminds.port.neoforged.fml.DeferredWorkQueue;
-import com.wildminds.port.neoforged.fml.InterModComms;
 import com.wildminds.port.neoforged.fml.ModContainer;
 
 /**

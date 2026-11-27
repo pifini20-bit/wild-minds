@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.items;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import com.wildminds.port.neoforged.neoforge.world.inventory.StackCopySlot;
 
 /**

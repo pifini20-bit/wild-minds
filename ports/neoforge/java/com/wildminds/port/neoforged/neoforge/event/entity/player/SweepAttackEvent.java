@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity.player;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.ItemAbilities;
 
 /**
  * The SweepAttackEvent is fired when a {@link Player} attacks a target, after the {@link CriticalHitEvent} has been fired.

@@ -5,10 +5,8 @@
 
 package com.wildminds.port.neoforged.neoforge.common.brewing;
 
-import static net.minecraft.world.item.alchemy.PotionBrewing.Builder;
 
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.port.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 
 /**
  * Interface for more flexible brewing recipes.

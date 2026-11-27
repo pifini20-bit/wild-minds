@@ -15,21 +15,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import com.wildminds.port.neoforged.neoforge.attachment.AttachmentInternals;
-import com.wildminds.port.neoforged.neoforge.attachment.AttachmentType;
-import com.wildminds.port.neoforged.neoforge.attachment.IAttachmentHolder;
 import com.wildminds.port.neoforged.neoforge.common.SoundAction;
-import com.wildminds.port.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import com.wildminds.port.neoforged.neoforge.entity.PartEntity;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import com.wildminds.port.neoforged.neoforge.fluids.InFluidPredicate;
-import com.wildminds.port.neoforged.neoforge.network.payload.AdvancedAddEntityPayload;
 import org.jspecify.annotations.Nullable;
 
 public interface IEntityExtension {
@@ -162,7 +155,7 @@ public interface IEntityExtension {
     /// @param type the type of the fluid
     /// @return the height of the fluid compared to the entity
     default double getFluidTypeHeight(FluidType type) {
-        return self().getFluidInteraction().getFluidHeight(type);
+        return com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.height(self(), type);
     }
 
     /// Returns the fluid type which is the highest on the bounding box of
@@ -171,7 +164,7 @@ public interface IEntityExtension {
     /// @return the fluid type which is the highest on the bounding box of
     ///         the entity
     default FluidType getMaxHeightFluidType() {
-        return self().getFluidInteraction().getMaxHeightFluidType();
+        return com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.maxHeightType(self());
     }
 
     /// Returns whether the entity is within the fluid type of the state.
@@ -196,35 +189,35 @@ public interface IEntityExtension {
     /// @param predicate a test taking in the fluid type and its height
     /// @return `true` if a fluid type meets the condition, `false` otherwise
     default boolean isInFluidType(InFluidPredicate<Entity> predicate) {
-        return self().getFluidInteraction().isInFluidMatching(self(), predicate);
+        return com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.matching(self(), predicate);
     }
 
     /// Returns whether the entity is in a fluid.
     ///
     /// @return `true` if the entity is in a fluid, `false` otherwise
     default boolean isInFluidType() {
-        return self().getFluidInteraction().isInAnyFluid();
+        return !com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.heights(self()).isEmpty();
     }
 
     /// Returns the first fluid that is on the entity's eyes.
     ///
     /// @return the first fluid that is on the entity's eyes
     default FluidType getFirstEyeInFluidType() {
-        return self().getFluidInteraction().getFirstEyeInFluid();
+        return java.util.Objects.requireNonNullElse(com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.eyeType(self()), com.wildminds.port.neoforged.neoforge.common.NeoForgeMod.EMPTY_TYPE.value());
     }
 
     /// Returns whether the fluid is on the entity's eyes.
     ///
     /// @return `true` if the fluid is on the entity's eyes, `false` otherwise
     default boolean isEyeInFluidType(FluidType type) {
-        return self().getFluidInteraction().isEyeInFluid(type);
+        return com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.eyeType(self()) == type;
     }
 
     /// Returns whether the entity can start swimming in the fluid.
     ///
     /// @return `true` if the entity can start swimming, `false` otherwise
     default boolean canStartSwimming() {
-        return self().getFluidInteraction().isEyeInFluidMatching(self(), (entity, type, _) -> {
+        return canStartSwimmingIn(self(), (entity, type, _) -> {
             return entity.canSwimInFluidType(type) && entity.canSwimInFluidType(entity.level().getFluidState(entity.blockPosition()).getFluidType());
         });
     }
@@ -330,21 +323,11 @@ public interface IEntityExtension {
      * @param bundleBuilder Callback to add a custom payload to the packet.
      */
     default void sendPairingData(ServerPlayer serverPlayer, Consumer<CustomPacketPayload> bundleBuilder) {
-        if (this instanceof IEntityWithComplexSpawn) {
-            bundleBuilder.accept(new AdvancedAddEntityPayload(self()));
-        }
+        // NeoForge's complex-spawn payload has no Fabric counterpart: entities that need extra spawn data send it themselves
     }
 
-    /**
-     * Copies the serialized attachments from another entity to this entity.
-     *
-     * <p>This does not trigger {@link IAttachmentHolder#syncData syncing} of the copied attachments.
-     *
-     * @param other   the entity that attachments should be copied from
-     * @param isDeath if {@code true}, only attachments with {@link AttachmentType.Builder#copyOnDeath()} set are copied;
-     *                if {@code false}, all serializable attachments are copied.
-     */
-    default void copyAttachmentsFrom(Entity other, boolean isDeath) {
-        AttachmentInternals.copyEntityAttachments(other, self(), isDeath);
+    private static boolean canStartSwimmingIn(Entity entity, InFluidPredicate<Entity> predicate) {
+        FluidType eye = com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.eyeType(entity);
+        return eye != null && predicate.test(entity, eye, entity.getEyeHeight());
     }
 }

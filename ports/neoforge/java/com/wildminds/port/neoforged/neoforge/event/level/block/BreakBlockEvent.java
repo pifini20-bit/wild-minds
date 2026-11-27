@@ -6,11 +6,8 @@
 package com.wildminds.port.neoforged.neoforge.event.level.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
 import com.wildminds.port.neoforged.neoforge.event.level.BlockEvent;

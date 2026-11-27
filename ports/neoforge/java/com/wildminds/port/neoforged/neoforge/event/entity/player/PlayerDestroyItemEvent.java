@@ -5,18 +5,9 @@
 
 package com.wildminds.port.neoforged.neoforge.event.entity.player;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
-import com.wildminds.port.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.Nullable;
 
 /**

@@ -6,7 +6,6 @@
 package com.wildminds.port.neoforged.neoforge.client.extensions;
 
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.util.TriState;
 
 public interface BlockStateModelPartExtension {

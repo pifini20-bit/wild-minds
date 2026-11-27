@@ -20,7 +20,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AdventureModePredicate;
 import net.minecraft.world.item.Item;
@@ -29,7 +28,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.FuelValues;
@@ -38,7 +36,6 @@ import net.minecraft.world.phys.AABB;
 import com.wildminds.port.neoforged.neoforge.capabilities.ItemCapability;
 import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
 import com.wildminds.port.neoforged.neoforge.event.EventHooks;
-import com.wildminds.port.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import org.jspecify.annotations.Nullable;
 
 /*

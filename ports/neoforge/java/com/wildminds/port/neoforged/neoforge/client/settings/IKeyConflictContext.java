@@ -5,7 +5,6 @@
 
 package com.wildminds.port.neoforged.neoforge.client.settings;
 
-import net.minecraft.client.KeyMapping;
 
 /**
  * Defines the context that a {@link KeyMapping} is used.

@@ -48,7 +48,7 @@ import java.util.Locale;
     this.mapColor = mapColor;
     this.nether = nether;
     // tags
-    grassBlockTag = BlockTags.create(TConstruct.getResource((nether ? "slimy_nylium/" : "slimy_grass/") + this.serializedName));
+    grassBlockTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, TConstruct.getResource((nether ? "slimy_nylium/" : "slimy_grass/") + this.serializedName));
   }
 
   public int getColor() { return color; }

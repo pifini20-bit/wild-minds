@@ -10,8 +10,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * LivingDropsEvent is fired when an Entity's death causes dropped items to appear.<br>

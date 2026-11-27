@@ -61,7 +61,7 @@ public class DataComponentIngredient implements ICustomIngredient {
 
         if (exhaustive) {
             for (var type : stack.getComponents().keySet()) {
-                if (components.getPatch(type) == null) {
+                if (components.entrySet().stream().noneMatch(e -> e.getKey() == type)) {
                     return false; // Patch does not list the component
                 }
             }
@@ -73,7 +73,7 @@ public class DataComponentIngredient implements ICustomIngredient {
         for (var entry : components.entrySet()) {
             var type = entry.getKey();
             var value = entry.getValue();
-            if (value.isEmpty() && getter.has(type) || value.isPresent() && !value.get().equals(getter.get(type))) {
+            if (value.isEmpty() && getter.get(type) != null || value.isPresent() && !value.get().equals(getter.get(type))) {
                 return false; // One of the patch entries doesn't match
             }
         }
@@ -101,7 +101,7 @@ public class DataComponentIngredient implements ICustomIngredient {
                 .<SlotDisplay>map(item -> {
                     var template = new ItemStackTemplate(item, 1, components);
                     var display = new SlotDisplay.ItemStackSlotDisplay(template);
-                    var remainder = item.value().getCraftingRemainder(template);
+                    var remainder = item.value().getCraftingRemainder(template.create());
                     if (remainder != null) {
                         SlotDisplay remainderDisplay = new SlotDisplay.ItemStackSlotDisplay(remainder);
                         return new SlotDisplay.WithRemainder(display, remainderDisplay);

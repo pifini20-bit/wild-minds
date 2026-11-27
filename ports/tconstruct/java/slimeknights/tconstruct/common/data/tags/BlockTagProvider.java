@@ -104,30 +104,30 @@ public class BlockTagProvider extends TagsProvider<Block> {
       key(Blocks.GRAY_STAINED_GLASS_PANE), key(Blocks.GREEN_STAINED_GLASS_PANE), key(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE), key(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE),
       key(Blocks.LIME_STAINED_GLASS_PANE), key(Blocks.MAGENTA_STAINED_GLASS_PANE), key(Blocks.ORANGE_STAINED_GLASS_PANE), key(Blocks.PINK_STAINED_GLASS_PANE),
       key(Blocks.PURPLE_STAINED_GLASS_PANE), key(Blocks.RED_STAINED_GLASS_PANE), key(Blocks.WHITE_STAINED_GLASS_PANE), key(Blocks.YELLOW_STAINED_GLASS_PANE));
-    this.tag(BlockTags.create(Identifier.parse("c:glass/colorless"))).add(key(TinkerCommons.clearGlass.get()));
-    this.tag(BlockTags.create(Identifier.parse("c:glass_panes/colorless"))).add(key(TinkerCommons.clearGlassPane.get()));
-    addGlass(TinkerCommons.clearStainedGlass, "glass/", tag(BlockTags.create(Identifier.parse("c:glass/stained"))));
-    addGlass(TinkerCommons.clearStainedGlassPane, "glass_panes/", tag(BlockTags.create(Identifier.parse("c:glass_panes/stained"))));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass/colorless"))).add(key(TinkerCommons.clearGlass.get()));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass_panes/colorless"))).add(key(TinkerCommons.clearGlassPane.get()));
+    addGlass(TinkerCommons.clearStainedGlass, "glass/", tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass/stained"))));
+    addGlass(TinkerCommons.clearStainedGlassPane, "glass_panes/", tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass_panes/stained"))));
     TinkerCommons.clearStainedGlassPane.forEach(pane -> silicaPanes.add(key(pane)));
 
     // impermeable for all glass
     var impermeable = tag(BlockTags.IMPERMEABLE);
-    var silicaGlass = tag(BlockTags.create(Identifier.parse("c:glass/silica")));
+    var silicaGlass = tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass/silica")));
     impermeable.add(key(TinkerCommons.clearGlass.get()), key(TinkerCommons.soulGlass.get()), key(TinkerCommons.clearTintedGlass.get()),
                     key(TinkerSmeltery.searedGlass.get()), key(TinkerSmeltery.searedSoulGlass.get()), key(TinkerSmeltery.searedTintedGlass.get()),
                     key(TinkerSmeltery.scorchedGlass.get()), key(TinkerSmeltery.scorchedSoulGlass.get()), key(TinkerSmeltery.scorchedTintedGlass.get()));
     silicaGlass.add(key(TinkerCommons.clearGlass.get()));
     TinkerCommons.clearStainedGlass.values().forEach(b -> impermeable.add(key(b)));
     TinkerCommons.clearStainedGlass.values().forEach(b -> silicaGlass.add(key(b)));
-    tag(BlockTags.create(Identifier.parse("c:glass/tinted"))).add(key(TinkerCommons.clearTintedGlass.get()));
+    tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass/tinted"))).add(key(TinkerCommons.clearTintedGlass.get()));
     // parity/materials: official 3.12.1 put soul glass in forge:glass, clear stained glass in forge:stained_glass
     // and clear/tinted glass in forge:glass/colorless and forge:glass/tinted, all of which rolled up into forge:glass.
     // NeoForge 26.1 renamed that family to c:glass_blocks and c:glass_panes, so the port's c:glass/* tags above are
     // no longer part of it. Add the same blocks to the NeoForge names so daggers and other mods treat them as glass.
-    tag(Tags.Blocks.GLASS_BLOCKS).add(key(TinkerCommons.soulGlass.get())).addTag(BlockTags.create(Identifier.parse("c:glass/stained")));
+    tag(Tags.Blocks.GLASS_BLOCKS).add(key(TinkerCommons.soulGlass.get())).addTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass/stained")));
     tag(Tags.Blocks.GLASS_BLOCKS_COLORLESS).add(key(TinkerCommons.clearGlass.get()));
     tag(Tags.Blocks.GLASS_BLOCKS_TINTED).add(key(TinkerCommons.clearTintedGlass.get()));
-    tag(Tags.Blocks.GLASS_PANES).add(key(TinkerCommons.soulGlassPane.get())).addTag(BlockTags.create(Identifier.parse("c:glass_panes/stained")));
+    tag(Tags.Blocks.GLASS_PANES).add(key(TinkerCommons.soulGlassPane.get())).addTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass_panes/stained")));
 
     // soul speed on glass
     this.tag(BlockTags.SOUL_SPEED_BLOCKS).add(key(TinkerCommons.soulGlass.get()), key(TinkerCommons.soulGlassPane.get()),
@@ -149,21 +149,21 @@ public class BlockTagProvider extends TagsProvider<Block> {
       .addOptional(ResourceKey.create(Registries.BLOCK, quarkId.apply("jasper"))).addOptional(ResourceKey.create(Registries.BLOCK, quarkId.apply("limestone"))).addOptional(ResourceKey.create(Registries.BLOCK, quarkId.apply("permafrost")))
       .addOptional(ResourceKey.create(Registries.BLOCK, quarkId.apply("shale"))).addOptional(ResourceKey.create(Registries.BLOCK, quarkId.apply("myalite")));
 
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/iron"))).add(key(Blocks.IRON_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/gold"))).add(key(Blocks.GOLD_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/copper"))).add(key(Blocks.COPPER_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/raw_iron"))).add(key(Blocks.RAW_IRON_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/raw_gold"))).add(key(Blocks.RAW_GOLD_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/raw_copper"))).add(key(Blocks.RAW_COPPER_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks"))).addTags(
-      BlockTags.create(Identifier.parse("c:storage_blocks/raw_iron")),
-      BlockTags.create(Identifier.parse("c:storage_blocks/raw_gold")),
-      BlockTags.create(Identifier.parse("c:storage_blocks/raw_copper")));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/netherite"))).add(key(Blocks.NETHERITE_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/diamond"))).add(key(Blocks.DIAMOND_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/emerald"))).add(key(Blocks.EMERALD_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/lapis"))).add(key(Blocks.LAPIS_BLOCK));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks/quartz"))).add(key(Blocks.QUARTZ_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/iron"))).add(key(Blocks.IRON_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/gold"))).add(key(Blocks.GOLD_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/copper"))).add(key(Blocks.COPPER_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/raw_iron"))).add(key(Blocks.RAW_IRON_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/raw_gold"))).add(key(Blocks.RAW_GOLD_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/raw_copper"))).add(key(Blocks.RAW_COPPER_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks"))).addTags(
+      net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/raw_iron")),
+      net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/raw_gold")),
+      net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/raw_copper")));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/netherite"))).add(key(Blocks.NETHERITE_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/diamond"))).add(key(Blocks.DIAMOND_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/emerald"))).add(key(Blocks.EMERALD_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/lapis"))).add(key(Blocks.LAPIS_BLOCK));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks/quartz"))).add(key(Blocks.QUARTZ_BLOCK));
     var builder = this.tag(TinkerTags.Blocks.ANVIL_METAL)
         // tier 3
         .addTag(TinkerMaterials.slimesteel.getBlockTag())
@@ -191,7 +191,7 @@ public class BlockTagProvider extends TagsProvider<Block> {
     // things the platform connects to on the sides
     this.tag(TinkerTags.Blocks.PLATFORM_CONNECTIONS)
       .add(key(Blocks.LEVER), key(Blocks.LADDER), key(Blocks.IRON_BARS), key(TinkerCommons.goldBars.get()), key(Blocks.TRIPWIRE_HOOK), key(Blocks.WALL_TORCH), key(Blocks.SOUL_WALL_TORCH), key(Blocks.REDSTONE_WALL_TORCH), key(Blocks.REDSTONE_WIRE))
-      .addTags(BlockTags.create(Identifier.parse("c:glass_panes")), BlockTags.BUTTONS, BlockTags.create(Identifier.parse("c:fences")), BlockTags.WALLS, BlockTags.WALL_SIGNS)
+      .addTags(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:glass_panes")), BlockTags.BUTTONS, net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:fences")), BlockTags.WALLS, BlockTags.WALL_SIGNS)
       .addOptionalTag(TagKey.create(Registries.BLOCK, Identifier.parse("architects_palette:nubs")));
 
     // copper platforms
@@ -232,11 +232,11 @@ public class BlockTagProvider extends TagsProvider<Block> {
   private void addWorld() {
     // ores
     this.tag(TinkerTags.Blocks.ORES_COBALT).add(key(TinkerWorld.cobaltOre.get()));
-    this.tag(BlockTags.create(Identifier.parse("c:ores"))).addTag(TinkerTags.Blocks.ORES_COBALT);
-    this.tag(BlockTags.create(Identifier.parse("c:ores_in_ground/netherrack"))).add(key(TinkerWorld.cobaltOre.get()));
-    this.tag(BlockTags.create(Identifier.parse("c:ore_rates/singular"))).add(key(TinkerWorld.cobaltOre.get()));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:ores"))).addTag(TinkerTags.Blocks.ORES_COBALT);
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:ores_in_ground/netherrack"))).add(key(TinkerWorld.cobaltOre.get()));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:ore_rates/singular"))).add(key(TinkerWorld.cobaltOre.get()));
     this.tag(TinkerTags.Blocks.RAW_BLOCK_COBALT).add(key(TinkerWorld.rawCobaltBlock.get()));
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks"))).addTag(TinkerTags.Blocks.RAW_BLOCK_COBALT).add(key(TinkerToolParts.fakeStorageBlock.get()));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks"))).addTag(TinkerTags.Blocks.RAW_BLOCK_COBALT).add(key(TinkerToolParts.fakeStorageBlock.get()));
 
     // allow the enderman to hold more blocks
     var endermanHoldable = this.tag(BlockTags.ENDERMAN_HOLDABLE);
@@ -674,14 +674,14 @@ public class BlockTagProvider extends TagsProvider<Block> {
     if (beacon) {
       this.tag(BlockTags.BEACON_BASE_BLOCKS).addTag(metal.getBlockTag());
     }
-    this.tag(BlockTags.create(Identifier.parse("c:storage_blocks"))).addTag(metal.getBlockTag());
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:storage_blocks"))).addTag(metal.getBlockTag());
   }
 
   /** Adds tags for a glass item object */
   private void addGlass(EnumObject<GlassColor,? extends Block> blockObj, String tagPrefix, BlockTagAppender blockTag) {
     blockObj.forEach((color, block) -> {
       blockTag.add(block);
-      this.tag(BlockTags.create(commonResource(tagPrefix + color.getSerializedName()))).add(block);
+      this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, commonResource(tagPrefix + color.getSerializedName()))).add(block);
     });
   }
 
@@ -696,9 +696,9 @@ public class BlockTagProvider extends TagsProvider<Block> {
 
     // doors
     this.tag(BlockTags.WOODEN_FENCES).add(key(object.getFence()));
-    this.tag(BlockTags.create(Identifier.parse("c:fences/wooden"))).add(key(object.getFence()));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:fences/wooden"))).add(key(object.getFence()));
     this.tag(BlockTags.FENCE_GATES).add(key(object.getFenceGate()));
-    this.tag(BlockTags.create(Identifier.parse("c:fence_gates/wooden"))).add(key(object.getFenceGate()));
+    this.tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.parse("c:fence_gates/wooden"))).add(key(object.getFenceGate()));
     this.tag(BlockTags.WOODEN_DOORS).add(key(object.getDoor()));
     this.tag(BlockTags.WOODEN_TRAPDOORS).add(key(object.getTrapdoor()));
     // redstone

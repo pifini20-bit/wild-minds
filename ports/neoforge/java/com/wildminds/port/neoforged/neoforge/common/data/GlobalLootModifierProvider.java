@@ -22,7 +22,6 @@ import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition;
 import com.wildminds.port.neoforged.neoforge.common.conditions.WithConditions;
 import com.wildminds.port.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import com.wildminds.port.neoforged.neoforge.common.loot.LootModifier;
 
 /**
  * Data Provider for the GlobalLootModifier system. See {@link LootModifier}

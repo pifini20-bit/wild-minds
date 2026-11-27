@@ -12,7 +12,6 @@ import com.wildminds.port.neoforged.neoforge.common.util.ValueIOSerializable;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import com.wildminds.port.neoforged.neoforge.fluids.IFluidTank;
 import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 /**
  * Flexible implementation of a Fluid Storage object. NOT REQUIRED.

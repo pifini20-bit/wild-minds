@@ -10,7 +10,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * Base class of the events involving entities.

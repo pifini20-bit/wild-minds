@@ -48,7 +48,7 @@ public enum SlimeType implements StringRepresentable {
     this.nether = nether;
     this.lightLevel = lightLevel;
     // tags
-    slimeballTag = ItemTags.create(commonResource("slimeball/" + this.getSerializedName()));
+    slimeballTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, commonResource("slimeball/" + this.getSerializedName()));
   }
 
   SlimeType(int color, MapColor mapColor, boolean nether) {

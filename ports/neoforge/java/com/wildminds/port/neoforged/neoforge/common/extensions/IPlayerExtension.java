@@ -8,19 +8,13 @@ package com.wildminds.port.neoforged.neoforge.common.extensions;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.wildminds.port.neoforged.neoforge.common.NeoForgeMod;
-import com.wildminds.port.neoforged.neoforge.common.util.FakePlayer;
-import com.wildminds.port.neoforged.neoforge.network.IContainerFactory;
 import org.jspecify.annotations.Nullable;
 
 public interface IPlayerExtension {

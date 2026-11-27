@@ -35,7 +35,7 @@ public record DifferenceIngredient(Ingredient base, Ingredient subtracted) imple
 
     @Override
     public boolean isSimple() {
-        return base.isSimple() && subtracted.isSimple();
+        return !base.requiresTesting() && !subtracted.requiresTesting();
     }
 
     @Override

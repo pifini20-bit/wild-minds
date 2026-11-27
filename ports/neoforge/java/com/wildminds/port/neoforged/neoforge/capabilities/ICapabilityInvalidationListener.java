@@ -5,7 +5,6 @@
 
 package com.wildminds.port.neoforged.neoforge.capabilities;
 
-import net.minecraft.server.level.ServerLevel;
 
 /**
  * A listener for block capability invalidation.

@@ -5,14 +5,8 @@
 
 package com.wildminds.port.neoforged.neoforge.event.entity.living;
 
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Player;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * LivingKnockBackEvent is fired when a living entity is about to be knocked back. <br>

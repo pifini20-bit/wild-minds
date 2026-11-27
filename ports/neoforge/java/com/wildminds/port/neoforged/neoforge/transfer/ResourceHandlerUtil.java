@@ -10,8 +10,6 @@ import java.util.function.Predicate;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Container;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.redstone.Redstone;
 import com.wildminds.port.neoforged.neoforge.transfer.resource.Resource;
 import com.wildminds.port.neoforged.neoforge.transfer.resource.ResourceStack;

@@ -5,13 +5,9 @@
 
 package com.wildminds.port.neoforged.neoforge.event.entity.living;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
-import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 
 /**
  * LivingDeathEvent is fired when an Entity dies. <br>

@@ -5,7 +5,6 @@
 
 package com.wildminds.port.neoforged.neoforge.registries.callback;
 
-import com.wildminds.port.neoforged.neoforge.registries.IRegistryExtension;
 
 /**
  * Marker interface for registry callbacks.

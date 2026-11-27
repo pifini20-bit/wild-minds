@@ -7,11 +7,8 @@ package com.wildminds.port.neoforged.neoforge.fluids.capability;
 
 import java.util.Objects;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
-import com.wildminds.port.neoforged.neoforge.fluids.IFluidTank;
 import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidResource;
-import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 /**
  * Implement this interface as a capability which should handle fluids, generally storing them in

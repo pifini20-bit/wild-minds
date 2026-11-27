@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -37,10 +36,7 @@ import com.wildminds.port.neoforged.neoforge.fluids.capability.wrappers.BucketPi
 import com.wildminds.port.neoforged.neoforge.items.IItemHandler;
 import com.wildminds.port.neoforged.neoforge.items.ItemHandlerHelper;
 import com.wildminds.port.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandler;
-import com.wildminds.port.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import com.wildminds.port.neoforged.neoforge.transfer.access.ItemAccess;
-import com.wildminds.port.neoforged.neoforge.transfer.fluid.FluidResource;
 import com.wildminds.port.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import org.jspecify.annotations.Nullable;
 

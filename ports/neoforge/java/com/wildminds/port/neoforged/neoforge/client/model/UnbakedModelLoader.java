@@ -9,10 +9,6 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.client.resources.model.cuboid.CuboidModel;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import com.wildminds.port.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import com.wildminds.port.neoforged.neoforge.client.event.ModelEvent;
 
 /**
  * A loader for custom {@linkplain UnbakedModel unbaked models}.

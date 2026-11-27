@@ -16,7 +16,6 @@
 
 package com.wildminds.port.neoforged.bus.api;
 
-import java.lang.reflect.Method;
 import java.util.function.Consumer;
 
 /**

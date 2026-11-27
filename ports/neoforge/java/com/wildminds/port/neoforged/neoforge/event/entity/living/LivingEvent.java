@@ -7,8 +7,6 @@ package com.wildminds.port.neoforged.neoforge.event.entity.living;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import com.wildminds.port.neoforged.neoforge.event.entity.EntityEvent;
 import org.jspecify.annotations.Nullable;
 

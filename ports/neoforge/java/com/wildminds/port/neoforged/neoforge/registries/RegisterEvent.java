@@ -8,7 +8,6 @@ package com.wildminds.port.neoforged.neoforge.registries;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import com.wildminds.port.neoforged.bus.api.Event;

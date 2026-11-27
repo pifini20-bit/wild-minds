@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import com.wildminds.port.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 
 /**
  * A rendering callback invoked when a block outline is about to be rendered.

@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.shared.command.argument;
 
-import com.mojang.brigadier.Message;
+import net.minecraft.server.jsonrpc.methods.Message;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.resources.Identifier;

@@ -10,11 +10,6 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import com.wildminds.port.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
-import com.wildminds.port.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import com.wildminds.port.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import com.wildminds.port.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import org.jetbrains.annotations.ApiStatus;
 

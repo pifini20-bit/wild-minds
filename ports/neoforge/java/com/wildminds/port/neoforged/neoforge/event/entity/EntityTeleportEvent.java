@@ -15,7 +15,6 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnder
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import com.wildminds.port.neoforged.bus.api.Event;
 import com.wildminds.port.neoforged.bus.api.ICancellableEvent;
 import com.wildminds.port.neoforged.fml.LogicalSide;
 import com.wildminds.port.neoforged.neoforge.common.NeoForge;

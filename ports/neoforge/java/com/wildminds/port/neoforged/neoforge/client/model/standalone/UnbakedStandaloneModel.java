@@ -5,12 +5,9 @@
 
 package com.wildminds.port.neoforged.neoforge.client.model.standalone;
 
-import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ResolvableModel;
-import com.wildminds.port.neoforged.neoforge.client.event.ModelEvent;
 
 /**
  * An unbaked {@linkplain StandaloneModelKey standalone model}.

@@ -26,6 +26,7 @@ sourceSets {
 		// stage works they are only compiled with -Ptconstruct, so the default build stays green
 		if (project.hasProperty('tconstruct')) {
 			java.srcDir 'ports/neoforge/java'
+			resources.srcDir 'ports/neoforge/resources'
 			java.srcDir 'ports/mantle/java'
 			resources.srcDir 'ports/mantle/resources'
 			resources.srcDir 'ports/mantle/generated'
@@ -45,8 +46,11 @@ sourceSets {
 			def modJsonDir = file("${buildDir}/generated/tconstruct-modjson")
 			def modJson = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json'))
 			modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
+			modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json']
 			modJsonDir.mkdirs()
 			new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
+			// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
+			new File(modJsonDir, 'wildminds.accesswidener').text = file('src/main/resources/wildminds.accesswidener').text + '\n' + file('ports/neoforge/ports.accesswidener').text
 			resources.srcDirs = [modJsonDir] + resources.srcDirs
 			resources.exclude 'META-INF/neoforge.mods.toml'
 			resources.exclude 'META-INF/accesstransformer.cfg'
@@ -56,7 +60,7 @@ sourceSets {
 }
 
 loom {
-	accessWidenerPath = file('src/main/resources/wildminds.accesswidener')
+	accessWidenerPath = project.hasProperty('tconstruct') ? file("${buildDir}/generated/tconstruct-modjson/wildminds.accesswidener") : file('src/main/resources/wildminds.accesswidener')
 	// with -Ptconstruct, the generated fabric.mod.json (with the NeoForge shim's injected interfaces) is the one Loom reads
 	if (project.hasProperty('tconstruct')) {
 		fabricModJsonPath = file("${buildDir}/generated/tconstruct-modjson/fabric.mod.json")
@@ -112,6 +116,13 @@ processResources {
 
 	filesMatching("fabric.mod.json") {
 		expand "version": version
+	}
+	// the NeoForge ports' data writes custom ingredients with NeoForge's type key; Fabric's ingredient codec reads
+	// fabric:type (the shim registers each NeoForge ingredient type as a Fabric serializer under the same id)
+	if (project.hasProperty('tconstruct')) {
+		filesMatching("data/**/*.json") {
+			filter { line -> line.replace('"neoforge:ingredient_type"', '"fabric:type"') }
+		}
 	}
 }
 

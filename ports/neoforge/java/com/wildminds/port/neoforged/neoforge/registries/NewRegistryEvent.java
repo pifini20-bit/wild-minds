@@ -7,11 +7,8 @@ package com.wildminds.port.neoforged.neoforge.registries;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
-import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.bus.api.Event;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 
@@ -31,7 +28,7 @@ import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 public class NewRegistryEvent extends Event implements IModBusEvent {
     private final List<Registry<?>> registries = new ArrayList<>();
 
-    NewRegistryEvent() {}
+    public NewRegistryEvent() {}
 
     /**
      * Creates a registry using the {@code builder} and registers it.
@@ -55,22 +52,11 @@ public class NewRegistryEvent extends Event implements IModBusEvent {
         this.registries.add(registry);
     }
 
-    void fill() {
-        ((BaseMappedRegistry<?>) BuiltInRegistries.REGISTRY).unfreeze(true);
-
+    /** Fabric's registry builder already put every created registry in BuiltInRegistries.REGISTRY. */
+    public void fill() {
         for (final var registry : this.registries) {
-            registerToRootRegistry(registry);
+            if (!BuiltInRegistries.REGISTRY.containsKey(registry.key().identifier()))
+                throw new IllegalStateException("Registry " + registry.key().identifier() + " was not created with RegistryBuilder");
         }
-
-        ((WritableRegistry<?>) BuiltInRegistries.REGISTRY).freeze();
-    }
-
-    @SuppressWarnings({ "unchecked", "rawtypes" })
-    private void registerToRootRegistry(Registry<?> registry) {
-        Identifier registryName = registry.key().identifier();
-        if (BuiltInRegistries.REGISTRY.containsKey(registryName))
-            throw new IllegalStateException("Attempted duplicate registration of registry " + registryName);
-
-        ((WritableRegistry) BuiltInRegistries.REGISTRY).register(registry.key(), registry, RegistrationInfo.BUILT_IN);
     }
 }

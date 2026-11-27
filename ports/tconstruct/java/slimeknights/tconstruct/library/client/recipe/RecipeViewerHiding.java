@@ -103,7 +103,7 @@ public final class RecipeViewerHiding {
 
   /** True when {@code c:ingots/<name>} has at least one item */
   private static boolean ingotPresent(String name) {
-    return BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(Mantle.commonResource("ingots/" + name))).iterator().hasNext();
+    return BuiltInRegistries.ITEM.getTagOrEmpty(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Mantle.commonResource("ingots/" + name))).iterator().hasNext();
   }
 
   /**

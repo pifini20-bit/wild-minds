@@ -12,7 +12,6 @@ import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.util.context.ContextMap;
-import com.wildminds.port.neoforged.neoforge.client.extensions.UnbakedModelExtension;
 
 /**
  * Base interface for unbaked models that wish to support the NeoForge-added {@code bake} method

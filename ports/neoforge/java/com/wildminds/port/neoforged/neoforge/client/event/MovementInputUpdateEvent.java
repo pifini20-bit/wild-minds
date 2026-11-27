@@ -7,9 +7,6 @@ package com.wildminds.port.neoforged.neoforge.client.event;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Player;
-import com.wildminds.port.neoforged.bus.api.Event;
-import com.wildminds.port.neoforged.fml.LogicalSide;
-import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jetbrains.annotations.ApiStatus;
 

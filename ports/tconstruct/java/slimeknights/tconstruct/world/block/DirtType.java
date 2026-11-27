@@ -37,7 +37,7 @@ public enum DirtType implements StringRepresentable {
   DirtType(ToolMaterial harvestTier, MapColor mapColor) {
     this.harvestTier = harvestTier;
     this.mapColor = mapColor;
-    this.blockTag = BlockTags.create(TConstruct.getResource("slimy_soil/" + this.serializedName));
+    this.blockTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, TConstruct.getResource("slimy_soil/" + this.serializedName));
   }
 
   public ToolMaterial getHarvestTier() { return harvestTier; }

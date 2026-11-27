@@ -20,7 +20,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
-import com.wildminds.port.neoforged.neoforge.registries.datamaps.DataMapType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -255,15 +254,6 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
     public boolean is(Holder<R> holder) {
         bind(false);
         return this.holder != null && this.holder.is(holder);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public <Z> @Nullable Z getData(DataMapType<R, Z> type) {
-        bind(false);
-        return holder == null ? null : holder.getData(type);
     }
 
     /**
