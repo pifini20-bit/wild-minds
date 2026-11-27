@@ -32,7 +32,7 @@ public final class BookFonts {
   /** Gets the alt Minecraft font (the enchanting table glyphs), as official Mantle */
   public static Font getAltFont() {
     if (altFont == null) {
-      altFont = fontOverSet(Minecraft.ALT_FONT);
+      altFont = fontOverSet(net.minecraft.resources.Identifier.withDefaultNamespace("alt"));
     }
     return altFont;
   }
@@ -40,7 +40,7 @@ public final class BookFonts {
   /** Gets the uniform version of the Minecraft font (the small unifont glyphs), as official Mantle */
   public static Font getUniformFont() {
     if (uniformFont == null) {
-      uniformFont = fontOverSet(Minecraft.UNIFORM_FONT);
+      uniformFont = fontOverSet(net.minecraft.resources.Identifier.withDefaultNamespace("uniform"));
     }
     return uniformFont;
   }

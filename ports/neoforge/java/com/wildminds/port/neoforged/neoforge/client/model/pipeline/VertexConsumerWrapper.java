@@ -68,9 +68,4 @@ public abstract class VertexConsumerWrapper implements VertexConsumer {
         return this;
     }
 
-    @Override
-    public VertexConsumer misc(VertexFormatElement element, int... values) {
-        parent.misc(element, values);
-        return this;
-    }
 }

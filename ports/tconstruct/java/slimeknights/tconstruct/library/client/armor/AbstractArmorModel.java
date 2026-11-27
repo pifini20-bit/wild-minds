@@ -75,7 +75,8 @@ public abstract class AbstractArmorModel extends Model<Unit> {
   /** Initializes the wrapper */
   public static void init() {
     // register listeners to set and clear the buffer
-    NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderLivingEvent.Pre event) -> buffer = Minecraft.getInstance().renderBuffers().bufferSource());
+    // Wild Minds: 26.2 has no global buffer source; to do: port Tinkers' armor models to the submit pipeline
+    NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderLivingEvent.Pre event) -> buffer = null);
     NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderLivingEvent.Post event) -> buffer = null);
   }
 

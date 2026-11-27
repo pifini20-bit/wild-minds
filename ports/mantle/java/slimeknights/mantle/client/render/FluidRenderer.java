@@ -50,11 +50,11 @@ public class FluidRenderer {
    * A tint with a zero alpha is made opaque; a completely empty tint is white so the texture stays visible.
    */
   public static int getFluidColor(FluidStack fluid) {
-    FluidTintSource tint = fluidModel(fluid).fluidTintSource();
+    net.minecraft.client.color.block.BlockTintSource tint = fluidModel(fluid).tintSource();
     if (tint == null) {
       return 0xFFFFFFFF;
     }
-    int color = tint.colorAsStack(fluid);
+    int color = tint instanceof FluidTintSource fluidTint ? fluidTint.colorAsStack(fluid) : tint.color(fluid.getFluid().defaultFluidState().createLegacyBlock());
     if ((color & 0xFF000000) == 0) {
       color |= 0xFF000000;
       if ((color & 0x00FFFFFF) == 0) {
@@ -380,7 +380,9 @@ public class FluidRenderer {
    * Uses the entity translucent pipeline with the block atlas texture.
    */
   public static void renderCamera(Minecraft minecraft, PoseStack poseStack, Identifier texture, float opacity, int color) {
-    VertexConsumer builder = minecraft.renderBuffers().bufferSource().getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+    // Wild Minds: 26.2 has no global buffer source to draw into here; to do: draw this overlay through the submit pipeline
+    // (Fabric HUD/world render events). Until then the submerged-in-fluid overlay is not drawn.
+    VertexConsumer builder = new com.wildminds.port.neoforged.compat.client.LegacyBuffers().getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
     TextureAtlasSprite sprite = getBlockSprite(texture);
     if (sprite == null) return;
 

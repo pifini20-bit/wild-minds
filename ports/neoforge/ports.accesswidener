@@ -1260,3 +1260,9 @@ extendable method net/minecraft/world/entity/projectile/arrow/AbstractArrow setP
 extendable method net/minecraft/world/entity/decoration/ArmorStand brokenByPlayer (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V
 extendable method net/minecraft/world/entity/decoration/ItemFrame setRotation (I)V
 extendable method net/minecraft/world/entity/decoration/ItemFrame setRotation (IZ)V
+# NeoForge's UnbakedElementsHelper bakes item mask quads with vanilla's helpers
+accessible method net/minecraft/client/resources/model/cuboid/ItemModelGenerator bakeSideFaces (Lnet/minecraft/client/resources/model/geometry/QuadCollection$Builder;Lnet/minecraft/client/resources/model/ModelBaker$Interner;Lnet/minecraft/client/renderer/block/dispatch/ModelState;Lnet/minecraft/client/resources/model/geometry/BakedQuad$MaterialInfo;)V
+accessible method net/minecraft/client/resources/model/cuboid/FaceBakery defaultFaceUV (Lorg/joml/Vector3fc;Lorg/joml/Vector3fc;Lnet/minecraft/core/Direction;)Lnet/minecraft/client/resources/model/cuboid/CuboidFace$UVs;
+# Tinkers' hotbar extras draw with the HUD's slot helper; NeoForge's spyglass overlay hook uses its texture
+accessible method net/minecraft/client/gui/Hud extractSlot (Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
+accessible field net/minecraft/client/gui/Hud SPYGLASS_SCOPE_LOCATION Lnet/minecraft/resources/Identifier;

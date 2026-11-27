@@ -18,8 +18,6 @@ import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.fml.ModList;
 import com.wildminds.port.neoforged.neoforge.client.NeoForgeRenderTypes;
 import com.wildminds.port.neoforged.neoforge.client.model.item.DynamicFluidContainerModel;
-import com.wildminds.port.neoforged.neoforge.client.model.quad.BakedColors;
-import com.wildminds.port.neoforged.neoforge.client.model.quad.BakedNormals;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 import slimeknights.tconstruct.TConstruct;
@@ -45,7 +43,7 @@ public record FluidContainerItemModel(DynamicFluidContainerModel.Unbaked delegat
     return withShaderHandModel(delegate.bake(context, transformation),
       () -> delegate.bake(new ItemModel.BakingContext(
         new FluidModelBaker(context.blockModelBaker()), context.entityModelSet(), context.sprites(),
-        context.playerSkinRenderCache(), context.missingItemModel(), context.contextSwapper(), context.pendingAnimations()), transformation),
+        context.playerSkinRenderCache(), context.missingItemModel(), context.contextSwapper()), transformation),
       () -> IrisState.SHADERS_ACTIVE.getAsBoolean());
   }
 
@@ -98,8 +96,6 @@ public record FluidContainerItemModel(DynamicFluidContainerModel.Unbaked delegat
 
   record FluidInterner(ModelBaker.Interner delegate) implements ModelBaker.Interner {
     @Override public Vector3fc vector(Vector3fc vector) { return delegate.vector(vector); }
-    @Override public BakedNormals normals(BakedNormals normals) { return delegate.normals(normals); }
-    @Override public BakedColors colors(BakedColors colors) { return delegate.colors(colors); }
 
     @Override
     public BakedQuad.MaterialInfo materialInfo(BakedQuad.MaterialInfo material) {
@@ -108,7 +104,7 @@ public record FluidContainerItemModel(DynamicFluidContainerModel.Unbaked delegat
       if (standard != type) {
         // Preserve material metadata while replacing the shader render pass.
         material = new BakedQuad.MaterialInfo(material.sprite(), material.layer(), standard,
-          material.tintIndex(), material.shade(), material.lightEmission(), material.ambientOcclusion());
+          material.tintIndex(), material.shade(), material.lightEmission());
       }
       return delegate.materialInfo(material);
     }

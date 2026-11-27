@@ -76,7 +76,6 @@ public class VanillaClientListeners {
 
     public static final Identifier WAYPOINT_STYLES = key(WaypointStyleManager.class);
 
-    public static final Identifier LEVEL_RENDERER = key(LevelRenderer.class);
 
     public static final Identifier CLOUD_RENDERER = key(CloudRenderer.class);
 

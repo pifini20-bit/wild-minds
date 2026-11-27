@@ -55,7 +55,6 @@ public final class TinkerToolParts extends TinkerModule {
                                          return TinkerToolParts.pickHead.get().withMaterialForDisplay(material);
                                        })
                                        .displayItems(TinkerToolParts::addTabItems)
-                                       .withSearchBar()
                                        .build());
 
   // repair kits

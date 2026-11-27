@@ -28,12 +28,13 @@ public final class FluidContentsTint implements ItemTintSource {
     @Override
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
         var fluid = FluidUtil.getFirstStackContained(stack);
-        FluidTintSource tintSource = Minecraft.getInstance()
+        net.minecraft.client.color.block.BlockTintSource tintSource = Minecraft.getInstance()
                 .getModelManager()
                 .getFluidStateModelSet()
                 .get(fluid.getFluid().defaultFluidState())
-                .fluidTintSource();
-        return tintSource != null ? tintSource.colorAsStack(fluid) : -1;
+                .tintSource();
+        if (tintSource == null) return -1;
+        return tintSource instanceof FluidTintSource fluidTint ? fluidTint.colorAsStack(fluid) : tintSource.color(fluid.getFluid().defaultFluidState().createLegacyBlock());
     }
 
     @Override

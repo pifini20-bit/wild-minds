@@ -76,7 +76,7 @@ public class TextDataRenderer {
       String modifiers = "";
 
       if (item.useOldColor) {
-        ChatFormatting colFormat = ChatFormatting.getByName(item.color);
+        ChatFormatting colFormat = java.util.Arrays.stream(ChatFormatting.values()).filter(f -> f.name().equalsIgnoreCase(String.valueOf(item.color))).findFirst().orElse(null);
         if(colFormat != null) {
           modifiers += colFormat;
         } else {

@@ -107,9 +107,9 @@ import static slimeknights.tconstruct.TConstruct.getResource;
 public class ToolClientEvents extends ClientEventBase {
   private static final KeyMapping.Category TCON_CATEGORY = new KeyMapping.Category(getResource("tconstruct"));
   /** Keybinding for interacting using a helmet */
-  private static final KeyMapping HELMET_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "helmet_interact"), KeyConflictContext.IN_GAME, InputConstants.getKey("key.keyboard.z"), TCON_CATEGORY);
+  private static final KeyMapping HELMET_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "helmet_interact"), InputConstants.getKey("key.keyboard.z").getType(), InputConstants.getKey("key.keyboard.z").getValue(), TCON_CATEGORY);
   /** Keybinding for interacting using leggings */
-  private static final KeyMapping LEGGINGS_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "leggings_interact"), KeyConflictContext.IN_GAME, InputConstants.getKey("key.keyboard.i"), TCON_CATEGORY);
+  private static final KeyMapping LEGGINGS_INTERACT = new KeyMapping(TConstruct.makeTranslationKey("key", "leggings_interact"), InputConstants.getKey("key.keyboard.i").getType(), InputConstants.getKey("key.keyboard.i").getValue(), TCON_CATEGORY);
 
   /** Listener to clear modifier cache */
   private static final ISafeManagerReloadListener MODIFIER_RELOAD_LISTENER = manager -> {

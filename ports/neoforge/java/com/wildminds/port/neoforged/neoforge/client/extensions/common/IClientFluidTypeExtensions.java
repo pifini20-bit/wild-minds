@@ -65,9 +65,8 @@ public interface IClientFluidTypeExtensions {
      * @param poseStack the transformations representing the current rendering position
      */
     default void renderOverlay(Minecraft mc, PoseStack poseStack, MultiBufferSource buffers) {
-        Identifier texture = this.getRenderOverlayTexture(mc);
-        if (texture != null)
-            ScreenEffectRenderer.renderFluid(mc, poseStack, buffers, texture);
+        // Wild Minds: 26.2's ScreenEffectRenderer has no fluid overlay helper and no buffer source here; to do: draw
+        // getRenderOverlayTexture through the submit pipeline
     }
 
     /**

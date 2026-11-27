@@ -55,7 +55,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   public TinkerTabsWidget(BaseTabbedScreen<?, ?> parent) {
     this.parent = parent;
 
-    var tabs = collectTabs(this.parent.getMinecraft(), this.parent.getMenu());
+    var tabs = collectTabs(net.minecraft.client.Minecraft.getInstance(), this.parent.getMenu());
 
     this.tabs = new TabsWidget(parent, TAB_ELEMENT, TAB_ELEMENT, TAB_ELEMENT, ACTIVE_TAB_L_ELEMENT, ACTIVE_TAB_C_ELEMENT, ACTIVE_TAB_R_ELEMENT);
 
@@ -104,16 +104,16 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
   }
 
   private void onNewTabSelection(BlockPos pos) {
-    Level level = this.parent.getMinecraft().level;
+    Level level = net.minecraft.client.Minecraft.getInstance().level;
 
     if (level != null) {
       BlockState state = level.getBlockState(pos);
       if (state.getBlock() instanceof ITabbedBlock) {
-        rememberMousePosition(this.parent.getMinecraft());
+        rememberMousePosition(net.minecraft.client.Minecraft.getInstance());
         TinkerNetwork.getInstance().sendToServer(new StationTabPacket(pos));
 
         // sound!
-        this.parent.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
       }
     }
   }
@@ -199,7 +199,7 @@ public class TinkerTabsWidget implements Renderable, GuiEventListener, Narratabl
 
   protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     // highlighted tooltip
-    Level world = parent.getMinecraft().level;
+    Level world = net.minecraft.client.Minecraft.getInstance().level;
     if (this.tabs.highlighted > -1 && world != null) {
       BlockPos pos = this.tabData.get(this.tabs.highlighted);
       Component title;

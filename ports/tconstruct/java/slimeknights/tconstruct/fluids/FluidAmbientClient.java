@@ -62,7 +62,7 @@ public final class FluidAmbientClient {
       wasInCustomFluid = false;
       return;
     }
-    boolean inFluid = player.getFluidInteraction().isInFluidMatching(player, (entity, type, height) -> isCustom(type) && height > 0.0);
+    boolean inFluid = com.wildminds.port.neoforged.neoforge.fluids.EntityFluids.matching(player, (entity, type, height) -> isCustom(type) && height > 0.0);
     if (inFluid && !wasInCustomFluid) {
       FluidState state = player.level().getFluidState(player.blockPosition());
       if (state.isEmpty()) {

@@ -93,7 +93,6 @@ public final class TinkerFluids extends TinkerModule {
     "fluids", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "fluids"))
                                    .icon(() -> new ItemStack(TinkerFluids.moltenIron))
                                    .displayItems(TinkerFluids::addTabItems)
-                                   .withSearchBar()
                                    .build());
 
   // basic

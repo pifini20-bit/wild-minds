@@ -234,7 +234,7 @@ public interface IClientItemExtensions {
      * @return The texture to use for scoping
      */
     default Identifier getScopeOverlayTexture(ItemStack stack) {
-        return Gui.SPYGLASS_SCOPE_LOCATION;
+        return net.minecraft.client.gui.Hud.SPYGLASS_SCOPE_LOCATION;
     }
 
     enum FontContext {

@@ -74,7 +74,7 @@ public final class FluidTextureModel extends AbstractUnbakedModel {
 
   /** Creates the dynamic block-state model used by Mantle's retextured block wrapper. */
   public DynamicBlockStateModel bakeDynamic(ModelBaker baker, ResolvedModel resolved, ModelState modelState) {
-    return new Baked(baker, resolved, modelState, SimpleModelWrapper.bake(baker, resolved, modelState));
+    return new Baked(baker, resolved, modelState, com.wildminds.port.neoforged.compat.client.Models.bake(baker, resolved, modelState));
   }
 
   public Set<String> fluids() {

@@ -26,7 +26,7 @@ public class ThrownShurikenRenderer<T extends Projectile & ToolProjectile> exten
     if (state.ageTicks < 2) return;
     poseStack.pushPose();
     poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw + 90));
-    poseStack.mulPose(Axis.ZP.rotationDegrees((state.ageTicks + state.partialTick) * 30 % 360));
+    poseStack.mulPose(Axis.ZP.rotationDegrees(state.ageInTicks * 30 % 360));
     poseStack.translate(-0.03125, -0.09375, 0);
     state.item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
     poseStack.popPose();

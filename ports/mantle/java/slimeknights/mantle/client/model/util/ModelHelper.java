@@ -150,11 +150,9 @@ public class ModelHelper {
    * Applies a vertex color to a BakedQuad.
    */
   public static net.minecraft.client.resources.model.geometry.BakedQuad withColor(net.minecraft.client.resources.model.geometry.BakedQuad quad, int color, net.minecraft.client.resources.model.ModelBaker baker) {
-    com.wildminds.port.neoforged.neoforge.client.model.quad.BakedColors bakedColors = com.wildminds.port.neoforged.neoforge.client.model.quad.BakedColors.of(color);
-    if (baker != null && baker.interner() != null) {
-      bakedColors = baker.interner().colors(bakedColors);
-    }
-    return new net.minecraft.client.resources.model.geometry.BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(), quad.materialInfo(), quad.bakedNormals(), bakedColors);
+    // Wild Minds: 26.2 quads carry no per-vertex colour (NeoForge's BakedQuad patch adds it), so the colour is not baked
+    // in here; to do: tint through Fabric's renderer API (QuadEmitter#color) where these models emit their quads
+    return quad;
   }
 
   private ModelHelper() {

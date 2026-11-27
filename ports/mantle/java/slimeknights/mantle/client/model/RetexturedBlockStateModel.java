@@ -62,7 +62,7 @@ public class RetexturedBlockStateModel implements DynamicBlockStateModel {
     this.modelState = modelState;
     this.retexturedNames = retexturedNames;
     this.elements = elements;
-    this.basePart = SimpleModelWrapper.bake(baker, model, modelState);
+    this.basePart = com.wildminds.port.neoforged.compat.client.Models.bake(baker, model, modelState);
   }
 
   @Override

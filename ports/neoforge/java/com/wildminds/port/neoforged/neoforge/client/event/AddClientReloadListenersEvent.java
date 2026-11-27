@@ -23,8 +23,10 @@ import org.jetbrains.annotations.ApiStatus;
  */
 public class AddClientReloadListenersEvent extends SortedReloadListenerEvent implements IModBusEvent {
     @ApiStatus.Internal
-    public AddClientReloadListenersEvent(ReloadableResourceManager resourceManager) {
-        super(resourceManager.getListeners(), AddClientReloadListenersEvent::lookupName);
+    public AddClientReloadListenersEvent() {
+        // Wild Minds: posted once by the client bootstrap; the listeners mods add are registered with Fabric's
+        // resource loader (vanilla's own listeners are not visible here)
+        super(java.util.List.of(), AddClientReloadListenersEvent::lookupName);
     }
 
     private static Identifier lookupName(PreparableReloadListener listener) {

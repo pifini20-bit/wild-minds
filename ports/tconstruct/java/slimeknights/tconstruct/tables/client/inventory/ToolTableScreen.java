@@ -105,13 +105,12 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
    */
   protected void renderArmorStand(GuiGraphicsExtractor graphics) {
     if (this.armorStandPreview != null) {
-      InventoryScreen.renderEntityInInventoryFollowsAngle(graphics,
-        armorStandX - armorStandScale / 2, armorStandY - armorStandScale * 2,
-        armorStandX + armorStandScale / 2, armorStandY,
-        armorStandScale, 0,
-        armorStandAngle,
-        0.43633232F,
-        this.armorStandPreview);
+      // NeoForge's renderEntityInInventoryFollowsAngle; 26.2 only has the mouse-following variant, which turns the entity
+      // by atan((center - mouse) / 40), so pick the mouse position that gives the wanted angles
+      int x1 = armorStandX - armorStandScale / 2, y1 = armorStandY - armorStandScale * 2, x2 = armorStandX + armorStandScale / 2, y2 = armorStandY;
+      float mouseX = (x1 + x2) / 2.0F - (float) Math.tan(armorStandAngle) * 40.0F;
+      float mouseY = (y1 + y2) / 2.0F - (float) Math.tan(0.43633232F) * 40.0F;
+      InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x1, y1, x2, y2, armorStandScale, 0, mouseX, mouseY, this.armorStandPreview);
 
       graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, armorStandX - 16, armorStandY - 16, 0, 184, 32, 32, 256, 256);
     }

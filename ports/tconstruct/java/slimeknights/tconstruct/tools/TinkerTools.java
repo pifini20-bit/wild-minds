@@ -168,7 +168,6 @@ public final class TinkerTools extends TinkerModule {
     "tools", () -> net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(TConstruct.makeTranslation("itemGroup", "tools"))
                                   .icon(() -> TinkerTools.pickaxe.get().getRenderTool())
                                   .displayItems(TinkerTools::addTabItems)
-                                  .withSearchBar()
                                   .build());
 
   /** Loot function type for tool add data */

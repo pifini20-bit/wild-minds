@@ -79,7 +79,7 @@ public class ConnectedBlockStateModel implements DynamicBlockStateModel {
     this.predicate = predicate;
     this.colorData = colorData;
     this.baseSlots = resolved.getTopTextureSlots();
-    this.basePart = SimpleModelWrapper.bake(baker, resolved, modelState);
+    this.basePart = com.wildminds.port.neoforged.compat.client.Models.bake(baker, resolved, modelState);
     this.partsCache[0] = this.basePart;
   }
 

@@ -100,8 +100,7 @@ public abstract class ModelEvent extends Event {
                     bakingResult.missingModels(),
                     Collections.unmodifiableMap(bakingResult.blockStateModels()),
                     Collections.unmodifiableMap(bakingResult.itemStackModels()),
-                    Collections.unmodifiableMap(bakingResult.itemProperties()),
-                    bakingResult.standaloneModels().unmodifiable());
+                    Collections.unmodifiableMap(bakingResult.itemProperties()));
             this.modelBakery = modelBakery;
         }
 

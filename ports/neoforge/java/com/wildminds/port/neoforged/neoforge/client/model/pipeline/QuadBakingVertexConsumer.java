@@ -103,10 +103,6 @@ public class QuadBakingVertexConsumer implements VertexConsumer {
         return this;
     }
 
-    @Override
-    public VertexConsumer misc(VertexFormatElement element, int... rawData) {
-        return this;
-    }
 
     @Override
     public VertexConsumer setLineWidth(float lineWidth) {
@@ -172,13 +168,10 @@ public class QuadBakingVertexConsumer implements VertexConsumer {
             throw new IllegalStateException("No item RenderType set");
         }
 
-        BakedQuad.MaterialInfo materialInfo = new BakedQuad.MaterialInfo(sprite, chunkLayer, itemRenderType, tintIndex, shade, lightEmission, ambientOcclusion);
-        BakedNormals bakedNormals = BakedNormals.of(normals[0], normals[1], normals[2], normals[3]);
-        BakedColors bakedColors = BakedColors.of(colors[0], colors[1], colors[2], colors[3]);
+        // 26.2 quads have no per-vertex normals/colours or ambient occlusion flag (NeoForge's BakedQuad patch adds them)
+        BakedQuad.MaterialInfo materialInfo = new BakedQuad.MaterialInfo(sprite, chunkLayer, itemRenderType, tintIndex, shade, lightEmission);
         if (interner != null) {
             materialInfo = interner.materialInfo(materialInfo);
-            bakedNormals = interner.normals(bakedNormals);
-            bakedColors = interner.colors(bakedColors);
         }
         BakedQuad quad = new BakedQuad(
                 positions[0],
@@ -190,9 +183,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer {
                 uvs[2],
                 uvs[3],
                 direction,
-                materialInfo,
-                bakedNormals,
-                bakedColors);
+                materialInfo);
         clear();
         return quad;
     }

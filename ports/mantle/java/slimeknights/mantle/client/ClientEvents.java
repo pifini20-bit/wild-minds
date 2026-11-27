@@ -106,7 +106,7 @@ public class ClientEvents {
 
   @SubscribeEvent
   static void clientSetup(FMLClientSetupEvent event) {
-    event.enqueueWork(() -> RegistrationHelper.forEachWoodType(Sheets::addWoodType));
+    // 26.2 finds sign and hanging sign materials for every wood type itself (NeoForge needed Sheets#addWoodType)
 
     BookLoader.registerBook(Mantle.getResource("test"), new FileRepository(Mantle.getResource("books/test")));
     MantleClientCommand.init();
@@ -132,7 +132,7 @@ public class ClientEvents {
     }
     // must not be in a screen, though chat is fine
     Minecraft minecraft = Minecraft.getInstance();
-    if (minecraft.gui.screen() != null && minecraft.screen.getClass() != ChatScreen.class) {
+    if (minecraft.gui.screen() != null && minecraft.gui.screen().getClass() != ChatScreen.class) {
       return;
     }
     // must have a hit result

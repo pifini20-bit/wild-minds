@@ -135,7 +135,7 @@ public final class TankModel extends AbstractUnbakedModel {
       TankModel tank = findTankModel(resolved);
       BlockModelRotation rotation = BlockModelRotation.get(Quadrant.fromXYAngles(quadrant(x), quadrant(y)));
       ModelState state = uvlock ? rotation.withUvLock() : rotation;
-      BlockStateModelPart base = SimpleModelWrapper.bake(baker, resolved, state);
+      BlockStateModelPart base = com.wildminds.port.neoforged.compat.client.Models.bake(baker, resolved, state);
       if (tank == null) {
         return new StaticModel(base);
       }

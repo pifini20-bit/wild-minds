@@ -48,7 +48,7 @@ public abstract class BookElement {
   }
 
   public void renderToolTip(GuiGraphicsExtractor graphics, Font fontRenderer, ItemStack stack, int x, int y) {
-    List<Component> list = stack.getTooltipLines(Item.TooltipContext.of(this.mc.level, this.mc.player), this.mc.player, this.mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
+    List<Component> list = stack.getTooltipLines(Item.TooltipContext.of(this.mc.level), this.mc.player, this.mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
     Font font = IClientItemExtensions.of(stack).getFont(stack, FontContext.TOOLTIP);
     if (font == null) {
       font = fontRenderer;
@@ -109,7 +109,7 @@ public abstract class BookElement {
     int tooltipTextWidthF = tooltipTextWidth;
     List<ClientTooltipComponent> components = needsWrap ? textLines.stream().flatMap(text -> splitLine(text, font, tooltipTextWidthF)).toList() : textLines.stream().map(text -> ClientTooltipComponent.create(text.getVisualOrderText())).toList();
     // render the tooltip
-    graphics.tooltip(font, components, mouseX, mouseY, POSITIONER, null, ItemStack.EMPTY);
+    graphics.tooltip(font, components, mouseX, mouseY, POSITIONER, null);
   }
 
   /**
