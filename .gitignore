@@ -1,0 +1,12 @@
+# Gradle / Loom
+.gradle/
+build/
+run/
+out/
+# IDEs
+.idea/
+*.iml
+.vscode/
+# Python bytecode
+__pycache__/
+*.pyc

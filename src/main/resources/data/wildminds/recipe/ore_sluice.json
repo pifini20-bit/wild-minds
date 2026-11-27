@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "I": "minecraft:iron_bars",
+    "G": "minecraft:gravel",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PIP",
+    "PGP",
+    "S S"
+  ],
+  "result": {
+    "id": "wildminds:ore_sluice"
+  }
+}

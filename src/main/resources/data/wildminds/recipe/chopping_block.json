@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "#minecraft:axes",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "A",
+    "L"
+  ],
+  "result": {
+    "id": "wildminds:chopping_block"
+  }
+}

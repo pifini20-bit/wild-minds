@@ -1,0 +1,22 @@
+{
+  "commands.wildminds.reloaded": "Wild Minds: Einstellungen neu gelesen; die Dorfbewohner in der Nähe verhalten sich nun danach",
+  "commands.wildminds.unknown": "Wild Minds hat keine Einstellung %s (oder der Wert passt nicht dazu)",
+  "commands.wildminds.value": "%s = %s",
+  "commands.wildminds.mind.none": "Kein Wesen mit eigenem Geist im Umkreis von 32 Blöcken",
+  "commands.wildminds.mind.of": "Der Geist von %s:",
+  "commands.wildminds.mind.line": "%s",
+  "commands.wildminds.mind.talking": "im Gespräch mit %s",
+  "commands.wildminds.ai.status": "Wild Minds KI: %s unter %s, Modell %s: %s",
+  "commands.wildminds.ai.checking": "Wild Minds KI: suche den Modellserver...",
+  "commands.wildminds.ai.downloading": "Wild Minds KI: lade %s herunter (Fortschritt: /wildminds ai)",
+  "block.wildminds.bread_oven": "Brotofen",
+  "block.wildminds.joinery_bench": "Hobelbank",
+  "block.wildminds.honey_extractor": "Honigschleuder",
+  "block.wildminds.ore_sluice": "Erzwaschrinne",
+  "entity.wildminds.villager.baker": "Bäcker",
+  "entity.wildminds.villager.carpenter": "Zimmermann",
+  "entity.wildminds.villager.beekeeper": "Imker",
+  "entity.wildminds.villager.miner": "Bergmann",
+  "block.wildminds.chopping_block": "Hackklotz",
+  "entity.wildminds.villager.lumberjack": "Holzfäller"
+}

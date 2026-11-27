@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "com.wildminds.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "MobAccessor",
+    "PanicGoalAccessor",
+    "RandomStrollGoalAccessor",
+    "AbstractVillagerMixin",
+    "VillagerMixin",
+    "VillagerGoalPackagesMixin",
+    "ShowTradesToPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

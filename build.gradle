@@ -1,0 +1,94 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+loom {
+	// common code in src/main, the client's (its bubbles) in src/client
+	splitEnvironmentSourceSets()
+
+	mods {
+		"wildminds" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+fabricApi {
+	// server game tests in src/gametest (mod id wildminds-test)
+	configureTests {
+		createSourceSet = true
+		modId = "wildminds-test"
+		eula = true
+		if (project.hasProperty("keepRunDir")) {
+			clearRunDirectory = false
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// FinnDog's libraries (LGPL-3.0 / CC0; installed beside Wild Minds, not bundled into it): Moog's Structure Lib (its
+	// pool accessor and pillar processor, for the workshop houses in villages and the houses villages build) and
+	// Moog's Paths (its path finder and path types, for the path a new house is joined to its village by)
+	implementation files("libs/MoogsStructureLib-fabric-26.2-3.4.2.jar")
+	implementation files("libs/MoogsPaths-fabric-26.2-1.2.0.jar")
+	// Just Enough Structures: no API is used; it runs beside Wild Minds in the client test (its structure browser shows
+	// the workshops in the villages they are found in)
+	if (project.hasProperty("withJes")) {
+		runtimeOnly files("libs/JustEnoughStructures-fabric-26.2-1.2.0.jar")
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+// Some client tests only, by class name: ./gradlew runClientGameTest -Ponly=BubbleClientTest
+if (project.hasProperty("only")) {
+	afterEvaluate {
+		tasks.named("runClientGameTest") {
+			jvmArgs "-Dwildminds.only=${project.property('only')}"
+		}
+	}
+}
+
+// One server game test (or a prefix) on request: ./gradlew runGameTest -PtestFilter=wildminds-test:herd_*
+if (project.hasProperty("testFilter")) {
+	afterEvaluate {
+		tasks.named("runGameTest") {
+			jvmArgs "-Dfabric-api.gametest.filter=${project.property('testFilter')}"
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xlint:all", "-Xlint:-classfile"]
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from("LICENSE") {
+		rename { "${it}_wildminds" }
+	}
+}

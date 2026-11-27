@@ -1,0 +1,26 @@
+{
+  "processors": [
+    {
+      "processor_type": "moogs_structures:pillar_processor",
+      "pillar_trigger_and_replacements": [
+        {
+          "trigger": {
+            "Name": "minecraft:cobblestone"
+          },
+          "replacement": {
+            "Name": "minecraft:cobblestone"
+          }
+        },
+        {
+          "trigger": {
+            "Name": "minecraft:sandstone"
+          },
+          "replacement": {
+            "Name": "minecraft:sandstone"
+          }
+        }
+      ],
+      "pillar_length": 12
+    }
+  ]
+}

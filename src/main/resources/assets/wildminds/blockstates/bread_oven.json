@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wildminds:block/bread_oven"
+    },
+    "facing=east": {
+      "model": "wildminds:block/bread_oven",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wildminds:block/bread_oven",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wildminds:block/bread_oven",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "wildminds-test",
+  "version": "1.0.0",
+  "name": "Wild Minds tests",
+  "description": "Server game tests for Wild Minds (not shipped).",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.wildminds.test.HerdTests",
+      "com.wildminds.test.PeopleTests",
+      "com.wildminds.test.SettingsTests",
+      "com.wildminds.test.DepthTests",
+      "com.wildminds.test.ChatTests",
+      "com.wildminds.test.AiTests",
+      "com.wildminds.test.JobTests",
+      "com.wildminds.test.VillageTests"
+    ],
+    "fabric-client-gametest": [
+      "com.wildminds.test.client.BubbleClientTest",
+      "com.wildminds.test.client.JobsClientTest",
+      "com.wildminds.test.client.VillageClientTest"
+    ],
+    "main": [
+      "com.wildminds.test.QuietWorld"
+    ]
+  },
+  "mixins": [
+    "wildminds-test.mixins.json"
+  ]
+}
