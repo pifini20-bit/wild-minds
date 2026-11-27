@@ -12,17 +12,21 @@ import net.minecraft.world.level.gamerules.GameRules;
  * <p>Nor does any test want a coronation it did not ask for: the arenas stand close together, so a bell in one gathers
  * the villagers of others into a town, which would crown one of them and call the rest to the bell. Only the settlements
  * the crown's own tests name may be capitals. Nor a house it did not ask for: every bell of the (bedless) arenas would
- * vote for one for its homeless; only the bells the growth tests name vote of their own accord.
+ * vote for one for its homeless; only the bells the growth tests name vote of their own accord. Nor border posts it did
+ * not ask for: only the settlements the territory tests name set them.
  */
 public final class QuietWorld implements ModInitializer {
    @Override
    public void onInitialize() {
       com.wildminds.village.Crown.ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
       com.wildminds.village.Growth.ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
+      com.wildminds.village.Land.POSTS_ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
       ServerLifecycleEvents.SERVER_STARTED.register(server -> {
          server.overworld().getGameRules().set(GameRules.SPAWN_MOBS, false, server);
          // (the test world is kept from one run to the next: what was being built in it last time is forgotten)
          com.wildminds.village.Growth.forgetAll(server.overworld());
+         com.wildminds.village.Land.forgetAll(server.overworld());
+         com.wildminds.village.Realm.forgetAll(server.overworld());
       });
    }
 }

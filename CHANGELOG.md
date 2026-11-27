@@ -191,3 +191,22 @@ Wild Minds 2.2.0 (`release/wildminds-2.2.0.jar`). Bloxelizer couldn't be used fr
   - In the tests, the village-life client test spawned its armourer inside the wall behind its blast furnace.
 - **Tests:** 66 server game tests (three new: the library read and in the village pools; a capital's hall then a town's tavern; a workshop for a missing trade with a traveller). The full suite passed in most runs. Failures were the long-standing AI-model test flake, and one run where the test harness stalled with tests never started (also seen once in 2.1).
   - Four test builds, one per format, are written by `tools/fixtures.py` and imported into the test resources only. They're not in the mod.
+
+## 2.3.0
+
+**Asked:** "In the mean time work I territorys" (while the Bloxelizer builds are made)
+
+Wild Minds 2.3.0 (`release/wildminds-2.3.0.jar`): territories (`village/Land`).
+
+- **Land:** each settlement holds land around its bell by its size (3, 5, 7 or 10 chunks for a hamlet, village, town or city; `villages.landSize`).
+  - Where lands meet, each holds what's nearer its bell. Land reaches 48 blocks up and down.
+  - A kingdom's land is its settlements'. Everything about "which settlement is this" (titles, people, the crown, the ledger) now goes by land.
+- **Crossing:** players are told above the hotbar when they cross into another kingdom, out into the wild, or onto their own plot.
+- **Border posts:** where a road leaves a settlement's land, a fence post in its kingdom's wood with a banner in its kingdom's colour (`villages.borderPosts`).
+- **Vandals:** a settlement's people mind their buildings being broken in front of them: they tell the player off and think less of them. The third time, the whole settlement holds the player a vandal, and its golems may turn on them too. Not on the player's own plot, and not creative-mode players.
+- **Plots:** a player buys a chunk of a settlement's land in chat, away from where its people live, for emeralds (`villages.plotPrice`; more in towns, cities and capitals, half for knights). It's theirs to build on, and it's saved with the world.
+- **Asking:** villagers answer "whose land is this?" and "where's the border?". `/wildminds land` (anyone) says where you are; `/wildminds kingdoms` lists land sizes.
+- **Tests:** 71 server game tests (five new) and nine client tests (one new: the border post, crossing into another kingdom, leaving for the wild, `/wildminds land`).
+  - The test world now forgets old settlements at start, and the growth tests clear theirs.
+  - Border posts are set only by the tests that ask for them.
+  - The family client test's smith now gets a name no villager nearby shares. Two were once both Ulric, and the nearer one was handed the iron.

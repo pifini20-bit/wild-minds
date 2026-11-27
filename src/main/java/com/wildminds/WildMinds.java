@@ -40,6 +40,13 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.smithing.Smithing.init();
       com.wildminds.job.Jobs.init();
       com.wildminds.village.Growth.init();
+      com.wildminds.village.Land.init();
+      // territories: a village's people mind its buildings being broken
+      net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
+         if (world instanceof net.minecraft.server.level.ServerLevel level && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.wildminds.village.Land.broke(level, sp, pos, state);
+         }
+      });
       com.wildminds.net.Net.register();
       com.wildminds.job.Counter.register();
       com.wildminds.job.Apprentices.init();
@@ -108,6 +115,7 @@ public final class WildMinds implements ModInitializer {
             // (anyone: who is who in the village near them, and what they are about)
             .then(Commands.literal("village").executes(ctx -> com.wildminds.job.Ledger.show(ctx.getSource())))
             .then(Commands.literal("kingdoms").executes(ctx -> com.wildminds.village.Realm.list(ctx.getSource())))
+            .then(Commands.literal("land").executes(ctx -> com.wildminds.village.Land.show(ctx.getSource())))
             .then(Commands.literal("ai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                .executes(WildMinds::aiStatus)
                .then(Commands.literal("check").executes(ctx -> {

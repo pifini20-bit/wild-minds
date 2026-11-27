@@ -194,6 +194,33 @@ public final class Realm {
       return true;
    }
 
+   /** Tests: a settlement of {@code k} founded at {@code bell}, whatever the land (another bell of a settlement near is of it). */
+   public static Settlement foundAs(ServerLevel level, BlockPos bell, Kingdom k) {
+      Settlement s = found(level, bell);
+      if (s.realm() == k) {
+         return s;
+      }
+
+      Settlement as = new Settlement(s.id(), s.bell(), s.name(), k.key, s.founded(), s.rank());
+      List<Settlement> all = new ArrayList<>(settlements(level));
+      all.replaceAll(o -> o.id().equals(s.id()) ? as : o);
+      save(level, all, saved(level).courts());
+      return as;
+   }
+
+   /** Tests: every settlement and court of the world forgotten (the test world is kept from one run to the next). */
+   public static void forgetAll(ServerLevel level) {
+      save(level, List.of(), List.of());
+      IN.clear();
+   }
+
+   /** Tests: the settlement {@code id} forgotten. */
+   public static void unfound(ServerLevel level, UUID id) {
+      List<Settlement> all = new ArrayList<>(settlements(level));
+      all.removeIf(o -> o.id().equals(id));
+      save(level, all, saved(level).courts());
+   }
+
    /** Tests: {@code id}'s size set to {@code rank} (as if counted so). */
    public static void rank(ServerLevel level, UUID id, String rank) {
       List<Settlement> all = new ArrayList<>(settlements(level));
@@ -271,8 +298,12 @@ public final class Realm {
       return saved(level).settlements();
    }
 
-   /** The settlement about {@code pos} (within its reach), or null. */
+   /** The settlement whose land {@code pos} is in ({@link Land}; without territories, the nearest within its reach), or null. */
    public static @Nullable Settlement at(ServerLevel level, BlockPos pos) {
+      if (Land.on()) {
+         return Land.at(level, pos);
+      }
+
       Settlement best = null;
       double bestD = REACH * REACH;
       for (Settlement s : settlements(level)) {
@@ -388,6 +419,16 @@ public final class Realm {
          if (t % 20 == 0) {
             for (ServerPlayer p : level.players()) {
                enter(level, p);
+               Land.cross(level, p);
+            }
+         }
+
+         if (t % 600 == 300) {
+            // border posts, where roads leave the settlements' lands (as far as they are loaded)
+            for (Settlement s : settlements(level)) {
+               if (live(level, s.bell())) {
+                  Land.posts(level, s);
+               }
             }
          }
       }
@@ -491,7 +532,8 @@ public final class Realm {
          List<String> names = new ArrayList<>();
          for (Settlement s : all) {
             if (s.realm() == k) {
-               names.add(s.name() + " (" + (Crown.isCapital(level, s) ? "capital, " : "") + s.size() + ")");
+               names.add(s.name() + " (" + (Crown.isCapital(level, s) ? "capital, " : "") + s.size() + (Land.on() ? ", " + Land.chunks(level, s) + " chunks of land"
+                  : "") + ")");
             }
          }
 
@@ -527,6 +569,7 @@ public final class Realm {
    /** Tests: forgets where players were. */
    public static void forget(ServerPlayer p) {
       IN.remove(p.getUUID());
+      Land.forget(p);
    }
 
    static Optional<UUID> opt(@Nullable UUID id) {

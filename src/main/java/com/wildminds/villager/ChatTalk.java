@@ -159,6 +159,11 @@ public final class ChatTalk {
             realm = com.wildminds.village.Crown.heard((ServerLevel)v.level(), v, p, norm);
          }
 
+         if (realm == null) {
+            // whose land this is, how far it reaches; a plot of it, bought
+            realm = com.wildminds.village.Land.heard((ServerLevel)v.level(), v, p, norm);
+         }
+
          if (realm != null) {
             PENDING.add(new Pending(v, p, realm, now + 15L + Math.min(30L, realm.length() / 3L)));
             s.history.add(new LocalModel.Line("user", text));

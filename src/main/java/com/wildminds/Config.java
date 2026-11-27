@@ -49,6 +49,18 @@ public final class Config {
        */
       public boolean library = true;
       /**
+       * Territories: each settlement holds land about its bell, more as it grows (a hamlet 3 chunks each way, a village 5,
+       * a town 7, a city 10); players crossing are told; its people mind their buildings being broken; plots of it are for
+       * sale.
+       */
+      public boolean territories = true;
+      /** Where a road leaves a settlement's land, a border post: a fence post with a banner of its kingdom. */
+      public boolean borderPosts = true;
+      /** How far settlements' lands reach (1 as made; 2 twice as far). */
+      public double landSize = 1.0;
+      /** What a plot of a village's land costs, in emeralds (more in a town or a city, and in the capital; half for a knight). */
+      public int plotPrice = 6;
+      /**
        * A villager whose work calls for a station its workshop lacks (a furnace, an anvil, water...) builds one by its
        * workstation, in a village, from materials its village's suppliers bring.
        */

@@ -114,6 +114,7 @@ public class LibraryTests {
          VillageTests.clearHouse(level, site, 9);
       }
 
+      VillageTests.unsettle(level, bell);
       level.setBlock(bell, Blocks.AIR.defaultBlockState(), 3);
       for (int i = 0; i < people.size() + 2; i++) {
          BlockPos head = helper.absolutePos(new BlockPos(-3 + 2 * i, a.y + 1, -4));

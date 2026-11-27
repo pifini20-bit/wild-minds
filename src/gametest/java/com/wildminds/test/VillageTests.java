@@ -113,6 +113,15 @@ public class VillageTests {
       }
    }
 
+   /** The settlement of {@code bell} forgotten (so no test after finds it, its land in their way). */
+   static void unsettle(ServerLevel level, BlockPos bell) {
+      for (com.wildminds.village.Realm.Settlement s : com.wildminds.village.Realm.settlements(level)) {
+         if (s.bell().closerThan(bell, 32.0)) {
+            com.wildminds.village.Realm.unfound(level, s.id());
+         }
+      }
+   }
+
    /** The house built at {@code site} taken down again (its beds and all), so no other test finds it. */
    static void clearHouse(ServerLevel level, BlockPos site) {
       clearHouse(level, site, 6);
@@ -210,6 +219,7 @@ public class VillageTests {
 
          clearHouse(level, site[0]);
          people.forEach(net.minecraft.world.entity.Entity::discard);
+         unsettle(level, bell);
          level.setBlock(bell, Blocks.AIR.defaultBlockState(), 3);
          level.setBlock(helper.absolutePos(new BlockPos(4, a.y + 1, -4)), Blocks.AIR.defaultBlockState(), 3);
          wall(level, helper.absolutePos(new BlockPos(0, a.y, 0)), 30, false);
@@ -296,6 +306,7 @@ public class VillageTests {
 
          people.forEach(net.minecraft.world.entity.Entity::discard);
          clearHouse(level, site[0]);
+         unsettle(level, bell);
          level.setBlock(bell, Blocks.AIR.defaultBlockState(), 3);
          level.setBlock(block, Blocks.AIR.defaultBlockState(), 3);
          wall(level, helper.absolutePos(new BlockPos(0, a.y, 0)), 30, false);

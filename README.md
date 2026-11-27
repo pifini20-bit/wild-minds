@@ -10,6 +10,39 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## Territories (2.3)
+
+**Land.** Every settlement holds land around its bell, and more as it grows:
+- About three chunks out for a hamlet, five for a village, seven for a town and ten for a city.
+- Where two settlements' lands meet, the border runs between them: each holds what's nearer its own bell.
+- A kingdom's land is all its settlements' land. Between kingdoms is the wild.
+- Land reaches about 48 blocks up and down from the bell. Below or above that, it's another layer of the world.
+
+**Crossing.** Coming into a settlement's land shows its name and kingdom, as before ("Hayhollow / A village of the Kingdom of Aldermere"). The text above your hotbar also tells you when you cross:
+- over a border ("Over the border, into the Kingdom of Thornwald");
+- out of the settled lands ("Leaving Hayhollow's land: the wild");
+- onto a plot of your own ("Your land, in Hayhollow").
+
+**Border posts.** Where a road leaves a settlement's land, it puts up a border post beside the road: a fence post in its kingdom's wood with a banner in its kingdom's colour.
+- The colours are yellow for Aldermere, green for Thornwald, light blue for Whitecrest, orange for Sunreach and red for Ambervale.
+- A map marks the banner like any other.
+- A post goes up only where the road and its surroundings are loaded, and only one per crossing. As a settlement grows, new posts go up at its new edge, and the old ones stay.
+
+**Vandals.** A settlement's people mind their buildings:
+- Break part of the village's houses, workshops or fittings near its homes, workplaces or bell (not its fields or the wild) where its people can see you, and they tell you off and think less of you.
+- Do it three times and the whole settlement holds you a vandal ("Vandal! Get out of Hayhollow!"). Everyone there thinks much worse of you, and its iron golems may turn on you too, as the game has it.
+- Creative-mode players aren't counted.
+
+**Plots.** You can buy a plot of a settlement's land from any of its people who thinks well enough of you. Stand on the chunk you want, away from their houses, and ask "can I buy some land here?":
+- **Price:** they name it, 6 emeralds by default. It's more in a town or a city, more again in the capital, and half price for a knight of the kingdom.
+- **Buying:** say "deal" and it's yours, and everyone near hears it.
+- **Using it:** build and dig there as you like; nobody minds.
+- **Who can't buy:** a villager who dislikes you won't sell, and nobody sells the chunks where people live.
+
+**Asking.** Villagers answer "whose land is this?" (theirs, a player's plot, or nobody's) and "where's the border?" (how far their land reaches, and which kingdoms lie beyond). `/wildminds land` (open to everyone) tells you whose land you're in, its size, how far its edge is, and whose plot it is. In the wild, it tells you the nearest settlement and which way. `/wildminds kingdoms` lists each settlement's land in chunks.
+
+Turn territories off with `villages.territories` (settlements then reach 80 blocks from their bell, as before), or just the posts with `villages.borderPosts`. Change how far land reaches with `villages.landSize`, and the price of a plot with `villages.plotPrice`.
+
 ## Structure library (2.2)
 
 Wild Minds now has a library of buildings made outside the game: in a builder like Bloxelizer, with a schematic mod, or with structure blocks. Villages use them:
@@ -490,6 +523,10 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `villages.workshopWeight` | `2` | How often a workshop is chosen for a house (the game's own houses weigh 2 or 3) |
 | `villages.growth` | `true` | Villages vote to build a house when they need a worker, build it, and a newcomer arrives |
 | `villages.buildSpeed` | `1.0` | How fast a house goes up |
+| `villages.territories` | `true` | Settlements hold land, more as they grow; crossings are told; its people mind their buildings; plots of it are for sale |
+| `villages.borderPosts` | `true` | Where a road leaves a settlement's land, a border post with its kingdom's banner |
+| `villages.landSize` | `1.0` | How far settlements' lands reach (2: twice as far) |
+| `villages.plotPrice` | `6` | What a plot of a village's land costs, in emeralds |
 | `villages.library` | `true` | The structure library: its homes and workshops in new villages; growing villages build its homes, workshops for missing trades, town buildings and a capital's hall |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
@@ -507,7 +544,7 @@ The dialogue is in English. The status tags show professions in the player's own
 
 ## Commands
 
-All of these need operator rights except `/wildminds village` and `/wildminds kingdoms`.
+All of these need operator rights except `/wildminds village`, `/wildminds kingdoms` and `/wildminds land`.
 
 - `/wildminds get <setting>`: show one setting, for example `/wildminds get villagers.mode`.
 - `/wildminds set <setting> <value>`: change one setting and save it. Examples:
@@ -515,6 +552,7 @@ All of these need operator rights except `/wildminds village` and `/wildminds ki
   - `/wildminds set animals.mobs minecraft:cow,minecraft:sheep`
 - `/wildminds reload`: read the file again after editing it by hand.
 - `/wildminds village` (anyone): the villagers near you, their jobs, work, materials and orders.
+- `/wildminds land` (anyone): whose land you're in, its size and how far its edge is, and whose plot it is; in the wild, the nearest settlement.
 - `/wildminds kingdoms` (anyone): every kingdom, its settlements and capital, its Sovereign, Hand, Commander and knights.
 - `/wildminds mind`: show the mind of the nearest creature that has one: its personality, what it is doing, how strongly it wants each thing, its needs, how afraid it is and how much of that fear came from its herd, and how it feels about each creature it knows.
 
@@ -522,7 +560,7 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build`. That also runs the 66 server game tests, which cover:
+The project builds on its own with `./gradlew build`. That also runs the 71 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
@@ -534,10 +572,11 @@ The project builds on its own with `./gradlew build`. That also runs the 66 serv
 - the counter's options: leather dyed, wool, a bed and a shield coloured, a name engraved; prices with your materials, a master's care and an enchantment; requests cleaned to what can be done; an order made from the player's own iron (taken, and all given back when called off), enchanted no higher than the villager can (Sharpness II asked as V from a journeyman), made without waiting on anyone, and collected with its enchantment, engraving and maker's mark;
 - village life: an armourer with no anvil or water builds both by its blast furnace from its own iron; a child watches a worker and learns its trade, a grown child who watched long enough takes up the trade as a journeyman with a journeyman's trades, and a novice working by a master rises a level; on market day a baker sets up a stall by the bell, sells a quarter cheaper, and a wandering trader buys from it;
 - families, meals and requests: two good friends court and marry at the bell (a neighbour comes to the wedding), share a family name, and say to whom when asked; a baby born to two villagers knows them as its parents, takes their name, and its parents run to it when it is hurt and are angry with whoever did it; meals eat into the baker's shelf, a bare shelf leaves a villager hungry until it is fed; a smith short of iron nobody brings asks for exactly what its order needs, takes it when handed it, and pays;
+- territories: a hamlet's land reaches 40 blocks but not 75, nor 60 blocks above it; grown into towns, two settlements 150 blocks apart meet, each holding what's nearer its bell; a player crossing over the border into another kingdom, and out into the wild, is told so; where a road leaves a hamlet's land, one border post stands (a banner on a fence post) at its edge, and a second survey sets no more; a player breaking a village's wall is thought the worse of, and on the third time held a vandal, but not on a plot of their own; a player buys a plot in chat (a price named, "deal", the emeralds paid, the plot theirs), but can't buy where the village lives;
 - the structure library, with four test builds (`tools/fixtures.py` writes them as a builder would export them, one in each format the importer reads, and runs them through it; they're only in the tests): it's read, each build made in all five styles (sandstone in the desert) with its doorstep joined to the streets; its homes and workshops are among the game's village houses, its town and capital buildings aren't; a capital builds its Sovereign the hall, then, a town, its tavern, and then wants for nothing more; a village of five with nobody of a trade builds that trade's workshop, with its workstation in it, and a traveller comes for the work;
 - natural progress: a novice baker gets better by baking, with no trade at all, rises to apprentice the game's own way (it glows, has an apprentice's trades and remembers it), and doesn't rise again the same day however much more it knows; a toolsmith with its shelf full works a practice piece between jobs and is the better for it, with nothing added to its shelf; newlyweds with no home get one built, by a carpenter who waits for the lumberjack's wood, with the couple lending a hand, and move in, each to a bed of it (a second bed put in for them);
 - settlements and the crown: a bell is a named settlement of its land's kingdom (a hamlet, village, town or city by how many live there), another bell of the same town is of it and a far one is not, a player coming in is shown it, and its villagers say where they live; a capital of seven crowns its master smith Sovereign at the bell with a Hand and a Commander, its status tag says so, anyone says who rules, a stranger asking to be knighted is told to serve first while a friend of the crown is knighted and pays less after, and when the Sovereign dies the Hand is crowned and a market day decreed opens the capital's market;
 - villages: each village style's houses include the five workshops; a workshop placed over a drop stands on its stone footings carried down to the ground; a village with a spare workstation, nobody jobless and no spare bed votes, builds a cottage with its door toward the bell, lays a path to it, and a newcomer comes;
 - the local model, against a stand-in server: through Ollama it answers as itself and its follow request is acted on, a missing model is downloaded, an OpenAI-style server is asked the right way with its key, and with no server it answers in its own words.
 
-The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the five new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid; then it watches a lumberjack fell a tree and carry the wood to a carpenter. The third places real plains villages until one has a workshop among its houses and photographs it, then watches a village vote, build a cottage and lay a road to it, and welcome a newcomer. The fourth right-clicks a journeyman toolsmith and checks its counter opens. It chooses an iron pickaxe (price, time, materials and steps) and a diamond one (greyed, needing an expert), orders two iron pickaxes, and watches the counter light each step as it is worked. The smith has a furnace, an anvil and a water cauldron by its smithing table, and the test photographs it at the anvil, not making do, collects both pickaxes at the counter, and checks that a sneaking right-click opens the classic trades. It also photographs the counter's options (a master's care, an enchantment, an engraving) and the details with them. The fifth sets up a market day around a bell, where a baker and a toolsmith take their stalls and a wandering trader comes to buy. Then a child watches one of them back at work, and an armourer with only a blast furnace builds an anvil and a water cauldron against its wall. The sixth watches two good friends wed at the bell, with hearts, vows and the chat announcement, then a lunch eaten from the baker's shelf. Last, a smith asks the player for iron, and the player hands it over in real chat and is paid. The seventh walks the player into a settlement and photographs its name and kingdom on screen, then waits for its townsfolk to crown their master smith Sovereign at the bell. The player, well thought of, asks "Your Majesty, will you knight me?" in real chat and is knighted, and `/wildminds kingdoms` lists the court. The eighth watches a novice baker rise to apprentice by its own baking and shows the ledger. Then newlyweds with no home get one: the village votes, the carpenter builds it with wood the lumberjack brings and neighbours lend a hand, and the couple move in. Last, the settlement grows into a town (fireworks, cheering, and "A town of the Kingdom of Aldermere" on coming back). The third test also passes with Just Enough Structures loaded (`-PwithJes`). In two of those runs, though, the test harness deadlocked while closing the world after every check had passed, so the normal run leaves Just Enough Structures out.
+The client tests (`xvfb-run -a ./gradlew runClientGameTest`): the first puts villagers and animals in front of the player, has them speak, shout, think and show marks, and checks the status tag of a villager being looked at. It then waits for two villagers to fall into conversation, types two messages to a villager in real chat and checks the answers, and saves screenshots of each stage. The second shows the five new jobs at their workstations, then orders an iron sword from a weaponsmith in real chat, watches it being forged, and checks the sword arrives and the emeralds were paid; then it watches a lumberjack fell a tree and carry the wood to a carpenter. The third places real plains villages until one has a workshop among its houses and photographs it, then watches a village vote, build a cottage and lay a road to it, and welcome a newcomer. The fourth right-clicks a journeyman toolsmith and checks its counter opens. It chooses an iron pickaxe (price, time, materials and steps) and a diamond one (greyed, needing an expert), orders two iron pickaxes, and watches the counter light each step as it is worked. The smith has a furnace, an anvil and a water cauldron by its smithing table, and the test photographs it at the anvil, not making do, collects both pickaxes at the counter, and checks that a sneaking right-click opens the classic trades. It also photographs the counter's options (a master's care, an enchantment, an engraving) and the details with them. The fifth sets up a market day around a bell, where a baker and a toolsmith take their stalls and a wandering trader comes to buy. Then a child watches one of them back at work, and an armourer with only a blast furnace builds an anvil and a water cauldron against its wall. The sixth watches two good friends wed at the bell, with hearts, vows and the chat announcement, then a lunch eaten from the baker's shelf. Last, a smith asks the player for iron, and the player hands it over in real chat and is paid. The seventh walks the player into a settlement and photographs its name and kingdom on screen, then waits for its townsfolk to crown their master smith Sovereign at the bell. The player, well thought of, asks "Your Majesty, will you knight me?" in real chat and is knighted, and `/wildminds kingdoms` lists the court. The eighth watches a novice baker rise to apprentice by its own baking and shows the ledger. Then newlyweds with no home get one: the village votes, the carpenter builds it with wood the lumberjack brings and neighbours lend a hand, and the couple move in. Last, the settlement grows into a town (fireworks, cheering, and "A town of the Kingdom of Aldermere" on coming back). The ninth sets two hamlets of two kingdoms a road apart and photographs the border post where the road leaves the first one's land. It then crosses over the border (told "Over the border, into the Kingdom of Thornwald"), goes off into the wild ("Leaving Haybury's land: the wild"), and runs `/wildminds land` back home. The third test also passes with Just Enough Structures loaded (`-PwithJes`). In two of those runs, though, the test harness deadlocked while closing the world after every check had passed, so the normal run leaves Just Enough Structures out.

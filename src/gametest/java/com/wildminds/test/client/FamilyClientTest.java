@@ -134,6 +134,16 @@ public class FamilyClientTest implements FabricClientGameTest {
                .getOrThrow(VillagerProfession.WEAPONSMITH)).withLevel(2));
             v.setVillagerXp(20);
             v.setPersistenceRequired();
+            // a name nobody about shares (names come from the UUID; two Ulrics, and the nearer would be handed the iron)
+            java.util.Set<String> taken = new java.util.HashSet<>();
+            for (Villager o : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(feet).inflate(96.0))) {
+               taken.add(com.wildminds.villager.Names.of(o));
+            }
+
+            while (taken.contains(com.wildminds.villager.Names.of(v))) {
+               v.setUUID(java.util.UUID.randomUUID());
+            }
+
             level.addFreshEntity(v);
             Work.of(v).orders().add(new Work.Order(java.util.UUID.randomUUID(), "Player0", "iron_sword", 1, 0, 3, 0));
             return v.getId();
