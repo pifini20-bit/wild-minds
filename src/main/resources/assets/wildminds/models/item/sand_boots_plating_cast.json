@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wildminds:item/sand_boots_plating_cast"
+  }
+}

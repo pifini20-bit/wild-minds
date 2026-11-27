@@ -116,10 +116,13 @@ public class Smeltery extends SmithyEntity implements net.minecraft.world.Contai
 
    // ---- its walls
 
+   /** What a smeltery may be walled and floored with (a block tag: data packs and other mods can add to it). */
+   static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> WALLS = net.minecraft.tags.TagKey.create(
+      net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("wildminds", "smeltery_walls"));
+
    static boolean seared(BlockState s) {
       Smithy k = Smithy.of(s);
-      return s.is(Smithing.SEARED_BRICKS) || s.is(Smithing.SEARED_STONE) || s.is(Smithing.SEARED_COBBLE) || s.is(Smithing.SEARED_GLASS)
-         || k == Smithy.CONTROLLER || k == Smithy.TANK || k == Smithy.DRAIN;
+      return s.is(WALLS) || k == Smithy.CONTROLLER || k == Smithy.TANK || k == Smithy.DRAIN;
    }
 
    /** Looks at its walls afresh: whether it is whole, how big inside, where its tanks and drains are. */

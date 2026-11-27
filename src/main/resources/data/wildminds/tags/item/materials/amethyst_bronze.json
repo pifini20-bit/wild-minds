@@ -1,0 +1,9 @@
+{
+  "values": [
+    "wildminds:amethyst_bronze_ingot",
+    {
+      "id": "#c:ingots/amethyst_bronze",
+      "required": false
+    }
+  ]
+}

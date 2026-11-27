@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "wildminds:block/seared_paver",
+    "top": "wildminds:block/seared_paver",
+    "side": "wildminds:block/seared_paver"
+  }
+}

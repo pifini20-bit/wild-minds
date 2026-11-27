@@ -33,8 +33,24 @@ public enum Molten {
    DEBRIS("debris", 0x6E4A3E, 1100, Blocks.DYED_TERRACOTTA.brown(), null),
    CLAY("clay", 0xA4A8B8, 500, Blocks.CLAY, null),
    BLOOD("blood", 0x8E1414, 300, Blocks.CONCRETE.red(), null),
-   OBSIDIAN("obsidian", 0x2A1E3E, 1000, Blocks.OBSIDIAN, null),
-   QUARTZ("quartz", 0xEDE6DC, 900, Blocks.QUARTZ_BLOCK, null);
+   OBSIDIAN("obsidian", 0x2A1E3E, 1000, Blocks.OBSIDIAN, Material.OBSIDIAN),
+   QUARTZ("quartz", 0xEDE6DC, 900, Blocks.QUARTZ_BLOCK, null),
+   // other mods' metals, melted from their items by the common tags
+   TIN("tin", 0xB8C8D0, 525, Blocks.CONCRETE.lightGray(), Material.TIN),
+   SILVER("silver", 0xCFE2EC, 790, Blocks.CONCRETE.white(), Material.SILVER),
+   LEAD("lead", 0x55577A, 630, Blocks.CONCRETE.gray(), Material.LEAD),
+   NICKEL("nickel", 0xC2BC8E, 950, Blocks.CONCRETE.yellow(), Material.NICKEL),
+   ALUMINUM("aluminum", 0xD0D8DC, 525, Blocks.CONCRETE.white(), Material.ALUMINUM),
+   ZINC("zinc", 0xAFBDA8, 520, Blocks.CONCRETE.lime(), Material.ZINC),
+   PLATINUM("platinum", 0xA8D8EC, 1100, Blocks.CONCRETE.lightBlue(), Material.PLATINUM),
+   OSMIUM("osmium", 0x96ACC2, 1050, Blocks.CONCRETE.lightBlue(), Material.OSMIUM),
+   URANIUM("uranium", 0x62B842, 900, Blocks.CONCRETE.lime(), Material.URANIUM),
+   COBALT("cobalt", 0x2A66CC, 1000, Blocks.CONCRETE.blue(), Material.COBALT),
+   BRONZE("bronze", 0xD0904A, 700, Blocks.CONCRETE.orange(), Material.BRONZE),
+   BRASS("brass", 0xE0BA52, 650, Blocks.CONCRETE.yellow(), Material.BRASS),
+   ELECTRUM("electrum", 0xEEDC82, 700, Blocks.CONCRETE.yellow(), Material.ELECTRUM),
+   INVAR("invar", 0xAEB8AC, 900, Blocks.CONCRETE.lightGray(), Material.INVAR),
+   CONSTANTAN("constantan", 0xDC9672, 850, Blocks.CONCRETE.orange(), Material.CONSTANTAN);
 
    public static final int INGOT = 90;
    public static final int NUGGET = 10;
@@ -79,8 +95,23 @@ public enum Molten {
          case COPPER -> Items.COPPER_INGOT;
          case NETHERITE -> Items.NETHERITE_INGOT;
          case ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL, PIG_IRON, HEPATIZON -> Smithing.ingot(this.material);
-         default -> null;
+         default -> tagged("ingots");
       };
+   }
+
+   /** The first item of the common tag {@code c:<kind>/<this metal>} (another mod's ingot of it, say), if any. */
+   private @Nullable Item tagged(String kind) {
+      if (this.material == null) {
+         return null;
+      }
+
+      var it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(common(kind, this.id)).iterator();
+      return it.hasNext() ? it.next().value() : null;
+   }
+
+   static net.minecraft.tags.TagKey<Item> common(String kind, String metal) {
+      return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+         net.minecraft.resources.Identifier.fromNamespaceAndPath("c", kind + "/" + metal));
    }
 
    public @Nullable Item nugget() {
@@ -88,7 +119,8 @@ public enum Molten {
          case IRON -> Items.IRON_NUGGET;
          case GOLD -> Items.GOLD_NUGGET;
          case COPPER -> Items.COPPER_NUGGET;
-         default -> null;
+         case ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL, PIG_IRON, HEPATIZON -> Smithing.nugget(this.material);
+         default -> tagged("nuggets");
       };
    }
 
@@ -104,7 +136,8 @@ public enum Molten {
          case OBSIDIAN -> Items.OBSIDIAN;
          case QUARTZ -> Items.QUARTZ_BLOCK;
          case CLAY -> Items.CLAY;
-         default -> null;
+         case ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL, PIG_IRON, HEPATIZON -> Smithing.storage(this.material);
+         default -> tagged("storage_blocks");
       };
    }
 
@@ -207,10 +240,27 @@ public enum Molten {
       // Wild Minds' own ingots
       for (Molten m : List.of(ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL, PIG_IRON, HEPATIZON)) {
          melts(m, i, m.ingot());
+         melts(m, NUGGET, m.nugget());
+         melts(m, BLOCK, m.block());
       }
    }
 
-   /** What {@code s} melts into, if it melts: parts and tools of metal melt back into their metal. */
+   /** What melts, found by its tags (another mod's ingots, ores, gear...), as it was found; forgotten when the tags change. */
+   private static final Map<Item, java.util.Optional<Melt>> FOUND = new java.util.concurrent.ConcurrentHashMap<>();
+   private static final List<String> GEAR = List.of("helmet", "chestplate", "leggings", "boots", "sword", "pickaxe", "axe", "shovel", "hoe", "spear",
+      "paxel", "hammer", "sickle", "knife", "dagger");
+
+   /** Forgets what it found by tags (as the tags are read afresh). */
+   public static void tagsChanged() {
+      FOUND.clear();
+   }
+
+   /**
+    * What {@code s} melts into, if it melts: the game's own metals and what goes into alloys; anything in the common tags
+    * mods share for a metal (its ingots, nuggets, blocks, raw ores, raw blocks, ores, dusts: so any mod's iron ore, or tin,
+    * melts); any mod's armour and tools of a metal, by their names ("tin_pickaxe" melts into tin); and parts and tools of
+    * metal, back into their metal.
+    */
    public static @Nullable Melt melt(ItemStack s) {
       Melt m = MELTS.get(s.getItem());
       if (m != null) {
@@ -222,6 +272,76 @@ public enum Molten {
       if (mat != null && mat.cast) {
          Molten into = of(mat);
          return into == null ? null : new Melt(into, part.millibuckets());
+      }
+
+      if (s.getItem() instanceof ModularTool t) {
+         // (a tool of metal: its heads' metal, as much as went into them)
+         ToolData d = Tools.data(s);
+         if (d != null) {
+            Molten into = of(d.material(0));
+            if (into != null) {
+               int mb = 0;
+               for (int i = 0; i < t.type.parts.size(); i++) {
+                  if (d.material(i) == d.material(0)) {
+                     mb += t.type.parts.get(i).millibuckets();
+                  }
+               }
+
+               return new Melt(into, mb);
+            }
+         }
+
+         return null;
+      }
+
+      return FOUND.computeIfAbsent(s.getItem(), item -> java.util.Optional.ofNullable(byTags(s))).orElse(null);
+   }
+
+   private static @Nullable Melt byTags(ItemStack s) {
+      for (Molten m : values()) {
+         if (m.material == null) {
+            continue;
+         }
+
+         String id = m.id;
+         if (s.is(common("ingots", id))) {
+            return new Melt(m, INGOT);
+         } else if (s.is(common("nuggets", id))) {
+            return new Melt(m, NUGGET);
+         } else if (s.is(common("storage_blocks", "raw_" + id))) {
+            return new Melt(m, BLOCK * 3 / 2);
+         } else if (s.is(common("storage_blocks", id))) {
+            return new Melt(m, BLOCK);
+         } else if (s.is(common("raw_materials", id))) {
+            return new Melt(m, INGOT * 3 / 2);
+         } else if (s.is(common("ores", id))) {
+            return new Melt(m, INGOT * 2);
+         } else if (s.is(common("dusts", id))) {
+            return new Melt(m, INGOT);
+         }
+      }
+
+      // any mod's gear, by its name: "<metal>_<piece>"
+      String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
+      for (Molten m : values()) {
+         if (m.material == null) {
+            continue;
+         }
+
+         for (String piece : GEAR) {
+            if (path.equals(m.id + "_" + piece) || path.endsWith("_" + m.id + "_" + piece)) {
+               int ingots = switch (piece) {
+                  case "helmet" -> 5;
+                  case "chestplate" -> 8;
+                  case "leggings" -> 7;
+                  case "boots" -> 4;
+                  case "pickaxe", "axe", "paxel", "hammer" -> 3;
+                  case "sword", "hoe", "sickle" -> 2;
+                  default -> 1;
+               };
+               return new Melt(m, ingots * INGOT);
+            }
+         }
       }
 
       return null;
@@ -251,5 +371,10 @@ public enum Molten {
       new Alloy(SLIMESTEEL, INGOT, Map.of(IRON, INGOT, SLIME, 125)),
       new Alloy(NETHERITE, INGOT, Map.of(DEBRIS, 4 * INGOT, GOLD, 4 * INGOT)),
       new Alloy(PIG_IRON, 2 * INGOT, Map.of(IRON, INGOT, CLAY, 250, BLOOD, 100)),
-      new Alloy(HEPATIZON, INGOT, Map.of(COPPER, 2 * INGOT, OBSIDIAN, 250, QUARTZ, 100)));
+      new Alloy(HEPATIZON, INGOT, Map.of(COPPER, 2 * INGOT, OBSIDIAN, 250, QUARTZ, 100)),
+      new Alloy(BRONZE, 4 * INGOT, Map.of(COPPER, 3 * INGOT, TIN, INGOT)),
+      new Alloy(BRASS, 2 * INGOT, Map.of(COPPER, INGOT, ZINC, INGOT)),
+      new Alloy(ELECTRUM, 2 * INGOT, Map.of(GOLD, INGOT, SILVER, INGOT)),
+      new Alloy(INVAR, 3 * INGOT, Map.of(IRON, 2 * INGOT, NICKEL, INGOT)),
+      new Alloy(CONSTANTAN, 2 * INGOT, Map.of(COPPER, INGOT, NICKEL, INGOT)));
 }

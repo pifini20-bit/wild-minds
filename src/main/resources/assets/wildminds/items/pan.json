@@ -1,0 +1,265 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "wood",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/wood"
+        }
+      },
+      {
+        "when": "stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/stone"
+        }
+      },
+      {
+        "when": "flint",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/flint"
+        }
+      },
+      {
+        "when": "bone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/bone"
+        }
+      },
+      {
+        "when": "cactus",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/cactus"
+        }
+      },
+      {
+        "when": "paper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/paper"
+        }
+      },
+      {
+        "when": "prismarine",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/prismarine"
+        }
+      },
+      {
+        "when": "end_stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/end_stone"
+        }
+      },
+      {
+        "when": "netherrack",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/netherrack"
+        }
+      },
+      {
+        "when": "blaze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/blaze"
+        }
+      },
+      {
+        "when": "copper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/copper"
+        }
+      },
+      {
+        "when": "iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/iron"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/gold"
+        }
+      },
+      {
+        "when": "obsidian",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/obsidian"
+        }
+      },
+      {
+        "when": "rose_gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/rose_gold"
+        }
+      },
+      {
+        "when": "amethyst_bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/amethyst_bronze"
+        }
+      },
+      {
+        "when": "steel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/steel"
+        }
+      },
+      {
+        "when": "slimesteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/slimesteel"
+        }
+      },
+      {
+        "when": "pig_iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/pig_iron"
+        }
+      },
+      {
+        "when": "hepatizon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/hepatizon"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/netherite"
+        }
+      },
+      {
+        "when": "tin",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/tin"
+        }
+      },
+      {
+        "when": "silver",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/silver"
+        }
+      },
+      {
+        "when": "lead",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/lead"
+        }
+      },
+      {
+        "when": "nickel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/nickel"
+        }
+      },
+      {
+        "when": "aluminum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/aluminum"
+        }
+      },
+      {
+        "when": "zinc",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/zinc"
+        }
+      },
+      {
+        "when": "platinum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/platinum"
+        }
+      },
+      {
+        "when": "osmium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/osmium"
+        }
+      },
+      {
+        "when": "uranium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/uranium"
+        }
+      },
+      {
+        "when": "cobalt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/cobalt"
+        }
+      },
+      {
+        "when": "bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/bronze"
+        }
+      },
+      {
+        "when": "brass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/brass"
+        }
+      },
+      {
+        "when": "electrum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/electrum"
+        }
+      },
+      {
+        "when": "invar",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/invar"
+        }
+      },
+      {
+        "when": "constantan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/pan/constantan"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildminds:item/part/pan/plain"
+    }
+  }
+}

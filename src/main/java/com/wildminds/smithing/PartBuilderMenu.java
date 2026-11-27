@@ -39,7 +39,7 @@ public class PartBuilderMenu extends AbstractContainerMenu {
       this.player = inv.player;
       this.chosen.set(-1);
       this.addDataSlot(this.chosen);
-      this.addSlot(new Slot(input, 0, 13, 26) {
+      this.addSlot(new Slot(input, 0, 13, 84) {
          @Override
          public boolean mayPlace(ItemStack s) {
             return s.is(Smithing.BLANK_PATTERN);
@@ -51,7 +51,7 @@ public class PartBuilderMenu extends AbstractContainerMenu {
             PartBuilderMenu.this.slotsChanged(this.container);
          }
       });
-      this.addSlot(new Slot(input, 1, 13, 48) {
+      this.addSlot(new Slot(input, 1, 35, 84) {
          @Override
          public boolean mayPlace(ItemStack s) {
             return Material.shaped(s) != null;
@@ -63,7 +63,7 @@ public class PartBuilderMenu extends AbstractContainerMenu {
             PartBuilderMenu.this.slotsChanged(this.container);
          }
       });
-      this.addSlot(new Slot(this.result, 0, 149, 37) {
+      this.addSlot(new Slot(this.result, 0, 149, 84) {
          @Override
          public boolean mayPlace(ItemStack s) {
             return false;
@@ -75,7 +75,7 @@ public class PartBuilderMenu extends AbstractContainerMenu {
             super.onTake(p, taken);
          }
       });
-      this.addStandardInventorySlots(inv, 8, 98);
+      this.addStandardInventorySlots(inv, 8, 114);
       this.update();
    }
 

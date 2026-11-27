@@ -61,6 +61,20 @@ public class SmithingClientTest implements FabricClientGameTest {
             }
 
             SmithingTests.use(p, feet.offset(-1, 0, 5), new ItemStack(Smithing.cast("pick_head")), false);
+            // two armour stands in plate armour (rose gold and iron; steel and amethyst bronze)
+            for (int k = 0; k < 2; k++) {
+               var stand = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+               stand.snapTo(feet.getX() + (k == 0 ? -1.5 : 2.5), feet.getY(), feet.getZ() + 4.5, 180.0F, 0.0F);
+               Material plate = k == 0 ? Material.ROSE_GOLD : Material.STEEL;
+               Material maille = k == 0 ? Material.IRON : Material.AMETHYST_BRONZE;
+               ToolType[] pieces = {ToolType.HELMET, ToolType.CHESTPLATE, ToolType.LEGGINGS, ToolType.BOOTS};
+               for (ToolType t : pieces) {
+                  stand.setItemSlot(t.slot(), Tools.make(t, List.of(plate, maille), level.registryAccess()));
+               }
+
+               level.addFreshEntity(stand);
+            }
+
             // a pool of molten gold, poured out of a bucket, in a hollow before them
             for (int x = -2; x <= 2; x++) {
                level.setBlock(feet.offset(x, -1, 3), Smithing.liquid(com.wildminds.smithing.Molten.GOLD).defaultBlockState(), 3);

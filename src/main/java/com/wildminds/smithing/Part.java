@@ -19,13 +19,26 @@ public enum Part {
    LARGE_PLATE("large_plate", 4, Role.HEAD),
    TOOL_HANDLE("tool_handle", 1, Role.HANDLE),
    TOUGH_HANDLE("tough_handle", 3, Role.HANDLE),
-   TOOL_BINDING("tool_binding", 1, Role.EXTRA);
+   TOOL_BINDING("tool_binding", 1, Role.EXTRA),
+   TOUGH_BINDING("tough_binding", 3, Role.EXTRA),
+   WIDE_GUARD("wide_guard", 1, Role.EXTRA),
+   HAND_GUARD("hand_guard", 1, Role.EXTRA),
+   PAN("pan", 3, Role.HEAD),
+   SIGN_PLATE("sign_plate", 3, Role.HEAD),
+   HELMET_PLATING("helmet_plating", 5, Role.PLATING),
+   CHESTPLATE_PLATING("chestplate_plating", 8, Role.PLATING),
+   LEGGINGS_PLATING("leggings_plating", 7, Role.PLATING),
+   BOOTS_PLATING("boots_plating", 4, Role.PLATING),
+   MAILLE("maille", 2, Role.MAILLE);
 
    /** What a part does in a tool: a head gives it its stats, a handle changes them, a binding adds durability. */
    public enum Role {
       HEAD,
       HANDLE,
-      EXTRA
+      EXTRA,
+      /** Armour: its plating (its protection), and its maille (more durability). */
+      PLATING,
+      MAILLE
    }
 
    public final String id;

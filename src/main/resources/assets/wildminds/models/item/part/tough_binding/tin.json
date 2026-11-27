@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wildminds:item/part/tough_binding/tin"
+  }
+}

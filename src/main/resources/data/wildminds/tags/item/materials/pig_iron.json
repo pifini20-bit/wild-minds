@@ -1,0 +1,9 @@
+{
+  "values": [
+    "wildminds:pig_iron_ingot",
+    {
+      "id": "#c:ingots/pig_iron",
+      "required": false
+    }
+  ]
+}

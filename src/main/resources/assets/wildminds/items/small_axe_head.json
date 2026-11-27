@@ -33,6 +33,48 @@
         }
       },
       {
+        "when": "cactus",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/cactus"
+        }
+      },
+      {
+        "when": "paper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/paper"
+        }
+      },
+      {
+        "when": "prismarine",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/prismarine"
+        }
+      },
+      {
+        "when": "end_stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/end_stone"
+        }
+      },
+      {
+        "when": "netherrack",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/netherrack"
+        }
+      },
+      {
+        "when": "blaze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/blaze"
+        }
+      },
+      {
         "when": "copper",
         "model": {
           "type": "minecraft:model",
@@ -51,6 +93,13 @@
         "model": {
           "type": "minecraft:model",
           "model": "wildminds:item/part/small_axe_head/gold"
+        }
+      },
+      {
+        "when": "obsidian",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/obsidian"
         }
       },
       {
@@ -100,6 +149,111 @@
         "model": {
           "type": "minecraft:model",
           "model": "wildminds:item/part/small_axe_head/netherite"
+        }
+      },
+      {
+        "when": "tin",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/tin"
+        }
+      },
+      {
+        "when": "silver",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/silver"
+        }
+      },
+      {
+        "when": "lead",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/lead"
+        }
+      },
+      {
+        "when": "nickel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/nickel"
+        }
+      },
+      {
+        "when": "aluminum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/aluminum"
+        }
+      },
+      {
+        "when": "zinc",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/zinc"
+        }
+      },
+      {
+        "when": "platinum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/platinum"
+        }
+      },
+      {
+        "when": "osmium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/osmium"
+        }
+      },
+      {
+        "when": "uranium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/uranium"
+        }
+      },
+      {
+        "when": "cobalt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/cobalt"
+        }
+      },
+      {
+        "when": "bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/bronze"
+        }
+      },
+      {
+        "when": "brass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/brass"
+        }
+      },
+      {
+        "when": "electrum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/electrum"
+        }
+      },
+      {
+        "when": "invar",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/invar"
+        }
+      },
+      {
+        "when": "constantan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/small_axe_head/constantan"
         }
       }
     ],

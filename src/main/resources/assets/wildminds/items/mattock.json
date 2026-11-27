@@ -40,6 +40,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -58,6 +100,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_obsidian"
               }
             },
             {
@@ -107,6 +156,111 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/handle_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_constantan"
               }
             }
           ],
@@ -154,6 +308,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -172,6 +368,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_obsidian"
               }
             },
             {
@@ -222,6 +425,111 @@
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/handle_netherite"
               }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_constantan"
+              }
             }
           ],
           "fallback": {
@@ -263,6 +571,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -281,6 +631,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/axe_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_obsidian"
               }
             },
             {
@@ -331,6 +688,111 @@
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/axe_netherite"
               }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_constantan"
+              }
             }
           ],
           "fallback": {
@@ -372,6 +834,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -390,6 +894,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/adze_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_obsidian"
               }
             },
             {
@@ -439,6 +950,111 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/mattock/adze_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_constantan"
               }
             }
           ],

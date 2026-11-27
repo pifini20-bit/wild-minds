@@ -16,10 +16,38 @@ import org.jspecify.annotations.Nullable;
 public class CastItem extends Item {
    /** "ingot", "nugget", or a part's id. */
    public final String shape;
+   public final Kind kind;
 
-   public CastItem(String shape, Properties properties) {
+   /**
+    * What a cast is made of, as in Tinkers' Construct: gold (lasts for ever), sand (used up in one casting, and will not
+    * take the hottest metals), red sand (used up in one casting, takes any metal).
+    */
+   public enum Kind {
+      GOLD(""),
+      SAND("sand_"),
+      RED_SAND("red_sand_");
+
+      public final String prefix;
+
+      Kind(String prefix) {
+         this.prefix = prefix;
+      }
+   }
+
+   public CastItem(String shape, Kind kind, Properties properties) {
       super(properties);
       this.shape = shape;
+      this.kind = kind;
+   }
+
+   /** Whether it is used up in one casting. */
+   public boolean single() {
+      return this.kind != Kind.GOLD;
+   }
+
+   /** Whether it can take {@code m} (sand cannot take the hottest metals). */
+   public boolean takes(Molten m) {
+      return this.kind != Kind.SAND || m.temperature < 1000;
    }
 
    public @Nullable Part part() {
@@ -66,5 +94,9 @@ public class CastItem extends Item {
    @Override
    public void appendHoverText(ItemStack s, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
       out.accept(Component.translatable("smithing.wildminds.cast.takes", this.millibuckets()).withStyle(ChatFormatting.GRAY));
+      if (this.single()) {
+         out.accept(Component.translatable(this.kind == Kind.SAND ? "smithing.wildminds.cast.sand" : "smithing.wildminds.cast.red_sand")
+            .withStyle(ChatFormatting.DARK_GRAY));
+      }
    }
 }

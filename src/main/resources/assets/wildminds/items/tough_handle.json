@@ -33,6 +33,48 @@
         }
       },
       {
+        "when": "cactus",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/cactus"
+        }
+      },
+      {
+        "when": "paper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/paper"
+        }
+      },
+      {
+        "when": "prismarine",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/prismarine"
+        }
+      },
+      {
+        "when": "end_stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/end_stone"
+        }
+      },
+      {
+        "when": "netherrack",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/netherrack"
+        }
+      },
+      {
+        "when": "blaze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/blaze"
+        }
+      },
+      {
         "when": "copper",
         "model": {
           "type": "minecraft:model",
@@ -51,6 +93,13 @@
         "model": {
           "type": "minecraft:model",
           "model": "wildminds:item/part/tough_handle/gold"
+        }
+      },
+      {
+        "when": "obsidian",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/obsidian"
         }
       },
       {
@@ -100,6 +149,111 @@
         "model": {
           "type": "minecraft:model",
           "model": "wildminds:item/part/tough_handle/netherite"
+        }
+      },
+      {
+        "when": "tin",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/tin"
+        }
+      },
+      {
+        "when": "silver",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/silver"
+        }
+      },
+      {
+        "when": "lead",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/lead"
+        }
+      },
+      {
+        "when": "nickel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/nickel"
+        }
+      },
+      {
+        "when": "aluminum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/aluminum"
+        }
+      },
+      {
+        "when": "zinc",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/zinc"
+        }
+      },
+      {
+        "when": "platinum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/platinum"
+        }
+      },
+      {
+        "when": "osmium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/osmium"
+        }
+      },
+      {
+        "when": "uranium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/uranium"
+        }
+      },
+      {
+        "when": "cobalt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/cobalt"
+        }
+      },
+      {
+        "when": "bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/bronze"
+        }
+      },
+      {
+        "when": "brass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/brass"
+        }
+      },
+      {
+        "when": "electrum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/electrum"
+        }
+      },
+      {
+        "when": "invar",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/invar"
+        }
+      },
+      {
+        "when": "constantan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tough_handle/constantan"
         }
       }
     ],

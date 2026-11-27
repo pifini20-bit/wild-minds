@@ -136,7 +136,7 @@ public class ModularTool extends Item {
 
    @Override
    public boolean mineBlock(ItemStack s, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
-      if (level instanceof ServerLevel server && state.getDestroySpeed(level, pos) != 0.0F) {
+      if (!this.type.armor() && level instanceof ServerLevel server && state.getDestroySpeed(level, pos) != 0.0F) {
          Tools.wear(s, this.type.weapon() ? 2 : 1, miner instanceof ServerPlayer p ? p : null, miner.getRandom());
          ToolData d = Tools.data(s);
          if (d != null && miner instanceof ServerPlayer p && !d.broken()) {
@@ -157,6 +157,10 @@ public class ModularTool extends Item {
       Tools.wear(s, this.type.weapon() || this.type == ToolType.HAND_AXE || this.type == ToolType.BROAD_AXE ? 1 : 2, attacker instanceof ServerPlayer p ? p : null,
          attacker.getRandom());
       Traits.hit(attacker, d);
+      if (d.has(Trait.RADIANT) && attacker.getRandom().nextInt(4) == 0) {
+         target.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 0), attacker);
+      }
+
       if (d.has(Trait.SPLINTERING) && attacker.getRandom().nextInt(4) == 0) {
          target.addEffect(new MobEffectInstance(MobEffects.POISON, 50, 0), attacker);
       }
@@ -192,6 +196,18 @@ public class ModularTool extends Item {
          bonus += Traits.streak(by) * 0.5F;
       }
 
+      if (d.has(Trait.HOLY) && target.getType().builtInRegistryHolder().is(net.minecraft.tags.EntityTypeTags.UNDEAD)) {
+         bonus += 2.5F;
+      }
+
+      if (d.has(Trait.HELLISH) && !target.fireImmune()) {
+         bonus += 1.5F;
+      }
+
+      if (d.has(Trait.PRICKLY) && by.getRandom().nextInt(3) == 0) {
+         bonus += 1.0F;
+      }
+
       return bonus;
    }
 
@@ -207,10 +223,11 @@ public class ModularTool extends Item {
          return net.minecraft.world.InteractionResult.PASS;
       }
 
-      if (this.type == ToolType.KAMA && context.getLevel() instanceof ServerLevel level
+      if (this.type.special == ToolType.Special.HARVEST && context.getLevel() instanceof ServerLevel level
          && level.getBlockState(context.getClickedPos()).getBlock() instanceof net.minecraft.world.level.block.CropBlock) {
          int n = 0;
-         for (BlockPos at : BlockPos.betweenClosed(context.getClickedPos().offset(-1, 0, -1), context.getClickedPos().offset(1, 0, 1))) {
+         int r = this.type == ToolType.SCYTHE ? 2 : 1;
+         for (BlockPos at : BlockPos.betweenClosed(context.getClickedPos().offset(-r, 0, -r), context.getClickedPos().offset(r, 0, r))) {
             BlockState st = level.getBlockState(at);
             if (st.getBlock() instanceof net.minecraft.world.level.block.CropBlock crop && crop.isMaxAge(st)) {
                net.minecraft.world.level.block.Block.dropResources(st, level, at, null, context.getPlayer(), s);
@@ -231,7 +248,7 @@ public class ModularTool extends Item {
          case HAND_AXE, BROAD_AXE -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_AXE};
          case MATTOCK -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_AXE, net.minecraft.world.item.Items.IRON_SHOVEL};
          case PICKADZE, EXCAVATOR -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_SHOVEL};
-         case KAMA -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_HOE};
+         case KAMA, SCYTHE -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_HOE};
          default -> new net.minecraft.world.item.Item[0];
       };
       for (net.minecraft.world.item.Item like : as) {
@@ -248,7 +265,7 @@ public class ModularTool extends Item {
    @Override
    public net.minecraft.world.InteractionResult interactLivingEntity(ItemStack s, Player player, LivingEntity target, net.minecraft.world.InteractionHand hand) {
       ToolData d = Tools.data(s);
-      if (this.type == ToolType.KAMA && d != null && !d.broken() && target instanceof net.minecraft.world.entity.Shearable sheared
+      if (this.type.special == ToolType.Special.HARVEST && d != null && !d.broken() && target instanceof net.minecraft.world.entity.Shearable sheared
          && sheared.readyForShearing()) {
          if (player.level() instanceof ServerLevel level) {
             sheared.shear(level, net.minecraft.sounds.SoundSource.PLAYERS, s);

@@ -37,6 +37,7 @@ final class Traits {
    }
 
    private static final List<Pull> PULLS = new ArrayList<>();
+   private static final List<Pull> SMELTS = new ArrayList<>();
    /** Breaking the blocks about a broad tool's (so their breaking breaks no more). */
    private static final ThreadLocal<Boolean> SWEEPING = ThreadLocal.withInitial(() -> false);
    /** The face each player last struck. */
@@ -64,6 +65,10 @@ final class Traits {
          PULLS.add(new Pull(level, pos, p, level.getGameTime()));
       }
 
+      if (d.has(Trait.AUTOSMELT)) {
+         SMELTS.add(new Pull(level, pos, p, level.getGameTime()));
+      }
+
       if (d.has(Trait.LUSTROUS) && ore(state) && p.getRandom().nextInt(2) == 0) {
          ExperienceOrb.award(level, net.minecraft.world.phys.Vec3.atCenterOf(pos), 1 + p.getRandom().nextInt(3));
       }
@@ -78,9 +83,12 @@ final class Traits {
          return;
       }
 
-      int radius = t.type.special == ToolType.Special.AREA ? 1 + d.modifier(Modifier.EXPANDED) : d.modifier(Modifier.EXPANDED);
+      boolean area = t.type.special == ToolType.Special.AREA || t.type == ToolType.SCYTHE;
+      int radius = area ? 1 + d.modifier(Modifier.EXPANDED) : d.modifier(Modifier.EXPANDED);
       if (t.type.special == ToolType.Special.FELL && state.is(BlockTags.LOGS)) {
          fell(level, p, s, state, pos);
+      } else if (t.type.special == ToolType.Special.VEIN && ore(state)) {
+         vein(level, p, s, state, pos);
       } else if (radius > 0 && !t.type.weapon()) {
          sweep(level, p, s, state, pos, radius);
       }
@@ -164,6 +172,39 @@ final class Traits {
       }
    }
 
+   /** A vein hammer's blow at an ore: the whole vein of it, joined to it, comes out (up to a big vein's worth). */
+   private static void vein(ServerLevel level, ServerPlayer p, ItemStack s, BlockState state, BlockPos pos) {
+      Set<BlockPos> seen = new HashSet<>();
+      ArrayDeque<BlockPos> next = new ArrayDeque<>();
+      next.add(pos);
+      seen.add(pos);
+      List<BlockPos> ore = new ArrayList<>();
+      while (!next.isEmpty() && ore.size() < 48) {
+         BlockPos at = next.poll();
+         for (BlockPos n : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+            BlockPos k = n.immutable();
+            if (seen.add(k) && level.getBlockState(k).is(state.getBlock())) {
+               ore.add(k);
+               next.add(k);
+            }
+         }
+      }
+
+      SWEEPING.set(true);
+      try {
+         for (BlockPos at : ore) {
+            ToolData d = Tools.data(s);
+            if (d == null || d.broken()) {
+               break;
+            }
+
+            p.gameMode.destroyBlock(at);
+         }
+      } finally {
+         SWEEPING.set(false);
+      }
+   }
+
    /** A cleaver's kill may lose its head (more often with luck). */
    private static void behead(LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
       if (!(source.getEntity() instanceof ServerPlayer p) || !(dead.level() instanceof ServerLevel level)) {
@@ -221,8 +262,29 @@ final class Traits {
       return st == null || by.level().getGameTime() - st[1] > 60L ? 0 : (int)st[0];
    }
 
-   /** Each tick: what magnetic tools broke a moment ago, drawn to whoever broke it. */
+   /** Each tick: what autosmelting tools broke a moment ago, smelted; what magnetic tools broke, drawn to whoever broke it. */
    static void tick(MinecraftServer server) {
+      for (Iterator<Pull> it = SMELTS.iterator(); it.hasNext(); ) {
+         Pull pull = it.next();
+         if (pull.level().getGameTime() - pull.when() < 1L) {
+            continue;
+         }
+
+         it.remove();
+         for (ItemEntity item : pull.level().getEntitiesOfClass(ItemEntity.class, new AABB(pull.at()).inflate(1.5), e -> e.getAge() < 10)) {
+            ItemStack in = item.getItem();
+            var input = new net.minecraft.world.item.crafting.SingleRecipeInput(in.copyWithCount(1));
+            pull.level().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, pull.level()).ifPresent(r -> {
+               ItemStack out = r.value().assemble(input);
+               if (!out.isEmpty()) {
+                  item.setItem(out.copyWithCount(out.getCount() * in.getCount()));
+                  pull.level().sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, item.getX(), item.getY() + 0.2, item.getZ(), 3, 0.1,
+                     0.1, 0.1, 0.01);
+               }
+            });
+         }
+      }
+
       if (PULLS.isEmpty()) {
          return;
       }

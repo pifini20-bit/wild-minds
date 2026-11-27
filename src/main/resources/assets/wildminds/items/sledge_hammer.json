@@ -40,6 +40,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -58,6 +100,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_obsidian"
               }
             },
             {
@@ -107,6 +156,111 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/handle_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_constantan"
               }
             }
           ],
@@ -154,6 +308,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -172,6 +368,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_obsidian"
               }
             },
             {
@@ -222,6 +425,111 @@
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/handle_netherite"
               }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/handle_constantan"
+              }
             }
           ],
           "fallback": {
@@ -263,6 +571,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -281,6 +631,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/head_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_obsidian"
               }
             },
             {
@@ -331,6 +688,111 @@
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/head_netherite"
               }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/head_constantan"
+              }
             }
           ],
           "fallback": {
@@ -372,6 +834,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -390,6 +894,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/plate1_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_obsidian"
               }
             },
             {
@@ -440,6 +951,111 @@
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/plate1_netherite"
               }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate1_constantan"
+              }
             }
           ],
           "fallback": {
@@ -481,6 +1097,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -499,6 +1157,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/plate2_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_obsidian"
               }
             },
             {
@@ -548,6 +1213,111 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/sledge_hammer/plate2_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/sledge_hammer/plate2_constantan"
               }
             }
           ],

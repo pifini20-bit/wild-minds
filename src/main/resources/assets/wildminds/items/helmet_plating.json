@@ -1,0 +1,265 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "wood",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/wood"
+        }
+      },
+      {
+        "when": "stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/stone"
+        }
+      },
+      {
+        "when": "flint",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/flint"
+        }
+      },
+      {
+        "when": "bone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/bone"
+        }
+      },
+      {
+        "when": "cactus",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/cactus"
+        }
+      },
+      {
+        "when": "paper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/paper"
+        }
+      },
+      {
+        "when": "prismarine",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/prismarine"
+        }
+      },
+      {
+        "when": "end_stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/end_stone"
+        }
+      },
+      {
+        "when": "netherrack",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/netherrack"
+        }
+      },
+      {
+        "when": "blaze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/blaze"
+        }
+      },
+      {
+        "when": "copper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/copper"
+        }
+      },
+      {
+        "when": "iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/iron"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/gold"
+        }
+      },
+      {
+        "when": "obsidian",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/obsidian"
+        }
+      },
+      {
+        "when": "rose_gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/rose_gold"
+        }
+      },
+      {
+        "when": "amethyst_bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/amethyst_bronze"
+        }
+      },
+      {
+        "when": "steel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/steel"
+        }
+      },
+      {
+        "when": "slimesteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/slimesteel"
+        }
+      },
+      {
+        "when": "pig_iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/pig_iron"
+        }
+      },
+      {
+        "when": "hepatizon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/hepatizon"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/netherite"
+        }
+      },
+      {
+        "when": "tin",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/tin"
+        }
+      },
+      {
+        "when": "silver",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/silver"
+        }
+      },
+      {
+        "when": "lead",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/lead"
+        }
+      },
+      {
+        "when": "nickel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/nickel"
+        }
+      },
+      {
+        "when": "aluminum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/aluminum"
+        }
+      },
+      {
+        "when": "zinc",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/zinc"
+        }
+      },
+      {
+        "when": "platinum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/platinum"
+        }
+      },
+      {
+        "when": "osmium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/osmium"
+        }
+      },
+      {
+        "when": "uranium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/uranium"
+        }
+      },
+      {
+        "when": "cobalt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/cobalt"
+        }
+      },
+      {
+        "when": "bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/bronze"
+        }
+      },
+      {
+        "when": "brass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/brass"
+        }
+      },
+      {
+        "when": "electrum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/electrum"
+        }
+      },
+      {
+        "when": "invar",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/invar"
+        }
+      },
+      {
+        "when": "constantan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/helmet_plating/constantan"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildminds:item/part/helmet_plating/plain"
+    }
+  }
+}

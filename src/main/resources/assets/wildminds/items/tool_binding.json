@@ -33,6 +33,48 @@
         }
       },
       {
+        "when": "cactus",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/cactus"
+        }
+      },
+      {
+        "when": "paper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/paper"
+        }
+      },
+      {
+        "when": "prismarine",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/prismarine"
+        }
+      },
+      {
+        "when": "end_stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/end_stone"
+        }
+      },
+      {
+        "when": "netherrack",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/netherrack"
+        }
+      },
+      {
+        "when": "blaze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/blaze"
+        }
+      },
+      {
         "when": "copper",
         "model": {
           "type": "minecraft:model",
@@ -51,6 +93,13 @@
         "model": {
           "type": "minecraft:model",
           "model": "wildminds:item/part/tool_binding/gold"
+        }
+      },
+      {
+        "when": "obsidian",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/obsidian"
         }
       },
       {
@@ -100,6 +149,111 @@
         "model": {
           "type": "minecraft:model",
           "model": "wildminds:item/part/tool_binding/netherite"
+        }
+      },
+      {
+        "when": "tin",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/tin"
+        }
+      },
+      {
+        "when": "silver",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/silver"
+        }
+      },
+      {
+        "when": "lead",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/lead"
+        }
+      },
+      {
+        "when": "nickel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/nickel"
+        }
+      },
+      {
+        "when": "aluminum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/aluminum"
+        }
+      },
+      {
+        "when": "zinc",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/zinc"
+        }
+      },
+      {
+        "when": "platinum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/platinum"
+        }
+      },
+      {
+        "when": "osmium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/osmium"
+        }
+      },
+      {
+        "when": "uranium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/uranium"
+        }
+      },
+      {
+        "when": "cobalt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/cobalt"
+        }
+      },
+      {
+        "when": "bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/bronze"
+        }
+      },
+      {
+        "when": "brass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/brass"
+        }
+      },
+      {
+        "when": "electrum",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/electrum"
+        }
+      },
+      {
+        "when": "invar",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/invar"
+        }
+      },
+      {
+        "when": "constantan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_binding/constantan"
         }
       }
     ],

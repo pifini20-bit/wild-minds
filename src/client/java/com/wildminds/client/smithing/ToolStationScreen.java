@@ -54,12 +54,20 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
       return out;
    }
 
+   private int cols() {
+      return this.menu.forge ? 3 : 2;
+   }
+
+   private int panelWidth() {
+      return this.cols() * 20 + 4;
+   }
+
    private int buttonX(int i) {
-      return this.leftPos - 46 + (i % 2) * 20 + 3;
+      return this.leftPos - this.panelWidth() - 2 + 3 + (i % this.cols()) * 20;
    }
 
    private int buttonY(int i) {
-      return this.topPos + 4 + (i / 2) * 20;
+      return this.topPos + 4 + (i / this.cols()) * 20;
    }
 
    @Override
@@ -75,8 +83,9 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
       int x = this.leftPos;
       int y = this.topPos;
       List<ToolType> types = this.types();
-      int rows = (types.size() + 1) / 2;
-      Panels.panel(g, this.menu.forge ? Panels.SEARED : Panels.PLANKS, x - 46, y, 44, rows * 20 + 6, this.menu.forge ? 40 : 90);
+      int rows = (types.size() + this.cols() - 1) / this.cols();
+      Panels.panel(g, this.menu.forge ? Panels.SEARED : Panels.PLANKS, x - this.panelWidth() - 2, y, this.panelWidth(), rows * 20 + 6,
+         this.menu.forge ? 40 : 90);
       Panels.panel(g, this.menu.forge ? Panels.SEARED : Panels.PLANKS, x, y, this.imageWidth, this.imageHeight, this.menu.forge ? 30 : 70);
       ToolType shown = this.menu.shown();
       for (int i = 0; i < types.size(); i++) {

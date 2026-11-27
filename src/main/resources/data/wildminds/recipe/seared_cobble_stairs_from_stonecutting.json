@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "wildminds:seared_cobble",
+  "result": {
+    "id": "wildminds:seared_cobble_stairs",
+    "count": 1
+  }
+}

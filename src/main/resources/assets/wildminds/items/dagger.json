@@ -40,6 +40,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -58,6 +100,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/dagger/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_obsidian"
               }
             },
             {
@@ -107,6 +156,111 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/dagger/handle_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_constantan"
               }
             }
           ],
@@ -154,6 +308,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -172,6 +368,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/dagger/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_obsidian"
               }
             },
             {
@@ -222,6 +425,111 @@
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/dagger/handle_netherite"
               }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/handle_constantan"
+              }
             }
           ],
           "fallback": {
@@ -263,6 +571,48 @@
               }
             },
             {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_blaze"
+              }
+            },
+            {
               "when": "copper",
               "model": {
                 "type": "minecraft:model",
@@ -281,6 +631,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/dagger/head_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_obsidian"
               }
             },
             {
@@ -330,6 +687,111 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "wildminds:item/tool/dagger/head_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/dagger/head_constantan"
               }
             }
           ],

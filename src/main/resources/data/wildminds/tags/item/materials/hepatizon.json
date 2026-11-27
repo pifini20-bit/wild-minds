@@ -1,0 +1,9 @@
+{
+  "values": [
+    "wildminds:hepatizon_ingot",
+    {
+      "id": "#c:ingots/hepatizon",
+      "required": false
+    }
+  ]
+}

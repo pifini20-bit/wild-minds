@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wildminds:plate_iron"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wildminds:plate_iron"
+      }
+    ]
+  }
+}

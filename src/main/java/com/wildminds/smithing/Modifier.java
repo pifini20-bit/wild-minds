@@ -71,6 +71,10 @@ public enum Modifier {
 
    /** Whether it suits a {@code type}. */
    public boolean suits(ToolType type) {
+      if (type.armor()) {
+         return this == REINFORCED || this == DIAMOND || this == EMERALD || this == NETHERITE;
+      }
+
       return type.weapon() ? this.onWeapons : this.onTools;
    }
 }

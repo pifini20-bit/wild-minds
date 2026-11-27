@@ -1,0 +1,806 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_bone"
+              }
+            },
+            {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_blaze"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_obsidian"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_constantan"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/battlesign/handle_iron"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_bone"
+              }
+            },
+            {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_blaze"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_obsidian"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/handle_constantan"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/battlesign/handle_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_bone"
+              }
+            },
+            {
+              "when": "cactus",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_cactus"
+              }
+            },
+            {
+              "when": "paper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_paper"
+              }
+            },
+            {
+              "when": "prismarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_prismarine"
+              }
+            },
+            {
+              "when": "end_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_end_stone"
+              }
+            },
+            {
+              "when": "netherrack",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_netherrack"
+              }
+            },
+            {
+              "when": "blaze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_blaze"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_gold"
+              }
+            },
+            {
+              "when": "obsidian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_obsidian"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_netherite"
+              }
+            },
+            {
+              "when": "tin",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_tin"
+              }
+            },
+            {
+              "when": "silver",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_silver"
+              }
+            },
+            {
+              "when": "lead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_lead"
+              }
+            },
+            {
+              "when": "nickel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_nickel"
+              }
+            },
+            {
+              "when": "aluminum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_aluminum"
+              }
+            },
+            {
+              "when": "zinc",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_zinc"
+              }
+            },
+            {
+              "when": "platinum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_platinum"
+              }
+            },
+            {
+              "when": "osmium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_osmium"
+              }
+            },
+            {
+              "when": "uranium",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_uranium"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_cobalt"
+              }
+            },
+            {
+              "when": "bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_bronze"
+              }
+            },
+            {
+              "when": "brass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_brass"
+              }
+            },
+            {
+              "when": "electrum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_electrum"
+              }
+            },
+            {
+              "when": "invar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_invar"
+              }
+            },
+            {
+              "when": "constantan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/battlesign/head_constantan"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/battlesign/head_iron"
+          }
+        }
+      ]
+    }
+  }
+}

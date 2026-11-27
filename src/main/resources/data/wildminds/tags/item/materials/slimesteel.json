@@ -1,0 +1,9 @@
+{
+  "values": [
+    "wildminds:slimesteel_ingot",
+    {
+      "id": "#c:ingots/slimesteel",
+      "required": false
+    }
+  ]
+}

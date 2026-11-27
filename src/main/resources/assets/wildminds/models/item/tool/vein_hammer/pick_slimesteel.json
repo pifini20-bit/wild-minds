@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "wildminds:item/tool/vein_hammer/pick_slimesteel"
+  }
+}

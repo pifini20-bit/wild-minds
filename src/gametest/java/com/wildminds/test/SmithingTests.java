@@ -171,6 +171,64 @@ public class SmithingTests {
    }
 
    @GameTest(environment = "wildminds-test:work", maxTicks = 200)
+   public void overTwoHundredItemsAndOtherModsMetalsMeltAndCast(GameTestHelper helper) {
+      int n = Smithing.items().size();
+      StringBuilder ids = new StringBuilder();
+      for (var item : Smithing.items()) {
+         ids.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath()).append(' ');
+      }
+
+      com.wildminds.WildMinds.LOGGER.info("ITEMS {} {}", n, ids);
+      check(helper, n >= 200, "at least two hundred items: " + n);
+      for (var item : Smithing.items()) {
+         check(helper, item.getDescriptionId() != null, "every item has a name");
+      }
+
+      // another mod's tin (the test pack calls echo shards tin ingots, and sculk tin ore)
+      check(helper, Material.TIN.available() && !Material.SILVER.available(), "tin is to be had, silver not");
+      var ingot = com.wildminds.smithing.Molten.melt(new ItemStack(Items.ECHO_SHARD));
+      check(helper, ingot != null && ingot.into() == com.wildminds.smithing.Molten.TIN && ingot.mb() == 90, "a tin ingot melts into 90 mB of tin: "
+         + ingot);
+      var ore = com.wildminds.smithing.Molten.melt(new ItemStack(Items.SCULK));
+      check(helper, ore != null && ore.into() == com.wildminds.smithing.Molten.TIN && ore.mb() == 180, "tin ore melts into two ingots' worth");
+      check(helper, com.wildminds.smithing.Molten.TIN.ingot() == Items.ECHO_SHARD, "molten tin casts into the mod's tin ingot");
+      check(helper, Material.repairing(new ItemStack(Items.ECHO_SHARD)) == Material.TIN, "and mends tin tools");
+      // the game's own and the alloys melt and cast too
+      check(helper, com.wildminds.smithing.Molten.melt(new ItemStack(Items.RAW_IRON)).mb() == 135, "raw iron melts to half as much again");
+      check(helper, com.wildminds.smithing.Molten.STEEL.block() == Smithing.storage(Material.STEEL), "steel casts into its block");
+      helper.succeed();
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 200)
+   public void plateArmourAndTheNewToolsAreMadeAtTheStation(GameTestHelper helper) {
+      var reg = helper.getLevel().registryAccess();
+      ItemStack chest = com.wildminds.smithing.ToolStationMenu.make(List.of(PartItem.of(Part.MAILLE, Material.IRON),
+         PartItem.of(Part.CHESTPLATE_PLATING, Material.COBALT), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), false, "smith", reg).made();
+      check(helper, chest.getItem() == Smithing.tool(ToolType.CHESTPLATE), "a plate chestplate");
+      var eq = chest.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+      check(helper, eq != null && eq.slot() == net.minecraft.world.entity.EquipmentSlot.CHEST, "worn on the chest");
+      double[] armor = {0};
+      chest.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+         net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).forEach(net.minecraft.world.entity.EquipmentSlot.CHEST, (a, m) -> {
+            if (a.equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)) {
+               armor[0] += m.amount();
+            }
+         });
+      check(helper, armor[0] >= 4.0, "it protects: " + armor[0]);
+      ItemStack pan = com.wildminds.smithing.ToolStationMenu.make(List.of(PartItem.of(Part.PAN, Material.IRON), PartItem.of(Part.TOOL_HANDLE,
+         Material.WOOD), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), false, "smith", reg).made();
+      check(helper, pan.getItem() == Smithing.tool(ToolType.FRYING_PAN), "a frying pan");
+      ItemStack katana = com.wildminds.smithing.ToolStationMenu.make(List.of(PartItem.of(Part.BROAD_BLADE, Material.STEEL),
+         PartItem.of(Part.TOUGH_HANDLE, Material.WOOD), PartItem.of(Part.WIDE_GUARD, Material.GOLD), PartItem.of(Part.TOUGH_BINDING, Material.BONE),
+         ItemStack.EMPTY), true, "smith", reg).made();
+      check(helper, katana.getItem() == Smithing.tool(ToolType.KATANA), "a katana at the tool forge");
+      ItemStack blaze = Tools.make(ToolType.PICKAXE, List.of(Material.BLAZE, Material.WOOD, Material.CACTUS), reg);
+      ToolData d = Tools.data(blaze);
+      check(helper, d.has(com.wildminds.smithing.Trait.AUTOSMELT) && d.has(com.wildminds.smithing.Trait.PRICKLY), "new materials' traits");
+      helper.succeed();
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 200)
    public void aPartBuilderMakesAPartFromAPatternAndPlanks(GameTestHelper helper) {
       Object[] made = com.wildminds.smithing.PartBuilderMenu.make(new ItemStack(Smithing.BLANK_PATTERN), new ItemStack(Items.OAK_PLANKS, 5),
          Part.PICK_HEAD, "smith");

@@ -34,7 +34,21 @@ public enum ToolType {
    SWORD("sword", parts(Part.SMALL_BLADE, Part.TOOL_HANDLE, Part.TOOL_BINDING), mines(BlockTags.SWORD_EFFICIENT), 1.1F, 1.0F, 3.0F, 1.0F, 1.6F,
       Special.WEAPON),
    CLEAVER("cleaver", parts(Part.BROAD_BLADE, Part.TOUGH_HANDLE, Part.LARGE_PLATE), mines(BlockTags.SWORD_EFFICIENT), 3.5F, 1.0F, 6.0F, 1.5F, 0.9F,
-      Special.BEHEAD);
+      Special.BEHEAD),
+   SCYTHE("scythe", parts(Part.BROAD_BLADE, Part.TOUGH_HANDLE, Part.TOUGH_BINDING, Part.TOUGH_HANDLE), mines(BlockTags.MINEABLE_WITH_HOE, BlockTags.LEAVES),
+      3.0F, 0.8F, 2.5F, 1.0F, 0.9F, Special.HARVEST),
+   VEIN_HAMMER("vein_hammer", parts(Part.HAMMER_HEAD, Part.TOUGH_HANDLE, Part.PICK_HEAD, Part.LARGE_PLATE), mines(BlockTags.MINEABLE_WITH_PICKAXE), 3.5F,
+      0.5F, 3.0F, 1.3F, 0.75F, Special.VEIN),
+   RAPIER("rapier", parts(Part.SMALL_BLADE, Part.HAND_GUARD, Part.TOOL_HANDLE), mines(BlockTags.SWORD_EFFICIENT), 0.9F, 1.0F, 1.5F, 0.85F, 2.2F,
+      Special.WEAPON),
+   KATANA("katana", parts(Part.BROAD_BLADE, Part.TOUGH_HANDLE, Part.WIDE_GUARD, Part.TOUGH_BINDING), mines(BlockTags.SWORD_EFFICIENT), 2.0F, 1.0F, 4.0F,
+      1.1F, 1.6F, Special.WEAPON),
+   FRYING_PAN("frying_pan", parts(Part.PAN, Part.TOOL_HANDLE), mines(BlockTags.SWORD_EFFICIENT), 1.0F, 1.0F, 1.5F, 0.9F, 1.0F, Special.BONK),
+   BATTLESIGN("battlesign", parts(Part.SIGN_PLATE, Part.TOOL_HANDLE), mines(BlockTags.SWORD_EFFICIENT), 1.2F, 1.0F, 1.0F, 0.8F, 1.2F, Special.BONK),
+   HELMET("plate_helmet", parts(Part.HELMET_PLATING, Part.MAILLE), List.of(), 0.8F, 1.0F, 0.0F, 0.0F, 4.0F, Special.ARMOR),
+   CHESTPLATE("plate_chestplate", parts(Part.CHESTPLATE_PLATING, Part.MAILLE), List.of(), 1.0F, 1.0F, 0.0F, 0.0F, 4.0F, Special.ARMOR),
+   LEGGINGS("plate_leggings", parts(Part.LEGGINGS_PLATING, Part.MAILLE), List.of(), 0.95F, 1.0F, 0.0F, 0.0F, 4.0F, Special.ARMOR),
+   BOOTS("plate_boots", parts(Part.BOOTS_PLATING, Part.MAILLE), List.of(), 0.85F, 1.0F, 0.0F, 0.0F, 4.0F, Special.ARMOR);
 
    /** What a tool does beside mining and hitting. */
    public enum Special {
@@ -48,7 +62,13 @@ public enum ToolType {
       /** A weapon (looting, not fortune; it sweeps). */
       WEAPON,
       /** A weapon that may take its kill's head. */
-      BEHEAD
+      BEHEAD,
+      /** Breaks a whole vein of ore at once. */
+      VEIN,
+      /** A weapon that knocks what it hits well back. */
+      BONK,
+      /** Armour. */
+      ARMOR
    }
 
    public final String id;
@@ -109,12 +129,28 @@ public enum ToolType {
 
    /** A weapon rather than a digging tool (looting, not fortune). */
    public boolean weapon() {
-      return this.special == Special.WEAPON || this.special == Special.BEHEAD;
+      return this.special == Special.WEAPON || this.special == Special.BEHEAD || this.special == Special.BONK;
    }
 
    /** Put together at a tool forge (not a tool station). */
    public boolean broad() {
-      return this == SLEDGE_HAMMER || this == EXCAVATOR || this == BROAD_AXE || this == CLEAVER;
+      return this == SLEDGE_HAMMER || this == EXCAVATOR || this == BROAD_AXE || this == CLEAVER || this == SCYTHE || this == VEIN_HAMMER
+         || this == KATANA;
+   }
+
+   public boolean armor() {
+      return this.special == Special.ARMOR;
+   }
+
+   /** The armour slot it is worn in. */
+   public net.minecraft.world.entity.EquipmentSlot slot() {
+      return switch (this) {
+         case HELMET -> net.minecraft.world.entity.EquipmentSlot.HEAD;
+         case CHESTPLATE -> net.minecraft.world.entity.EquipmentSlot.CHEST;
+         case LEGGINGS -> net.minecraft.world.entity.EquipmentSlot.LEGS;
+         case BOOTS -> net.minecraft.world.entity.EquipmentSlot.FEET;
+         default -> net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+      };
    }
 
    /** The order {@code parts} go in, for this tool: each as it is in its part list (null if they do not make it). */

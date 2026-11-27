@@ -77,8 +77,8 @@ public class Casting extends SmithyEntity {
       }
 
       if (this.cast.getItem() instanceof CastItem c) {
-         ItemStack r = c.result(m);
-         return r.isEmpty() ? null : new Recipe(c.millibuckets(), r, false);
+         ItemStack r = c.takes(m) ? c.result(m) : ItemStack.EMPTY;
+         return r.isEmpty() ? null : new Recipe(c.millibuckets(), r, c.single());
       }
 
       String shape = CastItem.shapeOf(this.cast);
@@ -201,6 +201,21 @@ public class Casting extends SmithyEntity {
          }
 
          return true;
+      }
+
+      // a blank sand cast pressed round the thing laid on the table: a sand cast of it (the thing back)
+      if ((stack.is(Smithing.BLANK_SAND_CAST) || stack.is(Smithing.BLANK_RED_SAND_CAST)) && !this.cast.isEmpty()
+         && !(this.cast.getItem() instanceof CastItem)) {
+         String shape = CastItem.shapeOf(this.cast);
+         if (shape != null) {
+            give(player, this.cast);
+            this.cast = new ItemStack(Smithing.cast(shape, stack.is(Smithing.BLANK_SAND_CAST) ? CastItem.Kind.SAND : CastItem.Kind.RED_SAND));
+            consume(player, stack, 1);
+            level.playSound(null, this.worldPosition, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            tell(player, "smithing.wildminds.casting.cast_set");
+            this.changed();
+            return true;
+         }
       }
 
       if (this.cast.isEmpty() && (stack.getItem() instanceof CastItem || CastItem.shapeOf(stack) != null)) {

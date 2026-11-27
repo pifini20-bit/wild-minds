@@ -63,6 +63,10 @@ public record ToolData(List<String> materials, Map<String, Integer> modifiers, i
          n++;
       }
 
+      if (this.has(Trait.WRITABLE)) {
+         n++;
+      }
+
       return n;
    }
 

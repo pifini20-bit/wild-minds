@@ -64,7 +64,7 @@ public final class Tools {
       for (int i = 0; i < type.parts.size(); i++) {
          Material m = d.material(i);
          switch (type.parts.get(i).role) {
-            case HEAD -> {
+            case HEAD, PLATING -> {
                dur += m.durability;
                speed += m.speed;
                attack += m.attack;
@@ -77,7 +77,7 @@ public final class Tools {
                hAttack += m.handleAttack;
                handles++;
             }
-            case EXTRA -> extra += m.durability * 0.25F;
+            case EXTRA, MAILLE -> extra += m.durability * 0.25F;
          }
       }
 
@@ -107,6 +107,17 @@ public final class Tools {
 
       speed += 2.0F * d.modifier(Modifier.HASTE) * (type.special == ToolType.Special.AREA ? 0.5F : 1.0F);
       attack += 1.25F * d.modifier(Modifier.SHARPNESS);
+      if (d.has(Trait.ALIEN)) {
+         float grow = 1.0F + 0.05F * (d.level() - 1);
+         speed *= grow;
+         attack *= grow;
+         dur *= grow;
+      }
+
+      if (d.has(Trait.DURITAE)) {
+         speed *= 0.9F;
+      }
+
       // how well its parts were made
       dur *= d.grade().durability();
       speed *= d.grade().efficacy();
@@ -158,6 +169,11 @@ public final class Tools {
       }
 
       Stats st = stats(type, d);
+      if (type.armor()) {
+         armor(s, type, d, st, registries);
+         return;
+      }
+
       int damage = Math.min(s.getDamageValue(), st.durability());
       s.set(DataComponents.MAX_DAMAGE, st.durability());
       s.set(DataComponents.MAX_STACK_SIZE, 1);
@@ -182,8 +198,12 @@ public final class Tools {
       ItemAttributeModifiers.Builder attrs = ItemAttributeModifiers.builder();
       attrs.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, d.broken() ? 0.0 : st.attack(),
          AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
-      attrs.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, type.attackSpeed - 4.0,
-         AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+      attrs.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID,
+         type.attackSpeed * (d.has(Trait.LIGHTWEIGHT) ? 1.1 : 1.0) - 4.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+      if (d.has(Trait.AQUADYNAMIC)) {
+         attrs.add(Attributes.SUBMERGED_MINING_SPEED, new AttributeModifier(Tools.id("aquadynamic"), 4.0,
+            AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.MAINHAND);
+      }
       s.set(DataComponents.ATTRIBUTE_MODIFIERS, attrs.build());
       // the enchantments its modifiers stand for
       HolderLookup.RegistryLookup<Enchantment> ench = registries.lookupOrThrow(Registries.ENCHANTMENT);
@@ -191,7 +211,8 @@ public final class Tools {
       put(e, ench, type.weapon() ? Enchantments.LOOTING : Enchantments.FORTUNE, d.modifier(Modifier.LUCK));
       put(e, ench, Enchantments.SILK_TOUCH, d.modifier(Modifier.SILKY));
       put(e, ench, Enchantments.FIRE_ASPECT, d.modifier(Modifier.FIERY));
-      put(e, ench, Enchantments.KNOCKBACK, d.modifier(Modifier.KNOCKBACK));
+      put(e, ench, Enchantments.KNOCKBACK, d.modifier(Modifier.KNOCKBACK) + (d.has(Trait.HEAVY) ? 1 : 0)
+         + (type.special == ToolType.Special.BONK ? 1 : 0));
       s.set(DataComponents.ENCHANTMENTS, e.toImmutable());
       s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
       if (d.has(Trait.FIREPROOF)) {
@@ -207,6 +228,60 @@ public final class Tools {
       }
 
       s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(d.broken()), mats, List.of()));
+   }
+
+   /** Armour: its protection, toughness and durability from its plating and maille, worn as its plating looks. */
+   private static void armor(ItemStack s, ToolType type, ToolData d, Stats st, HolderLookup.Provider registries) {
+      Material plating = d.material(0);
+      int share = switch (type) {
+         case HELMET, BOOTS -> 3;
+         case CHESTPLATE -> 8;
+         default -> 6;
+      };
+      double armor = plating.armor() * share / 20.0;
+      double tough = plating.toughness();
+      if (d.modifier(Modifier.DIAMOND) > 0) {
+         armor += 1.0;
+         tough += 1.0;
+      }
+
+      if (d.modifier(Modifier.NETHERITE) > 0) {
+         tough += 1.0;
+      }
+
+      int damage = Math.min(s.getDamageValue(), st.durability() - 1);
+      s.set(DataComponents.MAX_DAMAGE, st.durability());
+      s.set(DataComponents.MAX_STACK_SIZE, 1);
+      s.setDamageValue(Math.max(0, damage));
+      net.minecraft.world.entity.EquipmentSlot slot = type.slot();
+      EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot);
+      ItemAttributeModifiers.Builder attrs = ItemAttributeModifiers.builder();
+      Identifier mid = Tools.id("armor." + slot.getName());
+      attrs.add(Attributes.ARMOR, new AttributeModifier(mid, Math.round(armor * 2) / 2.0, AttributeModifier.Operation.ADD_VALUE), group);
+      if (tough > 0) {
+         attrs.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(mid, tough, AttributeModifier.Operation.ADD_VALUE), group);
+      }
+
+      if (plating == Material.NETHERITE || d.modifier(Modifier.NETHERITE) > 0) {
+         attrs.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(mid, 0.1, AttributeModifier.Operation.ADD_VALUE), group);
+      }
+
+      s.set(DataComponents.ATTRIBUTE_MODIFIERS, attrs.build());
+      s.remove(DataComponents.TOOL);
+      s.remove(DataComponents.WEAPON);
+      s.set(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(slot)
+         .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON)
+         .setAsset(ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Tools.id("plate_" + plating.id))).build());
+      HolderLookup.RegistryLookup<Enchantment> ench = registries.lookupOrThrow(Registries.ENCHANTMENT);
+      ItemEnchantments.Mutable e = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+      put(e, ench, Enchantments.UNBREAKING, d.modifier(Modifier.REINFORCED));
+      s.set(DataComponents.ENCHANTMENTS, e.toImmutable());
+      s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
+      if (d.has(Trait.FIREPROOF)) {
+         s.set(DataComponents.DAMAGE_RESISTANT, new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.IS_FIRE)));
+      }
+
+      s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(false), List.of(d.material(0).id, d.material(1).id), List.of()));
    }
 
    private static void put(ItemEnchantments.Mutable e, HolderLookup.RegistryLookup<Enchantment> ench, ResourceKey<Enchantment> key, int level) {
@@ -229,7 +304,7 @@ public final class Tools {
 
       int took = 0;
       for (int i = 0; i < by; i++) {
-         if (d.has(Trait.STURDY) && r.nextInt(3) == 0) {
+         if (d.has(Trait.STURDY) && r.nextInt(3) == 0 || d.has(Trait.DURITAE) && r.nextInt(4) == 0) {
             continue;
          }
 

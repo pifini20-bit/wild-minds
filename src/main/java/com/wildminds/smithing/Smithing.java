@@ -67,6 +67,13 @@ public final class Smithing {
    private static final Map<ToolType, ModularTool> TOOLS = new EnumMap<>(ToolType.class);
    private static final Map<Material, Item> INGOTS = new EnumMap<>(Material.class);
    private static final Map<String, CastItem> CASTS = new LinkedHashMap<>();
+   private static final Map<String, CastItem> SAND_CASTS = new LinkedHashMap<>();
+   private static final Map<String, CastItem> RED_SAND_CASTS = new LinkedHashMap<>();
+   private static final Map<Material, Item> NUGGETS = new EnumMap<>(Material.class);
+   private static final Map<Material, Block> STORAGE = new EnumMap<>(Material.class);
+   private static final List<Block> DECOR = new java.util.ArrayList<>();
+   public static Item BLANK_SAND_CAST;
+   public static Item BLANK_RED_SAND_CAST;
    private static final List<Item> HAMMERS = new java.util.ArrayList<>();
    private static final Map<Molten, MoltenFluid> STILL = new EnumMap<>(Molten.class);
    private static final Map<Molten, MoltenFluid> FLOWING = new EnumMap<>(Molten.class);
@@ -148,12 +155,37 @@ public final class Smithing {
          INGOTS.put(m, item(m.id + "_ingot", Item::new, new Item.Properties()));
       }
 
-      for (String shape : List.of("ingot", "nugget")) {
-         CASTS.put(shape, item(shape + "_cast", p -> new CastItem(shape, p), new Item.Properties()));
+      List<String> shapes = new java.util.ArrayList<>(List.of("ingot", "nugget"));
+      for (Part p : Part.values()) {
+         shapes.add(p.id);
       }
 
-      for (Part p : Part.values()) {
-         CASTS.put(p.id, item(p.id + "_cast", props -> new CastItem(p.id, props), new Item.Properties()));
+      for (String shape : shapes) {
+         CASTS.put(shape, item(shape + "_cast", p -> new CastItem(shape, CastItem.Kind.GOLD, p), new Item.Properties()));
+         SAND_CASTS.put(shape, item("sand_" + shape + "_cast", p -> new CastItem(shape, CastItem.Kind.SAND, p), new Item.Properties().stacksTo(16)));
+         RED_SAND_CASTS.put(shape, item("red_sand_" + shape + "_cast", p -> new CastItem(shape, CastItem.Kind.RED_SAND, p),
+            new Item.Properties().stacksTo(16)));
+      }
+
+      BLANK_SAND_CAST = item("blank_sand_cast", Item::new, new Item.Properties());
+      BLANK_RED_SAND_CAST = item("blank_red_sand_cast", Item::new, new Item.Properties());
+      // the alloys' nuggets and blocks
+      for (Material m : new Material[]{Material.ROSE_GOLD, Material.AMETHYST_BRONZE, Material.STEEL, Material.SLIMESTEEL, Material.PIG_IRON,
+         Material.HEPATIZON}) {
+         NUGGETS.put(m, item(m.id + "_nugget", Item::new, new Item.Properties()));
+         STORAGE.put(m, block(m.id + "_block", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F)
+            .requiresCorrectToolForDrops().sound(SoundType.METAL)));
+      }
+
+      // the smeltery's finer stonework, as in Tinkers' Construct
+      for (String d : List.of("seared_paver", "seared_tiles", "seared_fancy_bricks", "seared_triangle_bricks")) {
+         DECOR.add(block(d, Block::new, seared()));
+      }
+
+      for (Block base : List.of(SEARED_BRICKS, SEARED_STONE, SEARED_COBBLE, DECOR.get(0))) {
+         String name = BuiltInRegistries.BLOCK.getKey(base).getPath();
+         DECOR.add(block(name + "_stairs", p -> new net.minecraft.world.level.block.StairBlock(base.defaultBlockState(), p), seared()));
+         DECOR.add(block(name + "_slab", net.minecraft.world.level.block.SlabBlock::new, seared()));
       }
 
       // parts and tools
@@ -198,6 +230,8 @@ public final class Smithing {
 
       Molten.init();
       Forging.init();
+      // (what melts by its tags is found afresh as the tags are read again)
+      net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> Molten.tagsChanged());
       Traits.init();
       Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("smithing"), FabricCreativeModeTab.builder()
          .title(Component.translatable("itemGroup.wildminds.smithing"))
@@ -215,25 +249,48 @@ public final class Smithing {
          out.accept(BLOCKS.get(k));
       }
 
+      DECOR.forEach(out::accept);
+      STORAGE.values().forEach(out::accept);
       out.accept(BLANK_PATTERN);
+      out.accept(BLANK_SAND_CAST);
+      out.accept(BLANK_RED_SAND_CAST);
       out.accept(GROUT);
       out.accept(SEARED_BRICK);
       out.accept(WOODEN_TONGS);
       out.accept(IRON_TONGS);
       HAMMERS.forEach(out::accept);
       INGOTS.values().forEach(out::accept);
+      NUGGETS.values().forEach(out::accept);
       CASTS.values().forEach(out::accept);
-      BUCKETS.values().forEach(out::accept);
-      for (Part p : Part.values()) {
-         for (Material m : Material.values()) {
-            out.accept(PartItem.of(p, m));
+      SAND_CASTS.values().forEach(out::accept);
+      RED_SAND_CASTS.values().forEach(out::accept);
+      for (var e : BUCKETS.entrySet()) {
+         if (e.getKey().material == null || e.getKey().material.available()) {
+            out.accept(e.getValue());
          }
       }
 
-      // a tool of each kind, of each head material (with a wooden handle and a binding of the same)
+      // every part in every material to be had, and every tool with its heads of each (handles of wood, bindings of the same)
+      for (Part p : Part.values()) {
+         for (Material m : Material.values()) {
+            if (m.available()) {
+               out.accept(PartItem.of(p, m));
+            }
+         }
+      }
+
       for (ToolType t : ToolType.values()) {
          for (Material m : Material.values()) {
-            out.accept(Tools.make(t, List.of(m, Material.WOOD, m), params.holders()));
+            if (!m.available()) {
+               continue;
+            }
+
+            List<Material> mats = new java.util.ArrayList<>();
+            for (Part p : t.parts) {
+               mats.add(p.role == Part.Role.HANDLE ? Material.WOOD : p.role == Part.Role.MAILLE ? Material.IRON : m);
+            }
+
+            out.accept(Tools.make(t, mats, params.holders()));
          }
       }
    }
@@ -289,6 +346,35 @@ public final class Smithing {
 
    public static SmithyBlock block(Smithy k) {
       return BLOCKS.get(k);
+   }
+
+   public static Item nugget(Material m) {
+      return NUGGETS.get(m);
+   }
+
+   public static Item storage(Material m) {
+      Block b = STORAGE.get(m);
+      return b == null ? null : b.asItem();
+   }
+
+   /** Every item Wild Minds' smithing adds (for counting, and for the tests). */
+   public static List<Item> items() {
+      List<Item> out = new java.util.ArrayList<>();
+      for (var id : BuiltInRegistries.ITEM.keySet()) {
+         if (id.getNamespace().equals(NS)) {
+            out.add(BuiltInRegistries.ITEM.getValue(id));
+         }
+      }
+
+      return out;
+   }
+
+   public static CastItem cast(String shape, CastItem.Kind kind) {
+      return switch (kind) {
+         case GOLD -> CASTS.get(shape);
+         case SAND -> SAND_CASTS.get(shape);
+         case RED_SAND -> RED_SAND_CASTS.get(shape);
+      };
    }
 
    public static CastItem cast(String shape) {

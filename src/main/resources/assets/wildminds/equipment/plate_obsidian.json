@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wildminds:plate_obsidian"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wildminds:plate_obsidian"
+      }
+    ]
+  }
+}

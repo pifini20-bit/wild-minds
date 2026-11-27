@@ -14,6 +14,7 @@ Run from the wildminds folder: python3 tools/smithing_textures.py
 """
 import json
 import math
+import zlib
 import os
 import random
 from PIL import Image
@@ -54,9 +55,29 @@ PAL = {
     "pig_iron": ramp("#ffe0e0", "#efb1ae", "#dc8f8c", "#bd6e6c", "#924f4e", "#552b2b"),
     "hepatizon": ramp("#cfd2ff", "#8f92d0", "#6d70ad", "#55578e", "#3e3f6c", "#1f1f3c"),
     "netherite": ramp("#8a7a7a", "#625656", "#4d4343", "#3c3434", "#2c2626", "#151212"),
+    "cactus": ramp("#b6e07a", "#7fb24a", "#5e8b2e", "#476e22", "#335218", "#1c2e0c"),
+    "paper": ramp("#ffffff", "#f6f3ea", "#e9e4d6", "#d6d0be", "#b8b19c", "#7e7766"),
+    "prismarine": ramp("#b8f2e2", "#7fc8b4", "#5fa08e", "#4a8576", "#36665a", "#1d3c34"),
+    "end_stone": ramp("#fbfbd0", "#ecebb4", "#dbdba0", "#c4c486", "#a3a36a", "#66663e"),
+    "netherrack": ramp("#c46262", "#a44646", "#8a3232", "#6e2626", "#521b1b", "#2e0e0e"),
+    "blaze": ramp("#fffbb0", "#ffde5a", "#f6b32a", "#e08a14", "#b0600a", "#6a3404"),
+    "obsidian": ramp("#8c74b8", "#5a4682", "#3b2754", "#2c1d40", "#1e132e", "#0c0714"),
 }
+
+
+def metal_ramp(c):
+    base = rgb(c)
+    white = rgb("#ffffff")
+    return [mix(base, white, 0.6), mix(base, white, 0.28), base, shade(base, 0.8), shade(base, 0.6), shade(base, 0.33)]
+
+
+COMPAT = {"tin": "#c6d2d8", "silver": "#d9e8f0", "lead": "#5c5e7a", "nickel": "#c9c49a", "aluminum": "#d5dce0", "zinc": "#b8c4b2",
+          "platinum": "#b4e0f0", "osmium": "#9fb4c8", "uranium": "#6ac04a", "cobalt": "#2f6fd8", "bronze": "#d89a4a", "brass": "#e6c25a",
+          "electrum": "#f2e38a", "invar": "#b7c1b6", "constantan": "#e4a07a"}
+for _k, _c in COMPAT.items():
+    PAL[_k] = metal_ramp(_c)
 MATERIALS = list(PAL.keys())
-METALS = {"copper", "iron", "gold", "rose_gold", "steel", "pig_iron", "hepatizon", "netherite", "amethyst_bronze", "slimesteel"}
+METALS = {"copper", "iron", "gold", "rose_gold", "steel", "pig_iron", "hepatizon", "netherite", "amethyst_bronze", "slimesteel"} | set(COMPAT)
 
 GOLD = PAL["gold"]
 SEARED = ramp("#7d8187", "#686c72", "#575a60", "#484b50", "#383b3f", "#25272a")
@@ -177,7 +198,7 @@ def paint(mask, material, seed, along=(1, -1)):
     """{mask} drawn in {material}: its palette, and its own look ({along}: the way the part runs, for grain)."""
     pal = PAL[material]
     tm = tones(mask)
-    r = random.Random(hash((material, seed)) & 0xFFFFFFF)
+    r = random.Random(zlib.crc32((material + '/' + str(seed)).encode()))
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = img.load()
     for y in range(16):
@@ -215,6 +236,31 @@ def paint(mask, material, seed, along=(1, -1)):
                 elif material == "netherite":
                     if (x - y) % 5 == 0 and t >= 2:
                         t = 1
+                elif material == "cactus":
+                    if t >= 2 and (x * 7 + y * 3) % 6 == 0:
+                        t = 0
+                    elif t >= 2 and y % 3 == 0:
+                        t = 3
+                elif material == "paper":
+                    if t >= 2 and y % 3 == 1:
+                        t = 3
+                elif material == "prismarine":
+                    if t >= 2 and r.random() < 0.18:
+                        t = r.choice((1, 4))
+                elif material == "end_stone":
+                    if t >= 2 and r.random() < 0.2:
+                        t = r.choice((1, 3))
+                elif material == "netherrack":
+                    if t >= 2 and r.random() < 0.22:
+                        t = 4
+                elif material == "blaze":
+                    if t >= 2 and (x + y * 2) % 5 == 0:
+                        t = 0
+                elif material == "obsidian":
+                    if t >= 2 and (x * 3 - y) % 7 == 0:
+                        t = 1
+                elif material in COMPAT and t >= 2 and (x * 5 + y * 3) % 11 == 0:
+                    t = 1
                 if material in METALS and t == 1 and (x + y) % 2 == 0:
                     t = 0
             px[x, y] = pal[t]
@@ -257,11 +303,49 @@ def part_shape(part):
     elif part == "tool_binding":
         s.rect(4, 6, 11, 9)
         s.rect(6, 4, 9, 11)
+    elif part == "tough_binding":
+        s.rect(3, 5, 12, 10)
+        s.rect(5, 3, 10, 12)
+        s.cut(Shape().rect(7, 7, 8, 8))
+    elif part == "wide_guard":
+        s.line(1, 8, 14, 8, 1.3)
+        s.rect(6, 6, 9, 10)
+    elif part == "hand_guard":
+        s.ring(8, 9, 3.5, 5.5, -180, 0)
+        s.line(2, 9, 13, 9, 0.9)
+    elif part == "pan":
+        s.disc(8, 8, 6.2)
+        s.cut(Shape().disc(8, 8, 4.2))
+        s.disc(8, 8, 3.6)
+    elif part == "sign_plate":
+        s.rect(1, 3, 14, 11)
+        s.rect(7, 11, 8, 14)
+    elif part == "helmet_plating":
+        s.ring(8, 10, 0, 7, -180, 0)
+        s.rect(1, 10, 4, 13)
+        s.rect(11, 10, 14, 13)
+    elif part == "chestplate_plating":
+        s.poly((1, 2), (5, 2), (7, 4), (9, 4), (11, 2), (15, 2), (15, 6), (13, 6), (13, 15), (3, 15), (3, 6), (1, 6))
+    elif part == "leggings_plating":
+        s.rect(3, 1, 12, 4)
+        s.rect(3, 5, 6, 15)
+        s.rect(9, 5, 12, 15)
+    elif part == "boots_plating":
+        s.rect(2, 6, 5, 12).rect(1, 12, 6, 14)
+        s.rect(10, 6, 13, 12).rect(9, 12, 14, 14)
+    elif part == "maille":
+        for yy in range(2, 14, 3):
+            for xx in range(2 + (yy % 2), 14, 3):
+                s.disc(xx + 0.5, yy + 0.5, 1.3)
     return s
 
 
 def part_along(part):
     return (1, -1) if part in ("tool_handle", "tough_handle", "small_blade", "broad_blade") else (1, 0)
+
+
+ARMOR = {"plate_helmet": "helmet_plating", "plate_chestplate": "chestplate_plating", "plate_leggings": "leggings_plating",
+         "plate_boots": "boots_plating"}
 
 
 # ---- the tools: each part where it sits (handle from the bottom left, heads at the top right); drawn handle first
@@ -316,12 +400,43 @@ def tool_layers(tool):
         return [("handle", Shape().line(1, 14, 5, 10, 1.3), "tough_handle"),
                 ("plate", Shape().line(4, 9, 11, 2, 1.0), "large_plate"),
                 ("head", Shape().poly((5, 11), (12, 4), (15, 4), (15, 8), (9, 14), (5, 14)), "broad_blade")]
+    if tool == "scythe":
+        return [("handle", Shape().line(2, 14, 11, 3, 1.1), "tough_handle"),
+                ("handle2", Shape().line(5, 9, 8, 11, 0.9), "tough_handle"),
+                ("binding", Shape().rect(9, 4, 11, 6), "tough_binding"),
+                ("head", Shape().ring(14, 11, 7.5, 10, -170, -95), "broad_blade")]
+    if tool == "vein_hammer":
+        return [("handle", tough, "tough_handle"),
+                ("head", Shape().line(6, 3, 13, 10, 2.3), "hammer_head"),
+                ("pick", Shape().line(6, 3, 2, 1, 1.0), "pick_head"),
+                ("plate", Shape().line(12, 9, 14, 11, 2.0), "large_plate")]
+    if tool == "rapier":
+        return [("handle", Shape().line(1, 14, 3, 12, 1.0), "tool_handle"),
+                ("guard", Shape().ring(4, 11, 1.5, 3.2, -200, 20), "hand_guard"),
+                ("head", Shape().line(4, 11, 14, 1, 0.8), "small_blade")]
+    if tool == "katana":
+        return [("handle", Shape().line(1, 14, 4, 11, 1.1), "tough_handle"),
+                ("binding", Shape().line(1, 14, 2, 13, 1.2), "tough_binding"),
+                ("guard", Shape().disc(5, 10, 1.8), "wide_guard"),
+                ("head", Shape().line(5, 10, 10, 4, 1.3).line(10, 4, 14, 1, 1.0), "broad_blade")]
+    if tool == "frying_pan":
+        return [("handle", Shape().line(1, 14, 6, 9, 1.0), "tool_handle"),
+                ("head", Shape().disc(10, 6, 5.2), "pan")]
+    if tool == "battlesign":
+        return [("handle", Shape().line(3, 14, 8, 9, 1.0), "tool_handle"),
+                ("head", Shape().poly((3, 6), (9, 0), (16, 7), (10, 13)), "sign_plate")]
+    if tool in ARMOR:
+        plating = ARMOR[tool]
+        band = {"helmet_plating": 9, "chestplate_plating": 10, "leggings_plating": 4, "boots_plating": 9}[plating]
+        return [("maille", part_shape(plating), "maille"), ("plating", part_shape(plating).cut(Shape().rect(0, band, 15, band + 1)), plating)]
     raise ValueError(tool)
 
 
-TOOLS = ["pickaxe", "sledge_hammer", "mattock", "pickadze", "excavator", "hand_axe", "broad_axe", "kama", "dagger", "sword", "cleaver"]
+TOOLS = ["pickaxe", "sledge_hammer", "mattock", "pickadze", "excavator", "hand_axe", "broad_axe", "kama", "dagger", "sword", "cleaver", "scythe",
+         "vein_hammer", "rapier", "katana", "frying_pan", "battlesign", "plate_helmet", "plate_chestplate", "plate_leggings", "plate_boots"]
 PARTS = ["pick_head", "small_axe_head", "small_blade", "adze_head", "hammer_head", "broad_axe_head", "broad_blade", "large_plate",
-         "tool_handle", "tough_handle", "tool_binding"]
+         "tool_handle", "tough_handle", "tool_binding", "tough_binding", "wide_guard", "hand_guard", "pan", "sign_plate", "helmet_plating",
+         "chestplate_plating", "leggings_plating", "boots_plating", "maille"]
 
 
 def parts_and_tools():
@@ -337,10 +452,24 @@ def parts_and_tools():
                 save(paint(m, mat, t + slot, part_along(part)), "item", "tool", t, slot + "_" + mat + ".png")
 
 
+SAND = ramp("#f4ecc0", "#e6dba8", "#dbcf94", "#c8b97c", "#ab9b60", "#7a6c3e")
+RED_SAND = ramp("#f0a060", "#d8874a", "#be6f36", "#a35a28", "#82441c", "#55290e")
+
+
 def casts():
+    for kind, pal in (("", GOLD), ("sand_", SAND), ("red_sand_", RED_SAND)):
+        PAL["_cast"] = pal
+        cast_set(kind, pal)
+    for kind, pal in (("blank_sand_cast", SAND), ("blank_red_sand_cast", RED_SAND)):
+        PAL["_cast"] = pal
+        plate = Shape().rect(1, 2, 14, 13).rect(2, 1, 13, 14)
+        save(paint(plate.mask(), "_cast", kind), "item", kind + ".png")
+
+
+def cast_set(kind, GOLD):
     for name in ["ingot", "nugget"] + PARTS:
         plate = Shape().rect(1, 2, 14, 13).rect(2, 1, 13, 14)
-        img = paint(plate.mask(), "gold", "cast")
+        img = paint(plate.mask(), "_cast", "cast")
         px = img.load()
         if name == "ingot":
             hole = Shape().rect(4, 6, 11, 9).rect(5, 5, 10, 5).mask()
@@ -354,13 +483,25 @@ def casts():
                     up = y > 0 and hole[y - 1][x]
                     left = x > 0 and hole[y][x - 1]
                     px[x, y] = GOLD[5] if not up or not left else GOLD[4]
-        save(img, "item", name + "_cast.png")
+        save(img, "item", kind + name + "_cast.png")
 
 
 def ingots():
     shape = Shape().poly((2, 10), (5, 6), (14, 6), (11, 10)).rect(2, 10, 11, 11).poly((11, 10), (14, 6), (14, 8), (11, 12)).mask()
+    nug = Shape().disc(6, 9, 3).disc(10, 8, 3).disc(8, 6, 2.5).mask()
     for name in ["rose_gold", "amethyst_bronze", "steel", "slimesteel", "pig_iron", "hepatizon"]:
         save(paint(shape, name, "ingot"), "item", name + "_ingot.png")
+        save(paint(nug, name, "nugget"), "item", name + "_nugget.png")
+        # its block: bevelled plates of it
+        pal = PAL[name]
+        img = Image.new("RGBA", (16, 16))
+        px = img.load()
+        for y in range(16):
+            for x in range(16):
+                lx, ly = x % 8, y % 8
+                t = 0 if (lx == 0 or ly == 0) else 4 if (lx == 7 or ly == 7) else (1 if (x + y) % 9 == 0 else 2)
+                px[x, y] = pal[t]
+        save(img, "block", name + "_block.png")
 
 
 def odds():
@@ -431,7 +572,8 @@ def molten_colours():
             "rose_gold": rgb("#f59a86"), "amethyst_bronze": rgb("#b57ad6"), "steel": rgb("#a7b4bf"), "slimesteel": rgb("#4fd3c3"),
             "pig_iron": rgb("#e89a9a"), "hepatizon": rgb("#4e4f86"), "amethyst": rgb("#a77be0"), "slime": rgb("#75c25a"),
             "coal": rgb("#3a3430"), "debris": rgb("#6e4a3e"), "clay": rgb("#a4a8b8"), "blood": rgb("#8e1414"),
-            "obsidian": rgb("#2e2244"), "quartz": rgb("#ede6dc")}
+            "obsidian": rgb("#2e2244"), "quartz": rgb("#ede6dc"),
+            **{k: rgb(v) for k, v in COMPAT.items()}}
 
 
 def molten():
@@ -652,6 +794,93 @@ def forge():
     save(img, "block", "smithing_anvil_top.png")
 
 
+def decor():
+    """The smeltery's finer stonework: pavers, tiles, fancy bricks, triangle bricks."""
+    r = random.Random(80)
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            lx, ly = x % 8, y % 8
+            px[x, y] = SEARED[5] if (lx == 7 or ly == 7) else SEARED[1] if (lx == 0 or ly == 0) else SEARED[r.choice((2, 2, 3))]
+    save(img, "block", "seared_paver.png")
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            lx, ly = x % 4, y % 4
+            px[x, y] = SEARED[5] if (lx == 3 or ly == 3) else SEARED[1] if (lx == 0 and ly == 0) else SEARED[2 + ((x // 4 + y // 4) % 2)]
+    save(img, "block", "seared_tiles.png")
+    img = bricks(SEARED, 81, rows=2).copy()
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                px[x, y] = SEARED[0] if (x == 0 or y == 0) else SEARED[5]
+    save(img, "block", "seared_fancy_bricks.png")
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            lx, ly = x % 8, y % 8
+            up = (lx + ly) < 8
+            edge = (lx + ly) in (7, 8) or lx == 0 or ly == 0
+            px[x, y] = SEARED[5] if edge else SEARED[2 if up else 3]
+    save(img, "block", "seared_triangle_bricks.png")
+
+
+def equipment():
+    """Plate armour as worn, in each material: plates over maille, on the game's armour layout (64 by 32)."""
+    for mat in PAL:
+        if mat.startswith("_"):
+            continue
+        pal = PAL[mat]
+        for layer in ("humanoid", "humanoid_leggings"):
+            img = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+            px = img.load()
+            r = random.Random(zlib.crc32((mat + layer).encode()))
+
+            def fill(x0, y0, w, h, plate=True):
+                for y in range(y0, y0 + h):
+                    for x in range(x0, x0 + w):
+                        lx, ly = x - x0, y - y0
+                        if not plate:
+                            px[x, y] = PAL["iron"][3] if (x + y) % 2 else PAL["iron"][4]
+                            continue
+                        edge = lx == 0 or ly == 0
+                        dark = lx == w - 1 or ly == h - 1
+                        t = 1 if edge else 4 if dark else (2 if r.random() < 0.8 else 3)
+                        if (lx, ly) in ((1, 1), (w - 2, 1)) and w > 3 and h > 3:
+                            t = 0
+                        px[x, y] = pal[t]
+
+            if layer == "humanoid":
+                # head: its six faces (top, sides) as the game lays them out
+                for (x0, y0, w, h) in ((8, 0, 8, 8), (16, 0, 8, 8), (0, 8, 8, 8), (8, 8, 8, 8), (16, 8, 8, 8), (24, 8, 8, 8)):
+                    fill(x0, y0, w, h)
+                # a visor slit in front
+                for x in range(9, 15):
+                    px[x, 12] = pal[5]
+                # body and arms
+                for (x0, y0, w, h) in ((20, 16, 8, 4), (28, 16, 8, 4), (16, 20, 4, 12), (20, 20, 8, 12), (28, 20, 4, 12), (32, 20, 8, 12),
+                                       (44, 16, 4, 4), (48, 16, 4, 4), (40, 20, 4, 12), (44, 20, 4, 12), (48, 20, 4, 12), (52, 20, 4, 12)):
+                    fill(x0, y0, w, h)
+                # maille showing at the waist and elbows
+                for (x0, y0, w, h) in ((20, 29, 8, 3), (32, 29, 8, 3), (40, 27, 16, 2)):
+                    fill(x0, y0, w, h, plate=False)
+                # boots (the leg part of this layer)
+                for (x0, y0, w, h) in ((4, 16, 4, 4), (8, 16, 4, 4), (0, 26, 4, 6), (4, 26, 4, 6), (8, 26, 4, 6), (12, 26, 4, 6)):
+                    fill(x0, y0, w, h)
+            else:
+                # leggings: belt, and the legs
+                for (x0, y0, w, h) in ((20, 16, 8, 4), (28, 16, 8, 4), (16, 20, 4, 12), (20, 20, 8, 5), (28, 20, 4, 12), (32, 20, 8, 5),
+                                       (4, 16, 4, 4), (8, 16, 4, 4), (0, 20, 4, 9), (4, 20, 4, 9), (8, 20, 4, 9), (12, 20, 4, 9)):
+                    fill(x0, y0, w, h)
+                for (x0, y0, w, h) in ((0, 27, 16, 2),):
+                    fill(x0, y0, w, h, plate=False)
+            save(img, "entity", "equipment", layer, "plate_" + mat + ".png")
+
+
 if __name__ == "__main__":
     # (what is drawn afresh: old single-texture parts and tools go)
     for old in ("pick_head", "axe_head", "shovel_head", "sword_blade", "hammer_head", "tool_handle", "tool_binding", "sword_guard",
@@ -677,4 +906,6 @@ if __name__ == "__main__":
     seared_blocks()
     tables()
     forge()
+    decor()
+    equipment()
     print("drawn")

@@ -15,7 +15,18 @@ public enum Trait {
    OVERSLIME("overslime", "Mends itself while held"),
    FIREPROOF("fireproof", "Survives fire and lava; one more modifier slot"),
    TASTY("tasty", "Feeds you a little as you work, when you are hungry"),
-   INSATIABLE("insatiable", "Hits harder with every hit in a row");
+   INSATIABLE("insatiable", "Hits harder with every hit in a row"),
+   PRICKLY("prickly", "Hits may prick for a little more"),
+   WRITABLE("writable", "One more modifier slot"),
+   AQUADYNAMIC("aquadynamic", "Digs as fast under water"),
+   ALIEN("alien", "Grows better with every level"),
+   HELLISH("hellish", "Hits harder against what does not belong to the Nether"),
+   AUTOSMELT("autosmelt", "Smelts what it breaks"),
+   DURITAE("duritae", "Often takes no wear, but digs a little slower"),
+   LIGHTWEIGHT("lightweight", "Swings faster"),
+   HOLY("holy", "Hits the undead harder"),
+   HEAVY("heavy", "Knocks what it hits back"),
+   RADIANT("radiant", "Hits may wither");
 
    public final String id;
    public final String does;

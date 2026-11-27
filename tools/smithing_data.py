@@ -13,11 +13,16 @@ NS = "wildminds"
 B = NS + ":block/"
 I = NS + ":item/"
 
-MATERIALS = ["wood", "stone", "flint", "bone", "copper", "iron", "gold", "rose_gold", "amethyst_bronze", "steel", "slimesteel", "pig_iron",
-             "hepatizon", "netherite"]
+BUILT = ["wood", "stone", "flint", "bone", "cactus", "paper", "prismarine", "end_stone", "netherrack", "blaze"]
+CAST = ["copper", "iron", "gold", "obsidian", "rose_gold", "amethyst_bronze", "steel", "slimesteel", "pig_iron", "hepatizon", "netherite"]
+COMPAT = ["tin", "silver", "lead", "nickel", "aluminum", "zinc", "platinum", "osmium", "uranium", "cobalt", "bronze", "brass", "electrum", "invar",
+          "constantan"]
+MATERIALS = BUILT + CAST + COMPAT
 PARTS = ["pick_head", "small_axe_head", "small_blade", "adze_head", "hammer_head", "broad_axe_head", "broad_blade", "large_plate", "tool_handle",
-         "tough_handle", "tool_binding"]
-HEADS = {"pick_head", "small_axe_head", "small_blade", "adze_head", "hammer_head", "broad_axe_head", "broad_blade", "large_plate"}
+         "tough_handle", "tool_binding", "tough_binding", "wide_guard", "hand_guard", "pan", "sign_plate", "helmet_plating", "chestplate_plating",
+         "leggings_plating", "boots_plating", "maille"]
+HEADS = {"pick_head", "small_axe_head", "small_blade", "adze_head", "hammer_head", "broad_axe_head", "broad_blade", "large_plate", "pan",
+         "sign_plate"}
 # each tool's layers (as the textures name them), in the order of its parts; and which are heads
 TOOLS = {
     "pickaxe": [("head", "pick_head"), ("handle", "tool_handle"), ("binding", "tool_binding")],
@@ -31,16 +36,31 @@ TOOLS = {
     "dagger": [("head", "small_blade"), ("handle", "tool_handle")],
     "sword": [("head", "small_blade"), ("handle", "tool_handle"), ("guard", "tool_binding")],
     "cleaver": [("head", "broad_blade"), ("handle", "tough_handle"), ("plate", "large_plate")],
+    "scythe": [("head", "broad_blade"), ("handle", "tough_handle"), ("binding", "tough_binding"), ("handle2", "tough_handle")],
+    "vein_hammer": [("head", "hammer_head"), ("handle", "tough_handle"), ("pick", "pick_head"), ("plate", "large_plate")],
+    "rapier": [("head", "small_blade"), ("guard", "hand_guard"), ("handle", "tool_handle")],
+    "katana": [("head", "broad_blade"), ("handle", "tough_handle"), ("guard", "wide_guard"), ("binding", "tough_binding")],
+    "frying_pan": [("head", "pan"), ("handle", "tool_handle")],
+    "battlesign": [("head", "sign_plate"), ("handle", "tool_handle")],
+    "plate_helmet": [("plating", "helmet_plating"), ("maille", "maille")],
+    "plate_chestplate": [("plating", "chestplate_plating"), ("maille", "maille")],
+    "plate_leggings": [("plating", "leggings_plating"), ("maille", "maille")],
+    "plate_boots": [("plating", "boots_plating"), ("maille", "maille")],
 }
 # the drawing order of the layers (handle first, heads last)
 DRAW = {
     "pickaxe": ["handle", "binding", "head"], "sledge_hammer": ["handle", "head", "plate1", "plate2"], "mattock": ["handle", "axe", "adze"],
     "pickadze": ["handle", "pick", "adze"], "excavator": ["handle", "binding", "head", "back"], "hand_axe": ["handle", "binding", "head"],
     "broad_axe": ["handle", "binding", "head", "plate"], "kama": ["handle", "binding", "head"], "dagger": ["handle", "head"],
-    "sword": ["handle", "guard", "head"], "cleaver": ["handle", "plate", "head"],
+    "sword": ["handle", "guard", "head"], "cleaver": ["handle", "plate", "head"], "scythe": ["handle", "handle2", "binding", "head"],
+    "vein_hammer": ["handle", "head", "pick", "plate"], "rapier": ["handle", "guard", "head"], "katana": ["handle", "binding", "guard", "head"],
+    "frying_pan": ["handle", "head"], "battlesign": ["handle", "head"], "plate_helmet": ["maille", "plating"],
+    "plate_chestplate": ["maille", "plating"], "plate_leggings": ["maille", "plating"], "plate_boots": ["maille", "plating"],
 }
 MOLTEN = ["iron", "gold", "copper", "netherite", "rose_gold", "amethyst_bronze", "steel", "slimesteel", "pig_iron", "hepatizon", "amethyst", "slime",
-          "coal", "debris", "clay", "blood", "obsidian", "quartz"]
+          "coal", "debris", "clay", "blood", "obsidian", "quartz"] + COMPAT
+DECOR = ["seared_paver", "seared_tiles", "seared_fancy_bricks", "seared_triangle_bricks"]
+STAIRS = ["seared_bricks", "seared_stone", "seared_cobble", "seared_paver"]
 ALLOYS = ["rose_gold", "amethyst_bronze", "steel", "slimesteel", "pig_iron", "hepatizon"]
 
 
@@ -221,6 +241,54 @@ def blocks():
         single_state("molten_%s_look" % m, B + "molten_%s_look" % m)
     model("block/lava_look", {"parent": "minecraft:block/cube_all", "textures": {"all": "minecraft:block/lava_still"}})
     single_state("lava_look", B + "lava_look")
+    for name in [a + "_block" for a in ALLOYS] + DECOR:
+        model("block/" + name, {"parent": "minecraft:block/cube_all", "textures": {"all": B + name}})
+        single_state(name, B + name)
+        block_item(name)
+    for base in STAIRS:
+        tex = B + base
+        stairs(base + "_stairs", tex)
+        slab(base + "_slab", tex, B + base)
+    # plate armour as worn: each material's
+    for mat in MATERIALS:
+        write("assets/%s/equipment/plate_%s.json" % (NS, mat), {"layers": {
+            "humanoid": [{"texture": "%s:plate_%s" % (NS, mat)}], "humanoid_leggings": [{"texture": "%s:plate_%s" % (NS, mat)}]}})
+
+
+def stairs(name, tex):
+    for kind, parent in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")):
+        model("block/" + name + kind, {"parent": "minecraft:block/" + parent, "textures": {"bottom": tex, "top": tex, "side": tex}})
+    variants = {}
+    fy = {"east": 0, "south": 90, "west": 180, "north": 270}
+    for facing, y0 in fy.items():
+        for half in ("bottom", "top"):
+            for shape in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
+                m = B + name + ("" if shape == "straight" else "_inner" if shape.startswith("inner") else "_outer")
+                y = y0
+                if shape in ("inner_left", "outer_left"):
+                    y = (y0 + 270) % 360
+                v = {"model": m}
+                if half == "top":
+                    v["x"] = 180
+                    if shape in ("inner_left", "outer_left"):
+                        y = y0
+                    elif shape in ("inner_right", "outer_right"):
+                        y = (y0 + 90) % 360
+                if y:
+                    v["y"] = y
+                if half == "top" or y:
+                    v["uvlock"] = True
+                variants["facing=%s,half=%s,shape=%s" % (facing, half, shape)] = v
+    write("assets/%s/blockstates/%s.json" % (NS, name), {"variants": variants})
+    block_item(name)
+
+
+def slab(name, tex, full):
+    model("block/" + name, {"parent": "minecraft:block/slab", "textures": {"bottom": tex, "top": tex, "side": tex}})
+    model("block/" + name + "_top", {"parent": "minecraft:block/slab_top", "textures": {"bottom": tex, "top": tex, "side": tex}})
+    write("assets/%s/blockstates/%s.json" % (NS, name), {"variants": {"type=bottom": {"model": B + name}, "type=top": {"model": B + name + "_top"},
+                                                                     "type=double": {"model": full}}})
+    block_item(name)
 
 
 def items():
@@ -228,7 +296,11 @@ def items():
         model("item/" + name, {"parent": parent, "textures": {"layer0": I + name}})
         write("assets/%s/items/%s.json" % (NS, name), {"model": {"type": "minecraft:model", "model": I + name}})
 
-    for name in ["grout", "seared_brick", "blank_pattern"] + [a + "_ingot" for a in ALLOYS] + [c + "_cast" for c in ["ingot", "nugget"] + PARTS]:
+    names = ["grout", "seared_brick", "blank_pattern", "blank_sand_cast", "blank_red_sand_cast"] + [a + "_ingot" for a in ALLOYS] \
+        + [a + "_nugget" for a in ALLOYS]
+    for kind in ("", "sand_", "red_sand_"):
+        names += [kind + c + "_cast" for c in ["ingot", "nugget"] + PARTS]
+    for name in names:
         plain(name)
     for name in ["stone_smithing_hammer", "iron_smithing_hammer", "steel_smithing_hammer"]:
         plain(name, "minecraft:item/handheld")
@@ -260,7 +332,7 @@ def items():
                 model(mid, {"parent": "minecraft:item/handheld", "textures": {"layer0": NS + ":" + mid}})
                 cases.append({"when": mat, "model": {"type": "minecraft:model", "model": NS + ":" + mid}})
             return {"type": "minecraft:select", "property": "minecraft:custom_model_data", "index": index[slot], "cases": cases,
-                    "fallback": cases[5]["model"]}
+                    "fallback": cases[MATERIALS.index("iron")]["model"]}
 
         whole = {"type": "minecraft:composite", "models": [layer(s) for s in DRAW[t]]}
         broken = {"type": "minecraft:composite", "models": [layer(s) for s in DRAW[t] if part_of[s] not in HEADS]}
@@ -290,7 +362,9 @@ def items():
 
 
 BLOCKS = ["seared_bricks", "seared_stone", "seared_cobble", "seared_glass", "smeltery_controller", "seared_tank", "seared_drain", "seared_faucet",
-          "casting_table", "casting_basin", "part_builder", "tool_station", "tool_forge", "smiths_forge", "smithing_anvil", "stone_anvil"]
+          "casting_table", "casting_basin", "part_builder", "tool_station", "tool_forge", "smiths_forge", "smithing_anvil", "stone_anvil"] \
+    + [a + "_block" for a in ALLOYS] + DECOR + [b + "_stairs" for b in STAIRS]
+SLABS = [b + "_slab" for b in STAIRS]
 WOODEN = ["part_builder", "tool_station"]
 
 
@@ -301,7 +375,35 @@ def loot_and_tags():
             "pools": [{"conditions": [{"condition": "minecraft:survives_explosion"}],
                        "entries": [{"type": "minecraft:item", "name": "%s:%s" % (NS, b)}], "rolls": 1.0}],
             "random_sequence": "%s:blocks/%s" % (NS, b)})
-    for tool, names in (("pickaxe", [b for b in BLOCKS if b not in WOODEN]), ("axe", WOODEN)):
+    for b in SLABS:
+        write("data/%s/loot_table/blocks/%s.json" % (NS, b), {
+            "type": "minecraft:block",
+            "pools": [{"conditions": [{"condition": "minecraft:survives_explosion"}],
+                       "entries": [{"type": "minecraft:item", "name": "%s:%s" % (NS, b), "functions": [
+                           {"function": "minecraft:set_count", "count": 2.0, "conditions": [
+                               {"condition": "minecraft:block_state_property", "block": "%s:%s" % (NS, b), "properties": {"type": "double"}}]}]}],
+                       "rolls": 1.0}],
+            "random_sequence": "%s:blocks/%s" % (NS, b)})
+    # what each material is made of (any mod's items can be added; the common tags are taken in)
+    def opt(t):
+        return {"id": t, "required": False}
+
+    sources = {"wood": ["#minecraft:planks"], "stone": ["#minecraft:stone_tool_materials", opt("#c:cobblestones")],
+               "flint": ["minecraft:flint", opt("#c:gems/flint")], "bone": ["minecraft:bone", opt("#c:bones")], "cactus": ["minecraft:cactus"],
+               "paper": ["minecraft:paper"], "prismarine": ["minecraft:prismarine_shard"], "end_stone": ["minecraft:end_stone", opt("#c:end_stones")],
+               "netherrack": ["minecraft:netherrack", opt("#c:netherracks")], "blaze": ["minecraft:blaze_rod", opt("#c:rods/blaze")],
+               "copper": ["minecraft:copper_ingot"], "iron": ["minecraft:iron_ingot"], "gold": ["minecraft:gold_ingot"],
+               "netherite": ["minecraft:netherite_ingot"], "obsidian": ["minecraft:obsidian", opt("#c:obsidians")]}
+    for a in ALLOYS:
+        sources[a] = ["%s:%s_ingot" % (NS, a)]
+    for m in MATERIALS:
+        vals = sources.get(m, [])
+        if m in CAST + COMPAT and m != "obsidian":
+            vals = vals + [opt("#c:ingots/" + m)]
+        write("data/%s/tags/item/materials/%s.json" % (NS, m), {"values": vals})
+    walls = ["seared_bricks", "seared_stone", "seared_cobble", "seared_glass"] + DECOR
+    write("data/%s/tags/block/smeltery_walls.json" % NS, {"values": ["%s:%s" % (NS, w) for w in walls]})
+    for tool, names in (("pickaxe", [b for b in BLOCKS + SLABS if b not in WOODEN]), ("axe", WOODEN)):
         path = "data/minecraft/tags/block/mineable/%s.json" % tool
         tag = read(path) or {"values": []}
         for n in names:
@@ -342,6 +444,31 @@ def recipes():
     shaped("tool_station", ["P", "T"], {"P": w + "blank_pattern", "T": "minecraft:crafting_table"})
     shaped("tool_forge", ["BBB", "ITI", "I I"], {"B": w + "seared_bricks", "I": "minecraft:iron_block", "T": w + "tool_station"})
     shaped("smiths_forge", ["BBB", "BFB", "BBB"], {"B": "minecraft:brick", "F": "minecraft:furnace"})
+    write("data/%s/recipe/blank_sand_cast.json" % NS, {"type": "minecraft:crafting_shapeless", "category": "misc",
+                                                       "ingredients": ["minecraft:sand", "minecraft:sand", "minecraft:clay_ball"],
+                                                       "result": {"id": w + "blank_sand_cast", "count": 4}})
+    write("data/%s/recipe/blank_red_sand_cast.json" % NS, {"type": "minecraft:crafting_shapeless", "category": "misc",
+                                                           "ingredients": ["minecraft:red_sand", "minecraft:red_sand", "minecraft:clay_ball"],
+                                                           "result": {"id": w + "blank_red_sand_cast", "count": 4}})
+    for a in ALLOYS:
+        shaped(a + "_block", ["III", "III", "III"], {"I": w + a + "_ingot"}, category="building")
+        write("data/%s/recipe/%s_ingot_from_block.json" % (NS, a), {"type": "minecraft:crafting_shapeless", "category": "misc",
+                                                                   "ingredients": [w + a + "_block"], "result": {"id": w + a + "_ingot", "count": 9}})
+        write("data/%s/recipe/%s_ingot_from_nuggets.json" % (NS, a), {"type": "minecraft:crafting_shaped", "category": "misc",
+                                                                     "key": {"N": w + a + "_nugget"}, "pattern": ["NNN", "NNN", "NNN"],
+                                                                     "result": {"id": w + a + "_ingot"}})
+        write("data/%s/recipe/%s_nugget.json" % (NS, a), {"type": "minecraft:crafting_shapeless", "category": "misc",
+                                                          "ingredients": [w + a + "_ingot"], "result": {"id": w + a + "_nugget", "count": 9}})
+    shaped("seared_paver", ["SS", "SS"], {"S": w + "seared_stone"}, count=4, category="building")
+    shaped("seared_tiles", ["PP", "PP"], {"P": w + "seared_paver"}, count=4, category="building")
+    shaped("seared_fancy_bricks", ["S", "S"], {"S": w + "seared_bricks_slab"}, category="building")
+    shaped("seared_triangle_bricks", ["TT", "TT"], {"T": w + "seared_tiles"}, count=4, category="building")
+    for base in STAIRS:
+        shaped(base + "_stairs", ["B  ", "BB ", "BBB"], {"B": w + base}, count=4, category="building")
+        shaped(base + "_slab", ["BBB"], {"B": w + base}, count=6, category="building")
+        for out, n in ((base + "_stairs", 1), (base + "_slab", 2)):
+            write("data/%s/recipe/%s_from_stonecutting.json" % (NS, out), {"type": "minecraft:stonecutting", "ingredient": w + base,
+                                                                           "result": {"id": w + out, "count": n}})
     shaped("wooden_tongs", [" S ", "SSS", " S "], {"S": "minecraft:stick"}, category="equipment")
     shaped("iron_tongs", ["I I", " I ", "S S"], {"I": "minecraft:iron_ingot", "S": "minecraft:stick"}, category="equipment")
     for name, m in (("stone_smithing_hammer", "#minecraft:stone_tool_materials"), ("iron_smithing_hammer", "minecraft:iron_ingot"),
@@ -354,6 +481,38 @@ def words(s):
 
 
 LANG = {
+    "item.wildminds.blank_sand_cast": "Blank Sand Cast",
+    "item.wildminds.blank_red_sand_cast": "Blank Red Sand Cast",
+    "item.wildminds.plate_helmet": "Plate Helmet",
+    "item.wildminds.plate_chestplate": "Plate Chestplate",
+    "item.wildminds.plate_leggings": "Plate Leggings",
+    "item.wildminds.plate_boots": "Plate Boots",
+    "smithing.wildminds.cast.sand": "Sand: used up in one casting; too weak for the hottest metals",
+    "smithing.wildminds.cast.red_sand": "Red sand: used up in one casting",
+    "smithing.wildminds.special.vein": "Mines a whole vein of ore at once",
+    "smithing.wildminds.special.bonk": "Knocks what it hits well back",
+    "smithing.wildminds.special.armor": "Armour: put together at a tool station from plating and maille",
+    "smithing.wildminds.gui.station.does.scythe": "Harvests crops five by five; cuts leaves three by three.",
+    "smithing.wildminds.gui.station.does.vein_hammer": "Mines a whole vein of ore at once.",
+    "smithing.wildminds.gui.station.does.rapier": "Swift, light thrusts.",
+    "smithing.wildminds.gui.station.does.katana": "A long blade: heavy sweeping cuts.",
+    "smithing.wildminds.gui.station.does.frying_pan": "Bonk. Knocks things flying.",
+    "smithing.wildminds.gui.station.does.battlesign": "A sign to hit things with. Knocks them back.",
+    "smithing.wildminds.gui.station.does.plate_helmet": "Plate armour: protection from its plating, durability from both.",
+    "smithing.wildminds.gui.station.does.plate_chestplate": "Plate armour: protection from its plating, durability from both.",
+    "smithing.wildminds.gui.station.does.plate_leggings": "Plate armour: protection from its plating, durability from both.",
+    "smithing.wildminds.gui.station.does.plate_boots": "Plate armour: protection from its plating, durability from both.",
+    "trait.wildminds.prickly": "Prickly",
+    "trait.wildminds.writable": "Writable",
+    "trait.wildminds.aquadynamic": "Aquadynamic",
+    "trait.wildminds.alien": "Alien",
+    "trait.wildminds.hellish": "Hellish",
+    "trait.wildminds.autosmelt": "Autosmelt",
+    "trait.wildminds.duritae": "Duritae",
+    "trait.wildminds.lightweight": "Lightweight",
+    "trait.wildminds.holy": "Holy",
+    "trait.wildminds.heavy": "Heavy",
+    "trait.wildminds.radiant": "Radiant",
     "itemGroup.wildminds.smithing": "Wild Minds Smithing",
     "block.wildminds.seared_stone": "Seared Stone",
     "block.wildminds.seared_cobble": "Seared Cobblestone",
@@ -428,6 +587,21 @@ def lang():
         data["block.wildminds.molten_" + m] = "Molten " + words(m)
         data["item.wildminds.molten_%s_bucket" % m] = "Bucket of Molten " + words(m)
         data.setdefault("molten.wildminds." + m, "Molten " + words(m))
+    for m in MATERIALS:
+        data.setdefault("material.wildminds." + m, words(m))
+    data["material.wildminds.aluminum"] = "Aluminium"
+    for kind, word in (("sand_", "Sand "), ("red_sand_", "Red Sand ")):
+        for c in ["ingot", "nugget"] + PARTS:
+            data["item.wildminds.%s%s_cast" % (kind, c)] = word + words(c) + " Cast"
+    data["item.wildminds.nugget_cast"] = "Nugget Cast"
+    for a in ALLOYS:
+        data["item.wildminds.%s_nugget" % a] = words(a) + " Nugget"
+        data["block.wildminds.%s_block" % a] = "Block of " + words(a)
+    for d in DECOR:
+        data["block.wildminds." + d] = words(d)
+    for b in STAIRS:
+        data["block.wildminds.%s_stairs" % b] = words(b).replace("Bricks", "Brick") + " Stairs"
+        data["block.wildminds.%s_slab" % b] = words(b).replace("Bricks", "Brick") + " Slab"
     data["molten.wildminds.slime"] = "Liquid Slime"
     data["molten.wildminds.blood"] = "Blood"
     data["item.wildminds.molten_blood_bucket"] = "Bucket of Blood"

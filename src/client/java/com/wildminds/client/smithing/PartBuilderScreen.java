@@ -21,13 +21,13 @@ import net.minecraft.world.item.ItemStack;
  * what the material makes of each kind of part.
  */
 public class PartBuilderScreen extends AbstractContainerScreen<PartBuilderMenu> {
-   static final int COLS = 4;
-   static final int BX = 38;
+   static final int COLS = 8;
+   static final int BX = 13;
    static final int BY = 16;
 
    public PartBuilderScreen(PartBuilderMenu menu, Inventory inv, Component title) {
-      super(menu, inv, title, 176, 180);
-      this.inventoryLabelY = 87;
+      super(menu, inv, title, 176, 196);
+      this.inventoryLabelY = 103;
    }
 
    private int buttonX(int i) {
@@ -50,15 +50,15 @@ public class PartBuilderScreen extends AbstractContainerScreen<PartBuilderMenu> 
       int x = this.leftPos;
       int y = this.topPos;
       Panels.panel(g, Panels.PLANKS, x, y, this.imageWidth, this.imageHeight, 70);
-      Panels.slot(g, x + 12, y + 25);
-      Panels.slot(g, x + 12, y + 47);
-      Panels.bigSlot(g, x + 149, y + 37);
-      Panels.arrow(g, x + 122, y + 37, 0xFFE8D7B0);
-      Panels.inventory(g, x + 8, y + 98);
+      Panels.slot(g, x + 12, y + 83);
+      Panels.slot(g, x + 34, y + 83);
+      Panels.bigSlot(g, x + 149, y + 84);
+      Panels.arrow(g, x + 100, y + 84, 0xFFE8D7B0);
+      Panels.inventory(g, x + 8, y + 114);
       ItemStack pattern = this.menu.getSlot(PartBuilderMenu.PATTERN).getItem();
       ItemStack material = this.menu.getSlot(PartBuilderMenu.MATERIAL).getItem();
       if (pattern.isEmpty()) {
-         ghost(g, new ItemStack(Smithing.BLANK_PATTERN), x + 13, y + 26);
+         ghost(g, new ItemStack(Smithing.BLANK_PATTERN), x + 13, y + 84);
       }
 
       Material m = Material.shaped(material);

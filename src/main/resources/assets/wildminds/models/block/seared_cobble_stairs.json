@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "wildminds:block/seared_cobble",
+    "top": "wildminds:block/seared_cobble",
+    "side": "wildminds:block/seared_cobble"
+  }
+}

@@ -15,6 +15,24 @@
     "wildminds:seared_stone",
     "wildminds:seared_cobble",
     "wildminds:seared_glass",
-    "wildminds:tool_forge"
+    "wildminds:tool_forge",
+    "wildminds:rose_gold_block",
+    "wildminds:amethyst_bronze_block",
+    "wildminds:steel_block",
+    "wildminds:slimesteel_block",
+    "wildminds:pig_iron_block",
+    "wildminds:hepatizon_block",
+    "wildminds:seared_paver",
+    "wildminds:seared_tiles",
+    "wildminds:seared_fancy_bricks",
+    "wildminds:seared_triangle_bricks",
+    "wildminds:seared_bricks_stairs",
+    "wildminds:seared_stone_stairs",
+    "wildminds:seared_cobble_stairs",
+    "wildminds:seared_paver_stairs",
+    "wildminds:seared_bricks_slab",
+    "wildminds:seared_stone_slab",
+    "wildminds:seared_cobble_slab",
+    "wildminds:seared_paver_slab"
   ]
 }

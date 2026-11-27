@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "wildminds:item/tool/katana/guard_tin"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": "wildminds:seared_paver"
+  },
+  "pattern": [
+    "BBB"
+  ],
+  "result": {
+    "id": "wildminds:seared_paver_slab",
+    "count": 6
+  }
+}

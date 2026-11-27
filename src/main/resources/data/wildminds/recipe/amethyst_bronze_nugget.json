@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wildminds:amethyst_bronze_ingot"
+  ],
+  "result": {
+    "id": "wildminds:amethyst_bronze_nugget",
+    "count": 9
+  }
+}
