@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "minecraft:copper_helmet",
+  "result": {
+    "id": "minecraft:copper_nugget"
+  }
+}

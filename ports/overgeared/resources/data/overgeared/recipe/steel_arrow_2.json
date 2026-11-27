@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "x",
+    "#",
+    "a"
+  ],
+  "key": {
+    "x": "overgeared:steel_arrow_head",
+    "#": "minecraft:stick",
+    "a": "minecraft:feather"
+  },
+  "result": {
+    "id": "overgeared:steel_arrow",
+    "count": 4
+  },
+  "show_notification": true
+}

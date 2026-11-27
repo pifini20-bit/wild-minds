@@ -21,6 +21,20 @@ loom {
 	}
 }
 
+// Ported mods merged into the Wild Minds jar, each under its own packages and namespace (see ports/*/LICENSE).
+// They mix client and common code the way their own unsplit builds do, so they compile with the client source set
+// (against the whole game); everything still ships in the one jar and client classes load only on the client.
+sourceSets {
+	client {
+		java.srcDir 'ports/overgeared/java'
+		resources.srcDir 'ports/overgeared/resources'
+	}
+}
+
+loom {
+	accessWidenerPath = file('src/main/resources/wildminds.accesswidener')
+}
+
 fabricApi {
 	// server game tests in src/gametest (mod id wildminds-test)
 	configureTests {
@@ -34,6 +48,7 @@ fabricApi {
 }
 
 dependencies {
+	clientCompileOnly "com.google.code.findbugs:jsr305:3.0.2"
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
@@ -79,7 +94,7 @@ if (project.hasProperty("testFilter")) {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = "UTF-8"
-	it.options.compilerArgs += ["-Xlint:all", "-Xlint:-classfile"]
+	it.options.compilerArgs += ["-Xlint:all", "-Xlint:-classfile", "-Xmaxerrs", "5000"]
 }
 
 java {

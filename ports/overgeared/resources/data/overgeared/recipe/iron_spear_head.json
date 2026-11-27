@@ -1,0 +1,21 @@
+{
+  "type": "overgeared:forging",
+  "blueprint": [
+    "spear"
+  ],
+  "category": "TOOL_HEADS",
+  "hammering": 3,
+  "key": {
+    "#": "overgeared:heated_iron_ingot",
+    "n": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "n",
+    "#"
+  ],
+  "result": {
+    "id": "overgeared:iron_spear_head"
+  },
+  "show_notification": false,
+  "tier": "stone"
+}

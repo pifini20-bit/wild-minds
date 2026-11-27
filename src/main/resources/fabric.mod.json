@@ -12,14 +12,18 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.wildminds.WildMinds"
+      "com.wildminds.WildMinds",
+      "net.stirdrem.overgeared.fabric.OvergearedFabric"
     ],
     "client": [
-      "com.wildminds.client.WildMindsClient"
+      "com.wildminds.client.WildMindsClient",
+      "net.stirdrem.overgeared.fabric.client.OvergearedFabricClient"
     ]
   },
   "mixins": [
-    "wildminds.mixins.json"
+    "wildminds.mixins.json",
+    "overgeared.mixins.json",
+    "overgeared.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
@@ -31,5 +35,9 @@
   },
   "recommends": {
     "justenoughstructures": ">=1.2.0"
-  }
+  },
+  "accessWidener": "wildminds.accesswidener",
+  "provides": [
+    "overgeared"
+  ]
 }

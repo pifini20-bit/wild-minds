@@ -1,0 +1,19 @@
+{
+  "type": "overgeared:forging",
+  "blueprint": [
+    "axe"
+  ],
+  "category": "TOOL_HEADS",
+  "hammering": 4,
+  "key": {
+    "#": "overgeared:heated_steel_ingot"
+  },
+  "pattern": [
+    "##",
+    "# "
+  ],
+  "result": {
+    "id": "overgeared:steel_axe_head"
+  },
+  "show_notification": false
+}

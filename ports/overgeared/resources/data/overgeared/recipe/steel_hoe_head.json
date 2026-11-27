@@ -1,0 +1,18 @@
+{
+  "type": "overgeared:forging",
+  "blueprint": [
+    "hoe"
+  ],
+  "category": "TOOL_HEADS",
+  "hammering": 4,
+  "key": {
+    "#": "overgeared:heated_steel_ingot"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "overgeared:steel_hoe_head"
+  },
+  "show_notification": false
+}

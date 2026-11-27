@@ -1,0 +1,15 @@
+{
+  "type": "overgeared:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "ingredient": "overgeared:steel_shovel_head"
+    },
+    {
+      "ingredient": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "overgeared:steel_shovel"
+  }
+}

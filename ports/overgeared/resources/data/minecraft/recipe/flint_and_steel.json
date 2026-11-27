@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:flint",
+    "#c:ingots/steel"
+  ],
+  "result": {
+    "id": "minecraft:flint_and_steel"
+  }
+}

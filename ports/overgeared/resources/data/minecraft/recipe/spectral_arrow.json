@@ -1,0 +1,8 @@
+{
+  "type": "overgeared:fletching",
+  "result": {
+    "id": "minecraft:spectral_arrow"
+  },
+  "shaft": "minecraft:arrow",
+  "tip": "minecraft:glowstone_dust"
+}

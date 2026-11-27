@@ -1,0 +1,20 @@
+{
+  "type": "overgeared:forging",
+  "blueprint": [
+    "sword"
+  ],
+  "category": "TOOL_HEADS",
+  "hammering": 3,
+  "key": {
+    "#": "overgeared:heated_copper_ingot"
+  },
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "result": {
+    "id": "overgeared:copper_sword_blade"
+  },
+  "show_notification": false,
+  "tier": "stone"
+}
