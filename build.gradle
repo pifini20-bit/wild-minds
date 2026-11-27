@@ -30,8 +30,16 @@ sourceSets {
 			resources.srcDir 'ports/mantle/resources'
 			// stage 1: common code only; the client side follows once 26.2's model and screen APIs are bridged
 			java.exclude 'slimeknights/mantle/client/**'
-			java.exclude '**/*Provider.java'
+			java.exclude 'slimeknights/**/*Provider.java'
 			java.exclude 'slimeknights/mantle/data/predicate/**/client/**'
+			// data generation (Forge datagen) isn't ported: the ported mods ship the data it generated
+			java.exclude 'slimeknights/**/*Builder.java'
+			java.exclude 'slimeknights/**/*Generator.java'
+			java.exclude 'slimeknights/**/data/**/*Helper.java'
+			java.exclude 'slimeknights/mantle/recipe/data/**'
+			java.exclude 'slimeknights/mantle/data/GenericDataProvider.java'
+			java.exclude 'slimeknights/mantle/recipe/helper/SimpleFinishedRecipe.java'
+			java.exclude 'slimeknights/mantle/datagen/**'
 		}
 	}
 }

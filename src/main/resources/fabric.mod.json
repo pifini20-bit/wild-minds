@@ -26,7 +26,8 @@
     "wildminds.mixins.json",
     "overgeared.mixins.json",
     "overgeared.fabric.mixins.json",
-    "immersive_smithing.mixins.json"
+    "immersive_smithing.mixins.json",
+    "forgeport.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
