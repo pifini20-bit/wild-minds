@@ -104,7 +104,14 @@ public final class Bootstrap implements ModInitializer {
         ModLoader.postModEvent(c -> new RegisterPayloadHandlersEvent());
         ModLoader.postModEvent(c -> new FMLCommonSetupEvent(c, DeferredWorkQueue.INSTANCE));
         FabricPotionBrewingBuilder.BUILD.register(builder -> NeoForge.EVENT_BUS.post(new RegisterBrewingRecipesEvent((net.minecraft.world.item.alchemy.PotionBrewing.Builder) builder, net.minecraft.core.RegistryAccess.EMPTY)));
+        // NeoForge's own command argument types (NeoForgeMod registers them on NeoForge)
+        net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry.registerArgumentType(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(NeoForgeMod.MOD_ID, "modid"),
+                com.wildminds.port.neoforged.neoforge.server.command.ModIdArgument.class,
+                net.minecraft.commands.synchronization.SingletonArgumentInfo.contextFree(com.wildminds.port.neoforged.neoforge.server.command.ModIdArgument::modIdArgument));
         bridgeServerEvents();
+        // NeoForge's game bus holds events until mod loading is done (FML starts it)
+        NeoForge.EVENT_BUS.start();
         ModLoader.postModEvent(c -> new FMLLoadCompleteEvent(c, DeferredWorkQueue.INSTANCE));
         LOGGER.info("Loaded the ported NeoForge mods ({}) in {} ms", ModLoader.mods().size(), (System.nanoTime() - start) / 1_000_000);
     }

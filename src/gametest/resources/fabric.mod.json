@@ -15,7 +15,8 @@
       "com.wildminds.test.AiTests",
       "com.wildminds.test.JobTests",
       "com.wildminds.test.VillageTests",
-      "com.wildminds.test.SmithingTests"
+      "com.wildminds.test.SmithingTests",
+      "com.wildminds.test.TinkersTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest",

@@ -192,6 +192,8 @@ public class EventHooks {
             java.util.Map<com.wildminds.port.neoforged.neoforge.resource.ListenerKey<?>, net.minecraft.server.packs.resources.PreparableReloadListener> retainedListeners) {
         AddServerReloadListenersEvent event = new AddServerReloadListenersEvent(serverResources, registryAccess, retainedListeners);
         NeoForge.EVENT_BUS.post(event);
-        return com.wildminds.port.neoforged.neoforge.resource.ReloadListenerSort.sort(event);
+        java.util.List<net.minecraft.server.packs.resources.PreparableReloadListener> sorted = com.wildminds.port.neoforged.neoforge.resource.ReloadListenerSort.sort(event);
+        org.slf4j.LoggerFactory.getLogger("NeoForgePort").info("Server reload with {} listeners ({} added by mods)", sorted.size(), event.getRegistry().size() - serverResources.listeners().size());
+        return sorted;
     }
 }
