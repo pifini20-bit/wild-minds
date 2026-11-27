@@ -1267,3 +1267,5 @@ accessible method net/minecraft/client/resources/model/cuboid/FaceBakery default
 accessible method net/minecraft/client/gui/Hud extractSlot (Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
 accessible field net/minecraft/client/gui/Hud SPYGLASS_SCOPE_LOCATION Lnet/minecraft/resources/Identifier;
 accessible field net/minecraft/world/entity/ai/attributes/AttributeSupplier instances Ljava/util/Map;
+accessible field net/minecraft/client/renderer/texture/atlas/SpriteSources ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+accessible field net/minecraft/client/gui/screens/MenuScreens SCREENS Ljava/util/Map;

@@ -85,6 +85,7 @@ sourceSets {
 			modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json']
 			// the ported NeoForge mods load right after Wild Minds' own initializer
 			modJson.entrypoints.main = modJson.entrypoints.main + ['com.wildminds.port.neoforged.Bootstrap']
+			modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']
 			modJsonDir.mkdirs()
 			new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
 			// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
@@ -162,6 +163,10 @@ processResources {
 	if (project.hasProperty('tconstruct')) {
 		filesMatching("data/**/*.json") {
 			filter { line -> line.replace('"neoforge:ingredient_type"', '"fabric:type"') }
+		}
+		// and models name their loader with NeoForge's "loader" key, Fabric's model deserializers read "fabric:type"
+		filesMatching("assets/*/models/**/*.json") {
+			filter { line -> line.replaceAll(/"loader"(\s*):/, '"fabric:type"$1:') }
 		}
 	}
 }

@@ -24,7 +24,10 @@
     "EnchantmentHelperMixin",
     "PotionBrewingMixin"
   ],
-  "client": [],
+  "client": [
+    "BlockColorsMixin",
+    "ParticleResourcesMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

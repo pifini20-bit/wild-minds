@@ -1,0 +1,140 @@
+package com.wildminds.port.neoforged;
+
+import com.wildminds.port.neoforged.fml.DeferredWorkQueue;
+import com.wildminds.port.neoforged.fml.ModLoader;
+import com.wildminds.port.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.ClientTickEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.EntityRenderersEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterItemModelsEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+import com.wildminds.port.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
+import com.wildminds.port.neoforged.neoforge.client.extensions.common.ClientExtensionsManager;
+import com.wildminds.port.neoforged.neoforge.common.NeoForge;
+import com.wildminds.port.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
+import com.wildminds.port.neoforged.neoforge.network.registration.PayloadRegistrar;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.item.ItemModels;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
+import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
+import net.minecraft.client.renderer.special.SpecialModelRenderers;
+import net.minecraft.client.renderer.texture.atlas.SpriteSources;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.entity.player.Player;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * The client half of the NeoForge shim: posts NeoForge's client mod bus events with vanilla's registries behind them
+ * (item model types, properties, tints, sprite sources, renderers, screens), registers the client bound payload
+ * handlers with Fabric, and forwards Fabric's client events to NeoForge's game bus. Block tints and particle providers
+ * are posted by mixins, once vanilla has made their registries.
+ */
+public final class ClientBootstrap implements ClientModInitializer {
+    private static final Logger LOGGER = LoggerFactory.getLogger("NeoForgePort");
+
+    @Override
+    public void onInitializeClient() {
+        long start = System.nanoTime();
+        ClientExtensionsManager.init();
+        ModLoader.postModEvent(c -> new RegisterItemModelsEvent(ItemModels.ID_MAPPER));
+        ModLoader.postModEvent(c -> new RegisterSelectItemModelPropertyEvent(SelectItemModelProperties.ID_MAPPER));
+        ModLoader.postModEvent(c -> new RegisterConditionalItemModelPropertyEvent(ConditionalItemModelProperties.ID_MAPPER));
+        ModLoader.postModEvent(c -> new RegisterRangeSelectItemModelPropertyEvent(RangeSelectItemModelProperties.ID_MAPPER));
+        ModLoader.postModEvent(c -> new RegisterSpecialModelRendererEvent(SpecialModelRenderers.ID_MAPPER));
+        ModLoader.postModEvent(c -> new RegisterSpriteSourcesEvent(SpriteSources.ID_MAPPER));
+        ModLoader.postModEvent(c -> new RegisterColorHandlersEvent.ItemTintSources(ItemTintSources.ID_MAPPER));
+        // block/item model loaders (NeoForge's "loader" key, renamed to Fabric's "fabric:type" when resources are processed)
+        java.util.Map<net.minecraft.resources.Identifier, com.wildminds.port.neoforged.neoforge.client.model.UnbakedModelLoader<?>> loaders = new java.util.LinkedHashMap<>();
+        ModLoader.postModEvent(c -> new com.wildminds.port.neoforged.neoforge.client.event.ModelEvent.RegisterLoaders(loaders));
+        loaders.forEach((id, loader) -> net.fabricmc.fabric.api.client.model.loading.v1.UnbakedModelDeserializer.register(id, loader::read));
+        ModLoader.postModEvent(c -> new EntityRenderersEvent.RegisterLayerDefinitions());
+        ModLoader.postModEvent(c -> new EntityRenderersEvent.RegisterRenderers());
+        ModLoader.postModEvent(c -> new RegisterMenuScreensEvent(MenuScreens.SCREENS));
+        ModLoader.postModEvent(c -> new RegisterKeyMappingsEvent(null) {
+            @Override
+            public void register(KeyMapping key) {
+                KeyMappingHelper.registerKeyMapping(key);
+            }
+        });
+        // reload listeners: Fabric's client resource loader (NeoForge's ordering between them is not kept)
+        AddClientReloadListenersEvent reload = new AddClientReloadListenersEvent();
+        ModLoader.postModEvent(c -> reload);
+        reload.getRegistry().forEach((id, listener) -> ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(id, listener));
+
+        // client bound payloads: those registered so far, then any later ones at once
+        PayloadRegistrar.CLIENT_HANDLERS.forEach(ClientBootstrap::registerHandler);
+        PayloadRegistrar.CLIENT_HANDLERS.clear();
+        PayloadRegistrar.clientRegistration = ClientBootstrap::registerHandler;
+
+        bridgeClientEvents();
+        ModLoader.postModEvent(c -> new FMLClientSetupEvent(c, DeferredWorkQueue.INSTANCE));
+        LOGGER.info("Set up the ported NeoForge mods' client side ({} reload listeners) in {} ms", reload.getRegistry().size(), (System.nanoTime() - start) / 1_000_000);
+    }
+
+    private static void bridgeClientEvents() {
+        var bus = NeoForge.EVENT_BUS;
+        ClientTickEvents.START_CLIENT_TICK.register(client -> bus.post(new ClientTickEvent.Pre()));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> bus.post(new ClientTickEvent.Post()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
+                bus.post(new ClientPlayerNetworkEvent.LoggingOut(client.gameMode, client.player, handler.getConnection())));
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) ->
+                bus.post(new ItemTooltipEvent(stack, Minecraft.getInstance().player, lines, flag, context)));
+    }
+
+    private static <T extends CustomPacketPayload> void registerHandler(PayloadRegistrar.ClientHandler<T> handler) {
+        ClientPlayNetworking.registerGlobalReceiver(handler.type(), (payload, context) -> handler.handler().handle(payload, new ClientContext(context.player())));
+    }
+
+    private record ClientContext(Player player) implements IPayloadContext {
+        @Override
+        public void reply(CustomPacketPayload payload) {
+            ClientPlayNetworking.send(payload);
+        }
+
+        @Override
+        public void disconnect(Component reason) {
+            var connection = Minecraft.getInstance().getConnection();
+            if (connection != null) connection.getConnection().disconnect(reason);
+        }
+
+        @Override
+        public CompletableFuture<Void> enqueueWork(Runnable task) {
+            return Minecraft.getInstance().submit(task);
+        }
+
+        @Override
+        public <T> CompletableFuture<T> enqueueWork(Supplier<T> task) {
+            return Minecraft.getInstance().submit(task);
+        }
+
+        @Override
+        public PacketFlow flow() {
+            return PacketFlow.CLIENTBOUND;
+        }
+    }
+}
