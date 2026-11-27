@@ -1,0 +1,453 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/mattock/handle_iron"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/handle_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/mattock/handle_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/axe_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/mattock/axe_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 2,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/mattock/adze_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/mattock/adze_iron"
+          }
+        }
+      ]
+    }
+  }
+}

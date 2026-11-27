@@ -1,23 +1,562 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wildminds:item/tool/pickaxe",
-    "tints": [
-      {
-        "type": "minecraft:custom_model_data",
-        "index": 0,
-        "default": -6332593
-      },
-      {
-        "type": "minecraft:custom_model_data",
-        "index": 1,
-        "default": -6250336
-      },
-      {
-        "type": "minecraft:custom_model_data",
-        "index": 2,
-        "default": -6250336
-      }
-    ]
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/pickaxe/handle_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 2,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/pickaxe/binding_iron"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/handle_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/pickaxe/handle_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 2,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/binding_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/pickaxe/binding_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/pickaxe/head_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/pickaxe/head_iron"
+          }
+        }
+      ]
+    }
   }
 }

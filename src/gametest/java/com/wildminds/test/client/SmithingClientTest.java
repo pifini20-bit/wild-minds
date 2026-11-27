@@ -23,12 +23,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Smithing in play: a smithy (part builder, tool station with parts laid on it, casting table with a cast, basin, a
- * lit smith's forge with hot iron on it, a smithing anvil with a piece being shaped), a smeltery with metal molten in it
- * seen from above, and tools of many materials in the hotbar. Screenshots of each land in the run's screenshots folder.
+ * Smithing in play: a smithy (part builder, tool station, tool forge, casting table and basin, tank, a lit smith's forge
+ * with hot iron on it, a smithing anvil), tools of many materials in the hotbar; each smithing screen opened (the part
+ * builder, the tool station with parts laid in it, the tool forge, the smeltery); and a smeltery with seared glass walls,
+ * metal molten in it, poured through a faucet into a cast. Screenshots of each land in the run's screenshots folder.
  */
 public class SmithingClientTest implements FabricClientGameTest {
    private static volatile BlockPos smeltery;
+   private static volatile BlockPos origin;
 
    @Override
    public void runTest(ClientGameTestContext context) {
@@ -51,88 +53,156 @@ public class SmithingClientTest implements FabricClientGameTest {
             ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             ServerLevel level = (ServerLevel)p.level();
             BlockPos feet = p.blockPosition();
-            List<Smithy> row = List.of(Smithy.PART_BUILDER, Smithy.TOOL_STATION, Smithy.CASTING_TABLE, Smithy.CASTING_BASIN, Smithy.FORGE, Smithy.ANVIL);
+            origin = feet;
+            List<Smithy> row = List.of(Smithy.PART_BUILDER, Smithy.TOOL_STATION, Smithy.TOOL_FORGE, Smithy.CASTING_TABLE, Smithy.CASTING_BASIN,
+               Smithy.TANK, Smithy.FORGE, Smithy.ANVIL);
             for (int i = 0; i < row.size(); i++) {
-               level.setBlock(feet.offset(-5 + i * 2, 0, 5), SmithingTests.smithy(row.get(i), Direction.NORTH), 3);
+               level.setBlock(feet.offset(-7 + i * 2, 0, 5), SmithingTests.smithy(row.get(i), Direction.NORTH), 3);
             }
 
-            BlockPos builder = feet.offset(-5, 0, 5);
-            BlockPos station = feet.offset(-3, 0, 5);
-            BlockPos table = feet.offset(-1, 0, 5);
-            BlockPos forge = feet.offset(3, 0, 5);
-            BlockPos anvil = feet.offset(5, 0, 5);
-            level.setBlock(feet.offset(1, 0, 4), Blocks.WATER_CAULDRON.defaultBlockState()
-               .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3), 3);
-            SmithingTests.use(p, builder, ItemStack.EMPTY, false);
-            SmithingTests.use(p, station, PartItem.of(Part.PICK_HEAD, Material.ROSE_GOLD), false);
-            SmithingTests.use(p, station, PartItem.of(Part.TOOL_HANDLE, Material.WOOD), false);
-            SmithingTests.use(p, station, PartItem.of(Part.TOOL_BINDING, Material.SLIMESTEEL), false);
-            SmithingTests.use(p, table, new ItemStack(Smithing.cast("sword_blade")), false);
-            SmithingTests.use(p, forge, new ItemStack(Items.COAL_BLOCK), false);
-            SmithingTests.use(p, forge, new ItemStack(Items.IRON_INGOT), false);
-            SmithingTests.use(p, forge, new ItemStack(Items.IRON_INGOT), false);
+            SmithingTests.use(p, feet.offset(-1, 0, 5), new ItemStack(Smithing.cast("pick_head")), false);
+            // a pool of molten gold, poured out of a bucket, in a hollow before them
+            for (int x = -2; x <= 2; x++) {
+               level.setBlock(feet.offset(x, -1, 3), Smithing.liquid(com.wildminds.smithing.Molten.GOLD).defaultBlockState(), 3);
+            }
+            SmithingTests.use(p, feet.offset(3, 0, 5), new ItemStack(Items.LAVA_BUCKET), false);
+            SmithingTests.use(p, feet.offset(3, 0, 5), new ItemStack(Items.LAVA_BUCKET), false);
+            SmithingTests.use(p, feet.offset(5, 0, 5), new ItemStack(Items.COAL_BLOCK), false);
+            SmithingTests.use(p, feet.offset(5, 0, 5), new ItemStack(Items.IRON_INGOT), false);
+            SmithingTests.use(p, feet.offset(5, 0, 5), new ItemStack(Items.IRON_INGOT), false);
             // tools of many materials, in the hotbar
-            List<Material> heads = List.of(Material.IRON, Material.ROSE_GOLD, Material.STEEL, Material.SLIMESTEEL, Material.NETHERITE, Material.COPPER,
-               Material.AMETHYST_BRONZE, Material.FLINT, Material.GOLD);
+            List<Material> heads = List.of(Material.IRON, Material.ROSE_GOLD, Material.STEEL, Material.SLIMESTEEL, Material.NETHERITE,
+               Material.COPPER, Material.AMETHYST_BRONZE, Material.HEPATIZON, Material.GOLD, Material.PIG_IRON, Material.FLINT);
+            List<Material> others = List.of(Material.WOOD, Material.BONE, Material.IRON, Material.WOOD, Material.STEEL, Material.WOOD);
             ToolType[] types = ToolType.values();
             for (int i = 0; i < 9; i++) {
-               p.getInventory().setItem(i, Tools.make(types[i % types.length], List.of(heads.get(i), Material.WOOD, heads.get((i + 3) % 9)),
-                  level.registryAccess()));
+               ToolType t = types[i];
+               List<Material> mats = new java.util.ArrayList<>();
+               for (int k = 0; k < t.parts.size(); k++) {
+                  mats.add(t.parts.get(k).role == Part.Role.HEAD ? heads.get((i + k) % heads.size()) : others.get((i + k) % others.size()));
+               }
+
+               p.getInventory().setItem(i, Tools.make(t, mats, level.registryAccess()));
             }
+
+            p.getInventory().setItem(9, new ItemStack(Smithing.BLANK_PATTERN, 16));
+            p.getInventory().setItem(10, new ItemStack(Items.OAK_PLANKS, 32));
+            p.getInventory().setItem(11, new ItemStack(Smithing.bucket(com.wildminds.smithing.Molten.ROSE_GOLD)));
          });
-         // the bellows, worked a while
          for (int i = 0; i < 8; i++) {
             server.runOnServer(s -> {
                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-               SmithingTests.use(p, p.blockPosition().offset(3, 0, 5), ItemStack.EMPTY, true);
+               SmithingTests.use(p, origin.offset(5, 0, 5), ItemStack.EMPTY, true);
                p.getInventory().setSelectedSlot(0);
             });
             context.waitTicks(20);
          }
 
-         context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, mc.player.position().add(0.0, 0.2, 5.0)));
+         context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, mc.player.position().add(0.0, 0.0, 5.0)));
          context.waitTicks(30);
          context.takeScreenshot("wildminds-smithy");
-         // the smeltery, from above
+         // the part builder, opened, a pattern and planks in it, a pick head chosen
+         server.runOnServer(s -> {
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            SmithingTests.use(p, origin.offset(-7, 0, 5), ItemStack.EMPTY, false);
+            p.containerMenu.getSlot(0).setByPlayer(new ItemStack(Smithing.BLANK_PATTERN, 4));
+            p.containerMenu.getSlot(1).setByPlayer(new ItemStack(Items.OAK_PLANKS, 12));
+            p.containerMenu.clickMenuButton(p, Part.PICK_HEAD.ordinal());
+            p.containerMenu.broadcastChanges();
+         });
+         context.waitTicks(10);
+         context.takeScreenshot("wildminds-part-builder");
+         context.runOnClient(mc -> mc.player.closeContainer());
+         context.waitTicks(5);
+         // the tool station, a pickaxe's parts laid in it
+         server.runOnServer(s -> {
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            SmithingTests.use(p, origin.offset(-5, 0, 5), ItemStack.EMPTY, false);
+            p.containerMenu.getSlot(0).setByPlayer(PartItem.of(Part.PICK_HEAD, Material.ROSE_GOLD));
+            p.containerMenu.getSlot(1).setByPlayer(PartItem.of(Part.TOOL_HANDLE, Material.WOOD));
+            p.containerMenu.getSlot(2).setByPlayer(PartItem.of(Part.TOOL_BINDING, Material.SLIMESTEEL));
+            p.containerMenu.broadcastChanges();
+         });
+         context.waitTicks(10);
+         context.takeScreenshot("wildminds-tool-station");
+         context.runOnClient(mc -> mc.player.closeContainer());
+         context.waitTicks(5);
+         // the tool forge, a sledge hammer's layout shown
+         server.runOnServer(s -> {
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            SmithingTests.use(p, origin.offset(-3, 0, 5), ItemStack.EMPTY, false);
+            p.containerMenu.clickMenuButton(p, ToolType.SLEDGE_HAMMER.ordinal());
+            p.containerMenu.getSlot(0).setByPlayer(PartItem.of(Part.HAMMER_HEAD, Material.STEEL));
+            p.containerMenu.broadcastChanges();
+         });
+         context.waitTicks(10);
+         context.takeScreenshot("wildminds-tool-forge");
+         context.runOnClient(mc -> mc.player.closeContainer());
+         context.waitTicks(5);
+         // a smeltery with seared glass walls, metal molten in it, poured through a faucet into a cast
          server.runOnServer(s -> {
             ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             ServerLevel level = (ServerLevel)p.level();
-            BlockPos c = p.blockPosition().offset(0, 0, 12);
+            BlockPos c = origin.offset(0, 0, 13);
             smeltery = c;
             for (int x = -1; x <= 1; x++) {
                for (int z = -1; z <= 1; z++) {
-                  level.setBlock(c.offset(x, 0, z), Smithing.SEARED_BRICKS.defaultBlockState(), 3);
+                  level.setBlock(c.offset(x, 0, z), Smithing.SEARED_STONE.defaultBlockState(), 3);
                }
             }
 
-            for (int i = -1; i <= 1; i++) {
-               level.setBlock(c.offset(i, 1, 2), Smithing.SEARED_BRICKS.defaultBlockState(), 3);
-               level.setBlock(c.offset(-2, 1, i), Smithing.SEARED_BRICKS.defaultBlockState(), 3);
-               level.setBlock(c.offset(2, 1, i), Smithing.SEARED_BRICKS.defaultBlockState(), 3);
+            for (int y = 1; y <= 2; y++) {
+               for (int i = -1; i <= 1; i++) {
+                  level.setBlock(c.offset(i, y, 2), Smithing.SEARED_BRICKS.defaultBlockState(), 3);
+                  level.setBlock(c.offset(-2, y, i), (i == 0 ? Smithing.SEARED_GLASS : Smithing.SEARED_BRICKS).defaultBlockState(), 3);
+                  level.setBlock(c.offset(2, y, i), Smithing.SEARED_BRICKS.defaultBlockState(), 3);
+                  level.setBlock(c.offset(i, y, -2), (i == 0 && y == 2 ? Smithing.SEARED_GLASS : Smithing.SEARED_BRICKS).defaultBlockState(), 3);
+               }
             }
 
             level.setBlock(c.offset(-1, 1, -2), SmithingTests.smithy(Smithy.TANK, Direction.NORTH), 3);
             level.setBlock(c.offset(1, 1, -2), SmithingTests.smithy(Smithy.DRAIN, Direction.NORTH), 3);
+            level.setBlock(c.offset(1, 1, -3), SmithingTests.smithy(Smithy.FAUCET, Direction.NORTH), 3);
+            level.setBlock(c.offset(1, 0, -3), SmithingTests.smithy(Smithy.CASTING_TABLE, Direction.NORTH), 3);
             BlockPos controller = c.offset(0, 1, -2);
             level.setBlock(controller, SmithingTests.smithy(Smithy.CONTROLLER, Direction.NORTH), 3);
             SmithingTests.use(p, c.offset(-1, 1, -2), new ItemStack(Items.LAVA_BUCKET), false);
-            SmithingTests.use(p, controller, new ItemStack(Items.RAW_IRON, 4), false);
-            SmithingTests.use(p, controller, new ItemStack(Items.GOLD_INGOT, 3), false);
-            SmithingTests.use(p, controller, new ItemStack(Items.COPPER_INGOT, 2), false);
+            SmithingTests.use(p, c.offset(-1, 1, -2), new ItemStack(Items.LAVA_BUCKET), false);
+            SmithingTests.use(p, controller, new ItemStack(Items.RAW_IRON, 6), false);
+            SmithingTests.use(p, controller, new ItemStack(Items.GOLD_INGOT, 4), false);
+            SmithingTests.use(p, controller, new ItemStack(Items.COPPER_INGOT, 4), false);
+            SmithingTests.use(p, controller, new ItemStack(Items.SLIME_BALL, 2), false);
          });
-         context.waitTicks(5);
+         context.waitTicks(220);
          BlockPos c = smeltery;
+         server.runOnServer(s -> {
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            SmithingTests.use(p, c.offset(1, 0, -3), new ItemStack(Smithing.cast("pick_head")), false);
+            SmithingTests.use(p, c.offset(1, 1, -3), ItemStack.EMPTY, false);
+         });
          server.runCommand("gamemode creative @a");
          server.runOnServer(s -> {
             ServerPlayer p = s.getPlayerList().getPlayers().get(0);
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
          });
-         server.runCommand("tp @a " + (c.getX() + 0.5) + " " + (c.getY() + 4) + " " + (c.getZ() - 3.5));
-         context.waitTicks(200);
+         server.runCommand("tp @a " + (c.getX() + 3.5) + " " + (c.getY() + 3) + " " + (c.getZ() - 5.5));
+         context.waitTicks(8);
+         context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(c.offset(0, 0, -1))));
+         context.waitTicks(4);
+         context.takeScreenshot("wildminds-smeltery-pouring");
+         context.waitTicks(60);
+         server.runCommand("tp @a " + (c.getX() + 0.5) + " " + (c.getY() + 5) + " " + (c.getZ() - 3.5));
+         context.waitTicks(20);
          context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(c)));
-         context.waitTicks(30);
+         context.waitTicks(10);
          context.takeScreenshot("wildminds-smeltery");
+         // and its screen
+         server.runOnServer(s -> SmithingTests.use(s.getPlayerList().getPlayers().get(0), c.offset(0, 1, -2), ItemStack.EMPTY, false));
+         context.waitTicks(10);
+         context.takeScreenshot("wildminds-smeltery-screen");
+         context.runOnClient(mc -> mc.player.closeContainer());
+         context.waitTicks(5);
       }
    }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PS",
+    "SP"
+  ],
+  "result": {
+    "id": "wildminds:blank_pattern",
+    "count": 4
+  }
+}

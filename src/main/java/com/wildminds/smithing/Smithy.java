@@ -15,6 +15,7 @@ public enum Smithy {
    CASTING_BASIN("casting_basin", Casting::new),
    PART_BUILDER("part_builder", PartBuilder::new),
    TOOL_STATION("tool_station", ToolStation::new),
+   TOOL_FORGE("tool_forge", ToolStation::new),
    FORGE("smiths_forge", Forge::new),
    ANVIL("smithing_anvil", SmithingAnvil::new),
    STONE_ANVIL("stone_anvil", SmithingAnvil::new);

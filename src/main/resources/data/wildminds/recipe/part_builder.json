@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "minecraft:paper",
+    "P": "wildminds:blank_pattern",
     "L": "#minecraft:logs"
   },
   "pattern": [

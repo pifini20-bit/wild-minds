@@ -26,6 +26,8 @@ public enum Material {
    AMETHYST_BRONZE("amethyst_bronze", 0xC28AD9, 2, 720, 6.0F, 1.5F, 1.1F, 1.0F, 1.05F, Trait.CRYSTALLINE, true),
    STEEL("steel", 0x8D9AA6, 2, 775, 6.5F, 2.5F, 1.15F, 1.0F, 1.1F, Trait.STURDY, true),
    SLIMESTEEL("slimesteel", 0x5ED6C6, 2, 1040, 6.0F, 2.5F, 1.2F, 1.0F, 1.0F, Trait.OVERSLIME, true),
+   PIG_IRON("pig_iron", 0xE59A9A, 2, 580, 6.0F, 2.5F, 1.1F, 0.9F, 1.05F, Trait.TASTY, true),
+   HEPATIZON("hepatizon", 0x5B5C8F, 3, 900, 8.0F, 2.5F, 1.1F, 1.15F, 1.0F, Trait.INSATIABLE, true),
    NETHERITE("netherite", 0x4D4040, 4, 2031, 9.5F, 4.0F, 1.2F, 1.05F, 1.1F, Trait.FIREPROOF, true);
 
    public final String id;

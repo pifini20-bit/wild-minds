@@ -151,8 +151,8 @@ public record Workpiece(String metal, int units, String shape, int strikes, int 
    /** The hammer it takes: 1 for copper and gold, 2 for iron and its like, 3 for steel and netherite. */
    public static int tier(Molten m) {
       return switch (m) {
-         case STEEL, NETHERITE -> 3;
-         case IRON, AMETHYST_BRONZE, SLIMESTEEL -> 2;
+         case STEEL, NETHERITE, HEPATIZON -> 3;
+         case IRON, AMETHYST_BRONZE, SLIMESTEEL, PIG_IRON -> 2;
          default -> 1;
       };
    }

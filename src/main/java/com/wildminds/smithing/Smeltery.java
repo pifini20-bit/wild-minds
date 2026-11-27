@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * first of them at the bottom, which is what pours first; and what goes into an alloy (copper and gold, iron and coal,
  * ancient debris and gold...) alloys as it is there. The pool and what is melting show inside it.
  */
-public class Smeltery extends SmithyEntity {
+public class Smeltery extends SmithyEntity implements net.minecraft.world.Container {
    private record Slot(ItemStack item, int progress) {
       static final Codec<Slot> CODEC = RecordCodecBuilder.create(i -> i.group(
          ItemStack.CODEC.fieldOf("item").forGetter(Slot::item),
@@ -55,7 +55,10 @@ public class Smeltery extends SmithyEntity {
    /** Of each metal, a block's worth for each block of the hollow. */
    static final int PER_BLOCK = Molten.BLOCK;
 
-   private final List<Slot> slots = new ArrayList<>();
+   /** What melts at once, at most (a slot for each block of its hollow, up to this). */
+   public static final int SLOTS = 21;
+   private final net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+   private final int[] progress = new int[SLOTS];
    /** The molten metals, the bottom first. */
    final LinkedHashMap<Molten, Integer> pool = new LinkedHashMap<>();
    // the structure, as last looked at (not saved: looked at afresh)
@@ -81,7 +84,12 @@ public class Smeltery extends SmithyEntity {
    @Override
    protected void saveAdditional(ValueOutput out) {
       super.saveAdditional(out);
-      out.store("slots", Slot.CODEC.listOf(), List.copyOf(this.slots));
+      List<Slot> saved = new ArrayList<>();
+      for (int i = 0; i < SLOTS; i++) {
+         saved.add(new Slot(this.items.get(i), this.progress[i]));
+      }
+
+      out.store("slots", Slot.CODEC.listOf(), saved);
       List<Pool> pools = new ArrayList<>();
       this.pool.forEach((m, mb) -> pools.add(new Pool(m.id, mb)));
       out.store("pool", Pool.CODEC.listOf(), pools);
@@ -90,8 +98,11 @@ public class Smeltery extends SmithyEntity {
    @Override
    protected void loadAdditional(ValueInput in) {
       super.loadAdditional(in);
-      this.slots.clear();
-      this.slots.addAll(in.read("slots", Slot.CODEC.listOf()).orElse(List.of()));
+      List<Slot> saved = in.read("slots", Slot.CODEC.listOf()).orElse(List.of());
+      for (int i = 0; i < SLOTS; i++) {
+         this.items.set(i, i < saved.size() ? saved.get(i).item() : ItemStack.EMPTY);
+         this.progress[i] = i < saved.size() ? saved.get(i).progress() : 0;
+      }
       this.pool.clear();
       for (Pool p : in.read("pool", Pool.CODEC.listOf()).orElse(List.of())) {
          Molten m = Molten.of(p.id());
@@ -107,7 +118,8 @@ public class Smeltery extends SmithyEntity {
 
    static boolean seared(BlockState s) {
       Smithy k = Smithy.of(s);
-      return s.is(Smithing.SEARED_BRICKS) || k == Smithy.CONTROLLER || k == Smithy.TANK || k == Smithy.DRAIN;
+      return s.is(Smithing.SEARED_BRICKS) || s.is(Smithing.SEARED_STONE) || s.is(Smithing.SEARED_COBBLE) || s.is(Smithing.SEARED_GLASS)
+         || k == Smithy.CONTROLLER || k == Smithy.TANK || k == Smithy.DRAIN;
    }
 
    /** Looks at its walls afresh: whether it is whole, how big inside, where its tanks and drains are. */
@@ -296,24 +308,25 @@ public class Smeltery extends SmithyEntity {
       }
 
       boolean melting = false;
-      if (this.formed && !this.slots.isEmpty()) {
+      if (this.formed && !this.isEmpty()) {
          boolean fuel = this.lava(level) > 0;
          if (fuel) {
-            for (int i = 0; i < this.slots.size(); i++) {
-               Slot s = this.slots.get(i);
-               Molten.Melt melt = Molten.melt(s.item());
+            for (int i = 0; i < Math.min(SLOTS, this.volume()); i++) {
+               ItemStack s = this.items.get(i);
+               Molten.Melt melt = s.isEmpty() ? null : Molten.melt(s);
                if (melt == null) {
                   continue;
                }
 
                melting = true;
                int need = melt.into().meltTicks(melt.mb());
-               if (s.progress() < need) {
-                  this.slots.set(i, new Slot(s.item(), s.progress() + 1));
+               if (this.progress[i] < need) {
+                  this.progress[i]++;
                } else if (this.held() + melt.mb() <= this.capacity()) {
                   // melted, into the pool
                   this.pool.merge(melt.into(), melt.mb(), Integer::sum);
-                  this.slots.set(i, new Slot(ItemStack.EMPTY, 0));
+                  this.items.set(i, ItemStack.EMPTY);
+                  this.progress[i] = 0;
                   this.dirty = true;
                   level.playSound(null, this.worldPosition, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.5F, 0.8F + level.getRandom().nextFloat() * 0.4F);
                }
@@ -322,10 +335,6 @@ public class Smeltery extends SmithyEntity {
             if (melting && now % 2L == 0L) {
                this.burn(level);
             }
-         }
-
-         if (this.slots.removeIf(s -> s.item().isEmpty())) {
-            this.setChanged();
          }
       }
 
@@ -445,6 +454,43 @@ public class Smeltery extends SmithyEntity {
          return true;
       }
 
+      // buckets: molten metal taken out, or poured in
+      Molten inBucket = Smithing.inBucket(stack);
+      if (stack.is(net.minecraft.world.item.Items.BUCKET) || inBucket != null) {
+         if (!this.formed) {
+            tell(player, Component.translatable(this.why == null ? "smithing.wildminds.smeltery.not_whole" : this.why).withStyle(ChatFormatting.RED));
+            return true;
+         }
+
+         if (inBucket != null) {
+            if (this.capacity() - this.held() < 1000) {
+               tell(player, "smithing.wildminds.smeltery.full");
+               return true;
+            }
+
+            this.fill(inBucket, 1000);
+            if (!player.getAbilities().instabuild) {
+               player.setItemInHand(hand, new ItemStack(net.minecraft.world.item.Items.BUCKET));
+            }
+
+            level.playSound(null, this.worldPosition, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+         } else {
+            Molten m = this.bottom();
+            if (m == null || this.pool.getOrDefault(m, 0) < 1000) {
+               tell(player, "smithing.wildminds.smeltery.bucket_short");
+               return true;
+            }
+
+            this.drain(m, 1000);
+            consume(player, stack, 1);
+            give(player, new ItemStack(Smithing.bucket(m)));
+            level.playSound(null, this.worldPosition, SoundEvents.BUCKET_FILL_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+         }
+
+         this.changed();
+         return true;
+      }
+
       if (!stack.isEmpty()) {
          Molten.Melt melt = Molten.melt(stack);
          if (melt == null) {
@@ -457,15 +503,18 @@ public class Smeltery extends SmithyEntity {
             return true;
          }
 
-         int free = this.volume() - this.slots.size();
-         int n = Math.min(free, player.isShiftKeyDown() ? 1 : stack.getCount());
-         if (n <= 0) {
-            tell(player, "smithing.wildminds.smeltery.slots_full", this.volume());
-            return true;
+         int n = 0;
+         for (int i = 0; i < Math.min(SLOTS, this.volume()) && n < (player.isShiftKeyDown() ? 1 : stack.getCount()); i++) {
+            if (this.items.get(i).isEmpty()) {
+               this.items.set(i, stack.copyWithCount(1));
+               this.progress[i] = 0;
+               n++;
+            }
          }
 
-         for (int i = 0; i < n; i++) {
-            this.slots.add(new Slot(stack.copyWithCount(1), 0));
+         if (n <= 0) {
+            tell(player, "smithing.wildminds.smeltery.slots_full", Math.min(SLOTS, this.volume()));
+            return true;
          }
 
          consume(player, stack, n);
@@ -489,8 +538,158 @@ public class Smeltery extends SmithyEntity {
          return true;
       }
 
-      this.report(level, player);
+      player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, p) -> new SmelteryMenu(id, inv, this, this.data, this),
+         Component.translatable("block.wildminds.smeltery_controller")));
       return true;
+   }
+
+   private int free() {
+      int n = 0;
+      for (ItemStack s : this.items) {
+         n += s.isEmpty() ? 1 : 0;
+      }
+
+      return n;
+   }
+
+   /** The metal {@code i} up from the bottom made the one to pour first. */
+   void pourFirst(int i) {
+      List<Map.Entry<Molten, Integer>> all = new ArrayList<>(this.pool.entrySet());
+      if (i <= 0 || i >= all.size()) {
+         return;
+      }
+
+      Map.Entry<Molten, Integer> first = all.remove(i);
+      this.pool.clear();
+      this.pool.put(first.getKey(), first.getValue());
+      for (Map.Entry<Molten, Integer> e : all) {
+         this.pool.put(e.getKey(), e.getValue());
+      }
+
+      this.dirty = true;
+   }
+
+   /** What the menu shows, worked out as it asks. */
+   final net.minecraft.world.inventory.ContainerData data = new net.minecraft.world.inventory.ContainerData() {
+      private int[] now = new int[SmelteryMenu.DATA];
+      private long at = Long.MIN_VALUE;
+
+      private int[] values() {
+         long t = Smeltery.this.level == null ? 0L : Smeltery.this.level.getGameTime();
+         if (t != this.at) {
+            this.at = t;
+            int[] v = new int[SmelteryMenu.DATA];
+            SmelteryMenu.put(v, SmelteryMenu.FUEL, Smeltery.this.level instanceof ServerLevel l ? Smeltery.this.lava(l) : 0);
+            SmelteryMenu.put(v, SmelteryMenu.CAPACITY, Smeltery.this.capacity());
+            v[SmelteryMenu.VOLUME] = Math.min(SLOTS, Smeltery.this.volume());
+            v[SmelteryMenu.FORMED] = Smeltery.this.formed ? 1 : 0;
+            int i = 0;
+            for (Map.Entry<Molten, Integer> e : Smeltery.this.pool.entrySet()) {
+               if (i >= SmelteryMenu.MAX_METALS) {
+                  break;
+               }
+
+               v[SmelteryMenu.POOL + i * 3] = e.getKey().ordinal();
+               SmelteryMenu.put(v, SmelteryMenu.POOL + i * 3 + 1, e.getValue());
+               i++;
+            }
+
+            v[SmelteryMenu.METALS] = i;
+            for (int k = 0; k < SLOTS; k++) {
+               ItemStack s = Smeltery.this.items.get(k);
+               Molten.Melt melt = s.isEmpty() ? null : Molten.melt(s);
+               v[SmelteryMenu.HEAT + k] = melt == null ? 0 : Math.min(100, Smeltery.this.progress[k] * 100 / Math.max(1, melt.into().meltTicks(melt.mb())));
+            }
+
+            this.now = v;
+         }
+
+         return this.now;
+      }
+
+      @Override
+      public int get(int i) {
+         return this.values()[i];
+      }
+
+      @Override
+      public void set(int i, int v) {
+      }
+
+      @Override
+      public int getCount() {
+         return SmelteryMenu.DATA;
+      }
+   };
+
+   // ---- as a container (the menu, hoppers)
+
+   @Override
+   public int getContainerSize() {
+      return SLOTS;
+   }
+
+   @Override
+   public boolean isEmpty() {
+      for (ItemStack s : this.items) {
+         if (!s.isEmpty()) {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
+   @Override
+   public ItemStack getItem(int i) {
+      return this.items.get(i);
+   }
+
+   @Override
+   public ItemStack removeItem(int i, int n) {
+      ItemStack s = net.minecraft.world.ContainerHelper.removeItem(this.items, i, n);
+      if (this.items.get(i).isEmpty()) {
+         this.progress[i] = 0;
+      }
+
+      this.setChanged();
+      return s;
+   }
+
+   @Override
+   public ItemStack removeItemNoUpdate(int i) {
+      this.progress[i] = 0;
+      return net.minecraft.world.ContainerHelper.takeItem(this.items, i);
+   }
+
+   @Override
+   public void setItem(int i, ItemStack s) {
+      if (!ItemStack.isSameItemSameComponents(this.items.get(i), s)) {
+         this.progress[i] = 0;
+      }
+
+      this.items.set(i, s);
+      this.setChanged();
+   }
+
+   @Override
+   public int getMaxStackSize() {
+      return 1;
+   }
+
+   @Override
+   public boolean canPlaceItem(int i, ItemStack s) {
+      return i < this.volume() && this.items.get(i).isEmpty() && Molten.melt(s) != null;
+   }
+
+   @Override
+   public boolean stillValid(Player p) {
+      return net.minecraft.world.Container.stillValidBlockEntity(this, p);
+   }
+
+   @Override
+   public void clearContent() {
+      this.items.clear();
    }
 
    /** Tells {@code p} how it is: whole or not, its fuel, what is melting, what is molten. */
@@ -504,7 +703,7 @@ public class Smeltery extends SmithyEntity {
          return;
       }
 
-      p.sendSystemMessage(Component.translatable("smithing.wildminds.smeltery.whole", this.w, this.d, this.h, this.slots.size(), this.volume(),
+      p.sendSystemMessage(Component.translatable("smithing.wildminds.smeltery.whole", this.w, this.d, this.h, SLOTS - this.free(), Math.min(SLOTS, this.volume()),
          this.lava(level)).withStyle(ChatFormatting.GOLD));
       if (this.tanks.isEmpty()) {
          p.sendSystemMessage(Component.translatable("smithing.wildminds.smeltery.no_tank").withStyle(ChatFormatting.RED));
@@ -514,21 +713,18 @@ public class Smeltery extends SmithyEntity {
          p.sendSystemMessage(Component.translatable("smithing.wildminds.smeltery.no_drain").withStyle(ChatFormatting.GRAY));
       }
 
-      if (!this.slots.isEmpty()) {
+      if (!this.isEmpty()) {
          MutableComponent m = Component.translatable("smithing.wildminds.smeltery.melting").withStyle(ChatFormatting.GRAY);
          int shown = 0;
-         for (Slot s : this.slots) {
-            Molten.Melt melt = Molten.melt(s.item());
+         for (int i = 0; i < SLOTS; i++) {
+            ItemStack it = this.items.get(i);
+            Molten.Melt melt = it.isEmpty() ? null : Molten.melt(it);
             if (melt == null || shown++ >= 6) {
                continue;
             }
 
-            int pct = Math.min(100, s.progress() * 100 / Math.max(1, melt.into().meltTicks(melt.mb())));
-            m.append(" ").append(s.item().getHoverName()).append(" " + pct + "%");
-         }
-
-         if (this.slots.size() > 6) {
-            m.append(" ...");
+            int pct = Math.min(100, this.progress[i] * 100 / Math.max(1, melt.into().meltTicks(melt.mb())));
+            m.append(" ").append(it.getHoverName()).append(" " + pct + "%");
          }
 
          p.sendSystemMessage(m);
@@ -563,7 +759,7 @@ public class Smeltery extends SmithyEntity {
             }
 
             float high = (float)this.h * e.getValue() / this.capacity();
-            Shows.box(level, at, "pool" + i, e.getKey().look.defaultBlockState(),
+            Shows.box(level, at, "pool" + i, Smithing.look(e.getKey()),
                new Vector3f(this.minX - at.getX() + 0.02F, this.y0 - at.getY() + y, this.minZ - at.getZ() + 0.02F),
                new Vector3f(this.w - 0.04F, Math.max(0.02F, high), this.d - 0.04F), 12.0);
             y += high;
@@ -577,7 +773,7 @@ public class Smeltery extends SmithyEntity {
 
       // what is melting, lying on its floor
       for (int j = 0; j < 9; j++) {
-         ItemStack s = this.formed && j < this.slots.size() ? this.slots.get(j).item() : ItemStack.EMPTY;
+         ItemStack s = this.formed && j < SLOTS ? this.items.get(j) : ItemStack.EMPTY;
          float dx = this.formed ? this.minX - at.getX() + ((j % 3) + 0.5F) * this.w / 3.0F - 0.5F : 0;
          float dz = this.formed ? this.minZ - at.getZ() + ((j / 3) + 0.5F) * this.d / 3.0F - 0.5F : 0;
          float dy = this.formed ? this.y0 - at.getY() + 0.15F : 0;
@@ -588,11 +784,11 @@ public class Smeltery extends SmithyEntity {
 
    @Override
    void removed(ServerLevel level) {
-      for (Slot s : this.slots) {
-         Containers.dropItemStack(level, this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5, s.item());
+      for (ItemStack s : this.items) {
+         Containers.dropItemStack(level, this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5, s);
       }
 
-      this.slots.clear();
+      this.items.clear();
    }
 
    /** What a smeltery near a villager smith counts for: heat, when it is burning. */

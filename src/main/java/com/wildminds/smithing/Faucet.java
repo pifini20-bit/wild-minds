@@ -21,6 +21,8 @@ public class Faucet extends SmithyEntity {
    boolean pouring;
    private boolean wasPowered;
    private int poured;
+   /** The metal it shows pouring (a stream from its spout down into the cast), or null. */
+   private Molten streaming;
 
    public Faucet(BlockPos pos, BlockState state) {
       super(pos, state);
@@ -85,6 +87,18 @@ public class Faucet extends SmithyEntity {
       return null;
    }
 
+   /** Shows a stream of {@code m} falling from its spout (none, if null). */
+   private void stream(ServerLevel level, Molten m) {
+      this.streaming = m;
+      Direction facing = this.getBlockState().getValue(SmithyBlock.FACING);
+      boolean basin = level.getBlockEntity(this.worldPosition.below()) instanceof Casting c && c.basin();
+      float cx = 0.5F + facing.getStepX() * 0.16F;
+      float cz = 0.5F + facing.getStepZ() * 0.16F;
+      float bottom = basin ? -0.75F : -0.02F;
+      Shows.box(level, this.worldPosition, "stream", m == null ? null : Smithing.look(m), new org.joml.Vector3f(cx - 0.0625F, bottom, cz - 0.0625F),
+         new org.joml.Vector3f(0.125F, 0.27F - bottom, 0.125F), 2.0);
+   }
+
    private Smeltery source(ServerLevel level) {
       Direction facing = this.getBlockState().getValue(SmithyBlock.FACING);
       return level.getBlockEntity(this.worldPosition.relative(facing.getOpposite())) instanceof SearedDrain d ? d.smeltery(level) : null;
@@ -93,6 +107,10 @@ public class Faucet extends SmithyEntity {
    @Override
    void tick(ServerLevel level) {
       if (!this.pouring) {
+         if (this.streaming != null) {
+            this.stream(level, null);
+         }
+
          return;
       }
 
@@ -113,6 +131,10 @@ public class Faucet extends SmithyEntity {
       if (took <= 0) {
          this.pouring = false;
          return;
+      }
+
+      if (this.streaming != m) {
+         this.stream(level, m);
       }
 
       c.pour(level, m, took);

@@ -52,7 +52,7 @@ public record ToolData(List<String> materials, Map<String, Integer> modifiers, i
       return this.traits().contains(t);
    }
 
-   /** Modifier slots: three, one more each for enhanced and fireproof parts, one a level past the first. */
+   /** Upgrade slots: three, one more each for enhanced and fireproof parts, one a level past the first. */
    public int slots() {
       int n = 3 + (this.level - 1);
       if (this.has(Trait.ENHANCED)) {
@@ -66,17 +66,33 @@ public record ToolData(List<String> materials, Map<String, Integer> modifiers, i
       return n;
    }
 
+   /** Ability slots: one, and one more at level four. */
+   public int abilitySlots() {
+      return this.level >= 4 ? 2 : 1;
+   }
+
    public int used() {
+      return this.used(false);
+   }
+
+   int used(boolean abilities) {
       int n = 0;
-      for (int v : this.modifiers.values()) {
-         n += v;
+      for (var e : this.modifiers.entrySet()) {
+         Modifier m = Modifier.of(e.getKey());
+         if (m != null && m.ability == abilities) {
+            n += e.getValue();
+         }
       }
 
       return n;
    }
 
    public int free() {
-      return Math.max(0, this.slots() - this.used());
+      return Math.max(0, this.slots() - this.used(false));
+   }
+
+   public int freeAbilities() {
+      return Math.max(0, this.abilitySlots() - this.used(true));
    }
 
    /** Experience it needs for its next level. */

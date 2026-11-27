@@ -1,0 +1,453 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/cleaver/handle_iron"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/handle_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/cleaver/handle_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 2,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/plate_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/cleaver/plate_iron"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "wood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_wood"
+              }
+            },
+            {
+              "when": "stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_stone"
+              }
+            },
+            {
+              "when": "flint",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_flint"
+              }
+            },
+            {
+              "when": "bone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_bone"
+              }
+            },
+            {
+              "when": "copper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_copper"
+              }
+            },
+            {
+              "when": "iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_iron"
+              }
+            },
+            {
+              "when": "gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_gold"
+              }
+            },
+            {
+              "when": "rose_gold",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_rose_gold"
+              }
+            },
+            {
+              "when": "amethyst_bronze",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_amethyst_bronze"
+              }
+            },
+            {
+              "when": "steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_steel"
+              }
+            },
+            {
+              "when": "slimesteel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_slimesteel"
+              }
+            },
+            {
+              "when": "pig_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_pig_iron"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_hepatizon"
+              }
+            },
+            {
+              "when": "netherite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "wildminds:item/tool/cleaver/head_netherite"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "wildminds:item/tool/cleaver/head_iron"
+          }
+        }
+      ]
+    }
+  }
+}

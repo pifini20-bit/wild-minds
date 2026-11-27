@@ -1,19 +1,7 @@
 {
   "variants": {
-    "level=0": {
-      "model": "wildminds:block/seared_tank_0"
-    },
-    "level=1": {
-      "model": "wildminds:block/seared_tank_1"
-    },
-    "level=2": {
-      "model": "wildminds:block/seared_tank_2"
-    },
-    "level=3": {
-      "model": "wildminds:block/seared_tank_3"
-    },
-    "level=4": {
-      "model": "wildminds:block/seared_tank_4"
+    "": {
+      "model": "wildminds:block/seared_tank"
     }
   }
 }

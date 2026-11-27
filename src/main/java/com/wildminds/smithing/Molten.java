@@ -25,10 +25,16 @@ public enum Molten {
    AMETHYST_BRONZE("amethyst_bronze", 0xB57AD6, 800, Blocks.CONCRETE.purple(), Material.AMETHYST_BRONZE),
    STEEL("steel", 0xA7B4BF, 950, Blocks.CONCRETE.lightGray(), Material.STEEL),
    SLIMESTEEL("slimesteel", 0x4FD3C3, 750, Blocks.CONCRETE.cyan(), Material.SLIMESTEEL),
+   PIG_IRON("pig_iron", 0xE89A9A, 700, Blocks.CONCRETE.pink(), Material.PIG_IRON),
+   HEPATIZON("hepatizon", 0x4E4F86, 1050, Blocks.CONCRETE.blue(), Material.HEPATIZON),
    AMETHYST("amethyst", 0xA77BE0, 900, Blocks.AMETHYST_BLOCK, null),
    SLIME("slime", 0x75C25A, 350, Blocks.SLIME_BLOCK, null),
    COAL("coal", 0x2C2826, 900, Blocks.DYED_TERRACOTTA.black(), null),
-   DEBRIS("debris", 0x6E4A3E, 1100, Blocks.DYED_TERRACOTTA.brown(), null);
+   DEBRIS("debris", 0x6E4A3E, 1100, Blocks.DYED_TERRACOTTA.brown(), null),
+   CLAY("clay", 0xA4A8B8, 500, Blocks.CLAY, null),
+   BLOOD("blood", 0x8E1414, 300, Blocks.CONCRETE.red(), null),
+   OBSIDIAN("obsidian", 0x2A1E3E, 1000, Blocks.OBSIDIAN, null),
+   QUARTZ("quartz", 0xEDE6DC, 900, Blocks.QUARTZ_BLOCK, null);
 
    public static final int INGOT = 90;
    public static final int NUGGET = 10;
@@ -72,7 +78,7 @@ public enum Molten {
          case GOLD -> Items.GOLD_INGOT;
          case COPPER -> Items.COPPER_INGOT;
          case NETHERITE -> Items.NETHERITE_INGOT;
-         case ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL -> Smithing.ingot(this.material);
+         case ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL, PIG_IRON, HEPATIZON -> Smithing.ingot(this.material);
          default -> null;
       };
    }
@@ -95,6 +101,9 @@ public enum Molten {
          case AMETHYST -> Items.AMETHYST_BLOCK;
          case SLIME -> Items.SLIME_BLOCK;
          case COAL -> Items.COAL_BLOCK;
+         case OBSIDIAN -> Items.OBSIDIAN;
+         case QUARTZ -> Items.QUARTZ_BLOCK;
+         case CLAY -> Items.CLAY;
          default -> null;
       };
    }
@@ -188,8 +197,15 @@ public enum Molten {
       melts(SLIME, 2250, Items.SLIME_BLOCK);
       melts(COAL, 100, Items.COAL, Items.CHARCOAL);
       melts(COAL, 900, Items.COAL_BLOCK);
+      melts(CLAY, 250, Items.CLAY_BALL);
+      melts(CLAY, 1000, Items.CLAY);
+      melts(CLAY, 250, Items.BRICK);
+      melts(BLOOD, 100, Items.PORKCHOP, Items.BEEF, Items.MUTTON, Items.CHICKEN, Items.RABBIT, Items.ROTTEN_FLESH);
+      melts(OBSIDIAN, 1000, Items.OBSIDIAN);
+      melts(QUARTZ, 100, Items.QUARTZ);
+      melts(QUARTZ, 400, Items.QUARTZ_BLOCK);
       // Wild Minds' own ingots
-      for (Molten m : List.of(ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL)) {
+      for (Molten m : List.of(ROSE_GOLD, AMETHYST_BRONZE, STEEL, SLIMESTEEL, PIG_IRON, HEPATIZON)) {
          melts(m, i, m.ingot());
       }
    }
@@ -233,5 +249,7 @@ public enum Molten {
       new Alloy(AMETHYST_BRONZE, INGOT, Map.of(COPPER, INGOT, AMETHYST, 100)),
       new Alloy(STEEL, INGOT, Map.of(IRON, INGOT, COAL, 100)),
       new Alloy(SLIMESTEEL, INGOT, Map.of(IRON, INGOT, SLIME, 125)),
-      new Alloy(NETHERITE, INGOT, Map.of(DEBRIS, 4 * INGOT, GOLD, 4 * INGOT)));
+      new Alloy(NETHERITE, INGOT, Map.of(DEBRIS, 4 * INGOT, GOLD, 4 * INGOT)),
+      new Alloy(PIG_IRON, 2 * INGOT, Map.of(IRON, INGOT, CLAY, 250, BLOOD, 100)),
+      new Alloy(HEPATIZON, INGOT, Map.of(COPPER, 2 * INGOT, OBSIDIAN, 250, QUARTZ, 100)));
 }

@@ -47,9 +47,19 @@ public final class Smithing {
       DataComponentType.<Grade>builder().persistent(Grade.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Grade.CODEC)));
 
    public static Block SEARED_BRICKS;
+   public static Block SEARED_STONE;
+   public static Block SEARED_COBBLE;
+   public static Block SEARED_GLASS;
+   /** Lava as it shows in a tank's window. */
+   public static Block LAVA_LOOK;
    public static Item GROUT;
    public static Item SEARED_BRICK;
    public static Item BILLET;
+   public static Item BLANK_PATTERN;
+   public static net.minecraft.world.inventory.MenuType<PartBuilderMenu> PART_BUILDER_MENU;
+   public static net.minecraft.world.inventory.MenuType<ToolStationMenu> TOOL_STATION_MENU;
+   public static net.minecraft.world.inventory.MenuType<ToolStationMenu> TOOL_FORGE_MENU;
+   public static net.minecraft.world.inventory.MenuType<SmelteryMenu> SMELTERY_MENU;
    public static Item WOODEN_TONGS;
    public static Item IRON_TONGS;
    private static final Map<Smithy, SmithyBlock> BLOCKS = new EnumMap<>(Smithy.class);
@@ -58,6 +68,11 @@ public final class Smithing {
    private static final Map<Material, Item> INGOTS = new EnumMap<>(Material.class);
    private static final Map<String, CastItem> CASTS = new LinkedHashMap<>();
    private static final List<Item> HAMMERS = new java.util.ArrayList<>();
+   private static final Map<Molten, MoltenFluid> STILL = new EnumMap<>(Molten.class);
+   private static final Map<Molten, MoltenFluid> FLOWING = new EnumMap<>(Molten.class);
+   private static final Map<Molten, Block> LIQUIDS = new EnumMap<>(Molten.class);
+   private static final Map<Molten, Item> BUCKETS = new EnumMap<>(Molten.class);
+   private static final Map<Molten, Block> LOOKS = new EnumMap<>(Molten.class);
 
    private Smithing() {
    }
@@ -87,11 +102,25 @@ public final class Smithing {
          .requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_BRICKS);
    }
 
+   private static <M extends net.minecraft.world.inventory.AbstractContainerMenu> net.minecraft.world.inventory.MenuType<M> menu(String name,
+      net.minecraft.world.inventory.MenuType.MenuSupplier<M> make) {
+      return Registry.register(BuiltInRegistries.MENU, id(name), new net.minecraft.world.inventory.MenuType<>(make,
+         net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
+   }
+
    public static void init() {
       // the smeltery and casting
       SEARED_BRICKS = block("seared_bricks", Block::new, seared());
+      SEARED_STONE = block("seared_stone", Block::new, seared());
+      SEARED_COBBLE = block("seared_cobble", Block::new, seared());
+      SEARED_GLASS = block("seared_glass", net.minecraft.world.level.block.TransparentBlock::new, seared().noOcclusion().sound(SoundType.GLASS)
+         .isViewBlocking((st, l, ps) -> false).isSuffocating((st, l, ps) -> false));
+      Identifier lavaLook = id("lava_look");
+      LAVA_LOOK = Registry.register(BuiltInRegistries.BLOCK, lavaLook, new Block(BlockBehaviour.Properties.of().noCollision().noOcclusion()
+         .lightLevel(st -> 15).noLootTable().setId(ResourceKey.create(Registries.BLOCK, lavaLook))));
       for (Smithy k : Smithy.values()) {
          BlockBehaviour.Properties p = switch (k) {
+            case TOOL_FORGE -> seared().strength(5.0F, 9.0F).sound(SoundType.METAL).noOcclusion();
             case PART_BUILDER, TOOL_STATION -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F)
                .sound(SoundType.WOOD);
             case ANVIL -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 1200.0F).requiresCorrectToolForDrops()
@@ -114,7 +143,8 @@ public final class Smithing {
 
       GROUT = item("grout", Item::new, new Item.Properties());
       SEARED_BRICK = item("seared_brick", Item::new, new Item.Properties());
-      for (Material m : new Material[]{Material.ROSE_GOLD, Material.AMETHYST_BRONZE, Material.STEEL, Material.SLIMESTEEL}) {
+      for (Material m : new Material[]{Material.ROSE_GOLD, Material.AMETHYST_BRONZE, Material.STEEL, Material.SLIMESTEEL, Material.PIG_IRON,
+         Material.HEPATIZON}) {
          INGOTS.put(m, item(m.id + "_ingot", Item::new, new Item.Properties()));
       }
 
@@ -142,10 +172,33 @@ public final class Smithing {
       HAMMERS.add(item("iron_smithing_hammer", p -> new SmithingHammer(2, p), new Item.Properties().durability(480)));
       HAMMERS.add(item("steel_smithing_hammer", p -> new SmithingHammer(3, p), new Item.Properties().durability(1200).rarity(Rarity.UNCOMMON)));
       BILLET = item("billet", Item::new, new Item.Properties());
+      BLANK_PATTERN = item("blank_pattern", Item::new, new Item.Properties());
+      PART_BUILDER_MENU = menu("part_builder", PartBuilderMenu::new);
+      TOOL_STATION_MENU = menu("tool_station", ToolStationMenu::station);
+      TOOL_FORGE_MENU = menu("tool_forge", ToolStationMenu::forge);
+      SMELTERY_MENU = menu("smeltery", SmelteryMenu::new);
+
+      // the molten metals: fluids, their blocks and buckets, and how they look pooled (a glowing block for display)
+      for (Molten m : Molten.values()) {
+         MoltenFluid still = Registry.register(BuiltInRegistries.FLUID, id("molten_" + m.id), new MoltenFluid.Source(m));
+         MoltenFluid flowing = Registry.register(BuiltInRegistries.FLUID, id("flowing_molten_" + m.id), new MoltenFluid.Flowing(m));
+         STILL.put(m, still);
+         FLOWING.put(m, flowing);
+         Identifier lid = id("molten_" + m.id);
+         LIQUIDS.put(m, Registry.register(BuiltInRegistries.BLOCK, lid, new net.minecraft.world.level.block.LiquidBlock(still,
+            BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).replaceable().noCollision().strength(100.0F).lightLevel(s -> 12)
+               .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noLootTable().liquid()
+               .sound(SoundType.EMPTY).setId(ResourceKey.create(Registries.BLOCK, lid)))));
+         BUCKETS.put(m, item("molten_" + m.id + "_bucket", p -> new net.minecraft.world.item.BucketItem(still, p),
+            new Item.Properties().craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
+         Identifier look = id("molten_" + m.id + "_look");
+         LOOKS.put(m, Registry.register(BuiltInRegistries.BLOCK, look, new Block(BlockBehaviour.Properties.of().noCollision().noOcclusion()
+            .lightLevel(s -> 15).noLootTable().setId(ResourceKey.create(Registries.BLOCK, look)))));
+      }
 
       Molten.init();
       Forging.init();
-      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Traits::tick);
+      Traits.init();
       Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("smithing"), FabricCreativeModeTab.builder()
          .title(Component.translatable("itemGroup.wildminds.smithing"))
          .icon(() -> new ItemStack(BLOCKS.get(Smithy.CONTROLLER)))
@@ -155,10 +208,14 @@ public final class Smithing {
 
    private static void tab(CreativeModeTab.ItemDisplayParameters params, CreativeModeTab.Output out) {
       out.accept(SEARED_BRICKS);
+      out.accept(SEARED_STONE);
+      out.accept(SEARED_COBBLE);
+      out.accept(SEARED_GLASS);
       for (Smithy k : Smithy.values()) {
          out.accept(BLOCKS.get(k));
       }
 
+      out.accept(BLANK_PATTERN);
       out.accept(GROUT);
       out.accept(SEARED_BRICK);
       out.accept(WOODEN_TONGS);
@@ -166,6 +223,7 @@ public final class Smithing {
       HAMMERS.forEach(out::accept);
       INGOTS.values().forEach(out::accept);
       CASTS.values().forEach(out::accept);
+      BUCKETS.values().forEach(out::accept);
       for (Part p : Part.values()) {
          for (Material m : Material.values()) {
             out.accept(PartItem.of(p, m));
@@ -178,6 +236,39 @@ public final class Smithing {
             out.accept(Tools.make(t, List.of(m, Material.WOOD, m), params.holders()));
          }
       }
+   }
+
+   public static MoltenFluid still(Molten m) {
+      return STILL.get(m);
+   }
+
+   public static MoltenFluid flowing(Molten m) {
+      return FLOWING.get(m);
+   }
+
+   public static Block liquid(Molten m) {
+      return LIQUIDS.get(m);
+   }
+
+   public static Item bucket(Molten m) {
+      return BUCKETS.get(m);
+   }
+
+   /** How {@code m} looks pooled, poured or cast: its glowing, flowing surface. */
+   public static BlockState look(Molten m) {
+      Block b = LOOKS.get(m);
+      return b == null ? m.look.defaultBlockState() : b.defaultBlockState();
+   }
+
+   /** The molten metal a bucket holds, if any. */
+   public static @Nullable Molten inBucket(ItemStack s) {
+      for (var e : BUCKETS.entrySet()) {
+         if (s.is(e.getValue())) {
+            return e.getKey();
+         }
+      }
+
+      return null;
    }
 
    public static Item ingot(@Nullable Material m) {

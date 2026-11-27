@@ -13,7 +13,9 @@ public enum Trait {
    CRYSTALLINE("crystalline", "Keener while well kept (over half durability)"),
    STURDY("sturdy", "Often takes no wear"),
    OVERSLIME("overslime", "Mends itself while held"),
-   FIREPROOF("fireproof", "Survives fire and lava; one more modifier slot");
+   FIREPROOF("fireproof", "Survives fire and lava; one more modifier slot"),
+   TASTY("tasty", "Feeds you a little as you work, when you are hungry"),
+   INSATIABLE("insatiable", "Hits harder with every hit in a row");
 
    public final String id;
    public final String does;

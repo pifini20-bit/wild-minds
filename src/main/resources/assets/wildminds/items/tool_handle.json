@@ -1,13 +1,111 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wildminds:item/tool_handle",
-    "tints": [
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
       {
-        "type": "minecraft:custom_model_data",
-        "index": 0,
-        "default": -6250336
+        "when": "wood",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/wood"
+        }
+      },
+      {
+        "when": "stone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/stone"
+        }
+      },
+      {
+        "when": "flint",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/flint"
+        }
+      },
+      {
+        "when": "bone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/bone"
+        }
+      },
+      {
+        "when": "copper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/copper"
+        }
+      },
+      {
+        "when": "iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/iron"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/gold"
+        }
+      },
+      {
+        "when": "rose_gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/rose_gold"
+        }
+      },
+      {
+        "when": "amethyst_bronze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/amethyst_bronze"
+        }
+      },
+      {
+        "when": "steel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/steel"
+        }
+      },
+      {
+        "when": "slimesteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/slimesteel"
+        }
+      },
+      {
+        "when": "pig_iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/pig_iron"
+        }
+      },
+      {
+        "when": "hepatizon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/hepatizon"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildminds:item/part/tool_handle/netherite"
+        }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildminds:item/part/tool_handle/plain"
+    }
   }
 }

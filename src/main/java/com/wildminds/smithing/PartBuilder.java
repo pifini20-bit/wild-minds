@@ -1,13 +1,14 @@
 package com.wildminds.smithing;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -15,84 +16,56 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * A part builder: shapes wood, stone, flint and bone into tool parts. Use it with an empty hand to choose the part (its
- * pattern shows on top; crouch to go back), then with the material: so many planks, cobblestone, flint or bone make it.
- * Metal parts are cast, or forged by hand.
+ * A part builder: opened, it shapes wood, stone, flint and bone into tool parts (PartBuilderMenu). What is left in it
+ * stays there, lying on its top.
  */
 public class PartBuilder extends SmithyEntity {
-   int shape;
+   final SimpleContainer items = new SimpleContainer(2) {
+      @Override
+      public void setChanged() {
+         super.setChanged();
+         PartBuilder.this.changed();
+      }
+   };
 
    public PartBuilder(BlockPos pos, BlockState state) {
       super(pos, state);
    }
 
-   Part part() {
-      return Part.values()[Math.floorMod(this.shape, Part.values().length)];
-   }
-
    @Override
    protected void saveAdditional(ValueOutput out) {
       super.saveAdditional(out);
-      out.putInt("shape", this.shape);
+      out.store("pattern", ItemStack.OPTIONAL_CODEC, this.items.getItem(0));
+      out.store("material", ItemStack.OPTIONAL_CODEC, this.items.getItem(1));
    }
 
    @Override
    protected void loadAdditional(ValueInput in) {
       super.loadAdditional(in);
-      this.shape = in.getIntOr("shape", 0);
+      this.items.setItem(0, in.read("pattern", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+      this.items.setItem(1, in.read("material", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
    }
 
    @Override
    boolean claims(ItemStack stack, Player player) {
-      return stack.isEmpty() || Material.shaped(stack) != null;
+      return true;
    }
 
    @Override
    boolean use(ServerLevel level, Player player, InteractionHand hand, ItemStack stack, BlockHitResult hit) {
-      Part p = this.part();
-      if (stack.isEmpty()) {
-         this.shape = Math.floorMod(this.shape + (player.isShiftKeyDown() ? -1 : 1), Part.values().length);
-         p = this.part();
-         level.playSound(null, this.worldPosition, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.7F, 1.0F);
-         tell(player, Component.translatable("smithing.wildminds.builder.pattern", Component.translatable("item.wildminds." + p.id), p.cost)
-            .withStyle(ChatFormatting.GRAY));
-         this.changed();
-         return true;
-      }
-
-      Material m = Material.shaped(stack);
-      if (m == null) {
-         if (Material.repairing(stack) != null) {
-            tell(player, "smithing.wildminds.builder.metal");
-            return true;
-         }
-
-         return false;
-      }
-
-      if (stack.getCount() < p.cost && !player.getAbilities().instabuild) {
-         tell(player, "smithing.wildminds.builder.needs", p.cost, stack.getHoverName());
-         return true;
-      }
-
-      consume(player, stack, p.cost);
-      ItemStack made = PartItem.of(p, m);
-      made.set(Smithing.GRADE, new Grade(50, 50, true, player.getName().getString()));
-      give(player, made);
-      level.playSound(null, this.worldPosition, m == Material.WOOD ? SoundEvents.AXE_STRIP : SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.8F, 1.0F);
+      player.openMenu(new SimpleMenuProvider((id, inv, p) -> new PartBuilderMenu(id, inv, this.items, ContainerLevelAccess.create(level,
+         this.worldPosition)), Component.translatable("block.wildminds.part_builder")));
       return true;
    }
 
    @Override
    void show(ServerLevel level) {
-      Shows.flat(level, this.worldPosition, "pattern", new ItemStack(Smithing.part(this.part())), 0.0F, 1.01F, 0.0F, 0.55F, 0.4F);
+      Shows.flat(level, this.worldPosition, "pattern", this.items.getItem(0), -0.2F, 1.01F, 0.0F, 0.45F, 0.3F);
+      Shows.flat(level, this.worldPosition, "material", this.items.getItem(1), 0.22F, 1.015F, 0.1F, 0.45F, -0.4F);
    }
 
    @Override
-   void tick(ServerLevel level) {
-      // (what it shows, once it is in the world)
-      if (level.getGameTime() % 200L == 7L) {
-         this.show(level);
-      }
+   void removed(ServerLevel level) {
+      Containers.dropContents(level, this.worldPosition, this.items);
    }
 }

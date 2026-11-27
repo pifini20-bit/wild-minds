@@ -41,10 +41,26 @@ public class SearedTank extends SmithyEntity {
 
    private void level(ServerLevel level) {
       this.setChanged();
+      this.show(level);
       int fill = this.lava <= 0 ? 0 : Math.max(1, (int)Math.ceil(this.lava * 4.0 / MAX));
       BlockState s = this.getBlockState();
       if (s.getValue(SmithyBlock.LEVEL) != fill) {
          level.setBlock(this.worldPosition, s.setValue(SmithyBlock.LEVEL, fill), 3);
+      }
+   }
+
+   @Override
+   void show(ServerLevel level) {
+      float full = Math.min(1.0F, this.lava / (float)MAX);
+      Shows.box(level, this.worldPosition, "lava", full <= 0.0F ? null : Smithing.LAVA_LOOK.defaultBlockState(),
+         new org.joml.Vector3f(0.13F, 0.13F, 0.13F), new org.joml.Vector3f(0.74F, 0.74F * full, 0.74F), 2.0);
+   }
+
+   @Override
+   void tick(ServerLevel level) {
+      // (what it shows, once it is in the world)
+      if (level.getGameTime() % 200L == 11L) {
+         this.show(level);
       }
    }
 

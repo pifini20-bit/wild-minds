@@ -78,14 +78,19 @@ public class ModularTool extends Item {
 
       out.accept(Component.translatable("smithing.wildminds.durability", s.getMaxDamage() - s.getDamageValue(), s.getMaxDamage())
          .withStyle(ChatFormatting.GRAY));
-      if (this.type != ToolType.SWORD) {
+      if (!this.type.weapon()) {
          out.accept(Component.translatable("smithing.wildminds.mining", Material.tierName(st.tier()), String.format(java.util.Locale.ROOT, "%.1f",
             st.speed())).withStyle(ChatFormatting.GRAY));
       }
 
       out.accept(d.level() >= ToolData.MAX_LEVEL ? Component.translatable("smithing.wildminds.level_max", d.level()).withStyle(ChatFormatting.YELLOW)
          : Component.translatable("smithing.wildminds.level", d.level(), d.xp(), d.next()).withStyle(ChatFormatting.YELLOW));
-      out.accept(Component.translatable("smithing.wildminds.slots", d.free(), d.slots()).withStyle(ChatFormatting.DARK_AQUA));
+      out.accept(Component.translatable("smithing.wildminds.slots", d.free(), d.slots(), d.freeAbilities(), d.abilitySlots())
+         .withStyle(ChatFormatting.DARK_AQUA));
+      if (this.type.special != ToolType.Special.NONE && this.type.special != ToolType.Special.WEAPON) {
+         out.accept(Component.translatable("smithing.wildminds.special." + this.type.special.name().toLowerCase(java.util.Locale.ROOT))
+            .withStyle(ChatFormatting.DARK_GREEN));
+      }
       if (!d.grade().equals(Grade.PLAIN)) {
          PartItem.grade(d.grade(), out);
       }
@@ -132,7 +137,7 @@ public class ModularTool extends Item {
    @Override
    public boolean mineBlock(ItemStack s, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
       if (level instanceof ServerLevel server && state.getDestroySpeed(level, pos) != 0.0F) {
-         Tools.wear(s, this.type == ToolType.SWORD ? 2 : 1, miner instanceof ServerPlayer p ? p : null, miner.getRandom());
+         Tools.wear(s, this.type.weapon() ? 2 : 1, miner instanceof ServerPlayer p ? p : null, miner.getRandom());
          ToolData d = Tools.data(s);
          if (d != null && miner instanceof ServerPlayer p && !d.broken()) {
             Traits.mined(server, p, s, d, state, pos);
@@ -149,8 +154,9 @@ public class ModularTool extends Item {
          return;
       }
 
-      Tools.wear(s, this.type == ToolType.SWORD || this.type == ToolType.HATCHET ? 1 : 2, attacker instanceof ServerPlayer p ? p : null,
+      Tools.wear(s, this.type.weapon() || this.type == ToolType.HAND_AXE || this.type == ToolType.BROAD_AXE ? 1 : 2, attacker instanceof ServerPlayer p ? p : null,
          attacker.getRandom());
+      Traits.hit(attacker, d);
       if (d.has(Trait.SPLINTERING) && attacker.getRandom().nextInt(4) == 0) {
          target.addEffect(new MobEffectInstance(MobEffects.POISON, 50, 0), attacker);
       }
@@ -182,7 +188,77 @@ public class ModularTool extends Item {
          bonus += 1.0F;
       }
 
+      if (d.has(Trait.INSATIABLE)) {
+         bonus += Traits.streak(by) * 0.5F;
+      }
+
       return bonus;
+   }
+
+   /**
+    * Used on a block: an axe strips logs, a shovel-headed tool makes paths, a kama tills, and harvests and replants ripe
+    * crops three by three (as the game's own tools do, worn as they are).
+    */
+   @Override
+   public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+      ItemStack s = context.getItemInHand();
+      ToolData d = Tools.data(s);
+      if (d == null || d.broken() || s.getMaxDamage() - s.getDamageValue() <= 2) {
+         return net.minecraft.world.InteractionResult.PASS;
+      }
+
+      if (this.type == ToolType.KAMA && context.getLevel() instanceof ServerLevel level
+         && level.getBlockState(context.getClickedPos()).getBlock() instanceof net.minecraft.world.level.block.CropBlock) {
+         int n = 0;
+         for (BlockPos at : BlockPos.betweenClosed(context.getClickedPos().offset(-1, 0, -1), context.getClickedPos().offset(1, 0, 1))) {
+            BlockState st = level.getBlockState(at);
+            if (st.getBlock() instanceof net.minecraft.world.level.block.CropBlock crop && crop.isMaxAge(st)) {
+               net.minecraft.world.level.block.Block.dropResources(st, level, at, null, context.getPlayer(), s);
+               level.setBlock(at, crop.getStateForAge(0), 3);
+               n++;
+            }
+         }
+
+         if (n > 0) {
+            level.playSound(null, context.getClickedPos(), net.minecraft.sounds.SoundEvents.CROP_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F,
+               1.0F);
+            Tools.wear(s, 1, context.getPlayer() instanceof ServerPlayer p ? p : null, level.getRandom());
+            return net.minecraft.world.InteractionResult.SUCCESS_SERVER;
+         }
+      }
+
+      net.minecraft.world.item.Item[] as = switch (this.type) {
+         case HAND_AXE, BROAD_AXE -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_AXE};
+         case MATTOCK -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_AXE, net.minecraft.world.item.Items.IRON_SHOVEL};
+         case PICKADZE, EXCAVATOR -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_SHOVEL};
+         case KAMA -> new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.IRON_HOE};
+         default -> new net.minecraft.world.item.Item[0];
+      };
+      for (net.minecraft.world.item.Item like : as) {
+         net.minecraft.world.InteractionResult r = like.useOn(context);
+         if (r != net.minecraft.world.InteractionResult.PASS) {
+            return r;
+         }
+      }
+
+      return net.minecraft.world.InteractionResult.PASS;
+   }
+
+   /** A kama shears a sheep (or anything shearable). */
+   @Override
+   public net.minecraft.world.InteractionResult interactLivingEntity(ItemStack s, Player player, LivingEntity target, net.minecraft.world.InteractionHand hand) {
+      ToolData d = Tools.data(s);
+      if (this.type == ToolType.KAMA && d != null && !d.broken() && target instanceof net.minecraft.world.entity.Shearable sheared
+         && sheared.readyForShearing()) {
+         if (player.level() instanceof ServerLevel level) {
+            sheared.shear(level, net.minecraft.sounds.SoundSource.PLAYERS, s);
+            Tools.wear(s, 1, player instanceof ServerPlayer p ? p : null, player.getRandom());
+         }
+
+         return net.minecraft.world.InteractionResult.SUCCESS;
+      }
+
+      return net.minecraft.world.InteractionResult.PASS;
    }
 
    @Override

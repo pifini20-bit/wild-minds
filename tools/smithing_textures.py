@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Draws the smithing textures (all original pixel art, made here):
+"""Draws the smithing textures (all original pixel art, made here), in the manner of Tinkers' Construct's:
 
-- tool parts and the tools put together from them, in greys, so the game tints each part the colour of its material;
-- casts (gold, each with its shape sunk in it), ingots of the alloys, grout and seared bricks, the billet, tongs and
-  smithing hammers;
-- the smeltery's blocks (seared bricks, the controller's grate, the tank's window and its lava, the drain), the casting
-  table and basin, the part builder, the tool station and the smith's forge.
+- every tool part, and every part of every tool where it sits in that tool, drawn in each material, each material with
+  its own palette and its own look (wood grain, stone speckles, flint's chips, bone's pores, metals' shine, amethyst
+  bronze's facets, slimesteel's bubbles...), so a tool shows what each of its parts is made of;
+- casts (gold, each shape sunk in it), ingots of the alloys, the blank pattern, grout and seared brick, the billet,
+  tongs and smithing hammers, and a bucket of each molten metal;
+- each molten metal's surface, still and flowing, animated;
+- the smithing blocks: seared bricks, stone and cobblestone, the smeltery's controller, tank glass, drain and faucet,
+  the casting table and basin, the part builder, tool station and tool forge, the smith's forge and the anvil's face.
 
 Run from the wildminds folder: python3 tools/smithing_textures.py
 """
+import json
+import math
 import os
 import random
 from PIL import Image
@@ -25,80 +30,42 @@ def ramp(*hexes):
     return [rgb(h) for h in hexes]
 
 
-GREY = ramp("#ffffff", "#dcdcdc", "#b4b4b4", "#8c8c8c", "#5a5a5a", "#3a3a3a")
-GOLD = ramp("#fffbb0", "#fde55c", "#f4c42a", "#d9a21c", "#a7700e", "#6e4708")
-SEARED = ramp("#6f7378", "#5d6166", "#4f5256", "#424548", "#34363a", "#25272a")
-WOOD = ramp("#c29d62", "#a8844f", "#8e6c3e", "#735630", "#5a4123", "#3a2a16")
-STONE = ramp("#a8a8a8", "#959595", "#7f7f7f", "#6b6b6b", "#545454", "#3d3d3d")
-IRON = ramp("#f2f2f2", "#d8d8d8", "#bcbcbc", "#9a9a9a", "#6e6e6e", "#454545")
-STEEL = ramp("#d8e2ea", "#b6c3cd", "#94a2ad", "#76838e", "#56616b", "#383f46")
+def mix(a, b, t):
+    return tuple(int(round(a[i] * (1 - t) + b[i] * t)) for i in range(3)) + (255,)
+
+
+def shade(c, f):
+    return tuple(max(0, min(255, int(c[i] * f))) for i in range(3)) + (255,)
+
+
+# palettes, lightest first (highlight, light, mid, dark, deep, outline)
+PAL = {
+    "wood": ramp("#d6b47a", "#b8935a", "#9c7a45", "#7f6136", "#624a28", "#3b2a14"),
+    "stone": ramp("#c6c6c6", "#a5a5a5", "#8c8c8c", "#747474", "#5a5a5a", "#383838"),
+    "flint": ramp("#8e8a86", "#5f5c59", "#4b4846", "#3a3836", "#2a2826", "#141312"),
+    "bone": ramp("#fffbe8", "#ece5c8", "#d8cfa8", "#bfb48a", "#9c916c", "#5e5640"),
+    "copper": ramp("#ffc9a8", "#f0915e", "#d8703e", "#b4552c", "#8a3d1e", "#4f200d"),
+    "iron": ramp("#ffffff", "#e2e2e2", "#c6c6c6", "#a2a2a2", "#7a7a7a", "#444444"),
+    "gold": ramp("#fffcc8", "#fde96a", "#f6cd2e", "#dba51c", "#b07812", "#6a4306"),
+    "rose_gold": ramp("#ffe6de", "#f8b8a6", "#ec9784", "#d27566", "#a8544a", "#5e2a24"),
+    "amethyst_bronze": ramp("#f6e2ff", "#d9aef2", "#bd88dd", "#9d66c0", "#764596", "#432356"),
+    "steel": ramp("#e4edf4", "#b8c6d1", "#98a7b3", "#7a8995", "#5a6670", "#2e353b"),
+    "slimesteel": ramp("#e6fffa", "#a6f4e7", "#6ad9ca", "#43b5a6", "#2a877c", "#124a44"),
+    "pig_iron": ramp("#ffe0e0", "#efb1ae", "#dc8f8c", "#bd6e6c", "#924f4e", "#552b2b"),
+    "hepatizon": ramp("#cfd2ff", "#8f92d0", "#6d70ad", "#55578e", "#3e3f6c", "#1f1f3c"),
+    "netherite": ramp("#8a7a7a", "#625656", "#4d4343", "#3c3434", "#2c2626", "#151212"),
+}
+MATERIALS = list(PAL.keys())
+METALS = {"copper", "iron", "gold", "rose_gold", "steel", "pig_iron", "hepatizon", "netherite", "amethyst_bronze", "slimesteel"}
+
+GOLD = PAL["gold"]
+SEARED = ramp("#7d8187", "#686c72", "#575a60", "#484b50", "#383b3f", "#25272a")
+WOOD = PAL["wood"]
+IRON = PAL["iron"]
+STEEL = PAL["steel"]
+STONE = PAL["stone"]
+BRICK = ramp("#b56e55", "#9a5843", "#814635", "#6b392a", "#512a1f", "#331912")
 LAVA = ramp("#fff09a", "#ffc23a", "#ff8a1a", "#e9600f", "#b8400a", "#7c2606")
-BRICK = ramp("#b06a52", "#965540", "#7d4332", "#683628", "#4f281d", "#331912")
-CLAY = ramp("#b7b9c4", "#a1a4b0", "#8c8f9c", "#777b88", "#5f6270", "#474a56")
-
-
-class Sprite:
-    def __init__(self, seed=0, w=16, h=16):
-        self.w, self.h = w, h
-        self.mask = [[False] * w for _ in range(h)]
-        self.r = random.Random(seed)
-
-    def on(self, x, y):
-        if 0 <= x < self.w and 0 <= y < self.h:
-            self.mask[y][x] = True
-
-    def get(self, x, y):
-        return 0 <= x < self.w and 0 <= y < self.h and self.mask[y][x]
-
-    def line(self, x0, y0, x1, y1, width=1):
-        dx, dy = abs(x1 - x0), -abs(y1 - y0)
-        sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
-        err = dx + dy
-        x, y = x0, y0
-        while True:
-            for i in range(width):
-                for j in range(width):
-                    self.on(x + i, y + j)
-            if x == x1 and y == y1:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x += sx
-            if e2 <= dx:
-                err += dx
-                y += sy
-
-    def rect(self, x0, y0, x1, y1):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                self.on(x, y)
-
-    def pixels(self, pts):
-        for x, y in pts:
-            self.on(x, y)
-
-    def paint(self, tones, outline=True, noise=0.0):
-        """The shape, shaded as the game's items are: light from the top left, a dark edge."""
-        img = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
-        px = img.load()
-        for y in range(self.h):
-            for x in range(self.w):
-                if not self.mask[y][x]:
-                    continue
-                edge = not all(self.get(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                if outline and edge and (not self.get(x + 1, y) or not self.get(x, y + 1)):
-                    t = 5
-                elif not self.get(x - 1, y) or not self.get(x, y - 1):
-                    t = 1
-                elif not self.get(x + 1, y + 1):
-                    t = 4
-                else:
-                    t = 3 if self.r.random() < 0.12 else 2
-                if noise and self.r.random() < noise:
-                    t = max(1, min(5, t + self.r.choice((-1, 1))))
-                px[x, y] = tones[t]
-        return img
 
 
 def save(img, *path):
@@ -107,208 +74,411 @@ def save(img, *path):
     img.save(p)
 
 
-def over(*imgs):
-    out = Image.new("RGBA", imgs[0].size, (0, 0, 0, 0))
-    for i in imgs:
-        out.alpha_composite(i)
+def meta(*path, frametime=2):
+    p = os.path.join(ROOT, *path) + ".mcmeta"
+    with open(p, "w") as f:
+        json.dump({"animation": {"frametime": frametime}}, f)
+
+
+# ---- shapes, worked out at each pixel's middle
+
+class Shape:
+    """A shape on a 16 by 16 grid: a union of capsules (thick lines), polygons, discs and rings."""
+
+    def __init__(self):
+        self.parts = []
+
+    def line(self, x0, y0, x1, y1, r=0.9):
+        self.parts.append(("line", x0, y0, x1, y1, r))
+        return self
+
+    def poly(self, *pts):
+        self.parts.append(("poly", pts))
+        return self
+
+    def ring(self, cx, cy, r0, r1, a0, a1):
+        self.parts.append(("ring", cx, cy, r0, r1, a0, a1))
+        return self
+
+    def disc(self, cx, cy, r):
+        self.parts.append(("ring", cx, cy, -1, r, -999, 999))
+        return self
+
+    def rect(self, x0, y0, x1, y1):
+        return self.poly((x0, y0), (x1 + 1, y0), (x1 + 1, y1 + 1), (x0, y1 + 1))
+
+    def cut(self, other):
+        self.parts.append(("cut", other))
+        return self
+
+    def has(self, x, y):
+        px, py = x + 0.5, y + 0.5
+        inside = False
+        for p in self.parts:
+            k = p[0]
+            if k == "line":
+                _, x0, y0, x1, y1, r = p
+                x0, y0, x1, y1 = x0 + 0.5, y0 + 0.5, x1 + 0.5, y1 + 0.5
+                dx, dy = x1 - x0, y1 - y0
+                l2 = dx * dx + dy * dy
+                t = 0 if l2 == 0 else max(0, min(1, ((px - x0) * dx + (py - y0) * dy) / l2))
+                if (px - x0 - t * dx) ** 2 + (py - y0 - t * dy) ** 2 <= r * r:
+                    inside = True
+            elif k == "poly":
+                pts = p[1]
+                c = False
+                for i in range(len(pts)):
+                    ax, ay = pts[i]
+                    bx, by = pts[(i + 1) % len(pts)]
+                    if (ay > py) != (by > py) and px < (bx - ax) * (py - ay) / (by - ay) + ax:
+                        c = not c
+                if c:
+                    inside = True
+            elif k == "ring":
+                _, cx, cy, r0, r1, a0, a1 = p
+                d = math.hypot(px - cx, py - cy)
+                a = math.degrees(math.atan2(py - cy, px - cx))
+                if r0 < d <= r1 and (a0 <= a <= a1 or a0 <= a + 360 <= a1):
+                    inside = True
+            elif k == "cut":
+                if inside and p[1].has(x, y):
+                    inside = False
+        return inside
+
+    def mask(self):
+        return [[self.has(x, y) for x in range(16)] for y in range(16)]
+
+
+def tones(mask):
+    """Each pixel's tone: lit from the top left, a dark edge to the bottom right (as the game's items are)."""
+    def at(x, y):
+        return 0 <= x < 16 and 0 <= y < 16 and mask[y][x]
+
+    out = [[None] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            if not mask[y][x]:
+                continue
+            if not at(x + 1, y) or not at(x, y + 1) or not at(x + 1, y + 1):
+                t = 5
+            elif not at(x - 1, y) or not at(x, y - 1):
+                t = 1
+            elif not at(x + 2, y + 2) or not at(x + 1, y + 2) or not at(x + 2, y + 1):
+                t = 4
+            elif not at(x - 2, y - 2) or not at(x - 1, y - 2):
+                t = 2
+            else:
+                t = 3
+            out[y][x] = t
     return out
 
 
-# ---- the parts' shapes, as they lie on their own (item icons)
+def paint(mask, material, seed, along=(1, -1)):
+    """{mask} drawn in {material}: its palette, and its own look ({along}: the way the part runs, for grain)."""
+    pal = PAL[material]
+    tm = tones(mask)
+    r = random.Random(hash((material, seed)) & 0xFFFFFFF)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            t = tm[y][x]
+            if t is None:
+                continue
+            if t != 5:
+                if material == "wood":
+                    # grain, running along the part
+                    g = (x * along[1] - y * along[0]) % 3
+                    t = min(4, t + (1 if g == 0 else 0))
+                elif material in ("stone",):
+                    t = max(1, min(4, t + r.choice((-1, 0, 0, 0, 1))))
+                elif material == "flint":
+                    if r.random() < 0.12:
+                        t = 0
+                    elif r.random() < 0.25:
+                        t = min(4, t + 1)
+                elif material == "bone":
+                    if t >= 2 and r.random() < 0.1:
+                        t = 4
+                elif material == "amethyst_bronze":
+                    if (x * 3 + y * 5) % 7 == 0 and t >= 2:
+                        t = 0
+                elif material == "slimesteel":
+                    if t >= 2 and r.random() < 0.1:
+                        t = 0
+                elif material == "steel":
+                    if y % 3 == 0 and t >= 2:
+                        t = min(4, t + 1)
+                elif material == "pig_iron":
+                    if t >= 2 and r.random() < 0.15:
+                        t = 4
+                elif material == "netherite":
+                    if (x - y) % 5 == 0 and t >= 2:
+                        t = 1
+                if material in METALS and t == 1 and (x + y) % 2 == 0:
+                    t = 0
+            px[x, y] = pal[t]
+    return img
+
+
+# ---- the parts' shapes, on their own (item icons)
 
 def part_shape(part):
-    s = Sprite(hash(part) & 0xFFFF)
+    s = Shape()
     if part == "pick_head":
-        s.line(1, 9, 4, 5, 2)
-        s.line(4, 4, 11, 4, 2)
-        s.line(11, 5, 14, 9, 2)
-        s.rect(6, 6, 9, 8)
-    elif part == "axe_head":
-        s.rect(4, 6, 7, 9)
-        s.pixels([(8, 3), (9, 3), (8, 4), (9, 4), (10, 4), (8, 5), (9, 5), (10, 5), (11, 5)])
-        s.rect(8, 6, 12, 10)
-        s.pixels([(8, 11), (9, 11), (10, 11), (11, 11), (8, 12), (9, 12)])
-    elif part == "shovel_head":
-        s.rect(5, 3, 10, 10)
-        s.pixels([(6, 11), (7, 11), (8, 11), (9, 11), (7, 12), (8, 12), (6, 2), (9, 2), (7, 2), (8, 2)])
-        s.rect(7, 0, 8, 1)
-    elif part == "sword_blade":
-        s.line(3, 12, 12, 3, 2)
-        s.pixels([(13, 2), (13, 3), (12, 2)])
+        s.ring(8, 15.5, 9.5, 12, -165, -15)
+        s.rect(6, 5, 9, 8)
+    elif part == "small_axe_head":
+        s.rect(3, 6, 7, 9)
+        s.poly((7, 3), (11, 1), (14, 3), (14, 12), (11, 14), (7, 12))
+        s.cut(Shape().rect(4, 7, 5, 8))
+    elif part == "small_blade":
+        s.line(3, 12, 11, 4, 1.4)
+        s.line(11, 4, 13, 2, 0.8)
+    elif part == "adze_head":
+        s.poly((2, 6), (12, 4), (14, 6), (14, 10), (12, 12), (2, 10))
+        s.cut(Shape().rect(4, 7, 5, 8))
     elif part == "hammer_head":
-        s.rect(2, 5, 13, 10)
-        s.rect(1, 4, 3, 11)
-        s.rect(12, 4, 14, 11)
+        s.rect(2, 4, 13, 11)
+        s.rect(1, 3, 3, 12)
+        s.rect(12, 3, 14, 12)
+    elif part == "broad_axe_head":
+        s.ring(4, 8, 6, 11.5, -70, 70)
+        s.rect(2, 6, 6, 9)
+    elif part == "broad_blade":
+        s.poly((1, 13), (11, 3), (14, 1), (15, 4), (13, 7), (4, 15))
+    elif part == "large_plate":
+        s.rect(2, 2, 13, 13)
+        s.cut(Shape().rect(4, 4, 4, 4).rect(11, 4, 11, 4).rect(4, 11, 4, 11).rect(11, 11, 11, 11))
     elif part == "tool_handle":
-        s.line(3, 12, 12, 3, 2)
+        s.line(3, 12, 12, 3, 1.0)
+    elif part == "tough_handle":
+        s.line(2, 13, 13, 2, 1.4)
     elif part == "tool_binding":
-        s.rect(5, 6, 10, 9)
-        s.pixels([(4, 7), (4, 8), (11, 7), (11, 8), (7, 5), (8, 5), (7, 10), (8, 10)])
-    elif part == "sword_guard":
-        s.line(3, 9, 9, 3, 2)
-        s.rect(6, 6, 7, 7)
+        s.rect(4, 6, 11, 9)
+        s.rect(6, 4, 9, 11)
     return s
 
 
-# ---- the tools: each part where it sits in the tool (handle from the bottom left, the head at the top right)
+def part_along(part):
+    return (1, -1) if part in ("tool_handle", "tough_handle", "small_blade", "broad_blade") else (1, 0)
+
+
+# ---- the tools: each part where it sits (handle from the bottom left, heads at the top right); drawn handle first
 
 def tool_layers(tool):
-    handle, head, extra = Sprite(1), Sprite(2), Sprite(3)
-    if tool == "sword":
-        handle.line(2, 13, 4, 11, 2)
-        handle.on(1, 14)
-        extra.line(2, 9, 6, 13, 2)
-        head.line(5, 9, 13, 1, 2)
-        head.pixels([(14, 1), (14, 0), (13, 0)])
-        return handle, head, extra
-    handle.line(2, 13, 10, 5, 2)
+    """{slot name: (shape, part)}, in drawing order."""
+    handle = Shape().line(2, 13, 10, 5, 1.0)
+    tough = Shape().line(1, 14, 10, 5, 1.3)
     if tool == "pickaxe":
-        head.line(3, 2, 9, 1, 2)
-        head.line(10, 2, 12, 4, 2)
-        head.line(13, 5, 14, 12, 2)
-        head.rect(9, 4, 11, 6)
-        extra.pixels([(8, 6), (9, 7), (8, 7), (7, 7), (8, 8)])
-    elif tool == "hatchet":
-        head.rect(9, 1, 11, 4)
-        head.rect(10, 0, 13, 6)
-        head.pixels([(14, 1), (14, 2), (14, 3), (14, 4), (13, 7), (12, 7)])
-        head.rect(7, 3, 9, 5)
-        extra.pixels([(9, 6), (8, 7), (9, 7), (10, 7), (8, 6)])
-    elif tool == "shovel":
-        handle.mask = [[False] * 16 for _ in range(16)]
-        handle.line(2, 13, 9, 6, 2)
-        head.rect(10, 1, 13, 4)
-        head.pixels([(9, 2), (9, 3), (9, 4), (10, 5), (11, 5), (12, 0), (13, 0), (14, 1), (14, 2), (14, 3), (14, 0)])
-        extra.pixels([(9, 5), (10, 6), (9, 6), (8, 6), (10, 5)])
-    elif tool == "hammer":
-        head.line(7, 2, 13, 8, 4)
-        head.line(6, 3, 12, 9, 2)
-        extra.pixels([(8, 6), (9, 7), (8, 7), (9, 6)])
-    return handle, head, extra
+        return [("handle", handle, "tool_handle"),
+                ("binding", Shape().rect(9, 5, 10, 6).rect(8, 6, 9, 7), "tool_binding"),
+                ("head", Shape().ring(3, 13, 9.5, 12, -100, 10), "pick_head")]
+    if tool == "sledge_hammer":
+        return [("handle", tough, "tough_handle"),
+                ("head", Shape().line(5, 2, 13, 10, 2.6), "hammer_head"),
+                ("plate1", Shape().line(4, 1, 6, 3, 2.2), "large_plate"),
+                ("plate2", Shape().line(12, 9, 14, 11, 2.2), "large_plate")]
+    if tool == "mattock":
+        return [("handle", handle, "tool_handle"),
+                ("axe", Shape().poly((9, 6), (3, 4), (2, 1), (5, -1), (9, 0), (12, 4)), "small_axe_head"),
+                ("adze", Shape().poly((9, 7), (14, 7), (17, 10), (16, 14), (12, 14), (8, 10)), "adze_head")]
+    if tool == "pickadze":
+        return [("handle", handle, "tool_handle"),
+                ("pick", Shape().line(10, 5, 3, 1, 1.5).line(3, 1, 0, 0, 0.9), "pick_head"),
+                ("adze", Shape().poly((9, 7), (14, 7), (17, 10), (16, 14), (12, 14), (8, 10)), "adze_head")]
+    if tool == "excavator":
+        return [("handle", tough, "tough_handle"),
+                ("binding", Shape().rect(9, 5, 10, 6).rect(8, 6, 9, 7), "tool_binding"),
+                ("head", Shape().poly((7, 4), (11, -1), (17, 2), (17, 8), (12, 11), (7, 8)), "large_plate"),
+                ("back", Shape().poly((9, 4), (11, 2), (14, 4), (14, 7), (11, 8), (9, 7)), "large_plate")]
+    if tool == "hand_axe":
+        return [("handle", handle, "tool_handle"),
+                ("binding", Shape().rect(9, 5, 10, 6), "tool_binding"),
+                ("head", Shape().poly((7, 5), (8, 1), (12, -1), (17, 2), (17, 6), (13, 10), (10, 8)), "small_axe_head")]
+    if tool == "broad_axe":
+        return [("handle", tough, "tough_handle"),
+                ("binding", Shape().rect(8, 6, 9, 7), "tool_binding"),
+                ("head", Shape().ring(9, 6, 3, 8.5, -150, 30).cut(Shape().disc(9, 6, 3)), "broad_axe_head"),
+                ("plate", Shape().line(9, 6, 6, 3, 1.4), "large_plate")]
+    if tool == "kama":
+        return [("handle", handle, "tool_handle"),
+                ("binding", Shape().rect(9, 5, 10, 6), "tool_binding"),
+                ("head", Shape().ring(13, 10, 5.6, 8.6, -165, -75), "small_blade")]
+    if tool == "dagger":
+        return [("handle", Shape().line(2, 13, 5, 10, 1.0), "tool_handle"),
+                ("head", Shape().line(5, 10, 12, 3, 1.3).line(12, 3, 14, 1, 0.8), "small_blade")]
+    if tool == "sword":
+        return [("handle", Shape().line(1, 14, 4, 11, 1.0), "tool_handle"),
+                ("guard", Shape().line(2, 9, 6, 13, 1.1), "tool_binding"),
+                ("head", Shape().line(5, 10, 13, 2, 1.4).line(13, 2, 14, 1, 0.8), "small_blade")]
+    if tool == "cleaver":
+        return [("handle", Shape().line(1, 14, 5, 10, 1.3), "tough_handle"),
+                ("plate", Shape().line(4, 9, 11, 2, 1.0), "large_plate"),
+                ("head", Shape().poly((5, 11), (12, 4), (15, 4), (15, 8), (9, 14), (5, 14)), "broad_blade")]
+    raise ValueError(tool)
 
 
-def tinted_parts():
-    for p in ("pick_head", "axe_head", "shovel_head", "sword_blade", "hammer_head", "tool_handle", "tool_binding", "sword_guard"):
-        save(part_shape(p).paint(GREY), "item", p + ".png")
-    for t in ("pickaxe", "hatchet", "shovel", "sword", "hammer"):
-        handle, head, extra = tool_layers(t)
-        save(handle.paint(GREY), "item", "tool", t + "_handle.png")
-        save(head.paint(GREY), "item", "tool", t + "_head.png")
-        save(extra.paint(GREY), "item", "tool", t + "_extra.png")
+TOOLS = ["pickaxe", "sledge_hammer", "mattock", "pickadze", "excavator", "hand_axe", "broad_axe", "kama", "dagger", "sword", "cleaver"]
+PARTS = ["pick_head", "small_axe_head", "small_blade", "adze_head", "hammer_head", "broad_axe_head", "broad_blade", "large_plate",
+         "tool_handle", "tough_handle", "tool_binding"]
+
+
+def parts_and_tools():
+    for p in PARTS:
+        m = part_shape(p).mask()
+        for mat in MATERIALS:
+            save(paint(m, mat, p, part_along(p)), "item", "part", p, mat + ".png")
+        save(paint(m, "stone", p, part_along(p)).convert("LA").convert("RGBA"), "item", "part", p, "plain.png")
+    for t in TOOLS:
+        for slot, shape, part in tool_layers(t):
+            m = shape.mask()
+            for mat in MATERIALS:
+                save(paint(m, mat, t + slot, part_along(part)), "item", "tool", t, slot + "_" + mat + ".png")
 
 
 def casts():
-    """A gold plate, the shape sunk into it."""
-    shapes = {"ingot": None, "nugget": None}
-    for name in ["ingot", "nugget", "pick_head", "axe_head", "shovel_head", "sword_blade", "hammer_head", "tool_handle", "tool_binding",
-                 "sword_guard"]:
-        plate = Sprite(7)
-        plate.rect(1, 2, 14, 13)
-        plate.rect(2, 1, 13, 14)
-        img = plate.paint(GOLD)
+    for name in ["ingot", "nugget"] + PARTS:
+        plate = Shape().rect(1, 2, 14, 13).rect(2, 1, 13, 14)
+        img = paint(plate.mask(), "gold", "cast")
         px = img.load()
         if name == "ingot":
-            hole = Sprite(8)
-            hole.rect(4, 6, 11, 9)
-            hole.rect(5, 5, 10, 5)
+            hole = Shape().rect(4, 6, 11, 9).rect(5, 5, 10, 5).mask()
         elif name == "nugget":
-            hole = Sprite(8)
-            hole.rect(6, 6, 9, 9)
+            hole = Shape().rect(6, 6, 9, 9).mask()
         else:
-            hole = part_shape(name)
-            # (kept inside the plate's edge)
-            for y in range(16):
-                for x in range(16):
-                    if hole.mask[y][x] and (x < 2 or x > 13 or y < 2 or y > 13):
-                        hole.mask[y][x] = False
+            hole = part_shape(name).mask()
         for y in range(16):
             for x in range(16):
-                if hole.mask[y][x]:
-                    px[x, y] = GOLD[5] if not hole.get(x - 1, y) or not hole.get(x, y - 1) else GOLD[4]
+                if hole[y][x] and 2 <= x <= 13 and 2 <= y <= 13:
+                    up = y > 0 and hole[y - 1][x]
+                    left = x > 0 and hole[y][x - 1]
+                    px[x, y] = GOLD[5] if not up or not left else GOLD[4]
         save(img, "item", name + "_cast.png")
 
 
 def ingots():
-    alloys = {"rose_gold": ramp("#ffe0d6", "#f7b3a0", "#e98f7a", "#cf6f5c", "#a14e3f", "#6a2f25"),
-              "amethyst_bronze": ramp("#f0d8ff", "#d4a6f0", "#b67ed8", "#9660bb", "#6e4290", "#45285c"),
-              "steel": STEEL,
-              "slimesteel": ramp("#dbfff8", "#9ef3e4", "#5ed6c6", "#3eb3a4", "#26877c", "#155650")}
-    for name, tones in alloys.items():
-        s = Sprite(11)
-        s.pixels([(x, y) for y in range(6, 11) for x in range(2 + (10 - y) // 2, 12 + (10 - y) // 2) if True])
-        s.rect(3, 9, 12, 11)
-        save(s.paint(tones), "item", name + "_ingot.png")
+    shape = Shape().poly((2, 10), (5, 6), (14, 6), (11, 10)).rect(2, 10, 11, 11).poly((11, 10), (14, 6), (14, 8), (11, 12)).mask()
+    for name in ["rose_gold", "amethyst_bronze", "steel", "slimesteel", "pig_iron", "hepatizon"]:
+        save(paint(shape, name, "ingot"), "item", name + "_ingot.png")
 
 
 def odds():
     # grout: a damp clump of clay, sand and gravel
-    s = Sprite(21)
-    s.rect(4, 5, 11, 11)
-    s.rect(3, 6, 12, 10)
-    s.rect(5, 4, 10, 12)
-    img = s.paint(CLAY, noise=0.35)
+    clump = Shape().disc(8, 8.5, 5.5).disc(5, 6, 3).disc(11, 7, 3).mask()
+    img = paint(clump, "stone", "grout")
     px = img.load()
     r = random.Random(5)
-    for _ in range(9):
-        x, y = r.randint(4, 11), r.randint(5, 11)
+    for _ in range(12):
+        x, y = r.randint(3, 12), r.randint(3, 13)
         if px[x, y][3]:
-            px[x, y] = rgb(r.choice(["#d8cc9c", "#8f8a82", "#c4b98c"]))
+            px[x, y] = rgb(r.choice(["#d8cc9c", "#8f8a82", "#c4b98c", "#a8acba"]))
     save(img, "item", "grout.png")
-    # a seared brick
-    s = Sprite(22)
-    s.rect(2, 6, 13, 10)
-    s.rect(3, 5, 14, 5)
-    save(s.paint(SEARED, noise=0.2), "item", "seared_brick.png")
+    brick = Shape().poly((2, 7), (5, 4), (15, 4), (12, 7)).rect(2, 7, 12, 11).poly((12, 7), (15, 4), (15, 8), (12, 11)).mask()
+    sb = Image.new("RGBA", (16, 16))
+    pm = tones(brick)
+    p2 = sb.load()
+    for y in range(16):
+        for x in range(16):
+            if pm[y][x] is not None:
+                p2[x, y] = SEARED[pm[y][x]]
+    save(sb, "item", "seared_brick.png")
+    # the blank pattern: a sheet of wood-backed paper
+    pat = Image.new("RGBA", (16, 16))
+    pp = pat.load()
+    for y in range(2, 14):
+        for x in range(2, 14):
+            edge = x in (2, 13) or y in (2, 13)
+            pp[x, y] = WOOD[3] if edge else (rgb("#f2e6c4") if (x + y) % 5 else rgb("#e0d2aa"))
+    for x in range(3, 13):
+        pp[x, 13] = WOOD[5]
+    for y in range(3, 14):
+        pp[13, y] = WOOD[5]
+    save(pat, "item", "blank_pattern.png")
     # the billet (greys, tinted as hot as it is)
-    s = Sprite(23)
-    s.rect(3, 6, 12, 9)
-    s.rect(4, 5, 11, 10)
-    save(s.paint(GREY), "item", "billet.png")
-    # tongs: two long arms, crossed at a pin, open jaws at the top right
-    for name, tones in (("wooden_tongs", WOOD), ("iron_tongs", IRON)):
-        s = Sprite(24)
-        s.line(1, 14, 9, 6)
-        s.line(3, 14, 9, 8)
-        s.line(9, 6, 13, 2)
-        s.line(9, 8, 14, 4)
-        s.pixels([(8, 7), (9, 7)])
-        save(s.paint(tones, outline=False), "item", name + ".png")
-    piece = Sprite(25)
-    piece.rect(12, 1, 14, 3)
-    piece.pixels([(11, 2), (15, 2), (13, 0)])
-    save(piece.paint(GREY), "item", "tongs_piece.png")
-    # smithing hammers: a short handle, a heavy square head
-    for name, tones in (("stone_smithing_hammer", STONE), ("iron_smithing_hammer", IRON), ("steel_smithing_hammer", STEEL)):
-        h = Sprite(26)
-        h.line(2, 13, 9, 6, 2)
-        head = Sprite(27)
-        head.line(7, 3, 12, 8, 4)
-        save(over(h.paint(WOOD), head.paint(tones)), "item", name + ".png")
+    bil = Shape().rect(3, 6, 12, 9).rect(4, 5, 11, 10).mask()
+    save(paint(bil, "iron", "billet").convert("LA").convert("RGBA"), "item", "billet.png")
+    # tongs: two long arms crossed at a pin, open jaws at the top right
+    for name, mat in (("wooden_tongs", "wood"), ("iron_tongs", "iron")):
+        t = Shape().line(1, 14, 9, 6, 0.75).line(3, 14, 9, 8, 0.75).line(9, 6, 13, 2, 0.75).line(9, 8, 14, 4, 0.75).disc(8.5, 7.5, 1.2)
+        save(paint(t.mask(), mat, name), "item", name + ".png")
+    piece = Shape().rect(12, 1, 14, 3).mask()
+    save(paint(piece, "iron", "piece").convert("LA").convert("RGBA"), "item", "tongs_piece.png")
+    # smithing hammers: a short handle, a heavy head
+    for name, mat in (("stone_smithing_hammer", "stone"), ("iron_smithing_hammer", "iron"), ("steel_smithing_hammer", "steel")):
+        img = paint(Shape().line(2, 13, 9, 6, 1.0).mask(), "wood", name)
+        img.alpha_composite(paint(Shape().line(6, 3, 12, 9, 2.2).mask(), mat, name + "h"))
+        save(img, "item", name + ".png")
+
+
+def buckets():
+    """A bucket of each molten metal (a bucket drawn here, its metal glowing in it)."""
+    body = Shape().poly((3, 5), (13, 5), (12, 14), (4, 14)).ring(8, 6, 4, 5.2, -180, 0).mask()
+    from_molten = molten_colours()
+    for name, c in from_molten.items():
+        img = paint(body, "iron", "bucket")
+        px = img.load()
+        for x in range(4, 13):
+            px[x, 5] = shade(c, 1.25)
+            px[x, 6] = c
+        for x in range(5, 12):
+            px[x, 7] = shade(c, 0.8)
+        save(img, "item", "molten_" + name + "_bucket.png")
+
+
+def molten_colours():
+    return {"iron": rgb("#e8642c"), "gold": rgb("#f6c93a"), "copper": rgb("#d8683e"), "netherite": rgb("#5a4a4a"),
+            "rose_gold": rgb("#f59a86"), "amethyst_bronze": rgb("#b57ad6"), "steel": rgb("#a7b4bf"), "slimesteel": rgb("#4fd3c3"),
+            "pig_iron": rgb("#e89a9a"), "hepatizon": rgb("#4e4f86"), "amethyst": rgb("#a77be0"), "slime": rgb("#75c25a"),
+            "coal": rgb("#3a3430"), "debris": rgb("#6e4a3e"), "clay": rgb("#a4a8b8"), "blood": rgb("#8e1414"),
+            "obsidian": rgb("#2e2244"), "quartz": rgb("#ede6dc")}
+
+
+def molten():
+    """Each molten metal's surface: churning blobs, brighter where it is hottest; still, and flowing down."""
+    for name, c in molten_colours().items():
+        hot = mix(c, rgb("#fff4d0"), 0.55)
+        deep = shade(c, 0.45)
+        pal = [deep, shade(c, 0.7), c, mix(c, hot, 0.5), hot]
+        for kind, size, step in (("still", 16, 0), ("flow", 32, 2)):
+            frames = 16
+            img = Image.new("RGBA", (size, size * frames))
+            px = img.load()
+            for f in range(frames):
+                tt = 2 * math.pi * f / frames
+                for y in range(size):
+                    for x in range(size):
+                        yy = y - step * f
+                        v = (math.sin(2 * math.pi * x / size * 2 + tt) + math.sin(2 * math.pi * yy / size * 2 - tt * 0.5 + 1.3)
+                             + math.sin(2 * math.pi * (x + yy) / size + tt * 1.0 + 0.7) * 0.8 + math.sin(2 * math.pi * (x - yy) / size * 3 + tt) * 0.4)
+                        k = int(max(0, min(4, (v + 3.2) / 6.4 * 5)))
+                        px[x, y + f * size] = pal[k]
+            save(img, "block", "molten_%s_%s.png" % (name, kind))
+            meta("block", "molten_%s_%s.png" % (name, kind), frametime=3)
 
 
 # ---- blocks
 
-def bricks(tones, seed, mortar=5):
+def bricks(tones_, seed, mortar=5, rows=4):
     img = Image.new("RGBA", (16, 16))
     px = img.load()
     r = random.Random(seed)
+    h = 16 // rows
     for y in range(16):
         for x in range(16):
-            row = y // 4
+            row = y // h
             off = 0 if row % 2 == 0 else 4
-            if y % 4 == 3 or (x + off) % 8 == 7:
-                px[x, y] = tones[mortar]
+            if y % h == h - 1 or (x + off) % 8 == 7:
+                px[x, y] = tones_[mortar]
             else:
-                edge = y % 4 == 0 or (x + off) % 8 == 0
+                edge = y % h == 0 or (x + off) % 8 == 0
                 t = 1 if edge else r.choice((2, 2, 3, 3, 4))
-                px[x, y] = tones[t]
+                px[x, y] = tones_[t]
     return img
 
 
 def seared_blocks():
-    b = bricks(SEARED, 31)
-    save(b, "block", "seared_bricks.png")
-    # the top of seared things: smooth seared stone
+    save(bricks(SEARED, 31), "block", "seared_bricks.png")
     img = Image.new("RGBA", (16, 16))
     px = img.load()
     r = random.Random(32)
@@ -316,94 +486,132 @@ def seared_blocks():
         for x in range(16):
             edge = x in (0, 15) or y in (0, 15)
             px[x, y] = SEARED[4] if edge else SEARED[r.choice((1, 2, 2, 2, 3))]
+            if not edge and (x == 1 or y == 1):
+                px[x, y] = SEARED[0]
     save(img, "block", "seared_stone.png")
-    # the controller: a grate over the hollow behind it (glowing, lit)
+    # seared cobblestone: rounded lumps
+    img = Image.new("RGBA", (16, 16), SEARED[5])
+    px = img.load()
+    r = random.Random(33)
+    for cx, cy, rad in ((4, 4, 3.4), (11, 3, 3.0), (3, 11, 3.2), (9, 9, 3.6), (14, 12, 2.6), (7, 14, 2.4), (14, 7, 2.2)):
+        for y in range(16):
+            for x in range(16):
+                for ox in (-16, 0, 16):
+                    for oy in (-16, 0, 16):
+                        d = math.hypot(x + 0.5 - cx - ox, y + 0.5 - cy - oy)
+                        if d < rad:
+                            px[x, y] = SEARED[1] if d < rad * 0.45 else SEARED[2] if d < rad * 0.8 else SEARED[3]
+    save(img, "block", "seared_cobble.png")
+    # the controller: a grate before the hollow (glowing, lit), in an iron frame
     for lit in (False, True):
         img = bricks(SEARED, 31).copy()
         px = img.load()
-        for y in range(3, 13):
-            for x in range(3, 13):
-                frame = x in (3, 12) or y in (3, 12)
-                bar = x % 3 == 0
+        for y in range(2, 14):
+            for x in range(2, 14):
+                frame = x in (2, 13) or y in (2, 13)
+                bar = x % 3 == 1
                 if frame:
-                    px[x, y] = SEARED[5]
+                    px[x, y] = IRON[3] if (x == 2 or y == 2) else IRON[4]
                 elif bar:
-                    px[x, y] = SEARED[3]
+                    px[x, y] = IRON[4]
                 else:
-                    px[x, y] = LAVA[min(5, 1 + (12 - y) // 3)] if lit else rgb("#15161a")
+                    px[x, y] = LAVA[min(5, (13 - y) // 2)] if lit else rgb("#131416")
+        for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+            px[x, y] = IRON[1]
         save(img, "block", "smeltery_controller_front" + ("_lit" if lit else "") + ".png")
-    # the tank: a window of dark glass, lava up to its level
-    for level in range(5):
-        img = Image.new("RGBA", (16, 16))
-        px = img.load()
-        r = random.Random(40 + level)
-        fill = 13 - level * 11 // 4 if level else 99
-        for y in range(16):
-            for x in range(16):
-                if x < 2 or x > 13 or y < 2 or y > 13:
-                    px[x, y] = SEARED[1] if (x == 0 or y == 0) else SEARED[4] if (x == 15 or y == 15) else SEARED[2]
-                elif y >= fill:
-                    px[x, y] = LAVA[r.choice((1, 2, 2, 3))] if y > fill else LAVA[0]
-                else:
-                    px[x, y] = rgb("#2a3138") if (x + y) % 7 else rgb("#4a5761")
-        save(img, "block", "seared_tank_%d.png" % level)
-    # the drain: a round mouth in the bricks
+    # the tank's glass: a seared frame, clear in the middle (drawn in cutout)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            if x < 2 or x > 13 or y < 2 or y > 13:
+                px[x, y] = SEARED[1] if (x == 0 or y == 0) else SEARED[4] if (x == 15 or y == 15) else SEARED[2]
+            elif (x - y) in (5, 6) or (x - y) in (-3,):
+                px[x, y] = (230, 240, 250, 110)
+    save(img, "block", "seared_glass.png")
+    # the drain: a round mouth in an iron collar
     img = bricks(SEARED, 31).copy()
     px = img.load()
     for y in range(16):
         for x in range(16):
-            d = (x - 7.5) ** 2 + (y - 7.5) ** 2
-            if d < 12:
-                px[x, y] = rgb("#101113")
-            elif d < 20:
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 3.6:
+                px[x, y] = rgb("#0e0f11")
+            elif d < 5.4:
+                px[x, y] = IRON[3] if (x + y) < 15 else IRON[4]
+            elif d < 6.2:
                 px[x, y] = SEARED[5]
     save(img, "block", "seared_drain_front.png")
 
 
 def tables():
-    # the casting table's top: a square well in seared stone
+    # the casting table's top: a square well in seared stone, a gutter round it
     img = Image.new("RGBA", (16, 16))
     px = img.load()
     for y in range(16):
         for x in range(16):
-            if 2 <= x <= 13 and 2 <= y <= 13:
-                px[x, y] = SEARED[4] if (x == 2 or y == 2) else SEARED[3]
+            if 3 <= x <= 12 and 3 <= y <= 12:
+                px[x, y] = SEARED[5] if (x == 3 or y == 3) else SEARED[4]
+            elif x in (0, 15) or y in (0, 15):
+                px[x, y] = SEARED[3]
             else:
-                px[x, y] = SEARED[1] if (x == 0 or y == 0) else SEARED[2]
+                px[x, y] = SEARED[1] if (x == 1 or y == 1) else SEARED[2]
     save(img, "block", "casting_table_top.png")
-    # the part builder: planks with a paper pattern and chalk on them
     r = random.Random(50)
-    img = Image.new("RGBA", (16, 16))
+
+    def planks():
+        im = Image.new("RGBA", (16, 16))
+        p = im.load()
+        for y in range(16):
+            for x in range(16):
+                p[x, y] = WOOD[5] if y % 4 == 3 else WOOD[r.choice((1, 2, 2, 3))]
+        return im
+
+    # the part builder: planks, a pattern pinned on, chalk lines
+    img = planks()
     px = img.load()
-    for y in range(16):
-        for x in range(16):
-            px[x, y] = WOOD[5] if y % 4 == 3 else WOOD[r.choice((1, 2, 2, 3))]
     for y in range(3, 12):
         for x in range(4, 13):
             px[x, y] = rgb("#efe6cc") if (x + y) % 5 else rgb("#d9cfae")
-    s = part_shape("pick_head")
+    for x, y in ((4, 3), (12, 3), (4, 11), (12, 11)):
+        px[x, y] = IRON[2]
+    sm = part_shape("pick_head").mask()
     for y in range(16):
         for x in range(16):
-            if s.mask[y][x] and 4 <= x <= 12 and 3 <= y <= 11:
+            if sm[y][x] and 5 <= x <= 11 and 4 <= y <= 10:
                 px[x, y] = rgb("#3b5a8a")
     save(img, "block", "part_builder_top.png")
-    # the tool station: planks, a tool's outline burnt in
+    # the tool station: planks, a cloth with a tool's outline
+    img = planks()
+    px = img.load()
+    for y in range(2, 14):
+        for x in range(2, 14):
+            px[x, y] = rgb("#5a3e6e") if (x + y) % 7 else rgb("#4e3560")
+    for slot, shape, part in tool_layers("pickaxe"):
+        m = shape.mask()
+        for y in range(16):
+            for x in range(16):
+                if m[y][x] and 2 <= x <= 13 and 2 <= y <= 13:
+                    px[x, y] = rgb("#c8b8d8")
+    save(img, "block", "tool_station_top.png")
+    # the tool forge: seared stone, iron plates at its corners, an outline in brass
     img = Image.new("RGBA", (16, 16))
     px = img.load()
     for y in range(16):
         for x in range(16):
-            px[x, y] = WOOD[5] if x % 4 == 3 else WOOD[r.choice((1, 2, 2, 3))]
-    handle, head, extra = tool_layers("pickaxe")
-    for spr in (handle, head, extra):
+            px[x, y] = SEARED[r.choice((1, 2, 2, 3))]
+            if (x < 4 or x > 11) and (y < 4 or y > 11):
+                px[x, y] = IRON[2] if (x in (0, 12) or y in (0, 12)) else IRON[3]
+    for slot, shape, part in tool_layers("sledge_hammer"):
+        m = shape.mask()
         for y in range(16):
             for x in range(16):
-                if spr.mask[y][x]:
-                    px[x, y] = WOOD[4]
-    save(img, "block", "tool_station_top.png")
+                if m[y][x] and 3 <= x <= 12 and 3 <= y <= 12:
+                    px[x, y] = GOLD[3]
+    save(img, "block", "tool_forge_top.png")
 
 
 def forge():
-    # the smith's forge: a bed of coals on top, a firebox in front
     for lit in (False, True):
         r = random.Random(60)
         img = Image.new("RGBA", (16, 16))
@@ -429,7 +637,6 @@ def forge():
                     px[x, y] = LAVA[min(5, 1 + (13 - y) // 2 + r.randint(0, 1))] if lit else rgb("#121010")
         save(img, "block", "smiths_forge_front" + ("_lit" if lit else "") + ".png")
     save(bricks(BRICK, 61), "block", "smiths_forge_side.png")
-    # the smithing anvil's face: dark iron with chalk marks
     r = random.Random(70)
     img = Image.new("RGBA", (16, 16))
     px = img.load()
@@ -446,10 +653,27 @@ def forge():
 
 
 if __name__ == "__main__":
-    tinted_parts()
+    # (what is drawn afresh: old single-texture parts and tools go)
+    for old in ("pick_head", "axe_head", "shovel_head", "sword_blade", "hammer_head", "tool_handle", "tool_binding", "sword_guard",
+                "axe_head_cast", "shovel_head_cast", "sword_blade_cast", "sword_guard_cast"):
+        p = os.path.join(ROOT, "item", old + ".png")
+        if os.path.exists(p):
+            os.remove(p)
+    for f in ("hammer", "hatchet", "pickaxe", "shovel", "sword"):
+        for layer in ("handle", "head", "extra"):
+            p = os.path.join(ROOT, "item", "tool", "%s_%s.png" % (f, layer))
+            if os.path.exists(p):
+                os.remove(p)
+    for level in range(5):
+        p = os.path.join(ROOT, "block", "seared_tank_%d.png" % level)
+        if os.path.exists(p):
+            os.remove(p)
+    parts_and_tools()
     casts()
     ingots()
     odds()
+    buckets()
+    molten()
     seared_blocks()
     tables()
     forge()

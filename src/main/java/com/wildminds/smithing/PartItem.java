@@ -30,7 +30,7 @@ public class PartItem extends Item {
    public static ItemStack of(Part part, Material m) {
       ItemStack s = new ItemStack(Smithing.part(part));
       s.set(Smithing.MATERIAL, m.id);
-      s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(m.colour)));
+      s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(m.id), List.of()));
       return s;
    }
 
@@ -48,10 +48,10 @@ public class PartItem extends Item {
          return;
       }
 
-      if (this.part.head) {
+      if (this.part.head()) {
          out.accept(Component.translatable("smithing.wildminds.part.head", m.durability, fmt(m.speed), fmt(m.attack), Material.tierName(m.tier))
             .withStyle(ChatFormatting.GRAY));
-      } else if (this.part == Part.TOOL_HANDLE) {
+      } else if (this.part.role == Part.Role.HANDLE) {
          out.accept(Component.translatable("smithing.wildminds.part.handle", fmt(m.handleDurability), fmt(m.handleSpeed), fmt(m.handleAttack))
             .withStyle(ChatFormatting.GRAY));
       } else {

@@ -127,49 +127,62 @@ public class SmithingTests {
 
    @GameTest(environment = "wildminds-test:work", maxTicks = 200)
    public void aToolStationPutsTogetherAPickaxeThatMinesAsItsHead(GameTestHelper helper) {
-      Arena a = new Arena(helper, 305);
       ServerLevel level = helper.getLevel();
-      BlockPos at = helper.absolutePos(new BlockPos(0, a.y + 1, 0));
-      put(level, at, smithy(Smithy.TOOL_STATION, Direction.NORTH));
-      ServerPlayer p = TestPlayers.inLevel(helper, GameType.SURVIVAL, 0.5, a.y + 1.0, 2.5, "smith");
-      helper.runAfterDelay(2, () -> {
-         use(p, at, PartItem.of(Part.PICK_HEAD, Material.IRON), false);
-         use(p, at, PartItem.of(Part.TOOL_HANDLE, Material.WOOD), false);
-         use(p, at, PartItem.of(Part.TOOL_BINDING, Material.FLINT), false);
-         use(p, at, ItemStack.EMPTY, false);
-         ItemStack pick = ItemStack.EMPTY;
-         for (ItemStack s : p.getInventory().getNonEquipmentItems()) {
-            if (s.getItem() == Smithing.tool(ToolType.PICKAXE)) {
-               pick = s;
-            }
-         }
+      var reg = level.registryAccess();
+      // parts laid in the station's slots, in any order
+      var o = com.wildminds.smithing.ToolStationMenu.make(List.of(PartItem.of(Part.TOOL_BINDING, Material.FLINT), PartItem.of(Part.PICK_HEAD,
+         Material.IRON), PartItem.of(Part.TOOL_HANDLE, Material.WOOD), ItemStack.EMPTY, ItemStack.EMPTY), false, "smith", reg);
+      ItemStack pick = o.made();
+      check(helper, pick.getItem() == Smithing.tool(ToolType.PICKAXE), "a pickaxe was put together: " + o.why());
+      check(helper, pick.getHoverName().getString().equals("Iron Pickaxe"), "named for its head: " + pick.getHoverName().getString());
+      ToolData d = Tools.data(pick);
+      check(helper, d != null && d.material(0) == Material.IRON && d.material(1) == Material.WOOD && d.material(2) == Material.FLINT,
+         "its materials in its parts' order: " + (d == null ? null : d.materials()));
+      check(helper, d.has(com.wildminds.smithing.Trait.MAGNETIC) && d.has(com.wildminds.smithing.Trait.JAGGED), "its parts' traits: " + d.traits());
+      BlockState iron = Blocks.IRON_ORE.defaultBlockState();
+      BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
+      check(helper, pick.isCorrectToolForDrops(iron) && !pick.isCorrectToolForDrops(obsidian), "it mines as iron does");
+      check(helper, pick.getDestroySpeed(Blocks.STONE.defaultBlockState()) > 4.0F, "it digs stone quickly: "
+         + pick.getDestroySpeed(Blocks.STONE.defaultBlockState()));
+      // a diamond: it mines as diamond
+      var better = com.wildminds.smithing.ToolStationMenu.make(List.of(pick, new ItemStack(Items.DIAMOND), ItemStack.EMPTY, ItemStack.EMPTY,
+         ItemStack.EMPTY), false, "smith", reg).made();
+      check(helper, better.isCorrectToolForDrops(obsidian), "with a diamond it mines obsidian");
+      check(helper, better.getMaxDamage() > 500, "and lasts longer: " + better.getMaxDamage());
+      // a broad tool takes a tool forge
+      List<ItemStack> sledge = List.of(PartItem.of(Part.HAMMER_HEAD, Material.STEEL), PartItem.of(Part.TOUGH_HANDLE, Material.WOOD),
+         PartItem.of(Part.LARGE_PLATE, Material.IRON), PartItem.of(Part.LARGE_PLATE, Material.IRON), ItemStack.EMPTY);
+      check(helper, com.wildminds.smithing.ToolStationMenu.make(sledge, false, "smith", reg).made().isEmpty(), "no sledge hammer at a station");
+      ItemStack hammer = com.wildminds.smithing.ToolStationMenu.make(sledge, true, "smith", reg).made();
+      check(helper, hammer.getItem() == Smithing.tool(ToolType.SLEDGE_HAMMER), "a sledge hammer at a tool forge");
+      // a mattock mines dirt and wood both
+      ItemStack mattock = Tools.make(ToolType.MATTOCK, List.of(Material.IRON, Material.WOOD, Material.IRON), reg);
+      check(helper, mattock.isCorrectToolForDrops(Blocks.DIRT.defaultBlockState()) && mattock.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) > 2.0F,
+         "a mattock digs and chops");
+      // broken: its model shows it without its head; mended with its head's material
+      ToolData worn = Tools.data(pick).withBroken(true);
+      pick.set(Smithing.TOOL_DATA, worn);
+      Tools.rebuild(pick, reg);
+      check(helper, !pick.isCorrectToolForDrops(iron), "a broken pickaxe mines nothing");
+      var mended = com.wildminds.smithing.ToolStationMenu.make(List.of(pick, new ItemStack(Items.IRON_INGOT, 4), ItemStack.EMPTY, ItemStack.EMPTY,
+         ItemStack.EMPTY), false, "smith", reg).made();
+      check(helper, !mended.isEmpty() && !Tools.data(mended).broken() && mended.isCorrectToolForDrops(iron), "mended with iron, it works again");
+      helper.succeed();
+   }
 
-         check(helper, !pick.isEmpty(), "a pickaxe was put together");
-         check(helper, pick.getHoverName().getString().equals("Iron Pickaxe"), "named for its head: " + pick.getHoverName().getString());
-         ToolData d = Tools.data(pick);
-         check(helper, d != null && d.has(com.wildminds.smithing.Trait.MAGNETIC) && d.has(com.wildminds.smithing.Trait.JAGGED),
-            "its parts' traits: " + (d == null ? null : d.traits()));
-         BlockState iron = Blocks.IRON_ORE.defaultBlockState();
-         BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
-         check(helper, pick.isCorrectToolForDrops(iron) && !pick.isCorrectToolForDrops(obsidian), "it mines as iron does");
-         check(helper, pick.getDestroySpeed(Blocks.STONE.defaultBlockState()) > 4.0F, "it digs stone quickly: "
-            + pick.getDestroySpeed(Blocks.STONE.defaultBlockState()));
-         // a diamond: it mines as diamond
-         use(p, at, pick, false);
-         use(p, at, new ItemStack(Items.DIAMOND), false);
-         use(p, at, ItemStack.EMPTY, false);
-         ItemStack better = ItemStack.EMPTY;
-         for (ItemStack s : p.getInventory().getNonEquipmentItems()) {
-            if (s.getItem() == Smithing.tool(ToolType.PICKAXE)) {
-               better = s;
-            }
-         }
-
-         check(helper, better.isCorrectToolForDrops(obsidian), "with a diamond it mines obsidian");
-         check(helper, better.getMaxDamage() > 500, "and lasts longer: " + better.getMaxDamage());
-         a.done();
-         helper.succeed();
-      });
+   @GameTest(environment = "wildminds-test:work", maxTicks = 200)
+   public void aPartBuilderMakesAPartFromAPatternAndPlanks(GameTestHelper helper) {
+      Object[] made = com.wildminds.smithing.PartBuilderMenu.make(new ItemStack(Smithing.BLANK_PATTERN), new ItemStack(Items.OAK_PLANKS, 5),
+         Part.PICK_HEAD, "smith");
+      ItemStack head = (ItemStack)made[0];
+      check(helper, head.getItem() == Smithing.part(Part.PICK_HEAD) && PartItem.material(head) == Material.WOOD, "a wooden pick head");
+      check(helper, ((ItemStack)com.wildminds.smithing.PartBuilderMenu.make(ItemStack.EMPTY, new ItemStack(Items.OAK_PLANKS, 5), Part.PICK_HEAD,
+         "smith")[0]).isEmpty(), "none without a pattern");
+      check(helper, ((ItemStack)com.wildminds.smithing.PartBuilderMenu.make(new ItemStack(Smithing.BLANK_PATTERN), new ItemStack(Items.OAK_PLANKS, 1),
+         Part.PICK_HEAD, "smith")[0]).isEmpty(), "none without enough planks");
+      check(helper, ((ItemStack)com.wildminds.smithing.PartBuilderMenu.make(new ItemStack(Smithing.BLANK_PATTERN), new ItemStack(Items.IRON_INGOT, 5),
+         Part.PICK_HEAD, "smith")[0]).isEmpty(), "metal is cast, not built");
+      helper.succeed();
    }
 
    @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
@@ -197,7 +210,6 @@ public class SmithingTests {
                use(p, forge, new ItemStack(Items.COAL, 4), false);
                use(p, forge, new ItemStack(Items.IRON_INGOT), false);
                use(p, forge, new ItemStack(Items.IRON_INGOT), false);
-               use(p, forge, new ItemStack(Items.IRON_INGOT), false);
                stage[0] = 1;
             }
             case 1 -> {
@@ -208,7 +220,7 @@ public class SmithingTests {
                if (t > 200) {
                   use(p, forge, tongs, false);
                   Tongs.piece(tongs);
-                  check(helper, Tongs.piece(tongs) != null && Tongs.piece(tongs).units() == 3, "three ingots of iron, hot, in the tongs");
+                  check(helper, Tongs.piece(tongs) != null && Tongs.piece(tongs).units() == 2, "two ingots of iron, hot, in the tongs");
                   check(helper, Tongs.piece(tongs).heatNow(level.getGameTime()) > 0.7F, "heated hot by the bellows: "
                      + Tongs.piece(tongs).heatNow(level.getGameTime()));
                   use(p, anvil, tongs, false);
@@ -231,7 +243,7 @@ public class SmithingTests {
 
                var be = level.getBlockEntity(anvil);
                String saved = be == null ? "" : be.saveCustomOnly(level.registryAccess()).toString();
-               int needed = 4 + 3 * 3;
+               int needed = 4 + 3 * 2;
                if (saved.contains("strikes:" + needed)) {
                   use(p, anvil, tongs, false);
                   check(helper, Tongs.piece(tongs) != null && Tongs.piece(tongs).shaped(), "the shaped piece in the tongs");

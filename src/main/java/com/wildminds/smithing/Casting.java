@@ -220,7 +220,7 @@ public class Casting extends SmithyEntity {
       BlockPos at = this.worldPosition;
       if (this.basin()) {
          float full = this.needed <= 0 ? 0.0F : (float)this.amount / this.needed;
-         Shows.box(level, at, "fluid", this.fluid == null ? null : this.fluid.look.defaultBlockState(), new Vector3f(0.15F, 0.25F, 0.15F),
+         Shows.box(level, at, "fluid", this.fluid == null ? null : Smithing.look(this.fluid), new Vector3f(0.15F, 0.25F, 0.15F),
             new Vector3f(0.7F, 0.7F * full, 0.7F), 2.0);
          Shows.item(level, at, "output", this.output, new Vector3f(0.0F, 0.6F, 0.0F), 0.65F, new Quaternionf());
          return;
@@ -228,7 +228,7 @@ public class Casting extends SmithyEntity {
 
       Shows.flat(level, at, "cast", this.cast, 0.0F, 1.01F, 0.0F, 0.6F, 0.0F);
       float full = this.needed <= 0 ? 0.0F : (float)this.amount / this.needed;
-      Shows.box(level, at, "fluid", this.fluid == null ? null : this.fluid.look.defaultBlockState(), new Vector3f(0.22F, 1.0F, 0.22F),
+      Shows.box(level, at, "fluid", this.fluid == null ? null : Smithing.look(this.fluid), new Vector3f(0.22F, 1.0F, 0.22F),
          new Vector3f(0.56F, 0.03F * full + 0.005F, 0.56F), 2.0);
       Shows.flat(level, at, "output", this.output, 0.0F, 1.04F, 0.0F, 0.6F, 0.0F);
    }

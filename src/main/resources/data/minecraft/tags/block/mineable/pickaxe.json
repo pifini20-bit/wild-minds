@@ -11,6 +11,10 @@
     "wildminds:casting_basin",
     "wildminds:smiths_forge",
     "wildminds:smithing_anvil",
-    "wildminds:stone_anvil"
+    "wildminds:stone_anvil",
+    "wildminds:seared_stone",
+    "wildminds:seared_cobble",
+    "wildminds:seared_glass",
+    "wildminds:tool_forge"
   ]
 }

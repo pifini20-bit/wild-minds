@@ -276,8 +276,12 @@ public final class Forging {
 
       Molten m = piece.molten();
       Part part = piece.part();
-      ItemStack s = part != null && piece.strikes() * 2 >= piece.needed() && piece.needed() > 0 ? new ItemStack(Smithing.part(part))
-         : new ItemStack(Smithing.BILLET);
+      if (part != null && piece.strikes() * 2 >= piece.needed() && piece.needed() > 0 && m != null && m.material != null) {
+         // (half shaped: it looks like the part it is becoming)
+         return PartItem.of(part, m.material);
+      }
+
+      ItemStack s = new ItemStack(Smithing.BILLET);
       s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(),
          List.of(Workpiece.colour(m == null ? 0x888888 : m.colour, piece.heatNow(now)))));
       return s;

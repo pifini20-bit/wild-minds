@@ -50,13 +50,42 @@ public final class Tools {
    }
 
    public static Stats stats(ToolType type, ToolData d) {
-      Material head = d.material(0);
-      Material handle = d.material(1);
-      Material extra = d.material(2);
-      float dur = (head.durability + extra.durability * 0.25F) * handle.handleDurability * type.durability;
-      float speed = head.speed * handle.handleSpeed * type.speed;
-      float attack = type.attackBase + head.attack * type.attackScale * handle.handleAttack;
-      int tier = head.tier;
+      // its heads' stats, averaged; its handles' multipliers, averaged; its bindings' durability, added (as in Tinkers')
+      float dur = 0;
+      float speed = 0;
+      float attack = 0;
+      int heads = 0;
+      int tier = 0;
+      float hDur = 0;
+      float hSpeed = 0;
+      float hAttack = 0;
+      int handles = 0;
+      float extra = 0;
+      for (int i = 0; i < type.parts.size(); i++) {
+         Material m = d.material(i);
+         switch (type.parts.get(i).role) {
+            case HEAD -> {
+               dur += m.durability;
+               speed += m.speed;
+               attack += m.attack;
+               tier = heads == 0 ? m.tier : Math.max(tier, m.tier);
+               heads++;
+            }
+            case HANDLE -> {
+               hDur += m.handleDurability;
+               hSpeed += m.handleSpeed;
+               hAttack += m.handleAttack;
+               handles++;
+            }
+            case EXTRA -> extra += m.durability * 0.25F;
+         }
+      }
+
+      heads = Math.max(1, heads);
+      handles = Math.max(1, handles);
+      dur = (dur / heads + extra) * (handles == 0 ? 1 : hDur / handles) * type.durability;
+      speed = speed / heads * (hSpeed / handles) * type.speed;
+      attack = type.attackBase + attack / heads * type.attackScale * (hAttack / handles);
       if (d.modifier(Modifier.DIAMOND) > 0) {
          dur += 500;
          attack += 0.5F;
@@ -76,7 +105,7 @@ public final class Tools {
          tier = 4;
       }
 
-      speed += 2.0F * d.modifier(Modifier.HASTE) * (type == ToolType.HAMMER ? 0.5F : 1.0F);
+      speed += 2.0F * d.modifier(Modifier.HASTE) * (type.special == ToolType.Special.AREA ? 0.5F : 1.0F);
       attack += 1.25F * d.modifier(Modifier.SHARPNESS);
       // how well its parts were made
       dur *= d.grade().durability();
@@ -137,17 +166,19 @@ public final class Tools {
       List<Tool.Rule> rules = new ArrayList<>();
       if (!d.broken()) {
          rules.add(Tool.Rule.deniesDrops(BuiltInRegistries.BLOCK.getOrThrow(incorrect(st.tier()))));
-         if (type == ToolType.SWORD) {
+         if (type.weapon()) {
             rules.add(Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F));
             rules.add(Tool.Rule.overrideSpeed(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE));
-            rules.add(Tool.Rule.overrideSpeed(BuiltInRegistries.BLOCK.getOrThrow(type.mines), 1.5F));
+            rules.add(Tool.Rule.overrideSpeed(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F));
          } else {
-            rules.add(Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(type.mines), st.speed()));
+            for (TagKey<Block> tag : type.mines) {
+               rules.add(Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(tag), st.speed()));
+            }
          }
       }
 
-      s.set(DataComponents.TOOL, new Tool(rules, 1.0F, 0, type != ToolType.SWORD));
-      s.set(DataComponents.WEAPON, new Weapon(0, type == ToolType.HATCHET ? 5.0F : 0.0F));
+      s.set(DataComponents.TOOL, new Tool(rules, 1.0F, 0, !type.weapon()));
+      s.set(DataComponents.WEAPON, new Weapon(0, type == ToolType.HAND_AXE || type == ToolType.BROAD_AXE ? 5.0F : 0.0F));
       ItemAttributeModifiers.Builder attrs = ItemAttributeModifiers.builder();
       attrs.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, d.broken() ? 0.0 : st.attack(),
          AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
@@ -169,9 +200,13 @@ public final class Tools {
          s.remove(DataComponents.DAMAGE_RESISTANT);
       }
 
-      // its colours: handle, head, binding (as its model's layers are)
-      s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(d.broken()), List.of(),
-         List.of(d.material(1).colour, d.material(0).colour, d.material(2).colour)));
+      // its parts' materials (its model draws each part in its own material), and whether it is broken
+      List<String> mats = new ArrayList<>();
+      for (int i = 0; i < type.parts.size(); i++) {
+         mats.add(d.material(i).id);
+      }
+
+      s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(d.broken()), mats, List.of()));
    }
 
    private static void put(ItemEnchantments.Mutable e, HolderLookup.RegistryLookup<Enchantment> ench, ResourceKey<Enchantment> key, int level) {
@@ -270,7 +305,7 @@ public final class Tools {
    /** How much one unit of its head's material mends a tool. */
    public static int repairUnit(ItemStack s) {
       ToolType type = type(s);
-      return Math.max(1, s.getMaxDamage() / (type == ToolType.HAMMER ? 8 : 4));
+      return Math.max(1, s.getMaxDamage() / (type != null && type.broad() ? 8 : 4));
    }
 
    /** Its id, for its model's layers. */

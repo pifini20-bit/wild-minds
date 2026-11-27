@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "wildminds:block/seared_tank_0"
+    "model": "wildminds:block/seared_tank"
   }
 }
