@@ -71,6 +71,18 @@ public final class CounterScreen extends Screen {
    Button order;
    Button collect;
    Button classic;
+   // what else is asked for (Extras), on the Options side of the middle
+   boolean options;
+   boolean own;
+   int care = 1;
+   int enchantPick;
+   int dye = -1;
+   Button toggle;
+   Button ownButton;
+   Button careButton;
+   Button enchantButton;
+   Button dyeButton;
+   net.minecraft.client.gui.components.EditBox engrave;
 
    CounterScreen(CounterNet.Open open) {
       super(open.title());
@@ -168,7 +180,34 @@ public final class CounterScreen extends Screen {
       int mid = this.left + 116;
       this.minus = this.addRenderableWidget(Button.builder(Component.literal("-"), b -> this.count(-1)).bounds(mid, this.top + 148, 16, 18).build());
       this.plus = this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.count(1)).bounds(mid + 40, this.top + 148, 16, 18).build());
-      this.order = this.addRenderableWidget(Button.builder(Component.literal("Order"), b -> this.order()).bounds(mid + 60, this.top + 148, 88, 18).build());
+      this.toggle = this.addRenderableWidget(Button.builder(Component.literal("⚙"), b -> {
+         this.options = !this.options;
+         this.refresh();
+      }).bounds(mid + 60, this.top + 148, 20, 18).build());
+      this.order = this.addRenderableWidget(Button.builder(Component.literal("Order"), b -> this.order()).bounds(mid + 82, this.top + 148, 66, 18).build());
+      int ox = mid + 4;
+      int oy = this.top + 48;
+      this.ownButton = this.addRenderableWidget(Button.builder(Component.literal(""), b -> {
+         this.own = !this.own;
+         this.refresh();
+      }).bounds(ox, oy, 140, 16).build());
+      this.careButton = this.addRenderableWidget(Button.builder(Component.literal(""), b -> {
+         this.care = (this.care + 1) % 3;
+         this.refresh();
+      }).bounds(ox, oy + 18, 140, 16).build());
+      this.enchantButton = this.addRenderableWidget(Button.builder(Component.literal(""), b -> {
+         int n = this.enchantOptions().size() + 1;
+         this.enchantPick = (this.enchantPick + 1) % n;
+         this.refresh();
+      }).bounds(ox, oy + 36, 140, 16).build());
+      this.dyeButton = this.addRenderableWidget(Button.builder(Component.literal(""), b -> {
+         this.dye = this.dye >= 15 ? -1 : this.dye + 1;
+         this.refresh();
+      }).bounds(ox, oy + 54, 140, 16).build());
+      this.engrave = this.addRenderableWidget(new net.minecraft.client.gui.components.EditBox(this.font, ox, oy + 72, 140, 16, Component.literal("Engraving")));
+      this.engrave.setMaxLength(com.wildminds.job.Extras.ENGRAVE);
+      this.engrave.setHint(Component.literal("Engrave a name...").withStyle(ChatFormatting.DARK_GRAY));
+      this.engrave.setResponder(text -> this.refresh());
       this.collect = this.addRenderableWidget(Button.builder(Component.literal("Collect"), b -> this.send(new CounterNet.Collect(this.villager)))
          .bounds(this.left + 268, this.top + 198, 126, 20).build());
       this.classic = this.addRenderableWidget(Button.builder(Component.literal("Classic trades"), b -> this.send(new CounterNet.Classic(this.villager)))
@@ -184,8 +223,69 @@ public final class CounterScreen extends Screen {
    void order() {
       CounterNet.Offer o = this.chosen();
       if (o != null) {
-         this.send(new CounterNet.Commission(this.villager, o.key(), this.times));
+         this.send(new CounterNet.Commission(this.villager, o.key(), this.times, this.extras()));
       }
+   }
+
+   /** The enchantments the thing chosen can have from it: id, name and level, each level its own choice. */
+   record Enchant(String id, String name, int level) {
+   }
+
+   List<Enchant> enchantOptions() {
+      List<Enchant> out = new ArrayList<>();
+      CounterNet.Offer o = this.chosen();
+      if (o != null) {
+         for (String e : o.enchants()) {
+            String[] parts = e.split("\\|");
+            if (parts.length == 3) {
+               for (int l = 1; l <= Integer.parseInt(parts[2]); l++) {
+                  out.add(new Enchant(parts[0], parts[1], l));
+               }
+            }
+         }
+      }
+
+      return out;
+   }
+
+   /** What else is asked for, as chosen (only what the thing chosen can have). */
+   com.wildminds.job.Extras extras() {
+      CounterNet.Offer o = this.chosen();
+      List<Enchant> enchants = this.enchantOptions();
+      Enchant e = this.enchantPick > 0 && this.enchantPick <= enchants.size() ? enchants.get(this.enchantPick - 1) : null;
+      return new com.wildminds.job.Extras(this.own, this.care, e == null ? "" : e.id(), e == null ? 0 : e.level(), o != null && o.dyeable() ? this.dye : -1,
+         this.engrave == null ? "" : this.engrave.getValue()).clean();
+   }
+
+   /** What you are short of to make {@code times} of {@code o} from your own materials ("2 iron ingot"); null if nothing. */
+   @Nullable String lacking(CounterNet.Offer o) {
+      List<String> out = new ArrayList<>();
+      for (String need : o.needItems()) {
+         String[] parts = need.split(":");
+         if (parts.length != 4) {
+            continue;
+         }
+
+         var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(parts[1], parts[2]);
+         int want = Integer.parseInt(parts[3]) * this.times;
+         int have;
+         String what;
+         if (parts[0].equals("tag")) {
+            var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id);
+            have = this.count(st -> st.is(tag));
+            what = parts[2].replace('_', ' ');
+         } else {
+            Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id);
+            have = this.count(st -> st.is(item));
+            what = new ItemStack(item).getHoverName().getString().toLowerCase(java.util.Locale.ROOT);
+         }
+
+         if (have < want) {
+            out.add((want - have) + " " + what);
+         }
+      }
+
+      return out.isEmpty() ? null : String.join(", ", out);
    }
 
    void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
@@ -208,13 +308,17 @@ public final class CounterScreen extends Screen {
       if (o == null) {
          why = "It makes nothing you can order.";
       } else {
-         price = o.price() * this.times;
+         com.wildminds.job.Extras x = this.extras();
+         price = com.wildminds.job.Extras.cost(o.price(), x, this.times);
+         String short_ = x.own() ? this.lacking(o) : null;
          int shelf = this.live == null ? 0 : this.live.stock().getOrDefault(o.key(), 0);
          int jobs = this.live == null ? 0 : this.live.jobs().size();
          if (this.locked(o)) {
             why = "Needs " + article(LEVELS[Math.min(5, o.level())]) + " (level " + o.level() + ").";
          } else if (count(Items.EMERALD) < price) {
             why = "You have " + count(Items.EMERALD) + " of the " + price + " emeralds.";
+         } else if (short_ != null) {
+            why = "For your own materials you are short of " + short_ + ".";
          } else if (!o.brought().isEmpty() && count(o.brought().getItem()) < this.times) {
             why = "Bring " + this.times + " " + o.brought().getHoverName().getString() + (this.times == 1 ? "" : "s") + " for it.";
          } else if (shelf < this.times && jobs >= Orders.MAX_ORDERS) {
@@ -223,7 +327,7 @@ public final class CounterScreen extends Screen {
       }
 
       this.order.active = why == null;
-      this.order.setMessage(Component.literal("Order: " + price + " ").append(Component.literal("◆").withStyle(ChatFormatting.GREEN)));
+      this.order.setMessage(Component.literal("Order " + price + " ").append(Component.literal("◆").withStyle(ChatFormatting.GREEN)));
       this.order.setTooltip(Tooltip.create(Component.literal(why != null ? why : "Pay " + price + " emerald" + (price == 1 ? "" : "s") + " now; collect it when it is made.")));
       int ready = 0;
       if (this.live != null) {
@@ -234,6 +338,37 @@ public final class CounterScreen extends Screen {
          }
       }
 
+      // the options side
+      List<Enchant> enchants = this.enchantOptions();
+      if (this.enchantPick > enchants.size()) {
+         this.enchantPick = 0;
+      }
+
+      boolean dyeable = o != null && o.dyeable();
+      this.toggle.setMessage(Component.literal(this.options ? "<" : "⚙"));
+      this.toggle.setTooltip(Tooltip.create(Component.literal(this.options ? "Back to the details"
+         : "Options: your own materials, care, an enchantment, a colour, an engraving")));
+      for (var w : List.of(this.ownButton, this.careButton, this.enchantButton, this.dyeButton)) {
+         w.visible = this.options;
+      }
+
+      this.engrave.visible = this.options;
+      this.ownButton.setMessage(Component.literal("Materials: " + (this.own ? "yours (work only)" : "theirs")));
+      this.ownButton.setTooltip(Tooltip.create(Component.literal(this.own ? "You hand over the materials now and pay only for the work."
+         : "It uses its own materials (or waits for the miner's). Click to bring your own: cheaper.")));
+      this.careButton.setMessage(Component.literal("Care: " + com.wildminds.job.Extras.CARE[this.care]));
+      this.careButton.setTooltip(Tooltip.create(Component.literal(switch (this.care) {
+         case 0 -> "A quick job: cheaper and faster, but rougher work.";
+         case 2 -> "A master's care: dearer and slower, but more likely fine or masterwork.";
+         default -> "Its usual care.";
+      })));
+      Enchant e = this.enchantPick > 0 ? enchants.get(this.enchantPick - 1) : null;
+      this.enchantButton.active = !enchants.isEmpty();
+      this.enchantButton.setMessage(Component.literal("Enchant: " + (e == null ? "none" : e.name() + " " + com.wildminds.job.Extras.roman(e.level()))));
+      this.enchantButton.setTooltip(Tooltip.create(Component.literal(enchants.isEmpty()
+         ? (this.level() < 2 ? "A novice can't enchant yet." : "This takes no enchantment.") : "Worked into it as it is made (dearer, and longer).")));
+      this.dyeButton.active = dyeable;
+      this.dyeButton.setMessage(Component.literal("Colour: " + (!dyeable ? "-" : this.dye < 0 ? "as it comes" : com.wildminds.job.Extras.colour(this.dye))));
       this.collect.active = ready > 0;
       this.collect.setMessage(Component.literal(ready > 0 ? "Collect (" + ready + " ready)" : "Collect"));
    }
@@ -389,6 +524,21 @@ public final class CounterScreen extends Screen {
          g.text(this.font, "Made one way", x + 2, t + 26, SOFT, false);
       }
 
+      com.wildminds.job.Extras extras = this.extras();
+      if (this.options) {
+         if (this.dye >= 0 && o.dyeable()) {
+            int c = 0xFF000000 | net.minecraft.world.item.DyeColor.byId(this.dye).getTextureDiffuseColor();
+            g.fill(x + 132, t + 106, x + 142, t + 116, EDGE);
+            g.fill(x + 133, t + 107, x + 141, t + 115, c);
+         }
+      } else {
+         this.drawDetails(g, o, extras, x, t);
+      }
+
+      this.drawFoot(g, o, x, t);
+   }
+
+   void drawDetails(GuiGraphicsExtractor g, CounterNet.Offer o, com.wildminds.job.Extras extras, int x, int t) {
       // the thing itself
       int px = x + 5;
       int py = t + 49;
@@ -405,12 +555,13 @@ public final class CounterScreen extends Screen {
       }
 
       ty = Math.max(ty + 2, t + 71);
-      int price = o.price() * this.times;
+      int price = com.wildminds.job.Extras.cost(o.price(), extras, this.times);
       g.text(this.font, price + " emerald" + (price == 1 ? "" : "s"), tx, ty, GREEN, false);
       ty += 11;
-      g.text(this.font, time(o.seconds() * this.times), tx, ty, LABEL, false);
+      g.text(this.font, time((int)Math.round(o.seconds() * this.times * extras.time())), tx, ty, LABEL, false);
       int ly = t + 92;
-      List<FormattedCharSequence> needs = this.font.split(FormattedText.of("From: " + o.needs() + (this.times > 1 ? " (each)" : "")), 140);
+      List<FormattedCharSequence> needs = this.font.split(FormattedText.of((extras.own() ? "From yours: " : "From: ") + o.needs()
+         + (this.times > 1 ? " (each)" : "")), 140);
       for (int i = 0; i < Math.min(2, needs.size()); i++) {
          g.text(this.font, needs.get(i), x + 4, ly, SOFT, false);
          ly += 10;
@@ -421,13 +572,23 @@ public final class CounterScreen extends Screen {
          ly += 10;
       }
 
-      int shelf = this.live == null ? 0 : this.live.stock().getOrDefault(o.key(), 0);
+      String with = extras.said(this.enchantPick > 0 && this.enchantPick <= this.enchantOptions().size()
+         ? this.enchantOptions().get(this.enchantPick - 1).name() : "").replace("your materials", "yours");
+      if (!with.isEmpty()) {
+         g.text(this.font, this.trim("With " + with, 140), x + 4, ly, PURPLE, false);
+         ly += 10;
+      }
+
+      int shelf = this.live == null || extras.own() ? 0 : this.live.stock().getOrDefault(o.key(), 0);
       if (shelf > 0) {
          g.text(this.font, "Ready on the shelf: " + shelf, x + 4, ly, GREEN, false);
       } else if (this.locked(o)) {
          g.text(this.font, "Needs " + article(LEVELS[Math.min(5, o.level())]) + " (level " + o.level() + ")", x + 4, ly, RED, false);
       }
 
+   }
+
+   void drawFoot(GuiGraphicsExtractor g, CounterNet.Offer o, int x, int t) {
       // how many
       int n = this.times * o.each();
       String many = "×" + this.times + (o.each() > 1 ? " (" + n + ")" : "");
@@ -529,8 +690,14 @@ public final class CounterScreen extends Screen {
             g.fill(x + 21, ry + 12, x + 121, ry + 16, INSET_DARK);
             g.fill(x + 21, ry + 12, x + 21 + j.percent(), ry + 16, GREEN);
             CounterNet.Offer o = this.offer(j.key());
-            if (o != null && j.stage() < o.stages().size() && mouseX >= x && mouseX < x + 126 && mouseY >= ry && mouseY < ry + 20) {
-               g.setTooltipForNextFrame(this.font, Component.literal(o.stages().get(j.stage()) + " (" + j.percent() + "%)"), mouseX, mouseY);
+            if (o != null && j.stage() < o.stages().size() && mouseX >= x && mouseX < x + 112 && mouseY >= ry && mouseY < ry + 20) {
+               List<Component> tip = new ArrayList<>();
+               tip.add(Component.literal(o.stages().get(j.stage()) + " (" + j.percent() + "%)"));
+               if (!j.extras().isEmpty()) {
+                  tip.add(Component.literal("With " + j.extras()).withStyle(ChatFormatting.LIGHT_PURPLE));
+               }
+
+               g.setComponentTooltipForNextFrame(this.font, tip, mouseX, mouseY);
             }
          } else {
             g.text(this.font, this.trim(j.mine() ? "Waiting its turn" : "For " + j.who(), 100), x + 21, ry + 11, SOFT, false);
@@ -642,6 +809,23 @@ public final class CounterScreen extends Screen {
       return null;
    }
 
+   int count(java.util.function.Predicate<ItemStack> which) {
+      if (this.minecraft == null || this.minecraft.player == null) {
+         return 0;
+      }
+
+      Inventory inv = this.minecraft.player.getInventory();
+      int n = 0;
+      for (int i = 0; i < inv.getContainerSize(); i++) {
+         ItemStack st = inv.getItem(i);
+         if (which.test(st)) {
+            n += st.getCount();
+         }
+      }
+
+      return n;
+   }
+
    /** How many of {@code item} you have. */
    int count(Item item) {
       if (this.minecraft == null || this.minecraft.player == null) {
@@ -691,6 +875,23 @@ public final class CounterScreen extends Screen {
       }
 
       this.times = Math.max(1, Math.min(Orders.MAX_TIMES, times));
+      this.refresh();
+   }
+
+   /** Tests: what else to ask for (your own materials, care, the enchantment at {@code enchantPick}, colour, engraving). */
+   public void chooseExtras(boolean own, int care, int enchantPick, int dye, String engrave) {
+      this.options = true;
+      this.own = own;
+      this.care = care;
+      this.enchantPick = enchantPick;
+      this.dye = dye;
+      this.engrave.setValue(engrave);
+      this.refresh();
+   }
+
+   /** Tests: back to the details side. */
+   public void showDetails() {
+      this.options = false;
       this.refresh();
    }
 

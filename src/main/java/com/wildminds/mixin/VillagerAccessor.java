@@ -17,4 +17,8 @@ public interface VillagerAccessor {
 
    @Invoker("rewardTradeXp")
    void wildminds$rewardTradeXp(MerchantOffer offer);
+
+   /** Up a level in its trade, with the new level's trades (as trading enough would). */
+   @Invoker("increaseMerchantCareer")
+   void wildminds$increaseMerchantCareer(net.minecraft.server.level.ServerLevel level);
 }

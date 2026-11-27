@@ -84,3 +84,17 @@ Wild Minds 1.7.0 (`release/wildminds-1.7.0.jar`).
 - The branch's smithing groundwork (materials, parts, modular tools, molten metals, after Tinkers' Construct) comes along unchanged. As that branch says, it is not in the game yet: its items are not registered.
 - The miner brings copper too (washed from gravel, or dug from open copper ore), and fetches first what an order is waiting on.
 - Tests: 49 server game tests, including two new ones for the counter (every kind in every material; an order paid for, refused without netherite, called off, made step by step and collected). Four client tests; the new one right-clicks a toolsmith in a smithy and uses the counter. Two job tests now get 50% more time, as forging takes longer.
+
+## 1.8.0
+
+**Asked:** after 1.7.0, what next; "2 to 6 sound good" (fix the intermittent lumberjack test; counter extras; smithies that grow; apprentices; market day)
+
+Wild Minds 1.8.0 (`release/wildminds-1.8.0.jar`).
+
+- **Counter extras** (the ⚙ button): your own materials (handed over, only the work paid, given back if called off), care (quick, standard, a master's care: price, time and the odds of fine work), an enchantment as an enchanting table offers it (up to a level below the villager's), a colour (leather, wool, carpets, beds, shields), an engraving. Applied when the thing is handed over, after the maker's mark.
+- **Smithies that grow**: in a village, a worker builds the stations its steps need and its workshop lacks, from materials its suppliers bring (and asks them for).
+- **Apprentices**: children watch workers by day and learn their trades, starting as apprentices or journeymen when they take one up; novices working by a master rise without customers.
+- **Market day**: every seventh day, stalls about the bell, what is ready a quarter cheaper, a wandering trader buying.
+- **The intermittent lumberjack test failure, found and fixed.** The tests stand about 15 blocks apart at different heights, and the lumberjack looked for trees from the top of each column, so another test's floor overhead hid its tree. It now looks near its own height, which also finds trees under cliffs and overhangs in real worlds. While at it, I found three more ways tests could reach into each other, and fixed them: global resets of chat offers and open counters, a bell found across tests, and jobless villagers taking another test's workstation. The bell fix also applies in game: without a meeting place of its own, a villager uses only a bell at its own height.
+- Fixed: villagers no longer shy away from wandering traders and their llamas.
+- Tests: 54 server game tests (five new) and five client tests (one new, with screenshots of the counter's options, a market, an apprentice and a smithy).

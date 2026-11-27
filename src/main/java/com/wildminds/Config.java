@@ -42,6 +42,18 @@ public final class Config {
       public boolean growth = true;
       /** How fast a house goes up (1 as made; 2 twice as fast). */
       public double buildSpeed = 1.0;
+      /**
+       * A villager whose work calls for a station its workshop lacks (a furnace, an anvil, water...) builds one by its
+       * workstation, in a village, from materials its village's suppliers bring.
+       */
+      public boolean smithies = true;
+      /**
+       * Market day: those with things ready set up stalls about the bell and sell them a quarter cheaper, from morning to
+       * mid-afternoon, every {@code marketEvery} days; a wandering trader may come to buy.
+       */
+      public boolean market = true;
+      public int marketEvery = 7;
+      public boolean marketTraders = true;
    }
 
    /** Villagers' work: what they make at their workstations, orders players place with them, how many may share a trade. */
@@ -59,6 +71,11 @@ public final class Config {
        * thing and its material, see how it is made, order it and watch it made. Sneak and right-click for its classic trades.
        */
       public boolean counter = true;
+      /**
+       * Children watch the village's workers at work and learn their trades (taking one up, they start as apprentices or
+       * journeymen); novices working near a master of their trade learn from them and rise in it.
+       */
+      public boolean apprentices = true;
       /** A chest or barrel by a workstation: they make things from what is in it, and put what they make in it. */
       public boolean useChests = true;
       /** How many things of their own each keeps ready to sell. */

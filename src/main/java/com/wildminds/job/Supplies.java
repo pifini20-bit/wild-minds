@@ -307,12 +307,14 @@ public final class Supplies {
 
    /** How much of {@code s} {@code v} would like to have: a store to work from, and what its orders take. */
    static int want(Villager v, Supply s) {
+      Work w = Work.of(v);
+      // (what it asked for, for a station it would build)
+      int wish = w.wish.getOrDefault(s.key(), 0);
       if (!uses(v).contains(s)) {
-         return 0;
+         return wish;
       }
 
-      Work w = Work.of(v);
-      int want = s.target;
+      int want = s.target + wish;
       Products.Trade trade = Products.of(v);
       for (Work.Order o : w.orders) {
          Products.Product p = Products.product(trade, o.product());

@@ -187,7 +187,7 @@ public class CounterTests {
                "made step by step: " + steps);
             check(helper, held.contains("iron_ingot") && held.contains("iron_sword"), "holding the iron, then the sword: " + held);
             check(helper, told.size() >= 3, "the counter told each step: " + told);
-            Counter.forget();
+            Counter.close(p);
             smith.discard();
             a.done();
             helper.succeed();
@@ -195,5 +195,93 @@ public class CounterTests {
       });
       helper.runAfterDelay(1990, () -> check(helper, false, "timed out: " + story + "; doing " + Workshop.doing(smith) + " / " + Workshop.waiting(smith)
          + "; steps " + steps + " held " + held + " told " + told + "; orders " + Work.of(smith).orders()));
+   }
+
+   @GameTest(environment = "wildminds-test:day")
+   public void extrasAreWorkedIntoWhatIsMade(GameTestHelper helper) {
+      var level = helper.getLevel();
+      // a colour: leather dyed, wool and beds of it, a shield's face painted
+      com.wildminds.job.Extras red = new com.wildminds.job.Extras(false, 1, "", 0, net.minecraft.world.item.DyeColor.RED.getId(), "Ada");
+      ItemStack cap = red.apply(level, new ItemStack(Items.LEATHER_HELMET));
+      check(helper, cap.has(net.minecraft.core.component.DataComponents.DYED_COLOR), "a leather cap dyed: " + cap.getComponents());
+      check(helper, red.apply(level, new ItemStack(Items.WOOL.white(), 2)).is(Items.WOOL.pick(net.minecraft.world.item.DyeColor.RED)), "red wool");
+      check(helper, red.apply(level, new ItemStack(Items.BED.white())).is(Items.BED.pick(net.minecraft.world.item.DyeColor.RED)), "a red bed");
+      check(helper, red.apply(level, new ItemStack(Items.SHIELD)).get(net.minecraft.core.component.DataComponents.BASE_COLOR)
+         == net.minecraft.world.item.DyeColor.RED, "a red shield");
+      String lore = String.valueOf(cap.get(net.minecraft.core.component.DataComponents.LORE));
+      check(helper, lore.contains("Ada"), "engraved: " + lore);
+      // prices: their materials cheaper, a master's care dearer, an enchantment dearer still
+      int base = 10;
+      check(helper, com.wildminds.job.Extras.cost(base, new com.wildminds.job.Extras(true, 1, "", 0, -1, ""), 1) == 4, "work only: 4 of 10");
+      check(helper, com.wildminds.job.Extras.cost(base, new com.wildminds.job.Extras(false, 2, "", 0, -1, ""), 1) == 15, "a master's care: 15");
+      check(helper, com.wildminds.job.Extras.cost(base, new com.wildminds.job.Extras(false, 1, "minecraft:sharpness", 2, -1, ""), 2) == 38,
+         "two with Sharpness II: 38");
+      // what it can't do is not done: no colour for a sword, no enchantment beyond its level, none for a novice
+      com.wildminds.job.Extras odd = new com.wildminds.job.Extras(false, 7, "minecraft:sharpness", 9, 30, "a".repeat(40)).clean();
+      check(helper, odd.care() == 2 && odd.dye() == -1 && odd.engrave().length() == com.wildminds.job.Extras.ENGRAVE, "cleaned: " + odd);
+      helper.succeed();
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void anOrderWithYourOwnMaterialsAnEnchantmentAndAnEngraving(GameTestHelper helper) {
+      Arena a = new Arena(helper, 318);
+      JobTests.set(helper, a, 0, -3, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR));
+      Villager smith = JobTests.worker(helper, a, VillagerProfession.WEAPONSMITH, 0, 0);
+      smith.setVillagerData(smith.getVillagerData().withLevel(3));
+      smith.setVillagerXp(80);
+      ServerPlayer p = ChatTests.facing(helper, a, smith, 0, 3, "patron");
+      p.getInventory().add(new ItemStack(Items.EMERALD, 64));
+      p.getInventory().add(new ItemStack(Items.IRON_INGOT, 2));
+      p.getInventory().add(new ItemStack(Items.STICK, 1));
+      int id = smith.getId();
+      List<String> story = new ArrayList<>();
+      helper.runAfterDelay(5, () -> {
+         Counter.open(p, smith);
+         TestPlayers.payloads(p);
+         Products.Product sword = Products.product(Products.of(smith), "iron_sword");
+         // a master's care, from their own iron: their materials taken, only the work paid for
+         com.wildminds.job.Extras master = new com.wildminds.job.Extras(true, 2, "minecraft:sharpness", 2, -1, "");
+         int before = count(p, Items.EMERALD);
+         Counter.commission(p, id, "iron_sword", 1, master);
+         Work.Order o = Work.of(smith).orders().isEmpty() ? null : Work.of(smith).orders().getFirst();
+         check(helper, o != null && o.extras().own() && o.extras().level() == 2 && o.given().size() == 2, "ordered with their iron: " + o);
+         check(helper, count(p, Items.IRON_INGOT) == 0 && count(p, Items.STICK) == 0, "the iron and stick handed over");
+         int paid = before - count(p, Items.EMERALD);
+         check(helper, paid == com.wildminds.job.Extras.cost(sword.price(), master, 1) || paid < sword.price() * 3, "paid for the work: " + paid);
+         // called off: the emeralds and their iron back
+         Counter.cancel(p, id, 0);
+         check(helper, count(p, Items.IRON_INGOT) == 2 && count(p, Items.STICK) == 1 && count(p, Items.EMERALD) == before, "all back: "
+            + count(p, Items.IRON_INGOT) + " iron, " + count(p, Items.STICK) + " stick, " + count(p, Items.EMERALD) + " emeralds");
+         // a quick job, enchanted beyond its skill (Sharpness V asked: II is all a journeyman can), engraved
+         Counter.commission(p, id, "iron_sword", 1, new com.wildminds.job.Extras(true, 0, "minecraft:sharpness", 5, 3, "Ada's"));
+         o = Work.of(smith).orders().getFirst();
+         check(helper, o.extras().level() == 2 && o.extras().dye() == -1, "as it can: Sharpness II, no colour for a sword: " + o.extras());
+         story.add("ordered");
+      });
+      helper.onEachTick(() -> {
+         Work w = Work.of(smith);
+         if (story.contains("ordered") && !w.orders().isEmpty() && w.orders().getFirst().ready()) {
+            check(helper, Workshop.waiting(smith) == null, "it waited on no one for its iron");
+            Counter.collect(p, id);
+            ItemStack got = ItemStack.EMPTY;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+               if (p.getInventory().getItem(i).is(Items.IRON_SWORD)) {
+                  got = p.getInventory().getItem(i);
+               }
+            }
+
+            check(helper, !got.isEmpty(), "the sword collected");
+            String enchants = String.valueOf(got.getEnchantments());
+            check(helper, enchants.contains("sharpness") && got.getEnchantments().size() == 1, "Sharpness worked into it: " + enchants);
+            String lore = String.valueOf(got.get(net.minecraft.core.component.DataComponents.LORE));
+            check(helper, lore.contains("Ada's") && lore.contains("by"), "engraved, with its maker's mark: " + lore);
+            Counter.close(p);
+            smith.discard();
+            a.done();
+            helper.succeed();
+         }
+      });
+      helper.runAfterDelay(2390, () -> check(helper, false, "timed out: " + story + " doing " + Workshop.doing(smith) + " / " + Workshop.waiting(smith)
+         + " orders " + Work.of(smith).orders()));
    }
 }

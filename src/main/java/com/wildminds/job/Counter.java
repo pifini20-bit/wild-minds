@@ -59,7 +59,8 @@ public final class Counter {
    public static void register() {
       CounterNet.register();
       UseEntityCallback.EVENT.register(Counter::used);
-      ServerPlayNetworking.registerGlobalReceiver(CounterNet.Commission.TYPE, (c, ctx) -> commission(ctx.player(), c.villager(), c.key(), c.times()));
+      ServerPlayNetworking.registerGlobalReceiver(CounterNet.Commission.TYPE, (c, ctx) -> commission(ctx.player(), c.villager(), c.key(), c.times(),
+         c.extras()));
       ServerPlayNetworking.registerGlobalReceiver(CounterNet.Collect.TYPE, (c, ctx) -> collect(ctx.player(), c.villager()));
       ServerPlayNetworking.registerGlobalReceiver(CounterNet.Cancel.TYPE, (c, ctx) -> cancel(ctx.player(), c.villager(), c.index()));
       ServerPlayNetworking.registerGlobalReceiver(CounterNet.Classic.TYPE, (c, ctx) -> classic(ctx.player(), c.villager()));
@@ -135,7 +136,7 @@ public final class Counter {
             offers.add(new CounterNet.Offer(product.key(), product.kind(), kindName, product.material(), product.make().get(),
                Products.materialIcon(product.material()), Orders.price(v, p, product, 1), Math.max(1, Workshop.ticks(v, product) / 20), product.each(),
                Products.madeFrom(product), product.brought() == null ? ItemStack.EMPTY : new ItemStack(product.brought()), product.level(), stages,
-               stations));
+               stations, enchants((ServerLevel)v.level(), v, product.make().get()), Extras.dyeable(product.make().get()), needs(product)));
          }
       }
 
@@ -172,13 +173,25 @@ public final class Counter {
 
          boolean working = o == first && now != null && w.source == Work.Source.ORDER && now.key().equals(o.product());
          jobs.add(new CounterNet.Job(i, o.product(), q.make().get(), Workshop.ordered(q, o.times()), o.times(), o.done(), working ? percent : 0,
-            working ? stage : -1, o.ready(), o.player().equals(p.getUUID()), o.name()));
+            working ? stage : -1, o.ready(), o.player().equals(p.getUUID()), o.name(), o.extras().said(enchantName((ServerLevel)v.level(), o.extras()))));
       }
 
       String doing = com.wildminds.villager.Status.doing((ServerLevel)v.level(), v);
       String waiting = Workshop.waiting(v);
       return new CounterNet.Live(v.getId(), v.getVillagerData().level(), making, percent, stage, within, doing == null ? "" : doing, waiting == null ? "" : waiting,
          new HashMap<>(w.stock), jobs, s.said);
+   }
+
+   /** The name of {@code x}'s enchantment ("Efficiency"), or "". */
+   static String enchantName(ServerLevel level, Extras x) {
+      if (x.enchant().isEmpty()) {
+         return "";
+      }
+
+      var id = net.minecraft.resources.Identifier.tryParse(x.enchant());
+      return id == null ? x.enchant() : level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+         .get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id))
+         .map(e -> e.value().description().getString()).orElse(x.enchant());
    }
 
    /** Twice a second: each open counter's news, to its player (its offers again if it has gone up a level); counters left behind, closed. */
@@ -220,6 +233,10 @@ public final class Counter {
    }
 
    public static void commission(ServerPlayer p, int id, String key, int times) {
+      commission(p, id, key, times, Extras.NONE);
+   }
+
+   public static void commission(ServerPlayer p, int id, String key, int times, Extras extras) {
       Session s = at(p, id);
       if (s == null) {
          return;
@@ -232,8 +249,64 @@ public final class Counter {
       }
 
       int n = Math.max(1, Math.min(Orders.MAX_TIMES, times));
-      Orders.Result r = Orders.place((ServerLevel)v.level(), v, p, product, n, Orders.price(v, p, product, n), true);
+      Extras x = allowed((ServerLevel)v.level(), v, product, extras.clean());
+      Orders.Result r = Orders.place((ServerLevel)v.level(), v, p, product, n, Extras.cost(Orders.price(v, p, product, 1), x, n), true, x);
       answer(p, s, r.line());
+   }
+
+   /** {@code x}, as {@code v} can do it for {@code product}: an enchantment it knows (no higher than it can), a colour if it takes one. */
+   static Extras allowed(ServerLevel level, Villager v, Products.Product product, Extras x) {
+      ItemStack made = product.make().get();
+      String enchant = "";
+      int lvl = 0;
+      if (!x.enchant().isEmpty()) {
+         for (String e : enchants(level, v, made)) {
+            String[] parts = e.split("\\|");
+            if (parts[0].equals(x.enchant())) {
+               enchant = parts[0];
+               lvl = Math.max(1, Math.min(Integer.parseInt(parts[2]), x.level()));
+            }
+         }
+      }
+
+      return new Extras(x.own(), x.care(), enchant, lvl, Extras.dyeable(made) ? x.dye() : -1, x.engrave());
+   }
+
+   /**
+    * The enchantments {@code v} can work into {@code made}, as an enchanting table would offer them ("id|name|most": the
+    * highest level it can manage, a level under its own); none for a novice, or a thing that takes none.
+    */
+   static List<String> enchants(ServerLevel level, Villager v, ItemStack made) {
+      int most = v.getVillagerData().level() - 1;
+      List<String> out = new ArrayList<>();
+      if (most < 1 || !made.isEnchantable()) {
+         return out;
+      }
+
+      var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+      registry.get(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE).ifPresent(set -> {
+         for (var e : set) {
+            if (e.value().isPrimaryItem(made) && e.unwrapKey().isPresent()) {
+               out.add(e.unwrapKey().get().identifier() + "|" + e.value().description().getString() + "|" + Math.min(e.value().getMaxLevel(), most));
+            }
+         }
+      });
+      out.sort(java.util.Comparator.comparing(e -> e.split("\\|")[1]));
+      return out;
+   }
+
+   /** What {@code product} is made of, for a player's game to count in their inventory ("item:minecraft:iron_ingot:3", "tag:minecraft:planks:8"). */
+   static List<String> needs(Products.Product product) {
+      List<String> out = new ArrayList<>();
+      for (Products.Need n : product.needs()) {
+         if (n.item() != null) {
+            out.add("item:" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(n.item()) + ":" + n.count());
+         } else if (n.tag() != null) {
+            out.add("tag:" + n.tag().location() + ":" + n.count());
+         }
+      }
+
+      return out;
    }
 
    public static void collect(ServerPlayer p, int id) {
@@ -250,7 +323,7 @@ public final class Counter {
          Work.Order o = it.next();
          Products.Product product = o.ready() && o.player().equals(p.getUUID()) ? Products.product(trade, o.product()) : null;
          if (product != null) {
-            Orders.hand(v, p, product, o.times());
+            Orders.hand(v, p, product, o.times(), o.extras());
             got.add(product.some(o.times()));
             it.remove();
          }
@@ -300,6 +373,11 @@ public final class Counter {
          v.setUnhappyCounter(40);
          p.closeContainer();
       }
+   }
+
+   /** {@code p}'s counter closed (from the server's side). */
+   public static void close(ServerPlayer p) {
+      SESSIONS.remove(p.getUUID());
    }
 
    /** Tests: forgets every open counter. */

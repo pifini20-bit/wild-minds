@@ -29,7 +29,7 @@ public final class Craft extends Behavior<Villager> {
 
    private boolean able(ServerLevel level, Villager v) {
       if (!Workshop.on() || v.isBaby() || v.isSleeping() || v.isTrading() || v.isPassenger() || ChatTalk.following(v) || Products.of(v) == null
-         || Workshop.delivering(v)) {
+         || Workshop.delivering(v) || com.wildminds.village.Market.selling(v)) {
          return false;
       }
 
@@ -85,6 +85,11 @@ public final class Craft extends Behavior<Villager> {
          return;
       }
 
+      if (w.task == Work.Task.BUILD) {
+         Smithy.build(level, v, w);
+         return;
+      }
+
       if (w.task == Work.Task.SHEAR) {
          Trips.shear(level, v, w);
          return;
@@ -128,6 +133,11 @@ public final class Craft extends Behavior<Villager> {
       Work w = Work.of(v);
       if (w.task == Work.Task.SHEAR || w.task == Work.Task.MINE) {
          Trips.done(v, w);
+      }
+
+      if (w.task == Work.Task.BUILD) {
+         // (put off: looked at again another time)
+         Smithy.stop(v, w);
       }
 
       if (w.task == Work.Task.FELL && w.tree != null && w.chop < Workshop.CHOP) {

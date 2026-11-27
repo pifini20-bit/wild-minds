@@ -43,7 +43,8 @@ public final class CounterNet {
     * by step, and where each step is done ("an anvil"; "" at its workstation; "!" first when its workshop has none).
     */
    public record Offer(String key, String kind, String kindName, String material, ItemStack icon, ItemStack materialIcon, int price, int seconds,
-      int each, String needs, ItemStack brought, int level, List<String> stages, List<String> stations) {
+      int each, String needs, ItemStack brought, int level, List<String> stages, List<String> stations, List<String> enchants, boolean dyeable,
+      List<String> needItems) {
       static void write(RegistryFriendlyByteBuf buf, Offer o) {
          buf.writeUtf(o.key, 64);
          buf.writeUtf(o.kind, 64);
@@ -62,6 +63,27 @@ public final class CounterNet {
             buf.writeUtf(o.stages.get(i), 64);
             buf.writeUtf(i < o.stations.size() ? o.stations.get(i) : "", 64);
          }
+
+         strings(buf, o.enchants);
+         buf.writeBoolean(o.dyeable);
+         strings(buf, o.needItems);
+      }
+
+      static void strings(RegistryFriendlyByteBuf buf, List<String> list) {
+         buf.writeVarInt(list.size());
+         for (String s : list) {
+            buf.writeUtf(s, 128);
+         }
+      }
+
+      static List<String> strings(RegistryFriendlyByteBuf buf) {
+         int n = Math.min(buf.readVarInt(), 64);
+         List<String> out = new ArrayList<>(n);
+         for (int i = 0; i < n; i++) {
+            out.add(buf.readUtf(128));
+         }
+
+         return out;
       }
 
       static Offer read(RegistryFriendlyByteBuf buf) {
@@ -85,7 +107,10 @@ public final class CounterNet {
             stations.add(buf.readUtf(64));
          }
 
-         return new Offer(key, kind, kindName, material, icon, materialIcon, price, seconds, each, needs, brought, level, stages, stations);
+         List<String> enchants = strings(buf);
+         boolean dyeable = buf.readBoolean();
+         return new Offer(key, kind, kindName, material, icon, materialIcon, price, seconds, each, needs, brought, level, stages, stations, enchants, dyeable,
+            strings(buf));
       }
    }
 
@@ -125,7 +150,7 @@ public final class CounterNet {
     * done; the viewer's own; whose.
     */
    public record Job(int index, String key, ItemStack icon, String name, int times, int done, int percent, int stage, boolean ready, boolean mine,
-      String who) {
+      String who, String extras) {
    }
 
    /**
@@ -163,6 +188,7 @@ public final class CounterNet {
             buf.writeBoolean(j.ready);
             buf.writeBoolean(j.mine);
             buf.writeUtf(j.who, 64);
+            buf.writeUtf(j.extras, 160);
          }
 
          buf.writeUtf(l.said, 256);
@@ -185,7 +211,7 @@ public final class CounterNet {
          List<Job> jobs = new ArrayList<>(jobsN);
          for (int i = 0; i < jobsN; i++) {
             jobs.add(new Job(buf.readVarInt(), buf.readUtf(64), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readUtf(96), buf.readVarInt(),
-               buf.readVarInt(), buf.readVarInt(), buf.readVarInt() - 1, buf.readBoolean(), buf.readBoolean(), buf.readUtf(64)));
+               buf.readVarInt(), buf.readVarInt(), buf.readVarInt() - 1, buf.readBoolean(), buf.readBoolean(), buf.readUtf(64), buf.readUtf(160)));
          }
 
          return new Live(villager, level, making, percent, stage, within, doing, waiting, stock, jobs, buf.readUtf(256));
@@ -197,14 +223,15 @@ public final class CounterNet {
       }
    }
 
-   /** Order {@code times} makings of {@code key} from villager {@code villager}. */
-   public record Commission(int villager, String key, int times) implements CustomPacketPayload {
+   /** Order {@code times} makings of {@code key} from villager {@code villager}, with {@code extras}. */
+   public record Commission(int villager, String key, int times, com.wildminds.job.Extras extras) implements CustomPacketPayload {
       public static final Type<Commission> TYPE = new Type<>(id("counter_commission"));
       public static final StreamCodec<RegistryFriendlyByteBuf, Commission> CODEC = StreamCodec.of((buf, c) -> {
          buf.writeVarInt(c.villager);
          buf.writeUtf(c.key, 64);
          buf.writeVarInt(c.times);
-      }, buf -> new Commission(buf.readVarInt(), buf.readUtf(64), buf.readVarInt()));
+         com.wildminds.job.Extras.STREAM.encode(buf, c.extras);
+      }, buf -> new Commission(buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), com.wildminds.job.Extras.STREAM.decode(buf)));
 
       @Override
       public Type<Commission> type() {

@@ -222,13 +222,22 @@ public final class Orders {
     * experience a trade would give it.
     */
    public static Result place(ServerLevel level, Villager v, ServerPlayer p, Products.Product product, int times, int price, boolean toHand) {
+      return place(level, v, p, product, times, price, toHand, Extras.NONE);
+   }
+
+   /**
+    * As above, with what else they ask for ({@code extras}): with their own materials, they hand them over now (and the
+    * thing is made from them, never taken from its shelf).
+    */
+   public static Result place(ServerLevel level, Villager v, ServerPlayer p, Products.Product product, int times, int price, boolean toHand,
+      Extras extras) {
       RandomSource r = v.getRandom();
       Work w = Work.of(v);
       if (product.level() > v.getVillagerData().level()) {
          return new Result(Placed.UNSKILLED, pick(r, "I'm not skilled enough for that yet.", cap(product.plural()) + " take a more practised hand than mine, for now."));
       }
 
-      boolean shelf = w.stock.getOrDefault(product.key(), 0) >= times;
+      boolean shelf = !extras.own() && w.stock.getOrDefault(product.key(), 0) >= times;
       if (!shelf && w.orders.size() >= MAX_ORDERS) {
          return new Result(Placed.FULL, pick(r, "I've got my hands full with orders. Come back a bit later?", "Sorry, I'm swamped. Ask me again once I've caught up."));
       }
@@ -252,6 +261,25 @@ public final class Orders {
          p.getInventory().clearOrCountMatchingItems(s -> s.is(what), bring, p.inventoryMenu.getCraftSlots());
       }
 
+      // their own materials: all of them, or no order
+      List<ItemStack> given = new ArrayList<>();
+      if (extras.own()) {
+         String lacking = lacking(p, product, times);
+         if (lacking != null) {
+            if (bring > 0) {
+               ItemStack back = new ItemStack(product.brought(), bring);
+               if (!p.getInventory().add(back)) {
+                  p.drop(back, false);
+               }
+            }
+
+            return new Result(Placed.UNBROUGHT, pick(r, "You said you'd bring the materials, but you're short of " + lacking + ".",
+               "I'll need " + lacking + " more from you for that."));
+         }
+
+         given = take(p, product, times);
+      }
+
       p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.EMERALD), price, p.inventoryMenu.getCraftSlots());
       p.containerMenu.broadcastChanges();
       v.getGossips().add(p.getUUID(), GossipType.TRADING, 2);
@@ -265,15 +293,15 @@ public final class Orders {
          w.stock.values().removeIf(n -> n <= 0);
          w.save();
          if (toHand) {
-            hand(v, p, product, times);
+            hand(v, p, product, times, extras);
          } else {
-            Workshop.give(v, p, product, times);
+            Workshop.give(v, p, product, times, extras);
          }
 
          return new Result(Placed.HANDED, pick(r, "Pleasure doing business! Here you go.", "Here, catch! Enjoy it, " + name + ".", "Done! Take good care of it."));
       }
 
-      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring));
+      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring, extras, List.copyOf(given)));
       w.save();
       boolean night = v.getBrain().isActive(Activity.REST);
       return new Result(Placed.MADE, night ? pick(r, "Deal! First thing in the morning, I'll start on it.", "Deal. I'll get to it tomorrow, it's late.")
@@ -282,11 +310,12 @@ public final class Orders {
    }
 
    /** {@code times} makings of {@code product}, from {@code v} straight into {@code p}'s inventory (what does not fit, at their feet). */
-   static void hand(Villager v, ServerPlayer p, Products.Product product, int times) {
+   static void hand(Villager v, ServerPlayer p, Products.Product product, int times, Extras extras) {
       Work w = Work.of(v);
       for (int i = 0; i < times; i++) {
          Quality q = w.takeMade(product.key());
          ItemStack s = Config.get.jobs.quality ? q.apply((ServerLevel)v.level(), v, product.make().get()) : product.make().get();
+         s = extras.apply((ServerLevel)v.level(), s);
          if (!p.getInventory().add(s)) {
             p.drop(s, false);
          }
@@ -336,8 +365,53 @@ public final class Orders {
          "Cancelled. Your emeralds, " + back + " of them. Shame, it was coming along nicely.");
    }
 
+   /** What {@code p} is short of, to make {@code times} of {@code product} from their own materials ("2 iron ingots"); null if nothing. */
+   public static @Nullable String lacking(ServerPlayer p, Products.Product product, int times) {
+      List<String> short_ = new ArrayList<>();
+      for (Products.Need n : product.needs()) {
+         int have = p.getInventory().clearOrCountMatchingItems(n::test, 0, p.inventoryMenu.getCraftSlots());
+         int want = n.count() * times;
+         if (have < want) {
+            String what = n.item() != null ? new ItemStack(n.item()).getHoverName().getString().toLowerCase(java.util.Locale.ROOT)
+               : n.tag() != null ? n.tag().location().getPath().replace('_', ' ') : "?";
+            short_.add((want - have) + " " + what);
+         }
+      }
+
+      return short_.isEmpty() ? null : join(short_);
+   }
+
+   /** {@code times} makings' materials of {@code product}, taken from {@code p} (what was taken, to give back if called off). */
+   static List<ItemStack> take(ServerPlayer p, Products.Product product, int times) {
+      List<ItemStack> out = new ArrayList<>();
+      var inv = p.getInventory();
+      for (Products.Need n : product.needs()) {
+         int left = n.count() * times;
+         for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
+            ItemStack s = inv.getItem(i);
+            if (!s.isEmpty() && n.test(s)) {
+               int k = Math.min(left, s.getCount());
+               out.add(s.copyWithCount(k));
+               s.shrink(k);
+               left -= k;
+            }
+         }
+      }
+
+      p.containerMenu.broadcastChanges();
+      return out;
+   }
+
    /** What {@code p} brought for order {@code o} (a netherite ingot each), back to them. */
    static void refund(ServerPlayer p, Products.@Nullable Trade trade, Work.Order o) {
+      // the materials of their own they handed over
+      for (ItemStack s : o.given()) {
+         ItemStack back = s.copy();
+         if (!p.getInventory().add(back)) {
+            p.drop(back, false);
+         }
+      }
+
       Products.Product product = Products.product(trade, o.product());
       if (o.brought() > 0 && product != null && product.brought() != null) {
          ItemStack back = new ItemStack(product.brought(), o.brought());
@@ -433,8 +507,11 @@ public final class Orders {
 
    // ---- prices, times, numbers
 
-   /** What {@code times} makings of {@code p} cost {@code buyer}: less for a friend or the village's hero, more for one it dislikes. */
-   static int price(Villager v, ServerPlayer buyer, Products.Product p, int times) {
+   /**
+    * What {@code times} makings of {@code p} cost {@code buyer}: less for a friend or the village's hero, more for one it
+    * dislikes; a quarter less, what it has ready, on market day.
+    */
+   public static int price(Villager v, ServerPlayer buyer, Products.Product p, int times) {
       double each = p.price();
       float regard = Greet.regard(v, buyer);
       if (regard > 0.5F) {
@@ -445,6 +522,11 @@ public final class Orders {
 
       if (buyer.hasEffect(MobEffects.HERO_OF_THE_VILLAGE)) {
          each *= 0.7;
+      }
+
+      // market day: what is ready on its shelf, a quarter off
+      if (com.wildminds.village.Market.selling(v) && Work.of(v).stock.getOrDefault(p.key(), 0) >= times) {
+         each *= 0.75;
       }
 
       return Math.max(1, (int)Math.round(each * times));

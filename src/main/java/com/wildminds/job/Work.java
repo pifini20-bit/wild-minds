@@ -22,9 +22,16 @@ import org.jspecify.annotations.Nullable;
 public final class Work {
    /**
     * An order: who placed it, what (a thing of its trade) and how many makings, how many are done, what was paid (in
-    * emeralds), and how many of what they had to bring for it (a netherite ingot for each netherite thing) they handed over.
+    * emeralds), how many of what they had to bring for it (a netherite ingot for each netherite thing) they handed over;
+    * what else they asked for (Extras: their own materials, care, an enchantment, a colour, an engraving) and the materials
+    * of their own they handed over (given back if it is called off).
     */
-   public record Order(UUID player, String name, String product, int times, int done, int paid, int brought) {
+   public record Order(UUID player, String name, String product, int times, int done, int paid, int brought, Extras extras,
+      List<net.minecraft.world.item.ItemStack> given) {
+      public Order(UUID player, String name, String product, int times, int done, int paid, int brought) {
+         this(player, name, product, times, done, paid, brought, Extras.NONE, List.of());
+      }
+
       static final Codec<Order> CODEC = RecordCodecBuilder.create(i -> i.group(
          UUIDUtil.CODEC.fieldOf("player").forGetter(Order::player),
          Codec.STRING.fieldOf("name").forGetter(Order::name),
@@ -32,7 +39,9 @@ public final class Work {
          Codec.INT.fieldOf("times").forGetter(Order::times),
          Codec.INT.fieldOf("done").forGetter(Order::done),
          Codec.INT.fieldOf("paid").forGetter(Order::paid),
-         Codec.INT.optionalFieldOf("brought", 0).forGetter(Order::brought)
+         Codec.INT.optionalFieldOf("brought", 0).forGetter(Order::brought),
+         Extras.CODEC.optionalFieldOf("extras", Extras.NONE).forGetter(Order::extras),
+         net.minecraft.world.item.ItemStack.CODEC.listOf().optionalFieldOf("given", List.of()).forGetter(Order::given)
       ).apply(i, Order::new));
 
       public boolean ready() {
@@ -40,7 +49,7 @@ public final class Work {
       }
 
       Order made() {
-         return new Order(this.player, this.name, this.product, this.times, this.done + 1, this.paid, this.brought);
+         return new Order(this.player, this.name, this.product, this.times, this.done + 1, this.paid, this.brought, this.extras, this.given);
       }
    }
 
@@ -78,6 +87,8 @@ public final class Work {
    /** What it is about: at its workstation, taking a haul to someone, or felling a tree. */
    public enum Task {
       CRAFT,
+      /** Putting in a station its workshop lacks (Smithy). */
+      BUILD,
       DELIVER,
       FELL,
       SHEAR,
@@ -124,6 +135,12 @@ public final class Work {
    int oreAt;
    final java.util.Set<net.minecraft.core.BlockPos> given = new java.util.HashSet<>();
    long veinLooked = Long.MIN_VALUE;
+   /** A station it is putting in, where, how far along; when it last looked; what it has asked its suppliers for, for one. */
+   Steps.@Nullable Station building;
+   net.minecraft.core.@Nullable BlockPos buildAt;
+   int built;
+   long buildLooked = Long.MIN_VALUE / 2;
+   final Map<String, Integer> wish = new HashMap<>();
 
    private Work(Villager v) {
       this.v = v;
@@ -245,6 +262,21 @@ public final class Work {
       }
 
       return n;
+   }
+
+   /** The order it is making its thing for just now (the first not done of what it is making), or null. */
+   public @Nullable Order current() {
+      if (this.source != Source.ORDER || this.making == null) {
+         return null;
+      }
+
+      for (Order o : this.orders) {
+         if (!o.ready() && o.product().equals(this.making)) {
+            return o;
+         }
+      }
+
+      return null;
    }
 
    /** The first order not yet done (what it works on first), or null. */

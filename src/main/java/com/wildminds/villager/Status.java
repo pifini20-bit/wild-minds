@@ -105,6 +105,16 @@ public final class Status {
          return "Mourning " + lost.who();
       }
 
+      String market = com.wildminds.village.Market.doing(v);
+      if (market != null) {
+         return market;
+      }
+
+      String learning = com.wildminds.job.Apprentices.doing(v);
+      if (learning != null) {
+         return learning;
+      }
+
       String building = com.wildminds.village.Growth.building(v);
       if (building != null) {
          return building;

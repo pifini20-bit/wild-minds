@@ -66,6 +66,16 @@ public class JobTests {
       return v;
    }
 
+   /**
+    * {@code v} takes its workstation at {@code site} at once (before a jobless villager of another test, close by, can:
+    * the tests stand closer together than villages do).
+    */
+   static void claim(GameTestHelper helper, Villager v, BlockPos site) {
+      ServerLevel level = helper.getLevel();
+      level.getPoiManager().take(h -> true, (h, p) -> p.equals(site), site, 1);
+      v.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(level.dimension(), site));
+   }
+
    static void set(GameTestHelper helper, Arena a, int x, int z, Block block) {
       set(helper, a, x, z, block.defaultBlockState());
    }
@@ -327,6 +337,10 @@ public class JobTests {
          saw[0] |= "Waiting for wood from " .concat(Names.of(lumberjack)).equals(Workshop.waiting(carpenter));
          saw[1] |= Work.of(carpenter).supplies().getOrDefault("wood", 0) >= 8;
          if (Work.of(carpenter).orders().getFirst().ready()) {
+            // (where its wood came from first: waited for and brought by the lumberjack, not fetched itself)
+            check(helper, saw[0], "the carpenter waited for the lumberjack's wood (it has " + Work.of(carpenter).supplies() + ", the lumberjack "
+               + Workshop.doing(lumberjack) + " / task " + Work.of(lumberjack).task() + ")");
+            check(helper, saw[1], "and was brought it (it has " + Work.of(carpenter).supplies() + ")");
             for (int y = 1; y <= 5; y++) {
                int column = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, grown.getX(), grown.getZ());
                check(helper, !level.getBlockState(grown.above(y)).is(Blocks.OAK_LOG), "the grown tree is felled: a log left at " + y + " (column top "
@@ -337,8 +351,6 @@ public class JobTests {
 
             check(helper, level.getBlockState(grown.above()).is(Blocks.OAK_SAPLING), "a sapling planted where it stood: "
                + level.getBlockState(grown.above()));
-            check(helper, saw[0], "the carpenter waited for the lumberjack's wood");
-            check(helper, saw[1], "and was brought it");
             lumberjack.discard();
             carpenter.discard();
             a.done();
@@ -448,6 +460,161 @@ public class JobTests {
             a.done();
             helper.succeed();
          }
+      });
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void anArmourerWithoutAnAnvilOrWaterBuildsThemInItsVillage(GameTestHelper helper) {
+      Arena a = new Arena(helper, 322);
+      ServerLevel level = helper.getLevel();
+      // (its workstation, a blast furnace, is its fire too)
+      set(helper, a, 0, -3, Blocks.BLAST_FURNACE);
+      // a village: its bell; and a wall behind the workstation
+      set(helper, a, 7, 7, Blocks.BELL);
+      for (int x = -4; x <= 4; x++) {
+         set(helper, a, x, -6, Blocks.COBBLESTONE);
+      }
+
+      Villager smith = worker(helper, a, VillagerProfession.ARMORER, 0, 0);
+      claim(helper, smith, helper.absolutePos(new BlockPos(0, a.y + 1, -3)));
+      Work.of(smith).supplies().put("iron", 20);
+      Work.of(smith).supplies().put("stone", 20);
+      BlockPos site = helper.absolutePos(new BlockPos(0, a.y + 1, -3));
+      helper.onEachTick(() -> {
+         boolean fire = true;
+         boolean anvil = false;
+         boolean water = false;
+         for (BlockPos p : BlockPos.betweenClosed(site.offset(-6, -2, -6), site.offset(6, 2, 6))) {
+            BlockState s = level.getBlockState(p);
+            fire &= !s.is(Blocks.FURNACE);
+            anvil |= s.is(net.minecraft.tags.BlockTags.ANVIL);
+            water |= s.is(Blocks.WATER_CAULDRON);
+         }
+
+         if (fire && anvil && water) {
+            var left = Work.of(smith).supplies();
+            check(helper, left.getOrDefault("iron", 0) <= 10 && left.getOrDefault("stone", 0) == 20, "built from its iron (no furnace: its own will do): "
+               + left);
+            check(helper, com.wildminds.job.Steps.missing(level, smith, site, com.wildminds.job.Products.of(smith)).isEmpty(), "its workshop wants nothing more");
+            smith.discard();
+            for (BlockPos p : BlockPos.betweenClosed(site.offset(-6, -1, -6), site.offset(6, 2, 6))) {
+               level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            }
+
+            a.done();
+            helper.succeed();
+         }
+      });
+      helper.runAfterDelay(2390, () -> check(helper, false, "timed out: " + Workshop.doing(smith) + " / " + Workshop.waiting(smith) + " has "
+         + Work.of(smith).supplies() + "; missing " + com.wildminds.job.Steps.missing(level, smith, site, com.wildminds.job.Products.of(smith))
+         + "; status " + com.wildminds.villager.Status.doing(level, smith) + ", job " + smith.getVillagerData().profession().unwrapKey().orElse(null)
+         + ", site " + smith.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).map(g -> helper.relativePos(g.pos())).orElse(null)
+         + ", at " + helper.relativePos(smith.blockPosition()) + ", market " + com.wildminds.village.Market.selling(smith) + ", task " + Work.of(smith).task()
+         + ", stock " + Work.of(smith).stock() + ", activity " + smith.getBrain().getActiveNonCoreActivity()));
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 2400)
+   public void childrenWatchTheWorkersAndNovicesLearnFromAMaster(GameTestHelper helper) {
+      Arena a = new Arena(helper, 326);
+      ServerLevel level = helper.getLevel();
+      set(helper, a, -4, -3, Blocks.SMITHING_TABLE);
+      set(helper, a, 4, -3, Blocks.SMITHING_TABLE);
+      // a master toolsmith and a novice, both at work (with iron and wood to work)
+      Villager master = worker(helper, a, VillagerProfession.TOOLSMITH, -4, -1);
+      master.setVillagerData(master.getVillagerData().withLevel(5));
+      master.setVillagerXp(250);
+      Villager novice = worker(helper, a, VillagerProfession.TOOLSMITH, 4, -1);
+      novice.setVillagerXp(9);
+      claim(helper, master, helper.absolutePos(new BlockPos(-4, a.y + 1, -3)));
+      claim(helper, novice, helper.absolutePos(new BlockPos(4, a.y + 1, -3)));
+      for (Villager v : List.of(master, novice)) {
+         Work.of(v).supplies().put("iron", 40);
+         Work.of(v).supplies().put("wood", 40);
+         Work.of(v).supplies().put("stone", 40);
+      }
+
+      // a child about the place
+      Villager child = a.put(EntityTypes.VILLAGER, 0, 3, m -> true);
+      child.setAge(-24000);
+      // and a young villager grown, who watched a weaponsmith long enough as a child, taking up the trade
+      Villager grown = a.put(EntityTypes.VILLAGER, 0, 6, m -> true);
+      grown.setAttached(com.wildminds.job.Apprentices.LEARNED, new com.wildminds.job.Apprentices.Learned(
+         java.util.Map.of("minecraft:weaponsmith", com.wildminds.job.Apprentices.JOURNEYMAN + 100), java.util.Map.of("minecraft:weaponsmith", "Hester")));
+      boolean[] seen = new boolean[3];
+      helper.runAfterDelay(5, () -> {
+         grown.setVillagerData(grown.getVillagerData().withProfession(job(VillagerProfession.WEAPONSMITH)).withLevel(1));
+         // (kept in it: a villager with no experience and no workstation goes back to having no trade)
+         grown.setVillagerXp(1);
+      });
+      helper.onEachTick(() -> {
+         // the child: watching someone at work, learning their trade
+         seen[0] |= com.wildminds.job.Apprentices.mentor(child) != null
+            && com.wildminds.job.Apprentices.watched(child, "minecraft:toolsmith") > 0;
+         // the grown child: a journeyman, not a novice, with a journeyman's trades
+         seen[1] |= grown.getVillagerData().level() == 3 && !grown.hasAttached(com.wildminds.job.Apprentices.LEARNED);
+         // the novice: up a level from working by the master
+         seen[2] |= novice.getVillagerData().level() == 2;
+         if (seen[0] && seen[1] && seen[2]) {
+            check(helper, grown.getOffers().size() > 2, "with a journeyman's trades: " + grown.getOffers().size());
+            for (Villager v : List.of(master, novice, child, grown)) {
+               v.discard();
+            }
+
+            a.done();
+            helper.succeed();
+         }
+      });
+      helper.runAfterDelay(2390, () -> check(helper, false, "timed out: child watching " + com.wildminds.job.Apprentices.mentor(child) + " learned "
+         + com.wildminds.job.Apprentices.watched(child, "minecraft:toolsmith") + "; grown " + grown.getVillagerData().level() + " "
+         + grown.hasAttached(com.wildminds.job.Apprentices.LEARNED) + "; novice " + novice.getVillagerData().level() + " xp " + novice.getVillagerXp()
+         + " at bench " + Workshop.atBench(novice) + "/" + Workshop.atBench(master) + " (" + Workshop.doing(novice) + " / " + Workshop.doing(master) + ")"));
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 1600)
+   public void onMarketDayTheBakerSellsAtAStallAndATraderBuys(GameTestHelper helper) {
+      Arena a = new Arena(helper, 314);
+      ServerLevel level = helper.getLevel();
+      set(helper, a, 0, 0, Blocks.BELL);
+      set(helper, a, 7, -7, Workstations.BREAD_OVEN);
+      BlockPos bell = helper.absolutePos(new BlockPos(0, a.y + 1, 0));
+      Villager baker = worker(helper, a, Workstations.BAKER, 7, -5);
+      Work.of(baker).stock().put("cake", 3);
+      ServerPlayer p = ChatTests.facing(helper, a, baker, -6, 6, "shopper");
+      var cake = Products.product(Products.of(baker), "cake");
+      int usual = com.wildminds.job.Orders.price(baker, p, cake, 1);
+      var trader = net.minecraft.world.entity.EntityTypes.WANDERING_TRADER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      trader.snapTo(bell.getX() - 8.5, bell.getY(), bell.getZ() + 8.5, 0.0F, 0.0F);
+      level.addFreshEntity(trader);
+      com.wildminds.village.Market.FORCED.add(bell);
+      boolean[] seen = new boolean[3];
+      helper.onEachTick(() -> {
+         if (com.wildminds.village.Market.selling(baker) && baker.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(bell)) < 7.5
+            && String.valueOf(com.wildminds.village.Market.doing(baker)).startsWith("Selling")) {
+            if (!seen[0]) {
+               seen[0] = true;
+               int market = com.wildminds.job.Orders.price(baker, p, cake, 1);
+               check(helper, market < usual, "a quarter off on market day: " + market + " (usually " + usual + ")");
+               check(helper, com.wildminds.villager.Status.doing(level, baker).startsWith("Selling cakes"), "its status: "
+                  + com.wildminds.villager.Status.doing(level, baker));
+            }
+         }
+
+         seen[1] |= com.wildminds.village.Market.bought(trader) > 0;
+         seen[2] |= Work.of(baker).stock().getOrDefault("cake", 0) < 3;
+         if (seen[0] && seen[1] && seen[2]) {
+            com.wildminds.village.Market.FORCED.remove(bell);
+            trader.discard();
+            baker.discard();
+            a.done();
+            helper.succeed();
+         }
+      });
+      helper.runAfterDelay(1590, () -> {
+         com.wildminds.village.Market.FORCED.remove(bell);
+         check(helper, false, "timed out: selling " + com.wildminds.village.Market.selling(baker) + " " + com.wildminds.village.Market.doing(baker) + " at "
+            + baker.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(bell)) + " from the bell; trader " + com.wildminds.village.Market.doing(trader)
+            + " bought " + com.wildminds.village.Market.bought(trader) + " (alive " + trader.isAlive() + " removed " + trader.getRemovalReason() + " at "
+            + trader.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(bell)) + "); stock " + Work.of(baker).stock());
       });
    }
 

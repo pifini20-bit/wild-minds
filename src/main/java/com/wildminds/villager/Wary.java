@@ -33,7 +33,10 @@ final class Wary extends Behavior<Villager> {
       float most = 0.25F;
       for (Representation r : mind.knowledge().all()) {
          float feeling = Math.max(r.alarm(), r.anger());
-         if (!r.kin() && feeling > most && level.getEntity(r.entityId()) instanceof LivingEntity e && e.isAlive() && e.distanceTo(v) < within) {
+         // (a wandering trader and its llamas are welcome: visitors, and customers at market)
+         if (!r.kin() && feeling > most && level.getEntity(r.entityId()) instanceof LivingEntity e && e.isAlive() && e.distanceTo(v) < within
+            && !(e instanceof net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader)
+            && !(e instanceof net.minecraft.world.entity.animal.equine.TraderLlama)) {
             most = feeling;
             worst = e;
          }

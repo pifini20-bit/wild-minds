@@ -94,6 +94,22 @@ public class CounterClientTest implements FabricClientGameTest {
          context.waitTicks(3);
          check(!context.computeOnClient(mc -> ((CounterScreen)mc.gui.screen()).canOrder()), "a diamond pickaxe is beyond a journeyman");
          context.takeScreenshot("wildminds-counter-locked");
+         // the options: a master's care, an enchantment, an engraving; then the details with them
+         context.runOnClient(mc -> {
+            CounterScreen s = (CounterScreen)mc.gui.screen();
+            s.choose("pickaxe", "iron", 1);
+            s.chooseExtras(false, 2, 1, -1, "Ada");
+         });
+         context.waitTicks(3);
+         context.takeScreenshot("wildminds-counter-options");
+         context.runOnClient(mc -> ((CounterScreen)mc.gui.screen()).showDetails());
+         context.waitTicks(3);
+         context.takeScreenshot("wildminds-counter-extras");
+         context.runOnClient(mc -> {
+            CounterScreen s = (CounterScreen)mc.gui.screen();
+            s.chooseExtras(false, 1, 0, -1, "");
+            s.showDetails();
+         });
          // two iron pickaxes ordered: each step lit as it is worked
          context.runOnClient(mc -> {
             CounterScreen s = (CounterScreen)mc.gui.screen();

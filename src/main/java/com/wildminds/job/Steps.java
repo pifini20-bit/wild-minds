@@ -390,6 +390,11 @@ public final class Steps {
       return best;
    }
 
+   /** What {@code v} knew of the stations about its workstation, forgotten (one was built). */
+   static void forget(Villager v) {
+      FOUND.remove(v);
+   }
+
    /** A station {@code v} could not get to: it is passed over a while. */
    static void unreachable(Villager v, BlockPos at) {
       Map<Station, Found> found = FOUND.get(v);

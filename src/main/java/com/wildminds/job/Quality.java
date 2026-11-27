@@ -54,8 +54,13 @@ public enum Quality {
     * done at the right station, the hands lent, its mood, and the mishaps.
     */
    static Quality roll(Villager v, double stations, int helped, int mishaps, RandomSource r) {
+      return roll(v, stations, helped, mishaps, 0.0, r);
+   }
+
+   /** As above, with {@code care} more (a master's care asked for) or less (a quick job). */
+   static Quality roll(Villager v, double stations, int helped, int mishaps, double care, RandomSource r) {
       int skill = Math.max(1, v.getVillagerData().level());
-      double score = 0.55 + (skill - 1) * 0.55 + (stations - 0.5) * 1.4 + Math.min(3, helped) * 0.25 - mishaps * 0.4 + r.nextGaussian() * 0.75;
+      double score = care + 0.55 + (skill - 1) * 0.55 + (stations - 0.5) * 1.4 + Math.min(3, helped) * 0.25 - mishaps * 0.4 + r.nextGaussian() * 0.75;
       switch (com.wildminds.villager.Voice.mood(v)) {
          case CHEERFUL -> score += 0.3;
          case CROSS, AFRAID, GRIEVING -> score -= 0.4;

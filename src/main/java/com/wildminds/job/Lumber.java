@@ -55,8 +55,17 @@ public final class Lumber {
                continue;
             }
 
-            BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
-            if (Math.abs(top.getY() - site.getY()) > 24) {
+            // (the top of a trunk near its own height: what stands far above, a cliff or a floor overhead, is no matter)
+            int column = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, site.getY() + 24);
+            BlockPos top = null;
+            for (int y = column; y >= site.getY() - 6 && top == null; y--) {
+               BlockPos p = new BlockPos(x, y, z);
+               if (level.getBlockState(p).is(BlockTags.LOGS) && !level.getBlockState(p.above()).is(BlockTags.LOGS)) {
+                  top = p;
+               }
+            }
+
+            if (top == null) {
                continue;
             }
 
