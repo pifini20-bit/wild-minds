@@ -82,6 +82,15 @@ public class TinkersTests {
       checks("melterMeltsIron", helper);
    }
 
+   @GameTest(environment = "wildminds-test:work", maxTicks = 1800)
+   public void aTinkersFaucetPoursMoltenIronIntoAnIngotCast(GameTestHelper helper) throws Exception {
+      if (!ported()) {
+         helper.succeed();
+         return;
+      }
+      checks("faucetCastsAnIngot", helper);
+   }
+
    /** Runs a check from src/gametest-tconstruct (compiled only with the port). */
    static void checks(String name, GameTestHelper helper) throws Exception {
       try {

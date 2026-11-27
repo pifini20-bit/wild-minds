@@ -36,5 +36,42 @@ public final class TinkersChecks {
         });
     }
 
+    /**
+     * The melter's molten iron runs through a faucet on its side into an ingot cast on a casting table below, which
+     * casts an iron ingot.
+     */
+    public static void faucetCastsAnIngot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos heaterPos = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos melterPos = heaterPos.above();
+        BlockPos faucetPos = melterPos.east();
+        BlockPos tablePos = faucetPos.below();
+        level.setBlock(heaterPos, TinkerSmeltery.searedHeater.get().defaultBlockState(), 3);
+        level.setBlock(melterPos, TinkerSmeltery.searedMelter.get().defaultBlockState(), 3);
+        level.setBlock(faucetPos, TinkerSmeltery.searedFaucet.get().defaultBlockState()
+                .setValue(slimeknights.tconstruct.smeltery.block.FaucetBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+        level.setBlock(tablePos, TinkerSmeltery.searedTable.get().defaultBlockState(), 3);
+        HeaterBlockEntity heater = (HeaterBlockEntity) level.getBlockEntity(heaterPos);
+        MelterBlockEntity melter = (MelterBlockEntity) level.getBlockEntity(melterPos);
+        var table = (slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity) level.getBlockEntity(tablePos);
+        var faucet = (slimeknights.tconstruct.smeltery.block.entity.FaucetBlockEntity) level.getBlockEntity(faucetPos);
+        helper.assertTrue(heater != null && melter != null && table != null && faucet != null, "the smeltery blocks have their block entities");
+        heater.getItemCapability().insertItem(0, new ItemStack(Items.COAL, 8), false);
+        melter.getItemHandler().insertItem(0, new ItemStack(Items.IRON_INGOT), false);
+        table.setItem(0, new ItemStack(TinkerSmeltery.ingotCast.get()));
+        boolean[] poured = {false};
+        helper.onEachTick(() -> {
+            if (!poured[0] && melter.getFluidHandler(null).getFluidInTank(0).getAmount() >= 90) {
+                poured[0] = true;
+                faucet.activate();
+            }
+        });
+        helper.succeedWhen(() -> {
+            ItemStack out = table.getItem(1);
+            helper.assertTrue(out.is(Items.IRON_INGOT), "the table cast an iron ingot (output " + out + ", poured " + poured[0]
+                    + ", table holds " + table.getItem(0) + ")");
+        });
+    }
+
     private TinkersChecks() {}
 }
