@@ -28,6 +28,8 @@ sourceSets {
 	client {
 		java.srcDir 'ports/overgeared/java'
 		resources.srcDir 'ports/overgeared/resources'
+		java.srcDir 'ports/immersive_smithing/java'
+		resources.srcDir 'ports/immersive_smithing/resources'
 	}
 }
 
@@ -105,5 +107,11 @@ java {
 jar {
 	from("LICENSE") {
 		rename { "${it}_wildminds" }
+	}
+	from("ports/overgeared/LICENSE") {
+		rename { "LICENSE_overgeared" }
+	}
+	from("ports/immersive_smithing/LICENSE") {
+		rename { "LICENSE_immersive_smithing" }
 	}
 }

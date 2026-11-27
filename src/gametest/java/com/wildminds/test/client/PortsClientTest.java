@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * The ported mods in play: every block of a ported namespace in a row before the player, its items in the inventory, and
- * its screens opened. One namespace per run, -Dwildminds.port=overgeared (the default) or another.
+ * its screens opened; a fresh world for each namespace in -Dwildminds.port (default: overgeared,immersive_smithing).
  */
 public class PortsClientTest implements FabricClientGameTest {
    private static volatile BlockPos origin;
@@ -30,7 +30,12 @@ public class PortsClientTest implements FabricClientGameTest {
          return;
       }
 
-      String ns = System.getProperty("wildminds.port", "overgeared");
+      for (String ns : System.getProperty("wildminds.port", "overgeared,immersive_smithing").split(",")) {
+         this.port(context, ns);
+      }
+   }
+
+   private void port(ClientGameTestContext context, String ns) {
       context.getInput().resizeWindow(1280, 720);
       try (TestSingleplayerContext world = context.worldBuilder().create()) {
          TestServerContext server = world.getServer();

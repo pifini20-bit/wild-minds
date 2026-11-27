@@ -33,6 +33,17 @@
     "wildminds:seared_bricks_slab",
     "wildminds:seared_stone_slab",
     "wildminds:seared_cobble_slab",
-    "wildminds:seared_paver_slab"
+    "wildminds:seared_paver_slab",
+    "overgeared:steel_block",
+    "overgeared:stone_smithing_anvil",
+    "overgeared:alloy_furnace",
+    "overgeared:nether_alloy_furnace",
+    "overgeared:casting_furnace",
+    "overgeared:iron_smithing_anvil",
+    "overgeared:tier_a_smithing_anvil",
+    "overgeared:tier_b_smithing_anvil",
+    "immersive_smithing:smiths_forge",
+    "immersive_smithing:smiths_anvil",
+    "immersive_smithing:smiths_grindstone"
   ]
 }

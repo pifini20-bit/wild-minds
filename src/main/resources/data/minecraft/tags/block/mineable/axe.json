@@ -6,6 +6,8 @@
     "wildminds:ore_sluice",
     "wildminds:chopping_block",
     "wildminds:part_builder",
-    "wildminds:tool_station"
+    "wildminds:tool_station",
+    "overgeared:drafting_table",
+    "immersive_smithing:smiths_trough"
   ]
 }

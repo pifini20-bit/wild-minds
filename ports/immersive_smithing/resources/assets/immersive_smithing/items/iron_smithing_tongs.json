@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "immersive_smithing:loaded",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "immersive_smithing:item/iron_smithing_tongs_loaded"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "immersive_smithing:item/iron_smithing_tongs"
+    }
+  }
+}
