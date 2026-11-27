@@ -143,21 +143,17 @@ def blocks():
             "top": B + "seared_stone", "side": B + "seared_bricks", "front": B + "smeltery_controller_front" + lit}})
     facing_states("smeltery_controller", B + "smeltery_controller", lit_model=B + "smeltery_controller_lit")
     block_item("smeltery_controller")
-    # the tank: seared corner posts, top and bottom, and glass between (its lava shows within)
-    st, gl = "#stone", "#glass"
-    posts = [box([0, 0, 0], [2, 16, 2], st), box([14, 0, 0], [16, 16, 2], st), box([0, 0, 14], [2, 16, 16], st), box([14, 0, 14], [16, 16, 16], st)]
-    tank = {"parent": "minecraft:block/block",
-            "textures": {"stone": B + "seared_stone", "glass": {"sprite": B + "seared_glass", "force_translucent": True},
-                         "particle": B + "seared_stone"},
-            "elements": [box([0, 0, 0], [16, 2, 16], st), box([0, 14, 0], [16, 16, 16], st)] + posts
-            + [box([2, 2, 1], [14, 14, 15], gl, faces=("north", "south")), box([1, 2, 2], [15, 14, 14], gl, faces=("west", "east"))]}
-    model("block/seared_tank", tank)
+    # the tank: Tinkers' seared tank (its window shows the lava within)
+    model("block/seared_tank", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "side": {"sprite": B + "seared_tank_side", "force_translucent": True}, "top": B + "seared_tank_top", "bottom": B + "seared_tank_top",
+        "particle": B + "seared_tank_top"}})
     write("assets/%s/blockstates/seared_tank.json" % NS, {"variants": {"": {"model": B + "seared_tank"}}})
     block_item("seared_tank")
     model("block/seared_drain", {"parent": "minecraft:block/orientable", "textures": {
         "top": B + "seared_stone", "side": B + "seared_bricks", "front": B + "seared_drain_front"}})
     facing_states("seared_drain", B + "seared_drain")
     block_item("seared_drain")
+    st = "#stone"
     # the faucet: a channel, open at the front, its flange against the drain behind it
     model("block/seared_faucet", {"parent": "minecraft:block/block",
                                   "textures": {"stone": B + "seared_stone", "particle": B + "seared_stone"},
@@ -167,27 +163,28 @@ def blocks():
                                               "fixed": {"scale": [0.8, 0.8, 0.8]}}})
     facing_states("seared_faucet", B + "seared_faucet")
     block_item("seared_faucet")
-    # the casting table: a seared top with a sunken well and a rim, on four stout legs with feet
+    # the casting table: Tinkers' seared top with its sunken well, on four legs
+    side, top, bottom = "#side", "#top", "#bottom"
     legs = []
     for lx, lz in ((0, 0), (12, 0), (0, 12), (12, 12)):
-        legs.append(box([lx + 1, 2, lz + 1], [lx + 3, 10, lz + 3], st))
-        legs.append(box([lx, 0, lz], [lx + 4, 2, lz + 4], st))
+        legs.append(box([lx, 0, lz], [lx + 4, 10, lz + 4], side))
     model("block/casting_table", {"parent": "minecraft:block/block",
-                                  "textures": {"stone": B + "seared_stone", "top": B + "casting_table_top", "bricks": B + "seared_bricks",
-                                               "particle": B + "seared_stone"},
-                                  "elements": [box([0, 10, 0], [16, 14, 16], {"down": st, "up": "#top", "north": "#bricks", "south": "#bricks",
-                                                                               "west": "#bricks", "east": "#bricks"}),
-                                               box([0, 14, 0], [16, 16, 2], st), box([0, 14, 14], [16, 16, 16], st),
-                                               box([0, 14, 2], [2, 16, 14], st), box([14, 14, 2], [16, 16, 14], st)] + legs})
+                                  "textures": {"side": B + "casting_table_side", "top": B + "casting_table_top", "bottom": B + "casting_table_bottom",
+                                               "particle": B + "casting_table_side"},
+                                  "elements": [box([0, 10, 0], [16, 16, 16], {"down": bottom, "up": top, "north": side, "south": side, "west": side,
+                                                                              "east": side})] + legs})
     facing_states("casting_table", B + "casting_table")
     block_item("casting_table")
-    # the casting basin: thick seared walls round a deep well, on four feet
-    bk = "#bricks"
-    feet = [box([fx, 0, fz], [fx + 4, 2, fz + 4], st) for fx, fz in ((0, 0), (12, 0), (0, 12), (12, 12))]
+    # the casting basin: Tinkers' seared basin, deep, on four feet
+    feet = [box([fx, 0, fz], [fx + 4, 3, fz + 4], side) for fx, fz in ((0, 0), (12, 0), (0, 12), (12, 12))]
+    wall = {"down": bottom, "up": top, "north": side, "south": side, "west": side, "east": side}
     model("block/casting_basin", {"parent": "minecraft:block/block",
-                                  "textures": {"stone": B + "seared_stone", "bricks": B + "seared_bricks", "particle": B + "seared_bricks"},
-                                  "elements": [box([0, 2, 0], [16, 5, 16], st), box([0, 5, 0], [16, 16, 3], bk), box([0, 5, 13], [16, 16, 16], bk),
-                                               box([0, 5, 3], [3, 16, 13], bk), box([13, 5, 3], [16, 16, 13], bk)] + feet})
+                                  "textures": {"side": B + "casting_basin_side", "top": B + "casting_basin_top", "bottom": B + "casting_basin_bottom",
+                                               "particle": B + "casting_basin_side"},
+                                  "elements": [box([0, 3, 0], [16, 6, 16], {"down": bottom, "up": bottom, "north": side, "south": side, "west": side,
+                                                                            "east": side}),
+                                               box([0, 6, 0], [16, 16, 2], wall), box([0, 6, 14], [16, 16, 16], wall),
+                                               box([0, 6, 2], [2, 16, 14], wall), box([14, 6, 2], [16, 16, 14], wall)] + feet})
     facing_states("casting_basin", B + "casting_basin")
     block_item("casting_basin")
     # the part builder, the tool station: stout wooden tables (log legs, plank aprons), each with its top
@@ -196,8 +193,8 @@ def blocks():
         legs = [box([lx, 0, lz], [lx + 3, 12, lz + 3], lg) for lx, lz in ((1, 1), (12, 1), (1, 12), (12, 12))]
         aprons = [box([4, 9, 1], [12, 12, 2], w), box([4, 9, 14], [12, 12, 15], w), box([1, 9, 4], [2, 12, 12], w), box([14, 9, 4], [15, 12, 12], w)]
         model("block/" + name, {"parent": "minecraft:block/block",
-                                "textures": {"planks": "minecraft:block/oak_planks", "top": B + top, "log": "minecraft:block/oak_log",
-                                             "particle": "minecraft:block/oak_planks"},
+                                "textures": {"planks": B + "table_side", "top": B + top, "log": B + "table_side",
+                                             "particle": B + "table_side"},
                                 "elements": [box([0, 12, 0], [16, 16, 16], {"down": w, "up": "#top", "north": w, "south": w, "west": w,
                                                                             "east": w})] + legs + aprons})
         facing_states(name, B + name)

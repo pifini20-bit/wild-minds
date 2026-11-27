@@ -341,8 +341,6 @@
   "smithing.wildminds.gui.station.does.sword": "A sword: it sweeps.",
   "smithing.wildminds.gui.station.does.cleaver": "Heavy blows; may take its kill's head.",
   "smithing.wildminds.gui.station.more": "Lay in the rest of its parts.",
-  "item.wildminds.hammer_head": "Hammer Head",
-  "item.wildminds.hammer_head_cast": "Hammer Head Cast",
   "item.wildminds.tough_binding": "Tough Binding",
   "item.wildminds.tough_binding_cast": "Tough Binding Cast",
   "item.wildminds.wide_guard": "Wide Guard",
@@ -537,5 +535,7 @@
   "trait.wildminds.lightweight": "Lightweight",
   "trait.wildminds.holy": "Holy",
   "trait.wildminds.heavy": "Heavy",
-  "trait.wildminds.radiant": "Radiant"
+  "trait.wildminds.radiant": "Radiant",
+  "item.wildminds.hammer_head": "Hammer Head",
+  "item.wildminds.hammer_head_cast": "Hammer Head Cast"
 }
