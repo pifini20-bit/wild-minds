@@ -4,9 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
 import io.netty.handler.codec.DecoderException;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -18,12 +15,12 @@ import slimeknights.mantle.util.RegistryHelper;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.utils.HarvestTiers;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 
-/** Tool stat for comparing tool tiers */
+/**
+ * Tool stat for comparing tool tiers
+ */
 @SuppressWarnings("ClassCanBeRecord")
-@Getter @RequiredArgsConstructor
 public class ToolTierStat implements IToolStat<ToolMaterial> {
   private final ToolStatId name;
 
@@ -96,7 +93,7 @@ public class ToolTierStat implements IToolStat<ToolMaterial> {
 
   @Override
   public Component formatValue(ToolMaterial value) {
-    return Component.translatable(Util.makeTranslationKey("tool_stat", getName().getId())).append(HarvestTiers.getName((Object)value));
+    return Component.translatable(Util.makeTranslationKey("tool_stat", getName().getId())).append(HarvestTiers.getName((Object) value));
   }
 
   @Override
@@ -104,8 +101,20 @@ public class ToolTierStat implements IToolStat<ToolMaterial> {
     return "ToolTierStat{" + name + '}';
   }
 
-  @AllArgsConstructor
+
   private static class TierBuilder {
     private ToolMaterial value;
+
+    public TierBuilder(final ToolMaterial value) {
+      this.value = value;
+    }
+  }
+
+  public ToolStatId getName() {
+    return this.name;
+  }
+
+  public ToolTierStat(final ToolStatId name) {
+    this.name = name;
   }
 }

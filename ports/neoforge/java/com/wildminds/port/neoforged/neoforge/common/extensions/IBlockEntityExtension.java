@@ -51,7 +51,9 @@ public interface IBlockEntityExtension {
      *
      * @return A compound tag for custom persistent data
      */
-    CompoundTag getPersistentData();
+    default CompoundTag getPersistentData() {
+        throw new IllegalStateException("BlockEntityMixin not applied");
+    }
 
     default void onChunkUnloaded() {}
 

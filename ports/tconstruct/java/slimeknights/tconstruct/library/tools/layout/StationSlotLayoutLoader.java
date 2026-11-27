@@ -11,8 +11,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
-import lombok.Getter;
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -33,7 +31,6 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.library.recipe.ingredient.LegacyIngredientType;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
-
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -48,50 +45,48 @@ import java.util.stream.Collectors;
 /**
  * Loader for tinker station slot layouts, loaded serverside as that makes it easier to modify with recipes and the filters are needed both sides
  */
-@Log4j2
 public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener<JsonElement> {
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(StationSlotLayoutLoader.class);
   public static final String FOLDER = "tinkering/station_layouts";
-  public static final Gson GSON = (new GsonBuilder())
-    .registerTypeHierarchyAdapter(Ingredient.class, new IngredientSerializer())
-    .registerTypeHierarchyAdapter(LayoutIcon.class, LayoutIcon.SERIALIZER)
-    .registerTypeAdapter(Pattern.class, Pattern.PARSER)
-    .setPrettyPrinting()
-    .disableHtmlEscaping()
-    .create();
+  public static final Gson GSON = (new GsonBuilder()).registerTypeHierarchyAdapter(Ingredient.class, new IngredientSerializer()).registerTypeHierarchyAdapter(LayoutIcon.class, LayoutIcon.SERIALIZER).registerTypeAdapter(Pattern.class, Pattern.PARSER).setPrettyPrinting().disableHtmlEscaping().create();
   private static final StationSlotLayoutLoader INSTANCE = new StationSlotLayoutLoader();
-
-  /** Map of name to slot layout */
+  /**
+   * Map of name to slot layout
+   */
   private Map<Identifier, StationSlotLayout> layoutMap = Collections.emptyMap();
-  /** List of layouts that must be loaded for the game to work properly */
+  /**
+   * List of layouts that must be loaded for the game to work properly
+   */
   private final List<Identifier> requiredLayouts = new ArrayList<>();
-
-  /** List of all slots in order */
-  @Getter
+  /**
+   * List of all slots in order
+   */
   private List<StationSlotLayout> sortedSlots = Collections.emptyList();
 
   private StationSlotLayoutLoader() {
     super(JsonHelper.JSON_ELEMENT_CODEC, FileToIdConverter.json(FOLDER));
   }
 
-  /** Sets the slots to the given collection from the packet */
+  /**
+   * Sets the slots to the given collection from the packet
+   */
   public void setSlots(Collection<StationSlotLayout> slots) {
     setSlots(slots.stream().collect(Collectors.toMap(StationSlotLayout::getName, Function.identity())));
   }
 
-  /** Updates the slot layouts */
+  /**
+   * Updates the slot layouts
+   */
   private void setSlots(Map<Identifier, StationSlotLayout> map) {
     this.layoutMap = map;
-    this.sortedSlots = map.values().stream()
-                          .filter(layout -> !layout.isMain())
-                          .sorted(Comparator.comparingInt(StationSlotLayout::getSortIndex))
-                          .collect(Collectors.toList());
+    this.sortedSlots = map.values().stream().filter(layout -> !layout.isMain()).sorted(Comparator.comparingInt(StationSlotLayout::getSortIndex)).collect(Collectors.toList());
   }
 
   @Override
-  protected void apply(Map<Identifier,JsonElement> splashList, ResourceManager resourceManager, ProfilerFiller profiler) {
+  protected void apply(Map<Identifier, JsonElement> splashList, ResourceManager resourceManager, ProfilerFiller profiler) {
     long time = System.nanoTime();
     ImmutableMap.Builder<Identifier, StationSlotLayout> builder = ImmutableMap.builder();
-    for (Entry<Identifier,JsonElement> entry : splashList.entrySet()) {
+    for (Entry<Identifier, JsonElement> entry : splashList.entrySet()) {
       Identifier key = entry.getKey();
       JsonElement value = entry.getValue();
       try {
@@ -112,52 +107,63 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener<Js
       }
     }
     setSlots(builder.build());
-    log.info("Loaded {} station slot layouts in {} ms", layoutMap.size(), (System.nanoTime() - time) / 1000000f);
+    log.info("Loaded {} station slot layouts in {} ms", layoutMap.size(), (System.nanoTime() - time) / 1000000.0F);
     List<String> missing = requiredLayouts.stream().filter(name -> !layoutMap.containsKey(name)).map(Identifier::toString).collect(Collectors.toList());
     if (!missing.isEmpty()) {
       log.error("Failed to load the following required layouts: {}", String.join(", ", missing));
     }
   }
 
-  /** Gets a layout by name */
+  /**
+   * Gets a layout by name
+   */
   public StationSlotLayout get(Identifier name) {
     return layoutMap.getOrDefault(name, StationSlotLayout.EMPTY);
   }
 
-
-  /** Registers the name of a layout that should be loaded, if its missing that causes an error */
+  /**
+   * Registers the name of a layout that should be loaded, if its missing that causes an error
+   */
   public void registerRequiredLayout(Identifier name) {
     requiredLayouts.add(name);
   }
 
   /* Events */
-
-  /** Called on datapack sync to send the tool data to all players */
+  /**
+   * Called on datapack sync to send the tool data to all players
+   */
   private void onDatapackSync(OnDatapackSyncEvent event) {
     UpdateTinkerSlotLayoutsPacket packet = new UpdateTinkerSlotLayoutsPacket(layoutMap.values());
     TinkerNetwork.getInstance().sendToPlayerList(event.getPlayer(), event.getPlayerList(), packet);
   }
 
-  /** Adds the managers as datapack listeners */
+  /**
+   * Adds the managers as datapack listeners
+   */
   private void addDataPackListeners(final AddServerReloadListenersEvent event) {
     event.addListener(TConstruct.getResource("station_layouts"), this);
   }
 
-
   /* Static */
-
-  /** Gets the singleton instance of the loader */
+  /**
+   * Gets the singleton instance of the loader
+   */
   public static StationSlotLayoutLoader getInstance() {
     return INSTANCE;
   }
 
-  /** Initializes the tool definition loader */
+  /**
+   * Initializes the tool definition loader
+   */
   public static void init() {
     NeoForge.EVENT_BUS.addListener(INSTANCE::addDataPackListeners);
     NeoForge.EVENT_BUS.addListener(INSTANCE::onDatapackSync);
   }
 
-  /** GSON serializer for ingredients */
+
+  /**
+   * GSON serializer for ingredients
+   */
   private static class IngredientSerializer implements JsonSerializer<Ingredient>, JsonDeserializer<Ingredient> {
     @Override
     public Ingredient deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
@@ -215,8 +221,14 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener<Js
 
     @Override
     public JsonElement serialize(Ingredient ingredient, Type typeOfSrc, JsonSerializationContext context) {
-      return ingredient.getValues().unwrap()
-        .map(tag -> new JsonPrimitive("#" + tag.location()), list -> Ingredient.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, ingredient).getOrThrow(JsonParseException::new));
+      return ingredient.getValues().unwrap().map(tag -> new JsonPrimitive("#" + tag.location()), list -> Ingredient.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, ingredient).getOrThrow(JsonParseException::new));
     }
+  }
+
+  /**
+   * List of all slots in order
+   */
+  public List<StationSlotLayout> getSortedSlots() {
+    return this.sortedSlots;
   }
 }

@@ -1,9 +1,7 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
-
 import com.google.common.collect.Streams;
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -19,7 +17,6 @@ import slimeknights.tconstruct.library.json.TinkerLoadables;
 import slimeknights.tconstruct.library.json.field.MergingListField;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingContainer.OreRateType;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -28,15 +25,10 @@ import java.util.stream.Stream;
  * Extension of melting recipe to boost results of ores
  */
 public class OreMeltingRecipe extends MeltingRecipe {
-  public static final RecordLoadable<OreMeltingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, INPUT, OUTPUT, TEMPERATURE, TIME, BYPRODUCTS,
-    TinkerLoadables.ORE_RATE_TYPE.requiredField("rate", OreMeltingRecipe::getOreType),
-    new MergingListField<>(TinkerLoadables.ORE_RATE_TYPE.defaultField("rate", OreRateType.DEFAULT, Function.identity()), "byproducts", r -> r.byproductTypes),
-    OreMeltingRecipe::new);
-
-  @Getter
+  public static final RecordLoadable<OreMeltingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, INPUT, OUTPUT, TEMPERATURE, TIME, BYPRODUCTS, TinkerLoadables.ORE_RATE_TYPE.requiredField("rate", OreMeltingRecipe::getOreType), new MergingListField<>(TinkerLoadables.ORE_RATE_TYPE.defaultField("rate", OreRateType.DEFAULT, Function.identity()), "byproducts", r -> r.byproductTypes), OreMeltingRecipe::new);
   private final OreRateType oreType;
   private final List<OreRateType> byproductTypes;
+
   protected OreMeltingRecipe(Identifier id, String group, Ingredient input, FluidOutput output, int temperature, int time, List<FluidOutput> byproducts, OreRateType oreType, List<OreRateType> byproductTypes) {
     super(id, group, input, output, temperature, time, byproducts);
     this.oreType = oreType;
@@ -59,10 +51,7 @@ public class OreMeltingRecipe extends MeltingRecipe {
   @Override
   public List<List<FluidStack>> getOutputWithByproducts() {
     if (outputWithByproducts == null) {
-      outputWithByproducts = Stream.concat(
-        Stream.of(output).map(output -> Config.COMMON.foundryOreRate.applyOreBoost(oreType, output.get(), false)),
-        Streams.zip(byproducts.stream(), byproductTypes.stream(), (byproduct, rate) -> Config.COMMON.foundryByproductRate.applyOreBoost(rate.orElse(oreType), byproduct.get(), false))
-      ).map(List::of).toList();
+      outputWithByproducts = Stream.concat(Stream.of(output).map(output -> Config.COMMON.foundryOreRate.applyOreBoost(oreType, output.get(), false)), Streams.zip(byproducts.stream(), byproductTypes.stream(), (byproduct, rate) -> Config.COMMON.foundryByproductRate.applyOreBoost(rate.orElse(oreType), byproduct.get(), false))).map(List::of).toList();
     }
     return outputWithByproducts;
   }
@@ -70,5 +59,9 @@ public class OreMeltingRecipe extends MeltingRecipe {
   @Override
   public RecipeSerializer<? extends Recipe<IMeltingContainer>> getSerializer() {
     return TinkerSmeltery.oreMeltingSerializer.get();
+  }
+
+  public OreRateType getOreType() {
+    return this.oreType;
   }
 }

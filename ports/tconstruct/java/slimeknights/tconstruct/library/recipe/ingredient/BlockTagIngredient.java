@@ -2,7 +2,6 @@ package slimeknights.tconstruct.library.recipe.ingredient;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -18,18 +17,17 @@ import com.wildminds.port.neoforged.neoforge.common.crafting.ICustomIngredient;
 import com.wildminds.port.neoforged.neoforge.common.crafting.IngredientType;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.TConstruct;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** Item ingredient matching items with a block form in the given tag */
-@RequiredArgsConstructor
+/**
+ * Item ingredient matching items with a block form in the given tag
+ */
 public class BlockTagIngredient implements ICustomIngredient {
   public static final Identifier ID = TConstruct.getResource("block_tag");
   public static final IngredientType<BlockTagIngredient> TYPE = LegacyIngredientType.of(BlockTagIngredient::parse, BlockTagIngredient::toJson);
-
   private final TagKey<Block> tag;
   @Nullable
   private List<Holder<Item>> matchingItems;
@@ -69,12 +67,7 @@ public class BlockTagIngredient implements ICustomIngredient {
 
   @Override
   public SlotDisplay display() {
-    return new SlotDisplay.Composite(getMatchingItems().stream()
-      .map(Holder::value)
-      .map(ItemStack::new)
-      .filter(stack -> !stack.isEmpty())
-      .map(stack -> (SlotDisplay)new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(stack)))
-      .toList());
+    return new SlotDisplay.Composite(getMatchingItems().stream().map(Holder::value).map(ItemStack::new).filter(stack -> !stack.isEmpty()).map(stack -> (SlotDisplay) new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(stack))).toList());
   }
 
   @Override
@@ -89,11 +82,17 @@ public class BlockTagIngredient implements ICustomIngredient {
     return json;
   }
 
+
   public enum Serializer {
     INSTANCE;
     public static final Identifier ID = BlockTagIngredient.ID;
+
     public Ingredient parse(JsonObject json) {
       return BlockTagIngredient.parse(json).toVanilla();
     }
+  }
+
+  public BlockTagIngredient(final TagKey<Block> tag) {
+    this.tag = tag;
   }
 }

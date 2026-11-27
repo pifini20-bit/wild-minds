@@ -1,10 +1,5 @@
 package slimeknights.tconstruct.tools.modules.armor;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -42,7 +37,6 @@ import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
@@ -63,18 +57,14 @@ import java.util.function.Supplier;
  */
 public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> dataKey, Attribute attribute, UUID uuid, Operation operation, LevelingValue amount, ModifierCondition<IToolStackView> condition) implements ModifierModule, EquipmentChangeModifierHook, TooltipModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<GoldenAttributeModule>defaultHooks(ModifierHooks.EQUIPMENT_CHANGE, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<GoldenAttributeModule> LOADER = RecordLoadable.create(
-    new AttributeUniqueField<>(GoldenAttributeModule::unique),
-    ContextKey.ID.mappedField((id, error) -> TinkerDataKey.<TotalGold>of(id.withSuffix("_key"))),
-    Loadables.ATTRIBUTE.requiredField("attribute", GoldenAttributeModule::attribute),
-    TinkerLoadables.OPERATION.requiredField("operation", GoldenAttributeModule::operation),
-    LevelingValue.LOADABLE.directField(GoldenAttributeModule::amount),
-    ModifierCondition.TOOL_FIELD,
-    GoldenAttributeModule::new);
+  public static final RecordLoadable<GoldenAttributeModule> LOADER = RecordLoadable.create(new AttributeUniqueField<>(GoldenAttributeModule::unique), ContextKey.ID.mappedField((id, error) -> TinkerDataKey.<TotalGold>of(id.withSuffix("_key"))), Loadables.ATTRIBUTE.requiredField("attribute", GoldenAttributeModule::attribute), TinkerLoadables.OPERATION.requiredField("operation", GoldenAttributeModule::operation), LevelingValue.LOADABLE.directField(GoldenAttributeModule::amount), ModifierCondition.TOOL_FIELD, GoldenAttributeModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder(Attribute, Operation)} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder(Attribute, Operation)}
+   */
   @Internal
-  public GoldenAttributeModule {}
+  public GoldenAttributeModule {
+  }
 
   private GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> dataKey, Attribute attribute, Operation operation, LevelingValue amount, ModifierCondition<IToolStackView> condition) {
     this(unique, dataKey, attribute, UUID.nameUUIDFromBytes(unique.getBytes()), operation, amount, condition);
@@ -90,18 +80,24 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     return DEFAULT_HOOKS;
   }
 
-  /** Identifier of the attribute modifier this module adds */
+  /**
+   * Identifier of the attribute modifier this module adds
+   */
   private Identifier modifierId() {
     return Identifier.fromNamespaceAndPath("tconstruct", "attribute/" + uuid);
   }
 
-  /** Gets the attribute instance on the entity, or null if the entity lacks the attribute */
+  /**
+   * Gets the attribute instance on the entity, or null if the entity lacks the attribute
+   */
   @Nullable
   private AttributeInstance getInstance(LivingEntity living) {
     return living.getAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
   }
 
-  /** Checks that health is not over max */
+  /**
+   * Checks that health is not over max
+   */
   private void checkHealth(LivingEntity living, AttributeInstance instance) {
     if (attribute == Attributes.MAX_HEALTH.value()) {
       float newMax = (float) instance.getValue();
@@ -111,7 +107,9 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     }
   }
 
-  /** Updates the attribute on the given entity */
+  /**
+   * Updates the attribute on the given entity
+   */
   private void updateAttribute(LivingEntity living, int totalGold) {
     AttributeInstance instance = getInstance(living);
     if (instance != null) {
@@ -124,7 +122,9 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     }
   }
 
-  /** Humanoid armor slot check. 26.1 also calls body, saddle and animal armor slots armor, and their index collides with the feet. */
+  /**
+   * Humanoid armor slot check. 26.1 also calls body, saddle and animal armor slots armor, and their index collides with the feet.
+   */
   private static boolean isHumanoidArmor(EquipmentSlot slot) {
     return slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
   }
@@ -201,10 +201,10 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     }
   }
 
-
   /* Utilities */
-
-  /** Checks if the entity has gold in the given slot */
+  /**
+   * Checks if the entity has gold in the given slot
+   */
   public static boolean hasGold(EquipmentChangeContext context, EquipmentSlot slotType) {
     IToolStackView tool = context.getToolInSlot(slotType);
     if (tool != null) {
@@ -215,11 +215,15 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     }
   }
 
-  /** Tracker to count how many slots contain gold */
+
+  /**
+   * Tracker to count how many slots contain gold
+   */
   public static class TotalGold {
     private final boolean[] hasGold = new boolean[4];
-    /** Number of humanoid armor slots holding a piece that makes piglins neutral */
-    @Getter
+    /**
+     * Number of humanoid armor slots holding a piece that makes piglins neutral
+     */
     private int totalGold = 0;
 
     /**
@@ -244,7 +248,9 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
       return false;
     }
 
-    /** Initializes the gold data */
+    /**
+     * Initializes the gold data
+     */
     public void initialize(EquipmentChangeContext context) {
       totalGold = 0;
       for (EquipmentSlot slotType : ModifiableArmorMaterial.ARMOR_SLOTS) {
@@ -255,12 +261,19 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
         }
       }
     }
+
+    /**
+     * Number of humanoid armor slots holding a piece that makes piglins neutral
+     */
+    public int getTotalGold() {
+      return this.totalGold;
+    }
   }
 
-
   /* Builder */
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder(Attribute attribute, Operation operation) {
     return new Builder(attribute, operation);
   }
@@ -269,9 +282,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     return new Builder(attribute.get(), operation);
   }
 
-  @Setter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<GoldenAttributeModule> {
     protected final Attribute attribute;
     protected final Operation operation;
@@ -280,6 +291,19 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     @Override
     public GoldenAttributeModule amount(float flat, float eachLevel) {
       return new GoldenAttributeModule(unique, TConstruct.createKey("datagen"), attribute, operation, new LevelingValue(flat, eachLevel), condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public GoldenAttributeModule.Builder unique(final String unique) {
+      this.unique = unique;
+      return this;
+    }
+
+    protected Builder(final Attribute attribute, final Operation operation) {
+      this.attribute = attribute;
+      this.operation = operation;
     }
   }
 }

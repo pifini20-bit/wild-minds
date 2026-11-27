@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei.melting;
 
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -17,15 +16,14 @@ import slimeknights.tconstruct.library.recipe.melting.MeltingRecipe;
 import slimeknights.tconstruct.plugin.jei.AlloyRecipeCategory;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import java.util.function.Function;
 
-/** Extension of melting for byproducts, but ditchs solid fuels */
+/**
+ * Extension of melting for byproducts, but ditchs solid fuels
+ */
 public class FoundryCategory extends AbstractMeltingCategory {
   private static final Component TITLE = TConstruct.makeTranslation("jei", "foundry.title");
-
-  @Getter
   private final IDrawable icon;
 
   public FoundryCategory(IGuiHelper helper) {
@@ -47,14 +45,13 @@ public class FoundryCategory extends AbstractMeltingCategory {
   public void setRecipe(IRecipeLayoutBuilder builder, MeltingRecipe recipe, IFocusGroup focuses) {
     // input
     builder.addSlot(RecipeIngredientRole.INPUT, 24, 18).addItemStacks(MaterialRecipeCache.getDisplayItems(recipe.getInput()));
-
     // output fluid
     AlloyRecipeCategory.drawVariableFluids(builder, RecipeIngredientRole.OUTPUT, 96, 4, 32, 32, recipe.getOutputWithByproducts(), FluidValues.METAL_BLOCK, Function.identity(), list -> MeltingFluidCallback.INSTANCE);
-
     // fuel
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4)
-           .addRichTooltipCallback(FUEL_TOOLTIP)
-           .setFluidRenderer(1, false, 12, 32)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(1, false, 12, 32).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

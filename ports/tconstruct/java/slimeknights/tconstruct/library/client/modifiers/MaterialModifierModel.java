@@ -1,9 +1,6 @@
 package slimeknights.tconstruct.library.client.modifiers;
 
 import com.mojang.math.Transformation;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -21,7 +18,6 @@ import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.function.Consumer;
@@ -31,14 +27,14 @@ import java.util.function.Function;
  * Model for a modifier that has variants based on a material
  * TODO 1.21: move to {@link slimeknights.tconstruct.library.modifiers.modules}
  */
-@Getter
-@Accessors(fluent = true)
-@RequiredArgsConstructor
 public class MaterialModifierModel implements SimpleModifierModel {
   public static final RecordLoadable<MaterialModifierModel> LOADER = SimpleModifierModel.loader(MaterialModifierModel::new);
-  /** Fetches relevant material textures after checking if the texture exists */
+
+  /**
+   * Fetches relevant material textures after checking if the texture exists
+   */
   @Nullable
-  private static Material stitchMaterialTextures(Function<String,Material> textureGetter) {
+  private static Material stitchMaterialTextures(Function<String, Material> textureGetter) {
     Material baseTexture = textureGetter.apply("");
     if (baseTexture != null) {
       for (MaterialRenderInfo info : MaterialRenderInfoLoader.INSTANCE.getAllRenderInfos()) {
@@ -54,7 +50,9 @@ public class MaterialModifierModel implements SimpleModifierModel {
     return baseTexture;
   }
 
-  /** @deprecated legacy system, use {@link #LOADER} */
+  /**
+   * @deprecated legacy system, use {@link #LOADER}
+   */
   @Deprecated
   public static final IUnbakedModifierModel UNBAKED_INSTANCE = (smallGetter, largeGetter) -> {
     Material smallTexture = stitchMaterialTextures(smallGetter);
@@ -64,7 +62,6 @@ public class MaterialModifierModel implements SimpleModifierModel {
     }
     return null;
   };
-
   @Nullable
   private final Material small;
   @Nullable
@@ -103,7 +100,7 @@ public class MaterialModifierModel implements SimpleModifierModel {
   }
 
   @Override
-  public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
     Material texture = isLarge ? large : small;
     if (texture != null) {
       MaterialVariantId material = getMaterial(tool, modifier.getModifier());
@@ -113,6 +110,25 @@ public class MaterialModifierModel implements SimpleModifierModel {
     }
   }
 
-  /** Data class to cache a oateirla texture */
-  private record CacheKey(ModifierId modifier, String material) {}
+
+  /**
+   * Data class to cache a oateirla texture
+   */
+  private record CacheKey(ModifierId modifier, String material) {
+  }
+
+  @Nullable
+  public Material small() {
+    return this.small;
+  }
+
+  @Nullable
+  public Material large() {
+    return this.large;
+  }
+
+  public MaterialModifierModel(@Nullable final Material small, @Nullable final Material large) {
+    this.small = small;
+    this.large = large;
+  }
 }

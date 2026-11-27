@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.modifiers;
 
 import org.joml.Matrix3x2fStack;
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -36,7 +35,6 @@ import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.item.CreativeSlotItem;
-
 import javax.annotation.Nullable;
 import java.awt.Color;
 import java.util.ArrayList;
@@ -49,22 +47,19 @@ import java.util.function.Function;
 public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierRecipe> {
   protected static final Identifier BACKGROUND_LOC = TConstruct.getResource("textures/gui/jei/tinker_station.png");
   private static final Component TITLE = TConstruct.makeTranslation("jei", "modifiers.title");
-
   // translation
   private static final List<Component> TEXT_INCREMENTAL = Collections.singletonList(TConstruct.makeTranslation("jei", "modifiers.incremental"));
   private static final String KEY_MIN = TConstruct.makeTranslationKey("jei", "modifiers.level.min");
   private static final String KEY_MAX = TConstruct.makeTranslationKey("jei", "modifiers.level.max");
   private static final String KEY_RANGE = TConstruct.makeTranslationKey("jei", "modifiers.level.range");
   private static final String KEY_EXACT = TConstruct.makeTranslationKey("jei", "modifiers.level.exact");
-
   private final ModifierIngredientRenderer modifierRenderer = new ModifierIngredientRenderer(124, 10);
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
-  private final IDrawable requirements, incremental;
+  private final IDrawable requirements;
+  private final IDrawable incremental;
   private final IDrawable[] slotIcons;
+
   public ModifierRecipeCategory(IGuiHelper helper) {
     this.background = helper.createDrawable(BACKGROUND_LOC, 0, 0, 128, 77);
     this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, CreativeSlotItem.withSlot(new ItemStack(TinkerModifiers.creativeSlotItem), SlotType.UPGRADE));
@@ -97,7 +92,9 @@ public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierR
     return TITLE;
   }
 
-  /** Draws a single slot icon */
+  /**
+   * Draws a single slot icon
+   */
   private void drawSlot(GuiGraphicsExtractor graphics, IDisplayModifierRecipe recipe, int slot, int x, int y) {
     List<ItemStack> stacks = recipe.getDisplayItems(slot);
     if (stacks.isEmpty()) {
@@ -108,12 +105,11 @@ public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierR
 
   @Override
   public void draw(IDisplayModifierRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
-    drawSlot(graphics, recipe, 0,  2, 32);
+    drawSlot(graphics, recipe, 0, 2, 32);
     drawSlot(graphics, recipe, 1, 24, 14);
     drawSlot(graphics, recipe, 2, 46, 32);
     drawSlot(graphics, recipe, 3, 42, 57);
-    drawSlot(graphics, recipe, 4,  6, 57);
-
+    drawSlot(graphics, recipe, 4, 6, 57);
     // draw info icons
     ModifierEntry result = recipe.getDisplayResult();
     if (result.getHook(ModifierHooks.REQUIREMENTS).requirementsError(result) != null) {
@@ -122,7 +118,6 @@ public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierR
     if (recipe.isIncremental()) {
       incremental.draw(graphics, 83, 59);
     }
-
     // draw level requirements
     Component levelText = null;
     Component variant = recipe.getVariant();
@@ -150,7 +145,6 @@ public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierR
       Font fontRenderer = Minecraft.getInstance().font;
       graphics.text(fontRenderer, levelText, 86 - fontRenderer.width(levelText) / 2, 16, Color.GRAY.getRGB(), false);
     }
-
     // draw slotless icon if needed. Slots are handled by ingredient renderer.
     SlotCount slots = recipe.getSlots();
     if (slots == null) {
@@ -187,28 +181,22 @@ public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierR
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, IDisplayModifierRecipe recipe, IFocusGroup focuses) {
     // inputs
-    builder.addSlot(RecipeIngredientRole.INPUT,  3, 33).addItemStacks(recipe.getDisplayItems(0));
+    builder.addSlot(RecipeIngredientRole.INPUT, 3, 33).addItemStacks(recipe.getDisplayItems(0));
     builder.addSlot(RecipeIngredientRole.INPUT, 25, 15).addItemStacks(recipe.getDisplayItems(1));
     builder.addSlot(RecipeIngredientRole.INPUT, 47, 33).addItemStacks(recipe.getDisplayItems(2));
     builder.addSlot(RecipeIngredientRole.INPUT, 43, 58).addItemStacks(recipe.getDisplayItems(3));
-    builder.addSlot(RecipeIngredientRole.INPUT,  7, 58).addItemStacks(recipe.getDisplayItems(4));
-
+    builder.addSlot(RecipeIngredientRole.INPUT, 7, 58).addItemStacks(recipe.getDisplayItems(4));
     // modifiers
-    builder.addSlot(RecipeIngredientRole.OUTPUT, 3, 3)
-           .setCustomRenderer(TConstructJEIConstants.MODIFIER_TYPE, modifierRenderer)
-           .addIngredient(TConstructJEIConstants.MODIFIER_TYPE, recipe.getDisplayResult());
-
+    builder.addSlot(RecipeIngredientRole.OUTPUT, 3, 3).setCustomRenderer(TConstructJEIConstants.MODIFIER_TYPE, modifierRenderer).addIngredient(TConstructJEIConstants.MODIFIER_TYPE, recipe.getDisplayResult());
     // tool
     List<ItemStack> toolWithoutModifier = recipe.getToolWithoutModifier();
     List<ItemStack> toolWithModifier = recipe.getToolWithModifier();
-
     // hack: if a single part tool is in the recipe, add variants of it as invisible ingredients
     for (ItemStack stack : toolWithoutModifier) {
       if (stack.is(TinkerTags.Items.SINGLEPART_TOOL) && stack.getItem() instanceof IModifiable modifiable) {
         builder.addInvisibleIngredients(RecipeIngredientRole.CRAFTING_STATION).addItemStacks(getLookupTools(modifiable));
       }
     }
-
     // JEI is currently being dumb and using ingredient subtypes within recipe focuses
     // we use a more strict subtype for tools in ingredients so they all show in JEI, but do not care in recipes
     // thus, manually handle the focuses
@@ -228,15 +216,12 @@ public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierR
         }
       }
     }
-    builder.addSlot(RecipeIngredientRole.CRAFTING_STATION,  25, 38).addItemStacks(toolWithoutModifier);
+    builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 25, 38).addItemStacks(toolWithoutModifier);
     builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 105, 34).addItemStacks(toolWithModifier);
-
     // modifier slots
     SlotCount slots = recipe.getSlots();
     if (slots != null) {
-      builder.addSlot(RecipeIngredientRole.INPUT, 102, 58)
-        .setCustomRenderer(TConstructJEIConstants.SLOT_TYPE, SlotIngredientRenderer.INPUT)
-        .addIngredient(TConstructJEIConstants.SLOT_TYPE, recipe.getSlots());
+      builder.addSlot(RecipeIngredientRole.INPUT, 102, 58).setCustomRenderer(TConstructJEIConstants.SLOT_TYPE, SlotIngredientRenderer.INPUT).addIngredient(TConstructJEIConstants.SLOT_TYPE, recipe.getSlots());
     }
     // result slots is determined based on the volatile data hook. Its a bit of a heuristic, but is good enough for our usecases
     builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addIngredients(TConstructJEIConstants.SLOT_TYPE, recipe.getResultSlots());
@@ -248,26 +233,41 @@ public class ModifierRecipeCategory implements IRecipeCategory<IDisplayModifierR
     return recipe.getRecipeId();
   }
 
-
   /* Single part tools hack */
-  /** Cache of each list of lookup items for each tool */
-  private static final Map<IModifiable,List<ItemStack>> LOOKUP_CACHE = new ConcurrentHashMap<>();
-  /** Function to compute lookup items for each tool */
-  private static final Function<IModifiable,List<ItemStack>> LOOKUP_GETTER = modifiable -> {
+  /**
+   * Cache of each list of lookup items for each tool
+   */
+  private static final Map<IModifiable, List<ItemStack>> LOOKUP_CACHE = new ConcurrentHashMap<>();
+  /**
+   * Function to compute lookup items for each tool
+   */
+  private static final Function<IModifiable, List<ItemStack>> LOOKUP_GETTER = modifiable -> {
     List<ItemStack> variants = new ArrayList<>();
     // TODO: for double part tools (e.g. travelers), this does leave out a lot of materials. But the size of options will quicky explode. Worth fixing?
     ToolBuildHandler.addVariants(variants::add, modifiable, "");
     return variants;
   };
 
-  /** Gets the tools for lookup for single part tools */
+  /**
+   * Gets the tools for lookup for single part tools
+   */
   private static List<ItemStack> getLookupTools(IModifiable modifiable) {
     return LOOKUP_CACHE.computeIfAbsent(modifiable, LOOKUP_GETTER);
   }
 
-  /** TODO 1.21: rename to be more appropiate */
+  /**
+   * TODO 1.21: rename to be more appropiate
+   */
   @Internal
   public static void clearSlimeskullCache() {
     LOOKUP_CACHE.clear();
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.entity;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
@@ -37,24 +35,35 @@ import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.data.ModifierIds;
-
 import javax.annotation.Nullable;
 
-/** Custom implementation of {@link net.minecraft.world.entity.projectile.SmallFireball} for the sake of modifiers. */
+/**
+ * Custom implementation of {@link net.minecraft.world.entity.projectile.SmallFireball} for the sake of modifiers.
+ */
 public class CustomFireball extends Fireball implements ProjectileWithPower {
-  /** Damage type to deal from this projectile */
+  /**
+   * Damage type to deal from this projectile
+   */
   private ResourceKey<DamageType> damageType = DamageTypes.FIREBALL;
-  /** Damage type to deal when enderference is targeting a teleporting mob */
+  /**
+   * Damage type to deal when enderference is targeting a teleporting mob
+   */
   private ResourceKey<DamageType> enderferenceType = DamageTypes.ON_FIRE;
-  /** Amount of damage to deal */
-  @Getter @Setter
-  private float power = 2.5f;
-  /** Damage multiplier on power. Separate from power for the sake of conditional power modules. */
-  @Setter
-  private float damageMultiplier = 2f;
-  /** Remaining wall bounces. Slimeballs always start with one. */
+  /**
+   * Amount of damage to deal
+   */
+  private float power = 2.5F;
+  /**
+   * Damage multiplier on power. Separate from power for the sake of conditional power modules.
+   */
+  private float damageMultiplier = 2.0F;
+  /**
+   * Remaining wall bounces. Slimeballs always start with one.
+   */
   private int remainingBounces = 1;
-  /** Tick we last bounced, so impact + onHit do not consume two bounces. */
+  /**
+   * Tick we last bounced, so impact + onHit do not consume two bounces.
+   */
   private int lastBounceTick = Integer.MIN_VALUE;
   /**
    * 1.20-style xPower/yPower/zPower: acceleration stays on the original heading after bounce,
@@ -74,16 +83,15 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
     super(TinkerModifiers.fireball.get(), x, y, z, new Vec3(xOffset, yOffset, zOffset), pLevel);
   }
 
-
   /* Behavior */
-
   @Override
   protected boolean shouldBurn() {
     return false;
   }
 
   @Override
-  protected @Nullable ParticleOptions getTrailParticle() {
+  @Nullable
+  protected ParticleOptions getTrailParticle() {
     return null;
   }
 
@@ -101,10 +109,10 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
     return super.getTypeName();
   }
 
-
   /* Hitting */
-
-  /** Sets the damage type on this projectile */
+  /**
+   * Sets the damage type on this projectile
+   */
   public void setDamageType(ResourceKey<DamageType> damageType, ResourceKey<DamageType> enderferenceType) {
     this.damageType = damageType;
     this.enderferenceType = enderferenceType;
@@ -118,7 +126,6 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   @Override
   protected void onHitEntity(EntityHitResult hit) {
     super.onHitEntity(hit);
-
     // based on SmallFireball, uses custom damage type and power though
     if (!this.level().isClientSide()) {
       Entity target = hit.getEntity();
@@ -153,7 +160,7 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
     if (direction.lengthSqr() < 1.0E-8) {
       direction = new Vec3(0, 0, 1);
     }
-    double accel = 0.1 * Math.max(velocity, 0.01f);
+    double accel = 0.1 * Math.max(velocity, 0.01F);
     flightAcceleration = direction.normalize().scale(accel);
     accelerationPower = 0.0;
     setDeltaMovement(Vec3.ZERO);
@@ -184,18 +191,17 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
     if (remainingBounces <= 0) {
       return false;
     }
-
     Vec3 motion = getDeltaMovement();
     Axis axis = hit.getDirection().getAxis();
     double amount = axis.choose(motion.x, motion.y, motion.z);
     lastBounceTick = tickCount;
     remainingBounces--;
-    motion = motion.scale(0.9f).with(axis, amount * -1f);
+    motion = motion.scale(0.9F).with(axis, amount * -1.0F);
     setDeltaMovement(motion);
     Vec3 normal = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
     setPos(position().add(normal.scale(0.1)));
-    setYRot((float)(Mth.atan2(motion.x, motion.z) * (180 / Math.PI)));
-    setXRot((float)(Mth.atan2(motion.y, motion.horizontalDistance()) * (180 / Math.PI)));
+    setYRot((float) (Mth.atan2(motion.x, motion.z) * (180 / Math.PI)));
+    setXRot((float) (Mth.atan2(motion.y, motion.horizontalDistance()) * (180 / Math.PI)));
     yRotO = getYRot();
     xRotO = getXRot();
     hurtMarked = true;
@@ -209,9 +215,7 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
     return true;
   }
 
-
   /* Despawn */
-
   @Override
   public void tick() {
     // 1.20 fireball: add fixed heading acceleration, then vanilla 0.95 drag. Do not accelerate along current velocity.
@@ -234,7 +238,6 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
       onBelowWorld();
     }
   }
-
 
   /* NBT */
   private static final String TAG_POWER = "damage_power"; // "power" is taken by the velocity
@@ -259,7 +262,9 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
     output.putDouble(TAG_ACCEL_Z, flightAcceleration.z);
   }
 
-  /** Parses the given damage type */
+  /**
+   * Parses the given damage type
+   */
   private static ResourceKey<DamageType> parseDamageType(String damageStr, ResourceKey<DamageType> fallback) {
     if (!damageStr.isEmpty()) {
       Identifier damageLoc = Identifier.tryParse(damageStr);
@@ -273,14 +278,32 @@ public class CustomFireball extends Fireball implements ProjectileWithPower {
   @Override
   protected void readAdditionalSaveData(ValueInput input) {
     super.readAdditionalSaveData(input);
-    power = input.getFloatOr(TAG_POWER, 2.5f);
-    damageMultiplier = input.getFloatOr(TAG_MULTIPLIER, 2f);
+    power = input.getFloatOr(TAG_POWER, 2.5F);
+    damageMultiplier = input.getFloatOr(TAG_MULTIPLIER, 2.0F);
     remainingBounces = input.getIntOr(TAG_BOUNCES, 1);
-    flightAcceleration = new Vec3(
-      input.getDoubleOr(TAG_ACCEL_X, 0),
-      input.getDoubleOr(TAG_ACCEL_Y, 0),
-      input.getDoubleOr(TAG_ACCEL_Z, 0));
+    flightAcceleration = new Vec3(input.getDoubleOr(TAG_ACCEL_X, 0), input.getDoubleOr(TAG_ACCEL_Y, 0), input.getDoubleOr(TAG_ACCEL_Z, 0));
     damageType = parseDamageType(input.getString(TAG_DAMAGE_TYPE).orElse(""), DamageTypes.FIREBALL);
     enderferenceType = parseDamageType(input.getString(TAG_ENDERFERENCE_TYPE).orElse(""), DamageTypes.ON_FIRE);
+  }
+
+  /**
+   * Amount of damage to deal
+   */
+  public float getPower() {
+    return this.power;
+  }
+
+  /**
+   * Amount of damage to deal
+   */
+  public void setPower(final float power) {
+    this.power = power;
+  }
+
+  /**
+   * Damage multiplier on power. Separate from power for the sake of conditional power modules.
+   */
+  public void setDamageMultiplier(final float damageMultiplier) {
+    this.damageMultiplier = damageMultiplier;
   }
 }

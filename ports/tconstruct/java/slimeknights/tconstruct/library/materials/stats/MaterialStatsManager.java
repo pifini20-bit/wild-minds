@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import lombok.Getter;
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
@@ -17,7 +15,6 @@ import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.Comparator;
@@ -41,22 +38,22 @@ import java.util.stream.Collectors;
  * The location inside datapacks is "materials/stats".
  * So if the material's mod name is "foobar", the location for your material's stats is "data/foobar/materials/stats".
  */
-@Log4j2
-public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,JsonObject>> {
+public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier, JsonObject>> {
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(MaterialStatsManager.class);
   public static final String FOLDER = "tinkering/materials/stats";
-
-  /** Runnable to run after loading material stats */
+  /**
+   * Runnable to run after loading material stats
+   */
   private final Runnable onLoaded;
-
   /**
    * This registry represents the known stats of the manager. Only known material types can be loaded.
    * Usually they're registered by the registry, when a new material stats type is registered.
    * It is not cleared on reload, since it does not represent loaded data. Think of it as a GSON type adapter.
    */
-  @Getter
   private final IdAwareComponentRegistry<MaterialStatType<?>> statTypes = new IdAwareComponentRegistry<>("Unknown Material Stat Type");
-
-  /** Final map of material ID to material stat ID to material stats */
+  /**
+   * Final map of material ID to material stat ID to material stats
+   */
   private Map<MaterialId, Map<MaterialStatsId, IMaterialStats>> materialToStatsPerType = Collections.emptyMap();
 
   public MaterialStatsManager(Runnable onLoaded) {
@@ -72,7 +69,9 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
     statTypes.register(type);
   }
 
-  /** Gets a lit of all material stat IDs */
+  /**
+   * Gets a lit of all material stat IDs
+   */
   public Collection<Identifier> getAllStatTypeIds() {
     return statTypes.getKeys();
   }
@@ -146,15 +145,7 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
    * @param materialStats  Material stats list
    */
   public void updateMaterialStatsFromServer(Map<MaterialId, Collection<IMaterialStats>> materialStats) {
-    this.materialToStatsPerType = materialStats.entrySet().stream()
-      .collect(Collectors.toMap(
-        Map.Entry::getKey,
-        entry -> entry.getValue().stream()
-          .collect(Collectors.toMap(
-            IMaterialStats::getIdentifier,
-            Function.identity()
-          )))
-      );
+    this.materialToStatsPerType = materialStats.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().stream().collect(Collectors.toMap(IMaterialStats::getIdentifier, Function.identity()))));
     onLoaded.run();
   }
 
@@ -163,7 +154,7 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
     JsonObject json = GsonHelper.convertToJsonObject(element, "material stats");
     JsonObject stats = GsonHelper.getAsJsonObject(json, "stats", new JsonObject());
     // instead of simply replacing the whole JSON object, merge the two together
-    for (Entry<String,JsonElement> entry : stats.entrySet()) {
+    for (Entry<String, JsonElement> entry : stats.entrySet()) {
       Identifier key = JsonHelper.parseIdentifier(entry.getKey(), "stats key");
       JsonElement valueElement = entry.getValue();
       if (valueElement.isJsonNull()) {
@@ -172,7 +163,7 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
         JsonObject value = GsonHelper.convertToJsonObject(valueElement, key.toString());
         JsonObject existing = builder.get(key);
         if (existing != null) {
-          for (Entry<String,JsonElement> jsonEntry : value.entrySet()) {
+          for (Entry<String, JsonElement> jsonEntry : value.entrySet()) {
             existing.add(jsonEntry.getKey(), jsonEntry.getValue());
           }
         } else {
@@ -183,18 +174,10 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
   }
 
   @Override
-  protected void finishLoad(Map<Identifier,Map<Identifier, JsonObject>> map, ResourceManager manager) {
+  protected void finishLoad(Map<Identifier, Map<Identifier, JsonObject>> map, ResourceManager manager) {
     // Take the final structure and actually load the different material stats. This drops all invalid stats
-    materialToStatsPerType = map.entrySet().stream()
-                                .collect(Collectors.toMap(
-                                  entry -> new MaterialId(entry.getKey()),
-                                  entry -> deserializeMaterialStatsFromContent(entry.getKey(), entry.getValue())));
-
-    log.debug("Loaded stats for materials:{}",
-              Util.toIndentedStringList(materialToStatsPerType.entrySet().stream()
-                .sorted(Entry.comparingByKey(java.util.Comparator.comparing(Object::toString)))
-                .map(entry -> String.format("%s - [%s]", entry.getKey(), entry.getValue().keySet().stream().sorted(Comparator.comparing(Object::toString)).map(Object::toString).collect(Collectors.joining(", "))))
-                .collect(Collectors.toList())));
+    materialToStatsPerType = map.entrySet().stream().collect(Collectors.toMap(entry -> new MaterialId(entry.getKey()), entry -> deserializeMaterialStatsFromContent(entry.getKey(), entry.getValue())));
+    log.debug("Loaded stats for materials:{}", Util.toIndentedStringList(materialToStatsPerType.entrySet().stream().sorted(Entry.comparingByKey(java.util.Comparator.comparing(Object::toString))).map(entry -> String.format("%s - [%s]", entry.getKey(), entry.getValue().keySet().stream().sorted(Comparator.comparing(Object::toString)).map(Object::toString).collect(Collectors.joining(", ")))).collect(Collectors.toList())));
     onLoaded.run();
   }
 
@@ -202,9 +185,7 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
   public void onResourceManagerReload(ResourceManager manager) {
     long time = System.nanoTime();
     super.onResourceManagerReload(manager);
-    log.info("{} stats loaded for {} materials in {} ms",
-             materialToStatsPerType.values().stream().mapToInt(Map::size).sum(),
-             materialToStatsPerType.size(), (System.nanoTime() - time) / 1000000f);
+    log.info("{} stats loaded for {} materials in {} ms", materialToStatsPerType.values().stream().mapToInt(Map::size).sum(), materialToStatsPerType.size(), (System.nanoTime() - time) / 1000000.0F);
   }
 
   /**
@@ -212,11 +193,7 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
    * @return  Packet object
    */
   public UpdateMaterialStatsPacket getUpdatePacket() {
-    Map<MaterialId, Collection<IMaterialStats>> networkPayload =
-      materialToStatsPerType.entrySet().stream()
-                            .collect(Collectors.toMap(
-                              Map.Entry::getKey,
-                              entry -> entry.getValue().values()));
+    Map<MaterialId, Collection<IMaterialStats>> networkPayload = materialToStatsPerType.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().values()));
     return new UpdateMaterialStatsPacket(networkPayload);
   }
 
@@ -236,20 +213,23 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<Identifier,J
       if (type == null) {
         try {
           boolean optional = GsonHelper.getAsBoolean(json, "optional", false);
-          log.log(optional ? Level.DEBUG : Level.ERROR, "Skipping unregistered material stat type '{}' for material '{}'. {}", statType, id, optional
-            ? "It was marked as optional, so it is likely disabled compatability."
-            : "This likely indicates a broken mod or datapack.");
+          log.log(optional ? Level.DEBUG : Level.ERROR, "Skipping unregistered material stat type \'{}\' for material \'{}\'. {}", statType, id, optional ? "It was marked as optional, so it is likely disabled compatability." : "This likely indicates a broken mod or datapack.");
         } catch (JsonSyntaxException e) {
-          log.error("Failed to parse optional status for missing stat type '{}' on material '{}'", statType, id, e);
+          log.error("Failed to parse optional status for missing stat type \'{}\' on material \'{}\'", statType, id, e);
         }
         continue;
       }
-      builder.put(statType, type.getLoadable().deserialize(json, TypedMapBuilder.builder()
-        .put(ContextKey.ID, id)
-        .put(ContextKey.DEBUG, "Material Stats for " + id)
-        .put(MaterialStatType.CONTEXT_KEY, type)
-        .build()));
+      builder.put(statType, type.getLoadable().deserialize(json, TypedMapBuilder.builder().put(ContextKey.ID, id).put(ContextKey.DEBUG, "Material Stats for " + id).put(MaterialStatType.CONTEXT_KEY, type).build()));
     }
     return builder.build();
+  }
+
+  /**
+   * This registry represents the known stats of the manager. Only known material types can be loaded.
+   * Usually they're registered by the registry, when a new material stats type is registered.
+   * It is not cleared on reload, since it does not represent loaded data. Think of it as a GSON type adapter.
+   */
+  public IdAwareComponentRegistry<MaterialStatType<?>> getStatTypes() {
+    return this.statTypes;
   }
 }

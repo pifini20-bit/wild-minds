@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.combat;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,7 +26,6 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
@@ -47,18 +42,14 @@ import java.util.function.Supplier;
  */
 public record MeleeAttributeModule(String unique, Attribute attribute, UUID uuid, Operation operation, LevelingValue amount, IJsonPredicate<LivingEntity> target, ModifierCondition<IToolStackView> condition) implements ModifierModule, MeleeHitModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MeleeAttributeModule>defaultHooks(ModifierHooks.MELEE_HIT);
-  public static final RecordLoadable<MeleeAttributeModule> LOADER = RecordLoadable.create(
-    new AttributeUniqueField<>(MeleeAttributeModule::unique),
-    Loadables.ATTRIBUTE.requiredField("attribute", MeleeAttributeModule::attribute),
-    TinkerLoadables.OPERATION.requiredField("operation", MeleeAttributeModule::operation),
-    LevelingValue.LOADABLE.directField(MeleeAttributeModule::amount),
-    LivingEntityPredicate.LOADER.defaultField("target", MeleeAttributeModule::target),
-    ModifierCondition.TOOL_FIELD,
-    MeleeAttributeModule::new);
+  public static final RecordLoadable<MeleeAttributeModule> LOADER = RecordLoadable.create(new AttributeUniqueField<>(MeleeAttributeModule::unique), Loadables.ATTRIBUTE.requiredField("attribute", MeleeAttributeModule::attribute), TinkerLoadables.OPERATION.requiredField("operation", MeleeAttributeModule::operation), LevelingValue.LOADABLE.directField(MeleeAttributeModule::amount), LivingEntityPredicate.LOADER.defaultField("target", MeleeAttributeModule::target), ModifierCondition.TOOL_FIELD, MeleeAttributeModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder(Attribute, Operation)} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder(Attribute, Operation)}
+   */
   @Internal
-  public MeleeAttributeModule {}
+  public MeleeAttributeModule {
+  }
 
   private MeleeAttributeModule(String unique, Attribute attribute, Operation operation, LevelingValue amount, IJsonPredicate<LivingEntity> target, ModifierCondition<IToolStackView> condition) {
     this(unique, attribute, UUID.nameUUIDFromBytes(unique.getBytes()), operation, amount, target, condition);
@@ -109,8 +100,9 @@ public record MeleeAttributeModule(String unique, Attribute attribute, UUID uuid
     return LOADER;
   }
 
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder(Attribute attribute, Operation operation) {
     return new Builder(attribute, operation);
   }
@@ -119,10 +111,8 @@ public record MeleeAttributeModule(String unique, Attribute attribute, UUID uuid
     return new Builder(attribute.get(), operation);
   }
 
-  @Setter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
-  public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<MeleeAttributeModule>  {
+
+  public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<MeleeAttributeModule> {
     protected final Attribute attribute;
     protected final Operation operation;
     protected String unique = "";
@@ -138,6 +128,27 @@ public record MeleeAttributeModule(String unique, Attribute attribute, UUID uuid
     @Override
     public MeleeAttributeModule amount(float flat, float eachLevel) {
       return new MeleeAttributeModule(unique, attribute, operation, new LevelingValue(flat, eachLevel), target, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeleeAttributeModule.Builder unique(final String unique) {
+      this.unique = unique;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeleeAttributeModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
+    }
+
+    protected Builder(final Attribute attribute, final Operation operation) {
+      this.attribute = attribute;
+      this.operation = operation;
     }
   }
 }

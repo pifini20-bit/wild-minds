@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.modifiers.traits.skull;
 
-import lombok.Getter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -29,7 +28,6 @@ import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.item.armor.ModifiableArmorItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.shared.TinkerAttributes;
-
 import javax.annotation.Nullable;
 
 /**
@@ -41,6 +39,7 @@ import javax.annotation.Nullable;
 @Deprecated
 public class ChrysophiliteModifier extends NoLevelsModifier implements EquipmentChangeModifierHook {
   public static final ComputableDataKey<TotalGold> TOTAL_GOLD = TConstruct.createKey("chrysophilite", TotalGold::new);
+
   public ChrysophiliteModifier() {
     NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, LivingDropsEvent.class, ChrysophiliteModifier::onLivingDrops);
   }
@@ -87,7 +86,9 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
     }
   }
 
-  /** Checks if the entity has gold in the given slot */
+  /**
+   * Checks if the entity has gold in the given slot
+   */
   public static boolean hasGold(EquipmentChangeContext context, EquipmentSlot slotType) {
     IToolStackView tool = context.getToolInSlot(slotType);
     if (tool != null) {
@@ -111,7 +112,9 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
     return 0;
   }
 
-  /** Gets the level of the older Java modifier data on an entity. Kept for reference; nothing sets that data since arthur.9. */
+  /**
+   * Gets the level of the older Java modifier data on an entity. Kept for reference; nothing sets that data since arthur.9.
+   */
   public static int getLegacyTotalGold(@Nullable Entity entity) {
     if (entity instanceof LivingEntity living) {
       TinkerDataCapability.Holder data = TinkerDataCapability.getData(living);
@@ -121,7 +124,9 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
     return 0;
   }
 
-  /** Checks if the given stack has the vanishing curse. */
+  /**
+   * Checks if the given stack has the vanishing curse.
+   */
   private static boolean hasVanishingCurse(LivingEntity target, ItemStack stack) {
     return EnchantmentHelper.getTagEnchantmentLevel(target.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE), stack) > 0;
   }
@@ -136,7 +141,7 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
     if (source != null) {
       int gold = getTotalGold(source.getEntity());
       if (gold > 0) {
-        float extraChance = 0.04f * gold;
+        float extraChance = 0.04F * gold;
         LivingEntity target = (LivingEntity) event.getEntity();
         // check each slot for gold
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -163,11 +168,15 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
     }
   }
 
-  /** Tracker to count how many slots contain gold */
+
+  /**
+   * Tracker to count how many slots contain gold
+   */
   public static class TotalGold {
     private final boolean[] hasGold = new boolean[4];
-    /** Gold value of the modifier, will be 1 for the modifier, and +1 for each golden armor piece */
-    @Getter
+    /**
+     * Gold value of the modifier, will be 1 for the modifier, and +1 for each golden armor piece
+     */
     private int totalGold = 0;
 
     /**
@@ -191,7 +200,9 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
       return false;
     }
 
-    /** Initializes the gold data */
+    /**
+     * Initializes the gold data
+     */
     public void initialize(EquipmentChangeContext context) {
       totalGold = 1;
       for (EquipmentSlot slotType : ModifiableArmorMaterial.ARMOR_SLOTS) {
@@ -201,6 +212,13 @@ public class ChrysophiliteModifier extends NoLevelsModifier implements Equipment
           totalGold++;
         }
       }
+    }
+
+    /**
+     * Gold value of the modifier, will be 1 for the modifier, and +1 for each golden armor piece
+     */
+    public int getTotalGold() {
+      return this.totalGold;
     }
   }
 }

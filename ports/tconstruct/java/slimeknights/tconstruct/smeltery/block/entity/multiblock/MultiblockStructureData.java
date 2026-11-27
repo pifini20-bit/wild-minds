@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.multiblock;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,7 +16,6 @@ import slimeknights.tconstruct.common.multiblock.IServantLogic;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
 import slimeknights.tconstruct.smeltery.block.component.SearedBlock;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.Set;
@@ -31,37 +29,41 @@ public class MultiblockStructureData {
   public static final String TAG_EXTRA_POS = "extra";
   public static final String TAG_MIN = "min";
   public static final String TAG_MAX = "max";
-
-  /** Smallest block position in the structure */
-  @Getter
+  /**
+   * Smallest block position in the structure
+   */
   private final BlockPos minPos;
-  /** Largest block position in the structure */
-  @Getter
+  /**
+   * Largest block position in the structure
+   */
   private final BlockPos maxPos;
-
-  /** Contains all positions not in the standard areas, typically inside */
+  /**
+   * Contains all positions not in the standard areas, typically inside
+   */
   protected final Set<BlockPos> extra;
-
-  /** Booleans to determine bound check parameters */
-  private final boolean hasCeiling, hasFrame, hasFloor;
-
+  /**
+   * Booleans to determine bound check parameters
+   */
+  private final boolean hasCeiling;
+  private final boolean hasFrame;
+  private final boolean hasFloor;
   /**
    * Smallest position inside the structure walls
    */
-  @Getter
   private final BlockPos minInside;
   /**
    * Largest position inside the structure walls
    */
-  @Getter
   private final BlockPos maxInside;
-
-  /** Inside sizes */
-  @Getter
-  private final int innerX, innerY, innerZ;
-
-  /** Bounding box representing the area inside the structure */
-  @Getter
+  /**
+   * Inside sizes
+   */
+  private final int innerX;
+  private final int innerY;
+  private final int innerZ;
+  /**
+   * Bounding box representing the area inside the structure
+   */
   private final AABB bounds;
 
   public MultiblockStructureData(BlockPos minPos, BlockPos maxPos, Set<BlockPos> extraPositons, boolean hasFloor, boolean hasFrame, boolean hasCeiling) {
@@ -71,7 +73,6 @@ public class MultiblockStructureData {
     this.hasFloor = hasFloor;
     this.hasFrame = hasFrame;
     this.hasCeiling = hasCeiling;
-
     // inner positions
     minInside = minPos.offset(1, hasFloor ? 1 : 0, 1);
     maxInside = maxPos.offset(-1, hasCeiling ? -1 : 0, -1);
@@ -89,8 +90,7 @@ public class MultiblockStructureData {
    * @return  True if within the positions
    */
   public static boolean isWithin(BlockPos pos, BlockPos min, BlockPos max) {
-    return pos.getX() >= min.getX() && pos.getY() >= min.getY() && pos.getZ() >= min.getZ()
-           && pos.getX() <= max.getX() && pos.getY() <= max.getY() && pos.getZ() <= max.getZ();
+    return pos.getX() >= min.getX() && pos.getY() >= min.getY() && pos.getZ() >= min.getZ() && pos.getX() <= max.getX() && pos.getY() <= max.getY() && pos.getZ() <= max.getZ();
   }
 
   /**
@@ -132,19 +132,16 @@ public class MultiblockStructureData {
       if (hasFrame) {
         return true;
       }
-
       // otherwise we have to count edges to make sure its not on a frame
       // frame is any blocks touching two edges
       int edges = 0;
       if (pos.getX() == minPos.getX() || pos.getX() == maxPos.getX()) edges++;
       if (pos.getZ() == minPos.getZ() || pos.getZ() == maxPos.getZ()) edges++;
-      if ((hasFloor && pos.getY() == minPos.getY()) ||
-          (hasCeiling && pos.getX() == maxPos.getX())) edges++;
+      if ((hasFloor && pos.getY() == minPos.getY()) || (hasCeiling && pos.getX() == maxPos.getX())) edges++;
       if (edges < 2) {
         return true;
       }
     }
-
     // inner blocks and frame blocks (no frame) can both be added
     // though note checking code does not currently support finding extra frame blocks
     return extra.contains(pos);
@@ -156,9 +153,7 @@ public class MultiblockStructureData {
    * @return  True if the position is exactly one block above the structure
    */
   public boolean isDirectlyAbove(BlockPos pos) {
-    return pos.getX() >= minPos.getX() && pos.getZ() >= minPos.getZ()
-           && pos.getX() <= maxPos.getX() && pos.getZ() <= maxPos.getZ()
-           && pos.getY() == maxPos.getY() + 1;
+    return pos.getX() >= minPos.getX() && pos.getZ() >= minPos.getZ() && pos.getX() <= maxPos.getX() && pos.getZ() <= maxPos.getZ() && pos.getY() == maxPos.getY() + 1;
   }
 
   /**
@@ -179,7 +174,9 @@ public class MultiblockStructureData {
     }
   }
 
-  /** Updates the master at the given position */
+  /**
+   * Updates the master at the given position
+   */
   private static void updateMaster(Level world, BlockPos pos, IMasterLogic master, boolean add) {
     // update the structure property first, this may add or remove the block entity
     BlockState state = world.getBlockState(pos);
@@ -187,8 +184,7 @@ public class MultiblockStructureData {
       world.setBlock(pos, state.setValue(SearedBlock.IN_STRUCTURE, add), Block.UPDATE_CLIENTS);
     }
     // if the BE is there, set its property
-    BlockEntityHelper.get(IServantLogic.class, world, pos).ifPresent(
-      add ? te -> te.setPotentialMaster(master) : te -> te.removeMaster(master));
+    BlockEntityHelper.get(IServantLogic.class, world, pos).ifPresent(add ? te -> te.setPotentialMaster(master) : te -> te.removeMaster(master));
   }
 
   /**
@@ -203,18 +199,14 @@ public class MultiblockStructureData {
     } else {
       shouldUpdate = pos -> !oldStructure.contains(pos);
     }
-
     Level world = master.getLevel();
     assert world != null;
-
-
     // assign master to each servant
     forEachContained(pos -> {
       if (shouldUpdate.test(pos) && world.hasChunkAt(pos)) {
         updateMaster(world, pos, master, true);
       }
     });
-
     // remove master from anything only in the old structure
     if (oldStructure != null) {
       oldStructure.forEachContained(pos -> {
@@ -276,5 +268,55 @@ public class MultiblockStructureData {
       list.add(BlockPosNbt.write(pos.subtract(basePos)));
     }
     return list;
+  }
+
+  /**
+   * Smallest block position in the structure
+   */
+  public BlockPos getMinPos() {
+    return this.minPos;
+  }
+
+  /**
+   * Largest block position in the structure
+   */
+  public BlockPos getMaxPos() {
+    return this.maxPos;
+  }
+
+  /**
+   * Smallest position inside the structure walls
+   */
+  public BlockPos getMinInside() {
+    return this.minInside;
+  }
+
+  /**
+   * Largest position inside the structure walls
+   */
+  public BlockPos getMaxInside() {
+    return this.maxInside;
+  }
+
+  /**
+   * Inside sizes
+   */
+  public int getInnerX() {
+    return this.innerX;
+  }
+
+  public int getInnerY() {
+    return this.innerY;
+  }
+
+  public int getInnerZ() {
+    return this.innerZ;
+  }
+
+  /**
+   * Bounding box representing the area inside the structure
+   */
+  public AABB getBounds() {
+    return this.bounds;
   }
 }

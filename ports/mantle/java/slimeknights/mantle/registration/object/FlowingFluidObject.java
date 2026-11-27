@@ -1,6 +1,5 @@
 package slimeknights.mantle.registration.object;
 
-import lombok.Getter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -8,8 +7,6 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
-
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
@@ -21,14 +18,18 @@ import java.util.function.Supplier;
  */
 @SuppressWarnings("WeakerAccess")
 public class FlowingFluidObject<F extends FlowingFluid> extends FluidObject<F> {
-  /** Tag in the mod namespace, exact match */
-  @Getter @Nonnull
+  /**
+   * Tag in the mod namespace, exact match
+   */
+  @Nonnull
   private final TagKey<Fluid> localTag;
   private final Supplier<? extends F> flowing;
   @Nullable
   private final Supplier<? extends LiquidBlock> block;
 
-  /** Main constructor */
+  /**
+   * Main constructor
+   */
   public FlowingFluidObject(Identifier id, @Nullable String tagName, Supplier<? extends FluidType> type, Supplier<? extends F> still, Supplier<? extends F> flowing, @Nullable Supplier<? extends LiquidBlock> block) {
     super(id, tagName, type, still);
     this.localTag = TagKey.create(Registries.FLUID, id);
@@ -65,12 +66,19 @@ public class FlowingFluidObject<F extends FlowingFluid> extends FluidObject<F> {
     return block.get();
   }
 
-
   /* Datagen helpers */
-
-  /** Gets the primary tag used for recipes with this object */
+  /**
+   * Gets the primary tag used for recipes with this object
+   */
   public TagKey<Fluid> getTag() {
     return commonTag != null ? commonTag : localTag;
   }
 
+  /**
+   * Tag in the mod namespace, exact match
+   */
+  @Nonnull
+  public TagKey<Fluid> getLocalTag() {
+    return this.localTag;
+  }
 }

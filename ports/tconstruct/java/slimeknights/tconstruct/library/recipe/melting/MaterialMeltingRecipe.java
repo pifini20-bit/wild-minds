@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
-
-import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.resources.Identifier;
@@ -21,7 +19,6 @@ import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.casting.material.MaterialCastingLookup;
 import slimeknights.tconstruct.library.recipe.ingredient.MaterialIngredient;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,15 +27,7 @@ import java.util.stream.Collectors;
  * Recipe to melt all castable tool parts of a given material
  */
 public class MaterialMeltingRecipe implements IMeltingRecipe, IMultiRecipe<MeltingRecipe> {
-  public static final RecordLoadable<MaterialMeltingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    MaterialVariantId.LOADABLE.requiredField("input", r -> r.input.getVariant()),
-    IntLoadable.FROM_ONE.requiredField("temperature", r -> r.temperature),
-    FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.result),
-    FluidOutput.Loadable.REQUIRED.list(0).defaultField("byproducts", List.of(), false, r -> r.byproducts),
-    MaterialMeltingRecipe::new);
-
-  @Getter
+  public static final RecordLoadable<MaterialMeltingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), MaterialVariantId.LOADABLE.requiredField("input", r -> r.input.getVariant()), IntLoadable.FROM_ONE.requiredField("temperature", r -> r.temperature), FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.result), FluidOutput.Loadable.REQUIRED.list(0).defaultField("byproducts", List.of(), false, r -> r.byproducts), MaterialMeltingRecipe::new);
   private final Identifier id;
   private final MaterialVariant input;
   private final int temperature;
@@ -53,7 +42,9 @@ public class MaterialMeltingRecipe implements IMeltingRecipe, IMultiRecipe<Melti
     this.byproducts = byproducts;
   }
 
-  /** @deprecated use {@link #MaterialMeltingRecipe(Identifier,MaterialVariantId,int,FluidOutput,List)} */
+  /**
+   * @deprecated use {@link #MaterialMeltingRecipe(Identifier,MaterialVariantId,int,FluidOutput,List)}
+   */
   @Deprecated(forRemoval = true)
   public MaterialMeltingRecipe(Identifier id, MaterialVariantId input, int temperature, FluidOutput result) {
     this(id, input, temperature, result, List.of());
@@ -103,7 +94,6 @@ public class MaterialMeltingRecipe implements IMeltingRecipe, IMultiRecipe<Melti
     return TinkerSmeltery.materialMeltingSerializer.get();
   }
 
-
   /* JEI display */
   private List<MeltingRecipe> multiRecipes = null;
   private long displayRevision = -1;
@@ -121,26 +111,27 @@ public class MaterialMeltingRecipe implements IMeltingRecipe, IMultiRecipe<Melti
       } else {
         // 1 recipe for each part
         MaterialVariantId inputId = input.getVariant();
-        multiRecipes = MaterialCastingLookup
-          .getAllItemCosts().stream()
-          .filter(entry -> entry.getKey().canUseMaterial(inputId.getMaterialId()))
-          .map(entry -> {
-            FluidOutput output = this.result;
-            List<FluidOutput> byproducts = this.byproducts;
-            int cost = entry.getIntValue();
-            // if the part cost is 1, can skip messing with the output size
-            if (cost != 1) {
-              output = FluidOutput.fromStack(output.get().copyWithAmount(output.getAmount() * cost));
-              // skip streaming the byproducts if empty
-              if (!byproducts.isEmpty()) {
-                byproducts = byproducts.stream().map(fluid -> FluidOutput.fromStack(fluid.get().copyWithAmount(fluid.getAmount() * cost))).toList();
-              }
+        multiRecipes = 
+        // if the part cost is 1, can skip messing with the output size
+        // skip streaming the byproducts if empty
+        MaterialCastingLookup.getAllItemCosts().stream().filter(entry -> entry.getKey().canUseMaterial(inputId.getMaterialId())).map(entry -> {
+          FluidOutput output = this.result;
+          List<FluidOutput> byproducts = this.byproducts;
+          int cost = entry.getIntValue();
+          if (cost != 1) {
+            output = FluidOutput.fromStack(output.get().copyWithAmount(output.getAmount() * cost));
+            if (!byproducts.isEmpty()) {
+              byproducts = byproducts.stream().map(fluid -> FluidOutput.fromStack(fluid.get().copyWithAmount(fluid.getAmount() * cost))).toList();
             }
-            return new MeltingRecipe(id, "", MaterialIngredient.of(entry.getKey(), inputId).toVanilla(), output, temperature,
-                                     IMeltingRecipe.calcTimeForAmount(temperature, output.getAmount()), byproducts, false);
-          }).collect(Collectors.toList());
+          }
+          return new MeltingRecipe(id, "", MaterialIngredient.of(entry.getKey(), inputId).toVanilla(), output, temperature, IMeltingRecipe.calcTimeForAmount(temperature, output.getAmount()), byproducts, false);
+        }).collect(Collectors.toList());
       }
     }
     return multiRecipes;
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

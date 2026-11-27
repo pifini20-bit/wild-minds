@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
-import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -37,61 +36,76 @@ import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.item.ModifierCrystalItem;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
-
 import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe.modifiersForResult;
 import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe.withModifiers;
 
-/** Shared logic between modifier and incremental modifier recipes */
+/**
+ * Shared logic between modifier and incremental modifier recipes
+ */
 public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, IDisplayModifierRecipe {
-  /** Error for when the tool has does not have enough existing levels of this modifier, has a single parameter, modifier with level */
+  /**
+   * Error for when the tool has does not have enough existing levels of this modifier, has a single parameter, modifier with level
+   */
   protected static final String KEY_MIN_LEVEL = TConstruct.makeTranslationKey("recipe", "modifier.min_level");
   protected static final String KEY_MIN_LEVEL_TRAITS = KEY_MIN_LEVEL + ".traits";
-  /** Error for when the tool is at the max modifier level */
+  /**
+   * Error for when the tool is at the max modifier level
+   */
   protected static final String KEY_MAX_LEVEL = TConstruct.makeTranslationKey("recipe", "modifier.max_level");
   protected static final String KEY_MAX_LEVEL_TRAITS = KEY_MAX_LEVEL + ".traits";
-  /** Error for when the tool has too few upgrade slots */
+  /**
+   * Error for when the tool has too few upgrade slots
+   */
   protected static final String KEY_NOT_ENOUGH_SLOTS = TConstruct.makeTranslationKey("recipe", "modifier.not_enough_slots");
-  /** Error for when the tool has too few upgrade slots from a single slot */
+  /**
+   * Error for when the tool has too few upgrade slots from a single slot
+   */
   protected static final String KEY_NOT_ENOUGH_SLOT = TConstruct.makeTranslationKey("recipe", "modifier.not_enough_slot");
-
   /* Fields */
-  protected static final LoadableField<Ingredient,AbstractModifierRecipe> TOOLS_FIELD = IngredientLoadable.DISALLOW_EMPTY.requiredField("tools", r -> r.toolRequirement);
-  protected static final LoadableField<Integer,AbstractModifierRecipe> MAX_TOOL_SIZE_FIELD = IntLoadable.FROM_ONE.defaultField("max_tool_size", ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE, r -> r.maxToolSize);
-  protected static final LoadableField<ModifierId,AbstractModifierRecipe> RESULT_FIELD = ModifierId.PARSER.requiredField("result", r -> r.result.getId());
-  protected static final LoadableField<IntRange,AbstractModifierRecipe> LEVEL_FIELD = ModifierEntry.VALID_LEVEL.defaultField("level", r -> r.level);
-  protected static final LoadableField<SlotCount,AbstractModifierRecipe> SLOTS_FIELD = SlotCount.LOADABLE.nullableField("slots", r -> r.slots);
-  protected static final LoadableField<Boolean,AbstractModifierRecipe> ALLOW_CRYSTAL_FIELD = BooleanLoadable.INSTANCE.defaultField("allow_crystal", true, r -> r.allowCrystal);
-  protected static final LoadableField<Boolean,AbstractModifierRecipe> CHECK_TRAIT_LEVEL_FIELD = BooleanLoadable.INSTANCE.defaultField("check_trait_level", false, false, r -> r.checkTraitLevel);
-
-
-  @Getter
+  protected static final LoadableField<Ingredient, AbstractModifierRecipe> TOOLS_FIELD = IngredientLoadable.DISALLOW_EMPTY.requiredField("tools", r -> r.toolRequirement);
+  protected static final LoadableField<Integer, AbstractModifierRecipe> MAX_TOOL_SIZE_FIELD = IntLoadable.FROM_ONE.defaultField("max_tool_size", ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE, r -> r.maxToolSize);
+  protected static final LoadableField<ModifierId, AbstractModifierRecipe> RESULT_FIELD = ModifierId.PARSER.requiredField("result", r -> r.result.getId());
+  protected static final LoadableField<IntRange, AbstractModifierRecipe> LEVEL_FIELD = ModifierEntry.VALID_LEVEL.defaultField("level", r -> r.level);
+  protected static final LoadableField<SlotCount, AbstractModifierRecipe> SLOTS_FIELD = SlotCount.LOADABLE.nullableField("slots", r -> r.slots);
+  protected static final LoadableField<Boolean, AbstractModifierRecipe> ALLOW_CRYSTAL_FIELD = BooleanLoadable.INSTANCE.defaultField("allow_crystal", true, r -> r.allowCrystal);
+  protected static final LoadableField<Boolean, AbstractModifierRecipe> CHECK_TRAIT_LEVEL_FIELD = BooleanLoadable.INSTANCE.defaultField("check_trait_level", false, false, r -> r.checkTraitLevel);
   private final Identifier id;
-  /** Ingredient representing the required tool, typically a tag */
+  /**
+   * Ingredient representing the required tool, typically a tag
+   */
   protected final Ingredient toolRequirement;
-  /** Max size of the tool for this modifier. If the tool size is smaller, the stack will reduce by less */
+  /**
+   * Max size of the tool for this modifier. If the tool size is smaller, the stack will reduce by less
+   */
   protected final int maxToolSize;
-  /** Modifier this recipe is adding */
+  /**
+   * Modifier this recipe is adding
+   */
   protected final LazyModifier result;
-  /** Range of result levels that is valid on the tool */
-  @Getter
+  /**
+   * Range of result levels that is valid on the tool
+   */
   private final IntRange level;
-  /** Gets the slots required by this recipe. If null, no slots required */
-  @Getter
+  /**
+   * Gets the slots required by this recipe. If null, no slots required
+   */
   @Nullable
   private final SlotCount slots;
-  /** If true, this recipe can be applied using modifier crystals */
+  /**
+   * If true, this recipe can be applied using modifier crystals
+   */
   protected final boolean allowCrystal;
-  /** If true, validates the level against the trait level. False validates against recipe modifiers only. */
+  /**
+   * If true, validates the level against the trait level. False validates against recipe modifiers only.
+   */
   protected final boolean checkTraitLevel;
 
-  protected AbstractModifierRecipe(Identifier id, Ingredient toolRequirement, int maxToolSize,
-                                   ModifierId result, IntRange level, @Nullable SlotCount slots, boolean allowCrystal, boolean checkTraitLevel) {
+  protected AbstractModifierRecipe(Identifier id, Ingredient toolRequirement, int maxToolSize, ModifierId result, IntRange level, @Nullable SlotCount slots, boolean allowCrystal, boolean checkTraitLevel) {
     this.id = id;
     this.toolRequirement = toolRequirement;
     this.maxToolSize = maxToolSize;
@@ -113,10 +127,14 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
   }
 
   /* JEI display */
-  /** Cache of input items shared between result and input */
+  /**
+   * Cache of input items shared between result and input
+   */
   @Nullable
   private List<ItemStack> toolInputs = null;
-  /** Cache of modifier slots produced by this recipe for JEI display */
+  /**
+   * Cache of modifier slots produced by this recipe for JEI display
+   */
   @Nullable
   protected List<SlotCount> resultSlots = null;
 
@@ -125,7 +143,9 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return getId();
   }
 
-  /** Gets or builds the list of tool inputs */
+  /**
+   * Gets or builds the list of tool inputs
+   */
   protected List<ItemStack> getToolInputs() {
     if (toolInputs == null) {
       toolInputs = getToolInputStacks(this.toolRequirement).stream().filter(this::canEverApply).map(MAP_TOOL_STACK_FOR_RENDERING).collect(Collectors.toList());
@@ -133,7 +153,9 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return toolInputs;
   }
 
-  /** Gets tool inputs using a display context, needed for tag based recipe displays in the book. */
+  /**
+   * Gets tool inputs using a display context, needed for tag based recipe displays in the book.
+   */
   protected List<ItemStack> getToolInputs(ContextMap displayContext) {
     return getToolInputStacks(this.toolRequirement, displayContext).stream().filter(this::canEverApply).map(MAP_TOOL_STACK_FOR_RENDERING).collect(Collectors.toList());
   }
@@ -153,13 +175,17 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return false;
   }
 
-  /** Cache of display tool inputs */
+  /**
+   * Cache of display tool inputs
+   */
   private List<ItemStack> displayInputs = null;
-
-  /** Cache of display output */
+  /**
+   * Cache of display output
+   */
   List<ItemStack> toolWithModifier = null;
-
-  /** Display result, may be a higher level than real result */
+  /**
+   * Display result, may be a higher level than real result
+   */
   private ModifierEntry displayResult;
 
   @Override
@@ -241,26 +267,29 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return resultSlots;
   }
 
-  /** Resolves representative tool stacks for JEI/book displays without dereferencing tags during recipe construction. */
+  /**
+   * Resolves representative tool stacks for JEI/book displays without dereferencing tags during recipe construction.
+   */
   protected static List<ItemStack> getToolInputStacks(Ingredient ingredient) {
     return getToolInputStacks(ingredient, ContextMap.EMPTY);
   }
 
-  /** Resolves representative tool stacks for JEI/book displays using the given recipe display context. */
+  /**
+   * Resolves representative tool stacks for JEI/book displays using the given recipe display context.
+   */
   protected static List<ItemStack> getToolInputStacks(Ingredient ingredient, ContextMap displayContext) {
     return getDisplayStacks(ingredient, 1, displayContext);
   }
 
-  /** Resolves item stacks for book/JEI displays without dereferencing tag placeholders too early. */
+  /**
+   * Resolves item stacks for book/JEI displays without dereferencing tag placeholders too early.
+   */
   protected static List<ItemStack> getDisplayStacks(Ingredient ingredient, int amount, ContextMap displayContext) {
     SlotDisplay display = null;
     List<ItemStack> stacks;
     try {
       display = ingredient.display();
-      stacks = display.resolveForStacks(displayContext).stream()
-        .filter(stack -> !stack.isEmpty())
-        .map(stack -> stack.copyWithCount(amount))
-        .toList();
+      stacks = display.resolveForStacks(displayContext).stream().filter(stack -> !stack.isEmpty()).map(stack -> stack.copyWithCount(amount)).toList();
     } catch (UnsupportedOperationException | IllegalStateException e) {
       stacks = List.of();
     }
@@ -269,10 +298,7 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     }
     if (stacks.isEmpty()) {
       try {
-        stacks = ingredient.items()
-          .map(holder -> new ItemStack(holder.value(), amount))
-          .filter(stack -> !stack.isEmpty())
-          .toList();
+        stacks = ingredient.items().map(holder -> new ItemStack(holder.value(), amount)).filter(stack -> !stack.isEmpty()).toList();
       } catch (UnsupportedOperationException | IllegalStateException e) {
         stacks = List.of();
       }
@@ -283,7 +309,9 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return stacks;
   }
 
-  /** Fallback resolver for nested SlotDisplay wrappers when a context is unavailable. */
+  /**
+   * Fallback resolver for nested SlotDisplay wrappers when a context is unavailable.
+   */
   private static List<ItemStack> resolveDisplayFallback(SlotDisplay display, int amount) {
     if (display instanceof SlotDisplay.TagSlotDisplay tagDisplay) {
       List<ItemStack> tagStacks = new ArrayList<>();
@@ -307,19 +335,17 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return List.of();
   }
 
-  /** Last resort display resolver for NeoForge custom ingredients that expose neither SlotDisplay nor item holders. */
+  /**
+   * Last resort display resolver for NeoForge custom ingredients that expose neither SlotDisplay nor item holders.
+   */
   private static List<ItemStack> resolveByTestingItems(Ingredient ingredient, int amount) {
-    return BuiltInRegistries.ITEM.stream()
-      .map(item -> new ItemStack(item, amount))
-      .filter(ingredient::test)
-      .limit(64)
-      .toList();
+    return BuiltInRegistries.ITEM.stream().map(item -> new ItemStack(item, amount)).filter(ingredient::test).limit(64).toList();
   }
 
-
   /* Helpers */
-
-  /** Checks if the inventory contains a crystal */
+  /**
+   * Checks if the inventory contains a crystal
+   */
   public static boolean matchesCrystal(ITinkerStationContainer container, ModifierId match) {
     boolean found = false;
     for (int i = 0; i < container.getInputCount(); i++) {
@@ -341,12 +367,16 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return found;
   }
 
-  /** Checks if the inventory contains a crystal */
+  /**
+   * Checks if the inventory contains a crystal
+   */
   protected boolean matchesCrystal(ITinkerStationContainer container) {
     return allowCrystal && matchesCrystal(container, result.getId());
   }
 
-  /** Validates that the given level is a valid result */
+  /**
+   * Validates that the given level is a valid result
+   */
   @Nullable
   protected Component validateLevel(int resultLevel) {
     if (resultLevel < this.level.min()) {
@@ -395,7 +425,9 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return checkSlots(tool, slots);
   }
 
-  /** Gets the new level after applying this recipe */
+  /**
+   * Gets the new level after applying this recipe
+   */
   protected int getNewLevel(IToolStackView tool) {
     return (checkTraitLevel ? tool.getModifiers() : tool.getUpgrades()).getLevel(result.getId()) + 1;
   }
@@ -410,26 +442,34 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
     return validatePrerequisites(tool, getNewLevel(tool));
   }
 
-  /** Creates a successful result for the given tool, size, and original stack */
+  /**
+   * Creates a successful result for the given tool, size, and original stack
+   */
   @NonExtendable
   protected RecipeResult<LazyToolStack> success(ToolStack tool, int count, ItemStack original) {
     return LazyToolStack.successCopy(tool, Math.min(count, shrinkToolSlotBy()), original);
   }
 
-  /** Creates a successful result for the given tool and original stack */
+  /**
+   * Creates a successful result for the given tool and original stack
+   */
   @NonExtendable
   protected RecipeResult<LazyToolStack> success(ToolStack tool, ItemStack original) {
     return success(tool, original.getCount(), original);
   }
 
-  /** @deprecated use {@link #success(ToolStack, int, ItemStack)} or {@link #success(ToolStack, ItemStack)} to preserve capabilities. */
+  /**
+   * @deprecated use {@link #success(ToolStack, int, ItemStack)} or {@link #success(ToolStack, ItemStack)} to preserve capabilities.
+   */
   @Deprecated(forRemoval = true)
   @NonExtendable
   protected RecipeResult<LazyToolStack> success(ToolStack tool, int count) {
     return success(tool, count, ItemStack.EMPTY);
   }
 
-  /** Creates a successful result for the given tool and input stack size */
+  /**
+   * Creates a successful result for the given tool and input stack size
+   */
   @NonExtendable
   protected RecipeResult<LazyToolStack> success(ToolStack tool, ITinkerStationContainer inv) {
     return success(tool, inv.getTinkerableStack());
@@ -438,5 +478,24 @@ public abstract class AbstractModifierRecipe implements ITinkerStationRecipe, ID
   @Override
   public String toString() {
     return getClass().getSimpleName() + '{' + id + '}';
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  /**
+   * Range of result levels that is valid on the tool
+   */
+  public IntRange getLevel() {
+    return this.level;
+  }
+
+  /**
+   * Gets the slots required by this recipe. If null, no slots required
+   */
+  @Nullable
+  public SlotCount getSlots() {
+    return this.slots;
   }
 }

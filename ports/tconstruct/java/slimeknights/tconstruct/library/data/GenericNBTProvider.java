@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.data;
 
 import com.google.common.hash.Hashing;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.util.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
@@ -13,15 +12,15 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.tconstruct.TConstruct;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
-/** Data generator to create NBT files */
-@RequiredArgsConstructor
+/**
+ * Data generator to create NBT files
+ */
 public abstract class GenericNBTProvider implements DataProvider {
   protected final PackOutput.PathProvider pathProvider;
   private final String folder;
@@ -34,12 +33,16 @@ public abstract class GenericNBTProvider implements DataProvider {
     this(generator.getPackOutput(), type, folder);
   }
 
-  /** Localizes the given resource to the folder */
+  /**
+   * Localizes the given resource to the folder
+   */
   public Identifier localize(Identifier name) {
     return JsonHelper.localize(name, folder, ".nbt");
   }
 
-  /** Saves the given image to the given location */
+  /**
+   * Saves the given image to the given location
+   */
   protected CompletableFuture<?> saveNBT(CachedOutput cache, Identifier location, CompoundTag data) {
     return CompletableFuture.runAsync(() -> {
       try {
@@ -49,9 +52,14 @@ public abstract class GenericNBTProvider implements DataProvider {
         Path outputPath = this.pathProvider.file(location, "nbt");
         cache.writeIfNeeded(outputPath, bytes, Hashing.sha1().hashBytes(bytes));
       } catch (IOException e) {
-        TConstruct.LOG.error("Couldn't write NBT for {}", location, e);
+        TConstruct.LOG.error("Couldn\'t write NBT for {}", location, e);
         throw new CompletionException(e);
       }
     }, Util.backgroundExecutor());
+  }
+
+  public GenericNBTProvider(final PackOutput.PathProvider pathProvider, final String folder) {
+    this.pathProvider = pathProvider;
+    this.folder = folder;
   }
 }

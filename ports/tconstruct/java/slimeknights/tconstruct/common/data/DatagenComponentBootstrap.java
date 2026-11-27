@@ -5,11 +5,8 @@ import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
-import com.wildminds.port.neoforged.bus.api.EventPriority;
-import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
 import com.wildminds.port.neoforged.fml.common.EventBusSubscriber;
 import com.wildminds.port.neoforged.neoforge.common.CommonHooks;
-import com.wildminds.port.neoforged.neoforge.data.event.GatherDataEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import slimeknights.tconstruct.TConstruct;
@@ -34,16 +31,6 @@ public final class DatagenComponentBootstrap {
   private static boolean bound;
 
   private DatagenComponentBootstrap() {}
-
-  @SubscribeEvent(priority = EventPriority.HIGHEST)
-  static void bindForServerData(GatherDataEvent.Server event) {
-    bind(event.getLookupProvider().join());
-  }
-
-  @SubscribeEvent(priority = EventPriority.HIGHEST)
-  static void bindForClientData(GatherDataEvent.Client event) {
-    bind(event.getLookupProvider().join());
-  }
 
   /** Applies vanilla and NeoForge default component initializers once, against the given lookup. */
   static synchronized void bind(HolderLookup.Provider lookup) {

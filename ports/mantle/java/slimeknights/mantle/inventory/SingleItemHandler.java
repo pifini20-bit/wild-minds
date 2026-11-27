@@ -1,7 +1,5 @@
 package slimeknights.mantle.inventory;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -11,20 +9,18 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.items.IItemHandlerModifiable;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
-
 import javax.annotation.Nonnull;
 
 /**
  * Item handler containing exactly one item.
  */
 @SuppressWarnings("unused")
-@RequiredArgsConstructor
 public abstract class SingleItemHandler<T extends MantleBlockEntity> implements IItemHandlerModifiable {
   protected final T parent;
   private final int maxStackSize;
-
-  /** Current item in this slot */
-  @Getter
+  /**
+   * Current item in this slot
+   */
   private ItemStack stack = ItemStack.EMPTY;
 
   /**
@@ -43,9 +39,7 @@ public abstract class SingleItemHandler<T extends MantleBlockEntity> implements 
    */
   protected abstract boolean isItemValid(ItemStack stack);
 
-
   /* Properties */
-
   @Override
   public boolean isItemValid(int slot, ItemStack stack) {
     return slot == 0 && isItemValid(stack);
@@ -70,16 +64,14 @@ public abstract class SingleItemHandler<T extends MantleBlockEntity> implements 
     return ItemStack.EMPTY;
   }
 
-
   /* Interaction */
-
   @Override
   public void setStackInSlot(int slot, ItemStack stack) {
     if (slot == 0) {
       setStack(stack);
     }
   }
-  
+
   @Nonnull
   @Override
   public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
@@ -121,7 +113,6 @@ public abstract class SingleItemHandler<T extends MantleBlockEntity> implements 
     if (stack.isEmpty()) {
       return ItemStack.EMPTY;
     }
-
     // if amount is less than our size, need to do some shrinking
     if (amount < stack.getCount()) {
       ItemStack result = stack.copyWithCount(amount);
@@ -158,5 +149,17 @@ public abstract class SingleItemHandler<T extends MantleBlockEntity> implements 
    */
   public void readFromNBT(CompoundTag nbt) {
     stack = ItemStack.OPTIONAL_CODEC.parse(new Dynamic<>(RegistryOps.create(NbtOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)), nbt)).getOrThrow(IllegalStateException::new);
+  }
+
+  public SingleItemHandler(final T parent, final int maxStackSize) {
+    this.parent = parent;
+    this.maxStackSize = maxStackSize;
+  }
+
+  /**
+   * Current item in this slot
+   */
+  public ItemStack getStack() {
+    return this.stack;
   }
 }

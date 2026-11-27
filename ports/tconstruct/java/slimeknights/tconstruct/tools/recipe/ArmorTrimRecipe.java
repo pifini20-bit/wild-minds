@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.recipe;
 
-import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -34,7 +33,6 @@ import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.modules.cosmetic.TrimModule;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -42,8 +40,6 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
   private static final String TEMPLATE_SUFFIX = "_armor_trim_smithing_template";
   protected static final String KEY_INVALID_MATERIAL = TConstruct.makeTranslationKey("recipe", "modifier.armor_trim.invalid_material");
   protected static final String KEY_INVALID_PATTERN = TConstruct.makeTranslationKey("recipe", "modifier.armor_trim.invalid_pattern");
-
-  @Getter
   private final Identifier id;
 
   public ArmorTrimRecipe(Identifier id) {
@@ -51,7 +47,9 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     ModifierRecipeLookup.addRecipeModifier(null, TinkerModifiers.trim);
   }
 
-  private record TrimItems(ItemStack template, ItemStack material) {}
+
+  private record TrimItems(ItemStack template, ItemStack material) {
+  }
 
   private static boolean isTrimTemplate(ItemStack stack) {
     Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
@@ -109,7 +107,6 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     if (trimItems == null) {
       return RecipeResult.pass();
     }
-
     Holder<TrimMaterial> material = trimItems.material.get(DataComponents.PROVIDES_TRIM_MATERIAL);
     if (material == null) {
       return RecipeResult.failure(KEY_INVALID_MATERIAL, trimItems.material.getDisplayName());
@@ -122,7 +119,6 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
         return RecipeResult.failure(KEY_INVALID_PATTERN, trimItems.template.getDisplayName());
       }
     }
-
     ToolStack tool = inv.getTinkerable().copy();
     ModDataNBT persistentData = tool.getPersistentData();
     ModifierId modifier = TinkerModifiers.trim.getId();
@@ -130,7 +126,6 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     if (pattern != null) {
       persistentData.putString(TrimModule.patternKey(modifier), pattern.unwrapKey().map(key -> key.identifier().toString()).orElse(""));
     }
-
     if (tool.getModifierLevel(modifier) == 0) {
       tool.addModifier(modifier, 1);
     }
@@ -165,19 +160,15 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     return displayRecipes;
   }
 
+
   private static class DisplayRecipe implements IDisplayModifierRecipe {
     private static final IntRange LEVELS = new IntRange(1, 1);
     private final ModifierEntry RESULT = new ModifierEntry(TinkerModifiers.trim, 1);
-
-    @Getter
     private final Identifier recipeId;
-    @Getter
     private final List<ItemStack> toolWithoutModifier;
-    @Getter
     private final List<ItemStack> toolWithModifier;
     private final List<ItemStack> trim;
     private final List<ItemStack> material;
-    @Getter
     private final Component variant;
 
     public DisplayRecipe(Identifier id, List<ItemStack> tools, List<ItemStack> trim, ItemStack materialStack, Holder<TrimMaterial> holder, RegistryAccess access) {
@@ -187,7 +178,6 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
       this.trim = trim;
       this.material = List.of(materialStack);
       this.variant = material.description().plainCopy();
-
       String materialName = holder.unwrapKey().map(key -> key.identifier().toString()).orElse("");
       List<ModifierEntry> results = List.of(RESULT);
       Identifier key = TrimModule.materialKey(TinkerModifiers.trim.getId());
@@ -226,5 +216,25 @@ public class ArmorTrimRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisp
     public IntRange getLevel() {
       return LEVELS;
     }
+
+    public Identifier getRecipeId() {
+      return this.recipeId;
+    }
+
+    public List<ItemStack> getToolWithoutModifier() {
+      return this.toolWithoutModifier;
+    }
+
+    public List<ItemStack> getToolWithModifier() {
+      return this.toolWithModifier;
+    }
+
+    public Component getVariant() {
+      return this.variant;
+    }
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

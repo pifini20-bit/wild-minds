@@ -3,23 +3,18 @@ package slimeknights.mantle.recipe.data;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.mantle.data.loadable.common.NBTLoadable;
 import slimeknights.mantle.recipe.helper.ItemOutput;
-
 import javax.annotation.Nullable;
 
 /**
  * Extension of {@link ItemOutput} for datagen of recipes for compat. Should never be used in an actual recipe
  */
-@RequiredArgsConstructor(staticName = "fromName")
 public class ItemNameOutput extends ItemOutput {
   private final Identifier name;
-  @Getter
   private final int count;
   @Nullable
   private final CompoundTag nbt;
@@ -64,5 +59,19 @@ public class ItemNameOutput extends ItemOutput {
       }
       return jsonResult;
     }
+  }
+
+  private ItemNameOutput(final Identifier name, final int count, @Nullable final CompoundTag nbt) {
+    this.name = name;
+    this.count = count;
+    this.nbt = nbt;
+  }
+
+  public static ItemNameOutput fromName(final Identifier name, final int count, @Nullable final CompoundTag nbt) {
+    return new ItemNameOutput(name, count, nbt);
+  }
+
+  public int getCount() {
+    return this.count;
   }
 }

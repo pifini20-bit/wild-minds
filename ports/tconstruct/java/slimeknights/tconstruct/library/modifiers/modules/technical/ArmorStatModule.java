@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.technical;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -37,7 +33,6 @@ import slimeknights.tconstruct.library.tools.capability.TinkerDataKeys;
 import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -52,18 +47,14 @@ import java.util.List;
 public record ArmorStatModule(TinkerDataKey<Float> key, LevelingValue amount, boolean allowBroken, @Nullable TagKey<Item> heldTag, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) implements HookProvider, EquipmentChangeModifierHook, ModifierModule, TooltipModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> TOOLTIP_HOOKS = HookProvider.<ArmorStatModule>defaultHooks(ModifierHooks.EQUIPMENT_CHANGE, ModifierHooks.TOOLTIP);
   private static final List<ModuleHook<?>> NO_TOOLTIP_HOOKS = HookProvider.<ArmorStatModule>defaultHooks(ModifierHooks.EQUIPMENT_CHANGE);
-  public static final RecordLoadable<ArmorStatModule> LOADER = LegacyLoadable.message(RecordLoadable.create(
-    TinkerDataKeys.FLOAT_REGISTRY.requiredField("key", ArmorStatModule::key),
-    LevelingValue.LOADABLE.directField(ArmorStatModule::amount),
-    BooleanLoadable.INSTANCE.defaultField("allow_broken", false, ArmorStatModule::allowBroken),
-    Loadables.ITEM_TAG.nullableField("held_tag", ArmorStatModule::heldTag),
-    new EnumLoadable<>(TooltipStyle.class).defaultField("tooltip_style", TooltipStyle.NONE, ArmorStatModule::tooltipStyle),
-    ModifierCondition.TOOL_FIELD,
-    ArmorStatModule::new), "Found deprecated modifier module loader 'tconstruct:armor_stat', use 'tconstruct:attribute' with attributes instead of float stats.");
+  public static final RecordLoadable<ArmorStatModule> LOADER = LegacyLoadable.message(RecordLoadable.create(TinkerDataKeys.FLOAT_REGISTRY.requiredField("key", ArmorStatModule::key), LevelingValue.LOADABLE.directField(ArmorStatModule::amount), BooleanLoadable.INSTANCE.defaultField("allow_broken", false, ArmorStatModule::allowBroken), Loadables.ITEM_TAG.nullableField("held_tag", ArmorStatModule::heldTag), new EnumLoadable<>(TooltipStyle.class).defaultField("tooltip_style", TooltipStyle.NONE, ArmorStatModule::tooltipStyle), ModifierCondition.TOOL_FIELD, ArmorStatModule::new), "Found deprecated modifier module loader \'tconstruct:armor_stat\', use \'tconstruct:attribute\' with attributes instead of float stats.");
 
-  /** @apiNote Internal constructor, use {@link #builder(TinkerDataKey)} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder(TinkerDataKey)}
+   */
   @Internal
-  public ArmorStatModule {}
+  public ArmorStatModule {
+  }
 
   @Override
   public RecordLoadable<ArmorStatModule> getLoader() {
@@ -96,7 +87,9 @@ public record ArmorStatModule(TinkerDataKey<Float> key, LevelingValue amount, bo
     }
   }
 
-  /** Adds the given stat tooltip */
+  /**
+   * Adds the given stat tooltip
+   */
   public static void addStatTooltip(ModifierEntry modifier, Identifier key, float value, TooltipStyle tooltipStyle, List<Component> tooltip) {
     if (value != 0) {
       Component name = Component.translatable(Util.makeTranslationKey("armor_stat", key));
@@ -107,10 +100,10 @@ public record ArmorStatModule(TinkerDataKey<Float> key, LevelingValue amount, bo
     }
   }
 
-
   /* Helpers */
-
-  public enum TooltipStyle { NONE, BOOST, PERCENT }
+  public enum TooltipStyle {
+    NONE, BOOST, PERCENT;
+  }
 
   /**
    * Adds to the armor stat for the given key. Make sure to subtract on unequip if you add on equip, it will not automatically be removed.
@@ -120,8 +113,8 @@ public record ArmorStatModule(TinkerDataKey<Float> key, LevelingValue amount, bo
    */
   public static void addStat(EquipmentChangeContext context, TinkerDataKey<Float> key, float amount) {
     context.getTinkerData().ifPresent(data -> {
-      float totalLevels = data.get(key, 0f) + amount;
-      if (totalLevels <= 0.005f) {
+      float totalLevels = data.get(key, 0.0F) + amount;
+      if (totalLevels <= 0.005F) {
         data.remove(key);
       } else {
         data.put(key, totalLevels);
@@ -151,19 +144,15 @@ public record ArmorStatModule(TinkerDataKey<Float> key, LevelingValue amount, bo
    */
   public static float getStat(Entity living, TinkerDataKey<Float> key) {
     TinkerDataCapability.Holder data = living instanceof LivingEntity livingEntity ? TinkerDataCapability.getData(livingEntity) : null;
-    return data != null ? data.get(key, 0f) : 0f;
+    return data != null ? data.get(key, 0.0F) : 0.0F;
   }
 
-
   /* Builder */
-
   public static Builder builder(TinkerDataKey<Float> key) {
     return new Builder(key);
   }
 
-  @Setter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<ArmorStatModule> {
     private final TinkerDataKey<Float> key;
     private boolean allowBroken = false;
@@ -179,6 +168,34 @@ public record ArmorStatModule(TinkerDataKey<Float> key, LevelingValue amount, bo
     @Override
     public ArmorStatModule amount(float flat, float eachLevel) {
       return new ArmorStatModule(key, new LevelingValue(flat, eachLevel), allowBroken, heldTag, tooltipStyle, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ArmorStatModule.Builder allowBroken(final boolean allowBroken) {
+      this.allowBroken = allowBroken;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ArmorStatModule.Builder heldTag(@Nullable final TagKey<Item> heldTag) {
+      this.heldTag = heldTag;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ArmorStatModule.Builder tooltipStyle(final TooltipStyle tooltipStyle) {
+      this.tooltipStyle = tooltipStyle;
+      return this;
+    }
+
+    private Builder(final TinkerDataKey<Float> key) {
+      this.key = key;
     }
   }
 }

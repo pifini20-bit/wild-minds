@@ -36,10 +36,32 @@ sourceSets {
 			resources.srcDir 'ports/tconstruct/generated-client'
 			// recipe viewer, Jade, JSON Things, Crafting Tweaks and Apotheosis plugins: later
 			java.exclude 'slimeknights/tconstruct/plugin/**'
+			java.exclude 'slimeknights/mantle/plugin/**'
 			// data generation (NeoForge datagen) isn't ported: the mods ship the data it generated
-			java.exclude 'slimeknights/mantle/datagen/**'
-			java.exclude 'slimeknights/tconstruct/*/data/**/*Provider.java'
+			java.exclude 'slimeknights/mantle/datagen/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/common/data/**/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/gadgets/data/**/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/shared/data/**/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/smeltery/data/**/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/tables/data/**/*Provider.java'
+			// tools/data/sprite stays: the part and material sprite lists back the texture generating command
+			java.exclude 'slimeknights/tconstruct/tools/data/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/tools/data/material/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/tools/data/client/*Provider.java'
+			java.exclude 'slimeknights/tconstruct/world/data/**/*Provider.java'
+			// fluids/data/FluidTextureProvider stays: its texture rules are also used at runtime (client fluid models)
+			java.exclude 'slimeknights/tconstruct/fluids/data/FluidBlockstateModelProvider.java'
+			java.exclude 'slimeknights/tconstruct/fluids/data/FluidBucketModelProvider.java'
+			java.exclude 'slimeknights/tconstruct/fluids/data/FluidTooltipProvider.java'
+			java.exclude 'slimeknights/mantle/data/BuiltinRegistryTagProvider.java'
 			java.exclude 'slimeknights/tconstruct/common/data/DatagenComponentBootstrap.java'
+			java.exclude 'slimeknights/tconstruct/library/data/*.java'
+			java.exclude 'slimeknights/tconstruct/library/data/tinkering/**'
+			java.exclude 'slimeknights/tconstruct/library/data/material/**'
+			java.exclude 'slimeknights/tconstruct/library/data/recipe/I*Helper.java'
+			java.exclude 'slimeknights/tconstruct/library/data/recipe/CostTagAppender.java'
+			java.exclude 'slimeknights/tconstruct/library/data/recipe/SmelteryRecipeBuilder.java'
+			java.exclude 'slimeknights/tconstruct/world/data/StructureRepalleter.java'
 			// fabric.mod.json plus the NeoForge shim's injected interfaces (which vanilla classes NeoForge makes implement which
 			// extension interfaces): written to a folder Loom reads first, so src/main/resources/fabric.mod.json stays the one
 			// hand-edited copy

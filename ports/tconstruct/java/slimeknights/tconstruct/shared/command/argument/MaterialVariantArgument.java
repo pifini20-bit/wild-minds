@@ -7,7 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import slimeknights.tconstruct.TConstruct;
@@ -15,17 +14,21 @@ import slimeknights.tconstruct.library.client.materials.MaterialTooltipCache;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.materials.definition.IMaterial;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
-
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-/** Argument for a material variant type */
-@RequiredArgsConstructor(staticName = "material")
+/**
+ * Argument for a material variant type
+ */
 public class MaterialVariantArgument implements ArgumentType<MaterialVariantId> {
-  /** Error called on invalid argument */
+  /**
+   * Error called on invalid argument
+   */
   private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("argument.id.invalid"));
 
-  /** Gets the tool stat from the context */
+  /**
+   * Gets the tool stat from the context
+   */
   public static MaterialVariantId getMaterial(CommandContext<CommandSourceStack> context, String name) {
     return context.getArgument(name, MaterialVariantId.class);
   }
@@ -47,5 +50,12 @@ public class MaterialVariantArgument implements ArgumentType<MaterialVariantId> 
   @Override
   public Collection<String> getExamples() {
     return MaterialArgument.EXAMPLES;
+  }
+
+  private MaterialVariantArgument() {
+  }
+
+  public static MaterialVariantArgument material() {
+    return new MaterialVariantArgument();
   }
 }

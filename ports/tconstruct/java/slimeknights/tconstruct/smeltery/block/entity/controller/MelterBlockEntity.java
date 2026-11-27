@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.controller;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -35,45 +33,53 @@ import slimeknights.tconstruct.smeltery.block.entity.ITankBlockEntity.ITankInven
 import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInventory;
 import slimeknights.tconstruct.smeltery.block.entity.module.SolidFuelModule;
 import slimeknights.tconstruct.smeltery.menu.MelterContainerMenu;
-
 import javax.annotation.Nullable;
 
 public class MelterBlockEntity extends NameableBlockEntity implements ITankInventoryBlockEntity {
-
-  /** Max capacity for the tank */
+  /**
+   * Max capacity for the tank
+   */
   private static final int TANK_CAPACITY = FluidValues.INGOT * 24;
   /* tags */
   private static final String TAG_INVENTORY = "inventory";
-  /** Name of the GUI */
+  /**
+   * Name of the GUI
+   */
   private static final MutableComponent NAME = TConstruct.makeTranslation("gui", "melter");
-
   public static final BlockEntityTicker<MelterBlockEntity> SERVER_TICKER = (level, pos, state, self) -> self.tick(level, pos, state);
-
   /* Tank */
-  /** Internal fluid tank output */
-  @Getter
+  /**
+   * Internal fluid tank output
+   */
   protected final FluidTankAnimated tank = new FluidTankAnimated(TANK_CAPACITY, this);
-  /** Last comparator strength to reduce block updates */
-  @Getter @Setter
+  /**
+   * Last comparator strength to reduce block updates
+   */
   private int lastStrength = -1;
-
-  /** Internal tick counter */
+  /**
+   * Internal tick counter
+   */
   private int tick;
-
   /* Heating */
-  /** Handles all the melting needs */
+  /**
+   * Handles all the melting needs
+   */
   private final MeltingModuleInventory meltingInventory = new MeltingModuleInventory(this, tank, Config.COMMON.melterOreRate, 3);
-
-  /** Fuel handling logic */
-  @Getter
+  /**
+   * Fuel handling logic
+   */
   private final SolidFuelModule fuelModule;
 
-  /** Main constructor */
+  /**
+   * Main constructor
+   */
   public MelterBlockEntity(BlockPos pos, BlockState state) {
     this(TinkerSmeltery.melter.get(), pos, state);
   }
 
-  /** Extendable constructor */
+  /**
+   * Extendable constructor
+   */
   @SuppressWarnings("WeakerAccess")
   protected MelterBlockEntity(BlockEntityType<? extends MelterBlockEntity> type, BlockPos pos, BlockState state) {
     super(type, pos, state, NAME);
@@ -94,12 +100,9 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
   /*
    * Tank methods
    */
-
   @Override
   public ModelData getModelData() {
-    return ModelData.builder()
-      .with(ModelProperties.FLUID_STACK, tank.getFluid().copy())
-      .with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
+    return ModelData.builder().with(ModelProperties.FLUID_STACK, tank.getFluid().copy()).with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
   }
 
   public IFluidHandler getFluidHandler(@Nullable Direction facing) {
@@ -109,14 +112,17 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
   /*
    * Melting
    */
-
-  /** Checks if the tile entity is active */
+  /**
+   * Checks if the tile entity is active
+   */
   private boolean isFormed() {
     BlockState state = this.getBlockState();
     return state.hasProperty(MelterBlock.IN_STRUCTURE) && state.getValue(MelterBlock.IN_STRUCTURE);
   }
 
-  /** Ticks the TE on the server */
+  /**
+   * Ticks the TE on the server
+   */
   private void tick(Level level, BlockPos pos, BlockState state) {
     // are we fully formed?
     if (isFormed()) {
@@ -163,11 +169,9 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
     tick = (tick + 1) % 4;
   }
 
-
   /*
    * NBT
    */
-
   @Override
   protected boolean shouldSyncOnUpdate() {
     return true;
@@ -203,5 +207,33 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
     }
     output.store(TAG_INVENTORY, CompoundTag.CODEC, meltingInventory.writeToTag());
     output.store("fuel_data", CompoundTag.CODEC, fuelModule.writeToTag(new CompoundTag()));
+  }
+
+  /**
+   * Internal fluid tank output
+   */
+  public FluidTankAnimated getTank() {
+    return this.tank;
+  }
+
+  /**
+   * Last comparator strength to reduce block updates
+   */
+  public int getLastStrength() {
+    return this.lastStrength;
+  }
+
+  /**
+   * Last comparator strength to reduce block updates
+   */
+  public void setLastStrength(final int lastStrength) {
+    this.lastStrength = lastStrength;
+  }
+
+  /**
+   * Fuel handling logic
+   */
+  public SolidFuelModule getFuelModule() {
+    return this.fuelModule;
   }
 }

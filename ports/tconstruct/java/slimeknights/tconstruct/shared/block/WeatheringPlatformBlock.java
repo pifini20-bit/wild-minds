@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.shared.block;
 
-import lombok.Getter;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -21,13 +20,12 @@ import com.wildminds.port.neoforged.neoforge.common.ItemAbility;
 import com.wildminds.port.neoforged.neoforge.common.ItemAbilities;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.shared.TinkerCommons;
-
 import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class WeatheringPlatformBlock extends PlatformBlock implements WeatheringCopper {
-  @Getter
   private final WeatherState age;
+
   public WeatheringPlatformBlock(WeatherState age, Properties props) {
     super(props);
     this.age = age;
@@ -43,7 +41,9 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
     this.getNext(pState).ifPresent(next -> pLevel.setBlock(pPos, next, 2));
   }
 
-  /** Gets the next state for weathering */
+  /**
+   * Gets the next state for weathering
+   */
   @Nullable
   private static WeatherState getNext(WeatherState original) {
     return switch (original) {
@@ -60,11 +60,12 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
 
   @Override
   public Optional<BlockState> getNext(BlockState state) {
-    return Optional.ofNullable(getNext(age))
-                   .map(next -> TinkerCommons.copperPlatform.get(next).withPropertiesOf(state));
+    return Optional.ofNullable(getNext(age)).map(next -> TinkerCommons.copperPlatform.get(next).withPropertiesOf(state));
   }
 
-  /** Gets the next state for weathering */
+  /**
+   * Gets the next state for weathering
+   */
   @Nullable
   private static WeatherState getPrevious(WeatherState original) {
     return switch (original) {
@@ -100,5 +101,9 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
       return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS;
     }
     return InteractionResult.PASS;
+  }
+
+  public WeatherState getAge() {
+    return this.age;
   }
 }

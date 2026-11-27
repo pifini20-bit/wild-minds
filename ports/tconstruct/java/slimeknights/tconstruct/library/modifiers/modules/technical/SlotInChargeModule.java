@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.technical;
 
-import lombok.Getter;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlot.Type;
@@ -18,22 +17,25 @@ import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** Module for keeping track of a single slot to run all logic for the modifier */
+/**
+ * Module for keeping track of a single slot to run all logic for the modifier
+ */
 public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagKey<Item> heldTag) implements HookProvider, EquipmentChangeModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<SlotInChargeModule>defaultHooks(ModifierHooks.EQUIPMENT_CHANGE);
-  private static final Function<TinkerDataKey<?>,SlotInCharge> CONSTRUCTOR = key -> new SlotInCharge();
+  private static final Function<TinkerDataKey<?>, SlotInCharge> CONSTRUCTOR = key -> new SlotInCharge();
 
   public SlotInChargeModule(TinkerDataKey<SlotInCharge> key) {
     this(key, TinkerTags.Items.HELD);
   }
 
-  /** Checks if the given tool cares about this modifier */
+  /**
+   * Checks if the given tool cares about this modifier
+   */
   private boolean toolValid(IToolStackView tool, EquipmentSlot slot, EquipmentChangeContext context) {
     return !tool.isBroken() && !context.getEntity().level().isClientSide() && ArmorLevelModule.validSlot(tool, slot, heldTag);
   }
@@ -65,7 +67,9 @@ public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagK
     return DEFAULT_HOOKS;
   }
 
-  /** Checks if the given slot is in charge */
+  /**
+   * Checks if the given slot is in charge
+   */
   public static boolean isInCharge(Optional<TinkerDataCapability.Holder> capability, TinkerDataKey<SlotInCharge> key, EquipmentSlot slot) {
     TinkerDataCapability.Holder data = LogicHelper.orElseNull(capability);
     if (data != null) {
@@ -75,7 +79,9 @@ public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagK
     return false;
   }
 
-  /** Gets the total level if the passed slot is in charge. */
+  /**
+   * Gets the total level if the passed slot is in charge.
+   */
   public static int getLevel(Optional<TinkerDataCapability.Holder> capability, TinkerDataKey<SlotInCharge> key, EquipmentSlot slot) {
     TinkerDataCapability.Holder data = LogicHelper.orElseNull(capability);
     if (data != null) {
@@ -85,18 +91,22 @@ public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagK
     return 0;
   }
 
-  /** Tracker to determine which slot should be in charge */
+
+  /**
+   * Tracker to determine which slot should be in charge
+   */
   public static class SlotInCharge {
     private final int[] levels = new int[6];
-    @Getter
     private int totalLevel = 0;
-    @Getter
     @Nullable
     private EquipmentSlot inCharge = null;
 
-    private SlotInCharge() {}
+    private SlotInCharge() {
+    }
 
-    /** Adds the given slot to the tracker */
+    /**
+     * Adds the given slot to the tracker
+     */
     private void addSlot(EquipmentSlot slotType, int level) {
       int index = slimeknights.tconstruct.library.tools.context.EquipmentContext.slotIndex(slotType);
       totalLevel += level - levels[index];
@@ -107,7 +117,9 @@ public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagK
       }
     }
 
-    /** Removes the given slot from the tracker */
+    /**
+     * Removes the given slot from the tracker
+     */
     private void removeSlot(EquipmentSlot slotType) {
       int index = slimeknights.tconstruct.library.tools.context.EquipmentContext.slotIndex(slotType);
       totalLevel -= levels[index];
@@ -127,6 +139,15 @@ public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagK
         }
       }
       inCharge = null;
+    }
+
+    public int getTotalLevel() {
+      return this.totalLevel;
+    }
+
+    @Nullable
+    public EquipmentSlot getInCharge() {
+      return this.inCharge;
     }
   }
 }

@@ -7,18 +7,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.JsonOps;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -27,7 +21,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
-import net.minecraft.tags.TagLoader;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -41,18 +34,15 @@ import com.wildminds.port.neoforged.fml.ModContainer;
 import com.wildminds.port.neoforged.fml.ModLoadingContext;
 import com.wildminds.port.neoforged.fml.event.IModBusEvent;
 import com.wildminds.port.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import com.wildminds.port.neoforged.fml.loading.FMLLoader;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.RegistryHelper;
 import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.json.JsonRedirect;
 import slimeknights.tconstruct.library.json.TinkerEnchantmentLoadable;
 import slimeknights.tconstruct.library.modifiers.impl.ComposableModifier;
 import slimeknights.tconstruct.library.utils.JsonUtils;
-
 import javax.annotation.Nullable;
 import java.io.Reader;
 import java.util.ArrayList;
@@ -64,80 +54,109 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Modifier registry and JSON loader */
-public class ModifierManager extends SimplePreparableReloadListener<Map<Identifier,JsonElement>> {
-  /** Log4j2 logger */
+/**
+ * Modifier registry and JSON loader
+ */
+public class ModifierManager extends SimplePreparableReloadListener<Map<Identifier, JsonElement>> {
+  /**
+   * Log4j2 logger
+   */
   private static final Logger log = LogManager.getLogger(ModifierManager.class);
-  /** Location of dynamic modifiers */
+  /**
+   * Location of dynamic modifiers
+   */
   public static final String FOLDER = "tinkering/modifiers";
-  /** Location of modifier tags */
+  /**
+   * Location of modifier tags
+   */
   public static final String TAG_FOLDER = "tinkering/tags/modifiers";
-
   public static final Identifier ENCHANTMENT_MAP = TConstruct.getResource("tinkering/enchantments_to_modifiers.json");
-  /** Registry key to make tag keys */
+  /**
+   * Registry key to make tag keys
+   */
   public static final ResourceKey<? extends Registry<Modifier>> REGISTRY_KEY = ResourceKey.createRegistryKey(TConstruct.getResource("modifiers"));
-
-  /** GSON instance for loading dynamic modifiers */
+  /**
+   * GSON instance for loading dynamic modifiers
+   */
   public static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().disableHtmlEscaping().create();
-
-  /** @deprecated use {@link ModifierId#EMPTY} */
+  /**
+   * @deprecated use {@link ModifierId#EMPTY}
+   */
   @Deprecated
   public static final ModifierId EMPTY = ModifierId.EMPTY;
-
-  /** Singleton instance of the modifier manager */
+  /**
+   * Singleton instance of the modifier manager
+   */
   public static final ModifierManager INSTANCE = new ModifierManager();
-
-  /** Default modifier to use when a modifier is not found */
+  /**
+   * Default modifier to use when a modifier is not found
+   */
   private final Modifier defaultValue;
 
-  /** Manually added getter for when Lombok doesn't generate */
+  /**
+   * Manually added getter for when Lombok doesn't generate
+   */
   public Modifier getDefaultValue() {
     return defaultValue;
   }
 
-  /** If true, static modifiers have been registered, so static modifiers can safely be fetched */
-  @Getter
+  /**
+   * If true, static modifiers have been registered, so static modifiers can safely be fetched
+   */
   private boolean modifiersRegistered = false;
-  /** All modifiers registered directly with the manager */
+  /**
+   * All modifiers registered directly with the manager
+   */
   @VisibleForTesting
-  final Map<ModifierId,Modifier> staticModifiers = new HashMap<>();
-  /** Set all modifier types that are expected to load in datapacks */
+  final Map<ModifierId, Modifier> staticModifiers = new HashMap<>();
+  /**
+   * Set all modifier types that are expected to load in datapacks
+   */
   private final Set<ModifierId> expectedDynamicModifiers = new HashSet<>();
-
-  /** Modifiers loaded from JSON */
-  private Map<ModifierId,Modifier> dynamicModifiers = Collections.emptyMap();
-  /** Modifier tags loaded from JSON */
-  private Map<TagKey<Modifier>,List<Modifier>> tags = Collections.emptyMap();
-  /** Map from modifier to tags on the modifier */
-  private Map<ModifierId,Set<TagKey<Modifier>>> reverseTags = Collections.emptyMap();
-
-  /** List of tag to modifier mappings to try */
+  /**
+   * Modifiers loaded from JSON
+   */
+  private Map<ModifierId, Modifier> dynamicModifiers = Collections.emptyMap();
+  /**
+   * Modifier tags loaded from JSON
+   */
+  private Map<TagKey<Modifier>, List<Modifier>> tags = Collections.emptyMap();
+  /**
+   * Map from modifier to tags on the modifier
+   */
+  private Map<ModifierId, Set<TagKey<Modifier>>> reverseTags = Collections.emptyMap();
+  /**
+   * List of tag to modifier mappings to try
+   */
   private Map<TagKey<Enchantment>, Modifier> enchantmentTagMap = Collections.emptyMap();
   /**
    * Mapping from enchantment to modifiers, for conversions.
    * Keyed by registry key rather than by instance, as enchantments are datapack driven: a reload or a sync produces
    * fresh instances, and {@link Enchantment} is a record holding holder sets that compare by identity.
    */
-  private Map<ResourceKey<Enchantment>,Modifier> enchantmentMap = Collections.emptyMap();
-
-  /** If true, dynamic modifiers have been loaded from datapacks, so its safe to fetch dynamic modifiers */
+  private Map<ResourceKey<Enchantment>, Modifier> enchantmentMap = Collections.emptyMap();
+  /**
+   * If true, dynamic modifiers have been loaded from datapacks, so its safe to fetch dynamic modifiers
+   */
   boolean dynamicModifiersLoaded = false;
 
   public boolean isDynamicModifiersLoaded() {
     return dynamicModifiersLoaded;
   }
-  /** Registries of the running server, null on a client connected to a dedicated server */
+
+  /**
+   * Registries of the running server, null on a client connected to a dedicated server
+   */
   @Nullable
   private RegistryAccess registryAccess;
-  /** Registries the last modifier sync packet was decoded against, the only source a remote client has */
+  /**
+   * Registries the last modifier sync packet was decoded against, the only source a remote client has
+   */
   @Nullable
   private RegistryAccess syncedRegistryAccess;
 
@@ -148,21 +167,27 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     staticModifiers.put(EMPTY, defaultValue);
   }
 
-  /** For internal use only */
+  /**
+   * For internal use only
+   */
   public void init() {
     TConstruct.MOD_EVENT_BUS.addListener(EventPriority.NORMAL, false, FMLCommonSetupEvent.class, e -> e.enqueueWork(this::fireRegistryEvent));
     NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AddServerReloadListenersEvent.class, this::addDataPackListeners);
     NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, OnDatapackSyncEvent.class, e -> JsonUtils.syncPackets(e, new UpdateModifiersPacket(this.dynamicModifiers, this.tags, this.enchantmentMap, this.enchantmentTagMap)));
   }
 
-  /** Fires the modifier registry event */
+  /**
+   * Fires the modifier registry event
+   */
   private void fireRegistryEvent() {
     ModContainer container = ModLoadingContext.get().getActiveContainer();
     container.getEventBus().post(new ModifierRegistrationEvent(container));
     modifiersRegistered = true;
   }
 
-  /** Adds the managers as datapack listeners */
+  /**
+   * Adds the managers as datapack listeners
+   */
   private void addDataPackListeners(final AddServerReloadListenersEvent event) {
     registryAccess = event.getRegistryAccess();
     TinkerEnchantmentLoadable.setLookupProvider(registryAccess);
@@ -171,8 +196,8 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
   }
 
   @Override
-  protected Map<Identifier,JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
-    Map<Identifier,JsonElement> map = new HashMap<>();
+  protected Map<Identifier, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    Map<Identifier, JsonElement> map = new HashMap<>();
     int i = FOLDER.length() + 1;
     for (Map.Entry<Identifier, Resource> entry : resourceManager.listResources(FOLDER, id -> id.getPath().endsWith(".json")).entrySet()) {
       Identifier id = entry.getKey();
@@ -191,18 +216,13 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
 
   @SuppressWarnings("removal")
   @Override
-  protected void apply(Map<Identifier,JsonElement> splashList, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
+  protected void apply(Map<Identifier, JsonElement> splashList, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
     long time = System.nanoTime();
-
     // load modifiers from JSON
-    Map<ModifierId,ModifierId> redirects = new HashMap<>();
-    this.dynamicModifiers = splashList.entrySet().stream()
-                                      .map(entry -> loadModifier(entry.getKey(), entry.getValue(), redirects))
-                                      .filter(Objects::nonNull)
-                                      .collect(Collectors.toMap(Modifier::getId, mod -> mod));
-
+    Map<ModifierId, ModifierId> redirects = new HashMap<>();
+    this.dynamicModifiers = splashList.entrySet().stream().map(entry -> loadModifier(entry.getKey(), entry.getValue(), redirects)).filter(Objects::nonNull).collect(Collectors.toMap(Modifier::getId, mod -> mod));
     // process redirects
-    Map<ModifierId,Modifier> resolvedRedirects = new HashMap<>(); // handled as a separate map to prevent redirects depending on order (no double redirects)
+    Map<ModifierId, Modifier> resolvedRedirects = new HashMap<>(); // handled as a separate map to prevent redirects depending on order (no double redirects)
     for (Entry<ModifierId, ModifierId> redirect : redirects.entrySet()) {
       ModifierId from = redirect.getKey();
       ModifierId to = redirect.getValue();
@@ -214,11 +234,10 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     }
     int modifierSize = this.dynamicModifiers.size();
     this.dynamicModifiers.putAll(resolvedRedirects);
-
     // validate required modifiers
     for (ModifierId id : expectedDynamicModifiers) {
       if (!dynamicModifiers.containsKey(id)) {
-        log.error("Missing expected modifier '{}'", id);
+        log.error("Missing expected modifier \'{}\'", id);
       }
     }
     for (ModifierId id : staticModifiers.keySet()) {
@@ -230,16 +249,14 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
         }
       }
     }
-
     // TODO: this should be set back to false at some point
     dynamicModifiersLoaded = true;
     long timeStep = System.nanoTime();
-    log.info("Loaded {} dynamic modifiers and {} modifier redirects in {} ms", modifierSize, redirects.size(), (timeStep - time) / 1000000f);
+    log.info("Loaded {} dynamic modifiers and {} modifier redirects in {} ms", modifierSize, redirects.size(), (timeStep - time) / 1000000.0F);
     time = timeStep;
-
     // load modifier tags; read all entries before resolving so nested tags are not order-dependent.
     this.tags = new HashMap<>();
-    Map<TagKey<Modifier>,List<TagEntry>> rawTags = new HashMap<>();
+    Map<TagKey<Modifier>, List<TagEntry>> rawTags = new HashMap<>();
     for (Map.Entry<Identifier, Resource> entry : pResourceManager.listResources(TAG_FOLDER, id -> id.getPath().endsWith(".json")).entrySet()) {
       Identifier id = entry.getKey();
       int i = TAG_FOLDER.length() + 1;
@@ -263,20 +280,19 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
       for (Modifier modifier : entry.getValue()) {
         this.reverseTags.computeIfAbsent(modifier.getId(), m -> new HashSet<>()).add(entry.getKey());
       }
-    }    timeStep = System.nanoTime();
-    log.info("Loaded {} modifier tags for {} modifiers in {} ms", tags.size(), this.reverseTags.size(), (timeStep - time) / 1000000f);
-
+    }
+    timeStep = System.nanoTime();
+    log.info("Loaded {} modifier tags for {} modifiers in {} ms", tags.size(), this.reverseTags.size(), (timeStep - time) / 1000000.0F);
     // load modifier to enchantment mapping
     enchantmentMap = new HashMap<>();
     this.enchantmentTagMap = new LinkedHashMap<>();
     for (Resource resource : pResourceManager.getResourceStack(ENCHANTMENT_MAP)) {
       JsonObject enchantmentJson = JsonHelper.getJson(resource, ENCHANTMENT_MAP);
       if (enchantmentJson != null) {
-        for (Entry<String,JsonElement> entry : enchantmentJson.entrySet()) {
+        for (Entry<String, JsonElement> entry : enchantmentJson.entrySet()) {
           try {
             // parse the modifier first, its the same in both cases
             String key = entry.getKey();
-
             // if the modifier ends with a ?, its optional, so suppress errors if missing
             String modifierStr = GsonHelper.convertToString(entry.getValue(), key);
             boolean optional = modifierStr.charAt(modifierStr.length() - 1) == '?';
@@ -292,7 +308,6 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
               }
               throw new JsonSyntaxException("Unknown modifier " + modifierId + " for enchantment " + key);
             }
-
             // if it starts with #, it's a tag
             if (key.charAt(0) == '#') {
               Identifier tagId = Identifier.tryParse(key.substring(1));
@@ -323,14 +338,15 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
         }
       }
     }
-    log.info("Loaded {} enchantment to modifier mappings in {} ms", enchantmentMap.size() + enchantmentTagMap.size(), (System.nanoTime() - timeStep) / 1000000f);
-
+    log.info("Loaded {} enchantment to modifier mappings in {} ms", enchantmentMap.size() + enchantmentTagMap.size(), (System.nanoTime() - timeStep) / 1000000.0F);
     NeoForge.EVENT_BUS.post(new ModifiersLoadedEvent());
   }
 
-  /** Resolves a modifier tag after all tag JSON files have been read. */
+  /**
+   * Resolves a modifier tag after all tag JSON files have been read.
+   */
   @Nullable
-  private List<Modifier> resolveModifierTag(TagKey<Modifier> tagKey, Map<TagKey<Modifier>,List<TagEntry>> rawTags, Set<TagKey<Modifier>> resolvingTags) {
+  private List<Modifier> resolveModifierTag(TagKey<Modifier> tagKey, Map<TagKey<Modifier>, List<TagEntry>> rawTags, Set<TagKey<Modifier>> resolvingTags) {
     List<Modifier> existing = this.tags.get(tagKey);
     if (existing != null) {
       return existing;
@@ -356,7 +372,6 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
           }
           return modifier == defaultValue ? null : modifier;
         }
-
         @Override
         @Nullable
         public List<Modifier> tag(Identifier key) {
@@ -374,23 +389,29 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     this.tags.put(tagKey, values);
     return values;
   }
-  /** Creates context for modifier parsing */
+
+  /**
+   * Creates context for modifier parsing
+   */
   public static TypedMapBuilder contextBuilder(Identifier modifier) {
     return TypedMapBuilder.builder().put(ContextKey.ID, modifier).put(ContextKey.DEBUG, "Modifier " + modifier);
   }
 
-  /** @deprecated use {@link #contextBuilder(Identifier)} */
+  /**
+   * @deprecated use {@link #contextBuilder(Identifier)}
+   */
   @Deprecated(forRemoval = true)
   public static TypedMap createContext(Identifier modifier) {
     return contextBuilder(modifier).build();
   }
 
-  /** Loads a modifier from JSON */
+  /**
+   * Loads a modifier from JSON
+   */
   @Nullable
   private Modifier loadModifier(Identifier key, JsonElement element, Map<ModifierId, ModifierId> redirects) {
     try {
       JsonObject json = GsonHelper.convertToJsonObject(element, "modifier");
-
       // processed first so a modifier can both conditionally redirect and fallback to a conditional modifier
       if (json.has("redirects")) {
         for (JsonElement redirectEl : GsonHelper.getAsJsonArray(json, "redirects")) {
@@ -403,11 +424,9 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
           }
         }
       }
-
       if (!conditionsMatch(json)) {
         return null;
       }
-
       // fallback to actual modifier
       Modifier modifier = ComposableModifier.LOADER.deserialize(json, contextBuilder(key).put(ContextKey.CONDITION_CONTEXT, getContext()).build());
       modifier.setId(new ModifierId(key));
@@ -418,18 +437,21 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     }
   }
 
-  /** Accept both Tinkers' single condition and the current data generator's condition array. */
+  /**
+   * Accept both Tinkers' single condition and the current data generator's condition array.
+   */
   private boolean conditionsMatch(JsonObject json) {
     var ops = makeConditionalOps();
-    if (json.has("condition") && !ICondition.CODEC.parse(ops, json.get("condition"))
-        .getOrThrow(JsonSyntaxException::new).test(getContext())) {
+    if (json.has("condition") && !ICondition.CODEC.parse(ops, json.get("condition")).getOrThrow(JsonSyntaxException::new).test(getContext())) {
       return false;
     }
     return ICondition.conditionsMatched(ops, json);
   }
 
-  /** Updates the modifiers from the server */
-  void updateModifiersFromServer(RegistryAccess registryAccess, Map<ModifierId,Modifier> modifiers, Map<TagKey<Modifier>,List<Modifier>> tags, Map<ResourceKey<Enchantment>,Modifier> enchantmentMap, Map<TagKey<Enchantment>,Modifier> enchantmentTagMappings) {
+  /**
+   * Updates the modifiers from the server
+   */
+  void updateModifiersFromServer(RegistryAccess registryAccess, Map<ModifierId, Modifier> modifiers, Map<TagKey<Modifier>, List<Modifier>> tags, Map<ResourceKey<Enchantment>, Modifier> enchantmentMap, Map<TagKey<Enchantment>, Modifier> enchantmentTagMappings) {
     // a client connected to a dedicated server never runs the reload listener, so this is its only source of registries
     this.syncedRegistryAccess = registryAccess;
     this.dynamicModifiers = modifiers;
@@ -446,25 +468,31 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     NeoForge.EVENT_BUS.post(new ModifiersLoadedEvent());
   }
 
-
   /* Query the registry */
-
-  /** Fetches a static modifier by ID, only use if you need access to modifiers before the world loads*/
+  /**
+   * Fetches a static modifier by ID, only use if you need access to modifiers before the world loads
+   */
   public Modifier getStatic(ModifierId id) {
     return staticModifiers.getOrDefault(id, defaultValue);
   }
 
-  /** Checks if the given static modifier exists */
+  /**
+   * Checks if the given static modifier exists
+   */
   public boolean containsStatic(ModifierId id) {
     return staticModifiers.containsKey(id) || expectedDynamicModifiers.contains(id);
   }
 
-  /** Checks if the registry contains the given modifier */
+  /**
+   * Checks if the registry contains the given modifier
+   */
   public boolean contains(ModifierId id) {
     return staticModifiers.containsKey(id) || dynamicModifiers.containsKey(id);
   }
 
-  /** Gets the modifier for the given ID */
+  /**
+   * Gets the modifier for the given ID
+   */
   public Modifier get(ModifierId id) {
     // highest priority is static modifiers, cannot be replaced
     Modifier modifier = staticModifiers.get(id);
@@ -487,7 +515,7 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
       return modifier;
     }
     // did not find, check the tags. asking the holder avoids needing a registry, which the client does not always have
-    for (Entry<TagKey<Enchantment>,Modifier> mapping : enchantmentTagMap.entrySet()) {
+    for (Entry<TagKey<Enchantment>, Modifier> mapping : enchantmentTagMap.entrySet()) {
       if (enchantment.is(mapping.getKey())) {
         return mapping.getValue();
       }
@@ -507,14 +535,12 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     if (lookup == null) {
       return null;
     }
-    return lookup.listElements()
-                 .filter(holder -> holder.value() == enchantment)
-                 .findFirst()
-                 .map(holder -> get((Holder<Enchantment>) holder))
-                 .orElse(null);
+    return lookup.listElements().filter(holder -> holder.value() == enchantment).findFirst().map(holder -> get((Holder<Enchantment>) holder)).orElse(null);
   }
 
-  /** Checks if the given modifier has an enchantment equivelent */
+  /**
+   * Checks if the given modifier has an enchantment equivelent
+   */
   public boolean hasEnchantment(Modifier modifier) {
     return enchantmentMap.containsValue(modifier) || enchantmentTagMap.containsValue(modifier);
   }
@@ -534,7 +560,9 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     });
   }
 
-  /** Gets the enchantment registry, set by the reload listener on the server and by the sync packet on the client */
+  /**
+   * Gets the enchantment registry, set by the reload listener on the server and by the sync packet on the client
+   */
   @Nullable
   private HolderLookup.RegistryLookup<Enchantment> enchantmentLookup() {
     HolderLookup.Provider provider = registryAccess;
@@ -550,36 +578,40 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     return provider.lookup(Registries.ENCHANTMENT).orElse(null);
   }
 
-  /** Gets a list of all modifier IDs */
+  /**
+   * Gets a list of all modifier IDs
+   */
   public Stream<Identifier> getAllLocations() {
     // filter out redirects (redirects are any modifiers where the ID does not match the key
-    return Stream.concat(staticModifiers.entrySet().stream(), dynamicModifiers.entrySet().stream())
-                 .filter(entry -> entry.getKey().equals(entry.getValue().getId()))
-                 .<Identifier>map(entry -> entry.getKey().getId());
+    return Stream.concat(staticModifiers.entrySet().stream(), dynamicModifiers.entrySet().stream()).filter(entry -> entry.getKey().equals(entry.getValue().getId())).<Identifier>map(entry -> entry.getKey().getId());
   }
 
-  /** Gets a stream of all modifier values */
+  /**
+   * Gets a stream of all modifier values
+   */
   public Stream<Modifier> getAllValues() {
     return Stream.concat(staticModifiers.values().stream(), dynamicModifiers.values().stream()).distinct();
   }
 
-
   /* Helpers */
-
-  /** Gets the modifier for the given ID */
+  /**
+   * Gets the modifier for the given ID
+   */
   public static Modifier getValue(ModifierId name) {
     return INSTANCE.get(name);
   }
 
-
   /* Tags */
-
-  /** Creates a tag key for a modifier */
+  /**
+   * Creates a tag key for a modifier
+   */
   public static TagKey<Modifier> getTag(Identifier id) {
     return TagKey.create(REGISTRY_KEY, id);
   }
 
-  /** Gets the set of tags on a modifier */
+  /**
+   * Gets the set of tags on a modifier
+   */
   public static Stream<TagKey<Modifier>> getTagKeys(ModifierId modifier) {
     return INSTANCE.reverseTags.getOrDefault(modifier, Set.of()).stream();
   }
@@ -611,25 +643,33 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     return INSTANCE.tags.getOrDefault(tag, List.of());
   }
 
-  /** Gets a stream of all tag ID to tag value mappings */
-  public static Stream<Entry<TagKey<Modifier>,List<Modifier>>> getAllTags() {
+  /**
+   * Gets a stream of all tag ID to tag value mappings
+   */
+  public static Stream<Entry<TagKey<Modifier>, List<Modifier>>> getAllTags() {
     return INSTANCE.tags.entrySet().stream();
   }
 
-
   /* Events */
-
-  /** Event for registering modifiers */
+  /**
+   * Event for registering modifiers
+   */
   public class ModifierRegistrationEvent extends Event implements IModBusEvent {
-    /** Container receiving this event */
+    /**
+     * Container receiving this event
+     */
     private final ModContainer container;
 
-    /** Constructor */
+    /**
+     * Constructor
+     */
     public ModifierRegistrationEvent(ModContainer container) {
       this.container = container;
     }
 
-    /** Validates the namespace of the container registering */
+    /**
+     * Validates the namespace of the container registering
+     */
     private void checkModNamespace(Identifier name) {
       // check mod container, should be the active mod
       // don't want mods registering stuff in Tinkers namespace, or Minecraft
@@ -646,12 +686,10 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
      */
     public void registerStatic(ModifierId name, Modifier modifier) {
       checkModNamespace(name.getId());
-
       // should not include under both types
       if (expectedDynamicModifiers.contains(name)) {
         throw new IllegalArgumentException(name + " is already expected as a dynamic modifier");
       }
-
       // set the name and register it
       modifier.setId(name);
       Modifier existing = staticModifiers.putIfAbsent(name, modifier);
@@ -666,7 +704,6 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
      */
     public void registerExpected(ModifierId name) {
       checkModNamespace(name.getId());
-
       // should not include under both types
       if (staticModifiers.containsKey(name)) {
         throw new IllegalArgumentException(name + " is already registered as a static modifier");
@@ -676,10 +713,17 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     }
   }
 
-  /** Event fired when modifiers reload */
-  public static class ModifiersLoadedEvent extends Event {}
 
-  /** Class for the empty modifier instance, mods should not need to extend this class */
+  /**
+   * Event fired when modifiers reload
+   */
+  public static class ModifiersLoadedEvent extends Event {
+  }
+
+
+  /**
+   * Class for the empty modifier instance, mods should not need to extend this class
+   */
   private static class EmptyModifier extends Modifier {
     @Override
     public boolean shouldDisplay(boolean advanced) {
@@ -690,5 +734,12 @@ public class ModifierManager extends SimplePreparableReloadListener<Map<Identifi
     public boolean shouldDisplay(slimeknights.tconstruct.library.modifiers.util.ModifierTooltip context) {
       return false;
     }
+  }
+
+  /**
+   * If true, static modifiers have been registered, so static modifiers can safely be fetched
+   */
+  public boolean isModifiersRegistered() {
+    return this.modifiersRegistered;
   }
 }

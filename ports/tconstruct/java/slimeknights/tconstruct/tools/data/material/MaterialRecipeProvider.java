@@ -46,7 +46,6 @@ import slimeknights.tconstruct.tools.recipe.severing.SheepShearingRecipe;
 import slimeknights.tconstruct.world.TinkerWorld;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 import static slimeknights.mantle.Mantle.COMMON;
 

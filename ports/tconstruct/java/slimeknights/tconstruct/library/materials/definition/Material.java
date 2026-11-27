@@ -1,32 +1,37 @@
 package slimeknights.tconstruct.library.materials.definition;
 
-import lombok.Getter;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Rarity;
 
 public class Material implements IMaterial {
-  /** Default white color */
-  protected static final TextColor WHITE = TextColor.fromRgb(0xFFFFFF);
-
-  /** This resource location uniquely identifies a material. */
-  @Getter
+  /**
+   * Default white color
+   */
+  protected static final TextColor WHITE = TextColor.fromRgb(16777215);
+  /**
+   * This resource location uniquely identifies a material.
+   */
   private final MaterialId identifier;
-  /** Materials tier, mostly for sorting right now */
-  @Getter
+  /**
+   * Materials tier, mostly for sorting right now
+   */
   private final int tier;
-  /** Materials order within the tier, for sorting */
-  @Getter
+  /**
+   * Materials order within the tier, for sorting
+   */
   private final int sortOrder;
-
-  /** Material can be crafted into parts in the PartBuilder */
-  @Getter
+  /**
+   * Material can be crafted into parts in the PartBuilder
+   */
   private final boolean craftable;
-  /** if true, this material is hidden */
-  @Getter
+  /**
+   * if true, this material is hidden
+   */
   private final boolean hidden;
-  /** Rarity for this material's name */
-  @Getter
+  /**
+   * Rarity for this material's name
+   */
   private final Rarity rarity;
 
   /**
@@ -42,7 +47,9 @@ public class Material implements IMaterial {
     this.hidden = hidden;
   }
 
-  /** @deprecated use {@link #Material(Identifier, int, int, Rarity, boolean, boolean)} */
+  /**
+   * @deprecated use {@link #Material(Identifier, int, int, Rarity, boolean, boolean)}
+   */
   @Deprecated(forRemoval = true)
   public Material(Identifier identifier, int tier, int order, boolean craftable, boolean hidden) {
     this(identifier, tier, order, IMaterial.computeRarity(tier), craftable, hidden);
@@ -55,5 +62,47 @@ public class Material implements IMaterial {
   @Override
   public String toString() {
     return "Material{" + identifier + '}';
+  }
+
+  /**
+   * This resource location uniquely identifies a material.
+   */
+  public MaterialId getIdentifier() {
+    return this.identifier;
+  }
+
+  /**
+   * Materials tier, mostly for sorting right now
+   */
+  public int getTier() {
+    return this.tier;
+  }
+
+  /**
+   * Materials order within the tier, for sorting
+   */
+  public int getSortOrder() {
+    return this.sortOrder;
+  }
+
+  /**
+   * Material can be crafted into parts in the PartBuilder
+   */
+  public boolean isCraftable() {
+    return this.craftable;
+  }
+
+  /**
+   * if true, this material is hidden
+   */
+  public boolean isHidden() {
+    return this.hidden;
+  }
+
+  /**
+   * Rarity for this material's name
+   */
+  public Rarity getRarity() {
+    return this.rarity;
   }
 }

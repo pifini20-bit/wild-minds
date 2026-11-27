@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.capacity;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -21,21 +18,22 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Module that fills capacity by launching projectiles. */
+/**
+ * Module that fills capacity by launching projectiles.
+ */
 public record LaunchCapacityModule(LevelingInt grant, @Nullable ModifierId owner, ModifierCondition<IToolStackView> condition) implements ModifierModule, ProjectileLaunchModifierHook.NoShooter, CapacitySourceModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<LaunchCapacityModule>defaultHooks(ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_SHOT, ModifierHooks.PROJECTILE_THROWN);
-  public static final RecordLoadable<LaunchCapacityModule> LOADER = RecordLoadable.create(
-    LevelingInt.LOADABLE.defaultField("grant", LevelingInt.ZERO, false, LaunchCapacityModule::grant),
-    OWNER_FIELD, ModifierCondition.TOOL_FIELD,
-    LaunchCapacityModule::new);
+  public static final RecordLoadable<LaunchCapacityModule> LOADER = RecordLoadable.create(LevelingInt.LOADABLE.defaultField("grant", LevelingInt.ZERO, false, LaunchCapacityModule::grant), OWNER_FIELD, ModifierCondition.TOOL_FIELD, LaunchCapacityModule::new);
 
-  /** @apiNote use {@link #builder()} */
+  /**
+   * @apiNote use {@link #builder()}
+   */
   @Internal
-  public LaunchCapacityModule {}
+  public LaunchCapacityModule {
+  }
 
   @Override
   public RecordLoadable<LaunchCapacityModule> getLoader() {
@@ -54,20 +52,22 @@ public record LaunchCapacityModule(LevelingInt grant, @Nullable ModifierId owner
     }
   }
 
-
   /* Builder */
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingInt.Builder<LaunchCapacityModule>  {
+
+  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingInt.Builder<LaunchCapacityModule> {
     @Override
     public LaunchCapacityModule amount(int flat, int eachLevel) {
       return new LaunchCapacityModule(new LevelingInt(flat, eachLevel), owner, condition);
+    }
+
+    private Builder() {
     }
   }
 }

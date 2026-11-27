@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.shared.network;
 
 import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,14 +9,12 @@ import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.shared.client.ClientGeneratePartTexturesCommand;
 
-/** Packet to tell the client to generate tool textures */
-@RequiredArgsConstructor
+/**
+ * Packet to tell the client to generate tool textures
+ */
 public class GeneratePartTexturesPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<GeneratePartTexturesPacket> TYPE = new Type<>(TConstruct.getResource("generate_part_textures"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, GeneratePartTexturesPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    GeneratePartTexturesPacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, GeneratePartTexturesPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), GeneratePartTexturesPacket::new);
   private final Operation operation;
   private final String modId;
   private final String materialPath;
@@ -45,5 +42,14 @@ public class GeneratePartTexturesPacket implements IThreadsafePacket, CustomPack
     context.enqueueWork(() -> ClientGeneratePartTexturesCommand.generateTextures(operation, modId, materialPath));
   }
 
-  public enum Operation { ALL, MISSING }
+
+  public enum Operation {
+    ALL, MISSING;
+  }
+
+  public GeneratePartTexturesPacket(final Operation operation, final String modId, final String materialPath) {
+    this.operation = operation;
+    this.modId = modId;
+    this.materialPath = materialPath;
+  }
 }

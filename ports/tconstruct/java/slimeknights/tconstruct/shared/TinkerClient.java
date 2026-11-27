@@ -1,19 +1,9 @@
 package slimeknights.tconstruct.shared;
 
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterBlockStateModels;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
 import com.wildminds.port.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
@@ -22,8 +12,6 @@ import net.minecraft.world.item.ItemStack;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
 import com.wildminds.port.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.ModelEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
@@ -31,7 +19,6 @@ import com.wildminds.port.neoforged.neoforge.client.event.RegisterItemModelsEven
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
-import com.wildminds.port.neoforged.api.distmarker.Dist;
 import com.wildminds.port.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent;
@@ -39,14 +26,12 @@ import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
 import com.wildminds.port.neoforged.bus.api.EventPriority;
 
-import org.joml.Matrix4f;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.fluids.FluidClientEvents;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.client.MossyModifierModel;
 import slimeknights.tconstruct.tools.client.ShieldBannerModifierSpriteSource;
-import slimeknights.tconstruct.tools.modifiers.effect.HelmetChargingEffect;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.client.recipe.ClientRecipeCache;
 import slimeknights.tconstruct.library.events.MaterialsLoadedEvent;

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +26,6 @@ import slimeknights.tconstruct.tables.block.entity.inventory.ModifierWorktableCo
 import slimeknights.tconstruct.tables.menu.ModifierWorktableContainerMenu;
 import slimeknights.tconstruct.tables.network.UpdateModifierWorktableButtonsPacket;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Collections;
@@ -35,38 +33,54 @@ import java.util.List;
 import java.util.Optional;
 
 public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity implements ILazyCrafter {
-  /** Index containing the tool */
+  /**
+   * Index containing the tool
+   */
   public static final int TINKER_SLOT = 0;
-  /** First input slot index */
+  /**
+   * First input slot index
+   */
   public static final int INPUT_START = 1;
-  /** Number of input slots */
+  /**
+   * Number of input slots
+   */
   public static final int INPUT_COUNT = 2;
-  /** Title for the GUI */
+  /**
+   * Title for the GUI
+   */
   private static final Component NAME = TConstruct.makeTranslation("gui", "modifier_worktable");
-
-  /** Result inventory, lazy loads results */
-  @Getter
+  /**
+   * Result inventory, lazy loads results
+   */
   private final LazyResultContainer craftingResult;
-  /** Crafting inventory for the recipe calls */
-  @Getter
+  /**
+   * Crafting inventory for the recipe calls
+   */
   private final ModifierWorktableContainerWrapper inventoryWrapper;
-
-  /** If true, the last recipe is the current recipe. If false, no recipe was found. If null, have not tried recipe lookup */
+  /**
+   * If true, the last recipe is the current recipe. If false, no recipe was found. If null, have not tried recipe lookup
+   */
   private Boolean recipeValid;
-  /** Cache of the last recipe, may not be the current one */
+  /**
+   * Cache of the last recipe, may not be the current one
+   */
   @Nullable
   private IModifierWorktableRecipe lastRecipe;
   /* Current buttons to display */
   @Nonnull
   private List<ModifierEntry> buttons = Collections.emptyList();
-  /** Index of the currently selected modifier */
+  /**
+   * Index of the currently selected modifier
+   */
   private int selectedModifierIndex = -1;
-
-  /** Current result, may be modified again later */
-  @Nullable @Getter
+  /**
+   * Current result, may be modified again later
+   */
+  @Nullable
   private LazyToolStack result = null;
-  /** Current message displayed on the screen */
-  @Getter
+  /**
+   * Current message displayed on the screen
+   */
   private Component currentMessage = Component.empty();
 
   public ModifierWorktableBlockEntity(BlockPos pos, BlockState state) {
@@ -93,7 +107,6 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
       if (index < list.size()) {
         selectedModifierIndex = index;
         ModifierEntry entry = list.get(index);
-
         // last recipe must be nonnull for list to be non-empty
         assert lastRecipe != null;
         RecipeResult<LazyToolStack> recipeResult = lastRecipe.getResult(inventoryWrapper, entry);
@@ -110,12 +123,12 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     }
     // index is either not valid or the list is empty, so just clear
     selectedModifierIndex = -1;
-    currentMessage = recipeValid == Boolean.TRUE && lastRecipe != null
-                     ? lastRecipe.getDescription(inventoryWrapper)
-                     : Component.empty();
+    currentMessage = recipeValid == Boolean.TRUE && lastRecipe != null ? lastRecipe.getDescription(inventoryWrapper) : Component.empty();
   }
 
-  /** Selects a modifier from a menu click, then refreshes clients viewing this table. */
+  /**
+   * Selects a modifier from a menu click, then refreshes clients viewing this table.
+   */
   public void selectModifierAndSync(int index) {
     selectModifier(index);
     if (level != null && !level.isClientSide()) {
@@ -124,12 +137,16 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     }
   }
 
-  /** Gets the index of the selected pattern */
+  /**
+   * Gets the index of the selected pattern
+   */
   public int getSelectedIndex() {
     return selectedModifierIndex;
   }
 
-  /** Updates the selected button from menu data sync without clearing the synced client output. */
+  /**
+   * Updates the selected button from menu data sync without clearing the synced client output.
+   */
   public void updateClientSelection(int index) {
     if (level != null && level.isClientSide()) {
       this.selectedModifierIndex = index >= 0 && index < buttons.size() ? index : -1;
@@ -138,7 +155,9 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     }
   }
 
-  /** Updates the current recipe */
+  /**
+   * Updates the current recipe
+   */
   public IModifierWorktableRecipe updateRecipe(IModifierWorktableRecipe recipe) {
     lastRecipe = recipe;
     recipeValid = true;
@@ -148,13 +167,14 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
       syncButtonsToRelevantPlayers();
       syncScreenToRelevantPlayers();
     }
-
     // clear the active modifier
     selectModifier(-1);
     return recipe;
   }
 
-  /** Sends lightweight button data to one player. */
+  /**
+   * Sends lightweight button data to one player.
+   */
   public void syncButtons(Player player) {
     if (level != null && !level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
       getCurrentRecipe();
@@ -163,12 +183,16 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     }
   }
 
-  /** Sends lightweight button data to everyone viewing this table. */
+  /**
+   * Sends lightweight button data to everyone viewing this table.
+   */
   private void syncButtonsToRelevantPlayers() {
     syncToRelevantPlayers(this::syncButtons);
   }
 
-  /** Updates client-side button data from the server. */
+  /**
+   * Updates client-side button data from the server.
+   */
   public void updateClientButtons(List<ModifierEntry> entries, int selectedIndex, ItemStack resultStack) {
     this.buttons = List.copyOf(entries);
     this.recipeValid = entries.isEmpty() ? null : true;
@@ -178,7 +202,9 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     this.craftingResult.setSyncedResult(resultStack);
   }
 
-  /** Gets a full recipe manager when available; client recipe access only exposes recipe display data in MC 26.1. */
+  /**
+   * Gets a full recipe manager when available; client recipe access only exposes recipe display data in MC 26.1.
+   */
   @Nullable
   private RecipeManager getRecipeManager() {
     if (level == null || level.isClientSide()) {
@@ -189,7 +215,10 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     }
     return null;
   }
-  /** Gets the currently active recipe */
+
+  /**
+   * Gets the currently active recipe
+   */
   @Nullable
   public IModifierWorktableRecipe getCurrentRecipe() {
     if (recipeValid == Boolean.TRUE) {
@@ -231,7 +260,9 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     return buttons;
   }
 
-  /** Called when a slot changes to clear the current result */
+  /**
+   * Called when a slot changes to clear the current result
+   */
   public void onSlotChanged(int slot) {
     this.inventoryWrapper.refreshInput(slot);
     this.recipeValid = null;
@@ -273,22 +304,19 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
   @Override
   public void onCraft(Player player, ItemStack resultItem, int amount) {
     // the recipe should match if we got this far, but being null is a problem
-    LazyToolStack result = this.result;  // result is going to get cleared as we update things
+    LazyToolStack result = this.result; // result is going to get cleared as we update things
     if (amount == 0 || this.level == null || lastRecipe == null || result == null) {
       return;
     }
-
     // we are definitely crafting at this point
     resultItem.onCraftedBy(player, amount);
     EventHooks.firePlayerCraftingEvent(player, resultItem, this.inventoryWrapper);
     this.playCraftSound(player);
-
     // run the recipe, will shrink inputs
     // run both sides for the sake of shift clicking
     this.inventoryWrapper.setPlayer(player);
     this.lastRecipe.updateInputs(result, inventoryWrapper, getCurrentButtons().get(selectedModifierIndex), !level.isClientSide());
     this.inventoryWrapper.setPlayer(null);
-
     ItemStack tinkerable = this.getItem(TINKER_SLOT);
     if (!tinkerable.isEmpty()) {
       int shrinkToolSlot = lastRecipe.shrinkToolSlotBy(result);
@@ -309,6 +337,32 @@ public class ModifierWorktableBlockEntity extends RetexturedTableBlockEntity imp
     return stack.copyWithCount(size);
   }
 
+  /**
+   * Result inventory, lazy loads results
+   */
+  public LazyResultContainer getCraftingResult() {
+    return this.craftingResult;
+  }
 
+  /**
+   * Crafting inventory for the recipe calls
+   */
+  public ModifierWorktableContainerWrapper getInventoryWrapper() {
+    return this.inventoryWrapper;
+  }
+
+  /**
+   * Current result, may be modified again later
+   */
+  @Nullable
+  public LazyToolStack getResult() {
+    return this.result;
+  }
+
+  /**
+   * Current message displayed on the screen
+   */
+  public Component getCurrentMessage() {
+    return this.currentMessage;
+  }
 }
-

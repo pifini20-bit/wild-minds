@@ -1,6 +1,5 @@
 package slimeknights.mantle.client.book.data.content;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.book.data.BookData;
@@ -10,13 +9,10 @@ import slimeknights.mantle.client.screen.book.element.BookElement;
 import slimeknights.mantle.client.screen.book.element.TextElement;
 import slimeknights.mantle.util.html.HtmlGroup;
 import slimeknights.mantle.util.html.HtmlSerializable;
-
 import java.util.ArrayList;
 
 public class ContentText extends PageContent {
   public static final Identifier ID = Mantle.getResource("text");
-
-  @Getter
   public String title = null;
   public TextData[] text;
 
@@ -36,9 +32,10 @@ public class ContentText extends PageContent {
 
   @Override
   public HtmlSerializable toHTML(BookData book) {
-    return HtmlGroup.indent().add(
-      makeTitleHTML(),
-      TextData.toHtml(text, book)
-    );
+    return HtmlGroup.indent().add(makeTitleHTML(), TextData.toHtml(text, book));
+  }
+
+  public String getTitle() {
+    return this.title;
   }
 }

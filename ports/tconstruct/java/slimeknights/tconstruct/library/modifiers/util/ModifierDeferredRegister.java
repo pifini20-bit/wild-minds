@@ -1,12 +1,10 @@
 package slimeknights.tconstruct.library.modifiers.util;
 
-import lombok.RequiredArgsConstructor;
 import com.wildminds.port.neoforged.bus.api.EventPriority;
 import com.wildminds.port.neoforged.bus.api.IEventBus;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.ModifierManager.ModifierRegistrationEvent;
-
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -14,20 +12,30 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/** Utility similar to {@link com.wildminds.port.neoforged.neoforge.registries.DeferredRegister} but for modifiers, as they no longer use a forge registry */
-@RequiredArgsConstructor(staticName = "create")
+/**
+ * Utility similar to {@link com.wildminds.port.neoforged.neoforge.registries.DeferredRegister} but for modifiers, as they no longer use a forge registry
+ */
 public class ModifierDeferredRegister {
-  /** All modifiers will be registered under this domain */
+  /**
+   * All modifiers will be registered under this domain
+   */
   private final String modId;
-  /** List of entries to register */
-  private final Map<ModifierId,Supplier<? extends Modifier>> entries = new LinkedHashMap<>();
-  /** List of dynamic modifiers to expect */
+  /**
+   * List of entries to register
+   */
+  private final Map<ModifierId, Supplier<? extends Modifier>> entries = new LinkedHashMap<>();
+  /**
+   * List of dynamic modifiers to expect
+   */
   private final Set<ModifierId> expected = new LinkedHashSet<>();
-
-  /** If true, the registration event has been seen, so its now too late to register new modifiers */
+  /**
+   * If true, the registration event has been seen, so its now too late to register new modifiers
+   */
   private boolean seenRegisterEvent = false;
 
-  /** Registers the deferred register with the relevant forge event busses */
+  /**
+   * Registers the deferred register with the relevant forge event busses
+   */
   public void register(IEventBus bus) {
     bus.addListener(EventPriority.NORMAL, false, ModifierRegistrationEvent.class, this::handleEvent);
   }
@@ -73,7 +81,9 @@ public class ModifierDeferredRegister {
     return new DynamicModifier(id);
   }
 
-  /** Called on modifier registration to register all entries */
+  /**
+   * Called on modifier registration to register all entries
+   */
   private void handleEvent(ModifierRegistrationEvent event) {
     seenRegisterEvent = true;
     for (Entry<ModifierId, Supplier<? extends Modifier>> entry : entries.entrySet()) {
@@ -82,5 +92,23 @@ public class ModifierDeferredRegister {
     for (ModifierId id : expected) {
       event.registerExpected(id);
     }
+  }
+
+  /**
+   * Creates a new {@code ModifierDeferredRegister} instance.
+   *
+   * @param modId All modifiers will be registered under this domain
+   */
+  private ModifierDeferredRegister(final String modId) {
+    this.modId = modId;
+  }
+
+  /**
+   * Creates a new {@code ModifierDeferredRegister} instance.
+   *
+   * @param modId All modifiers will be registered under this domain
+   */
+  public static ModifierDeferredRegister create(final String modId) {
+    return new ModifierDeferredRegister(modId);
   }
 }

@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.recipe.casting.container;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -35,25 +33,16 @@ import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
 import slimeknights.tconstruct.library.recipe.casting.DisplayCastingRecipe;
 import slimeknights.tconstruct.library.recipe.casting.ICastingContainer;
 import slimeknights.tconstruct.library.recipe.casting.ICastingRecipe;
-
 import java.util.Collections;
 import java.util.List;
 
 /**
  * Casting recipe that takes an arbitrary fluid for a given amount and fills a container
  */
-@RequiredArgsConstructor
 public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<DisplayCastingRecipe> {
-  public static final RecordLoadable<ContainerFillingRecipe> LOADER = RecordLoadable.create(
-    LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP,
-    IntLoadable.FROM_ONE.requiredField("fluid_amount", r -> r.fluidAmount),
-    Loadables.ITEM.requiredField("container", r -> r.container),
-    ContainerFillingRecipe::new);
-
+  public static final RecordLoadable<ContainerFillingRecipe> LOADER = RecordLoadable.create(LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, IntLoadable.FROM_ONE.requiredField("fluid_amount", r -> r.fluidAmount), Loadables.ITEM.requiredField("container", r -> r.container), ContainerFillingRecipe::new);
   private final TypeAwareRecipeSerializer<?> serializer;
-  @Getter
   private final Identifier id;
-  @Getter
   private final String group;
   private final int fluidAmount;
   private final Item container;
@@ -61,13 +50,13 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<Disp
   @Override
   @SuppressWarnings("unchecked")
   public RecipeType<? extends Recipe<ICastingContainer>> getType() {
-    return (RecipeType<? extends Recipe<ICastingContainer>>)serializer.getType();
+    return (RecipeType<? extends Recipe<ICastingContainer>>) serializer.getType();
   }
 
   @Override
   @SuppressWarnings("unchecked")
   public RecipeSerializer<? extends Recipe<ICastingContainer>> getSerializer() {
-    return (RecipeSerializer<? extends Recipe<ICastingContainer>>)serializer.getSerializer();
+    return (RecipeSerializer<? extends Recipe<ICastingContainer>>) serializer.getSerializer();
   }
 
   @Override
@@ -96,7 +85,9 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<Disp
     return stack.getItem() == this.container.asItem() && getFillAmount(stack.copyWithCount(1), makeFluidStack(inv)) > 0;
   }
 
-  /** @deprecated use {@link ICastingRecipe#assemble(Container)} */
+  /**
+   * @deprecated use {@link ICastingRecipe#assemble(Container)}
+   */
   @Deprecated
   public ItemStack getResultItem(RegistryAccess access) {
     return new ItemStack(this.container);
@@ -171,37 +162,53 @@ public class ContainerFillingRecipe implements ICastingRecipe, IMultiRecipe<Disp
   }
 
   /* Display */
-  /** Cache of items to display for this container */
+  /**
+   * Cache of items to display for this container
+   */
   private List<DisplayCastingRecipe> displayRecipes = null;
 
   @Override
   public List<DisplayCastingRecipe> getRecipes(RegistryAccess access) {
     if (displayRecipes == null) {
       List<ItemStack> casts = Collections.singletonList(new ItemStack(container));
-      displayRecipes = BuiltInRegistries.FLUID.stream()
-        .filter(fluid -> {
-          // skip flowing fluids (redundant to source) and fluids with no bucket (probably internal)
-          // parity (oracle): official also skips fluids hidden from creative tanks (the potion fluid, whose container would
-          // lose its potion) and fluids whose bucket is hidden from recipe viewers
-          if (fluid.isSource(fluid.defaultFluidState()) && !fluid.is(slimeknights.tconstruct.common.TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS)) {
-            try {
-              net.minecraft.world.item.Item bucket = fluid.getBucket();
-              return bucket != Items.AIR && !bucket.builtInRegistryHolder().is(slimeknights.tconstruct.common.TinkerTags.Items.HIDDEN_IN_RECIPE_VIEWERS);
-            } catch (Exception e) {
-              // Registrate (popular dependency for making registration easier) is broken and throws in getBucket for fluids with no bucket
-              // we could just skip the bucket check, but its just going to throw when we try to fill an empty bucket in map below
-            }
+      displayRecipes = 
+      // skip flowing fluids (redundant to source) and fluids with no bucket (probably internal)
+      // parity (oracle): official also skips fluids hidden from creative tanks (the potion fluid, whose container would
+      // lose its potion) and fluids whose bucket is hidden from recipe viewers
+      // Registrate (popular dependency for making registration easier) is broken and throws in getBucket for fluids with no bucket
+      // we could just skip the bucket check, but its just going to throw when we try to fill an empty bucket in map below
+      BuiltInRegistries.FLUID.stream().filter(fluid -> {
+        if (fluid.isSource(fluid.defaultFluidState()) && !fluid.is(slimeknights.tconstruct.common.TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS)) {
+          try {
+            net.minecraft.world.item.Item bucket = fluid.getBucket();
+            return bucket != Items.AIR && !bucket.builtInRegistryHolder().is(slimeknights.tconstruct.common.TinkerTags.Items.HIDDEN_IN_RECIPE_VIEWERS);
+          } catch (Exception e) {
           }
-          return false;
-        })
-        .map(fluid -> {
-          FluidStack fluidStack = new FluidStack(fluid, fluidAmount);
-          ItemStack stack = new ItemStack(container);
-          ItemStack filled = fillContainer(stack, fluidStack);
-          return new DisplayCastingRecipe(getId(), getType(), casts, Collections.singletonList(fluidStack), filled.isEmpty() ? stack : filled, 5, true);
-        })
-        .toList();
+        }
+        return false;
+      }).map(fluid -> {
+        FluidStack fluidStack = new FluidStack(fluid, fluidAmount);
+        ItemStack stack = new ItemStack(container);
+        ItemStack filled = fillContainer(stack, fluidStack);
+        return new DisplayCastingRecipe(getId(), getType(), casts, Collections.singletonList(fluidStack), filled.isEmpty() ? stack : filled, 5, true);
+      }).toList();
     }
     return displayRecipes;
+  }
+
+  public ContainerFillingRecipe(final TypeAwareRecipeSerializer<?> serializer, final Identifier id, final String group, final int fluidAmount, final Item container) {
+    this.serializer = serializer;
+    this.id = id;
+    this.group = group;
+    this.fluidAmount = fluidAmount;
+    this.container = container;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public String getGroup() {
+    return this.group;
   }
 }

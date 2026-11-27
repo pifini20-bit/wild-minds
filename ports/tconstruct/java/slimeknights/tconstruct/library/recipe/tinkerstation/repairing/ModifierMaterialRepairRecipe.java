@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.repairing;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
@@ -20,19 +19,25 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.tables.recipe.TinkerStationRepairRecipe;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 
-/** @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.behavior.MaterialRepairModule} */
+/**
+ * @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.behavior.MaterialRepairModule}
+ */
 @Deprecated(forRemoval = true)
 public class ModifierMaterialRepairRecipe extends TinkerStationRepairRecipe implements IModifierMaterialRepairRecipe {
   public static final RecordLoadable<ModifierMaterialRepairRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), MODIFIER_FIELD, REPAIR_MATERIAL_FIELD, STAT_TYPE_FIELD, ModifierMaterialRepairRecipe::new);
-
-  /** Tool that can be repaired with this recipe */
-  @Getter
+  /**
+   * Tool that can be repaired with this recipe
+   */
   private final ModifierId modifier;
-  /** ID of material used in repairing */
+  /**
+   * ID of material used in repairing
+   */
   private final LazyMaterial repairMaterial;
-  /** Stat type used for repairing, null means it will be fetched as the first available stat type */
-  @Getter
+  /**
+   * Stat type used for repairing, null means it will be fetched as the first available stat type
+   */
   private final MaterialStatsId statType;
+
   public ModifierMaterialRepairRecipe(Identifier id, ModifierId modifier, MaterialId repairMaterialID, MaterialStatsId statType) {
     super(id);
     this.modifier = modifier;
@@ -69,8 +74,9 @@ public class ModifierMaterialRepairRecipe extends TinkerStationRepairRecipe impl
     return TinkerModifiers.modifierMaterialRepair.get();
   }
 
-
-  /** Find the repair item in the inventory */
+  /**
+   * Find the repair item in the inventory
+   */
   private static boolean findMaterialItem(ITinkerStationContainer inv, MaterialId repairMaterial) {
     // validate that we have at least one material
     boolean found = false;
@@ -80,7 +86,6 @@ public class ModifierMaterialRepairRecipe extends TinkerStationRepairRecipe impl
       if (stack.isEmpty()) {
         continue;
       }
-
       // ensure we have a material
       if (!repairMaterial.equals(TinkerStationRepairRecipe.getMaterialFrom(inv, i))) {
         return false;
@@ -88,5 +93,19 @@ public class ModifierMaterialRepairRecipe extends TinkerStationRepairRecipe impl
       found = true;
     }
     return found;
+  }
+
+  /**
+   * Tool that can be repaired with this recipe
+   */
+  public ModifierId getModifier() {
+    return this.modifier;
+  }
+
+  /**
+   * Stat type used for repairing, null means it will be fetched as the first available stat type
+   */
+  public MaterialStatsId getStatType() {
+    return this.statType;
   }
 }

@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.tools.modules;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -21,7 +18,6 @@ import slimeknights.tconstruct.library.modifiers.modules.util.ModifierCondition.
 import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import java.util.List;
 
 /**
@@ -29,14 +25,10 @@ import java.util.List;
  * TODO 1.21: consider merging into {@link slimeknights.tconstruct.library.modifiers.modules.capacity.TimeToCapacityModule}..
  * TODO 1.21: otherwise move to {@link slimeknights.tconstruct.tools.modules.durability}
  */
-@Getter
-@Accessors(fluent = true)
-@RequiredArgsConstructor
 public class OvergrowthModule implements ModifierModule, InventoryTickModifierHook, ConditionalModule<IToolStackView> {
   public static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<OvergrowthModule>defaultHooks(ModifierHooks.INVENTORY_TICK);
-  protected static final LoadableField<LevelingValue,OvergrowthModule> CHANCE_FIELD = LevelingValue.LOADABLE.requiredField("chance", OvergrowthModule::chance);
+  protected static final LoadableField<LevelingValue, OvergrowthModule> CHANCE_FIELD = LevelingValue.LOADABLE.requiredField("chance", OvergrowthModule::chance);
   public static final RecordLoadable<OvergrowthModule> LOADER = RecordLoadable.create(CHANCE_FIELD, ModifierCondition.TOOL_FIELD, OvergrowthModule::new);
-
   private final LevelingValue chance;
   private final ModifierCondition<IToolStackView> condition;
 
@@ -54,7 +46,9 @@ public class OvergrowthModule implements ModifierModule, InventoryTickModifierHo
     return DEFAULT_HOOKS;
   }
 
-  /** Gets the bar to use for this modifier */
+  /**
+   * Gets the bar to use for this modifier
+   */
   protected CapacityBarHook getBar(ModifierEntry modifier) {
     return OverslimeModule.INSTANCE;
   }
@@ -69,5 +63,18 @@ public class OvergrowthModule implements ModifierModule, InventoryTickModifierHo
         bar.addAmount(tool, modifier, 1);
       }
     }
+  }
+
+  public LevelingValue chance() {
+    return this.chance;
+  }
+
+  public ModifierCondition<IToolStackView> condition() {
+    return this.condition;
+  }
+
+  public OvergrowthModule(final LevelingValue chance, final ModifierCondition<IToolStackView> condition) {
+    this.chance = chance;
+    this.condition = condition;
   }
 }

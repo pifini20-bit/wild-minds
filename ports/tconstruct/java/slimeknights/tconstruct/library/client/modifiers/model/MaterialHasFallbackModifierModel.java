@@ -2,7 +2,6 @@ package slimeknights.tconstruct.library.client.modifiers.model;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.math.Transformation;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -15,7 +14,6 @@ import slimeknights.tconstruct.library.client.materials.MaterialRenderInfoLoader
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.HashMap;
@@ -24,22 +22,19 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Modifier model that swaps variant based on the material at the given index having the given fallback. */
-@RequiredArgsConstructor
+/**
+ * Modifier model that swaps variant based on the material at the given index having the given fallback.
+ */
 public final class MaterialHasFallbackModifierModel implements ModifierModel, Function<MaterialVariantId, Boolean> {
-  public static final RecordLoadable<MaterialHasFallbackModifierModel> LOADER = RecordLoadable.create(
-    IntLoadable.FROM_ZERO.requiredField("index", m -> m.index),
-    StringLoadable.DEFAULT.set(ArrayLoadable.COMPACT).requiredField("fallback", m -> m.fallback),
-    ModifierModel.LOADER.requiredField("if_true", m -> m.ifTrue),
-    ModifierModel.LOADER.requiredField("if_false", m -> m.ifFalse),
-    MaterialHasFallbackModifierModel::new);
-
+  public static final RecordLoadable<MaterialHasFallbackModifierModel> LOADER = RecordLoadable.create(IntLoadable.FROM_ZERO.requiredField("index", m -> m.index), StringLoadable.DEFAULT.set(ArrayLoadable.COMPACT).requiredField("fallback", m -> m.fallback), ModifierModel.LOADER.requiredField("if_true", m -> m.ifTrue), ModifierModel.LOADER.requiredField("if_false", m -> m.ifFalse), MaterialHasFallbackModifierModel::new);
   private final int index;
   private final Set<String> fallback;
   private final ModifierModel ifTrue;
   private final ModifierModel ifFalse;
-  /** Cache of the predicate for each seen material */
-  private final Map<MaterialVariantId,Boolean> cache = new HashMap<>();
+  /**
+   * Cache of the predicate for each seen material
+   */
+  private final Map<MaterialVariantId, Boolean> cache = new HashMap<>();
 
   public MaterialHasFallbackModifierModel(int index, ModifierModel ifTrue, ModifierModel ifFalse, String... fallback) {
     this(index, ImmutableSet.copyOf(fallback), ifTrue, ifFalse);
@@ -61,7 +56,9 @@ public final class MaterialHasFallbackModifierModel implements ModifierModel, Fu
     return MaterialRenderInfoLoader.INSTANCE.hasFallback(material, fallback);
   }
 
-  /** Checks the cache for the given material having the fallback */
+  /**
+   * Checks the cache for the given material having the fallback
+   */
   private boolean hasFallback(IToolStackView tool) {
     return cache.computeIfAbsent(tool.getMaterials().get(index).getVariant(), this);
   }
@@ -85,5 +82,12 @@ public final class MaterialHasFallbackModifierModel implements ModifierModel, Fu
   @Override
   public int getTint(IToolStackView tool, ModifierEntry entry, int index) {
     return (hasFallback(tool) ? ifTrue : ifFalse).getTint(tool, entry, index);
+  }
+
+  public MaterialHasFallbackModifierModel(final int index, final Set<String> fallback, final ModifierModel ifTrue, final ModifierModel ifFalse) {
+    this.index = index;
+    this.fallback = fallback;
+    this.ifTrue = ifTrue;
+    this.ifFalse = ifFalse;
   }
 }

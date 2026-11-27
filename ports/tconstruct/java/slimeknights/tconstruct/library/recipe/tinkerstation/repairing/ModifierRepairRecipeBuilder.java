@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.repairing;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -8,9 +7,9 @@ import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.util.LazyModifier;
 
-
-/** Builds a recipe to repair a tool using a modifier */
-@RequiredArgsConstructor(staticName = "repair")
+/**
+ * Builds a recipe to repair a tool using a modifier
+ */
 public class ModifierRepairRecipeBuilder extends AbstractRecipeBuilder<ModifierRepairRecipeBuilder> {
   private final ModifierId modifier;
   private final Ingredient ingredient;
@@ -25,7 +24,9 @@ public class ModifierRepairRecipeBuilder extends AbstractRecipeBuilder<ModifierR
     save(consumer, modifier.getId());
   }
 
-  /** Builds the recipe for the crafting table using a repair kit */
+  /**
+   * Builds the recipe for the crafting table using a repair kit
+   */
   public ModifierRepairRecipeBuilder buildCraftingTable(RecipeOutput consumer, Identifier id) {
     var key = recipeKey(id);
     consumer.accept(key, new ModifierRepairCraftingRecipe(id, modifier, ingredient, repairAmount), buildOptionalAdvancement(key, "tinker_station"));
@@ -36,5 +37,15 @@ public class ModifierRepairRecipeBuilder extends AbstractRecipeBuilder<ModifierR
   public void save(RecipeOutput consumer, Identifier id) {
     var key = recipeKey(id);
     consumer.accept(key, new ModifierRepairTinkerStationRecipe(id, modifier, ingredient, repairAmount), buildOptionalAdvancement(key, "tinker_station"));
+  }
+
+  private ModifierRepairRecipeBuilder(final ModifierId modifier, final Ingredient ingredient, final int repairAmount) {
+    this.modifier = modifier;
+    this.ingredient = ingredient;
+    this.repairAmount = repairAmount;
+  }
+
+  public static ModifierRepairRecipeBuilder repair(final ModifierId modifier, final Ingredient ingredient, final int repairAmount) {
+    return new ModifierRepairRecipeBuilder(modifier, ingredient, repairAmount);
   }
 }

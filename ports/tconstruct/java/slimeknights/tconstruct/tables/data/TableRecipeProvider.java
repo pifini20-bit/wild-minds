@@ -44,7 +44,6 @@ import slimeknights.tconstruct.tables.recipe.TinkerStationPartSwappingBuilder;
 import slimeknights.tconstruct.tools.TinkerToolParts;
 import slimeknights.tconstruct.tools.TinkerTools;
 
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class TableRecipeProvider extends BaseRecipeProvider {

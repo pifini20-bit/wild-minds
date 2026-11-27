@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.combat;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -22,7 +20,6 @@ import slimeknights.tconstruct.library.modifiers.modules.util.ModifierCondition.
 import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import java.util.List;
 
 /**
@@ -33,18 +30,17 @@ import java.util.List;
  */
 public record SlingForceModule(IJsonPredicate<LivingEntity> target, IJsonPredicate<LivingEntity> holder, IJsonPredicate<ModifierId> sling, ConditionalStatFormula formula, ModifierCondition<IToolStackView> condition) implements ModifierModule, SlingForceModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<SlingForceModule>defaultHooks(ModifierHooks.SLING_FORCE);
-  /** Loader instance */
-  public static final RecordLoadable<SlingForceModule> LOADER = RecordLoadable.create(
-    LivingEntityPredicate.LOADER.defaultField("target", SlingForceModule::target),
-    LivingEntityPredicate.LOADER.defaultField("holder", SlingForceModule::target),
-    ModifierPredicate.LOADER.defaultField("sling", SlingForceModule::sling),
-    ConditionalStatFormula.LOADER.directField(SlingForceModule::formula),
-    ModifierCondition.TOOL_FIELD,
-    SlingForceModule::new);
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<SlingForceModule> LOADER = RecordLoadable.create(LivingEntityPredicate.LOADER.defaultField("target", SlingForceModule::target), LivingEntityPredicate.LOADER.defaultField("holder", SlingForceModule::target), ModifierPredicate.LOADER.defaultField("sling", SlingForceModule::sling), ConditionalStatFormula.LOADER.directField(SlingForceModule::formula), ModifierCondition.TOOL_FIELD, SlingForceModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder()} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder()}
+   */
   @Internal
-  public SlingForceModule {}
+  public SlingForceModule {
+  }
 
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
@@ -53,7 +49,7 @@ public record SlingForceModule(IJsonPredicate<LivingEntity> target, IJsonPredica
 
   @Override
   public float modifySlingForce(IToolStackView tool, ModifierEntry modifier, LivingEntity holder, LivingEntity target, ModifierEntry slingSource, float force, float multiplier) {
-  if (this.condition.matches(tool, modifier) && this.target.matches(target) && this.holder.matches(holder) && this.sling.matches(slingSource.getId())) {
+    if (this.condition.matches(tool, modifier) && this.target.matches(target) && this.holder.matches(holder) && this.sling.matches(slingSource.getId())) {
       return formula.apply(tool, modifier, holder, force, multiplier);
     }
     return force;
@@ -64,18 +60,19 @@ public record SlingForceModule(IJsonPredicate<LivingEntity> target, IJsonPredica
     return LOADER;
   }
 
-
   /* Builder */
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Builder class */
-  @Setter
-  @Accessors(fluent = true)
-  public static class Builder extends VariableFormula.Builder<Builder,SlingForceModule, ConditionalStatVariable> {
+
+  /**
+   * Builder class
+   */
+  public static class Builder extends VariableFormula.Builder<Builder, SlingForceModule, ConditionalStatVariable> {
     private IJsonPredicate<LivingEntity> target = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
     private IJsonPredicate<ModifierId> sling = ModifierPredicate.ANY;
@@ -87,6 +84,30 @@ public record SlingForceModule(IJsonPredicate<LivingEntity> target, IJsonPredica
     @Override
     protected SlingForceModule build(ModifierFormula formula) {
       return new SlingForceModule(target, holder, sling, new ConditionalStatFormula(formula, variables, percent), condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public SlingForceModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public SlingForceModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public SlingForceModule.Builder sling(final IJsonPredicate<ModifierId> sling) {
+      this.sling = sling;
+      return this;
     }
   }
 }

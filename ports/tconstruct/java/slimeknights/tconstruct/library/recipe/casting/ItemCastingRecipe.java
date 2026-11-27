@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
-import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -17,28 +16,27 @@ import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
-
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import java.util.Arrays;
 import java.util.List;
 
-/** Casting recipe that takes a fluid and optional cast and outputs an item. */
-@Getter
+/**
+ * Casting recipe that takes a fluid and optional cast and outputs an item.
+ */
 public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplayableCastingRecipe {
   /* Shared fields */
-  protected static final LoadableField<FluidIngredient,ItemCastingRecipe> FLUID_FIELD = FluidIngredient.LOADABLE.requiredField("fluid", ItemCastingRecipe::getFluid);
-  protected static final LoadableField<ItemOutput,ItemCastingRecipe> RESULT_FIELD = ItemOutput.Loadable.REQUIRED_ITEM.requiredField("result", r -> r.result);
-  protected static final LoadableField<Integer,ItemCastingRecipe> COOLING_TIME_FIELD = IntLoadable.FROM_ONE.requiredField("cooling_time", ItemCastingRecipe::getCoolingTime);
-  /** Loader instance */
-  public static final RecordLoadable<ItemCastingRecipe> LOADER = RecordLoadable.create(
-    LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(),
-    LoadableRecipeSerializer.RECIPE_GROUP, CAST_FIELD, FLUID_FIELD, RESULT_FIELD, COOLING_TIME_FIELD, CAST_CONSUMED_FIELD, SWITCH_SLOTS_FIELD,
-    ItemCastingRecipe::new);
-
+  protected static final LoadableField<FluidIngredient, ItemCastingRecipe> FLUID_FIELD = FluidIngredient.LOADABLE.requiredField("fluid", ItemCastingRecipe::getFluid);
+  protected static final LoadableField<ItemOutput, ItemCastingRecipe> RESULT_FIELD = ItemOutput.Loadable.REQUIRED_ITEM.requiredField("result", r -> r.result);
+  protected static final LoadableField<Integer, ItemCastingRecipe> COOLING_TIME_FIELD = IntLoadable.FROM_ONE.requiredField("cooling_time", ItemCastingRecipe::getCoolingTime);
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<ItemCastingRecipe> LOADER = RecordLoadable.create(LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, CAST_FIELD, FLUID_FIELD, RESULT_FIELD, COOLING_TIME_FIELD, CAST_CONSUMED_FIELD, SWITCH_SLOTS_FIELD, ItemCastingRecipe::new);
   private final TypeAwareRecipeSerializer<?> serializer;
   protected final FluidIngredient fluid;
   protected final ItemOutput result;
   protected final int coolingTime;
+
   public ItemCastingRecipe(TypeAwareRecipeSerializer<?> serializer, Identifier id, String group, Ingredient cast, FluidIngredient fluid, ItemOutput result, int coolingTime, boolean consumed, boolean switchSlots) {
     super(serializer.getType(), id, group, cast, consumed, switchSlots);
     this.serializer = serializer;
@@ -51,7 +49,7 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
   @Override
   @SuppressWarnings("unchecked")
   public RecipeSerializer<? extends Recipe<ICastingContainer>> getSerializer() {
-    return (RecipeSerializer<? extends Recipe<ICastingContainer>>)serializer.getSerializer();
+    return (RecipeSerializer<? extends Recipe<ICastingContainer>>) serializer.getSerializer();
   }
 
   @Override
@@ -78,9 +76,7 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
     return this.coolingTime;
   }
 
-
   /* JEI */
-
   @Override
   public Identifier getRecipeId() {
     // need a separate method as remapping makes the names mismatch
@@ -97,6 +93,7 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
   public List<ItemStack> getCastItems() {
     return MaterialRecipeCache.getDisplayItems(getCast());
   }
+
   @Override
   public List<ItemStack> getOutputs() {
     return MaterialRecipeCache.getDisplayItems(this.result);
@@ -114,5 +111,17 @@ public class ItemCastingRecipe extends AbstractCastingRecipe implements IDisplay
   @Override
   public List<FluidStack> getFluids() {
     return this.fluid.getFluids();
+  }
+
+  public FluidIngredient getFluid() {
+    return this.fluid;
+  }
+
+  public ItemOutput getResult() {
+    return this.result;
+  }
+
+  public int getCoolingTime() {
+    return this.coolingTime;
   }
 }

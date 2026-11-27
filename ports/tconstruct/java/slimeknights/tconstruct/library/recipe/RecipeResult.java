@@ -1,10 +1,6 @@
 package slimeknights.tconstruct.library.recipe;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.chat.Component;
-
 import javax.annotation.Nullable;
 
 /**
@@ -15,9 +11,10 @@ import javax.annotation.Nullable;
  *   <li>Pass: acts like a non-match recipe</li>
  * </ul>
  */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class RecipeResult<T> {
-  /** Single pass instance */
+  /**
+   * Single pass instance
+   */
   @SuppressWarnings("rawtypes")
   private static final RecipeResult<?> PASS = new RecipeResult(false);
 
@@ -26,7 +23,7 @@ public class RecipeResult<T> {
    */
   @SuppressWarnings("unchecked")
   public static <T> RecipeResult<T> pass() {
-    return (RecipeResult<T>)PASS;
+    return (RecipeResult<T>) PASS;
   }
 
   /**
@@ -60,8 +57,9 @@ public class RecipeResult<T> {
     return failure(Component.translatable(translationKey, params));
   }
 
-  /** If true, this recipe passed and can be crafted for the given input */
-  @Getter
+  /**
+   * If true, this recipe passed and can be crafted for the given input
+   */
   private final boolean success;
 
   /**
@@ -89,20 +87,28 @@ public class RecipeResult<T> {
     throw new UnsupportedOperationException("Cannot show error message on success");
   }
 
-  /** Class for success, which has an item stack */
+
+  /**
+   * Class for success, which has an item stack
+   */
   private static class Success<T> extends RecipeResult<T> {
-    @Getter
     private final T result;
 
     private Success(T result) {
       super(true);
       this.result = result;
     }
+
+    public T getResult() {
+      return this.result;
+    }
   }
 
-  /** Class for failure, which has a message */
+
+  /**
+   * Class for failure, which has a message
+   */
   private static class Failure<T> extends RecipeResult<T> {
-    @Getter
     private final Component message;
 
     private Failure(Component message) {
@@ -114,5 +120,25 @@ public class RecipeResult<T> {
     public boolean hasError() {
       return true;
     }
+
+    public Component getMessage() {
+      return this.message;
+    }
+  }
+
+  /**
+   * Creates a new {@code RecipeResult} instance.
+   *
+   * @param success If true, this recipe passed and can be crafted for the given input
+   */
+  private RecipeResult(final boolean success) {
+    this.success = success;
+  }
+
+  /**
+   * If true, this recipe passed and can be crafted for the given input
+   */
+  public boolean isSuccess() {
+    return this.success;
   }
 }

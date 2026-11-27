@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -14,49 +12,55 @@ import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingContainer;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe;
 import slimeknights.tconstruct.library.utils.ItemStackNbtHelper;
-
 import javax.annotation.Nullable;
-
 import java.util.function.Predicate;
 
 /**
  * This class represents a single item slot that can melt into a liquid
  */
-@RequiredArgsConstructor
 public class MeltingModule implements IMeltingContainer, ContainerData {
   public static final int NO_SPACE = -1;
-
   private static final String TAG_CURRENT_TIME = "time";
   private static final String TAG_REQUIRED_TIME = "required";
   private static final String TAG_REQUIRED_TEMP = "temp";
   private static final int CURRENT_TIME = 0;
   private static final int REQUIRED_TIME = 1;
   private static final int REQUIRED_TEMP = 2;
-
-  /** Tile entity containing this melting module */
+  /**
+   * Tile entity containing this melting module
+   */
   private final MantleBlockEntity parent;
-  /** Function that accepts fluid output from this module */
+  /**
+   * Function that accepts fluid output from this module
+   */
   private final Predicate<IMeltingRecipe> outputFunction;
-  /** Function that boosts the ores based on the rate type */
+  /**
+   * Function that boosts the ores based on the rate type
+   */
   private final IOreRate oreRate;
-  /** Slot index for updates */
+  /**
+   * Slot index for updates
+   */
   private final int slotIndex;
-
-  /** Current time of the item in the slot */
-  @Getter
+  /**
+   * Current time of the item in the slot
+   */
   private int currentTime = 0;
-  /** Required time for the item in the slot */
-  @Getter
+  /**
+   * Required time for the item in the slot
+   */
   private int requiredTime = 0;
-  /** Required temperature for the item in the slot */
-  @Getter
+  /**
+   * Required temperature for the item in the slot
+   */
   private int requiredTemp = 0;
-
-  /** Last recipe this slot contained */
+  /**
+   * Last recipe this slot contained
+   */
   private IMeltingRecipe lastRecipe;
-
-  /** Current item in this slot */
-  @Getter
+  /**
+   * Current item in this slot
+   */
   private ItemStack stack = ItemStack.EMPTY;
 
   @Override
@@ -83,19 +87,17 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
     if (slotIndex != -1 && world != null && !world.isClientSide() && !ItemStack.matches(stack, newStack)) {
       TinkerNetwork.getInstance().sendToClientsAround(new InventorySlotSyncPacket(newStack, slotIndex, parent.getBlockPos()), world, parent.getBlockPos());
     }
-
     // clear progress if setting to empty or the items do not match
     if (newStack.isEmpty()) {
       resetRecipe();
     } else if (this.stack.isEmpty() || !ItemStack.isSameItemSameComponents(this.stack, newStack)) {
       currentTime = 0;
     }
-
     // update stack and heat required
     this.stack = newStack;
     int newTime = 0;
     int newTemp = 0;
-    if(!stack.isEmpty()) {
+    if (!stack.isEmpty()) {
       IMeltingRecipe recipe = findRecipe();
       if (recipe != null) {
         newTime = recipe.getTime(this) * 10;
@@ -106,7 +108,6 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
     requiredTemp = newTemp;
     parent.setChangedFast();
   }
-
 
   /**
    * Checks if this slot has an item it can heat
@@ -154,8 +155,9 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
       if (onItemFinishedHeating()) {
         resetRecipe();
       }
-      // if the item is heated, cool down rapidly
-    } else if (currentTime > 0 && requiredTime > 0) {
+    } else 
+    // if the item is heated, cool down rapidly
+    if (currentTime > 0 && requiredTime > 0) {
       currentTime -= 5;
     }
   }
@@ -170,7 +172,6 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
     if (world == null) {
       return null;
     }
-
     // first, try last recipe for the slot
     IMeltingRecipe last = lastRecipe;
     if (last != null && last.matches(this, world)) {
@@ -180,13 +181,7 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
     if (world.getServer() == null) {
       return null;
     }
-    IMeltingRecipe newRecipe = world.getServer().getRecipeManager().getRecipes().stream()
-      .map(holder -> holder.value())
-      .filter(recipe -> recipe instanceof IMeltingRecipe)
-      .map(recipe -> (IMeltingRecipe) recipe)
-      .filter(recipe -> recipe.matches(this, world))
-      .findFirst()
-      .orElse(null);
+    IMeltingRecipe newRecipe = world.getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.value()).filter(recipe -> recipe instanceof IMeltingRecipe).map(recipe -> (IMeltingRecipe) recipe).filter(recipe -> recipe.matches(this, world)).findFirst().orElse(null);
     if (newRecipe != null) {
       lastRecipe = newRecipe;
       return lastRecipe;
@@ -203,13 +198,11 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
     if (recipe == null) {
       return true;
     }
-
     // try filling the output tank, if successful empty the slot
     if (outputFunction.test(recipe)) {
       setStack(ItemStack.EMPTY);
       return true;
     }
-
     currentTime = NO_SPACE;
     return false;
   }
@@ -243,7 +236,6 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
   }
 
   /* Container sync */
-
   @Override
   public int getCount() {
     return 3;
@@ -266,5 +258,48 @@ public class MeltingModule implements IMeltingContainer, ContainerData {
       case REQUIRED_TIME -> requiredTime = value;
       case REQUIRED_TEMP -> requiredTemp = value;
     }
+  }
+
+  /**
+   * Creates a new {@code MeltingModule} instance.
+   *
+   * @param parent Tile entity containing this melting module
+   * @param outputFunction Function that accepts fluid output from this module
+   * @param oreRate Function that boosts the ores based on the rate type
+   * @param slotIndex Slot index for updates
+   */
+  public MeltingModule(final MantleBlockEntity parent, final Predicate<IMeltingRecipe> outputFunction, final IOreRate oreRate, final int slotIndex) {
+    this.parent = parent;
+    this.outputFunction = outputFunction;
+    this.oreRate = oreRate;
+    this.slotIndex = slotIndex;
+  }
+
+  /**
+   * Current time of the item in the slot
+   */
+  public int getCurrentTime() {
+    return this.currentTime;
+  }
+
+  /**
+   * Required time for the item in the slot
+   */
+  public int getRequiredTime() {
+    return this.requiredTime;
+  }
+
+  /**
+   * Required temperature for the item in the slot
+   */
+  public int getRequiredTemp() {
+    return this.requiredTemp;
+  }
+
+  /**
+   * Current item in this slot
+   */
+  public ItemStack getStack() {
+    return this.stack;
   }
 }

@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -15,18 +12,14 @@ import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 
-
-/** Builder for {@link PartSwapCastingRecipe} */
-@Accessors(chain = true)
-@RequiredArgsConstructor(staticName = "castingRecipe")
+/**
+ * Builder for {@link PartSwapCastingRecipe}
+ */
 public class PartSwapCastingRecipeBuilder extends AbstractRecipeBuilder<PartSwapCastingRecipeBuilder> {
   private final Ingredient tools;
   private final int itemCost;
   private final TypeAwareRecipeSerializer<PartSwapCastingRecipe> recipeSerializer;
-  @Setter
-  @Accessors(fluent = true)
   private int index = 0;
-  @Setter
   private IJsonPredicate<MaterialVariantId> allowedMaterials = MaterialPredicate.ANY;
 
   /**
@@ -58,5 +51,31 @@ public class PartSwapCastingRecipeBuilder extends AbstractRecipeBuilder<PartSwap
   public void save(RecipeOutput consumer, Identifier id) {
     var key = recipeKey(id);
     consumer.accept(key, new PartSwapCastingRecipe(recipeSerializer, id, group, tools, itemCost, index, allowedMaterials), this.buildOptionalAdvancement(key, "materials"));
+  }
+
+  private PartSwapCastingRecipeBuilder(final Ingredient tools, final int itemCost, final TypeAwareRecipeSerializer<PartSwapCastingRecipe> recipeSerializer) {
+    this.tools = tools;
+    this.itemCost = itemCost;
+    this.recipeSerializer = recipeSerializer;
+  }
+
+  public static PartSwapCastingRecipeBuilder castingRecipe(final Ingredient tools, final int itemCost, final TypeAwareRecipeSerializer<PartSwapCastingRecipe> recipeSerializer) {
+    return new PartSwapCastingRecipeBuilder(tools, itemCost, recipeSerializer);
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public PartSwapCastingRecipeBuilder index(final int index) {
+    this.index = index;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public PartSwapCastingRecipeBuilder setAllowedMaterials(final IJsonPredicate<MaterialVariantId> allowedMaterials) {
+    this.allowedMaterials = allowedMaterials;
+    return this;
   }
 }

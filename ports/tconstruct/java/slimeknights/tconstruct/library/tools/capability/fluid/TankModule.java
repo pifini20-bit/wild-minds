@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.tools.capability.fluid;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.SlotAccess;
@@ -27,27 +26,23 @@ import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
 import slimeknights.tconstruct.smeltery.item.TankItem;
-
 import javax.annotation.Nullable;
 import java.util.List;
-
+// Want to leave extendable
 /**
  * Standard implementation of a tank module using the {@link ToolTankHelper}.
  * Feel free to request abstracting out an aspect of it if you wish to have less duplication in a non-standard implementation.
  * Unregistered as modifiers have no way to register new tool stats.
  */
-@SuppressWarnings("ClassCanBeRecord")  // Want to leave extendable
-@RequiredArgsConstructor
+@SuppressWarnings("ClassCanBeRecord")
 public class TankModule implements HookProvider, FluidModifierHook, VolatileDataModifierHook, ValidateModifierHook, ModifierRemovalHook, SlotStackModifierHook, DisplayNameModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<TankModule>defaultHooks(ToolFluidCapability.HOOK, ModifierHooks.VOLATILE_DATA, ModifierHooks.VALIDATE, ModifierHooks.REMOVE, ModifierHooks.SLOT_STACK, ModifierHooks.DISPLAY_NAME);
-
-
-  /** Helper handling updating fluids */
+  /**
+   * Helper handling updating fluids
+   */
   private final ToolTankHelper helper;
 
-
   /* Module logic */
-
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
     return DEFAULT_HOOKS;
@@ -67,9 +62,7 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
       return ToolTankHelper.CAPACITY_STAT.formatValue(capacity);
     } else {
       // fluid, display as: Fluid Name: #,### / #,### mb
-      return fluid.getHoverName().copy()
-                  .append(": ")
-                  .append(ToolTankHelper.CAPACITY_STAT.formatContents(fluid.getAmount(), capacity));
+      return fluid.getHoverName().copy().append(": ").append(ToolTankHelper.CAPACITY_STAT.formatContents(fluid.getAmount(), capacity));
     }
   }
 
@@ -83,9 +76,7 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
     return helper.getFluid(tool);
   }
 
-
   /* Cleanup */
-
   @Nullable
   @Override
   public Component validate(IToolStackView tool, ModifierEntry modifier) {
@@ -105,9 +96,7 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
     return null;
   }
 
-
   /* Filling and draining */
-
   @Override
   public int fill(IToolStackView tool, ModifierEntry modifier, FluidStack resource, com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction action) {
     // make sure this modifier is in charge of the tank, that is first come first serve
@@ -182,10 +171,10 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
     return FluidStack.EMPTY;
   }
 
-
   /* Inventory slot stacking */
-
-  /** Gets a tank instance for the given tool */
+  /**
+   * Gets a tank instance for the given tool
+   */
   private FluidTank getTank(IToolStackView tool) {
     FluidTank tank = new FluidTank(helper.getCapacity(tool));
     tank.setFluid(helper.getFluid(tool));
@@ -230,9 +219,17 @@ public class TankModule implements HookProvider, FluidModifierHook, VolatileData
         // update held item, assuming its actually held
         TankItem.updateHeldItem(player, held, result.stack());
       }
-
       return true;
     }
     return false;
+  }
+
+  /**
+   * Creates a new {@code TankModule} instance.
+   *
+   * @param helper Helper handling updating fluids
+   */
+  public TankModule(final ToolTankHelper helper) {
+    this.helper = helper;
   }
 }

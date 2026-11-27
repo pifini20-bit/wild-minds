@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.tools.helper;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -32,42 +30,47 @@ import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
-import slimeknights.tconstruct.plugin.apotheosis.ApotheosisModifierBridge;
 import slimeknights.tconstruct.tools.TinkerTools;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Generic modifier hooks that don't quite fit elsewhere */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+/**
+ * Generic modifier hooks that don't quite fit elsewhere
+ */
 public final class ModifierUtil {
-  /** Drops an item at the given position */
+  /**
+   * Drops an item at the given position
+   */
   public static void dropItem(Level level, double x, double y, double z, ItemStack stack) {
     if (!stack.isEmpty() && !level.isClientSide()) {
       ItemEntity ent = new ItemEntity(level, x, y, z, stack);
       ent.setDefaultPickUpDelay();
       RandomSource rand = level.getRandom();
-      ent.setDeltaMovement(ent.getDeltaMovement().add((rand.nextFloat() - rand.nextFloat()) * 0.1F,
-                                                       rand.nextFloat() * 0.05F,
-                                                       (rand.nextFloat() - rand.nextFloat()) * 0.1F));
+      ent.setDeltaMovement(ent.getDeltaMovement().add((rand.nextFloat() - rand.nextFloat()) * 0.1F, rand.nextFloat() * 0.05F, (rand.nextFloat() - rand.nextFloat()) * 0.1F));
       level.addFreshEntity(ent);
     }
   }
 
-  /** Drops an item at the entity position */
+  /**
+   * Drops an item at the entity position
+   */
   public static void dropItem(Entity target, ItemStack stack) {
     dropItem(target.level(), target.getX(), target.getY() + 1, target.getZ(), stack);
   }
 
-  /** Drops an item at the entity position */
+  /**
+   * Drops an item at the entity position
+   */
   public static void dropItem(Level level, Vec3 location, ItemStack stack) {
     dropItem(level, location.x(), location.y(), location.z(), stack);
   }
 
-  /** Gets the entity as a living entity, or null if they are not a living entity */
+  /**
+   * Gets the entity as a living entity, or null if they are not a living entity
+   */
   @Nullable
   public static LivingEntity asLiving(@Nullable Entity entity) {
     if (entity instanceof LivingEntity living) {
@@ -76,7 +79,9 @@ public final class ModifierUtil {
     return null;
   }
 
-  /** Gets the entity as a player, or null if they are not a player */
+  /**
+   * Gets the entity as a player, or null if they are not a player
+   */
   @Nullable
   public static Player asPlayer(@Nullable Entity entity) {
     if (entity instanceof Player player) {
@@ -105,7 +110,7 @@ public final class ModifierUtil {
             CompoundTag entry = list.getCompound(i).orElseGet(CompoundTag::new);
             if (key.equals(entry.getString(ModifierEntry.TAG_MODIFIER).orElse(""))) {
               int level = entry.getInt(ModifierEntry.TAG_LEVEL).orElse(0);
-              return ApotheosisModifierBridge.getEffectiveLevel(stack, modifier, level);
+              return level; // Wild Minds: no Apotheosis bridge (NeoForge mod)
             }
           }
         }
@@ -114,7 +119,9 @@ public final class ModifierUtil {
     return 0;
   }
 
-  /** Checks if the given stack has upgrades */
+  /**
+   * Checks if the given stack has upgrades
+   */
   public static boolean hasUpgrades(ItemStack stack) {
     if (!stack.isEmpty() && stack.is(TinkerTags.Items.MODIFIABLE)) {
       CompoundTag nbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
@@ -123,17 +130,23 @@ public final class ModifierUtil {
     return false;
   }
 
-  /** Checks if the given slot may contain armor */
+  /**
+   * Checks if the given slot may contain armor
+   */
   public static boolean validArmorSlot(LivingEntity living, EquipmentSlot slot) {
     return slot.isArmor() || living.getItemBySlot(slot).is(TinkerTags.Items.HELD);
   }
 
-  /** Checks if the given slot may contain armor */
+  /**
+   * Checks if the given slot may contain armor
+   */
   public static boolean validArmorSlot(IToolStackView tool, EquipmentSlot slot) {
     return slot.isArmor() || tool.hasTag(TinkerTags.Items.HELD);
   }
 
-  /** Shortcut to get a volatile flag when the tool stack is not needed otherwise */
+  /**
+   * Shortcut to get a volatile flag when the tool stack is not needed otherwise
+   */
   public static boolean checkVolatileFlag(ItemStack stack, Identifier flag) {
     CompoundTag nbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     if (!nbt.isEmpty() && nbt.contains(ToolStack.TAG_VOLATILE_MOD_DATA)) {
@@ -142,7 +155,9 @@ public final class ModifierUtil {
     return false;
   }
 
-  /** Shortcut to get a persistent flag when the tool stack is not needed otherwise */
+  /**
+   * Shortcut to get a persistent flag when the tool stack is not needed otherwise
+   */
   public static boolean checkPersistentPresent(ItemStack stack, Identifier key) {
     CompoundTag nbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     if (!nbt.isEmpty() && nbt.contains(ToolStack.TAG_PERSISTENT_MOD_DATA)) {
@@ -151,7 +166,9 @@ public final class ModifierUtil {
     return false;
   }
 
-  /** Shortcut to get a volatile int value when the tool stack is not needed otherwise */
+  /**
+   * Shortcut to get a volatile int value when the tool stack is not needed otherwise
+   */
   public static int getVolatileInt(ItemStack stack, Identifier flag) {
     CompoundTag nbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     if (!nbt.isEmpty() && nbt.contains(ToolStack.TAG_VOLATILE_MOD_DATA)) {
@@ -160,7 +177,9 @@ public final class ModifierUtil {
     return 0;
   }
 
-  /** Shortcut to get a volatile int value when the tool stack is not needed otherwise */
+  /**
+   * Shortcut to get a volatile int value when the tool stack is not needed otherwise
+   */
   public static int getPersistentInt(ItemStack stack, Identifier flag, int defealtValue) {
     CompoundTag nbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     if (!nbt.isEmpty() && nbt.contains(ToolStack.TAG_PERSISTENT_MOD_DATA)) {
@@ -173,7 +192,9 @@ public final class ModifierUtil {
     return defealtValue;
   }
 
-  /** Shortcut to get a persistent string value when the tool stack is not needed otherwise */
+  /**
+   * Shortcut to get a persistent string value when the tool stack is not needed otherwise
+   */
   public static String getPersistentString(ItemStack stack, Identifier flag) {
     CompoundTag nbt = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     if (!nbt.isEmpty() && nbt.contains(ToolStack.TAG_PERSISTENT_MOD_DATA)) {
@@ -182,12 +203,16 @@ public final class ModifierUtil {
     return "";
   }
 
-  /** Returns a blocking animation while a chargeable tool is also configured to block. */
+  /**
+   * Returns a blocking animation while a chargeable tool is also configured to block.
+   */
   public static ItemUseAnimation blockWhileCharging(IToolStackView tool, ItemUseAnimation fallback) {
     return canPerformAction(tool, com.wildminds.port.neoforged.neoforge.common.ItemAbility.get("shield_block")) ? ItemUseAnimation.BLOCK : fallback;
   }
 
-  /** Checks if the given tool can perform the given NeoForge tool action. */
+  /**
+   * Checks if the given tool can perform the given NeoForge tool action.
+   */
   public static boolean canPerformAction(IToolStackView tool, ItemAbility itemAbility) {
     if (tool.isBroken()) {
       return false;
@@ -203,23 +228,30 @@ public final class ModifierUtil {
     return false;
   }
 
-  /** Calculates inaccuracy from the conditional tool stat. */
+  /**
+   * Calculates inaccuracy from the conditional tool stat.
+   */
   public static float getInaccuracy(IToolStackView tool, @Nullable LivingEntity living) {
     return 3 * (1 / ConditionalStatModifierHook.getModifiedStat(tool, living, ToolStats.ACCURACY) - 1);
   }
 
-  /** @deprecated use {@link GeneralInteractionModifierHook#addCooldown(IToolStackView, Player, float)} */
+  /**
+   * @deprecated use {@link GeneralInteractionModifierHook#addCooldown(IToolStackView, Player, float)}
+   */
   @Deprecated(forRemoval = true)
   public static void addCooldown(IToolStackView tool, Player player) {
     GeneralInteractionModifierHook.addCooldown(tool, player, 1);
   }
 
-  /** Checks if this modifier is the one actively being used. Used for failure sound effects. */
+  /**
+   * Checks if this modifier is the one actively being used. Used for failure sound effects.
+   */
   public static boolean isActiveModifier(IToolStackView tool, ModifierEntry modifier, ModifierEntry activeModifier) {
     // active modifier being us, or a bow is firing and no drawback ammo
     return modifier == activeModifier || (activeModifier.getLevel() == 0 && !tool.getPersistentData().contains(ModifiableLauncherItem.KEY_DRAWBACK_AMMO));
   }
 
+  // API
   /**
    * Called before you call {@link Projectile#discard()} to update the fishing rod stack on the player.
    *
@@ -228,7 +260,7 @@ public final class ModifierUtil {
    * @param applyCooldown  If true, applies draw speed as an item cooldown.
    * @return hand containing the fishing rod, or null if its in neither hand.
    */
-  @SuppressWarnings("UnusedReturnValue") // API
+  @SuppressWarnings("UnusedReturnValue")
   @Nullable
   public static InteractionHand updateFishingRod(Projectile projectile, int damage, boolean applyCooldown) {
     return updateFishingRod(projectile, damage, applyCooldown, ModifierId.EMPTY);
@@ -275,34 +307,48 @@ public final class ModifierUtil {
     return null;
   }
 
-  /** Interface used for {@link #foodConsumer} */
+
+  /**
+   * Interface used for {@link #foodConsumer}
+   */
   public interface FoodConsumer {
-    /** Called when food is eaten to notify compat that food was eaten */
+    /**
+     * Called when food is eaten to notify compat that food was eaten
+     */
     void onConsume(Player player, ItemStack stack, int hunger, float saturation);
   }
 
-  /** Instance of the current food consumer, will be either no-op or an implementation calling the Diet API, never null. */
+  /**
+   * Instance of the current food consumer, will be either no-op or an implementation calling the Diet API, never null.
+   */
   @Nonnull
-  public static FoodConsumer foodConsumer = (player, stack, hunger, saturation) -> {};
-
+  public static FoodConsumer foodConsumer = (player, stack, hunger, saturation) -> {
+  };
   /* Shield disabling */
-  /** Map of how to disable shields for different targets */
+  /**
+   * Map of how to disable shields for different targets
+   */
   private static final Map<EntityType<?>, Consumer<Entity>> SHIELD_DISABLER = new HashMap<>();
 
-  /** Registers a method for shield disabling */
+  /**
+   * Registers a method for shield disabling
+   */
   public static void registerShieldDisabler(Consumer<Entity> disabler, EntityType<?>... types) {
-    for (EntityType<?> type : types){
+    for (EntityType<?> type : types) {
       SHIELD_DISABLER.putIfAbsent(type, disabler);
     }
   }
 
-  /** Disables shield for the target entity */
+  /**
+   * Disables shield for the target entity
+   */
   public static void disableShield(Entity entity) {
     Consumer<Entity> consumer = SHIELD_DISABLER.get(entity.getType());
     if (consumer != null) {
       consumer.accept(entity);
     }
   }
+
+  private ModifierUtil() {
+  }
 }
-
-

@@ -1,13 +1,13 @@
 package slimeknights.tconstruct.tools.recipe;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import slimeknights.tconstruct.library.recipe.worktable.AbstractSizedIngredientRecipeBuilder;
 
-/** Builder for modifier sorting recipes */
-@RequiredArgsConstructor(staticName = "sorting")
+/**
+ * Builder for modifier sorting recipes
+ */
 public class ModifierSortingRecipeBuilder extends AbstractSizedIngredientRecipeBuilder<ModifierSortingRecipeBuilder> {
   @Override
   public void save(RecipeOutput consumer) {
@@ -21,5 +21,12 @@ public class ModifierSortingRecipeBuilder extends AbstractSizedIngredientRecipeB
     }
     var key = recipeKey(id);
     consumer.accept(key, new ModifierSortingRecipe(id, inputs), buildOptionalAdvancement(key, "modifiers"));
+  }
+
+  private ModifierSortingRecipeBuilder() {
+  }
+
+  public static ModifierSortingRecipeBuilder sorting() {
+    return new ModifierSortingRecipeBuilder();
   }
 }

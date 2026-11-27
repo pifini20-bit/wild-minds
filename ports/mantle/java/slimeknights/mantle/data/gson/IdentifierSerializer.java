@@ -7,20 +7,21 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
-
 import java.lang.reflect.Type;
 import java.util.function.Function;
 
-/** Extension to Resource Location serializer to change the default mod ID. */
-@RequiredArgsConstructor
+/**
+ * Extension to Resource Location serializer to change the default mod ID.
+ */
 public class IdentifierSerializer<T extends Identifier> implements JsonDeserializer<T>, JsonSerializer<T> {
-  private final Function<String,T> constructor;
+  private final Function<String, T> constructor;
   private final String modId;
 
-  /** Creates an instance for resource locations */
+  /**
+   * Creates an instance for resource locations
+   */
   public static IdentifierSerializer<Identifier> resourceLocation(String modId) {
     return new IdentifierSerializer<>(Identifier::parse, modId);
   }
@@ -37,5 +38,10 @@ public class IdentifierSerializer<T extends Identifier> implements JsonDeseriali
       loc = modId + ":" + loc;
     }
     return constructor.apply(loc);
+  }
+
+  public IdentifierSerializer(final Function<String, T> constructor, final String modId) {
+    this.constructor = constructor;
+    this.modId = modId;
   }
 }

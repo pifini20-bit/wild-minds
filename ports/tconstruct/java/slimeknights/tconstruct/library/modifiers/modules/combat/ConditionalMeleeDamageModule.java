@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.combat;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -25,7 +23,6 @@ import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.stat.INumericToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -38,16 +35,14 @@ import java.util.List;
  */
 public record ConditionalMeleeDamageModule(IJsonPredicate<LivingEntity> target, IJsonPredicate<LivingEntity> attacker, MeleeFormula formula, ModifierCondition<IToolStackView> condition) implements MeleeDamageModifierHook, ConditionalStatTooltip, ModifierModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ConditionalMeleeDamageModule>defaultHooks(ModifierHooks.MELEE_DAMAGE, ModifierHooks.MONSTER_MELEE_DAMAGE, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<ConditionalMeleeDamageModule> LOADER = RecordLoadable.create(
-    LivingEntityPredicate.LOADER.defaultField("target", ConditionalMeleeDamageModule::target),
-    LivingEntityPredicate.LOADER.defaultField("attacker", ConditionalMeleeDamageModule::attacker),
-    MeleeFormula.LOADER.directField(ConditionalMeleeDamageModule::formula),
-    ModifierCondition.TOOL_FIELD,
-    ConditionalMeleeDamageModule::new);
+  public static final RecordLoadable<ConditionalMeleeDamageModule> LOADER = RecordLoadable.create(LivingEntityPredicate.LOADER.defaultField("target", ConditionalMeleeDamageModule::target), LivingEntityPredicate.LOADER.defaultField("attacker", ConditionalMeleeDamageModule::attacker), MeleeFormula.LOADER.directField(ConditionalMeleeDamageModule::formula), ModifierCondition.TOOL_FIELD, ConditionalMeleeDamageModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder()} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder()}
+   */
   @Internal
-  public ConditionalMeleeDamageModule {}
+  public ConditionalMeleeDamageModule {
+  }
 
   @Override
   public boolean percent() {
@@ -97,20 +92,20 @@ public record ConditionalMeleeDamageModule(IJsonPredicate<LivingEntity> target, 
     return LOADER;
   }
 
-
   /* Builder */
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Builder class */
-  @Accessors(fluent = true)
-  public static class Builder extends VariableFormula.Builder<Builder,ConditionalMeleeDamageModule,MeleeVariable> {
-    @Setter
+
+  /**
+   * Builder class
+   */
+  public static class Builder extends VariableFormula.Builder<Builder, ConditionalMeleeDamageModule, MeleeVariable> {
     private IJsonPredicate<LivingEntity> target = LivingEntityPredicate.ANY;
-    @Setter
     private IJsonPredicate<LivingEntity> attacker = LivingEntityPredicate.ANY;
 
     private Builder() {
@@ -120,6 +115,22 @@ public record ConditionalMeleeDamageModule(IJsonPredicate<LivingEntity> target, 
     @Override
     protected ConditionalMeleeDamageModule build(ModifierFormula formula) {
       return new ConditionalMeleeDamageModule(target, attacker, new MeleeFormula(formula, variables, percent), condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ConditionalMeleeDamageModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ConditionalMeleeDamageModule.Builder attacker(final IJsonPredicate<LivingEntity> attacker) {
+      this.attacker = attacker;
+      return this;
     }
   }
 }

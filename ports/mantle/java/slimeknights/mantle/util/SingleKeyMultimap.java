@@ -4,10 +4,6 @@ import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.ImmutableMultiset;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Multiset;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.AbstractCollection;
@@ -24,16 +20,15 @@ import java.util.Set;
  * @param <K>  Key type
  * @param <V>  Value type
  */
-@RequiredArgsConstructor
-public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
-  @Getter
+public class SingleKeyMultimap<K, V> implements Multimap<K, V> {
   @Nonnull
   private final K key;
-  @Getter
   @Nonnull
   private final Collection<V> values;
 
-  /** Validates the given key is the correct one for this map */
+  /**
+   * Validates the given key is the correct one for this map
+   */
   private void validateKey(@Nullable Object key) {
     if (key != this.key) {
       throw new IllegalArgumentException("Cannot modify a single key multimap with mismatching key");
@@ -91,7 +86,7 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
   }
 
   @Override
-  public boolean putAll(Multimap<? extends K,? extends V> multimap) {
+  public boolean putAll(Multimap<? extends K, ? extends V> multimap) {
     boolean didChange = false;
     for (Entry<? extends K, ? extends V> entry : multimap.entries()) {
       didChange |= put(entry.getKey(), entry.getValue());
@@ -127,7 +122,9 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
     return Collections.emptyList();
   }
 
-  /** Cached unmodifiable view of {@link #values()} */
+  /**
+   * Cached unmodifiable view of {@link #values()}
+   */
   private transient Collection<V> unmodifiableValues;
 
   @Override
@@ -138,7 +135,9 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
     return unmodifiableValues;
   }
 
-  /** Cached set of the single key */
+  /**
+   * Cached set of the single key
+   */
   private transient Set<K> keySet;
 
   @Override
@@ -149,7 +148,9 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
     return keySet;
   }
 
-  /** Cached multiset of the single key */
+  /**
+   * Cached multiset of the single key
+   */
   private transient Multiset<K> keyMultiset;
 
   @Override
@@ -160,41 +161,46 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
     return keyMultiset;
   }
 
-  /** Cached map of all values */
-  private transient Map<K,Collection<V>> asMap;
+  /**
+   * Cached map of all values
+   */
+  private transient Map<K, Collection<V>> asMap;
 
   @Override
-  public Map<K,Collection<V>> asMap() {
+  public Map<K, Collection<V>> asMap() {
     if (asMap == null) {
       asMap = Map.of(key, values);
     }
     return asMap;
   }
 
-  /** Cached entries collection */
-  private transient Collection<Entry<K,V>> entries;
+  /**
+   * Cached entries collection
+   */
+  private transient Collection<Entry<K, V>> entries;
 
   @Override
-  public Collection<Entry<K,V>> entries() {
+  public Collection<Entry<K, V>> entries() {
     if (entries == null) {
       entries = new SingleKeyEntries();
     }
     return entries;
   }
 
-  private class SingleKeyEntries extends AbstractCollection<Entry<K,V>> {
-    private SingleKeyMultimap<K,V> getMap() {
+
+  private class SingleKeyEntries extends AbstractCollection<Entry<K, V>> {
+    private SingleKeyMultimap<K, V> getMap() {
       return SingleKeyMultimap.this;
     }
 
     @Override
-    public Iterator<Entry<K,V>> iterator() {
+    public Iterator<Entry<K, V>> iterator() {
       return new SingleKeyIterator();
     }
 
     @Override
     public boolean contains(@Nullable Object o) {
-      if (o instanceof Entry<?,?> entry) {
+      if (o instanceof Entry<?, ?> entry) {
         return SingleKeyMultimap.this.containsEntry(entry.getKey(), entry.getValue());
       }
       return false;
@@ -202,7 +208,7 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
 
     @Override
     public boolean remove(@Nullable Object o) {
-      if (o instanceof Entry<?,?> entry) {
+      if (o instanceof Entry<?, ?> entry) {
         return SingleKeyMultimap.this.remove(entry.getKey(), entry.getValue());
       }
       return false;
@@ -232,13 +238,13 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
       if (obj.getClass() != this.getClass()) {
         return false;
       }
-      SingleKeyMultimap<?,?> otherMap = ((SingleKeyEntries)obj).getMap();
+      SingleKeyMultimap<?, ?> otherMap = ((SingleKeyEntries) obj).getMap();
       return otherMap.key.equals(SingleKeyMultimap.this.key) && otherMap.values.equals(SingleKeyMultimap.this.values);
     }
   }
 
-  @AllArgsConstructor
-  private class SingleKeyEntry implements Entry<K,V> {
+
+  private class SingleKeyEntry implements Entry<K, V> {
     private V value;
 
     @Override
@@ -271,20 +277,47 @@ public class SingleKeyMultimap<K,V> implements Multimap<K,V> {
       this.value = value;
       return oldValue;
     }
+
+    public SingleKeyEntry(final V value) {
+      this.value = value;
+    }
   }
 
-  private class SingleKeyIterator extends AbstractIterator<Entry<K,V>> {
+
+  private class SingleKeyIterator extends AbstractIterator<Entry<K, V>> {
     private final Iterator<V> values;
+
     private SingleKeyIterator() {
       this.values = SingleKeyMultimap.this.values.iterator();
     }
 
     @Override
-    protected Entry<K,V> computeNext() {
+    protected Entry<K, V> computeNext() {
       if (!values.hasNext()) {
         return endOfData();
       }
       return new SingleKeyEntry(values.next());
     }
+  }
+
+  public SingleKeyMultimap(@Nonnull final K key, @Nonnull final Collection<V> values) {
+    if (key == null) {
+      throw new NullPointerException("key is marked non-null but is null");
+    }
+    if (values == null) {
+      throw new NullPointerException("values is marked non-null but is null");
+    }
+    this.key = key;
+    this.values = values;
+  }
+
+  @Nonnull
+  public K getKey() {
+    return this.key;
+  }
+
+  @Nonnull
+  public Collection<V> getValues() {
+    return this.values;
   }
 }

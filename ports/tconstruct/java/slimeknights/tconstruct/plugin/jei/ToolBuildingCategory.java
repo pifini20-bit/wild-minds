@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei;
 
-import lombok.Getter;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -22,11 +21,9 @@ import slimeknights.tconstruct.library.recipe.tinkerstation.building.ToolBuildin
 import slimeknights.tconstruct.library.tools.item.IModifiableDisplay;
 import slimeknights.tconstruct.library.tools.layout.LayoutSlot;
 import slimeknights.tconstruct.tools.TinkerTools;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-
 import static slimeknights.tconstruct.library.recipe.tinkerstation.building.ToolBuildingRecipe.SLOT_SIZE;
 import static slimeknights.tconstruct.library.recipe.tinkerstation.building.ToolBuildingRecipe.X_OFFSET;
 import static slimeknights.tconstruct.library.recipe.tinkerstation.building.ToolBuildingRecipe.Y_OFFSET;
@@ -37,10 +34,7 @@ public class ToolBuildingCategory implements IRecipeCategory<ToolBuildingRecipe>
   private static final int WIDTH = 134;
   private static final int HEIGHT = 66;
   private static final int ITEM_SIZE = 16;
-
-  @Getter
   private final IDrawable icon;
-  @Getter
   private final IDrawable background;
   private final IDrawable anvil;
   private final IDrawable slotBg;
@@ -76,10 +70,8 @@ public class ToolBuildingCategory implements IRecipeCategory<ToolBuildingRecipe>
 
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, ToolBuildingRecipe recipe, IFocusGroup focuses) {
-    List<List<ItemStack>> partsAndExtras = Stream.concat(recipe.getAllToolParts().stream(),
-      recipe.getExtraRequirements().stream().map(ingredient -> ingredient.items().map(ItemStack::new).toList())).toList();
+    List<List<ItemStack>> partsAndExtras = Stream.concat(recipe.getAllToolParts().stream(), recipe.getExtraRequirements().stream().map(ingredient -> ingredient.items().map(ItemStack::new).toList())).toList();
     List<LayoutSlot> layoutSlots = recipe.getLayoutSlots();
-
     int missingSlots = partsAndExtras.size() - layoutSlots.size();
     if (missingSlots < 0) {
       partsAndExtras = new ArrayList<>(partsAndExtras);
@@ -87,22 +79,18 @@ public class ToolBuildingCategory implements IRecipeCategory<ToolBuildingRecipe>
         partsAndExtras.add(List.of(ItemStack.EMPTY));
       }
     }
-
     IRecipeSlotBuilder firstSlot = null;
     for (int i = 0; i < layoutSlots.size(); i++) {
-      IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, layoutSlots.get(i).getX() + X_OFFSET, layoutSlots.get(i).getY() + Y_OFFSET)
-        .addItemStacks(partsAndExtras.get(i));
+      IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT, layoutSlots.get(i).getX() + X_OFFSET, layoutSlots.get(i).getY() + Y_OFFSET).addItemStacks(partsAndExtras.get(i));
       if (i == 0) {
         firstSlot = slot;
       }
     }
-
     List<ItemStack> result = recipe.getDisplayOutput();
     IRecipeSlotBuilder resultSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, WIDTH - 26, 23).addItemStacks(result);
     if (firstSlot != null && result.size() > 1 && !partsAndExtras.isEmpty() && partsAndExtras.get(0).size() == result.size()) {
       builder.createFocusLink(resultSlot, firstSlot);
     }
-
     List<ItemStack> hiddenInputs = recipe.getHiddenInputs();
     if (!hiddenInputs.isEmpty()) {
       builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStacks(hiddenInputs);
@@ -114,20 +102,17 @@ public class ToolBuildingCategory implements IRecipeCategory<ToolBuildingRecipe>
     ItemStack outputStack = recipe.getOutput() instanceof IModifiableDisplay modifiable ? modifiable.getRenderTool() : recipe.getOutput().asItem().getDefaultInstance();
     Matrix3x2fStack pose = graphics.pose();
     pose.pushMatrix();
-    pose.translate(5, 6.5f);
-    pose.scale(3.7f, 3.7f);
+    pose.translate(5, 6.5F);
+    pose.scale(3.7F, 3.7F);
     graphics.item(outputStack, 0, 0);
     pose.popMatrix();
-
-    graphics.fill(5, 6, 75, 66, 0xD0FFFFFF);
+    graphics.fill(5, 6, 75, 66, -788529153);
     for (LayoutSlot layoutSlot : recipe.getLayoutSlots()) {
       this.slotBg.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);
     }
-
     for (LayoutSlot layoutSlot : recipe.getLayoutSlots()) {
       this.slotBorder.draw(graphics, layoutSlot.getX() + X_OFFSET - 1, layoutSlot.getY() + Y_OFFSET - 1);
     }
-
     if (recipe.requiresAnvil()) {
       this.anvil.draw(graphics, 76, 44);
     }
@@ -143,5 +128,13 @@ public class ToolBuildingCategory implements IRecipeCategory<ToolBuildingRecipe>
   @Override
   public Identifier getIdentifier(ToolBuildingRecipe recipe) {
     return recipe.getId();
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
   }
 }

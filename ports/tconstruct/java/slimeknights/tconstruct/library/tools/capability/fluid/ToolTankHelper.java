@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.tools.capability.fluid;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
@@ -16,48 +14,64 @@ import slimeknights.tconstruct.library.tools.stat.CapacityStat;
 import slimeknights.tconstruct.library.tools.stat.INumericToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStatId;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import java.util.function.BiFunction;
-
-/** Helper methods for handling fluids in tools */
-@SuppressWarnings("ClassCanBeRecord")  // want to leave extendable
-@Getter
-@RequiredArgsConstructor
+// want to leave extendable
+/**
+ * Helper methods for handling fluids in tools
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class ToolTankHelper {
-  /** Helper function to parse a fluid from NBT */
+  /**
+   * Helper function to parse a fluid from NBT
+   */
   public static final BiFunction<CompoundTag, String, FluidStack> PARSE_FLUID = FluidStackNbt::read;
-
-  /** Format key for the stat */
+  /**
+   * Format key for the stat
+   */
   public static final String MB_FORMAT = Mantle.makeDescriptionId("gui", "fluid.millibucket");
-  /** Stat controlling the max for the default helper */
-  public static final CapacityStat CAPACITY_STAT = new CapacityStat(new ToolStatId(TConstruct.MOD_ID, "tank_capacity"), 0xA0A0A0, MB_FORMAT);
-  /** Default tank helper for setting fluids */
+  /**
+   * Stat controlling the max for the default helper
+   */
+  public static final CapacityStat CAPACITY_STAT = new CapacityStat(new ToolStatId(TConstruct.MOD_ID, "tank_capacity"), 10526880, MB_FORMAT);
+  /**
+   * Default tank helper for setting fluids
+   */
   public static final ToolTankHelper TANK_HELPER = new ToolTankHelper(CAPACITY_STAT, TConstruct.getResource("tank_fluid"));
-  /** Module ensuring the tool has the tank */
+  /**
+   * Module ensuring the tool has the tank
+   */
   public static final ModifierModule TANK_HANDLER = new ModifierTraitModule(TinkerModifiers.tankHandler.getId(), 1, true);
-
-  /** Loadable instance for JSON */
+  /**
+   * Loadable instance for JSON
+   */
   public static final NamedComponentRegistry<ToolTankHelper> LOADABLE = new NamedComponentRegistry<>("Unknown Tool Tank Helper");
-
-  /** Tool stat handling max tank capacity */
+  /**
+   * Tool stat handling max tank capacity
+   */
   private final INumericToolStat<?> capacityStat;
-  /** Key in persistent data storing the fluid */
+  /**
+   * Key in persistent data storing the fluid
+   */
   private final Identifier fluidKey;
 
-  /** Gets the capacity for the tool */
+  /**
+   * Gets the capacity for the tool
+   */
   public int getCapacity(IToolStackView tool) {
     return tool.getStats().getInt(capacityStat);
   }
 
-
   /* Fluid */
-
-  /** Gets the fluid in the tank */
+  /**
+   * Gets the fluid in the tank
+   */
   public FluidStack getFluid(IToolStackView tool) {
     return tool.getPersistentData().get(getFluidKey(), PARSE_FLUID);
   }
 
-  /** Sets the fluid in the tank */
+  /**
+   * Sets the fluid in the tank
+   */
   public FluidStack setFluid(IToolStackView tool, FluidStack fluid) {
     if (fluid.isEmpty()) {
       tool.getPersistentData().remove(fluidKey);
@@ -72,5 +86,29 @@ public class ToolTankHelper {
     tool.getPersistentData().put(fluidKey, FluidStackNbt.write(fluid));
     return fluid;
   }
-}
 
+  /**
+   * Tool stat handling max tank capacity
+   */
+  public INumericToolStat<?> getCapacityStat() {
+    return this.capacityStat;
+  }
+
+  /**
+   * Key in persistent data storing the fluid
+   */
+  public Identifier getFluidKey() {
+    return this.fluidKey;
+  }
+
+  /**
+   * Creates a new {@code ToolTankHelper} instance.
+   *
+   * @param capacityStat Tool stat handling max tank capacity
+   * @param fluidKey Key in persistent data storing the fluid
+   */
+  public ToolTankHelper(final INumericToolStat<?> capacityStat, final Identifier fluidKey) {
+    this.capacityStat = capacityStat;
+    this.fluidKey = fluidKey;
+  }
+}

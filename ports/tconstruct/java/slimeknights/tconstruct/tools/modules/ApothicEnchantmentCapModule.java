@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.tools.modules;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
 import com.wildminds.port.neoforged.fml.ModList;
@@ -18,33 +15,26 @@ import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
 import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 import java.util.List;
 
-/** Caps Apotheosis post-cap modifier levels using Apothic Enchanting when present. */
-@Getter
-@Accessors(fluent = true)
-@RequiredArgsConstructor
+/**
+ * Caps Apotheosis post-cap modifier levels using Apothic Enchanting when present.
+ */
 public class ApothicEnchantmentCapModule implements ModifierModule, ValidateModifierHook, RequirementsModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ApothicEnchantmentCapModule>defaultHooks(ModifierHooks.VALIDATE_UPGRADE, ModifierHooks.REQUIREMENTS);
   private static final String APOTHIC_ENCHANTING = "apothic_enchanting";
   private static final String TRANSLATION_KEY = "modifier.tconstruct.apotheosis.cap";
-
-  public static final RecordLoadable<ApothicEnchantmentCapModule> LOADER = RecordLoadable.create(
-    TinkerEnchantmentLoadable.INSTANCE.requiredField("name", ApothicEnchantmentCapModule::enchantment),
-    BooleanLoadable.INSTANCE.defaultField("loot_level", false, false, ApothicEnchantmentCapModule::lootLevel),
-    IntLoadable.FROM_ONE.requiredField("min_level", ApothicEnchantmentCapModule::minLevel),
-    IntLoadable.FROM_ONE.requiredField("fallback_max", ApothicEnchantmentCapModule::fallbackMax),
-    ApothicEnchantmentCapModule::new);
-
+  public static final RecordLoadable<ApothicEnchantmentCapModule> LOADER = RecordLoadable.create(TinkerEnchantmentLoadable.INSTANCE.requiredField("name", ApothicEnchantmentCapModule::enchantment), BooleanLoadable.INSTANCE.defaultField("loot_level", false, false, ApothicEnchantmentCapModule::lootLevel), IntLoadable.FROM_ONE.requiredField("min_level", ApothicEnchantmentCapModule::minLevel), IntLoadable.FROM_ONE.requiredField("fallback_max", ApothicEnchantmentCapModule::fallbackMax), ApothicEnchantmentCapModule::new);
   private final Enchantment enchantment;
   private final boolean lootLevel;
   private final int minLevel;
   private final int fallbackMax;
 
-  /** Gets the configured cap, falling back to the existing fixed cap if Apothic Enchanting is not present. */
+  /**
+   * Gets the configured cap, falling back to the existing fixed cap if Apothic Enchanting is not present.
+   */
   private int getCap() {
     if (ModList.get().isLoaded(APOTHIC_ENCHANTING)) {
       try {
@@ -54,7 +44,8 @@ public class ApothicEnchantmentCapModule implements ModifierModule, ValidateModi
         if (cap instanceof Integer value) {
           return Math.max(value, fallbackMax);
         }
-      } catch (ReflectiveOperationException | LinkageError ignored) {}
+      } catch (ReflectiveOperationException | LinkageError ignored) {
+      }
     }
     return fallbackMax;
   }
@@ -95,5 +86,28 @@ public class ApothicEnchantmentCapModule implements ModifierModule, ValidateModi
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
     return DEFAULT_HOOKS;
+  }
+
+  public Enchantment enchantment() {
+    return this.enchantment;
+  }
+
+  public boolean lootLevel() {
+    return this.lootLevel;
+  }
+
+  public int minLevel() {
+    return this.minLevel;
+  }
+
+  public int fallbackMax() {
+    return this.fallbackMax;
+  }
+
+  public ApothicEnchantmentCapModule(final Enchantment enchantment, final boolean lootLevel, final int minLevel, final int fallbackMax) {
+    this.enchantment = enchantment;
+    this.lootLevel = lootLevel;
+    this.minLevel = minLevel;
+    this.fallbackMax = fallbackMax;
   }
 }

@@ -1,13 +1,11 @@
 package slimeknights.mantle.client.book.data.content;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.book.IHTML;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.transformer.IndexTransformer;
 import slimeknights.mantle.client.screen.book.element.BookElement;
-
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Set;
@@ -30,7 +28,6 @@ import java.util.Set;
 @SuppressWarnings("unused")
 public class ContentIndex extends ContentListing {
   public static final transient Identifier ID = Mantle.getResource("index");
-
   private transient boolean loaded = false;
   private String[] hidden;
   private Operation[] operations;
@@ -51,9 +48,9 @@ public class ContentIndex extends ContentListing {
           for (Operation operation : operations) {
             if (page.name.equals(operation.before)) {
               switch (operation.action) {
-                case "add_group"    -> addEntry(operation.data, null, true);
+                case "add_group" -> addEntry(operation.data, null, true);
                 case "column_break" -> addColumnBreak();
-                case "line_break"   -> addEntry("", null, false);
+                case "line_break" -> addEntry("", null, false);
                 default -> Mantle.logger.error("Unknown ContentIndex action " + operation.action);
               }
             }
@@ -66,12 +63,20 @@ public class ContentIndex extends ContentListing {
     super.build(book, list, rightSide);
   }
 
-  /** Data class for extra index operations we can perform */
-  @SuppressWarnings("ClassCanBeRecord") // messes with GSON
-  @RequiredArgsConstructor
+  // messes with GSON
+  /**
+   * Data class for extra index operations we can perform
+   */
+  @SuppressWarnings("ClassCanBeRecord")
   protected static final class Operation {
     private final String before;
     private final String action;
     private final String data;
+
+    public Operation(final String before, final String action, final String data) {
+      this.before = before;
+      this.action = action;
+      this.data = data;
+    }
   }
 }

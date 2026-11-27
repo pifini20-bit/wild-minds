@@ -2,9 +2,6 @@ package slimeknights.mantle.recipe.ingredient;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,47 +19,59 @@ import slimeknights.mantle.data.loadable.mapping.EitherLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.RegistryHelper;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-
+// Loadable API is much easier if the methods return the right types
 /**
  * Simple displayable ingredient type for fluids.
  */
-@SuppressWarnings({"unused", "ClassEscapesDefinedScope"})  // Loadable API is much easier if the methods return the right types
+@SuppressWarnings({"unused", "ClassEscapesDefinedScope"})
 public abstract class FluidIngredient implements IAmLoadable {
-  /** Empty fluid ingredient, matching empty stacks. This ingredient does not parse from JSON, use use defaulting methods if you wish to use it */
+  /**
+   * Empty fluid ingredient, matching empty stacks. This ingredient does not parse from JSON, use use defaulting methods if you wish to use it
+   */
   public static final FluidMatch EMPTY = new FluidMatch(Fluids.EMPTY, 0);
 
-  /** Creates a fluid stack without requiring bound registry components during datagen bootstrap. */
+  /**
+   * Creates a fluid stack without requiring bound registry components during datagen bootstrap.
+   */
   private static FluidStack stack(Fluid fluid, int amount) {
     Holder.Reference<Fluid> holder = fluid.builtInRegistryHolder();
     return holder.isBound() ? new FluidStack(holder, amount) : new FluidStack(Holder.direct(fluid, DataComponentMap.EMPTY), amount);
   }
 
-
   /* Loadables */
-
-  /** Creates a builder with set and tag */
+  /**
+   * Creates a builder with set and tag
+   */
   private static EitherLoadable.TypedBuilder<FluidIngredient> loadableBuilder() {
     return EitherLoadable.<FluidIngredient>typed().key("fluid", FLUID_MATCH).key("tag", TAG_MATCH).key("name", FLUID_MATCH);
   }
-  /** Loadable for network writing of fluids, we use optional stack here for the sake of empty ingredients; thats the only way empty gets in here */
+
+  /**
+   * Loadable for network writing of fluids, we use optional stack here for the sake of empty ingredients; thats the only way empty gets in here
+   */
   private static final Loadable<FluidIngredient> NETWORK = FluidStackLoadable.OPTIONAL_STACK.list(0).flatXmap(fluids -> FluidIngredient.of(fluids.stream().map(FluidIngredient::of).toList()), FluidIngredient::getAllFluids);
-  /** Loadable for fluid matches */
+  /**
+   * Loadable for fluid matches
+   */
   private static final RecordLoadable<FluidMatch> FLUID_MATCH = RecordLoadable.create(new LegacyField<>(Loadables.FLUID.requiredField("fluid", i -> i.fluid), "name"), IntLoadable.FROM_ONE.requiredField("amount", i -> i.amount), FluidIngredient::of);
-  /** Loadable for tag matches */
+  /**
+   * Loadable for tag matches
+   */
   private static final RecordLoadable<TagMatch> TAG_MATCH = RecordLoadable.create(Loadables.FLUID_TAG.requiredField("tag", i -> i.tag), IntLoadable.FROM_ONE.requiredField("amount", i -> i.amount), FluidIngredient::of);
-  /** Loadable for tag matches */
+  /**
+   * Loadable for tag matches
+   */
   private static final Loadable<Compound> COMPOUND = loadableBuilder().build(NETWORK).list(2).flatXmap(Compound::new, c -> c.ingredients);
-  /** Loadable for any fluid ingredient */
+  /**
+   * Loadable for any fluid ingredient
+   */
   public static final Loadable<FluidIngredient> LOADABLE = loadableBuilder().array(COMPOUND).build(NETWORK);
 
-
   /* Constructors */
-
   /**
    * Creates a new ingredient using the given fluid and amount
    * @param fluid   Fluid to check
@@ -116,8 +125,9 @@ public abstract class FluidIngredient implements IAmLoadable {
     return new Compound(ingredients);
   }
 
-
-  /** Cached list of display fluids */
+  /**
+   * Cached list of display fluids
+   */
   private List<FluidStack> displayFluids;
 
   /**
@@ -172,25 +182,33 @@ public abstract class FluidIngredient implements IAmLoadable {
     return LOADABLE.serialize(this);
   }
 
-  /** @deprecated use {@link #LOADABLE} with {@link Loadable#getIfPresent(JsonObject, String)} */
+  /**
+   * @deprecated use {@link #LOADABLE} with {@link Loadable#getIfPresent(JsonObject, String)}
+   */
   @Deprecated(forRemoval = true)
   public static FluidIngredient deserialize(JsonObject parent, String key) {
     return LOADABLE.getIfPresent(parent, key);
   }
 
-  /** @deprecated use {@link #LOADABLE} with {@link Loadable#convert(JsonElement, String)} */
+  /**
+   * @deprecated use {@link #LOADABLE} with {@link Loadable#convert(JsonElement, String)}
+   */
   @Deprecated(forRemoval = true)
   public static FluidIngredient deserialize(JsonElement element, String key) {
     return LOADABLE.convert(element, key);
   }
 
-  /** @deprecated use {@link #LOADABLE} with {@link Loadable#encode(FriendlyByteBuf, Object)} */
+  /**
+   * @deprecated use {@link #LOADABLE} with {@link Loadable#encode(FriendlyByteBuf, Object)}
+   */
   @Deprecated(forRemoval = true)
   public void write(FriendlyByteBuf buffer) {
     NETWORK.encode(buffer, this);
   }
 
-  /** @deprecated use {@link #LOADABLE} with {@link Loadable#decode(FriendlyByteBuf)}*/
+  /**
+   * @deprecated use {@link #LOADABLE} with {@link Loadable#decode(FriendlyByteBuf)}
+   */
   @Deprecated(forRemoval = true)
   public static FluidIngredient read(FriendlyByteBuf buffer) {
     return NETWORK.decode(buffer);
@@ -200,9 +218,7 @@ public abstract class FluidIngredient implements IAmLoadable {
   /**
    * Fluid ingredient that matches a single fluid
    */
-  @AllArgsConstructor(access=AccessLevel.PRIVATE)
   private static class FluidMatch extends FluidIngredient {
-
     private final Fluid fluid;
     private final int amount;
 
@@ -225,12 +241,17 @@ public abstract class FluidIngredient implements IAmLoadable {
     public List<FluidStack> getAllFluids() {
       return Collections.singletonList(stack(fluid, amount));
     }
+
+    private FluidMatch(final Fluid fluid, final int amount) {
+      this.fluid = fluid;
+      this.amount = amount;
+    }
   }
+
 
   /**
    * Fluid ingredient that matches a tag
    */
-  @AllArgsConstructor
   private static class TagMatch extends FluidIngredient {
     private final TagKey<Fluid> tag;
     private final int amount;
@@ -250,19 +271,23 @@ public abstract class FluidIngredient implements IAmLoadable {
       return amount;
     }
 
-    @SuppressWarnings("deprecation")  // let me get tags Forge
+    // let me get tags Forge
+    @SuppressWarnings("deprecation")
     @Override
     public List<FluidStack> getAllFluids() {
-      return RegistryHelper.getTagValueStream(BuiltInRegistries.FLUID, tag)
-                          .map(fluid -> stack(fluid, amount))
-                          .toList();
+      return RegistryHelper.getTagValueStream(BuiltInRegistries.FLUID, tag).map(fluid -> stack(fluid, amount)).toList();
+    }
+
+    public TagMatch(final TagKey<Fluid> tag, final int amount) {
+      this.tag = tag;
+      this.amount = amount;
     }
   }
+
 
   /**
    * Fluid ingredient that matches a list of ingredients
    */
-  @RequiredArgsConstructor
   private static class Compound extends FluidIngredient {
     private final List<FluidIngredient> ingredients;
 
@@ -303,9 +328,11 @@ public abstract class FluidIngredient implements IAmLoadable {
 
     @Override
     public List<FluidStack> getAllFluids() {
-      return ingredients.stream()
-                        .flatMap(ingredient -> ingredient.getAllFluids().stream())
-                        .collect(Collectors.toList());
+      return ingredients.stream().flatMap(ingredient -> ingredient.getAllFluids().stream()).collect(Collectors.toList());
+    }
+
+    public Compound(final List<FluidIngredient> ingredients) {
+      this.ingredients = ingredients;
     }
   }
 }

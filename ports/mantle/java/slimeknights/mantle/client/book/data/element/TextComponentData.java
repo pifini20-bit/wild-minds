@@ -1,7 +1,5 @@
 package slimeknights.mantle.client.book.data.element;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import slimeknights.mantle.client.book.HTMLUtils;
 import slimeknights.mantle.client.book.IHTML;
@@ -9,23 +7,24 @@ import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlGroup;
 import slimeknights.mantle.util.html.HtmlSerializable;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
-@Accessors(fluent = true)
-@Setter
 public class TextComponentData implements IHTML {
-  /** @deprecated use {@link #linebreak} */
+  /**
+   * @deprecated use {@link #linebreak}
+   */
   @Deprecated
   public static final TextComponentData LINEBREAK = new TextComponentData((Component) null).linebreak(true);
-
   @Nullable
   public Component text;
-
-  /** Adds 2 linebreaks before the text */
+  /**
+   * Adds 2 linebreaks before the text
+   */
   public boolean isParagraph = false;
-  /** If true, adds a line break after the text */
+  /**
+   * If true, adds a line break after the text
+   */
   public boolean linebreak = false;
   public boolean dropShadow = false;
   public float scale = 1;
@@ -59,25 +58,79 @@ public class TextComponentData implements IHTML {
    * @return HTML p tag
    */
   public static HtmlSerializable toHTML(@Nullable List<TextComponentData> list, BookData book) {
-      if (list == null) return HtmlSerializable.EMPTY;
-
-      boolean prevBreak = false;
-      HtmlGroup group = HtmlGroup.indent();
-      HtmlElement p = HtmlElement.p();
-      group.add(p);
-
-      for (TextComponentData data : list) {
-        if (data.isParagraph) {
-          if (prevBreak) group.add(HtmlElement.p());
-          p = HtmlElement.p();
-          group.add(p);
-        }
-
-        p.add(data.toHTML(book));
-
-        prevBreak = data.linebreak;
-        if (data.linebreak) p.add(HtmlElement.br());
+    if (list == null) return HtmlSerializable.EMPTY;
+    boolean prevBreak = false;
+    HtmlGroup group = HtmlGroup.indent();
+    HtmlElement p = HtmlElement.p();
+    group.add(p);
+    for (TextComponentData data : list) {
+      if (data.isParagraph) {
+        if (prevBreak) group.add(HtmlElement.p());
+        p = HtmlElement.p();
+        group.add(p);
       }
-      return group;
+      p.add(data.toHTML(book));
+      prevBreak = data.linebreak;
+      if (data.linebreak) p.add(HtmlElement.br());
+    }
+    return group;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextComponentData text(@Nullable final Component text) {
+    this.text = text;
+    return this;
+  }
+
+  /**
+   * Adds 2 linebreaks before the text
+   * @return {@code this}.
+   */
+  public TextComponentData isParagraph(final boolean isParagraph) {
+    this.isParagraph = isParagraph;
+    return this;
+  }
+
+  /**
+   * If true, adds a line break after the text
+   * @return {@code this}.
+   */
+  public TextComponentData linebreak(final boolean linebreak) {
+    this.linebreak = linebreak;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextComponentData dropShadow(final boolean dropShadow) {
+    this.dropShadow = dropShadow;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextComponentData scale(final float scale) {
+    this.scale = scale;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextComponentData action(final String action) {
+    this.action = action;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextComponentData tooltips(@Nullable final Component[] tooltips) {
+    this.tooltips = tooltips;
+    return this;
   }
 }

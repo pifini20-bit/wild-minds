@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei.modifiers;
 
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -22,28 +21,22 @@ import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.recipe.worktable.IModifierWorktableRecipe;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.Collections;
 import java.util.List;
 
 public class ModifierWorktableCategory implements IRecipeCategory<IModifierWorktableRecipe> {
   private static final Identifier BACKGROUND_LOC = TConstruct.getResource("textures/gui/jei/tinker_station.png");
   private static final Component TITLE = TConstruct.makeTranslation("jei", "modifier_worktable.title");
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
   private final IDrawable toolIcon;
   private final IDrawable[] slotIcons;
+
   public ModifierWorktableCategory(IGuiHelper helper) {
     this.background = helper.createDrawable(BACKGROUND_LOC, 0, 166, 121, 35);
     this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(TinkerTables.modifierWorktable));
     this.toolIcon = helper.createDrawable(BACKGROUND_LOC, 128, 0, 16, 16);
-    this.slotIcons = new IDrawable[] {
-      helper.createDrawable(BACKGROUND_LOC, 176, 0, 16, 16),
-      helper.createDrawable(BACKGROUND_LOC, 208, 0, 16, 16)
-    };
+    this.slotIcons = new IDrawable[] {helper.createDrawable(BACKGROUND_LOC, 176, 0, 16, 16), helper.createDrawable(BACKGROUND_LOC, 208, 0, 16, 16)};
   }
 
   @Override
@@ -78,7 +71,7 @@ public class ModifierWorktableCategory implements IRecipeCategory<IModifierWorkt
       }
     }
     // 26.1 skips text whose color has no alpha byte; official 0x404040 drew opaque
-    graphics.text(Minecraft.getInstance().font, recipe.getTitle(), 3, 2, 0xFF404040, false);
+    graphics.text(Minecraft.getInstance().font, recipe.getTitle(), 3, 2, -12566464, false);
   }
 
   @Override
@@ -95,7 +88,7 @@ public class ModifierWorktableCategory implements IRecipeCategory<IModifierWorkt
     IRecipeSlotBuilder toolSlot = builder.addSlot(recipe.isToolInput() ? RecipeIngredientRole.INPUT : RecipeIngredientRole.CRAFTING_STATION, 23, 16).addItemStacks(tools);
     int max = Math.min(2, recipe.getInputCount());
     for (int i = 0; i < max; i++) {
-      builder.addSlot(RecipeIngredientRole.INPUT, 43 + i*18, 16).addItemStacks(recipe.getDisplayItems(i));
+      builder.addSlot(RecipeIngredientRole.INPUT, 43 + i * 18, 16).addItemStacks(recipe.getDisplayItems(i));
     }
     // modifier input
     List<ModifierEntry> modifiers = recipe.getModifierOptions(null);
@@ -108,5 +101,13 @@ public class ModifierWorktableCategory implements IRecipeCategory<IModifierWorkt
   @Override
   public Identifier getIdentifier(IModifierWorktableRecipe recipe) {
     return TConstruct.getResource("modifier_worktable");
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

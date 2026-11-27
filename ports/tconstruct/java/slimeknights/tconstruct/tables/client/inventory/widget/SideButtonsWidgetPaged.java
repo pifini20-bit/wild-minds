@@ -1,11 +1,8 @@
 package slimeknights.tconstruct.tables.client.inventory.widget;
 
-
 import net.minecraft.network.chat.Component;
-
 import net.minecraft.client.gui.components.Button;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
-import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 
@@ -18,61 +15,46 @@ import net.minecraft.client.input.MouseButtonEvent;
  * The widget will also show previous and next page buttons if there are more buttons than fit in the widget.
  */
 public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<T> {
-
     private static final int SPACING = 4;
-    
     /**
      * Maximum number of rows of buttons to show at a time
      */
     private static final int MAX_ROWS = 8;
-
-    @Getter
     private final int leftPos;
     private final int topPos;
-
     private final int buttonHeight;
     private final int buttonWidth;
-
     private final int columns;
-
     private int page;
-
-    
     private Button previousPageButton;
     private Button nextPageButton;
-
     private int clickedButtonIndex = 0;
 
-    public SideButtonsWidgetPaged(MultiModuleScreen<?> parent, int leftPos, int topPos, int columns, int rows,
-            int buttonWidth, int buttonHeight) {
+    public SideButtonsWidgetPaged(MultiModuleScreen<?> parent, int leftPos, int topPos, int columns, int rows, int buttonWidth, int buttonHeight) {
         super(parent, leftPos, topPos, columns, Math.min(MAX_ROWS, rows), buttonWidth, buttonHeight); // show up to 8 rows at a time
         this.leftPos = leftPos;
         this.topPos = topPos;
         this.columns = columns;
         this.buttonHeight = buttonHeight;
         this.buttonWidth = buttonWidth;
-        this.previousPageButton = new Button.Builder(
-                Component.translatableWithFallback("button.tconstruct.previous_page", "<"),
-                new Button.OnPress() {
-                    @Override
-                    public void onPress(Button button) {
-                        if (page > 0) {
-                            page--;
-                            setButtonPositions();
-                        }
-                    }
-                }).pos(leftPos, topPos).size(buttonWidth, buttonHeight).build();
-        this.nextPageButton = new Button.Builder(Component.translatableWithFallback("button.tconstruct.next_page", ">"),
-                new Button.OnPress() {
-                    @Override
-                    public void onPress(Button button) {
-                        if (!isMaxPage(page)) {
-                            page++;
-                            setButtonPositions();
-                        }
-                    }
-                }).pos(leftPos + (buttonWidth + SPACING) * columns, topPos).size(buttonWidth, buttonHeight).build();
-
+        this.previousPageButton = new Button.Builder(Component.translatableWithFallback("button.tconstruct.previous_page", "<"), new Button.OnPress() {
+            @Override
+            public void onPress(Button button) {
+                if (page > 0) {
+                    page--;
+                    setButtonPositions();
+                }
+            }
+        }).pos(leftPos, topPos).size(buttonWidth, buttonHeight).build();
+        this.nextPageButton = new Button.Builder(Component.translatableWithFallback("button.tconstruct.next_page", ">"), new Button.OnPress() {
+            @Override
+            public void onPress(Button button) {
+                if (!isMaxPage(page)) {
+                    page++;
+                    setButtonPositions();
+                }
+            }
+        }).pos(leftPos + (buttonWidth + SPACING) * columns, topPos).size(buttonWidth, buttonHeight).build();
         this.page = 0;
     }
 
@@ -89,7 +71,8 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
     public boolean handleMouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
             int button_num = this.buttons.size();
-            if (button_num > columns * MAX_ROWS) { // Page button shows
+            if (button_num > columns * MAX_ROWS) {
+                // Page button shows
                 if (this.previousPageButton.mouseClicked(event, doubleClick)) {
                     this.clickedButtonIndex = 1;
                     return true;
@@ -121,7 +104,8 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
     @Override
     public void setButtonPositions() {
         int button_num = this.buttons.size();
-        if (button_num <= columns * MAX_ROWS) { // Buttons are not too many to show in one page
+        if (button_num <= columns * MAX_ROWS) {
+            // Buttons are not too many to show in one page
             this.previousPageButton.visible = false;
             this.nextPageButton.visible = false;
         }
@@ -131,8 +115,8 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         this.nextPageButton.visible = !isMaxPage(page);
         this.previousPageButton.setX(leftPos);
         this.nextPageButton.setX(leftPos + (buttonWidth + SPACING) * (columns - 1));
-        this.previousPageButton.setY(topPos-buttonHeight);
-        this.nextPageButton.setY(topPos-buttonHeight);
+        this.previousPageButton.setY(topPos - buttonHeight);
+        this.nextPageButton.setY(topPos - buttonHeight);
         for (int i = 0; i < startIndex; i++) {
             T button = this.buttons.get(i);
             button.setX(0);
@@ -164,9 +148,14 @@ public class SideButtonsWidgetPaged<T extends Button> extends SideButtonsWidget<
         }
         int startIndex = page * columns * MAX_ROWS;
         int endIndex = Math.min(startIndex + columns * MAX_ROWS, button_num);
-        for (int i = startIndex; i < endIndex; i++) { //only render buttons in the current page
+        for (int i = startIndex; i < endIndex; i++) {
+            //only render buttons in the current page
             T button = this.buttons.get(i);
             button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         }
+    }
+
+    public int getLeftPos() {
+        return this.leftPos;
     }
 }

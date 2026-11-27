@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,15 +25,14 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
  * @param condition  Standard module condition
  */
 public record CoverGroundWalkerModule(BlockState state, LevelingValue radius, ModifierCondition<IToolStackView> condition) implements ModifierModule, ArmorWalkRadiusModule<Void>, ConditionalModule<IToolStackView> {
-  public static final RecordLoadable<CoverGroundWalkerModule> LOADER = RecordLoadable.create(
-    BlockStateLoadable.DIFFERENCE.directField(CoverGroundWalkerModule::state),
-    LevelingValue.LOADABLE.requiredField("radius", CoverGroundWalkerModule::radius),
-    ModifierCondition.TOOL_FIELD,
-    CoverGroundWalkerModule::new);
+  public static final RecordLoadable<CoverGroundWalkerModule> LOADER = RecordLoadable.create(BlockStateLoadable.DIFFERENCE.directField(CoverGroundWalkerModule::state), LevelingValue.LOADABLE.requiredField("radius", CoverGroundWalkerModule::radius), ModifierCondition.TOOL_FIELD, CoverGroundWalkerModule::new);
 
-  /** @apiNote Internal constructor, use builder via {@link #block(Block)}. */
+  /**
+   * @apiNote Internal constructor, use builder via {@link #block(Block)}.
+   */
   @Internal
-  public CoverGroundWalkerModule {}
+  public CoverGroundWalkerModule {
+  }
 
   @Override
   public float getRadius(IToolStackView tool, ModifierEntry modifier) {
@@ -62,26 +59,32 @@ public record CoverGroundWalkerModule(BlockState state, LevelingValue radius, Mo
     return LOADER;
   }
 
-
   /* Builder */
-
-  /** Creates a builder instance for the given state */
+  /**
+   * Creates a builder instance for the given state
+   */
   public static Builder state(BlockState state) {
     return new Builder(state);
   }
 
-  /** Creates a builder instance for the given block */
+  /**
+   * Creates a builder instance for the given block
+   */
   public static Builder block(Block block) {
     return state(block.defaultBlockState());
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<CoverGroundWalkerModule> {
     private final BlockState state;
 
     @Override
     public CoverGroundWalkerModule amount(float flat, float eachLevel) {
       return new CoverGroundWalkerModule(state, new LevelingValue(flat, eachLevel), condition);
+    }
+
+    private Builder(final BlockState state) {
+      this.state = state;
     }
   }
 }

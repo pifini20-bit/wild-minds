@@ -2,9 +2,6 @@ package slimeknights.tconstruct.library.tools.definition.module.aoe;
 
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.ImmutableList;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.UseOnContext;
@@ -16,7 +13,6 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.library.tools.definition.module.aoe.IBoxExpansion.ExpansionDirections;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nonnull;
 import java.util.Collections;
 import java.util.List;
@@ -29,27 +25,30 @@ import java.util.function.Predicate;
  * @param direction   Direction for expanding
  */
 public record BoxAOEIterator(BoxSize base, List<BoxSize> expansions, IBoxExpansion direction) implements AreaOfEffectIterator.Loadable {
-  public static final RecordLoadable<BoxAOEIterator> LOADER = RecordLoadable.create(
-    BoxSize.LOADER.defaultField("bonus", BoxSize.ZERO, BoxAOEIterator::base),
-    BoxSize.LOADER.list(0).defaultField("expansions", List.of(), BoxAOEIterator::expansions),
-    IBoxExpansion.REGISTRY.requiredField("expansion_direction", BoxAOEIterator::direction),
-    BoxAOEIterator::new);
+  public static final RecordLoadable<BoxAOEIterator> LOADER = RecordLoadable.create(BoxSize.LOADER.defaultField("bonus", BoxSize.ZERO, BoxAOEIterator::base), BoxSize.LOADER.list(0).defaultField("expansions", List.of(), BoxAOEIterator::expansions), IBoxExpansion.REGISTRY.requiredField("expansion_direction", BoxAOEIterator::direction), BoxAOEIterator::new);
 
-  /** Creates a builder for this iterator */
+  /**
+   * Creates a builder for this iterator
+   */
   public static BoxAOEIterator.Builder builder(int width, int height, int depth) {
     return new Builder(new BoxSize(width, height, depth));
   }
 
-  /** @apiNote Internal constructor, use {@link #builder(int, int, int)} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder(int, int, int)}
+   */
   @Internal
-  public BoxAOEIterator {}
+  public BoxAOEIterator {
+  }
 
   @Override
   public RecordLoadable<BoxAOEIterator> getLoader() {
     return LOADER;
   }
 
-  /** Gets the size for a given level of expanded */
+  /**
+   * Gets the size for a given level of expanded
+   */
   private BoxSize sizeFor(int level) {
     int size = expansions.size();
     if (level == 0 || size == 0) {
@@ -62,18 +61,18 @@ public record BoxAOEIterator(BoxSize base, List<BoxSize> expansions, IBoxExpansi
     if (level >= size) {
       int cycles = level / size;
       for (BoxSize expansion : expansions) {
-        width  += expansion.width  * cycles;
+        width += expansion.width * cycles;
         height += expansion.height * cycles;
-        depth  += expansion.depth  * cycles;
+        depth += expansion.depth * cycles;
       }
     }
     // partial iteration through the list for the remaining expansions
     int remainder = level % size;
     for (int i = 0; i < remainder; i++) {
       BoxSize expansion = expansions.get(i);
-      width  += expansion.width;
+      width += expansion.width;
       height += expansion.height;
-      depth  += expansion.depth;
+      depth += expansion.depth;
     }
     return new BoxSize(width, height, depth);
   }
@@ -85,7 +84,6 @@ public record BoxAOEIterator(BoxSize base, List<BoxSize> expansions, IBoxExpansi
   }
 
   /**
-   *
    * @param tool          Tool used for harvest
    * @param context       Interaction context
    * @param extraSize     Extra size to iterate
@@ -103,37 +101,59 @@ public record BoxAOEIterator(BoxSize base, List<BoxSize> expansions, IBoxExpansi
     return () -> new RectangleIterator(hit.getBlockPos(), expansion.width(), extraSize.width, expansion.height(), extraSize.height, expansion.traverseDown(), expansion.depth(), extraSize.depth, posPredicate);
   }
 
-  /** Iterator used for getting the blocks */
-  public static class RectangleIterator extends AbstractIterator<BlockPos> {
-    /** Primary direction of iteration */
-    private final Direction widthDir;
-    /** Secondary direction of iteration, mostly interchangeable with primary */
-    private final Direction heightDir;
-    /** Direction of iteration away from the player */
-    private final Direction depthDir;
 
+  /**
+   * Iterator used for getting the blocks
+   */
+  public static class RectangleIterator extends AbstractIterator<BlockPos> {
+    /**
+     * Primary direction of iteration
+     */
+    private final Direction widthDir;
+    /**
+     * Secondary direction of iteration, mostly interchangeable with primary
+     */
+    private final Direction heightDir;
+    /**
+     * Direction of iteration away from the player
+     */
+    private final Direction depthDir;
     /* Bounding box size in the direction of width */
     private final int maxWidth;
     /* Bounding box size in the direction of height */
     private final int maxHeight;
     /* Bounding box size in the direction of depth */
     private final int maxDepth;
-
-    /** Current position in the direction of width */
+    /**
+     * Current position in the direction of width
+     */
     private int currentWidth = 0;
-    /** Current position in the direction of height */
+    /**
+     * Current position in the direction of height
+     */
     private int currentHeight = 0;
-    /** Current position in the direction of depth */
+    /**
+     * Current position in the direction of depth
+     */
     private int currentDepth = 0;
-
-    /** Original position, skipped in iteration */
+    /**
+     * Original position, skipped in iteration
+     */
     protected final BlockPos origin;
-    /** Position modified as we iterate */
+    /**
+     * Position modified as we iterate
+     */
     protected final BlockPos.MutableBlockPos mutablePos;
-    /** Predicate to check before returning a position */
+    /**
+     * Predicate to check before returning a position
+     */
     protected final Predicate<BlockPos> posPredicate;
-    /** Last returned values for the three coords */
-    protected int lastX, lastY, lastZ;
+    /**
+     * Last returned values for the three coords
+     */
+    protected int lastX;
+    protected int lastY;
+    protected int lastZ;
 
     /**
      * Iterates through a rectangular solid
@@ -229,55 +249,85 @@ public record BoxAOEIterator(BoxSize base, List<BoxSize> expansions, IBoxExpansi
     }
   }
 
-  /** Record encoding how AOE expands with each level */
+
+  /**
+   * Record encoding how AOE expands with each level
+   */
   private record BoxSize(int width, int height, int depth) {
     public static final BoxSize ZERO = new BoxSize(0, 0, 0);
+    public static final RecordLoadable<BoxSize> LOADER = RecordLoadable.create(IntLoadable.FROM_ZERO.defaultField("width", 0, BoxSize::width), IntLoadable.FROM_ZERO.defaultField("height", 0, BoxSize::height), IntLoadable.FROM_ZERO.defaultField("depth", 0, BoxSize::depth), BoxSize::new);
 
-    public static final RecordLoadable<BoxSize> LOADER = RecordLoadable.create(
-      IntLoadable.FROM_ZERO.defaultField("width", 0, BoxSize::width),
-      IntLoadable.FROM_ZERO.defaultField("height", 0, BoxSize::height),
-      IntLoadable.FROM_ZERO.defaultField("depth", 0, BoxSize::depth),
-      BoxSize::new);
-
-    /** If true, the box is 0 in all dimensions */
+    /**
+     * If true, the box is 0 in all dimensions
+     */
     public boolean isZero() {
       return width == 0 && height == 0 && depth == 0;
     }
   }
 
-  /** Builder to create a rectangle AOE iterator */
-  @RequiredArgsConstructor
+
+  /**
+   * Builder to create a rectangle AOE iterator
+   */
   public static class Builder {
     private final BoxSize base;
-    /** Direction to expand the AOE */
-    @Nonnull @Setter @Accessors(fluent = true)
+    /**
+     * Direction to expand the AOE
+     */
+    @Nonnull
     private IBoxExpansion direction = IBoxExpansion.SIDE_HIT;
     private final ImmutableList.Builder<BoxSize> expansions = ImmutableList.builder();
 
-    /** Adds an expansion to the AOE logic */
+    /**
+     * Adds an expansion to the AOE logic
+     */
     public Builder addExpansion(int width, int height, int depth) {
       expansions.add(new BoxSize(width, height, depth));
       return this;
     }
 
-    /** Adds an expansion to the AOE logic */
+    /**
+     * Adds an expansion to the AOE logic
+     */
     public Builder addWidth(int width) {
       return addExpansion(width, 0, 0);
     }
 
-    /** Adds an expansion to the AOE logic */
+    /**
+     * Adds an expansion to the AOE logic
+     */
     public Builder addHeight(int height) {
       return addExpansion(0, height, 0);
     }
 
-    /** Adds an expansion to the AOE logic */
+    /**
+     * Adds an expansion to the AOE logic
+     */
     public Builder addDepth(int depth) {
       return addExpansion(0, 0, depth);
     }
 
-    /** Builds the AOE iterator */
+    /**
+     * Builds the AOE iterator
+     */
     public BoxAOEIterator build() {
       return new BoxAOEIterator(base, expansions.build(), direction);
+    }
+
+    public Builder(final BoxSize base) {
+      this.base = base;
+    }
+
+    /**
+     * Direction to expand the AOE
+     * @return {@code this}.
+     */
+    public BoxAOEIterator.Builder direction(@Nonnull final IBoxExpansion direction) {
+      if (direction == null) {
+        throw new NullPointerException("direction is marked non-null but is null");
+      }
+      this.direction = direction;
+      return this;
     }
   }
 }

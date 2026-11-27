@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.recipe.molding;
 
 import com.google.gson.JsonObject;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -15,12 +14,10 @@ import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
-
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 @SuppressWarnings("unused")
-@RequiredArgsConstructor(staticName = "molding")
 public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBuilder> {
   private final ItemOutput output;
   private final TypeAwareRecipeSerializer<MoldingRecipe> serializer;
@@ -47,43 +44,52 @@ public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBui
   }
 
   /* Inputs */
-
-  /** Sets the material item, on the table */
+  /**
+   * Sets the material item, on the table
+   */
   public MoldingRecipeBuilder setMaterial(Ingredient ingredient) {
     this.material = ingredient;
     return this;
   }
 
-  /** Sets the material item, on the table */
+  /**
+   * Sets the material item, on the table
+   */
   public MoldingRecipeBuilder setMaterial(ItemLike item) {
     return setMaterial(Ingredient.of(item));
   }
 
-  /** Sets the material item, on the table */
+  /**
+   * Sets the material item, on the table
+   */
   public MoldingRecipeBuilder setMaterial(TagKey<Item> tag) {
     return setMaterial(slimeknights.tconstruct.library.recipe.ingredient.LegacyIngredientType.ofTag(tag));
   }
 
-  /** Sets the mold item, in the players hand */
+  /**
+   * Sets the mold item, in the players hand
+   */
   public MoldingRecipeBuilder setPattern(Ingredient ingredient, boolean consumed) {
     this.pattern = ingredient;
     this.patternConsumed = consumed;
     return this;
   }
 
-  /** Sets the mold item, in the players hand */
+  /**
+   * Sets the mold item, in the players hand
+   */
   public MoldingRecipeBuilder setPattern(ItemLike item, boolean consumed) {
     return setPattern(Ingredient.of(item), consumed);
   }
 
-  /** Sets the mold item, in the players hand */
+  /**
+   * Sets the mold item, in the players hand
+   */
   public MoldingRecipeBuilder setPattern(TagKey<Item> tag, boolean consumed) {
     return setPattern(slimeknights.tconstruct.library.recipe.ingredient.LegacyIngredientType.ofTag(tag), consumed);
   }
 
-
   /* Building */
-
   @Override
   public void save(RecipeOutput consumer) {
     save(consumer, BuiltInRegistries.ITEM.getKey(output.get().getItem()));
@@ -98,6 +104,14 @@ public class MoldingRecipeBuilder extends AbstractRecipeBuilder<MoldingRecipeBui
     consumer.accept(key, new MoldingRecipe(serializer, id, material, pattern, patternConsumed, output), buildOptionalAdvancement(key, "molding"));
   }
 
+  private MoldingRecipeBuilder(final ItemOutput output, final TypeAwareRecipeSerializer<MoldingRecipe> serializer) {
+    this.output = output;
+    this.serializer = serializer;
+  }
+
+  public static MoldingRecipeBuilder molding(final ItemOutput output, final TypeAwareRecipeSerializer<MoldingRecipe> serializer) {
+    return new MoldingRecipeBuilder(output, serializer);
+  }
 //  private class Finished implements RecipeOutput {
 //    public Finished(Identifier ID, @Nullable Identifier advancementID) {
 //    }

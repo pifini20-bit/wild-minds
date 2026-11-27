@@ -20,8 +20,6 @@ import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.CustomData;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -45,20 +43,13 @@ import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 
-@RequiredArgsConstructor
 public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, IModifierRepairRecipe, IMultiRecipe<IDisplayToolTinkering> {
   private static final String TOOLTIP_KEY = TConstruct.makeTranslationKey("recipe", "tool_repair.modifier");
   private static final String KEY_AMOUNT = TConstruct.makeTranslationKey("recipe", "modifier.amount");
-
   public static final RecordLoadable<ModifierRepairTinkerStationRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), MODIFIER_FIELD, INGREDIENT_FIELD, REPAIR_AMOUNT_FIELD, ModifierRepairTinkerStationRecipe::new);
-
-  @Getter
   private final Identifier id;
-  @Getter
   private final ModifierId modifier;
-  @Getter
   private final Ingredient ingredient;
-  @Getter
   private final int repairAmount;
 
   @Override
@@ -81,7 +72,6 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
     if (amountPerItem <= 0) {
       return RecipeResult.pass();
     }
-
     // apply modifiers to possibly boost it
     float repairFactor = 1;
     for (ModifierEntry entry : tool.getModifierList()) {
@@ -91,7 +81,6 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
       }
     }
     amountPerItem *= repairFactor;
-
     // get the max amount we can repair
     int available = IncrementalModifierRecipe.getAvailableAmount(inv, ingredient, amountPerItem);
     if (available <= 0) {
@@ -111,9 +100,8 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
   @Override
   public void updateInputs(LazyToolStack result, IMutableTinkerStationContainer inv, boolean isServer) {
     ToolStack tool = inv.getTinkerable();
-
     // rescale the amount based on modifiers
-    float repairFactor = 1.0f;
+    float repairFactor = 1.0F;
     for (ModifierEntry entry : tool.getModifierList()) {
       repairFactor = entry.getHook(ModifierHooks.REPAIR_FACTOR).getRepairFactor(tool, entry, repairFactor);
       if (repairFactor <= 0) {
@@ -121,7 +109,7 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
       }
     }
     // also scale by relevant modifier level
-    int amountPerItem = (int)(tool.getModifierLevel(modifier) * repairAmount * repairFactor);
+    int amountPerItem = (int) (tool.getModifierLevel(modifier) * repairAmount * repairFactor);
     if (amountPerItem < 0) {
       return;
     }
@@ -136,14 +124,13 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
   }
 
   /* JEI */
-
   @Override
   public List<IDisplayToolTinkering> getRecipes(RegistryAccess access) {
     if (MaterialRecipeCache.getDisplayItems(ingredient).isEmpty()) return List.of();
     return List.of(new DisplayRecipe(id, this, false));
   }
 
-  @Getter
+
   static class DisplayRecipe implements IDisplayToolTinkering {
     private final Identifier id;
     private final ModifierId modifier;
@@ -165,26 +152,23 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
       this.tooltip = tooltip;
       this.variant = Component.translatable(KEY_AMOUNT, repairAmount);
       this.inputs = MaterialRecipeCache.getDisplayItems(recipe.getIngredient());
-
       // set durability on each tool to 250, covers most instances
       CompoundTag stats = StatsNBT.builder().set(ToolStats.DURABILITY, 250).build().serializeToNBT();
       ListTag modifiers = ModifierNBT.builder().add(modifier, 1).build().serializeToNBT();
-      toolWithoutModifier = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.DURABILITY)
-        .map(item -> {
-          if (item instanceof IModifiableDisplay modifiable) {
-            ItemStack stack = modifiable.getRenderTool().copy();
-            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            tag.put("tic_stats", stats);
-            tag.put(ToolStack.TAG_UPGRADES, modifiers);
-            tag.put(ToolStack.TAG_MODIFIERS, modifiers);
-            tag.putInt("Damage", 200); // mostly broken
-            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            return stack;
-          }
-          return ItemStack.EMPTY;
-        })
-        .filter(stack -> !stack.isEmpty())
-        .toList();
+      toolWithoutModifier =  // mostly broken
+      RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.DURABILITY).map(item -> {
+        if (item instanceof IModifiableDisplay modifiable) {
+          ItemStack stack = modifiable.getRenderTool().copy();
+          CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+          tag.put("tic_stats", stats);
+          tag.put(ToolStack.TAG_UPGRADES, modifiers);
+          tag.put(ToolStack.TAG_MODIFIERS, modifiers);
+          tag.putInt("Damage", 200);
+          stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+          return stack;
+        }
+        return ItemStack.EMPTY;
+      }).filter(stack -> !stack.isEmpty()).toList();
       toolWithModifier = toolWithoutModifier.stream().map(stack -> {
         stack = stack.copy();
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
@@ -254,7 +238,7 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
         factor = entry.getHook(ModifierHooks.REPAIR_FACTOR).getRepairFactor(tool, entry, factor);
         if (factor <= 0) break;
       }
-      int amount = (int)(repairAmount * tool.getModifierLevel(modifier) * factor);
+      int amount = (int) (repairAmount * tool.getModifierLevel(modifier) * factor);
       if (amount <= 0) {
         return RecipeResult.success(focus);
       }
@@ -262,5 +246,60 @@ public class ModifierRepairTinkerStationRecipe implements ITinkerStationRecipe, 
       ToolDamageUtil.repair(tool, amount);
       return RecipeResult.success(tool.copyStack(focus));
     }
+
+    public Identifier getId() {
+      return this.id;
+    }
+
+    public ModifierId getModifier() {
+      return this.modifier;
+    }
+
+    public int getRepairAmount() {
+      return this.repairAmount;
+    }
+
+    public Component getTooltip() {
+      return this.tooltip;
+    }
+
+    public Component getVariant() {
+      return this.variant;
+    }
+
+    public List<ItemStack> getInputs() {
+      return this.inputs;
+    }
+
+    public List<ItemStack> getToolWithoutModifier() {
+      return this.toolWithoutModifier;
+    }
+
+    public List<ItemStack> getToolWithModifier() {
+      return this.toolWithModifier;
+    }
+  }
+
+  public ModifierRepairTinkerStationRecipe(final Identifier id, final ModifierId modifier, final Ingredient ingredient, final int repairAmount) {
+    this.id = id;
+    this.modifier = modifier;
+    this.ingredient = ingredient;
+    this.repairAmount = repairAmount;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public ModifierId getModifier() {
+    return this.modifier;
+  }
+
+  public Ingredient getIngredient() {
+    return this.ingredient;
+  }
+
+  public int getRepairAmount() {
+    return this.repairAmount;
   }
 }

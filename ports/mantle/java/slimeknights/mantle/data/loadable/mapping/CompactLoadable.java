@@ -2,20 +2,16 @@ package slimeknights.mantle.data.loadable.mapping;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import java.util.function.Predicate;
 
 /**
  * Loadable which uses a compact form if the condition is met
  * @param <T>  Object type
  */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class CompactLoadable<T> implements Loadable<T> {
   private final Loadable<T> loadable;
   private final Loadable<T> compact;
@@ -59,9 +55,7 @@ public class CompactLoadable<T> implements Loadable<T> {
     return loadable.serialize(object);
   }
 
-
   /* Networking */
-
   @Override
   public T decode(FriendlyByteBuf buffer, TypedMap context) {
     return loadable.decode(buffer, context);
@@ -72,9 +66,13 @@ public class CompactLoadable<T> implements Loadable<T> {
     loadable.encode(buffer, object);
   }
 
-  /** Extension for records */
+
+  /**
+   * Extension for records
+   */
   private static class Record<T> extends CompactLoadable<T> implements RecordLoadable<T> {
     private final RecordLoadable<T> loadable;
+
     public Record(RecordLoadable<T> loadable, Loadable<T> compact, Predicate<T> compactCondition) {
       super(loadable, compact, compactCondition);
       this.loadable = loadable;
@@ -94,5 +92,11 @@ public class CompactLoadable<T> implements Loadable<T> {
     public T decode(FriendlyByteBuf buffer, TypedMap context) {
       return loadable.decode(buffer, context);
     }
+  }
+
+  protected CompactLoadable(final Loadable<T> loadable, final Loadable<T> compact, final Predicate<T> compactCondition) {
+    this.loadable = loadable;
+    this.compact = compact;
+    this.compactCondition = compactCondition;
   }
 }

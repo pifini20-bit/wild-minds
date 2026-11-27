@@ -8,30 +8,28 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import slimeknights.mantle.data.loadable.common.ColorLoadable;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
-/** Color mapping for each value */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+/**
+ * Color mapping for each value
+ */
 public class GreyToColorMapping implements IColorMapping {
   public static final Identifier NAME = TConstruct.getResource("grey_to_color");
   public static final Deserializer DESERIALIZER = new Deserializer();
-
   private final List<ColorMapping> mappings;
   private final Integer[] recolorCache = new Integer[256];
-
-  /** Function to interpolate color values of two colors */
-  private static final Interpolate<ColorMapping,Integer> INTERPOLATE_COLORS = (first, second, grey) -> {
+  /**
+   * Function to interpolate color values of two colors
+   */
+  private static final Interpolate<ColorMapping, Integer> INTERPOLATE_COLORS = (first, second, grey) -> {
     if (first == null) {
       assert second != null;
       return second.color;
@@ -41,8 +39,9 @@ public class GreyToColorMapping implements IColorMapping {
     }
     return interpolateColors(first.color, first.grey, second.color, second.grey, grey);
   };
-
-  /** Gets the grey value of a color */
+  /**
+   * Gets the grey value of a color
+   */
   private static final ToIntFunction<ColorMapping> GET_GREY = ColorMapping::grey;
 
   /**
@@ -63,7 +62,7 @@ public class GreyToColorMapping implements IColorMapping {
     // if fully transparent, just return fully transparent
     // we do not do 0 alpha RGB values to save effort
     if (alpha(color) == 0) {
-      return 0x00000000;
+      return 0;
     }
     int grey = getGrey(color);
     return scaleColor(color, getColorForGrey(grey), grey);
@@ -84,7 +83,10 @@ public class GreyToColorMapping implements IColorMapping {
     return object;
   }
 
-  /** Serializer for a recolor sprite transformer */
+
+  /**
+   * Serializer for a recolor sprite transformer
+   */
   protected static class Deserializer implements JsonDeserializer<GreyToColorMapping> {
     @Override
     public GreyToColorMapping deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
@@ -92,11 +94,11 @@ public class GreyToColorMapping implements IColorMapping {
       JsonArray palette = GsonHelper.getAsJsonArray(object, "palette");
       GreyToColorMapping.Builder paletteBuilder = GreyToColorMapping.builder();
       for (int i = 0; i < palette.size(); i++) {
-        JsonObject palettePair = GsonHelper.convertToJsonObject(palette.get(i), "palette["+i+']');
+        JsonObject palettePair = GsonHelper.convertToJsonObject(palette.get(i), "palette[" + i + ']');
         int grey = GsonHelper.getAsInt(palettePair, "grey");
         int color = ColorLoadable.ALPHA.getIfPresent(palettePair, "color");
         if (i == 0 && grey != 0) {
-          paletteBuilder.addABGR(0, 0xFF000000);
+          paletteBuilder.addABGR(0, -16777216);
         }
         paletteBuilder.addARGB(grey, color);
       }
@@ -104,22 +106,31 @@ public class GreyToColorMapping implements IColorMapping {
     }
   }
 
-  /** Creates a new grey to color builder */
+  /**
+   * Creates a new grey to color builder
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Creates a new grey to color builder starting with greyscale 0 as white */
+  /**
+   * Creates a new grey to color builder starting with greyscale 0 as white
+   */
   public static Builder builderFromBlack() {
-    return builder().addABGR(0, 0xFF000000);
+    return builder().addABGR(0, -16777216);
   }
+
 
   /**
    * Mapping from greyscale to color
    */
-  private record ColorMapping(int grey, int color) {}
+  private record ColorMapping(int grey, int color) {
+  }
 
-  /** Helper to interpolate two color mappings */
+
+  /**
+   * Helper to interpolate two color mappings
+   */
   @FunctionalInterface
   public interface Interpolate<T, R> {
     /**
@@ -132,12 +143,17 @@ public class GreyToColorMapping implements IColorMapping {
     R interpolate(@Nullable T first, @Nullable T second, int grey);
   }
 
-  /** Builder to create a palette of this type */
+
+  /**
+   * Builder to create a palette of this type
+   */
   public static class Builder {
     private final ImmutableList.Builder<ColorMapping> builder = ImmutableList.builder();
     private int lastGrey = -1;
 
-    /** Validates the given grey value */
+    /**
+     * Validates the given grey value
+     */
     private void checkGrey(int grey) {
       if (grey < 0 || grey > 255) {
         throw new IllegalArgumentException("Invalid grey value, must be between 0 and 255, inclusive");
@@ -148,21 +164,27 @@ public class GreyToColorMapping implements IColorMapping {
       lastGrey = grey;
     }
 
-    /** Adds a color to the palette in ABGR format */
+    /**
+     * Adds a color to the palette in ABGR format
+     */
     public Builder addABGR(int grey, int color) {
       checkGrey(grey);
       builder.add(new ColorMapping(grey, Util.translateColorBGR(color)));
       return this;
     }
 
-    /** Adds a color to the palette in ARGB format */
+    /**
+     * Adds a color to the palette in ARGB format
+     */
     public Builder addARGB(int grey, int color) {
       checkGrey(grey);
       builder.add(new ColorMapping(grey, color));
       return this;
     }
 
-    /** Builds a color mapping */
+    /**
+     * Builds a color mapping
+     */
     public GreyToColorMapping build() {
       List<ColorMapping> list = builder.build();
       if (list.size() < 2) {
@@ -172,9 +194,7 @@ public class GreyToColorMapping implements IColorMapping {
     }
   }
 
-
   /* Utilities */
-
   /**
    * Interpolates two numbers
    * @param a        First number
@@ -202,23 +222,26 @@ public class GreyToColorMapping implements IColorMapping {
     int divisor = greyAfter - greyBefore;
     // interpolate each pair of colors
     int alpha = interpolate(alpha(colorBefore), alpha(colorAfter), diff, divisor);
-    int red   = interpolate(red(colorBefore),   red(colorAfter),   diff, divisor);
+    int red = interpolate(red(colorBefore), red(colorAfter), diff, divisor);
     int green = interpolate(green(colorBefore), green(colorAfter), diff, divisor);
-    int blue  = interpolate(blue(colorBefore),  blue(colorAfter),  diff, divisor);
+    int blue = interpolate(blue(colorBefore), blue(colorAfter), diff, divisor);
     return color(alpha, red, green, blue);
   }
 
-  /** Gets the largest grey value for the given color */
+  /**
+   * Gets the largest grey value for the given color
+   */
   public static int getGrey(int color) {
     return Math.max(red(color), Math.max(green(color), blue(color)));
   }
 
-  /** Scales the new color based on the original color values and the grey value */
+  /**
+   * Scales the new color based on the original color values and the grey value
+   */
   public static int scaleColor(int original, int newColor, int grey) {
     // if the original color was partially transparent, set the alpha
     int alpha = alpha(original);
-    if (alpha < 255) newColor = (newColor & 0x00FFFFFF) | ((alpha * alpha(newColor) / 255) << 24);
-
+    if (alpha < 255) newColor = (newColor & 16777215) | ((alpha * alpha(newColor) / 255) << 24);
     // grey is based on largest, so scale down as needed
     // if any of RGB are lower than the max, scale it down
     int red = red(original);
@@ -230,26 +253,50 @@ public class GreyToColorMapping implements IColorMapping {
     int blue = blue(original);
     int newBlue = blue(newColor);
     if (blue < grey) newBlue = newBlue * blue / grey;
-
     // final color
     return color(alpha(newColor), newRed, newGreen, newBlue);
   }
 
   /* ARGB32 helper methods */
+  /**
+   * Extracts alpha from ARGB
+   */
+  private static int alpha(int c) {
+    return c >>> 24;
+  }
 
-  /** Extracts alpha from ARGB */
-  private static int alpha(int c) { return c >>> 24; }
-  /** Extracts red from ARGB */
-  private static int red(int c) { return (c >> 16) & 0xFF; }
-  /** Extracts green from ARGB */
-  private static int green(int c) { return (c >> 8) & 0xFF; }
-  /** Extracts blue from ARGB */
-  private static int blue(int c) { return c & 0xFF; }
-  /** Packs ARGB color */
-  private static int color(int a, int r, int g, int b) { return (a << 24) | (r << 16) | (g << 8) | b; }
+  /**
+   * Extracts red from ARGB
+   */
+  private static int red(int c) {
+    return (c >> 16) & 255;
+  }
 
-  /** Gets the color value without using the cache */
-  public static <T, R> R getNearestByGrey(List<T> list, ToIntFunction<T> greyMap, int grey, Interpolate<T,R> interpolate) {
+  /**
+   * Extracts green from ARGB
+   */
+  private static int green(int c) {
+    return (c >> 8) & 255;
+  }
+
+  /**
+   * Extracts blue from ARGB
+   */
+  private static int blue(int c) {
+    return c & 255;
+  }
+
+  /**
+   * Packs ARGB color
+   */
+  private static int color(int a, int r, int g, int b) {
+    return (a << 24) | (r << 16) | (g << 8) | b;
+  }
+
+  /**
+   * Gets the color value without using the cache
+   */
+  public static <T, R> R getNearestByGrey(List<T> list, ToIntFunction<T> greyMap, int grey, Interpolate<T, R> interpolate) {
     // we need to find up to two colors, a less and a greater than
     // ideally we find a direct match, but if not we interpolate
     int size = list.size();
@@ -258,7 +305,6 @@ public class GreyToColorMapping implements IColorMapping {
     if (size == 1 || grey <= greyMap.applyAsInt(first)) {
       return interpolate.interpolate(null, first, grey);
     }
-
     // grey is after the first point, so try to find two points its between
     T second = list.get(1);
     for (int i = 1; i < size; i++) {
@@ -274,12 +320,15 @@ public class GreyToColorMapping implements IColorMapping {
       first = second;
       second = list.get(i);
     }
-
     // if its bigger than the last, return the last value
     if (grey > greyMap.applyAsInt(second)) {
       return interpolate.interpolate(second, null, grey);
     }
     // actually got a pair inbetween, return that
     return interpolate.interpolate(first, second, grey);
+  }
+
+  protected GreyToColorMapping(final List<ColorMapping> mappings) {
+    this.mappings = mappings;
   }
 }

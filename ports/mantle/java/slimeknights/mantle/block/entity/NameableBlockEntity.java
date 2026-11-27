@@ -1,7 +1,5 @@
 package slimeknights.mantle.block.entity;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,12 +15,13 @@ import net.minecraft.world.level.storage.ValueOutput;
  */
 public abstract class NameableBlockEntity extends MantleBlockEntity implements INameableMenuProvider {
 	private static final String TAG_CUSTOM_NAME = "CustomName";
-
-	/** Default title for this tile entity */
-	@Getter
+	/**
+	 * Default title for this tile entity
+	 */
 	private final Component defaultName;
-	/** Title set to this tile entity */
-	@Getter @Setter
+	/**
+	 * Title set to this tile entity
+	 */
 	private Component customName;
 
 	public NameableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Component defaultTitle) {
@@ -50,5 +49,26 @@ public abstract class NameableBlockEntity extends MantleBlockEntity implements I
 		if (this.hasCustomName()) {
 			ComponentSerialization.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, this.customName).result().ifPresent(tag -> tags.put(TAG_CUSTOM_NAME, tag));
 		}
+	}
+
+	/**
+	 * Default title for this tile entity
+	 */
+	public Component getDefaultName() {
+		return this.defaultName;
+	}
+
+	/**
+	 * Title set to this tile entity
+	 */
+	public Component getCustomName() {
+		return this.customName;
+	}
+
+	/**
+	 * Title set to this tile entity
+	 */
+	public void setCustomName(final Component customName) {
+		this.customName = customName;
 	}
 }

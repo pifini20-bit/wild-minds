@@ -1,7 +1,5 @@
 package slimeknights.mantle.registration.deferred;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,7 +31,6 @@ import slimeknights.mantle.registration.FluidBuilder;
 import slimeknights.mantle.registration.RegistrationHelper;
 import slimeknights.mantle.registration.object.FlowingFluidObject;
 import slimeknights.mantle.registration.object.FluidObject;
-
 import javax.annotation.Nullable;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -84,17 +81,20 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
     return register.register(name, sup);
   }
 
-  /** Starts a builder for a fluid */
+  /**
+   * Starts a builder for a fluid
+   */
   public Builder register(String name) {
     return new Builder(name);
   }
 
-  @Accessors(fluent = true)
-  @Setter
+
   public class Builder extends FluidBuilder<Builder> {
     private final String name;
     private final DelayedSupplier<Fluid> stillDelayed = new DelayedSupplier<>();
-    /** Name for the common tag, if unset will only get a local tag */
+    /**
+     * Name for the common tag, if unset will only get a local tag
+     */
     @Nullable
     private String commonTag = null;
 
@@ -102,14 +102,17 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
       this.name = name;
     }
 
-    /** Adds a common tag to the builder */
+    /**
+     * Adds a common tag to the builder
+     */
     public Builder commonTag() {
       return this.commonTag(name);
     }
 
     /* Fluid type */
-
-    /** Registers the passed fluid type */
+    /**
+     * Registers the passed fluid type
+     */
     public Builder type(Supplier<? extends FluidType> type) {
       if (this.type != null) {
         throw new IllegalStateException("Type already created for " + name);
@@ -118,30 +121,38 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
       return this;
     }
 
-    /** Registers a fluid with the given properties, using the texture fluid type */
+    /**
+     * Registers a fluid with the given properties, using the texture fluid type
+     */
     public Builder type(FluidType.Properties properties) {
       return type(() -> new TextureFluidType(properties));
     }
 
-    /** Registers a fluid with the given properties, using the inverted fluid type */
+    /**
+     * Registers a fluid with the given properties, using the inverted fluid type
+     */
     public Builder invertedType(FluidType.Properties properties) {
       return type(() -> new InvertedFluidType(properties));
     }
 
-    /** Registers a fluid with the given properties, using the texture fluid type */
+    /**
+     * Registers a fluid with the given properties, using the texture fluid type
+     */
     public Builder type() {
       return type(FluidType.Properties.create());
     }
 
-    /** Registers a fluid with the given properties, using the inverted fluid type */
+    /**
+     * Registers a fluid with the given properties, using the inverted fluid type
+     */
     public Builder invertedType() {
       return invertedType(FluidType.Properties.create());
     }
 
-
     /* Bucket */
-
-    /** Creates the bucket using the given supplier */
+    /**
+     * Creates the bucket using the given supplier
+     */
     public Builder bucket(Function<Supplier<? extends Fluid>, Item> constructor) {
       if (this.bucket != null) {
         throw new IllegalStateException("Bucket already created for " + name);
@@ -150,44 +161,53 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
       return bucket(itemRegister.register(name + "_bucket", () -> ItemDeferredRegister.withCurrentItemKey(key, () -> constructor.apply(stillDelayed))));
     }
 
-    /** Creates the default bucket */
+    /**
+     * Creates the default bucket
+     */
     public Builder bucket() {
       ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, resource(name + "_bucket"));
       return bucket(itemRegister.register(name + "_bucket", () -> ItemDeferredRegister.withCurrentItemKey(key, () -> new BucketItem(stillDelayed.get(), ItemDeferredRegister.setIdFromCurrentKey(RegistrationHelper.BUCKET_PROPS)))));
     }
 
-
     /* Block */
-
-    /** Creates the block form using the given supplier */
-    @SuppressWarnings({"unchecked", "rawtypes"})  // if you are calling this method, you must have a flowing fluid by the end, we throw later if not
+    // if you are calling this method, you must have a flowing fluid by the end, we throw later if not
+    /**
+     * Creates the block form using the given supplier
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public Builder block(Function<Supplier<? extends FlowingFluid>, LiquidBlock> constructor) {
       if (this.block != null) {
         throw new IllegalStateException("Block already created for " + name);
       }
       ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, resource(name + "_fluid"));
-      return block(blockRegister.register(name + "_fluid", () -> BlockDeferredRegister.withCurrentBlockKey(key, () -> constructor.apply((Supplier<FlowingFluid>)(Supplier)stillDelayed))));
+      return block(blockRegister.register(name + "_fluid", () -> BlockDeferredRegister.withCurrentBlockKey(key, () -> constructor.apply((Supplier<FlowingFluid>) (Supplier) stillDelayed))));
     }
 
-    /** Creates the default block from the given material and light level */
+    /**
+     * Creates the default block from the given material and light level
+     */
     public Builder block(MapColor color, int lightLevel) {
       return block(sup -> new MantleLiquidBlock(sup.get(), createProperties(color, lightLevel)));
     }
 
-    /** Creates a block that lights entities on fire and damages them over time */
+    /**
+     * Creates a block that lights entities on fire and damages them over time
+     */
     public Builder burningBlock(MapColor color, int lightLevel, int burnTime, float damage) {
       return block(BurningLiquidBlock.createBurning(color, lightLevel, burnTime, damage));
     }
 
-    /** Creates a block that applies an effect to the target entity */
+    /**
+     * Creates a block that applies an effect to the target entity
+     */
     public Builder mobEffectBlock(MapColor color, int lightLevel, Supplier<MobEffectInstance> effect) {
       return block(MobEffectLiquidBlock.createEffect(color, lightLevel, effect));
     }
 
-
     /* Final fluid */
-
-    /** Builds an unplacable fluid with the default constructor */
+    /**
+     * Builds an unplacable fluid with the default constructor
+     */
     public FluidObject<UnplaceableFluid> unplacable() {
       return unplacable(UnplaceableFluid::new);
     }
@@ -198,7 +218,7 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
      * @param <F> Resulting fluid type
      * @return  Fluid object instance
      */
-    public <F extends Fluid> FluidObject<F> unplacable(Function<FluidBuilder<?>,F> constructor) {
+    public <F extends Fluid> FluidObject<F> unplacable(Function<FluidBuilder<?>, F> constructor) {
       if (block != null) {
         throw new IllegalStateException("Cannot build an unplacable fluid with a block form");
       }
@@ -210,12 +230,16 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
       return new FluidObject<>(resource(name), commonTag, type, fluid);
     }
 
-    /** Builds a flowing fluid with the default constructors */
+    /**
+     * Builds a flowing fluid with the default constructors
+     */
     public FlowingFluidObject<BaseFlowingFluid> flowing() {
       return flowing(MantleFlowingFluid.Source::new, MantleFlowingFluid.Flowing::new);
     }
 
-    /** Builds a flowing fluid with the default constructors */
+    /**
+     * Builds a flowing fluid with the default constructors
+     */
     public FlowingFluidObject<InvertedFluid> invertedFlowing() {
       return flowing(InvertedFluid.Source::new, InvertedFluid.Flowing::new);
     }
@@ -227,30 +251,40 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
      * @param <F>  Type of fluids being created
      * @return  Flowing fluid object instance
      */
-    public <F extends FlowingFluid> FlowingFluidObject<F> flowing(Function<Properties,? extends F> createStill, Function<Properties,? extends F> createFlowing) {
+    public <F extends FlowingFluid> FlowingFluidObject<F> flowing(Function<Properties, ? extends F> createStill, Function<Properties, ? extends F> createFlowing) {
       if (type == null) {
         this.type();
       }
-
       // create props with the suppliers
       DelayedSupplier<FlowingFluid> flowingDelayed = new DelayedSupplier<>();
       Properties props = build(type, stillDelayed, flowingDelayed);
-
       // create fluids now that we have props
       Supplier<F> still = registerFluid(name, () -> createStill.apply(props));
       stillDelayed.setSupplier(still);
       Supplier<F> flowing = registerFluid("flowing_" + name, () -> createFlowing.apply(props));
       flowingDelayed.setSupplier(flowing);
-
       // return the final nice object
       return new FlowingFluidObject<>(resource(name), commonTag, type, still, flowing, this.block);
     }
+
+    /**
+     * Name for the common tag, if unset will only get a local tag
+     * @return {@code this}.
+     */
+    public FluidDeferredRegister.Builder commonTag(@Nullable final String commonTag) {
+      this.commonTag = commonTag;
+      return this;
+    }
   }
 
-  /** Creates properties for a fluid */
+  /**
+   * Creates properties for a fluid
+   */
   public static BlockBehaviour.Properties createProperties(MapColor color, int lightLevel) {
     return BlockDeferredRegister.setIdFromCurrentKey(BlockBehaviour.Properties.of().mapColor(color).replaceable().noCollision().randomTicks().strength(100.0F).lightLevel(state -> lightLevel).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
   }
+
+
   private static class MantleLiquidBlock extends LiquidBlock {
     MantleLiquidBlock(FlowingFluid fluid, BlockBehaviour.Properties properties) {
       super(fluid, properties);

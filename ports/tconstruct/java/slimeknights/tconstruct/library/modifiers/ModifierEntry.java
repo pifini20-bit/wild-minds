@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers;
 
-import lombok.Getter;
-import lombok.With;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;

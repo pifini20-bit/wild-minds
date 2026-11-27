@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -46,25 +44,29 @@ import slimeknights.tconstruct.smeltery.block.CastingTankBlock;
 import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity.ITankBlock;
 import slimeknights.tconstruct.smeltery.item.TankItem;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlockEntity.ITankInventoryBlockEntity, WorldlyContainer {
-  /** Max capacity for the tank */
+  /**
+   * Max capacity for the tank
+   */
   public static final int DEFAULT_CAPACITY = FluidType.BUCKET_VOLUME * 4;
   // slots
   public static final int INPUT = 0;
   public static final int OUTPUT = 1;
   private static final Component NAME = TConstruct.makeTranslation("gui", "casting");
-
-  /** Internal fluid tank instance */
-  @Getter
+  /**
+   * Internal fluid tank instance
+   */
   protected final FluidTankAnimated tank;
-  /** Last redstone state of the block */
+  /**
+   * Last redstone state of the block
+   */
   private boolean lastRedstone = false;
-  /** Last comparator strength to reduce block updates */
-  @Getter @Setter
+  /**
+   * Last comparator strength to reduce block updates
+   */
   private int lastStrength = -1;
 
   /**
@@ -86,17 +88,19 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   }
 
   public CastingTankBlockEntity(BlockPos pos, BlockState state) {
-    this(pos, state, state.getBlock() instanceof ITankBlock tankBlock
-                     ? tankBlock
-                     : TinkerSmeltery.searedCastingTank.get());
+    this(pos, state, state.getBlock() instanceof ITankBlock tankBlock ? tankBlock : TinkerSmeltery.searedCastingTank.get());
   }
 
-  /** Main constructor */
+  /**
+   * Main constructor
+   */
   public CastingTankBlockEntity(BlockPos pos, BlockState state, ITankBlock block) {
     this(TinkerSmeltery.castingTank.get(), pos, state, block);
   }
 
-  /** Extendable constructor */
+  /**
+   * Extendable constructor
+   */
   @SuppressWarnings("WeakerAccess")
   protected CastingTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, ITankBlock block) {
     super(type, pos, state, NAME, 2, 1);
@@ -113,7 +117,6 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     if (level == null || level.isClientSide()) {
       return;
     }
-
     // clicked tank? move fluid
     if (clickedTank) {
       if (!FluidTransferHelper.interactWithContainer(level, worldPosition, tank, player, hand).didTransfer()) {
@@ -128,12 +131,14 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
       if (!output.isEmpty()) {
         setItem(OUTPUT, ItemStack.EMPTY);
         player.getInventory().placeItemBackInInventory(output);
-        // next try to take the item from the input slot
-      } else if (!input.isEmpty()) {
+      } else 
+      // next try to take the item from the input slot
+      if (!input.isEmpty()) {
         setItem(INPUT, ItemStack.EMPTY);
         player.getInventory().placeItemBackInInventory(input);
-        // if no item in the tank, try to place a held item in the input
-      } else if (!held.isEmpty() && canPlaceItem(INPUT, held)) {
+      } else 
+      // if no item in the tank, try to place a held item in the input
+      if (!held.isEmpty() && canPlaceItem(INPUT, held)) {
         setItem(INPUT, held.split(1));
       }
     }
@@ -157,18 +162,19 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   public boolean canPlaceItem(int pIndex, ItemStack pStack) {
     if (pIndex == INPUT) {
       return getItem(INPUT).isEmpty() && getItem(OUTPUT).isEmpty() && !pStack.isEmpty() && (
-        // check the various options for some sort of fluid-containing stack
-        FluidContainerTransferManager.INSTANCE.mayHaveTransfer(pStack)
-      );
+      // check the various options for some sort of fluid-containing stack
+      FluidContainerTransferManager.INSTANCE.mayHaveTransfer(pStack));
     }
     return false;
   }
 
-  /** Called on block update to update the redstone state */
+  /**
+   * Called on block update to update the redstone state
+   */
   public void handleRedstone(boolean hasSignal) {
     if (lastRedstone != hasSignal) {
       if (hasSignal) {
-        if (level != null){
+        if (level != null) {
           level.scheduleTick(worldPosition, this.getBlockState().getBlock(), 2);
         }
       }
@@ -176,13 +182,15 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     }
   }
 
-  /** Called after a redstone tick to swap input and output */
+  /**
+   * Called after a redstone tick to swap input and output
+   */
   public void swap() {
     ItemStack output = getItem(OUTPUT);
     setItem(OUTPUT, getItem(INPUT));
     setItem(INPUT, output);
     if (level != null) {
-      level.playSound(null, getBlockPos(), Sounds.CASTING_CLICKS.getSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+      level.playSound(null, getBlockPos(), Sounds.CASTING_CLICKS.getSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
   }
 
@@ -194,11 +202,9 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     if (input.isEmpty() || !getItem(OUTPUT).isEmpty()) {
       return;
     }
-
     // need to take the item out of the input slot to prevent a nested call from getting too far if we do modify the tank
     setInputItem(ItemStack.EMPTY);
     TransferResult result = FluidTransferHelper.interactWithStack(tank, input, IFluidContainerTransfer.TransferDirection.AUTO);
-
     // if no transfer happened
     if (result == null) {
       // put the input item back in the input slot without trying to process, since we know that won't work
@@ -206,7 +212,6 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     } else {
       // otherwise, the item got processed
       setItem(OUTPUT, result.stack());
-
       // play appropriate sound
       if (level != null) {
         level.playSound(null, getBlockPos(), result.getSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -217,7 +222,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   @Override
   @Nonnull
   public int[] getSlotsForFace(Direction side) {
-    return new int[]{INPUT, OUTPUT};
+    return new int[] {INPUT, OUTPUT};
   }
 
   @Override
@@ -233,7 +238,6 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   /*
    * Tank methods
    */
-
   public IFluidHandler getFluidHandler(@Nullable Direction facing) {
     return tank;
   }
@@ -241,9 +245,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   @Nonnull
   @Override
   public ModelData getModelData() {
-    return ModelData.builder()
-      .with(ModelProperties.FLUID_STACK, tank.getFluid().copy())
-      .with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
+    return ModelData.builder().with(ModelProperties.FLUID_STACK, tank.getFluid().copy()).with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
   }
 
   @Override
@@ -260,14 +262,15 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     }
   }
 
-
   @Override
   public void onLoad() {
     super.onLoad();
     refreshTankRender();
   }
 
-  /** Refreshes tank rendering and synced light after loading or packet updates. */
+  /**
+   * Refreshes tank rendering and synced light after loading or packet updates.
+   */
   private void refreshTankRender() {
     if (level != null) {
       TankBlockEntity.updateLight(this, tank);
@@ -278,6 +281,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
       }
     }
   }
+
   /*
    * NBT
    */
@@ -294,7 +298,9 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     components.set(DataComponents.CUSTOM_DATA, TankBlockEntity.writeTankData(tank.getFluid()));
   }
 
-  /** Fills the tank from a placed item, which also keeps the fluid out of the stored component patch. */
+  /**
+   * Fills the tank from a placed item, which also keeps the fluid out of the stored component patch.
+   */
   @Override
   protected void applyImplicitComponents(DataComponentGetter components) {
     super.applyImplicitComponents(components);
@@ -318,11 +324,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
     } else {
       FluidStack fluid = FluidStackNbt.read(nbt);
       if (fluid.isEmpty()) {
-        fluid = nbt.getCompound("fluid")
-          .map(FluidStackNbt::read)
-          .orElseGet(() -> nbt.getCompound("Fluid")
-            .map(FluidStackNbt::read)
-            .orElse(FluidStack.EMPTY));
+        fluid = nbt.getCompound("fluid").map(FluidStackNbt::read).orElseGet(() -> nbt.getCompound("Fluid").map(FluidStackNbt::read).orElse(FluidStack.EMPTY));
       }
       tank.setFluid(fluid);
     }
@@ -350,6 +352,7 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
       output.child(NBTTags.TANK).store("fluid", FluidStack.OPTIONAL_CODEC, tank.getFluid());
     }
   }
+
   @Override
   public void saveSynced(CompoundTag tag) {
     super.saveSynced(tag);
@@ -365,5 +368,26 @@ public class CastingTankBlockEntity extends TableBlockEntity implements ITankBlo
   @Override
   public AbstractContainerMenu createMenu(int pContainerId, Inventory pPlayerInventory, Player pPlayer) {
     return null;
+  }
+
+  /**
+   * Internal fluid tank instance
+   */
+  public FluidTankAnimated getTank() {
+    return this.tank;
+  }
+
+  /**
+   * Last comparator strength to reduce block updates
+   */
+  public int getLastStrength() {
+    return this.lastStrength;
+  }
+
+  /**
+   * Last comparator strength to reduce block updates
+   */
+  public void setLastStrength(final int lastStrength) {
+    this.lastStrength = lastStrength;
   }
 }

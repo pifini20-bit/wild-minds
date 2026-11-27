@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.tools.item.ranged;
 
-import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
@@ -51,25 +50,25 @@ import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-
 import static slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook.KEY_DRAWTIME;
 
 public class ModifiableCrossbowItem extends ModifiableLauncherItem {
-  /** Key containing the stored crossbow ammo */
+  /**
+   * Key containing the stored crossbow ammo
+   */
   public static final Identifier KEY_CROSSBOW_AMMO = TConstruct.getResource("crossbow_ammo");
   private static final String PROJECTILE_KEY = "item.minecraft.crossbow.projectile";
-  @Getter
   private final Predicate<ItemStack> supportedHeldProjectiles;
-  /** If true, adds the item data to the drawback model. Its a bit less efficient but produces better models. False will just set a boolean. */
+  /**
+   * If true, adds the item data to the drawback model. Its a bit less efficient but produces better models. False will just set a boolean.
+   */
   private final boolean storeDrawingItem;
 
   public ModifiableCrossbowItem(Properties properties, ToolDefinition toolDefinition, Predicate<ItemStack> supportedHeldProjectiles, boolean storeDrawingItem) {
@@ -94,41 +93,43 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
   public Predicate<ItemStack> getAllSupportedProjectiles() {
     return ARROW_ONLY;
   }
+
   public int getDefaultProjectileRange() {
     return 8;
   }
+
   public ItemUseAnimation getUseAnimation(ItemStack stack) {
     // crossbow is superhardcoded to crossbows, so use none and rely on the model
     return ModifierUtil.blockWhileCharging(ToolStack.from(stack), ItemUseAnimation.CROSSBOW);
   }
+
   public boolean useOnRelease(ItemStack stack) {
     return true;
   }
+
   public void initializeClient(Consumer<IClientItemExtensions> consumer) {
     consumer.accept(ModifiableCrossbowClientExtension.INSTANCE);
   }
 
-
   /* Arrow launching */
-
-  /** Gets the arrow pitch */
+  /**
+   * Gets the arrow pitch
+   */
   private static float getRandomShotPitch(float angle, RandomSource pRandom) {
     if (angle == 0) {
-      return 1.0f;
+      return 1.0F;
     }
-    return 1.0F / (pRandom.nextFloat() * 0.5F + 1.8F) + 0.53f + (angle / 10f);
+    return 1.0F / (pRandom.nextFloat() * 0.5F + 1.8F) + 0.53F + (angle / 10.0F);
   }
+
   public InteractionResult use(Level level, Player player, InteractionHand hand) {
     ItemStack bow = player.getItemInHand(hand);
-
     ToolStack tool = ToolStack.from(bow);
     if (tool.isBroken()) {
       return InteractionResult.FAIL;
     }
-
     // yeah, its hardcoded, I cannot see a need to not hardcode this, request it if you need it
     boolean sinistral = hand == InteractionHand.MAIN_HAND && tool.getModifierLevel(TinkerModifiers.sinistral.getId()) > 0;
-
     // no ammo? not charged
     ModDataNBT persistentData = tool.getPersistentData();
     CompoundTag heldAmmo = persistentData.getCompound(KEY_CROSSBOW_AMMO);
@@ -137,7 +138,6 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
       if (sinistral && !player.getOffhandItem().isEmpty() && player.isCrouching()) {
         return InteractionResult.PASS;
       }
-
       // if we have ammo, start charging
       ItemStack ammo = BowAmmoModifierHook.getAmmo(tool, bow, player, getSupportedHeldProjectiles());
       if (!ammo.isEmpty() || tool.getModifiers().has(TinkerTags.Modifiers.CHARGE_EMPTY_BOW_WITH_DRAWTIME)) {
@@ -164,9 +164,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
       }
       return InteractionResult.FAIL;
     }
-
     // coming down here means we have ammo, try to use it
-
     // sinistral shoots on left click when in main hand, and lets us block instead of shooting if the offhand is empty
     if (sinistral) {
       ItemStack offhand = player.getOffhandItem();
@@ -179,27 +177,24 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
         return InteractionResult.CONSUME;
       }
     }
-
     // ammo already loaded? time to fire
     fireCrossbow(tool, player, hand, heldAmmo);
     return InteractionResult.CONSUME;
   }
+
   public boolean releaseUsing(ItemStack bow, Level level, LivingEntity living, int chargeRemaining) {
     ToolStack tool = ToolStack.from(bow);
-
     // call the stop using modifier hook
     int duration = getUseDuration(bow, living);
     for (ModifierEntry entry : tool.getModifiers()) {
       entry.getHook(ModifierHooks.TOOL_USING).beforeReleaseUsing(tool, entry, living, duration, chargeRemaining, ModifierEntry.EMPTY);
     }
-
     // any reason we shouldn't load?
     // specifically: broken, not fully charged, already have ammo
     ModDataNBT persistentData = tool.getPersistentData();
     if (tool.isBroken() || getUseDuration(bow, living) - chargeRemaining < persistentData.getInt(KEY_DRAWTIME) || persistentData.contains(KEY_CROSSBOW_AMMO, Tag.TAG_COMPOUND)) {
       return false;
     }
-
     // find ammo and store it on the bow
     Player player = living instanceof Player p ? p : null;
     ItemStack ammo = BowAmmoModifierHook.consumeAmmo(tool, bow, living, player, getSupportedHeldProjectiles());
@@ -217,6 +212,7 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
     }
     return !ammo.isEmpty();
   }
+
   /**
    * Fires the crossbow
    * @param tool       Tool instance
@@ -242,11 +238,9 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
     if (level instanceof ServerLevel serverLevel) {
       // shoot the projectile
       int damage = 0;
-
       // don't need to calculate these multiple times
       float velocity = ConditionalStatModifierHook.getModifiedStat(tool, living, ToolStats.VELOCITY);
       float inaccuracy = ModifierUtil.getInaccuracy(tool, living);
-
       // the ammo has a stack size that may be greater than 1 (meaning multishot)
       // when creating the ammo stacks, we use split, so its getting smaller each time
       ItemStack ammo = slimeknights.tconstruct.library.utils.ItemStackNbtHelper.parse(heldAmmo);
@@ -264,58 +258,48 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
         float speed;
         if (projectileAmmo.is(Items.FIREWORK_ROCKET)) {
           // TODO: don't hardcode fireworks, perhaps use a map or a JSON behavior list
-          projectile = new FireworkRocketEntity(level, projectileAmmo, living, living.getX(), living.getEyeY() - 0.15f, living.getZ(), true);
-          speed = 1.5f;
+          projectile = new FireworkRocketEntity(level, projectileAmmo, living, living.getX(), living.getEyeY() - 0.15F, living.getZ(), true);
+          speed = 1.5F;
           damage += 3;
         } else {
-          ArrowItem arrowItem = projectileAmmo.getItem() instanceof ArrowItem a ? a : (ArrowItem)Items.ARROW;
+          ArrowItem arrowItem = projectileAmmo.getItem() instanceof ArrowItem a ? a : (ArrowItem) Items.ARROW;
           arrow = arrowItem.createArrow(level, projectileAmmo, living, living.getItemInHand(hand));
           projectile = arrow;
           arrow.setCritArrow(true);
           arrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
-          speed = 3f;
+          speed = 3.0F;
           damage += 1;
-
           // vanilla arrows have a base damage of 2, cancel that out then add in our base damage to account for custom arrows with higher base damage
-          float baseArrowDamage = (float)(arrow.baseDamage - 2 + tool.getStats().get(ToolStats.PROJECTILE_DAMAGE));
+          float baseArrowDamage = (float) (arrow.baseDamage - 2 + tool.getStats().get(ToolStats.PROJECTILE_DAMAGE));
           arrow.setBaseDamage(ConditionalStatModifierHook.getModifiedStat(tool, living, ToolStats.PROJECTILE_DAMAGE, baseArrowDamage));
-
           // fortunately, don't need to deal with vanilla infinity here, our infinity was dealt with during loading
           if (creative) {
             arrow.pickup = Pickup.CREATIVE_ONLY;
           }
         }
-
         // TODO: can we get piglins/illagers to use our crossbow?
-
         // setup projectile. Match original TConstruct and vanilla MC 26.1 crossbow behavior: rotate the view vector around the shooter up-vector.
         float angle = startAngle + (10 * arrowIndex);
         Vec3 upVector = living.getUpVector(1.0F);
-        Quaternionf upQuaternion = new Quaternionf().setAngleAxis(angle * Math.PI / 180F, upVector.x, upVector.y, upVector.z);
+        Quaternionf upQuaternion = new Quaternionf().setAngleAxis(angle * Math.PI / 180.0F, upVector.x, upVector.y, upVector.z);
         Vector3f targetVector = living.getViewVector(1.0F).toVector3f().rotate(upQuaternion);
         projectile.shoot(targetVector.x(), targetVector.y(), targetVector.z(), velocity * speed, inaccuracy);
-
         // add modifiers to the projectile, will let us use them on impact
         ModifierNBT modifiers = tool.getModifiers();
         EntityModifierCapability.getCapability(projectile).addModifiers(modifiers);
-
         // fetch the persistent data for the arrow as modifiers may want to store data
         ModDataNBT projectileData = PersistentDataCapability.getOrWarn(projectile);
-
         // let modifiers set properties
         for (ModifierEntry entry : modifiers.getModifiers()) {
           entry.getHook(ModifierHooks.PROJECTILE_LAUNCH).onProjectileLaunch(tool, entry, living, projectileAmmo, projectile, arrow, projectileData, arrowIndex == primaryIndex);
         }
-
         // finally, fire the projectile
         serverLevel.addFreshEntity(projectile);
         level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1.0F, getRandomShotPitch(angle, living.getRandom()));
       }
-
       // clear the ammo, damage the bow
       tool.getPersistentData().remove(KEY_CROSSBOW_AMMO);
       ToolDamageUtil.damageAnimated(tool, damage, living, hand);
-
       // stats
       if (living instanceof ServerPlayer serverPlayer) {
         CriteriaTriggers.SHOT_CROSSBOW.trigger(serverPlayer, living.getItemInHand(hand));
@@ -323,9 +307,9 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
       }
     }
   }
+
   public List<Component> getStatInformation(IToolStackView tool, @Nullable Player player, List<Component> tooltips, TooltipKey key, TooltipFlag tooltipFlag) {
     tooltips = super.getStatInformation(tool, player, tooltips, key, tooltipFlag);
-
     CompoundTag heldAmmo = tool.getPersistentData().getCompound(KEY_CROSSBOW_AMMO);
     if (!heldAmmo.isEmpty()) {
       ItemStack heldStack = slimeknights.tconstruct.library.utils.ItemStackNbtHelper.parse(heldAmmo);
@@ -341,5 +325,9 @@ public class ModifiableCrossbowItem extends ModifiableLauncherItem {
       }
     }
     return tooltips;
+  }
+
+  public Predicate<ItemStack> getSupportedHeldProjectiles() {
+    return this.supportedHeldProjectiles;
   }
 }

@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.tools.recipe;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
@@ -11,14 +8,13 @@ import slimeknights.tconstruct.library.json.predicate.modifier.ModifierPredicate
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.recipe.worktable.AbstractSizedIngredientRecipeBuilder;
 
-/** Builder for an enchantment converting recipe */
-@RequiredArgsConstructor(staticName = "converting")
+/**
+ * Builder for an enchantment converting recipe
+ */
 public class EnchantmentConvertingRecipeBuilder extends AbstractSizedIngredientRecipeBuilder<EnchantmentConvertingRecipeBuilder> {
   private final String name;
   private final boolean matchBook;
   private boolean returnInput = false;
-  @Setter
-  @Accessors(fluent = true)
   private IJsonPredicate<ModifierId> modifierPredicate = ModifierPredicate.ANY;
 
   public EnchantmentConvertingRecipeBuilder returnInput() {
@@ -38,5 +34,22 @@ public class EnchantmentConvertingRecipeBuilder extends AbstractSizedIngredientR
     }
     var key = recipeKey(id);
     consumer.accept(key, new EnchantmentConvertingRecipe(id, name, inputs, matchBook, returnInput, modifierPredicate), buildOptionalAdvancement(key, "modifiers"));
+  }
+
+  private EnchantmentConvertingRecipeBuilder(final String name, final boolean matchBook) {
+    this.name = name;
+    this.matchBook = matchBook;
+  }
+
+  public static EnchantmentConvertingRecipeBuilder converting(final String name, final boolean matchBook) {
+    return new EnchantmentConvertingRecipeBuilder(name, matchBook);
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public EnchantmentConvertingRecipeBuilder modifierPredicate(final IJsonPredicate<ModifierId> modifierPredicate) {
+    this.modifierPredicate = modifierPredicate;
+    return this;
   }
 }

@@ -4,16 +4,12 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import lombok.extern.log4j.Log4j2;
-
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
-
 import slimeknights.mantle.data.datamap.RegistryDataMapLoader;
-
 import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.util.JsonHelper;
@@ -21,7 +17,6 @@ import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.utils.Util;
-
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -37,19 +32,20 @@ import java.util.Set;
  * The location inside resource packs is "tinkering/materials".
  * So if your mods name is "foobar", the location for your mods materials is "assets/foobar/tinkering/materials".
  */
-@Log4j2
 public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener {
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(MaterialRenderInfoLoader.class);
   public static final MaterialRenderInfoLoader INSTANCE = new MaterialRenderInfoLoader();
-
-  /** Folder to scan for material render info JSONS */
+  /**
+   * Folder to scan for material render info JSONS
+   */
   public static final String FOLDER = "tinkering/materials";
+  /**
+   * Map of all loaded materials
+   */
+  private Map<MaterialVariantId, MaterialRenderInfo> renderInfos = ImmutableMap.of();
 
-  
-
-  /** Map of all loaded materials */
-  private Map<MaterialVariantId,MaterialRenderInfo> renderInfos = ImmutableMap.of();
-
-  private MaterialRenderInfoLoader() {}
+  private MaterialRenderInfoLoader() {
+  }
 
   /**
    * Gets a list of all loaded materials render infos
@@ -58,7 +54,6 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
   public Collection<MaterialRenderInfo> getAllRenderInfos() {
     return renderInfos.values();
   }
-  
 
   /**
    * Gets the render info for the given material
@@ -77,10 +72,11 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
     return Optional.ofNullable(renderInfos.get(variantId.getMaterialId()));
   }
 
-  /** Gets the variant for the given render info path */
+  /**
+   * Gets the variant for the given render info path
+   */
   public static MaterialVariantId variant(Identifier location) {
     String path = location.getPath();
-
     // locate variant as a subfolder, and create final ID
     String variant = "";
     int slashIndex = path.lastIndexOf('/');
@@ -91,25 +87,25 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
     return MaterialVariantId.create(location.getNamespace(), path, variant);
   }
 
-  /** Creates the context for the render info parser */
+  /**
+   * Creates the context for the render info parser
+   */
   public static TypedMap createContext(MaterialVariantId id) {
     return TypedMapBuilder.builder().put(MaterialVariantId.CONTEXT_KEY, id).put(ContextKey.DEBUG, "Material Render Info " + id).build();
   }
 
   @Override
   public void onReloadSafe(ResourceManager manager) {
-    Map<Identifier,JsonElement> jsons = new HashMap<>();
+    Map<Identifier, JsonElement> jsons = new HashMap<>();
     SimpleJsonResourceReloadListener.scanDirectory(manager, FileToIdConverter.json(FOLDER), com.mojang.serialization.JsonOps.INSTANCE, JsonHelper.JSON_ELEMENT_CODEC, jsons);
-    Map<MaterialVariantId,MaterialRenderInfo> map = new HashMap<>();
-
+    Map<MaterialVariantId, MaterialRenderInfo> map = new HashMap<>();
     // iterate the files, handling parenting thanks to the data map loader
-    for(Entry<Identifier, JsonElement> entry : jsons.entrySet()) {
+    for (Entry<Identifier, JsonElement> entry : jsons.entrySet()) {
       // clean up ID by trimming off the extension and folder
       Identifier location = entry.getKey();
       MaterialVariantId id = variant(location);
-
       // read in the JSON data
-      try  {
+      try {
         JsonObject json = GsonHelper.convertToJsonObject(entry.getValue(), location.toString());
         // skip empty objects, its the way to disable it
         if (json.keySet().isEmpty()) {
@@ -118,20 +114,19 @@ public class MaterialRenderInfoLoader implements IEarlySafeManagerReloadListener
         // parse it into material render info
         map.put(id, RegistryDataMapLoader.parseData("Material Render Info", jsons, location, json, null, MaterialRenderInfo.LOADABLE, createContext(id)));
       } catch (IllegalArgumentException | JsonParseException ex) {
-        log.error("Couldn't parse data file {} from {}", id, location, ex);
+        log.error("Couldn\'t parse data file {} from {}", id, location, ex);
       }
     }
-
     // store the list immediately, otherwise it is not in place in time for models to load
     this.renderInfos = Map.copyOf(map);
     log.debug("Loaded material render infos: {}", Util.toIndentedStringList(map.keySet().stream().sorted(Comparator.comparing(MaterialVariantId::getId).thenComparing(MaterialVariantId::getVariant)).toList()));
     log.info("{} material render infos loaded", map.size());
   }
 
-
   /* Helpers */
-
-  /** Checks if the given material has any of the given fallbacks. Used by {@link slimeknights.tconstruct.library.client.armor.texture.MaterialHasFallbackTextureSupplier} and {@link slimeknights.tconstruct.library.client.modifiers.model.MaterialHasFallbackModifierModel} */
+  /**
+   * Checks if the given material has any of the given fallbacks. Used by {@link slimeknights.tconstruct.library.client.armor.texture.MaterialHasFallbackTextureSupplier} and {@link slimeknights.tconstruct.library.client.modifiers.model.MaterialHasFallbackModifierModel}
+   */
   public boolean hasFallback(MaterialVariantId material, Set<String> fallbacks) {
     MaterialRenderInfo info = MaterialRenderInfoLoader.INSTANCE.getRenderInfo(material).orElse(null);
     if (info != null) {

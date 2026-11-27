@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.util;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.tags.TagKey;
-import slimeknights.mantle.registration.object.IdAwareObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierId;

@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.json.loot.equipment;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
@@ -33,37 +29,40 @@ import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.module.material.ToolMaterialHook;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** JSON object representing equipment replacement encoded in JSON */
+/**
+ * JSON object representing equipment replacement encoded in JSON
+ */
 public record MobEquipment(EquipmentSlot slot, IJsonPredicate<Item> match, ItemOutput tool, List<RandomMaterial> materials, @Nullable TagKey<Fluid> fluid, float chance, int priority) {
-  public static final RecordLoadable<MobEquipment> LOADABLE = RecordLoadable.create(
-    TinkerLoadables.EQUIPMENT_SLOT.requiredField("slot", MobEquipment::slot),
-    ItemPredicate.LOADER.defaultField("match", MobEquipment::match),
-    ItemOutput.Loadable.REQUIRED_STACK.requiredField("tool", MobEquipment::tool),
-    RandomMaterial.LOADER.list(0).defaultField("materials", List.of(), false, MobEquipment::materials),
-    Loadables.FLUID_TAG.nullableField("fluid", MobEquipment::fluid),
-    FloatLoadable.PERCENT.defaultField("chance", 0.05f, true, MobEquipment::chance),
-    IntLoadable.FROM_ZERO.defaultField("priority", 100, true, MobEquipment::priority),
-    MobEquipment::new);
-  /** Loadable for the list of entries in JSON */
+  public static final RecordLoadable<MobEquipment> LOADABLE = RecordLoadable.create(TinkerLoadables.EQUIPMENT_SLOT.requiredField("slot", MobEquipment::slot), ItemPredicate.LOADER.defaultField("match", MobEquipment::match), ItemOutput.Loadable.REQUIRED_STACK.requiredField("tool", MobEquipment::tool), RandomMaterial.LOADER.list(0).defaultField("materials", List.of(), false, MobEquipment::materials), Loadables.FLUID_TAG.nullableField("fluid", MobEquipment::fluid), FloatLoadable.PERCENT.defaultField("chance", 0.05F, true, MobEquipment::chance), IntLoadable.FROM_ZERO.defaultField("priority", 100, true, MobEquipment::priority), MobEquipment::new);
+  /**
+   * Loadable for the list of entries in JSON
+   */
   public static final Loadable<List<MobEquipment>> LIST_LOADABLE = LOADABLE.list(ArrayLoadable.COMPACT);
 
-  /** @apiNote use {@link Builder#slot(EquipmentSlot)} */
+  /**
+   * @apiNote use {@link Builder#slot(EquipmentSlot)}
+   */
   @Internal
-  public MobEquipment {}
+  public MobEquipment {
+  }
 
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder() {
     return new MobEquipment.Builder();
   }
 
-  /** Applies this replacement to the target mob */
-  @SuppressWarnings({"deprecation", "OverrideOnly"})  // in that event, I can't call the event method, or I'll get a stack overflow
+  // in that event, I can't call the event method, or I'll get a stack overflow
+  /**
+   * Applies this replacement to the target mob
+   */
+  @SuppressWarnings({"deprecation", "OverrideOnly"})
   public static boolean apply(List<MobEquipment> replace, Mob mob, @Nullable Object event) {
     // first, figure out which slots are going to apply. This is because we take over mob finalizing only if at least one applies
     RandomSource random = mob.getRandom();
@@ -86,7 +85,9 @@ public record MobEquipment(EquipmentSlot slot, IJsonPredicate<Item> match, ItemO
     return false;
   }
 
-  /** Applies this replacement to the target */
+  /**
+   * Applies this replacement to the target
+   */
   public void apply(Mob mob) {
     // check if the slot is replaceable
     if (match.matches(mob.getItemBySlot(slot).getItem())) {
@@ -122,75 +123,152 @@ public record MobEquipment(EquipmentSlot slot, IJsonPredicate<Item> match, ItemO
     }
   }
 
-  /** Builder for datagen */
+
+  /**
+   * Builder for datagen
+   */
   public static class Builder {
     private final List<SlotBuilder> replace = new ArrayList<>();
 
-    private Builder() {}
+    private Builder() {
+    }
 
-    /** Adds an entry for the given slot */
+    /**
+     * Adds an entry for the given slot
+     */
     public SlotBuilder slot(EquipmentSlot slot) {
       SlotBuilder builder = new SlotBuilder(slot);
       replace.add(builder);
       return builder;
     }
 
-    /** Builds the final list */
+    /**
+     * Builds the final list
+     */
     public List<MobEquipment> build() {
       return replace.stream().map(SlotBuilder::build).toList();
     }
 
-    @Accessors(fluent = true)
-    @Setter
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
     public class SlotBuilder {
-      /** Slot for the tool */
+      /**
+       * Slot for the tool
+       */
       private final EquipmentSlot slot;
-      /** Condition the existing tool must match to be replaced */
+      /**
+       * Condition the existing tool must match to be replaced
+       */
       private IJsonPredicate<Item> match = ItemPredicate.ANY;
-      /** Tool to give the entity */
+      /**
+       * Tool to give the entity
+       */
       private ItemOutput tool = null;
-      /** List of materials to assign to the tool */
+      /**
+       * List of materials to assign to the tool
+       */
       private final List<RandomMaterial> materials = new ArrayList<>();
-      /** Tool will be filled with a random fluid from the passed tag. If null, no fluid is used. */
+      /**
+       * Tool will be filled with a random fluid from the passed tag. If null, no fluid is used.
+       */
       @Nullable
       private TagKey<Fluid> fluid = null;
-      /** Chance the tool is given to the entity */
-      private float chance = 0.05f;
-      /** Order this entry applies if multiple entries are on the same target. Higher numbers run earlier. */
+      /**
+       * Chance the tool is given to the entity
+       */
+      private float chance = 0.05F;
+      /**
+       * Order this entry applies if multiple entries are on the same target. Higher numbers run earlier.
+       */
       private int priority = 100;
 
-      /** Sets the tool item */
+      /**
+       * Sets the tool item
+       */
       public SlotBuilder tool(ItemOutput tool) {
         this.tool = tool;
         return this;
       }
 
-      /** Sets the tool item */
+      /**
+       * Sets the tool item
+       */
       public SlotBuilder tool(ItemLike tool) {
         return tool(ItemOutput.fromItem(tool));
       }
 
-      /** Adds a material to the builder */
+      /**
+       * Adds a material to the builder
+       */
       public SlotBuilder material(RandomMaterial material) {
         materials.add(material);
         return this;
       }
 
-      /** Adds a material to the builder */
+      /**
+       * Adds a material to the builder
+       */
       public SlotBuilder material(RandomMaterial... materials) {
         Collections.addAll(this.materials, materials);
         return this;
       }
 
-      /** Builds the final equipment */
+      /**
+       * Builds the final equipment
+       */
       private MobEquipment build() {
         return new MobEquipment(slot, match, tool, materials, fluid, chance, priority);
       }
 
-      /** Finishes this slot */
+      /**
+       * Finishes this slot
+       */
       public Builder end() {
         return Builder.this;
+      }
+
+      /**
+       * Condition the existing tool must match to be replaced
+       * @return {@code this}.
+       */
+      public MobEquipment.Builder.SlotBuilder match(final IJsonPredicate<Item> match) {
+        this.match = match;
+        return this;
+      }
+
+      /**
+       * Tool will be filled with a random fluid from the passed tag. If null, no fluid is used.
+       * @return {@code this}.
+       */
+      public MobEquipment.Builder.SlotBuilder fluid(@Nullable final TagKey<Fluid> fluid) {
+        this.fluid = fluid;
+        return this;
+      }
+
+      /**
+       * Chance the tool is given to the entity
+       * @return {@code this}.
+       */
+      public MobEquipment.Builder.SlotBuilder chance(final float chance) {
+        this.chance = chance;
+        return this;
+      }
+
+      /**
+       * Order this entry applies if multiple entries are on the same target. Higher numbers run earlier.
+       * @return {@code this}.
+       */
+      public MobEquipment.Builder.SlotBuilder priority(final int priority) {
+        this.priority = priority;
+        return this;
+      }
+
+      /**
+       * Creates a new {@code SlotBuilder} instance.
+       *
+       * @param slot Slot for the tool
+       */
+      private SlotBuilder(final EquipmentSlot slot) {
+        this.slot = slot;
       }
     }
   }

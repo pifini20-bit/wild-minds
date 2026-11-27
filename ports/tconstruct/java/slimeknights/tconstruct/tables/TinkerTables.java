@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables;
 
-import net.minecraft.data.DataGenerator;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import com.wildminds.port.neoforged.neoforge.data.event.GatherDataEvent;
 import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
 import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
 import com.wildminds.port.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -59,7 +57,6 @@ import slimeknights.tconstruct.tables.block.entity.table.CraftingStationBlockEnt
 import slimeknights.tconstruct.tables.block.entity.table.ModifierWorktableBlockEntity;
 import slimeknights.tconstruct.tables.block.entity.table.PartBuilderBlockEntity;
 import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity;
-import slimeknights.tconstruct.tables.data.TableRecipeProvider;
 import slimeknights.tconstruct.tables.item.AnvilBlockItem;
 import slimeknights.tconstruct.tables.item.TinkersChestBlockItem;
 import slimeknights.tconstruct.tables.menu.CraftingStationContainerMenu;
@@ -191,12 +188,6 @@ public final class TinkerTables extends TinkerModule {
       loader.registerRequiredLayout(tinkersAnvil.getId());
       loader.registerRequiredLayout(scorchedAnvil.getId());
     });
-  }
-
-  @SubscribeEvent
-  void gatherData(final GatherDataEvent.Server event) {
-    DataGenerator generator = event.getGenerator();
-    generator.addProvider(true, new TableRecipeProvider.Runner(generator.getPackOutput(), event.getLookupProvider()));
   }
 
   /** Adds all relevant items to the creative tab, called in the general tab */

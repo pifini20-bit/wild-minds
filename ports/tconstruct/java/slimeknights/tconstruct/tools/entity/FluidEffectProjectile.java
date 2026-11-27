@@ -1,9 +1,6 @@
 package slimeknights.tconstruct.tools.entity;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
-
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -42,7 +39,6 @@ import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectManager;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffects;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -52,20 +48,23 @@ import java.util.stream.Stream;
 /**
  * Projectile that applies a fluid effect on hit, based on {@link LlamaSpit}, but not extending as we want custom movement logic
  */
-@Setter
 public class FluidEffectProjectile extends Projectile implements ProjectileWithKnockback, ProjectileWithPower {
-
   private static final EntityDataAccessor<FluidStack> FLUID = SynchedEntityData.defineId(FluidEffectProjectile.class, TinkerFluids.FLUID_DATA_SERIALIZER);
-  /** Movement speed in water */
+  /**
+   * Movement speed in water
+   */
   private static final EntityDataAccessor<Float> WATER_INERTIA = SynchedEntityData.defineId(FluidEffectProjectile.class, EntityDataSerializers.FLOAT);
-
-
-  /** Projectile power determining how much fluid is used at most */
-  @Getter
+  /**
+   * Projectile power determining how much fluid is used at most
+   */
   private float power = 1;
-  /** Amount of knockback for the projectile to cause, scaled like arrow knockback */
+  /**
+   * Amount of knockback for the projectile to cause, scaled like arrow knockback
+   */
   private float knockback = 1;
-  /** Position of the cannon that fired this projectile */
+  /**
+   * Position of the cannon that fired this projectile
+   */
   @Nullable
   private BlockPos cannon;
 
@@ -88,11 +87,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   public FluidEffectProjectile(Level level, BlockPos cannon, Direction facing, FluidStack fluid, float power) {
     this(level);
     this.setCannon(cannon);
-    this.setPos(
-      cannon.getX() + 0.5 + (0.7 * facing.getStepX()),
-      cannon.getY() + 0.5 + (0.7 * facing.getStepY()),
-      cannon.getZ() + 0.5 + (0.7 * facing.getStepZ())
-    );
+    this.setPos(cannon.getX() + 0.5 + (0.7 * facing.getStepX()), cannon.getY() + 0.5 + (0.7 * facing.getStepY()), cannon.getZ() + 0.5 + (0.7 * facing.getStepZ()));
     this.setFluid(fluid);
     this.setPower(power);
   }
@@ -111,9 +106,11 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     this.entityData.set(FLUID, fluid);
   }
 
-  /** Sets the water inertia for the projectile */
+  /**
+   * Sets the water inertia for the projectile
+   */
   public void setWaterInertia(float waterInertia) {
-    this.entityData.set(WATER_INERTIA, Math.min(waterInertia, 0.99f));
+    this.entityData.set(WATER_INERTIA, Math.min(waterInertia, 0.99F));
   }
 
   @Override
@@ -121,13 +118,17 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     this.knockback += amount;
   }
 
-  /** @deprecated use {@link #addKnockback(float)} */
+  /**
+   * @deprecated use {@link #addKnockback(float)}
+   */
   @Deprecated
   public int getKnockback() {
     return (int) knockback;
   }
 
-  /** @deprecated use {@link #addKnockback(float)} */
+  /**
+   * @deprecated use {@link #addKnockback(float)}
+   */
   @Deprecated
   public void setKnockback(int knockback) {
     this.knockback = knockback;
@@ -138,7 +139,9 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     return getFluid().getHoverName();
   }
 
-  /** Gets the cannon tank */
+  /**
+   * Gets the cannon tank
+   */
   @Nullable
   private IItemHandlerModifiable getCannonInventory() {
     Level level = level();
@@ -151,7 +154,9 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     return null;
   }
 
-  /** Creates a context builder prepared with the owner and projectile information */
+  /**
+   * Creates a context builder prepared with the owner and projectile information
+   */
   private FluidEffectContext.Builder buildContext() {
     Level level = level();
     FluidEffectContext.Builder builder = FluidEffectContext.builder(level).projectile(this);
@@ -168,7 +173,9 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     return builder;
   }
 
-  /** Updates the stack for the fluid cannon */
+  /**
+   * Updates the stack for the fluid cannon
+   */
   private void updateCannonStack(FluidEffectContext context) {
     if (cannon != null) {
       IItemHandlerModifiable handler = getCannonInventory();
@@ -193,8 +200,8 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
       // if we hit a block and are still alive, relocate ourself to that position so we don't skip blocks
       if (hitType == HitResult.Type.BLOCK) {
         EntityDimensions dimensions = getType().getDimensions();
-        float factor = 0.01f;
-        if (((BlockHitResult)hitResult).getDirection().getAxis() == Axis.Y) {
+        float factor = 0.01F;
+        if (((BlockHitResult) hitResult).getDirection().getAxis() == Axis.Y) {
           factor += dimensions.height();
         } else {
           factor += dimensions.width() / 2;
@@ -203,7 +210,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
       } else {
         newLocation = newLocation.add(velocity);
       }
-      velocity = velocity.scale(this.isInWater() ? entityData.get(WATER_INERTIA) : 0.99f);
+      velocity = velocity.scale(this.isInWater() ? entityData.get(WATER_INERTIA) : 0.99F);
       // TODO: reduce when underwater without fins
       if (!this.isNoGravity()) {
         FluidStack fluid = getFluid();
@@ -258,18 +265,17 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
    * Same as {@link Direction#getNearest(double, double, double)} except it returns all directions in order instead of just the first.
    */
   private static Stream<Direction> orderByNearest(Vec3 delta) {
-    record DirectionDistance(Direction direction, double distance) {}
-    return Arrays.stream(Direction.values())
-                 // negated as we want the largest
-                 .map(dir -> new DirectionDistance(dir, -(dir.getStepX() * delta.x + dir.getStepY() * delta.y + dir.getStepZ() * delta.z)))
-                 .sorted(Comparator.comparingDouble(DirectionDistance::distance))
-                 .map(DirectionDistance::direction);
+
+    record DirectionDistance(Direction direction, double distance) {
+    }
+    return 
+    // negated as we want the largest
+    Arrays.stream(Direction.values()).map(dir -> new DirectionDistance(dir, -(dir.getStepX() * delta.x + dir.getStepY() * delta.y + dir.getStepZ() * delta.z))).sorted(Comparator.comparingDouble(DirectionDistance::distance)).map(DirectionDistance::direction);
   }
 
   @Override
   protected void onHitBlock(BlockHitResult hitResult) {
     super.onHitBlock(hitResult);
-
     // hit the block
     // handle the fluid
     Level level = level();
@@ -318,7 +324,7 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     builder.define(FLUID, FluidStack.EMPTY);
-    builder.define(WATER_INERTIA, 0.6f);
+    builder.define(WATER_INERTIA, 0.6F);
   }
 
   @Override
@@ -329,8 +335,8 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
     double x = movement.x();
     double y = movement.y();
     double z = movement.z();
-    for(int i = 0; i < 7; i++) {
-      double offset = 0.4D + 0.1D * i;
+    for (int i = 0; i < 7; i++) {
+      double offset = 0.4 + 0.1 * i;
       this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), x * offset, y, z * offset);
     }
     this.setDeltaMovement(x, y, z);
@@ -353,15 +359,34 @@ public class FluidEffectProjectile extends Projectile implements ProjectileWithK
   @Override
   protected void readAdditionalSaveData(ValueInput input) {
     super.readAdditionalSaveData(input);
-    this.power = input.getFloatOr(KEY_POWER, 1f);
-    this.knockback = input.getFloatOr(KEY_KNOCKBACK, 1f);
-    this.entityData.set(WATER_INERTIA, input.getFloatOr(KEY_WATER_INERTIA, 0.6f));
+    this.power = input.getFloatOr(KEY_POWER, 1.0F);
+    this.knockback = input.getFloatOr(KEY_KNOCKBACK, 1.0F);
+    this.entityData.set(WATER_INERTIA, input.getFloatOr(KEY_WATER_INERTIA, 0.6F));
     if (input.getBooleanOr(KEY_CANNON + "Present", false)) {
       this.cannon = new BlockPos(input.getIntOr(KEY_CANNON + "X", 0), input.getIntOr(KEY_CANNON + "Y", 0), input.getIntOr(KEY_CANNON + "Z", 0));
     } else {
       this.cannon = null;
     }
   }
+
+  /**
+   * Projectile power determining how much fluid is used at most
+   */
+  public void setPower(final float power) {
+    this.power = power;
+  }
+
+  /**
+   * Position of the cannon that fired this projectile
+   */
+  public void setCannon(@Nullable final BlockPos cannon) {
+    this.cannon = cannon;
+  }
+
+  /**
+   * Projectile power determining how much fluid is used at most
+   */
+  public float getPower() {
+    return this.power;
+  }
 }
-
-

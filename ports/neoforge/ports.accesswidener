@@ -1233,3 +1233,5 @@ accessible field net/minecraft/util/ExtraCodecs$LateBoundIdMapper idToValue Lcom
 accessible field net/minecraft/world/level/block/entity/BlockEntityType validBlocks Ljava/util/Set;
 # NeoForge's Slot#getSlotIndex (the slot's index in its container)
 accessible field net/minecraft/world/inventory/Slot slot I
+# NeoForge's MenuType#create(windowId, inventory, extraData) checks for an IContainerFactory constructor
+accessible field net/minecraft/world/inventory/MenuType constructor Lnet/minecraft/world/inventory/MenuType$MenuSupplier;

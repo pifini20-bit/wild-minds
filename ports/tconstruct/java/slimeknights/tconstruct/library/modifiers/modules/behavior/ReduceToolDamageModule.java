@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,10 +29,8 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.List;
-
 import static slimeknights.tconstruct.TConstruct.RANDOM;
 
 /**
@@ -47,23 +43,24 @@ import static slimeknights.tconstruct.TConstruct.RANDOM;
  */
 public record ReduceToolDamageModule(IJsonPredicate<LivingEntity> holder, IJsonPredicate<ModifierId> cause, ConditionalStatFormula formula, boolean reinforcedTooltip, ModifierCondition<IToolStackView> condition) implements ModifierModule, ToolDamageModifierHook, TooltipModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ReduceToolDamageModule>defaultHooks(ModifierHooks.TOOL_DAMAGE, ModifierHooks.TOOLTIP);
-  /** Loader instance */
-  public static final RecordLoadable<ReduceToolDamageModule> LOADER = RecordLoadable.create(
-    LivingEntityPredicate.LOADER.defaultField("entity", ReduceToolDamageModule::holder),
-    ModifierPredicate.LOADER.defaultField("cause", ReduceToolDamageModule::cause),
-    ConditionalStatFormula.IDENTITY_LOADER.directField(ReduceToolDamageModule::formula),
-    BooleanLoadable.INSTANCE.defaultField("reinforced_tooltip", false, false, ReduceToolDamageModule::reinforcedTooltip),
-    ModifierCondition.TOOL_FIELD,
-    ReduceToolDamageModule::new);
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<ReduceToolDamageModule> LOADER = RecordLoadable.create(LivingEntityPredicate.LOADER.defaultField("entity", ReduceToolDamageModule::holder), ModifierPredicate.LOADER.defaultField("cause", ReduceToolDamageModule::cause), ConditionalStatFormula.IDENTITY_LOADER.directField(ReduceToolDamageModule::formula), BooleanLoadable.INSTANCE.defaultField("reinforced_tooltip", false, false, ReduceToolDamageModule::reinforcedTooltip), ModifierCondition.TOOL_FIELD, ReduceToolDamageModule::new);
 
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** @apiNote Internal constructor, use {@link #builder()} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder()}
+   */
   @Internal
-  public ReduceToolDamageModule {}
+  public ReduceToolDamageModule {
+  }
 
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
@@ -129,9 +126,7 @@ public record ReduceToolDamageModule(IJsonPredicate<LivingEntity> holder, IJsonP
   }
 
 
-  @Setter
-  @Accessors(fluent = true)
-  public static class Builder extends VariableFormula.Builder<Builder,ReduceToolDamageModule, ConditionalStatVariable> {
+  public static class Builder extends VariableFormula.Builder<Builder, ReduceToolDamageModule, ConditionalStatVariable> {
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
     private IJsonPredicate<ModifierId> cause = ModifierPredicate.ANY;
     private boolean reinforcedTooltip = false;
@@ -140,14 +135,18 @@ public record ReduceToolDamageModule(IJsonPredicate<LivingEntity> holder, IJsonP
       super(ConditionalStatFormula.VARIABLES);
     }
 
-    /** @deprecated Has no effect */
+    /**
+     * @deprecated Has no effect
+     */
     @Deprecated(forRemoval = true)
     @Override
     public Builder percent() {
       return this;
     }
 
-    /** Sets the tooltip style to suffix the lang key for the tooltip instead of using the modifier name */
+    /**
+     * Sets the tooltip style to suffix the lang key for the tooltip instead of using the modifier name
+     */
     public Builder reinforcedTooltip() {
       this.reinforcedTooltip = true;
       return this;
@@ -156,6 +155,30 @@ public record ReduceToolDamageModule(IJsonPredicate<LivingEntity> holder, IJsonP
     @Override
     protected ReduceToolDamageModule build(ModifierFormula formula) {
       return new ReduceToolDamageModule(holder, cause, new ConditionalStatFormula(formula, variables, percent), reinforcedTooltip, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ReduceToolDamageModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ReduceToolDamageModule.Builder cause(final IJsonPredicate<ModifierId> cause) {
+      this.cause = cause;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ReduceToolDamageModule.Builder reinforcedTooltip(final boolean reinforcedTooltip) {
+      this.reinforcedTooltip = reinforcedTooltip;
+      return this;
     }
   }
 }

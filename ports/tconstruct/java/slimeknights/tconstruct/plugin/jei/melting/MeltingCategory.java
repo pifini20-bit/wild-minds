@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.plugin.jei.melting;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -29,28 +27,29 @@ import slimeknights.tconstruct.library.recipe.melting.IMeltingContainer.OreRateT
 import slimeknights.tconstruct.library.recipe.melting.MeltingRecipe;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import java.util.List;
 
-/** Shared by melter and smeltery */
+/**
+ * Shared by melter and smeltery
+ */
 public class MeltingCategory extends AbstractMeltingCategory {
   private static final Component TITLE = TConstruct.makeTranslation("jei", "melting.title");
   private static final Component TOOLTIP_SMELTERY = TConstruct.makeTranslation("jei", "melting.smeltery").withStyle(ChatFormatting.GRAY, ChatFormatting.UNDERLINE);
   private static final Component TOOLTIP_MELTER = TConstruct.makeTranslation("jei", "melting.melter").withStyle(ChatFormatting.GRAY, ChatFormatting.UNDERLINE);
-
-  /** Tooltip callback for items */
+  /**
+   * Tooltip callback for items
+   */
   private static final IRecipeSlotRichTooltipCallback ITEM_FUEL_TOOLTIP = (slot, list) -> {
     MeltingFuel solid = MeltingFuelLookup.getSolid();
     list.add(Component.translatable(KEY_TEMPERATURE, solid.getTemperature()).withStyle(ChatFormatting.GRAY));
-    list.add(Component.translatable(KEY_MULTIPLIER, solid.getRate() / 10f).withStyle(ChatFormatting.GRAY));
+    list.add(Component.translatable(KEY_MULTIPLIER, solid.getRate() / 10.0F).withStyle(ChatFormatting.GRAY));
   };
-
-  /** Tooltip callback for ores */
+  /**
+   * Tooltip callback for ores
+   */
   private static final IRecipeSlotRichTooltipCallback METAL_ORE_TOOLTIP = new MeltingFluidCallback(OreRateType.METAL);
   private static final IRecipeSlotRichTooltipCallback GEM_ORE_TOOLTIP = new MeltingFluidCallback(OreRateType.GEM);
-
-  @Getter
   private final IDrawable icon;
   private final IDrawableStatic solidFuel;
 
@@ -73,7 +72,6 @@ public class MeltingCategory extends AbstractMeltingCategory {
   @Override
   public void draw(MeltingRecipe recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     super.draw(recipe, slots, graphics, mouseX, mouseY);
-
     // solid fuel slot
     int temperature = recipe.getTemperature();
     if (temperature <= MeltingFuelLookup.getSolid().getTemperature()) {
@@ -85,9 +83,9 @@ public class MeltingCategory extends AbstractMeltingCategory {
   public void setRecipe(IRecipeLayoutBuilder builder, MeltingRecipe recipe, IFocusGroup focuses) {
     // input
     List<ItemStack> displayItems = MaterialRecipeCache.getDisplayItems(recipe.getInput());
-    if (displayItems.isEmpty()) {}
+    if (displayItems.isEmpty()) {
+    }
     builder.addSlot(RecipeIngredientRole.INPUT, 24, 18).addItemStacks(displayItems);
-
     // output
     OreRateType oreType = recipe.getOreType();
     IRecipeSlotRichTooltipCallback tooltip;
@@ -98,33 +96,23 @@ public class MeltingCategory extends AbstractMeltingCategory {
     } else {
       tooltip = MeltingFluidCallback.INSTANCE;
     }
-    builder.addSlot(RecipeIngredientRole.OUTPUT, 96, 4)
-      .addRichTooltipCallback(tooltip)
-      .setFluidRenderer(FluidValues.METAL_BLOCK, false, 32, 32)
-      .setOverlay(tankOverlay, 0, 0)
-      .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
-
+    builder.addSlot(RecipeIngredientRole.OUTPUT, 96, 4).addRichTooltipCallback(tooltip).setFluidRenderer(FluidValues.METAL_BLOCK, false, 32, 32).setOverlay(tankOverlay, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
     // show fuels that are valid for this recipe
     int fuelHeight = 32;
     // solid fuel
     if (recipe.getTemperature() <= MeltingFuelLookup.getSolid().getTemperature()) {
       fuelHeight = 15;
-      builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 2, 22)
-             .addRichTooltipCallback(ITEM_FUEL_TOOLTIP)
-             .addItemStacks(MeltingFuelHandler.SOLID_FUELS.get());
+      builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 2, 22).addRichTooltipCallback(ITEM_FUEL_TOOLTIP).addItemStacks(MeltingFuelHandler.SOLID_FUELS.get());
     }
-
     // liquid fuel
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4)
-           .addRichTooltipCallback(FUEL_TOOLTIP)
-           .setFluidRenderer(1, false, 12, fuelHeight)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(1, false, 12, fuelHeight).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
   }
 
-  /** Adds amounts to outputs and temperatures to fuels */
-  @RequiredArgsConstructor
+
+  /**
+   * Adds amounts to outputs and temperatures to fuels
+   */
   private static class MeltingFluidCallback extends AbstractMeltingCategory.MeltingFluidCallback {
-    @Getter
     private final OreRateType oreType;
 
     @Override
@@ -144,5 +132,17 @@ public class MeltingCategory extends AbstractMeltingCategory {
         return FluidTooltipHandler.appendMaterialNoShift(fluid, smelteryAmount, list);
       }
     }
+
+    public MeltingFluidCallback(final OreRateType oreType) {
+      this.oreType = oreType;
+    }
+
+    public OreRateType getOreType() {
+      return this.oreType;
+    }
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

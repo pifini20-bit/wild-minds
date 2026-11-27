@@ -2,9 +2,6 @@ package slimeknights.mantle.client;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.packs.resources.ResourceManager;
 import com.wildminds.port.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
@@ -12,7 +9,6 @@ import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.util.JsonHelper;
-
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashMap;
@@ -23,18 +19,24 @@ import java.util.Map.Entry;
 /**
  * Class allowing the resource pack to set colors for various things. Safe to call in serverside code, but will have no effect
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
-@Log4j2
 public class ResourceColorManager implements ISafeManagerReloadListener {
-  /** Modifier file to load, has merging behavior but forge prevents multiple mods from loading the same file */
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(ResourceColorManager.class);
+  /**
+   * Modifier file to load, has merging behavior but forge prevents multiple mods from loading the same file
+   */
   private static final String COLORS_PATH = "mantle/colors.json";
-  /** Default color so the getter can be nonnull */
+  /**
+   * Default color so the getter can be nonnull
+   */
   public static final TextColor WHITE = TextColor.fromRgb(-1);
-  /** Instance of this manager */
+  /**
+   * Instance of this manager
+   */
   public static final ResourceColorManager INSTANCE = new ResourceColorManager();
-
-  /** Model overrides, if not in this map the default is used */
-  private static Map<String,TextColor> COLORS = Collections.emptyMap();
+  /**
+   * Model overrides, if not in this map the default is used
+   */
+  private static Map<String, TextColor> COLORS = Collections.emptyMap();
 
   /**
    * Initializes this manager, registering it with the resource manager
@@ -44,10 +46,12 @@ public class ResourceColorManager implements ISafeManagerReloadListener {
     manager.addListener(Mantle.getResource("resource_color_manager"), INSTANCE);
   }
 
-  /** Recursively parses the given objects */
-  private static void parseRecursive(String prefix, JsonObject json, Map<String,TextColor> colors) {
+  /**
+   * Recursively parses the given objects
+   */
+  private static void parseRecursive(String prefix, JsonObject json, Map<String, TextColor> colors) {
     // right now just do simply key value pairs
-    for (Entry<String,JsonElement> entry : json.entrySet()) {
+    for (Entry<String, JsonElement> entry : json.entrySet()) {
       String key = entry.getKey();
       JsonElement element = entry.getValue();
       // json means we combine the keys
@@ -59,14 +63,15 @@ public class ResourceColorManager implements ISafeManagerReloadListener {
           String text = element.getAsString();
           TextColor color = TextColor.parseColor(text).result().orElse(null);
           if (color == null) {
-            log.error("Color at key '{}' could not be parsed, got '{}'", fullPath, text);
+            log.error("Color at key \'{}\' could not be parsed, got \'{}\'", fullPath, text);
           } else {
             colors.put(fullPath, color);
           }
         }
-        // treat nulls as comments
-      } else if (!element.isJsonNull()) {
-        log.error("Skipping color key '{}' as the value is not a string", key);
+      } else 
+      // treat nulls as comments
+      if (!element.isJsonNull()) {
+        log.error("Skipping color key \'{}\' as the value is not a string", key);
       }
     }
   }
@@ -74,8 +79,7 @@ public class ResourceColorManager implements ISafeManagerReloadListener {
   @Override
   public void onReloadSafe(ResourceManager manager) {
     // start building the model map
-    Map<String,TextColor> colors = new HashMap<>();
-
+    Map<String, TextColor> colors = new HashMap<>();
     // get a list of files from all namespaces
     List<JsonObject> jsonFiles = JsonHelper.getFileInAllDomainsAndPacks(manager, COLORS_PATH, null);
     // first object is bottom most pack, so upper resource packs will replace it
@@ -86,19 +90,28 @@ public class ResourceColorManager implements ISafeManagerReloadListener {
     COLORS = colors;
   }
 
-  /** Gets the text color at the given path, or null if undefined */
+  /**
+   * Gets the text color at the given path, or null if undefined
+   */
   @Nullable
   public static TextColor getOrNull(String path) {
     return COLORS.get(path);
   }
 
-  /** Gets the text color at the given path */
+  /**
+   * Gets the text color at the given path
+   */
   public static TextColor getTextColor(String path) {
     return COLORS.getOrDefault(path, WHITE);
   }
 
-  /** Gets an integer color for the given path */
+  /**
+   * Gets an integer color for the given path
+   */
   public static int getColor(String path) {
     return getTextColor(path).getValue();
+  }
+
+  private ResourceColorManager() {
   }
 }

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.menu;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
@@ -24,21 +23,17 @@ import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInventory;
-
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlockEntity> {
   public static final Identifier TOOLTIP_FORMAT = TConstruct.getResource("melter");
-
   @SuppressWarnings("MismatchedReadAndWriteOfArray")
-  @Getter
   private final Slot[] inputs;
-  @Getter
   private boolean hasFuelSlot = false;
+
   public MelterContainerMenu(int id, @Nullable Inventory inv, @Nullable MelterBlockEntity melter) {
     super(TinkerSmeltery.melterContainer.get(), id, inv, melter);
-
     // create slots
     if (melter != null) {
       MeltingModuleInventory inventory = melter.getItemHandler();
@@ -46,7 +41,6 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
       for (int i = 0; i < inputs.length; i++) {
         inputs[i] = this.addSlot(new SmartItemHandlerSlot(inventory, i, 22, 16 + (i * 18)));
       }
-
       // add fuel slot if present, we only add for the melter though
       Level world = melter.getLevel();
       BlockPos down = melter.getBlockPos().below();
@@ -57,9 +51,7 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
           hasFuelSlot = true;
         }
       }
-
       this.addInventorySlots();
-
       // syncing
       Consumer<DataSlot> referenceConsumer = this::addDataSlot;
       ValidZeroDataSlot.trackIntArray(referenceConsumer, melter.getFuelModule());
@@ -93,5 +85,13 @@ public class MelterContainerMenu extends TriggeringBaseContainerMenu<MelterBlock
       }
     }
     return false;
+  }
+
+  public Slot[] getInputs() {
+    return this.inputs;
+  }
+
+  public boolean isHasFuelSlot() {
+    return this.hasFuelSlot;
   }
 }

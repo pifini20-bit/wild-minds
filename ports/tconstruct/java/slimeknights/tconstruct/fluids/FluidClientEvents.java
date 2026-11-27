@@ -6,7 +6,6 @@ import com.wildminds.port.neoforged.api.distmarker.Dist;
 import com.wildminds.port.neoforged.bus.api.IEventBus;
 import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
 import com.wildminds.port.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import com.wildminds.port.neoforged.neoforge.client.event.ModelEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import com.wildminds.port.neoforged.neoforge.client.fluid.FluidTintSource;
 import com.wildminds.port.neoforged.neoforge.client.fluid.FluidTintSources;
@@ -16,7 +15,6 @@ import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.tconstruct.common.ClientEventBase;
 import slimeknights.tconstruct.fluids.data.FluidTextureProvider;
 
-import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 

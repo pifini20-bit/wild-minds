@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.technical;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
@@ -30,26 +26,23 @@ import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability.Tin
 import slimeknights.tconstruct.library.tools.capability.TinkerDataKeys;
 import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.armor.MaxArmorAttributeModule} */
+/**
+ * @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.armor.MaxArmorAttributeModule}
+ */
 @SuppressWarnings("removal")
 @Deprecated
 public record MaxArmorStatModule(TinkerDataKey<Float> statKey, LevelingValue amount, ComputableDataKey<ModifierMaxLevel> maxLevel, boolean allowBroken, @Nullable TagKey<Item> heldTag, ArmorStatModule.TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) implements ModifierModule, TooltipModifierHook, MaxArmorLevelModule {
-  public static final RecordLoadable<MaxArmorStatModule> LOADER = LegacyLoadable.message(RecordLoadable.create(
-    TinkerDataKeys.FLOAT_REGISTRY.requiredField("key", MaxArmorStatModule::statKey),
-    LevelingValue.LOADABLE.directField(MaxArmorStatModule::amount),
-    BooleanLoadable.INSTANCE.defaultField("allow_broken", false, MaxArmorStatModule::allowBroken),
-    Loadables.ITEM_TAG.nullableField("held_tag", MaxArmorStatModule::heldTag),
-    new EnumLoadable<>(ArmorStatModule.TooltipStyle.class).defaultField("tooltip_style", ArmorStatModule.TooltipStyle.NONE, MaxArmorStatModule::tooltipStyle),
-    ModifierCondition.TOOL_FIELD,
-    MaxArmorStatModule::new), "Found deprecated modifier module loader 'tconstruct:max_armor_stat', use 'tconstruct:max_armor_attribute' with attributes instead of float stats.");
+  public static final RecordLoadable<MaxArmorStatModule> LOADER = LegacyLoadable.message(RecordLoadable.create(TinkerDataKeys.FLOAT_REGISTRY.requiredField("key", MaxArmorStatModule::statKey), LevelingValue.LOADABLE.directField(MaxArmorStatModule::amount), BooleanLoadable.INSTANCE.defaultField("allow_broken", false, MaxArmorStatModule::allowBroken), Loadables.ITEM_TAG.nullableField("held_tag", MaxArmorStatModule::heldTag), new EnumLoadable<>(ArmorStatModule.TooltipStyle.class).defaultField("tooltip_style", ArmorStatModule.TooltipStyle.NONE, MaxArmorStatModule::tooltipStyle), ModifierCondition.TOOL_FIELD, MaxArmorStatModule::new), "Found deprecated modifier module loader \'tconstruct:max_armor_stat\', use \'tconstruct:max_armor_attribute\' with attributes instead of float stats.");
 
-  /** @apiNote Internal constructor, use {@link #builder(TinkerDataKey)} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder(TinkerDataKey)}
+   */
   @Internal
-  public MaxArmorStatModule {}
+  public MaxArmorStatModule {
+  }
 
   private MaxArmorStatModule(TinkerDataKey<Float> statKey, LevelingValue amount, boolean allowBroken, @Nullable TagKey<Item> heldTag, ArmorStatModule.TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) {
     this(statKey, amount, MaxArmorLevelModule.createKey(statKey.getId()), allowBroken, heldTag, tooltipStyle, condition);
@@ -77,15 +70,12 @@ public record MaxArmorStatModule(TinkerDataKey<Float> statKey, LevelingValue amo
     }
   }
 
-
   /* Builder */
   public static MaxArmorStatModule.Builder builder(TinkerDataKey<Float> statKey) {
     return new MaxArmorStatModule.Builder(statKey);
   }
 
-  @Setter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<MaxArmorStatModule> {
     private final TinkerDataKey<Float> statKey;
     private boolean allowBroken = false;
@@ -101,6 +91,34 @@ public record MaxArmorStatModule(TinkerDataKey<Float> statKey, LevelingValue amo
     @Override
     public MaxArmorStatModule amount(float flat, float eachLevel) {
       return new MaxArmorStatModule(statKey, new LevelingValue(flat, eachLevel), allowBroken, heldTag, tooltipStyle, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaxArmorStatModule.Builder allowBroken(final boolean allowBroken) {
+      this.allowBroken = allowBroken;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaxArmorStatModule.Builder heldTag(@Nullable final TagKey<Item> heldTag) {
+      this.heldTag = heldTag;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaxArmorStatModule.Builder tooltipStyle(final ArmorStatModule.TooltipStyle tooltipStyle) {
+      this.tooltipStyle = tooltipStyle;
+      return this;
+    }
+
+    private Builder(final TinkerDataKey<Float> statKey) {
+      this.statKey = statKey;
     }
   }
 }

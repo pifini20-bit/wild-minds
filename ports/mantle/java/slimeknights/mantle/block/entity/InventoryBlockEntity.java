@@ -1,8 +1,6 @@
 package slimeknights.mantle.block.entity;
 
 import com.mojang.serialization.Dynamic;
-
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -28,21 +26,19 @@ import net.minecraft.world.level.storage.ValueOutput;
 import com.wildminds.port.neoforged.neoforge.items.IItemHandlerModifiable;
 import com.wildminds.port.neoforged.neoforge.items.wrapper.InvWrapper;
 import slimeknights.mantle.util.ItemStackList;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
 // Updated version of InventoryLogic in Mantle. Also contains a few bugfixes DOES NOT OVERRIDE createMenu
 public abstract class InventoryBlockEntity extends NameableBlockEntity implements Container, MenuProvider, Nameable {
   private static final String TAG_INVENTORY_SIZE = "InventorySize";
   private static final String TAG_ITEMS = "Items";
   private static final String TAG_SLOT = "Slot";
-
   private NonNullList<ItemStack> inventory;
-  /** If true, the inventory size is saved to NBT, false means you are responsible for serializing it if it changes */
+  /**
+   * If true, the inventory size is saved to NBT, false means you are responsible for serializing it if it changes
+   */
   private final boolean saveSizeToNBT;
   protected int stackSizeLimit;
-  @Getter
   protected IItemHandlerModifiable itemHandler;
 
   /**
@@ -64,13 +60,11 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
   }
 
   /* Inventory management */
-
   @Override
   public ItemStack getItem(int slot) {
     if (slot < 0 || slot >= this.inventory.size()) {
       return ItemStack.EMPTY;
     }
-
     return this.inventory.get(slot);
   }
 
@@ -87,7 +81,6 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
       return;
     }
     ItemStackList newInventory = ItemStackList.withSize(size);
-
     for (int i = 0; i < size && i < this.inventory.size(); i++) {
       newInventory.set(i, this.inventory.get(i));
     }
@@ -114,10 +107,8 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     if (slot < 0 || slot >= this.inventory.size()) {
       return;
     }
-
     ItemStack current = this.inventory.get(slot);
     this.inventory.set(slot, itemstack);
-
     if (!itemstack.isEmpty() && itemstack.getCount() > this.getMaxStackSize()) {
       itemstack.setCount(this.getMaxStackSize());
     }
@@ -132,18 +123,15 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
       return ItemStack.EMPTY;
     }
     ItemStack itemStack = this.getItem(slot);
-
     if (itemStack.isEmpty()) {
       return ItemStack.EMPTY;
     }
-
     // whole itemstack taken out
     if (itemStack.getCount() <= quantity) {
       this.setItem(slot, ItemStack.EMPTY);
       this.setChangedFast();
       return itemStack;
     }
-
     // split itemstack
     itemStack = itemStack.split(quantity);
     // slot is empty, set to ItemStack.EMPTY
@@ -151,7 +139,6 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     if (this.getItem(slot).getCount() == 0) {
       this.setItem(slot, ItemStack.EMPTY);
     }
-
     this.setChangedFast();
     // return remainder
     return itemStack;
@@ -186,14 +173,16 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     if (level == null || this.level.getBlockEntity(this.worldPosition) != this || this.getBlockState().getBlock() == Blocks.AIR) {
       return false;
     }
-
-    return entityplayer.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D) <= 64D;
+    return entityplayer.distanceToSqr(this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5) <= 64.0;
   }
-  public void startOpen(Player player) {}
-  public void stopOpen(Player player) {}
+
+  public void startOpen(Player player) {
+  }
+
+  public void stopOpen(Player player) {
+  }
 
   /* NBT */
-
   @Override
   protected void loadAdditional(ValueInput input) {
     super.loadAdditional(input);
@@ -229,12 +218,13 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     this.writeInventoryToNBT(tag, this.registryLookup());
   }
 
-  /** Writes the contents of the inventory using the supplied registry lookup. */
+  /**
+   * Writes the contents of the inventory using the supplied registry lookup.
+   */
   public void writeInventoryToNBT(CompoundTag tag, HolderLookup.Provider registries) {
     Container inventory = this;
     ListTag nbttaglist = new ListTag();
     RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, registries);
-
     for (int i = 0; i < inventory.getContainerSize(); i++) {
       if (!inventory.getItem(i).isEmpty()) {
         CompoundTag itemTag = new CompoundTag();
@@ -244,7 +234,6 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
         nbttaglist.add(itemTag);
       }
     }
-
     tag.put(TAG_ITEMS, nbttaglist);
   }
 
@@ -255,17 +244,18 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     this.readInventoryFromNBT(tag, this.registryLookup());
   }
 
-  /** Reads an inventory from the tag using the supplied registry lookup. */
+  /**
+   * Reads an inventory from the tag using the supplied registry lookup.
+   */
   public void readInventoryFromNBT(CompoundTag tag, HolderLookup.Provider registries) {
     this.inventory.replaceAll(ignored -> ItemStack.EMPTY);
     ListTag list = tag.getListOrEmpty(TAG_ITEMS);
     RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, registries);
-
     int limit = this.getMaxStackSize();
     ItemStack stack;
     for (int i = 0; i < list.size(); ++i) {
       CompoundTag itemTag = list.getCompoundOrEmpty(i);
-      int slot = itemTag.getByteOr(TAG_SLOT, (byte)0) & 255;
+      int slot = itemTag.getByteOr(TAG_SLOT, (byte) 0) & 255;
       if (slot < this.inventory.size()) {
         CompoundTag stackTag = itemTag.getCompound("Stack").orElse(itemTag);
         stack = ItemStack.OPTIONAL_CODEC.parse(new Dynamic<>(ops, stackTag)).getOrThrow(IllegalStateException::new);
@@ -277,8 +267,9 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     }
   }
 
-
-  /** World registries when placed. Built-in registries do not contain enchantments. */
+  /**
+   * World registries when placed. Built-in registries do not contain enchantments.
+   */
   protected HolderLookup.Provider registryLookup() {
     if (this.level != null) {
       return this.level.registryAccess();
@@ -286,25 +277,29 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     return RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
   }
 
-  /** Writes the contents of the inventory using the Minecraft 26 value output API. */
+  /**
+   * Writes the contents of the inventory using the Minecraft 26 value output API.
+   */
   protected void writeInventoryToOutput(ValueOutput output) {
     ValueOutput.ValueOutputList list = output.childrenList(TAG_ITEMS);
     for (int i = 0; i < this.inventory.size(); i++) {
       ItemStack stack = this.inventory.get(i);
       if (!stack.isEmpty()) {
         ValueOutput child = list.addChild();
-        child.putByte(TAG_SLOT, (byte)i);
+        child.putByte(TAG_SLOT, (byte) i);
         child.store("Stack", ItemStack.OPTIONAL_CODEC, stack);
       }
     }
   }
 
-  /** Reads the contents of the inventory using the Minecraft 26 value input API. */
+  /**
+   * Reads the contents of the inventory using the Minecraft 26 value input API.
+   */
   protected void readInventoryFromInput(ValueInput input) {
     this.inventory.replaceAll(ignored -> ItemStack.EMPTY);
     int limit = this.getMaxStackSize();
     for (ValueInput child : input.childrenListOrEmpty(TAG_ITEMS)) {
-      int slot = child.getByteOr(TAG_SLOT, (byte)0) & 255;
+      int slot = child.getByteOr(TAG_SLOT, (byte) 0) & 255;
       if (slot < this.inventory.size()) {
         ItemStack stack = child.read("Stack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         if (!stack.isEmpty() && stack.getCount() > limit) {
@@ -314,6 +309,7 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
       }
     }
   }
+
   @Override
   public boolean isEmpty() {
     for (ItemStack itemstack : this.inventory) {
@@ -321,7 +317,10 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
         return false;
       }
     }
-
     return true;
+  }
+
+  public IItemHandlerModifiable getItemHandler() {
+    return this.itemHandler;
   }
 }

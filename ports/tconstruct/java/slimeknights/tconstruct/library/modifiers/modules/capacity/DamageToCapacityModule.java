@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.capacity;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,23 +21,22 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Module that restores capacity when you take damage */
+/**
+ * Module that restores capacity when you take damage
+ */
 public record DamageToCapacityModule(IJsonPredicate<DamageSource> source, LevelingValue multiplier, boolean reduceDamage, @Nullable ModifierId owner, ModifierCondition<IToolStackView> condition) implements ModifierModule, ModifyDamageModifierHook, CapacitySourceModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<DamageToCapacityModule>defaultHooks(ModifierHooks.MODIFY_DAMAGE);
-  public static final RecordLoadable<DamageToCapacityModule> LOADER = RecordLoadable.create(
-    DamageSourcePredicate.LOADER.requiredField("source", DamageToCapacityModule::source),
-    LevelingValue.LOADABLE.requiredField("multiplier", DamageToCapacityModule::multiplier),
-    BooleanLoadable.INSTANCE.requiredField("reduce_damage", DamageToCapacityModule::reduceDamage),
-    OWNER_FIELD, ModifierCondition.TOOL_FIELD,
-    DamageToCapacityModule::new);
+  public static final RecordLoadable<DamageToCapacityModule> LOADER = RecordLoadable.create(DamageSourcePredicate.LOADER.requiredField("source", DamageToCapacityModule::source), LevelingValue.LOADABLE.requiredField("multiplier", DamageToCapacityModule::multiplier), BooleanLoadable.INSTANCE.requiredField("reduce_damage", DamageToCapacityModule::reduceDamage), OWNER_FIELD, ModifierCondition.TOOL_FIELD, DamageToCapacityModule::new);
 
-  /** @apiNote use {@link #source(IJsonPredicate)} */
+  /**
+   * @apiNote use {@link #source(IJsonPredicate)}
+   */
   @Internal
-  public DamageToCapacityModule {}
+  public DamageToCapacityModule {
+  }
 
   @Override
   public RecordLoadable<DamageToCapacityModule> getLoader() {
@@ -72,20 +69,22 @@ public record DamageToCapacityModule(IJsonPredicate<DamageSource> source, Leveli
     return amount;
   }
 
-
   /* Builder */
-
-  /** Creates a new builder for the given predicate */
+  /**
+   * Creates a new builder for the given predicate
+   */
   public static Builder source(IJsonPredicate<DamageSource> source) {
     return new Builder(source);
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingValue.Builder<DamageToCapacityModule>  {
+
+  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingValue.Builder<DamageToCapacityModule> {
     private final IJsonPredicate<DamageSource> source;
     private boolean reduceDamage = false;
 
-    /** Sets the module to reduce damage based on the capacity gained */
+    /**
+     * Sets the module to reduce damage based on the capacity gained
+     */
     public Builder reduceDamage() {
       this.reduceDamage = true;
       return this;
@@ -94,6 +93,10 @@ public record DamageToCapacityModule(IJsonPredicate<DamageSource> source, Leveli
     @Override
     public DamageToCapacityModule amount(float flat, float eachLevel) {
       return new DamageToCapacityModule(source, new LevelingValue(flat, eachLevel), reduceDamage, owner, condition);
+    }
+
+    private Builder(final IJsonPredicate<DamageSource> source) {
+      this.source = source;
     }
   }
 }

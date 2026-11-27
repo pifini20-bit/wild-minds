@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.client.model;
 
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -10,7 +9,6 @@ import com.wildminds.port.neoforged.neoforge.client.event.AddClientReloadListene
 import slimeknights.mantle.data.listener.ResourceValidator;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
-
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -19,9 +17,11 @@ import java.util.function.Predicate;
  * client resource reload. This is the NeoForge 26.1 equivalent of the old
  * RegisterClientReloadListenersEvent validator.
  */
-@Log4j2
 public class DynamicTextureLoader extends ResourceValidator {
-  /** Instance registered once with the client reload listener graph. */
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(DynamicTextureLoader.class);
+  /**
+   * Instance registered once with the client reload listener graph.
+   */
   private static final DynamicTextureLoader INSTANCE = new DynamicTextureLoader();
 
   private DynamicTextureLoader() {
@@ -37,7 +37,9 @@ public class DynamicTextureLoader extends ResourceValidator {
     }
   }
 
-  /** Registers the validator in the NeoForge client reload listener graph. */
+  /**
+   * Registers the validator in the NeoForge client reload listener graph.
+   */
   public static void init(AddClientReloadListenersEvent event) {
     event.addListener(TConstruct.getResource("dynamic_texture_loader"), INSTANCE);
   }
@@ -47,8 +49,7 @@ public class DynamicTextureLoader extends ResourceValidator {
    * Item textures use the reload validator; non-item materials are checked
    * directly against the sprite getter so missing atlas sprites are rejected.
    */
-  public static Predicate<Material> getTextureValidator(Function<Material, TextureAtlasSprite> spriteGetter,
-                                                          boolean logMissingTextures) {
+  public static Predicate<Material> getTextureValidator(Function<Material, TextureAtlasSprite> spriteGetter, boolean logMissingTextures) {
     if (logMissingTextures || INSTANCE.resources.isEmpty()) {
       // Vanilla logs missing sprites through the supplied getter.
       return material -> !MissingTextureAtlasSprite.getLocation().equals(spriteGetter.apply(material).contents().name());

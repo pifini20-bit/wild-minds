@@ -97,4 +97,13 @@ public interface ILivingEntityExtension extends IEntityExtension {
      *                        includes changes made to the damage sequence by events.
      */
     default void onDamageTaken(DamageContainer damageContainer) {}
+
+    /**
+     * 26.1's three-argument knockback (26.2 also takes the damage source and amount, which only feed knockback events);
+     * kept for the ported mods' calls.
+     */
+    default void knockback(double strength, double x, double z) {
+        net.minecraft.world.entity.LivingEntity self = (net.minecraft.world.entity.LivingEntity) this;
+        self.knockback(strength, x, z, self.damageSources().generic(), 0.0F);
+    }
 }

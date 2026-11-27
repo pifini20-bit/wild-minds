@@ -1,10 +1,8 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-
 import javax.annotation.Nullable;
 import java.util.Objects;
 
@@ -12,11 +10,11 @@ import java.util.Objects;
  * This class represents an output slot inventory for a crafting inventory.
  * It will calculate the result when requested based on the methods in {@link ILazyCrafter}, and update other slots on recipe take
  */
-@RequiredArgsConstructor
 public class LazyResultContainer implements Container {
   private final ILazyCrafter crafter;
-
-  /** Cache of the last result */
+  /**
+   * Cache of the last result
+   */
   @Nullable
   private ItemStack result = null;
 
@@ -28,12 +26,16 @@ public class LazyResultContainer implements Container {
     return getResult(null);
   }
 
-  /** Calculates the result for the given player. Used by the crafting station since we want player sensitive results. */
+  /**
+   * Calculates the result for the given player. Used by the crafting station since we want player sensitive results.
+   */
   public ItemStack calcResult(Player player) {
     return crafter.calcResult(player);
   }
 
-  /** @deprecated use {@link #calcResult(Player)} or {@link #getResult()} */
+  /**
+   * @deprecated use {@link #calcResult(Player)} or {@link #getResult()}
+   */
   @Deprecated(forRemoval = true)
   public ItemStack getResult(@Nullable Player player) {
     if (result == null) {
@@ -43,7 +45,6 @@ public class LazyResultContainer implements Container {
   }
 
   /* Inventory logic */
-
   @Override
   public ItemStack getItem(int index) {
     return getResult();
@@ -72,7 +73,9 @@ public class LazyResultContainer implements Container {
     clearContent();
   }
 
-  /** @deprecated use {@link #craftResult(Player, ItemStack, int)} */
+  /**
+   * @deprecated use {@link #craftResult(Player, ItemStack, int)}
+   */
   @Deprecated(forRemoval = true)
   public void craftResult(Player player, int amount) {
     craftResult(player, calcResult(player).copy(), amount);
@@ -110,6 +113,7 @@ public class LazyResultContainer implements Container {
   public void clearContent() {
     this.result = null;
   }
+
   /**
    * Sets the cached result from a server sync packet.
    * Used by client screens for custom recipes that are not available through the client recipe access in MC 26.1.
@@ -120,7 +124,6 @@ public class LazyResultContainer implements Container {
   }
 
   /* Required methods */
-
   /**
    * Updates the cached result from menu slot synchronization.
    * Vanilla sends initial menu contents through Slot#set(), so this must not be a no-op on the client.
@@ -130,15 +133,19 @@ public class LazyResultContainer implements Container {
     this.result = stack.copy();
   }
 
-  /** @deprecated Unused method */
+  /**
+   * @deprecated Unused method
+   */
   @Deprecated
   @Override
-  public void setChanged() {}
+  public void setChanged() {
+  }
 
   @Override
   public boolean stillValid(Player player) {
     return true;
   }
+
 
   /**
    * Logic to get results for the lazy results inventory
@@ -159,5 +166,9 @@ public class LazyResultContainer implements Container {
      * @param amount  Amount to craft
      */
     void onCraft(Player player, ItemStack result, int amount);
+  }
+
+  public LazyResultContainer(final ILazyCrafter crafter) {
+    this.crafter = crafter;
   }
 }

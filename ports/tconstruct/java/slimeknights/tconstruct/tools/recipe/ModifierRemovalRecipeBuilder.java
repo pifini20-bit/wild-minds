@@ -1,9 +1,6 @@
 package slimeknights.tconstruct.tools.recipe;
 
 import com.mojang.datafixers.util.Function6;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,21 +15,17 @@ import slimeknights.tconstruct.library.json.predicate.modifier.ModifierPredicate
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.recipe.worktable.AbstractSizedIngredientRecipeBuilder;
 import slimeknights.tconstruct.library.tools.SlotType;
-
 import java.util.ArrayList;
 import java.util.List;
 
-/** Builder for {@link ModifierRemovalRecipe} and {@link ExtractModifierRecipe} */
-@RequiredArgsConstructor(staticName = "removal")
+/**
+ * Builder for {@link ModifierRemovalRecipe} and {@link ExtractModifierRecipe}
+ */
 public class ModifierRemovalRecipeBuilder extends AbstractSizedIngredientRecipeBuilder<ModifierRemovalRecipeBuilder> {
-  private final Function6<Identifier,String,SizedIngredient,List<SizedIngredient>,List<ItemStack>,IJsonPredicate<ModifierId>,ModifierRemovalRecipe> constructor;
+  private final Function6<Identifier, String, SizedIngredient, List<SizedIngredient>, List<ItemStack>, IJsonPredicate<ModifierId>, ModifierRemovalRecipe> constructor;
   private final List<ItemStack> leftovers = new ArrayList<>();
-  @Accessors(chain = true)
-  @Setter
   private String name = "modifiers";
   private SizedIngredient tools = ModifierRemovalRecipe.DEFAULT_TOOLS;
-  @Accessors(fluent = true)
-  @Setter
   private IJsonPredicate<ModifierId> modifierPredicate = ModifierPredicate.ANY;
 
   public static ModifierRemovalRecipeBuilder removal() {
@@ -77,5 +70,29 @@ public class ModifierRemovalRecipeBuilder extends AbstractSizedIngredientRecipeB
     }
     var key = recipeKey(id);
     consumer.accept(key, constructor.apply(id, name, tools, inputs, leftovers, modifierPredicate), buildOptionalAdvancement(key, "modifiers"));
+  }
+
+  private ModifierRemovalRecipeBuilder(final Function6<Identifier, String, SizedIngredient, List<SizedIngredient>, List<ItemStack>, IJsonPredicate<ModifierId>, ModifierRemovalRecipe> constructor) {
+    this.constructor = constructor;
+  }
+
+  public static ModifierRemovalRecipeBuilder removal(final Function6<Identifier, String, SizedIngredient, List<SizedIngredient>, List<ItemStack>, IJsonPredicate<ModifierId>, ModifierRemovalRecipe> constructor) {
+    return new ModifierRemovalRecipeBuilder(constructor);
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public ModifierRemovalRecipeBuilder setName(final String name) {
+    this.name = name;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public ModifierRemovalRecipeBuilder modifierPredicate(final IJsonPredicate<ModifierId> modifierPredicate) {
+    this.modifierPredicate = modifierPredicate;
+    return this;
   }
 }

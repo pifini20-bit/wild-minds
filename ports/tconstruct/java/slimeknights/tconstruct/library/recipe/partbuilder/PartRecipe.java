@@ -1,11 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
 import net.minecraft.core.RegistryAccess;
-
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -29,7 +24,6 @@ import slimeknights.tconstruct.library.recipe.material.IMaterialValue;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,39 +33,32 @@ import java.util.stream.Stream;
 /**
  * Recipe to make a tool part from a material item in the part builder
  */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class PartRecipe implements IPartBuilderRecipe, IMultiRecipe<IDisplayPartBuilderRecipe> {
-  public static final RecordLoadable<PartRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    LoadableRecipeSerializer.RECIPE_GROUP,
-    Pattern.PARSER.requiredField("pattern", PartRecipe::getPattern),
-    IngredientLoadable.DISALLOW_EMPTY.defaultField("pattern_item", DEFAULT_PATTERNS, r -> r.patternItem),
-    IntLoadable.FROM_ONE.requiredField("cost", PartRecipe::getCost),
-    BooleanLoadable.INSTANCE.defaultField("allow_uncraftable", false, false, r -> r.allowUncraftable),
-    new MergingField<>(TinkerLoadables.MATERIAL_ITEM.requiredField("item", r -> r.output), "result", MissingMode.DISALLOWED),
-    new MergingField<>(IntLoadable.FROM_ONE.defaultField("count", 1, r -> r.outputCount), "result", MissingMode.CREATE),
-    PartRecipe::new);
-
-  @Getter
+  public static final RecordLoadable<PartRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, Pattern.PARSER.requiredField("pattern", PartRecipe::getPattern), IngredientLoadable.DISALLOW_EMPTY.defaultField("pattern_item", DEFAULT_PATTERNS, r -> r.patternItem), IntLoadable.FROM_ONE.requiredField("cost", PartRecipe::getCost), BooleanLoadable.INSTANCE.defaultField("allow_uncraftable", false, false, r -> r.allowUncraftable), new MergingField<>(TinkerLoadables.MATERIAL_ITEM.requiredField("item", r -> r.output), "result", MissingMode.DISALLOWED), new MergingField<>(IntLoadable.FROM_ONE.defaultField("count", 1, r -> r.outputCount), "result", MissingMode.CREATE), PartRecipe::new);
   protected final Identifier id;
-  @Getter
   protected final String group;
-  @Getter
   protected final Pattern pattern;
   protected final Ingredient patternItem;
-  /** Recipe material cost */
-  @Getter
+  /**
+   * Recipe material cost
+   */
   protected final int cost;
-  /** If true, this recipe can craft items normally not craftable in the part builder */
-  @Getter
-  @Accessors(fluent = true)
+  /**
+   * If true, this recipe can craft items normally not craftable in the part builder
+   */
   protected final boolean allowUncraftable;
-  /** Recipe result, used to fetch a material */
+  /**
+   * Recipe result, used to fetch a material
+   */
   protected final IMaterialItem output;
-  /** Count for the recipe output */
+  /**
+   * Count for the recipe output
+   */
   protected final int outputCount;
 
-  /** @deprecated use {@link #PartRecipe(Identifier, String, Pattern, Ingredient, int, boolean, IMaterialItem, int)} */
+  /**
+   * @deprecated use {@link #PartRecipe(Identifier, String, Pattern, Ingredient, int, boolean, IMaterialItem, int)}
+   */
   @Deprecated(forRemoval = true)
   public PartRecipe(Identifier id, String group, Pattern pattern, Ingredient patternItem, int cost, IMaterialItem output, int outputCount) {
     this(id, group, pattern, patternItem, cost, false, output, outputCount);
@@ -119,13 +106,14 @@ public class PartRecipe implements IPartBuilderRecipe, IMultiRecipe<IDisplayPart
     if (materialRecipe != null) {
       // material must be craftable, usable in the item, and have a cost we can afford
       MaterialVariant material = materialRecipe.getMaterial();
-      return (allowUncraftable || material.get().isCraftable()) && output.canUseMaterial(material.getId())
-             && inv.getStack().getCount() >= materialRecipe.getItemsUsed(cost);
+      return (allowUncraftable || material.get().isCraftable()) && output.canUseMaterial(material.getId()) && inv.getStack().getCount() >= materialRecipe.getItemsUsed(cost);
     }
     return false;
   }
 
-  /** @deprecated use {@link #getRecipeOutput(MaterialVariantId)} */
+  /**
+   * @deprecated use {@link #getRecipeOutput(MaterialVariantId)}
+   */
   @Deprecated
   public ItemStack getResultItem() {
     return new ItemStack(output);
@@ -143,7 +131,9 @@ public class PartRecipe implements IPartBuilderRecipe, IMultiRecipe<IDisplayPart
     return stack;
   }
 
-  /** @deprecated use {@link #getRecipeOutput(MaterialVariantId, int)} */
+  /**
+   * @deprecated use {@link #getRecipeOutput(MaterialVariantId, int)}
+   */
   @Deprecated(forRemoval = true)
   public ItemStack getRecipeOutput(MaterialVariantId material) {
     return getRecipeOutput(material, outputCount);
@@ -165,7 +155,9 @@ public class PartRecipe implements IPartBuilderRecipe, IMultiRecipe<IDisplayPart
     return this.getRecipeOutput(material.getVariant(), count);
   }
 
-  /** Cache of recipes for display in JEI */
+  /**
+   * Cache of recipes for display in JEI
+   */
   @Nullable
   private List<IDisplayPartBuilderRecipe> multiRecipes;
   private long displayRevision = -1;
@@ -178,50 +170,93 @@ public class PartRecipe implements IPartBuilderRecipe, IMultiRecipe<IDisplayPart
       displayRevision = revision;
     }
     if (multiRecipes == null) {
-      multiRecipes = MaterialRegistry
-        .getMaterials().stream()
-        .filter(mat -> (allowUncraftable || mat.isCraftable()) && output.canUseMaterial(mat))
-        .flatMap(mat -> {
-          // start by finding all variants to display
-          // if no variant has a part builder recipe, skip this recipe
-          List<MaterialVariantId> variants = MaterialRecipeCache.getVariants(mat.getIdentifier()).stream()
-            .filter(variant -> !MaterialRecipeCache.getRecipes(variant).isEmpty()).toList();
-          if (variants.isEmpty()) {
-            return Stream.empty();
-          }
-
-          // now we need to determine what material contents to show
-          MaterialVariant materialTitle;
-          List<ItemStack> materialItems;
-          List<ItemStack> resultItems;
-          // if we only have 1 variant, display that as our title and simplify the result listing
-          if (variants.size() == 1) {
-            MaterialVariantId variant = variants.get(0);
-            materialTitle = MaterialVariant.of(variant);
-            materialItems = MaterialRecipeCache.getItems(variant);
-            resultItems = List.of(output.withMaterial(variant));
-          } else {
-            // if we have multiple variants, title will be the variantless material
-            materialTitle = MaterialVariant.of(mat);
-
-            // we have our material, now to build our item list; requires 1 copy of the result per input so the slots are same size
-            materialItems = new ArrayList<>();
-            resultItems = new ArrayList<>();
-            for (MaterialVariantId variant : variants) {
-              ItemStack result = output.withMaterial(variant);
-              List<ItemStack> variantItems = MaterialRecipeCache.getItems(variant);
-              materialItems.addAll(variantItems);
-              for (int i = 0; i < variantItems.size(); i++) {
-                resultItems.add(result);
-              }
+      multiRecipes = 
+      // start by finding all variants to display
+      // if no variant has a part builder recipe, skip this recipe
+      // now we need to determine what material contents to show
+      // if we only have 1 variant, display that as our title and simplify the result listing
+      // if we have multiple variants, title will be the variantless material
+      // we have our material, now to build our item list; requires 1 copy of the result per input so the slots are same size
+      MaterialRegistry.getMaterials().stream().filter(mat -> (allowUncraftable || mat.isCraftable()) && output.canUseMaterial(mat)).flatMap(mat -> {
+        List<MaterialVariantId> variants = MaterialRecipeCache.getVariants(mat.getIdentifier()).stream().filter(variant -> !MaterialRecipeCache.getRecipes(variant).isEmpty()).toList();
+        if (variants.isEmpty()) {
+          return Stream.empty();
+        }
+        MaterialVariant materialTitle;
+        List<ItemStack> materialItems;
+        List<ItemStack> resultItems;
+        if (variants.size() == 1) {
+          MaterialVariantId variant = variants.get(0);
+          materialTitle = MaterialVariant.of(variant);
+          materialItems = MaterialRecipeCache.getItems(variant);
+          resultItems = List.of(output.withMaterial(variant));
+        } else {
+          materialTitle = MaterialVariant.of(mat);
+          materialItems = new ArrayList<>();
+          resultItems = new ArrayList<>();
+          for (MaterialVariantId variant : variants) {
+            ItemStack result = output.withMaterial(variant);
+            List<ItemStack> variantItems = MaterialRecipeCache.getItems(variant);
+            materialItems.addAll(variantItems);
+            for (int i = 0; i < variantItems.size(); i++) {
+              resultItems.add(result);
             }
-            materialItems = List.copyOf(materialItems);
-            resultItems = List.copyOf(resultItems);
           }
-          return Stream.of(new DisplayPartRecipe(id, materialTitle, pattern, MaterialRecipeCache.getDisplayItems(patternItem), getCost(), materialItems, resultItems));
-        })
-        .collect(Collectors.toUnmodifiableList());
+          materialItems = List.copyOf(materialItems);
+          resultItems = List.copyOf(resultItems);
+        }
+        return Stream.of(new DisplayPartRecipe(id, materialTitle, pattern, MaterialRecipeCache.getDisplayItems(patternItem), getCost(), materialItems, resultItems));
+      }).collect(Collectors.toUnmodifiableList());
     }
     return multiRecipes;
+  }
+
+  /**
+   * Creates a new {@code PartRecipe} instance.
+   *
+   * @param id
+   * @param group
+   * @param pattern
+   * @param patternItem
+   * @param cost Recipe material cost
+   * @param allowUncraftable If true, this recipe can craft items normally not craftable in the part builder
+   * @param output Recipe result, used to fetch a material
+   * @param outputCount Count for the recipe output
+   */
+  protected PartRecipe(final Identifier id, final String group, final Pattern pattern, final Ingredient patternItem, final int cost, final boolean allowUncraftable, final IMaterialItem output, final int outputCount) {
+    this.id = id;
+    this.group = group;
+    this.pattern = pattern;
+    this.patternItem = patternItem;
+    this.cost = cost;
+    this.allowUncraftable = allowUncraftable;
+    this.output = output;
+    this.outputCount = outputCount;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public String getGroup() {
+    return this.group;
+  }
+
+  public Pattern getPattern() {
+    return this.pattern;
+  }
+
+  /**
+   * Recipe material cost
+   */
+  public int getCost() {
+    return this.cost;
+  }
+
+  /**
+   * If true, this recipe can craft items normally not craftable in the part builder
+   */
+  public boolean allowUncraftable() {
+    return this.allowUncraftable;
   }
 }

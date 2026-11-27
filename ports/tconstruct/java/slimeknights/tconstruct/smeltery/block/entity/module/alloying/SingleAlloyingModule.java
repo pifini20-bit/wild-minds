@@ -1,29 +1,32 @@
 package slimeknights.tconstruct.smeltery.block.entity.module.alloying;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.world.level.Level;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe;
 import slimeknights.tconstruct.library.recipe.alloying.IMutableAlloyTank;
-
 import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Alloying module that supports only a single output */
-@RequiredArgsConstructor
+/**
+ * Alloying module that supports only a single output
+ */
 public class SingleAlloyingModule implements IAlloyingModule {
   private final MantleBlockEntity parent;
   private final IMutableAlloyTank alloyTank;
   private AlloyRecipe lastRecipe;
 
-  /** Gets a nonnull world instance from the parent */
+  /**
+   * Gets a nonnull world instance from the parent
+   */
   private Level getLevel() {
     return Objects.requireNonNull(parent.getLevel(), "Parent tile entity has null world");
   }
 
-  /** Finds the recipe to perform */
+  /**
+   * Finds the recipe to perform
+   */
   @Nullable
   private AlloyRecipe findRecipe() {
     Level world = getLevel();
@@ -34,12 +37,7 @@ public class SingleAlloyingModule implements IAlloyingModule {
     if (world.getServer() == null) {
       return null;
     }
-    Optional<AlloyRecipe> recipe = world.getServer().getRecipeManager().getRecipes().stream()
-                                        .map(holder -> holder.value())
-                                        .filter(r -> r instanceof AlloyRecipe)
-                                        .map(r -> (AlloyRecipe) r)
-                                        .filter(r -> alloyTank.canFit(r.getOutput(), 0) && r.canPerform(alloyTank))
-                                        .findAny();
+    Optional<AlloyRecipe> recipe = world.getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.value()).filter(r -> r instanceof AlloyRecipe).map(r -> (AlloyRecipe) r).filter(r -> alloyTank.canFit(r.getOutput(), 0) && r.canPerform(alloyTank)).findAny();
     // if found, cache and return
     if (recipe.isPresent()) {
       lastRecipe = recipe.get();
@@ -60,5 +58,10 @@ public class SingleAlloyingModule implements IAlloyingModule {
     if (recipe != null) {
       recipe.performRecipe(alloyTank);
     }
+  }
+
+  public SingleAlloyingModule(final MantleBlockEntity parent, final IMutableAlloyTank alloyTank) {
+    this.parent = parent;
+    this.alloyTank = alloyTank;
   }
 }

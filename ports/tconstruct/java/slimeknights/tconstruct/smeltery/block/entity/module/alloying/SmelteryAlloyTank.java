@@ -1,10 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module.alloying;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
-
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.tconstruct.library.recipe.alloying.IMutableAlloyTank;
 import slimeknights.tconstruct.smeltery.block.entity.tank.SmelteryTank;
@@ -12,14 +8,14 @@ import slimeknights.tconstruct.smeltery.block.entity.tank.SmelteryTank;
 /**
  * Smeltery implementation of the alloy tank, basically just a wrapper around the smeltery tank
  */
-@RequiredArgsConstructor
 public class SmelteryAlloyTank implements IMutableAlloyTank {
   /**
    * Handler parent
    */
   private final SmelteryTank handler;
-  /** Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature */
-  @Getter @Setter
+  /**
+   * Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature
+   */
   private int temperature = 0;
 
   @Override
@@ -46,5 +42,28 @@ public class SmelteryAlloyTank implements IMutableAlloyTank {
   @Override
   public int fill(FluidStack fluidStack) {
     return handler.fill(fluidStack, EXECUTE);
+  }
+
+  /**
+   * Creates a new {@code SmelteryAlloyTank} instance.
+   *
+   * @param handler Handler parent
+   */
+  public SmelteryAlloyTank(final SmelteryTank handler) {
+    this.handler = handler;
+  }
+
+  /**
+   * Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature
+   */
+  public int getTemperature() {
+    return this.temperature;
+  }
+
+  /**
+   * Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature
+   */
+  public void setTemperature(final int temperature) {
+    this.temperature = temperature;
   }
 }

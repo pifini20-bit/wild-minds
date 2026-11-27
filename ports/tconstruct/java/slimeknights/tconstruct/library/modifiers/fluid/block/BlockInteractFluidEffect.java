@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.fluid.block;
 
-import lombok.Getter;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -29,14 +28,16 @@ import slimeknights.tconstruct.library.modifiers.fluid.EffectLevel;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 
-/** Fluid effect causing a ranged block interaction */
-@Getter
+/**
+ * Fluid effect causing a ranged block interaction
+ */
 public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.Block> {
   INSTANCE;
-
   private final SingletonLoader<BlockInteractFluidEffect> loader = new SingletonLoader<>(this);
 
-  /** Damages the stack in the context if needed */
+  /**
+   * Damages the stack in the context if needed
+   */
   private static void damageIfNeeded(UseOnContext context) {
     ItemStack stack = context.getItemInHand();
     Level level = context.getLevel();
@@ -56,7 +57,9 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
     }
   }
 
-  /** Based on {@link net.minecraft.server.level.ServerPlayerGameMode#useItemOn(ServerPlayer, Level, ItemStack, InteractionHand, BlockHitResult)} */
+  /**
+   * Based on {@link net.minecraft.server.level.ServerPlayerGameMode#useItemOn(ServerPlayer, Level, ItemStack, InteractionHand, BlockHitResult)}
+   */
   @Override
   public float apply(FluidStack fluid, EffectLevel level, FluidEffectContext.Block context, com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction action) {
     Level world = context.getLevel();
@@ -126,5 +129,9 @@ public enum BlockInteractFluidEffect implements FluidEffect<FluidEffectContext.B
   @Override
   public Component getDescription(RegistryAccess registryAccess) {
     return Component.translatable(FluidEffect.getTranslationKey(getLoader()) + ".block");
+  }
+
+  public SingletonLoader<BlockInteractFluidEffect> getLoader() {
+    return this.loader;
   }
 }

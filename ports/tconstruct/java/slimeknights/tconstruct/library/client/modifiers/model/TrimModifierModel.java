@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.client.modifiers.model;
 
 import com.mojang.math.Transformation;
-import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -26,7 +25,6 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.tools.modules.cosmetic.TrimModule;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -35,10 +33,15 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Model for rendering the trim modifier on items. */
+/**
+ * Model for rendering the trim modifier on items.
+ */
 @SuppressWarnings("removal")
 public interface TrimModifierModel extends ModifierModel {
-  /** Cached texture for a material */
+
+  /**
+   * Cached texture for a material
+   */
   record TrimTexture(@Nullable TextureAtlasSprite sprite, int color) {
     public static final TrimTexture EMPTY = new TrimTexture(null, -1);
   }
@@ -53,18 +56,24 @@ public interface TrimModifierModel extends ModifierModel {
     return key;
   }
 
-  /** Gets the cache for the given tool */
+  /**
+   * Gets the cache for the given tool
+   */
   @Nullable
   Map<String, TrimTexture> getCache(boolean isLarge);
 
-  /** Gets the root texture for the given tool */
+  /**
+   * Gets the root texture for the given tool
+   */
   Identifier getRoot(boolean isLarge);
 
-  /** If true, missing textures warn. If false, missing textures log to debug. */
+  /**
+   * If true, missing textures warn. If false, missing textures log to debug.
+   */
   boolean warnOnMissingTexture();
 
   @Override
-  default void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  default void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
     // material must be set
     String materialId = tool.getPersistentData().getString(TrimModule.materialKey(modifier.getId()));
     if (!materialId.isEmpty()) {
@@ -84,7 +93,6 @@ public interface TrimModifierModel extends ModifierModel {
               Identifier root = getRoot(isLarge);
               // specific location based on the material
               Identifier path = Identifier.fromNamespaceAndPath(root.getNamespace(), root.getPath() + "_" + Identifier.parse(materialId).getPath());
-
               // ensure the material sprite exists, if not we will tint the base sprite
               TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(path));
               int color = -1;
@@ -94,10 +102,9 @@ public interface TrimModifierModel extends ModifierModel {
                 sprite = spriteGetter.apply(new Material(root));
                 TextColor textColor = material.description().getStyle().getColor();
                 if (textColor != null) {
-                  color = textColor.getValue() | 0xFF000000;
+                  color = textColor.getValue() | -16777216;
                 }
-                TConstruct.LOG.log(warnOnMissingTexture() ? org.apache.logging.log4j.Level.WARN : org.apache.logging.log4j.Level.DEBUG,
-                  "Missing material specific texture {}, defaulting to tinting base texture #{}", path, ColorLoadable.NO_ALPHA.getString(color));
+                TConstruct.LOG.log(warnOnMissingTexture() ? org.apache.logging.log4j.Level.WARN : org.apache.logging.log4j.Level.DEBUG, "Missing material specific texture {}, defaulting to tinting base texture #{}", path, ColorLoadable.NO_ALPHA.getString(color));
               }
               texture = new TrimTexture(sprite, color);
             }
@@ -113,17 +120,13 @@ public interface TrimModifierModel extends ModifierModel {
     }
   }
 
+
   enum Armor implements TrimModifierModel {
-    HELMET(ArmorType.HELMET),
-    CHESTPLATE(ArmorType.CHESTPLATE),
-    LEGGINGS(ArmorType.LEGGINGS),
-    BOOTS(ArmorType.BOOTS);
-
+    HELMET(ArmorType.HELMET), CHESTPLATE(ArmorType.CHESTPLATE), LEGGINGS(ArmorType.LEGGINGS), BOOTS(ArmorType.BOOTS);
     public static final RecordLoadable<Armor> LOADER = new SimpleRecordLoadable<>(new EnumLoadable<>(Armor.class), "slot", null, false);
-
-    @Getter
     private final Identifier root;
     private final Map<String, TrimTexture> cache;
+
     Armor(ArmorType type) {
       root = Identifier.parse("trims/items/" + type.getName() + "_trim");
       cache = new HashMap<>();
@@ -157,34 +160,48 @@ public interface TrimModifierModel extends ModifierModel {
       return true;
     }
 
-    /** @apiNote callback for the legacy implementation of trim models */
+    /**
+     * @apiNote callback for the legacy implementation of trim models
+     */
     @Internal
     public void clearCache() {
       cache.clear();
     }
+
+    public Identifier getRoot() {
+      return this.root;
+    }
   }
 
-  /** Trim model using a unique texture */
+
+  /**
+   * Trim model using a unique texture
+   */
   class Custom implements TrimModifierModel {
-    public static final RecordLoadable<Custom> LOADER = RecordLoadable.create(
-      Loadables.RESOURCE_LOCATION.requiredField("root", m -> m.smallRoot),
-      Loadables.RESOURCE_LOCATION.nullableField("root_large", m -> m.largeCache != null ? m.largeRoot : null),
-      Custom::new);
-
-    /** Base texture for this model */
+    public static final RecordLoadable<Custom> LOADER = RecordLoadable.create(Loadables.RESOURCE_LOCATION.requiredField("root", m -> m.smallRoot), Loadables.RESOURCE_LOCATION.nullableField("root_large", m -> m.largeCache != null ? m.largeRoot : null), Custom::new);
+    /**
+     * Base texture for this model
+     */
     @Nonnull
-    private final Identifier smallRoot, largeRoot;
-    /** Cache of textures for each material. */
-    private final Map<String, TrimTexture> smallCache, largeCache ;
+    private final Identifier smallRoot;
+    @Nonnull
+    private final Identifier largeRoot;
+    /**
+     * Cache of textures for each material.
+     */
+    private final Map<String, TrimTexture> smallCache;
+    private final Map<String, TrimTexture> largeCache;
 
-    /** Creates a model using the given custom texture and a unique cache. */
+    /**
+     * Creates a model using the given custom texture and a unique cache.
+     */
     public Custom(Identifier smallRoot, @Nullable Identifier largeRoot) {
       this.smallRoot = smallRoot;
       this.smallCache = new HashMap<>();
       // if we have a large root, create a cache for it
       if (largeRoot != null) {
         this.largeRoot = largeRoot;
-        this.largeCache  = new HashMap<>();
+        this.largeCache = new HashMap<>();
       } else {
         // if we lack a large root, null means unsupported
         this.largeRoot = smallRoot;

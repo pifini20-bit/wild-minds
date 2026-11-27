@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.repairing;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.ItemStack;
@@ -22,20 +21,25 @@ import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.tables.recipe.CraftingTableRepairKitRecipe;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 
-/** @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.behavior.MaterialRepairModule} */
+/**
+ * @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.behavior.MaterialRepairModule}
+ */
 @Deprecated(forRemoval = true)
 public class ModifierMaterialRepairKitRecipe extends CraftingTableRepairKitRecipe implements IModifierMaterialRepairRecipe {
   public static final RecordLoadable<ModifierMaterialRepairKitRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), MODIFIER_FIELD, REPAIR_MATERIAL_FIELD, STAT_TYPE_FIELD, ModifierMaterialRepairKitRecipe::new);
-
-  /** Tool that can be repaired with this recipe */
-  @Getter
+  /**
+   * Tool that can be repaired with this recipe
+   */
   private final ModifierId modifier;
-  /** ID of material used in repairing */
-  @Getter
+  /**
+   * ID of material used in repairing
+   */
   private final MaterialId repairMaterial;
-  /** Stat type used for repairing, null means it will be fetched as the first available stat type */
-  @Getter
+  /**
+   * Stat type used for repairing, null means it will be fetched as the first available stat type
+   */
   private final MaterialStatsId statType;
+
   public ModifierMaterialRepairKitRecipe(Identifier id, ModifierId modifier, MaterialId repairMaterial, MaterialStatsId statType) {
     super(id);
     this.modifier = modifier;
@@ -68,5 +72,26 @@ public class ModifierMaterialRepairKitRecipe extends CraftingTableRepairKitRecip
   @Override
   public RecipeSerializer<? extends CraftingTableRepairKitRecipe> getSerializer() {
     return TinkerModifiers.craftingModifierMaterialRepair.get();
+  }
+
+  /**
+   * Tool that can be repaired with this recipe
+   */
+  public ModifierId getModifier() {
+    return this.modifier;
+  }
+
+  /**
+   * ID of material used in repairing
+   */
+  public MaterialId getRepairMaterial() {
+    return this.repairMaterial;
+  }
+
+  /**
+   * Stat type used for repairing, null means it will be fetched as the first available stat type
+   */
+  public MaterialStatsId getStatType() {
+    return this.statType;
   }
 }

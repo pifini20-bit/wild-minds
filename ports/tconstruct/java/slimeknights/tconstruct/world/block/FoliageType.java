@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.world.block;
 
-import lombok.Getter;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ToolMaterial;

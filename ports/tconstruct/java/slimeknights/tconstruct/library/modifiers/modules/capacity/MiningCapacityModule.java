@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.capacity;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -19,22 +15,22 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.ToolHarvestContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Module that adds capacity whenever the tool breaks any number of blocks. */
+/**
+ * Module that adds capacity whenever the tool breaks any number of blocks.
+ */
 public record MiningCapacityModule(LevelingInt grant, boolean before, @Nullable ModifierId owner, ModifierCondition<IToolStackView> condition) implements ModifierModule, BlockHarvestModifierHook, CapacitySourceModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MiningCapacityModule>defaultHooks(ModifierHooks.BLOCK_HARVEST);
-  public static final RecordLoadable<MiningCapacityModule> LOADER = RecordLoadable.create(
-    LevelingInt.LOADABLE.defaultField("grant", LevelingInt.ZERO, false, MiningCapacityModule::grant),
-    BooleanLoadable.INSTANCE.defaultField("run_before", false, true, MiningCapacityModule::before),
-    OWNER_FIELD, ModifierCondition.TOOL_FIELD,
-    MiningCapacityModule::new);
+  public static final RecordLoadable<MiningCapacityModule> LOADER = RecordLoadable.create(LevelingInt.LOADABLE.defaultField("grant", LevelingInt.ZERO, false, MiningCapacityModule::grant), BooleanLoadable.INSTANCE.defaultField("run_before", false, true, MiningCapacityModule::before), OWNER_FIELD, ModifierCondition.TOOL_FIELD, MiningCapacityModule::new);
 
-  /** @apiNote use {@link #builder()} */
+  /**
+   * @apiNote use {@link #builder()}
+   */
   @Internal
-  public MiningCapacityModule {}
+  public MiningCapacityModule {
+  }
 
   @Override
   public RecordLoadable<MiningCapacityModule> getLoader() {
@@ -46,7 +42,9 @@ public record MiningCapacityModule(LevelingInt grant, boolean before, @Nullable 
     return DEFAULT_HOOKS;
   }
 
-  /** Applies the capacity boost to the modifier. */
+  /**
+   * Applies the capacity boost to the modifier.
+   */
   private void apply(IToolStackView tool, ModifierEntry modifier, int harvested) {
     if (condition.matches(tool, modifier)) {
       CapacitySourceModule.apply(tool, barModifier(tool, modifier), harvested, grant.compute(modifier.getEffectiveLevel()));
@@ -67,22 +65,24 @@ public record MiningCapacityModule(LevelingInt grant, boolean before, @Nullable 
     }
   }
 
-
   /* Builder */
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  @Setter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingInt.Builder<MiningCapacityModule>  {
-    /** If true, runs in the before hook instead of the after */
+
+  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingInt.Builder<MiningCapacityModule> {
+    /**
+     * If true, runs in the before hook instead of the after
+     */
     private boolean before = false;
 
-    /** Sets the builder to run before mining. */
+    /**
+     * Sets the builder to run before mining.
+     */
     public Builder before() {
       return before(true);
     }
@@ -90,6 +90,18 @@ public record MiningCapacityModule(LevelingInt grant, boolean before, @Nullable 
     @Override
     public MiningCapacityModule amount(int flat, int eachLevel) {
       return new MiningCapacityModule(new LevelingInt(flat, eachLevel), before, owner, condition);
+    }
+
+    /**
+     * If true, runs in the before hook instead of the after
+     * @return {@code this}.
+     */
+    public MiningCapacityModule.Builder before(final boolean before) {
+      this.before = before;
+      return this;
+    }
+
+    private Builder() {
     }
   }
 }

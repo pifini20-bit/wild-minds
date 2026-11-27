@@ -1,24 +1,20 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import slimeknights.tconstruct.library.recipe.ITinkerableContainer;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tables.block.entity.table.ModifierWorktableBlockEntity;
-
 import javax.annotation.Nullable;
-
 import static slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity.TINKER_SLOT;
 
-@RequiredArgsConstructor
 public class ModifierWorktableContainerWrapper implements ITinkerableContainer.Mutable {
   private final ModifierWorktableBlockEntity worktable;
-  @Nullable @Setter
+  @Nullable
   private Player player;
-
-  /** Cached tool instance to save lookup effort */
+  /**
+   * Cached tool instance to save lookup effort
+   */
   @Nullable
   private ToolStack tool;
 
@@ -66,5 +62,13 @@ public class ModifierWorktableContainerWrapper implements ITinkerableContainer.M
     if (player != null) {
       player.getInventory().placeItemBackInInventory(stack);
     }
+  }
+
+  public ModifierWorktableContainerWrapper(final ModifierWorktableBlockEntity worktable) {
+    this.worktable = worktable;
+  }
+
+  public void setPlayer(@Nullable final Player player) {
+    this.player = player;
   }
 }

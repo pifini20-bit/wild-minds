@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.tools.modules.interaction;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -62,7 +58,6 @@ import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.entity.CustomFireball;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -79,15 +74,8 @@ import java.util.function.Predicate;
  */
 public record FireballModule(List<FireballType> options, DamageTypePair damageType, float damageMultiplier, List<ModifierEntry> ammoModifiers, LevelingInt durability, SoundEvent sound, ModifierCondition<IToolStackView> condition) implements ModifierModule, GeneralInteractionModifierHook, KeybindInteractModifierHook, ConditionalModule<IToolStackView>, Predicate<ItemStack> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<FireballModule>defaultHooks(ModifierHooks.GENERAL_INTERACT, ModifierHooks.ARMOR_INTERACT);
-  public static final RecordLoadable<FireballModule> LOADER = RecordLoadable.create(
-    FireballType.LOADABLE.list(ArrayLoadable.COMPACT).requiredField("options", FireballModule::options),
-    DamageTypePair.LOADER.requiredField("damage_type", FireballModule::damageType),
-    FloatLoadable.FROM_ZERO.defaultField("damage_multiplier", 1f, false, FireballModule::damageMultiplier),
-    ModifierEntry.LOADABLE.list(0).defaultField("ammo_modifiers", List.of(), false, FireballModule::ammoModifiers),
-    LevelingInt.LOADABLE.requiredField("durability", FireballModule::durability),
-    Loadables.SOUND_EVENT.defaultField("sound", SoundEvents.BLAZE_SHOOT, true, FireballModule::sound),
-    ModifierCondition.TOOL_FIELD,
-    FireballModule::new);
+  public static final RecordLoadable<FireballModule> LOADER = RecordLoadable.create(FireballType.LOADABLE.list(ArrayLoadable.COMPACT).requiredField("options", FireballModule::options), DamageTypePair.LOADER.requiredField("damage_type", FireballModule::damageType), FloatLoadable.FROM_ZERO.defaultField("damage_multiplier", 1.0F, false, FireballModule::damageMultiplier), ModifierEntry.LOADABLE.list(0).defaultField("ammo_modifiers", List.of(), false, FireballModule::ammoModifiers), LevelingInt.LOADABLE.requiredField("durability", FireballModule::durability), Loadables.SOUND_EVENT.defaultField("sound", SoundEvents.BLAZE_SHOOT, true, FireballModule::sound), ModifierCondition.TOOL_FIELD, FireballModule::new);
+
 
   /**
    * Single option of a fireball.
@@ -96,16 +84,15 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
    * @param ammoModifiers  Extra modifiers to add to this option
    */
   protected record FireballType(Ingredient match, @Nullable DamageTypePair damageType, float damageMultiplier, List<ModifierEntry> ammoModifiers) {
-    public static final RecordLoadable<FireballType> LOADABLE = RecordLoadable.create(
-      IngredientLoadable.DISALLOW_EMPTY.requiredField("match", FireballType::match),
-      DamageTypePair.LOADER.nullableField("damage_type", FireballType::damageType),
-      FloatLoadable.FROM_ZERO.defaultField("damage_multiplier", 1f, false, FireballType::damageMultiplier),
-      ModifierEntry.LOADABLE.list(0).defaultField("ammo_modifiers", List.of(), false, FireballType::ammoModifiers),
-      FireballType::new);
-    /** Empty instance to make cache easier */
-    public static final FireballType EMPTY = new FireballType(Ingredient.of(Items.BARRIER), null, 1f, List.of());
+    public static final RecordLoadable<FireballType> LOADABLE = RecordLoadable.create(IngredientLoadable.DISALLOW_EMPTY.requiredField("match", FireballType::match), DamageTypePair.LOADER.nullableField("damage_type", FireballType::damageType), FloatLoadable.FROM_ZERO.defaultField("damage_multiplier", 1.0F, false, FireballType::damageMultiplier), ModifierEntry.LOADABLE.list(0).defaultField("ammo_modifiers", List.of(), false, FireballType::ammoModifiers), FireballType::new);
+    /**
+     * Empty instance to make cache easier
+     */
+    public static final FireballType EMPTY = new FireballType(Ingredient.of(Items.BARRIER), null, 1.0F, List.of());
 
-    /** Gets the damage type with the given fallback */
+    /**
+     * Gets the damage type with the given fallback
+     */
     public DamageTypePair damageType(DamageTypePair fallback) {
       return damageType == null ? fallback : damageType;
     }
@@ -113,12 +100,15 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
 
   @SuppressWarnings("unchecked")
   private static Holder<MobEffect> fireballCooldownEffect() {
-    return (Holder<MobEffect>)(Holder<?>)TinkerModifiers.fireballCooldownEffect;
+    return (Holder<MobEffect>) (Holder<?>) TinkerModifiers.fireballCooldownEffect;
   }
 
-  /** @apiNote use {@link #builder()} */
+  /**
+   * @apiNote use {@link #builder()}
+   */
   @Internal
-  public FireballModule {}
+  public FireballModule {
+  }
 
   @Override
   public RecordLoadable<? extends ModifierModule> getLoader() {
@@ -130,7 +120,9 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
     return DEFAULT_HOOKS;
   }
 
-  /** Gets the fireball type for the given stack */
+  /**
+   * Gets the fireball type for the given stack
+   */
   private FireballType getFireballType(ItemStack stack) {
     Item item = stack.getItem();
     for (FireballType type : options) {
@@ -148,7 +140,9 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
     return FireballType.EMPTY;
   }
 
-  /** Matches a fireball option by item identity first; 26.1 tag ingredients often have empty holders. */
+  /**
+   * Matches a fireball option by item identity first; 26.1 tag ingredients often have empty holders.
+   */
   private static boolean matchesOption(Ingredient match, Item item, ItemStack stack) {
     if (match.test(stack) || match.test(new ItemStack(item))) {
       return true;
@@ -157,7 +151,8 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
       if (match.items().anyMatch(holder -> holder.value() == item)) {
         return true;
       }
-    } catch (RuntimeException ignored) {}
+    } catch (RuntimeException ignored) {
+    }
     String text = serializeIngredient(match);
     Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
     if (itemId != null && (text.contains(itemId.toString()) || text.contains(itemId.getPath()))) {
@@ -189,9 +184,7 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
 
   private static boolean ingredientMentions(String text, SlimeType slimeType) {
     String loc = slimeType.getSlimeballTag().location().toString();
-    return text.contains(loc)
-      || text.contains(slimeType.getSerializedName() + "_slime_ball")
-      || text.contains("/" + slimeType.getSerializedName());
+    return text.contains(loc) || text.contains(slimeType.getSerializedName() + "_slime_ball") || text.contains("/" + slimeType.getSerializedName());
   }
 
   @Override
@@ -199,10 +192,11 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
     return getFireballType(stack) != FireballType.EMPTY;
   }
 
-  /** Shoots the actual projectile */
+  /**
+   * Shoots the actual projectile
+   */
   private boolean shoot(IToolStackView tool, ModifierEntry modifier, LivingEntity entity, @Nullable Player player, EquipmentSlot slot) {
     Level level = entity.level();
-
     // first, try to find the requested ammo
     // TODO: multishot?
     ItemStack fireball = BowAmmoModifierHook.consumeAmmo(tool, ItemStack.EMPTY, entity, player, this, 1);
@@ -212,43 +206,33 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
         // fetch stats
         float power = ConditionalStatModifierHook.getModifiedStat(tool, entity, ToolStats.PROJECTILE_DAMAGE);
         float velocity = ConditionalStatModifierHook.getModifiedStat(tool, entity, ToolStats.VELOCITY);
-        float inaccuracy = ModifierUtil.getInaccuracy(tool, entity) / 16f;
-
-
+        float inaccuracy = ModifierUtil.getInaccuracy(tool, entity) / 16.0F;
         Vec3 lookVec = entity.getLookAngle().scale(2);
         RandomSource random = entity.getRandom();
-        CustomFireball projectile = new CustomFireball(level, entity,
-          lookVec.x + random.nextGaussian() * inaccuracy, lookVec.y, lookVec.z + random.nextGaussian() * inaccuracy);
+        CustomFireball projectile = new CustomFireball(level, entity, lookVec.x + random.nextGaussian() * inaccuracy, lookVec.y, lookVec.z + random.nextGaussian() * inaccuracy);
         projectile.initOriginalFlight(velocity);
-
-
         projectile.setPower(power);
-        projectile.setPos(projectile.getX(), entity.getY(0.5D) + 0.5D, projectile.getZ());
-
+        projectile.setPos(projectile.getX(), entity.getY(0.5) + 0.5, projectile.getZ());
         // add in type specific behavior
         projectile.setItem(fireball);
         FireballType type = getFireballType(fireball);
         projectile.setDamageMultiplier(damageMultiplier * type.damageMultiplier);
         DamageTypePair damageTypes = type.damageType(this.damageType);
         projectile.setDamageType(damageTypes.ranged(), damageTypes.melee());
-
         // copy bounce plus the ammo type's extra modifiers onto the projectile
         ModifierNBT.Builder builder = ModifierNBT.builder();
         builder.add(tool.getModifiers());
         builder.add(ammoModifiers);
         builder.add(type.ammoModifiers);
         projectile.applyTinkersModifiers(builder.build());
-
         // fetch the persistent data for the fireball as modifiers may want to store data
         ModDataNBT projectileData = PersistentDataCapability.getOrWarn(projectile);
         // let modifiers set properties
         for (ModifierEntry entry : tool.getModifierList()) {
           entry.getHook(ModifierHooks.PROJECTILE_LAUNCH).onProjectileLaunch(tool, entry, entity, ItemStack.EMPTY, projectile, null, projectileData, true);
         }
-
         // finally, release the projectile
         level.addFreshEntity(projectile);
-
         // damage tool if not creative
         if (player != null && !player.isCreative()) {
           ToolDamageUtil.damageAnimated(tool, durability.compute(modifier), entity, slot, modifier.getId());
@@ -287,30 +271,31 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
     return false;
   }
 
-
   /* Builder */
   public static Builder builder() {
     return new Builder();
   }
 
-  @Setter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> {
     private final List<FireballType> options = new ArrayList<>();
     private final List<ModifierEntry> ammoModifiers = new ArrayList<>();
     private DamageTypePair damageType = TinkerDamageTypes.FLUID_FIRE;
-    private float damageMultiplier = 1.5f;
+    private float damageMultiplier = 1.5F;
     private LevelingInt durability = LevelingInt.ONE;
     private SoundEvent sound = SoundEvents.BLAZE_SHOOT;
 
-    /** Adds the given modifiers */
+    /**
+     * Adds the given modifiers
+     */
     public Builder modifier(ModifierEntry... modifiers) {
       Collections.addAll(this.ammoModifiers, modifiers);
       return this;
     }
 
-    /** Adds the given modifiers */
+    /**
+     * Adds the given modifiers
+     */
     public Builder modifier(ModifierId... modifiers) {
       for (ModifierId modifier : modifiers) {
         this.ammoModifiers.add(new ModifierEntry(modifier, 1));
@@ -318,38 +303,46 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
       return this;
     }
 
-    /** Creates a new fireball option */
+    /**
+     * Creates a new fireball option
+     */
     public Fireball fireball(Ingredient match) {
       return new Fireball(match);
     }
 
-    /** Creates a new fireball option */
+    /**
+     * Creates a new fireball option
+     */
     public Fireball fireball(TagKey<Item> tag) {
       return fireball(slimeknights.tconstruct.library.recipe.ingredient.LegacyIngredientType.ofTag(tag));
     }
 
-    /** Creates a new fireball option */
+    /**
+     * Creates a new fireball option
+     */
     public Fireball fireball(ItemLike item) {
       return fireball(Ingredient.of(item));
     }
 
-    @Setter
-    @Accessors(fluent = true)
-    @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+
     public class Fireball {
       private final Ingredient match;
       private final List<ModifierEntry> ammoModifiers = new ArrayList<>();
       @Nullable
       private DamageTypePair damageType;
-      private float damageMultiplier = 1f;
+      private float damageMultiplier = 1.0F;
 
-      /** Adds the given modifiers */
+      /**
+       * Adds the given modifiers
+       */
       public Fireball modifier(ModifierEntry... modifiers) {
         Collections.addAll(this.ammoModifiers, modifiers);
         return this;
       }
 
-      /** Adds the given modifiers */
+      /**
+       * Adds the given modifiers
+       */
       public Fireball modifier(ModifierId... modifiers) {
         for (ModifierId modifier : modifiers) {
           this.ammoModifiers.add(new ModifierEntry(modifier, 1));
@@ -357,16 +350,75 @@ public record FireballModule(List<FireballType> options, DamageTypePair damageTy
         return this;
       }
 
-      /** Finishes this option */
+      /**
+       * Finishes this option
+       */
       public Builder end() {
         options.add(new FireballType(match, damageType, damageMultiplier, ammoModifiers));
         return Builder.this;
       }
+
+      /**
+       * @return {@code this}.
+       */
+      public FireballModule.Builder.Fireball damageType(@Nullable final DamageTypePair damageType) {
+        this.damageType = damageType;
+        return this;
+      }
+
+      /**
+       * @return {@code this}.
+       */
+      public FireballModule.Builder.Fireball damageMultiplier(final float damageMultiplier) {
+        this.damageMultiplier = damageMultiplier;
+        return this;
+      }
+
+      protected Fireball(final Ingredient match) {
+        this.match = match;
+      }
     }
 
-    /** Builds the final module */
+    /**
+     * Builds the final module
+     */
     public FireballModule build() {
       return new FireballModule(options, damageType, damageMultiplier, ammoModifiers, durability, sound, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public FireballModule.Builder damageType(final DamageTypePair damageType) {
+      this.damageType = damageType;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public FireballModule.Builder damageMultiplier(final float damageMultiplier) {
+      this.damageMultiplier = damageMultiplier;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public FireballModule.Builder durability(final LevelingInt durability) {
+      this.durability = durability;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public FireballModule.Builder sound(final SoundEvent sound) {
+      this.sound = sound;
+      return this;
+    }
+
+    private Builder() {
     }
   }
 }

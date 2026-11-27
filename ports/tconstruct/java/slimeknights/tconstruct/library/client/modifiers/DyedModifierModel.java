@@ -1,9 +1,6 @@
 package slimeknights.tconstruct.library.client.modifiers;
 
 import com.mojang.math.Transformation;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -16,7 +13,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.nbt.IModDataView;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.function.Consumer;
@@ -25,12 +21,11 @@ import java.util.function.Function;
 /**
  * Modifier model that copies dye from persistent modifier data.
  */
-@Getter
-@Accessors(fluent = true)
-@RequiredArgsConstructor
 public class DyedModifierModel implements SimpleModifierModel {
   public static final RecordLoadable<DyedModifierModel> LOADER = SimpleModifierModel.loader(DyedModifierModel::new);
-  /** @deprecated legacy system, use {@link #LOADER} */
+  /**
+   * @deprecated legacy system, use {@link #LOADER}
+   */
   @Deprecated
   public static final IUnbakedModifierModel UNBAKED_INSTANCE = (smallGetter, largeGetter) -> {
     Material smallTexture = smallGetter.apply("");
@@ -40,8 +35,9 @@ public class DyedModifierModel implements SimpleModifierModel {
     }
     return null;
   };
-
-  /** Textures to show */
+  /**
+   * Textures to show
+   */
   @Nullable
   private final Material small;
   @Nullable
@@ -65,17 +61,45 @@ public class DyedModifierModel implements SimpleModifierModel {
   }
 
   @Override
-  public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
     Material texture = isLarge ? large : small;
     if (texture != null) {
       IModDataView data = tool.getPersistentData();
       ModifierId key = modifier.getId();
       if (data.contains(key.getId(), Tag.TAG_INT)) {
-        quadConsumer.accept(MantleItemLayerModel.getQuadsForSprite(0xFF000000 | data.getInt(key.getId()), -1, spriteGetter.apply(texture), transforms, 0, pixels));
+        quadConsumer.accept(MantleItemLayerModel.getQuadsForSprite(-16777216 | data.getInt(key.getId()), -1, spriteGetter.apply(texture), transforms, 0, pixels));
       }
     }
   }
 
-  /** Data class to cache a colored texture */
-  private record CacheKey(ModifierId modifier, int color) {}
+
+  /**
+   * Data class to cache a colored texture
+   */
+  private record CacheKey(ModifierId modifier, int color) {
+  }
+
+  /**
+   * Textures to show
+   */
+  @Nullable
+  public Material small() {
+    return this.small;
+  }
+
+  @Nullable
+  public Material large() {
+    return this.large;
+  }
+
+  /**
+   * Creates a new {@code DyedModifierModel} instance.
+   *
+   * @param small Textures to show
+   * @param large
+   */
+  public DyedModifierModel(@Nullable final Material small, @Nullable final Material large) {
+    this.small = small;
+    this.large = large;
+  }
 }

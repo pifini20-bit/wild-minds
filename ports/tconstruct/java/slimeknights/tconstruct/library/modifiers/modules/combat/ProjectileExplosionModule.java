@@ -2,10 +2,6 @@ package slimeknights.tconstruct.library.modifiers.modules.combat;
 
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.errorprone.annotations.CheckReturnValue;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,7 +41,6 @@ import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.CustomExplosion;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -58,21 +53,22 @@ import java.util.List;
  */
 public record ProjectileExplosionModule(LevelingValue radius, float eflnBonus, LevelingValue knockback, boolean placeFire, Explosion.BlockInteraction blockInteraction) implements ModifierModule, ProjectileHitModifierHook, ProjectileFuseModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ProjectileExplosionModule>defaultHooks(ModifierHooks.PROJECTILE_HIT, ModifierHooks.PROJECTILE_HIT_CLIENT, ModifierHooks.PROJECTILE_FUSE);
-  public static final RecordLoadable<ProjectileExplosionModule> LOADER = RecordLoadable.create(
-    LevelingValue.LOADABLE.requiredField("radius", ProjectileExplosionModule::radius),
-    FloatLoadable.FROM_ZERO.defaultField("efln_bonus", 0f, false, ProjectileExplosionModule::eflnBonus),
-    LevelingValue.LOADABLE.defaultField("knockback", LevelingValue.flat(1), true, ProjectileExplosionModule::knockback),
-    BooleanLoadable.INSTANCE.defaultField("place_fire", false, ProjectileExplosionModule::placeFire),
-    new EnumLoadable<>(Explosion.BlockInteraction.class).requiredField("block_interaction", ProjectileExplosionModule::blockInteraction),
-    ProjectileExplosionModule::new);
-  /** Datakey for EFLN style explosions, works underwater */
+  public static final RecordLoadable<ProjectileExplosionModule> LOADER = RecordLoadable.create(LevelingValue.LOADABLE.requiredField("radius", ProjectileExplosionModule::radius), FloatLoadable.FROM_ZERO.defaultField("efln_bonus", 0.0F, false, ProjectileExplosionModule::eflnBonus), LevelingValue.LOADABLE.defaultField("knockback", LevelingValue.flat(1), true, ProjectileExplosionModule::knockback), BooleanLoadable.INSTANCE.defaultField("place_fire", false, ProjectileExplosionModule::placeFire), new EnumLoadable<>(Explosion.BlockInteraction.class).requiredField("block_interaction", ProjectileExplosionModule::blockInteraction), ProjectileExplosionModule::new);
+  /**
+   * Datakey for EFLN style explosions, works underwater
+   */
   public static final Identifier EFLN = TConstruct.getResource("efln");
 
-  /** Use the builder via {@link #radius(float, float)}, directly calling the constructor is subject to break when we add new features. */
+  /**
+   * Use the builder via {@link #radius(float, float)}, directly calling the constructor is subject to break when we add new features.
+   */
   @Internal
-  public ProjectileExplosionModule {}
+  public ProjectileExplosionModule {
+  }
 
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder radius(float flat, float perLevel) {
     return new Builder(new LevelingValue(flat, perLevel));
   }
@@ -93,45 +89,36 @@ public record ProjectileExplosionModule(LevelingValue radius, float eflnBonus, L
     return DEFAULT_HOOKS;
   }
 
-  /** Triggers the explosion at the given location */
+  /**
+   * Triggers the explosion at the given location
+   */
   private boolean explode(ModifierEntry modifier, Projectile projectile, ModDataNBT persistentData, Vec3 location) {
     float level = modifier.getEffectiveLevel();
     float radius = this.radius.computeForLevel(level);
     // blacklist lets us skip things like thrown tools, which lack power context to deal the right damage and would bypass too many modifiers
     // also make sure we have not exploded yet, deals with reusable ammo
-    if (radius > 0.5f && !projectile.getType().builtInRegistryHolder().is(TinkerTags.EntityTypes.REUSABLE_AMMO)) {
+    if (radius > 0.5F && !projectile.getType().builtInRegistryHolder().is(TinkerTags.EntityTypes.REUSABLE_AMMO)) {
       if (projectile.level() instanceof ServerLevel world) {
         float power = ProjectileWithPower.getDamage(projectile);
         // figure out who to blame for the damage
         Entity cause = projectile.getOwner();
         DamageTypePair damageType = (cause != null ? TinkerDamageTypes.MOB_EXPLOSION : TinkerDamageTypes.EXPLOSION);
         DamageSource damageSource = CombatHelper.damageSource(damageType.ranged(), projectile, cause);
-
         // damage fishing rods, since they are supposed to damage on retrieve
         // if you need this for your custom projectile, let us know and we can dehardcode it
         ModifierUtil.updateFishingRod(projectile, 2 + 3 * modifier.getLevel(), true, modifier.getId());
-
         // discard projectile, we are done here
         projectile.discard();
-
         // if marked, use EFLN style explosion
         // controlled by persistent data so another modifier can set this, we use fins
         CustomExplosion explosion;
         if (persistentData.getBoolean(EFLN)) {
-          explosion = new EFLNExplosion(
-            world, location, radius + eflnBonus, projectile,
-            power, damageSource, knockback.computeForScale(level),
-            placeFire, blockInteraction
-          );
+          explosion = new EFLNExplosion(world, location, radius + eflnBonus, projectile, power, damageSource, knockback.computeForScale(level), placeFire, blockInteraction);
         } else {
-          explosion = new CustomExplosion(
-            world, location, radius, projectile, null,
-            power, damageSource, knockback.computeForScale(level), null,
-            placeFire, blockInteraction
-          );
+          explosion = new CustomExplosion(world, location, radius, projectile, null, power, damageSource, knockback.computeForScale(level), null, placeFire, blockInteraction);
         }
         // cause the explosion
-       explosion.handleServer();
+        explosion.handleServer();
       }
       return true;
     }
@@ -153,42 +140,103 @@ public record ProjectileExplosionModule(LevelingValue radius, float eflnBonus, L
     explode(modifier, projectile, persistentData, projectile.position());
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Accessors(fluent = true)
-  @Setter
+  // API
   @CanIgnoreReturnValue
-  @SuppressWarnings("unused") // API
+  @SuppressWarnings("unused")
   public static class Builder {
-    /** Explosion distance from target */
+    /**
+     * Explosion distance from target
+     */
     private final LevelingValue radius;
-    /** Explosion distance from target */
+    /**
+     * Explosion distance from target
+     */
     private float eflnBonus = 0;
-    /** Explosion knockback multiplier for entities */
-    private LevelingValue knockback = LevelingValue.flat(1f);
-    /** If true, explosion places fires */
+    /**
+     * Explosion knockback multiplier for entities
+     */
+    private LevelingValue knockback = LevelingValue.flat(1.0F);
+    /**
+     * If true, explosion places fires
+     */
     private boolean placeFire = false;
-    /** Behavior of explosion against blocks */
+    /**
+     * Behavior of explosion against blocks
+     */
     private BlockInteraction blockInteraction = BlockInteraction.DESTROY_WITH_DECAY;
 
-    /** Sets the explosion not damage blocks */
+    /**
+     * Sets the explosion not damage blocks
+     */
     public Builder ignoreBlocks() {
       return blockInteraction(BlockInteraction.KEEP);
     }
 
-    /** Sets the explosion to drop all blocks */
+    /**
+     * Sets the explosion to drop all blocks
+     */
     public Builder noBlockDecay() {
       return blockInteraction(BlockInteraction.DESTROY);
     }
 
-    /** Sets this to place fire */
+    /**
+     * Sets this to place fire
+     */
     public Builder placeFire() {
       return placeFire(true);
     }
 
-    /** Builds the final effect */
+    /**
+     * Builds the final effect
+     */
     @CheckReturnValue
     public ProjectileExplosionModule build() {
       return new ProjectileExplosionModule(radius, eflnBonus, knockback, placeFire, blockInteraction);
+    }
+
+    /**
+     * Creates a new {@code Builder} instance.
+     *
+     * @param radius Explosion distance from target
+     */
+    private Builder(final LevelingValue radius) {
+      this.radius = radius;
+    }
+
+    /**
+     * Explosion distance from target
+     * @return {@code this}.
+     */
+    public ProjectileExplosionModule.Builder eflnBonus(final float eflnBonus) {
+      this.eflnBonus = eflnBonus;
+      return this;
+    }
+
+    /**
+     * Explosion knockback multiplier for entities
+     * @return {@code this}.
+     */
+    public ProjectileExplosionModule.Builder knockback(final LevelingValue knockback) {
+      this.knockback = knockback;
+      return this;
+    }
+
+    /**
+     * If true, explosion places fires
+     * @return {@code this}.
+     */
+    public ProjectileExplosionModule.Builder placeFire(final boolean placeFire) {
+      this.placeFire = placeFire;
+      return this;
+    }
+
+    /**
+     * Behavior of explosion against blocks
+     * @return {@code this}.
+     */
+    public ProjectileExplosionModule.Builder blockInteraction(final BlockInteraction blockInteraction) {
+      this.blockInteraction = blockInteraction;
+      return this;
     }
   }
 }

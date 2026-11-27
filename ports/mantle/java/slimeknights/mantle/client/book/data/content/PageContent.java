@@ -2,8 +2,6 @@ package slimeknights.mantle.client.book.data.content;
 
 import java.util.ArrayList;
 import javax.annotation.Nullable;
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.network.chat.FormattedText;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.element.TextData;
@@ -15,23 +13,28 @@ import slimeknights.mantle.client.screen.book.element.BookElement;
 import slimeknights.mantle.client.screen.book.element.TextElement;
 import slimeknights.mantle.util.html.HtmlElement;
 
-/** Base for all page content */
+/**
+ * Base for all page content
+ */
 public abstract class PageContent implements IHTML {
-
   public static final transient int TITLE_HEIGHT = 16;
   public static final transient int LARGE_TITLE_HEIGHT = 20;
-
   public transient PageData parent;
   public transient BookRepository source;
-
-  /** If true, the title will be centered */
-  @Setter @Getter @Nullable
+  /**
+   * If true, the title will be centered
+   */
+  @Nullable
   private Boolean centerTitle;
-  /** If true, the title will be large */
-  @Setter @Getter @Nullable
+  /**
+   * If true, the title will be large
+   */
+  @Nullable
   private Boolean largeTitle;
 
-  /** Returns the title for this page content, for the sake of indexes */
+  /**
+   * Returns the title for this page content, for the sake of indexes
+   */
   @Nullable
   public String getTitle() {
     return "";
@@ -40,30 +43,33 @@ public abstract class PageContent implements IHTML {
   /**
    * Call when the GUI is opened to initialize content
    */
-  public void load() {}
+  public void load() {
+  }
 
   /**
    * Called once to initialize book content
    */
   public abstract void build(BookData book, ArrayList<BookElement> list, boolean rightSide);
 
-  /** Returns true if the title should be large */
+  /**
+   * Returns true if the title should be large
+   */
   protected boolean isLarge() {
     if (largeTitle != null) {
       return largeTitle;
-    }
-    else if (parent != null && parent.parent != null && parent.parent.parent != null) {
+    } else if (parent != null && parent.parent != null && parent.parent.parent != null) {
       return parent.parent.parent.appearance.largePageTitles;
     }
     return false;
   }
 
-  /** Returns true if the title should be centered */
+  /**
+   * Returns true if the title should be centered
+   */
   protected boolean isCentered() {
     if (centerTitle != null) {
       return centerTitle;
-    }
-    else if (parent != null && parent.parent != null && parent.parent.parent != null) {
+    } else if (parent != null && parent.parent != null && parent.parent.parent != null) {
       return parent.parent.parent.appearance.centerPageTitles;
     }
     return false;
@@ -116,32 +122,33 @@ public abstract class PageContent implements IHTML {
    */
   public void addTitle(ArrayList<BookElement> list, String titleText, boolean dropShadow, int color, int y) {
     TextData title = new TextData(titleText);
-
     boolean isLarge = isLarge();
-    title.scale = isLarge ? 1.2f : 1.0f;
+    title.scale = isLarge ? 1.2F : 1.0F;
     title.underlined = true;
     title.dropshadow = dropShadow;
-
     if (color != 0) {
       title.useOldColor = false;
       title.rgbColor = color;
     }
-
     int x = 0;
     int w = BookScreen.PAGE_WIDTH;
     if (isCentered()) {
-      w = (int)Math.ceil(this.parent.parent.parent.fontRenderer.width(titleText) * title.scale) + 1;
+      w = (int) Math.ceil(this.parent.parent.parent.fontRenderer.width(titleText) * title.scale) + 1;
       x = (BookScreen.PAGE_WIDTH - w) / 2;
     }
     list.add(new TextElement(x, y, w, isLarge ? 11 : 9, title));
   }
 
-  /** Adds text to the book at the top */
+  /**
+   * Adds text to the book at the top
+   */
   public void addText(ArrayList<BookElement> list, String subText, boolean dropShadow) {
     this.addText(list, subText, dropShadow, 0, 0);
   }
 
-  /** Adds text to the book at the top with the given color */
+  /**
+   * Adds text to the book at the top with the given color
+   */
   public void addText(ArrayList<BookElement> list, String subText, boolean dropShadow, int color) {
     this.addText(list, subText, dropShadow, color, 0);
   }
@@ -167,16 +174,15 @@ public abstract class PageContent implements IHTML {
     return height;
   }
 
-  /** Creates a mutable HTML object for the title */
+  /**
+   * Creates a mutable HTML object for the title
+   */
   public HtmlElement makeTitleHTML() {
     String title = getTitle();
     if (title == null) {
       return HtmlElement.p();
     }
-    HtmlElement element = HtmlElement.p()
-      .add(title)
-      .classes("underline")
-      .id(parent.parent.name +  "." + parent.name);
+    HtmlElement element = HtmlElement.p().add(title).classes("underline").id(parent.parent.name + "." + parent.name);
     if (isLarge()) {
       element.classes("large");
     }
@@ -184,5 +190,35 @@ public abstract class PageContent implements IHTML {
       element.style("align-self", "center");
     }
     return element;
+  }
+
+  /**
+   * If true, the title will be centered
+   */
+  public void setCenterTitle(@Nullable final Boolean centerTitle) {
+    this.centerTitle = centerTitle;
+  }
+
+  /**
+   * If true, the title will be centered
+   */
+  @Nullable
+  public Boolean getCenterTitle() {
+    return this.centerTitle;
+  }
+
+  /**
+   * If true, the title will be large
+   */
+  public void setLargeTitle(@Nullable final Boolean largeTitle) {
+    this.largeTitle = largeTitle;
+  }
+
+  /**
+   * If true, the title will be large
+   */
+  @Nullable
+  public Boolean getLargeTitle() {
+    return this.largeTitle;
   }
 }

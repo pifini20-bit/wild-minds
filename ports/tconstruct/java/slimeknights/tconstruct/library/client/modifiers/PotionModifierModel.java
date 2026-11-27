@@ -1,9 +1,6 @@
 package slimeknights.tconstruct.library.client.modifiers;
 
 import com.mojang.math.Transformation;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -20,7 +17,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.nbt.IModDataView;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.function.Consumer;
@@ -30,12 +26,11 @@ import java.util.function.Function;
  * Modifier model that renders the textured tinted based on the active potion color.
  * TODO 1.21: move to {@link slimeknights.tconstruct.library.modifiers.modules}
  */
-@Getter
-@Accessors(fluent = true)
-@RequiredArgsConstructor
 public class PotionModifierModel implements SimpleModifierModel {
   public static final RecordLoadable<PotionModifierModel> LOADER = SimpleModifierModel.loader(PotionModifierModel::new);
-  /** @deprecated legacy system, use {@link #LOADER} */
+  /**
+   * @deprecated legacy system, use {@link #LOADER}
+   */
   @Deprecated
   public static final IUnbakedModifierModel UNBAKED_INSTANCE = (smallGetter, largeGetter) -> {
     Material smallTexture = smallGetter.apply("");
@@ -45,8 +40,9 @@ public class PotionModifierModel implements SimpleModifierModel {
     }
     return null;
   };
-
-  /** Textures to show */
+  /**
+   * Textures to show
+   */
   @Nullable
   private final Material small;
   @Nullable
@@ -65,7 +61,7 @@ public class PotionModifierModel implements SimpleModifierModel {
   }
 
   @Override
-  public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
     Material texture = isLarge ? large : small;
     if (texture != null) {
       Identifier key = modifier.getId().getId();
@@ -76,14 +72,41 @@ public class PotionModifierModel implements SimpleModifierModel {
           Potion potion = BuiltInRegistries.POTION.getValue(id);
           if (potion != null) {
             int color = PotionContents.getColorOptional(potion.getEffects()).orElse(PotionContents.BASE_POTION_COLOR);
-            quadConsumer.accept(MantleItemLayerModel.getQuadsForSprite(0xFF000000 | color, -1, spriteGetter.apply(texture), transforms, 0, pixels));
+            quadConsumer.accept(MantleItemLayerModel.getQuadsForSprite(-16777216 | color, -1, spriteGetter.apply(texture), transforms, 0, pixels));
           }
         }
       }
     }
   }
 
-  /** Data class to cache a colored texture */
-  private record CacheKey(ModifierId modifier, String potion) {}
-}
 
+  /**
+   * Data class to cache a colored texture
+   */
+  private record CacheKey(ModifierId modifier, String potion) {
+  }
+
+  /**
+   * Textures to show
+   */
+  @Nullable
+  public Material small() {
+    return this.small;
+  }
+
+  @Nullable
+  public Material large() {
+    return this.large;
+  }
+
+  /**
+   * Creates a new {@code PotionModifierModel} instance.
+   *
+   * @param small Textures to show
+   * @param large
+   */
+  public PotionModifierModel(@Nullable final Material small, @Nullable final Material large) {
+    this.small = small;
+    this.large = large;
+  }
+}

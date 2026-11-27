@@ -6,8 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
 import io.netty.handler.codec.DecoderException;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
@@ -18,7 +16,6 @@ import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -36,8 +33,8 @@ import java.util.function.Function;
  * @param properties  Properties to match
  */
 public record BlockPropertiesPredicate(Block block, List<Matcher> properties) implements BlockPredicate {
-  private static final Function<String,RuntimeException> JSON_EXCEPTION = JsonSyntaxException::new;
-  private static final Function<String,RuntimeException> DECODER_EXCEPTION = DecoderException::new;
+  private static final Function<String, RuntimeException> JSON_EXCEPTION = JsonSyntaxException::new;
+  private static final Function<String, RuntimeException> DECODER_EXCEPTION = DecoderException::new;
 
   @Override
   public boolean matches(BlockState input) {
@@ -57,7 +54,9 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
     return LOADER;
   }
 
-  /** Parses a property from the given state definition */
+  /**
+   * Parses a property from the given state definition
+   */
   private static Property<?> parseProperty(Block block, String name, Function<String, RuntimeException> exception) {
     Property<?> property = block.getStateDefinition().getProperty(name);
     if (property == null) {
@@ -66,12 +65,14 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
     return property;
   }
 
-  /** Loader instance */
+  /**
+   * Loader instance
+   */
   public static final RecordLoadable<BlockPropertiesPredicate> LOADER = new RecordLoadable<>() {
     @Override
     public BlockPropertiesPredicate deserialize(JsonObject json, TypedMap context) {
       Block block = Loadables.BLOCK.getIfPresent(json, "block", context);
-      Set<Entry<String,JsonElement>> properties = GsonHelper.getAsJsonObject(json, "properties").entrySet();
+      Set<Entry<String, JsonElement>> properties = GsonHelper.getAsJsonObject(json, "properties").entrySet();
       List<Matcher> builder = new ArrayList<>(properties.size());
       for (Entry<String, JsonElement> entry : properties) {
         Property<?> property = parseProperty(block, entry.getKey(), JSON_EXCEPTION);
@@ -79,7 +80,6 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
       }
       return new BlockPropertiesPredicate(block, List.copyOf(builder));
     }
-
     @Override
     public void serialize(BlockPropertiesPredicate object, JsonObject json) {
       json.add("block", Loadables.BLOCK.serialize(object.block));
@@ -89,7 +89,6 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
       }
       json.add("properties", properties);
     }
-
     @Override
     public BlockPropertiesPredicate decode(FriendlyByteBuf buffer, TypedMap context) {
       Block block = Loadables.BLOCK.decode(buffer, context);
@@ -100,7 +99,6 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
       }
       return new BlockPropertiesPredicate(block, List.copyOf(builder));
     }
-
     @Override
     public void encode(FriendlyByteBuf buffer, BlockPropertiesPredicate object) {
       Loadables.BLOCK.encode(buffer, object.block);
@@ -111,21 +109,34 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
     }
   };
 
-  /** Interface of nested matcher classes */
+
+  /**
+   * Interface of nested matcher classes
+   */
   public sealed interface Matcher {
-    /** Returns true if the given block matches the given property */
+    /**
+     * Returns true if the given block matches the given property
+     */
     boolean matches(BlockState state);
 
-    /** Gets the property for this matcher */
+    /**
+     * Gets the property for this matcher
+     */
     Property<?> property();
 
-    /** Serializes the match to a json element */
+    /**
+     * Serializes the match to a json element
+     */
     JsonElement serialize();
 
-    /** Writes this to the network */
+    /**
+     * Writes this to the network
+     */
     void toNetwork(FriendlyByteBuf buffer);
 
-    /** Deserializes the value from JSON */
+    /**
+     * Deserializes the value from JSON
+     */
     private static <T extends Comparable<T>> T parseValue(Property<T> property, String name, Function<String, RuntimeException> exception) {
       Optional<T> value = property.getValue(name);
       if (value.isPresent()) {
@@ -148,9 +159,7 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
       }
       // if an array, set match
       if (element.isJsonArray()) {
-        return new SetMatcher<>(property, Set.copyOf(JsonHelper.parseList(
-          element.getAsJsonArray(), property.getName(),(e, key) -> parseValue(property, GsonHelper.convertToString(e, key), JSON_EXCEPTION)))
-        );
+        return new SetMatcher<>(property, Set.copyOf(JsonHelper.parseList(element.getAsJsonArray(), property.getName(), (e, key) -> parseValue(property, GsonHelper.convertToString(e, key), JSON_EXCEPTION))));
       }
       // object means range match
       if (element.isJsonObject()) {
@@ -217,6 +226,7 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
     }
   }
 
+
   /**
    * Matches on a value being in a set.
    * @param property  Property to match
@@ -264,11 +274,16 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
     }
   }
 
-  /** Helper to deal with the range matcher network serializing */
+
+  /**
+   * Helper to deal with the range matcher network serializing
+   */
   private enum RangeType {
     FULL, MIN, MAX;
 
-    /** Creates a ranged type from the given values, doubles as a validator for the arguments */
+    /**
+     * Creates a ranged type from the given values, doubles as a validator for the arguments
+     */
     public static RangeType fromValues(@Nullable Object min, @Nullable Object max) {
       if (max == null) {
         if (min == null) {
@@ -283,7 +298,10 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
     }
   }
 
-  /** Matches on a range of values */
+
+  /**
+   * Matches on a range of values
+   */
   public record RangeMatcher<T extends Comparable<T>>(Property<T> property, @Nullable T min, @Nullable T max) implements Matcher {
     public RangeMatcher {
       RangeType.fromValues(min, max);
@@ -323,17 +341,21 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
     }
   }
 
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder block(Block block) {
     return new Builder(block);
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder {
     private final Block block;
     private final Map<Property<?>, Matcher> matchers = new LinkedHashMap<>();
 
-    /** Adds a matcher to the builder */
+    /**
+     * Adds a matcher to the builder
+     */
     private Builder matches(Matcher matcher) {
       Property<?> property = matcher.property();
       // validate the property is part of the block
@@ -348,24 +370,26 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
       return this;
     }
 
-
     /* Set match */
-
-    /** Matches on the given set values */
+    /**
+     * Matches on the given set values
+     */
     public <T extends Comparable<T>> Builder matches(Property<T> property, Set<T> values) {
       return matches(new SetMatcher<>(property, values));
     }
 
-    /** Matches on the given set values */
+    /**
+     * Matches on the given set values
+     */
     @SafeVarargs
     public final <T extends Comparable<T>> Builder matches(Property<T> property, T... values) {
       return matches(property, Set.of(values));
     }
 
-
     /* Range match */
-
-    /** Matches values between min and max (inclusive) */
+    /**
+     * Matches values between min and max (inclusive)
+     */
     public <T extends Comparable<T>> Builder range(Property<T> property, T min, T max) {
       if (Objects.equals(min, max)) {
         return matches(property, min);
@@ -373,22 +397,32 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
       return matches(new RangeMatcher<>(property, min, max));
     }
 
-    /** Matches values greater than or equal to min */
+    /**
+     * Matches values greater than or equal to min
+     */
     public <T extends Comparable<T>> Builder min(Property<T> property, T min) {
       return matches(new RangeMatcher<>(property, min, null));
     }
 
-    /** Matches values less than or equal to max */
+    /**
+     * Matches values less than or equal to max
+     */
     public <T extends Comparable<T>> Builder max(Property<T> property, T max) {
       return matches(new RangeMatcher<>(property, null, max));
     }
 
-    /** Builds the final instance */
+    /**
+     * Builds the final instance
+     */
     public BlockPropertiesPredicate build() {
       if (matchers.isEmpty()) {
         throw new IllegalArgumentException("Must have at least one property");
       }
       return new BlockPropertiesPredicate(block, List.copyOf(matchers.values()));
+    }
+
+    private Builder(final Block block) {
+      this.block = block;
     }
   }
 }

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
-import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,26 +28,23 @@ import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.MaterialIdNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 
-/** Recipe for swapping materials on a tool based on material items. For best results, there needs to not be a repairable part that supports the same materials. */
+/**
+ * Recipe for swapping materials on a tool based on material items. For best results, there needs to not be a repairable part that supports the same materials.
+ */
 public class MaterialValueSwappingRecipe extends MaterialIndexSwappingRecipe implements IMultiRecipe<IDisplayToolTinkering> {
-  public static final RecordLoadable<MaterialValueSwappingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(), TOOLS_FIELD, STACK_SIZE_FIELD,
-    MaterialPredicate.LOADER.requiredField("material", r -> r.material),
-    IntLoadable.FROM_ONE.requiredField("cost", r -> r.cost),
-    INDICES_FIELD, EXTRA_REQUIREMENTS_FIELD,
-    MaterialValueSwappingRecipe::new);
-
-  /** Predicate matching materials to allow */
-  @Getter
+  public static final RecordLoadable<MaterialValueSwappingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), TOOLS_FIELD, STACK_SIZE_FIELD, MaterialPredicate.LOADER.requiredField("material", r -> r.material), IntLoadable.FROM_ONE.requiredField("cost", r -> r.cost), INDICES_FIELD, EXTRA_REQUIREMENTS_FIELD, MaterialValueSwappingRecipe::new);
+  /**
+   * Predicate matching materials to allow
+   */
   private final IJsonPredicate<MaterialVariantId> material;
-  /** Amount of material needed to swap the part */
-  @Getter
+  /**
+   * Amount of material needed to swap the part
+   */
   private final int cost;
 
   protected MaterialValueSwappingRecipe(Identifier id, Ingredient tools, int maxStackSize, IJsonPredicate<MaterialVariantId> material, int cost, int[] indices, List<SizedIngredient> extraRequirements) {
@@ -94,9 +90,10 @@ public class MaterialValueSwappingRecipe extends MaterialIndexSwappingRecipe imp
     }
     return false;
   }
-  /* Viewer-neutral display */
 
-  private record Alternative(MaterialVariant material, ItemStack input, ItemStack remainder) {}
+  /* Viewer-neutral display */
+  private record Alternative(MaterialVariant material, ItemStack input, ItemStack remainder) {
+  }
 
   @Override
   public List<IDisplayToolTinkering> getRecipes(RegistryAccess access) {
@@ -129,15 +126,15 @@ public class MaterialValueSwappingRecipe extends MaterialIndexSwappingRecipe imp
     return List.copyOf(displays);
   }
 
-  /** One filtered list controls input quantities, outputs and refunds, including focus filtering. */
+
+  /**
+   * One filtered list controls input quantities, outputs and refunds, including focus filtering.
+   */
   private class ValueDisplayRecipe extends LinkedDisplayRecipe {
     private final List<Alternative> alternatives;
 
     ValueDisplayRecipe(int index, ItemStack tool, List<Alternative> alternatives) {
-      super(index, alternatives.stream().map(Alternative::input).toList(),
-        List.of(withMaterial(tool.copy(), index, MaterialVariant.of(ToolBuildHandler.getRenderMaterial(index)))),
-        alternatives.stream().map(entry -> withMaterial(tool.copy(), index, entry.material)).toList(),
-        alternatives.stream().map(Alternative::material).toList());
+      super(index, alternatives.stream().map(Alternative::input).toList(), List.of(withMaterial(tool.copy(), index, MaterialVariant.of(ToolBuildHandler.getRenderMaterial(index)))), alternatives.stream().map(entry -> withMaterial(tool.copy(), index, entry.material)).toList(), alternatives.stream().map(Alternative::material).toList());
       this.alternatives = alternatives;
     }
 
@@ -185,5 +182,19 @@ public class MaterialValueSwappingRecipe extends MaterialIndexSwappingRecipe imp
       ToolStack tool = ToolStack.copyFrom(focus);
       return selected(focus, false).mapToObj(i -> replaceMaterial(tool.copy(), materials.get(i), focus)).toList();
     }
+  }
+
+  /**
+   * Predicate matching materials to allow
+   */
+  public IJsonPredicate<MaterialVariantId> getMaterial() {
+    return this.material;
+  }
+
+  /**
+   * Amount of material needed to swap the part
+   */
+  public int getCost() {
+    return this.cost;
   }
 }

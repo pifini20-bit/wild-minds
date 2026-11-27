@@ -2,8 +2,6 @@ package slimeknights.tconstruct.smeltery.block.entity;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
 import static slimeknights.tconstruct.library.fluid.FluidActions.SIMULATE;
-
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -26,39 +24,51 @@ import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.component.SmelteryInputOutputBlockEntity.SmelteryFluidIO;
 import slimeknights.tconstruct.smeltery.network.FaucetActivationPacket;
-
 import static slimeknights.tconstruct.smeltery.block.FaucetBlock.FACING;
 
 public class FaucetBlockEntity extends MantleBlockEntity {
-  /** amount of MB to extract from the input at a time */
+  /**
+   * amount of MB to extract from the input at a time
+   */
   public static final int PACKET_SIZE = FluidValues.INGOT;
-  /** Transfer rate of the faucet */
+  /**
+   * Transfer rate of the faucet
+   */
   public static final int MB_PER_TICK = FluidValues.NUGGET;
-
   public static final BlockEntityTicker<FaucetBlockEntity> SERVER_TICKER = (level, pos, world, self) -> self.tick();
-
   private static final String TAG_DRAINED = "drained";
   private static final String TAG_RENDER_FLUID = "render_fluid";
   private static final String TAG_STOP = "stop";
   private static final String TAG_STATE = "state";
   private static final String TAG_LAST_REDSTONE = "lastRedstone";
-
-  /** If true, faucet is currently pouring */
+  /**
+   * If true, faucet is currently pouring
+   */
   private FaucetState faucetState = FaucetState.OFF;
-  /** If true, redstone told this faucet to stop, so stop when ready */
+  /**
+   * If true, redstone told this faucet to stop, so stop when ready
+   */
   private boolean stopPouring = false;
-  /** Current fluid in the faucet */
+  /**
+   * Current fluid in the faucet
+   */
   private FluidStack drained = FluidStack.EMPTY;
-  /** Fluid for rendering, used to reduce the number of packets. There is a brief moment where {@link this#drained} is empty but we should be rendering something */
-  @Getter
+  /**
+   * Fluid for rendering, used to reduce the number of packets. There is a brief moment where {@link this#drained} is empty but we should be rendering something
+   */
   private FluidStack renderFluid = FluidStack.EMPTY;
-  /** Used for pulse detection */
+  /**
+   * Used for pulse detection
+   */
   private boolean lastRedstoneState = false;
-  /** Defers redstone state restoration until neighbor signals are stable after load. */
+  /**
+   * Defers redstone state restoration until neighbor signals are stable after load.
+   */
   private boolean checkRedstoneOnNextTick = false;
-  /** Restores saved in-flight fluid after load before resuming redstone automation. */
+  /**
+   * Restores saved in-flight fluid after load before resuming redstone automation.
+   */
   private boolean restoreDrainedOnNextTick = false;
-
 
   public FaucetBlockEntity(BlockPos pos, BlockState state) {
     this(TinkerSmeltery.faucet.get(), pos, state);
@@ -69,9 +79,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     super(type, pos, state);
   }
 
-
   /* Fluid handler */
-
   /**
    * Finds the fluid handler on the given side
    * @param side  Side to check
@@ -82,7 +90,9 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     return findFluidHandler(level, worldPosition, side);
   }
 
-  /** Looks up the fluid handler on {@code side} of {@code origin}, including Tinkers blocks that are not capability-registered. */
+  /**
+   * Looks up the fluid handler on {@code side} of {@code origin}, including Tinkers blocks that are not capability-registered.
+   */
   public static IFluidHandler findFluidHandler(net.minecraft.world.level.Level level, BlockPos origin, Direction side) {
     BlockPos target = origin.relative(side);
     Direction targetSide = side.getOpposite();
@@ -135,9 +145,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     }
   }
 
-
   /* Data */
-
   /**
    * Gets whether the faucet is pouring
    * @return True if pouring
@@ -147,7 +155,6 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   }
 
   /* Activation */
-
   /**
    * Toggles pouring state and initiates transfer if appropriate. Called on right click and from redstone
    */
@@ -173,7 +180,9 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     }
   }
 
-  /** Starts or keeps pouring from redstone without toggling a powered faucet back off. */
+  /**
+   * Starts or keeps pouring from redstone without toggling a powered faucet back off.
+   */
   public void activateFromRedstone() {
     if (level == null || level.isClientSide()) {
       return;
@@ -200,10 +209,10 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     }
   }
 
-
   /* Pouring */
-
-  /** Handles server ticks */
+  /**
+   * Handles server ticks
+   */
   private void tick() {
     if (restoreDrainedOnNextTick) {
       if (!restoreDrainedToInput()) {
@@ -218,20 +227,22 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     // nothing to do if not pouring
     if (faucetState == FaucetState.OFF) {
       return;
-      // if powered and we can transfer, schedule transfer for next tick
-    } else if (faucetState == FaucetState.POWERED && doTransfer(false)) {
+    } else 
+    // if powered and we can transfer, schedule transfer for next tick
+    if (faucetState == FaucetState.POWERED && doTransfer(false)) {
       faucetState = FaucetState.POURING;
       return;
     }
-
     // continue current stack
     if (!drained.isEmpty()) {
       pour();
-      // stop if told to stop once done
-    } else if (stopPouring) {
+    } else 
+    // stop if told to stop once done
+    if (stopPouring) {
       reset();
-      // otherwise keep going
-    } else {
+    } else 
+    // otherwise keep going
+    {
       doTransfer(true);
     }
   }
@@ -259,7 +270,6 @@ public class FaucetBlockEntity extends MantleBlockEntity {
             if (execute) {
               // drain the liquid and transfer it, buffer the amount for delay
               this.drained = FluidStackNbt.registeredCopy(input.drain(filled, EXECUTE));
-
               // sync to clients if we have changes
               if (faucetState == FaucetState.OFF || !FluidStack.isSameFluidSameComponents(renderFluid, drained)) {
                 syncToClient(this.drained, true);
@@ -272,7 +282,6 @@ public class FaucetBlockEntity extends MantleBlockEntity {
           }
         }
       }
-
       // if powered, keep faucet running
       if (lastRedstoneState) {
         // sync if either we were not pouring before (particle effects), or if the client thinks we have fluid
@@ -304,13 +313,11 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     if (drained.isEmpty()) {
       return;
     }
-
     // ensure we have an output
     IFluidHandler output = getOutputHandler();
     if (output != EmptyFluidHandler.INSTANCE) {
       FluidStack fillStack = drained.copy();
       fillStack.setAmount(Math.min(drained.getAmount(), MB_PER_TICK));
-
       // can we fill?
       int filled = output.fill(fillStack, SIMULATE);
       if (filled > 0) {
@@ -318,7 +325,6 @@ public class FaucetBlockEntity extends MantleBlockEntity {
         if (!FluidStack.isSameFluidSameComponents(renderFluid, drained)) {
           syncToClient(drained, true);
         }
-
         // transfer it
         fillStack.setAmount(filled);
         int execFilled = output.fill(fillStack, EXECUTE);
@@ -330,13 +336,14 @@ public class FaucetBlockEntity extends MantleBlockEntity {
       } else {
         pausePouring();
       }
-    }
-    else {
+    } else {
       pausePouring();
     }
   }
 
-  /** Returns saved faucet buffer to the input after a world reload before resuming automation. */
+  /**
+   * Returns saved faucet buffer to the input after a world reload before resuming automation.
+   */
   private boolean restoreDrainedToInput() {
     restoreDrainedOnNextTick = false;
     if (drained.isEmpty()) {
@@ -400,9 +407,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
     checkRedstoneOnNextTick = true;
   }
 
-
   /* NBT and networking */
-
   /**
    * Sends an update to the client with the most recent
    * @param fluid       New fluid
@@ -433,7 +438,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   @Override
   protected void saveSynced(CompoundTag compound) {
     super.saveSynced(compound);
-    compound.putByte(TAG_STATE, (byte)faucetState.ordinal());
+    compound.putByte(TAG_STATE, (byte) faucetState.ordinal());
     if (!renderFluid.isEmpty()) {
       compound.put(TAG_RENDER_FLUID, FluidStackNbt.write(renderFluid));
     }
@@ -442,7 +447,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   @Override
   public void saveAdditional(ValueOutput output) {
     super.saveAdditional(output);
-    output.putByte(TAG_STATE, (byte)faucetState.ordinal());
+    output.putByte(TAG_STATE, (byte) faucetState.ordinal());
     output.putBoolean(TAG_STOP, stopPouring);
     output.putBoolean(TAG_LAST_REDSTONE, lastRedstoneState);
     if (!drained.isEmpty()) {
@@ -456,26 +461,35 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   @Override
   protected void loadAdditional(ValueInput input) {
     super.loadAdditional(input);
-    faucetState = FaucetState.fromIndex(input.getByteOr(TAG_STATE, (byte)0));
+    faucetState = FaucetState.fromIndex(input.getByteOr(TAG_STATE, (byte) 0));
     stopPouring = input.getBooleanOr(TAG_STOP, false);
     lastRedstoneState = input.getBooleanOr(TAG_LAST_REDSTONE, false);
     drained = FluidStackNbt.registeredCopy(input.read(TAG_DRAINED, FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
     renderFluid = FluidStackNbt.registeredCopy(input.read(TAG_RENDER_FLUID, FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
   }
 
-  private enum FaucetState {
-    OFF,
-    POURING,
-    POWERED;
 
-    /** Gets the state for the given index */
+  private enum FaucetState {
+    OFF, POURING, POWERED;
+
+    /**
+     * Gets the state for the given index
+     */
     public static FaucetState fromIndex(int index) {
       switch (index) {
-        case 1: return POURING;
-        case 2: return POWERED;
+      case 1: 
+        return POURING;
+      case 2: 
+        return POWERED;
       }
       return OFF;
     }
   }
-}
 
+  /**
+   * Fluid for rendering, used to reduce the number of packets. There is a brief moment where {@link this#drained} is empty but we should be rendering something
+   */
+  public FluidStack getRenderFluid() {
+    return this.renderFluid;
+  }
+}

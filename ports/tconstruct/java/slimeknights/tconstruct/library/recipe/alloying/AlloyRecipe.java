@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.recipe.alloying;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
@@ -21,38 +19,33 @@ import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import java.util.BitSet;
 import java.util.List;
 
 /**
  * Base class for alloying recipes
  */
-@RequiredArgsConstructor
 public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
-  public static final RecordLoadable<AlloyRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    AlloyIngredient.LOADABLE.list(2).requiredField("inputs", r -> r.inputs),
-    FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output),
-    IntLoadable.FROM_ONE.requiredField("temperature", r -> r.temperature),
-    AlloyRecipe::new);
-
-  @Getter
+  public static final RecordLoadable<AlloyRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), AlloyIngredient.LOADABLE.list(2).requiredField("inputs", r -> r.inputs), FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output), IntLoadable.FROM_ONE.requiredField("temperature", r -> r.temperature), AlloyRecipe::new);
   private final Identifier id;
   /**
    * List of input ingredients.
    * Order matters, as if a fluid matches multiple ingredients it may produce unexpected behavior.
    * Making the most strict first will produce the best behavior
    */
-  @Getter
   private final List<AlloyIngredient> inputs;
-  /** Recipe output */
+  /**
+   * Recipe output
+   */
   private final FluidOutput output;
-  /** Required temperature to craft this */
-  @Getter
+  /**
+   * Required temperature to craft this
+   */
   private final int temperature;
 
-  /** Gets the result of this recipe */
+  /**
+   * Gets the result of this recipe
+   */
   public FluidStack getOutput() {
     return output.get();
   }
@@ -106,7 +99,6 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
         return false;
       }
     }
-
     // goal of matches is to see if this works for any of those fluids, so ignore current space
     return true;
   }
@@ -120,7 +112,6 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
   public boolean canPerform(IAlloyTank inv) {
     // skip if temperature is too low
     if (inv.getTemperature() < temperature) return false;
-
     // bit corresponding to fluids that are already used
     BitSet used = makeBitset(inv);
     int drainAmount = 0;
@@ -137,7 +128,6 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
         drainAmount += ingredient.fluid.getAmount(fluid.getFluid());
       }
     }
-
     // ensure there is space for the recipe
     return inv.canFit(output.get(), drainAmount);
   }
@@ -149,14 +139,11 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
   public void performRecipe(IMutableAlloyTank inv) {
     // skip if temperature is too low
     if (inv.getTemperature() < temperature) return;
-
     // figure out how much fluid we need to remove
     FluidStack[] drainFluids = new FluidStack[inv.getTanks()];
     int drainAmount = 0;
-
     // bit corresponding to fluids that are already used
     BitSet used = makeBitset(inv);
-
     FluidStack fluid;
     for (AlloyIngredient ingredient : inputs) {
       // care about size, if too small just skip the recipe
@@ -173,7 +160,6 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
         drainFluids[index] = fluid.copyWithAmount(amount);
       }
     }
-
     // ensure there is space for the recipe
     FluidStack drained;
     if (inv.canFit(output.get(), drainAmount)) {
@@ -188,7 +174,6 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
           }
         }
       }
-
       // add the output
       int filled = inv.fill(output.copy());
       if (filled != output.getAmount()) {
@@ -217,11 +202,45 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
     return PlacementInfo.NOT_PLACEABLE;
   }
 
+
   public record AlloyIngredient(FluidIngredient fluid, boolean catalyst) {
-    public static final RecordLoadable<AlloyIngredient> LOADABLE = RecordLoadable.create(
-      FluidIngredient.LOADABLE.tryDirectField("match", AlloyIngredient::fluid),
-      BooleanLoadable.INSTANCE.defaultField("catalyst", false, false, AlloyIngredient::catalyst),
-      AlloyIngredient::new
-    ).compact(FluidIngredient.LOADABLE.flatXmap(fluid -> new AlloyIngredient(fluid, false), AlloyIngredient::fluid), alloy -> !alloy.catalyst());
+    public static final RecordLoadable<AlloyIngredient> LOADABLE = RecordLoadable.create(FluidIngredient.LOADABLE.tryDirectField("match", AlloyIngredient::fluid), BooleanLoadable.INSTANCE.defaultField("catalyst", false, false, AlloyIngredient::catalyst), AlloyIngredient::new).compact(FluidIngredient.LOADABLE.flatXmap(fluid -> new AlloyIngredient(fluid, false), AlloyIngredient::fluid), alloy -> !alloy.catalyst());
+  }
+
+  /**
+   * Creates a new {@code AlloyRecipe} instance.
+   *
+   * @param id
+   * @param inputs List of input ingredients.
+   * Order matters, as if a fluid matches multiple ingredients it may produce unexpected behavior.
+   * Making the most strict first will produce the best behavior
+   * @param output Recipe output
+   * @param temperature Required temperature to craft this
+   */
+  public AlloyRecipe(final Identifier id, final List<AlloyIngredient> inputs, final FluidOutput output, final int temperature) {
+    this.id = id;
+    this.inputs = inputs;
+    this.output = output;
+    this.temperature = temperature;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  /**
+   * List of input ingredients.
+   * Order matters, as if a fluid matches multiple ingredients it may produce unexpected behavior.
+   * Making the most strict first will produce the best behavior
+   */
+  public List<AlloyIngredient> getInputs() {
+    return this.inputs;
+  }
+
+  /**
+   * Required temperature to craft this
+   */
+  public int getTemperature() {
+    return this.temperature;
   }
 }

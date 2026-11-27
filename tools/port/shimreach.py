@@ -3,7 +3,7 @@
 import os,re,sys,fnmatch
 W='/home/user/wild-minds'
 SHIM=W+'/ports/neoforge/java'
-EXCL=['slimeknights/tconstruct/plugin/*','slimeknights/mantle/datagen/*','slimeknights/tconstruct/*/data/*Provider.java','slimeknights/tconstruct/*/data/*/*Provider.java','slimeknights/tconstruct/common/data/DatagenComponentBootstrap.java']
+EXCL=['slimeknights/mantle/plugin/*','slimeknights/tconstruct/library/data/*.java','slimeknights/tconstruct/library/data/tinkering/*','slimeknights/tconstruct/library/data/material/*','slimeknights/tconstruct/plugin/*','slimeknights/mantle/datagen/*','slimeknights/tconstruct/*/data/*Provider.java','slimeknights/tconstruct/*/data/*/*Provider.java','slimeknights/tconstruct/common/data/DatagenComponentBootstrap.java']
 import json
 KEEP_ALWAYS={i.replace('/','.') for v in json.load(open(W+'/ports/neoforge/injected_interfaces.json')).values() for i in v}|{'com.wildminds.port.neoforged.fml.ModLoader','com.wildminds.port.neoforged.neoforge.common.NeoForgeMod'}
 idx={}

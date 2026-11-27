@@ -2,7 +2,6 @@ package slimeknights.mantle.recipe.crafting;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.Getter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,26 +19,14 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 import slimeknights.mantle.recipe.MantleRecipes;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("WeakerAccess")
 public class ShapedFallbackRecipe extends ShapedRecipe {
-  public static final MapCodec<ShapedFallbackRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(instance ->
-    instance.group(
-      ShapedRecipe.MAP_CODEC.forGetter(r -> r),
-      Identifier.CODEC.listOf().fieldOf("alternatives").forGetter(r -> r.alternatives)
-    ).apply(instance, ShapedFallbackRecipe::new)
-  );
-  public static final StreamCodec<RegistryFriendlyByteBuf, ShapedFallbackRecipe> STREAM_CODEC = StreamCodec.composite(
-    ShapedRecipe.STREAM_CODEC, r -> r,
-    Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()), r -> r.alternatives,
-    ShapedFallbackRecipe::new
-  );
-
-  @Getter
+  public static final MapCodec<ShapedFallbackRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(ShapedRecipe.MAP_CODEC.forGetter(r -> r), Identifier.CODEC.listOf().fieldOf("alternatives").forGetter(r -> r.alternatives)).apply(instance, ShapedFallbackRecipe::new));
+  public static final StreamCodec<RegistryFriendlyByteBuf, ShapedFallbackRecipe> STREAM_CODEC = StreamCodec.composite(ShapedRecipe.STREAM_CODEC, r -> r, Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()), r -> r.alternatives, ShapedFallbackRecipe::new);
   private final List<Identifier> alternatives;
   private List<CraftingRecipe> alternativeCache;
 
@@ -53,23 +40,15 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     if (!super.matches(inv, world)) {
       return false;
     }
-
     if (alternativeCache == null) {
       RecipeManager manager = world.getServer() == null ? null : world.getServer().getRecipeManager();
       if (manager == null) {
         alternativeCache = List.of();
       } else {
-        alternativeCache = alternatives.stream()
-          .map(id -> ResourceKey.create(Registries.RECIPE, id))
-          .map(manager::byKey)
-          .flatMap(Optional::stream)
-          .map(RecipeHolder::value)
-          .filter(recipe -> {
-            Class<?> clazz = recipe.getClass();
-            return clazz == ShapedRecipe.class || clazz == ShapelessRecipe.class;
-          })
-          .map(recipe -> (CraftingRecipe) recipe)
-          .collect(Collectors.toList());
+        alternativeCache = alternatives.stream().map(id -> ResourceKey.create(Registries.RECIPE, id)).map(manager::byKey).flatMap(Optional::stream).map(RecipeHolder::value).filter(recipe -> {
+          Class<?> clazz = recipe.getClass();
+          return clazz == ShapedRecipe.class || clazz == ShapelessRecipe.class;
+        }).map(recipe -> (CraftingRecipe) recipe).collect(Collectors.toList());
       }
     }
     return this.alternativeCache.stream().noneMatch(recipe -> recipe.matches(inv, world));
@@ -79,5 +58,9 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
   @Override
   public RecipeSerializer<ShapedRecipe> getSerializer() {
     return (RecipeSerializer) MantleRecipes.CRAFTING_SHAPED_FALLBACK.get();
+  }
+
+  public List<Identifier> getAlternatives() {
+    return this.alternatives;
   }
 }

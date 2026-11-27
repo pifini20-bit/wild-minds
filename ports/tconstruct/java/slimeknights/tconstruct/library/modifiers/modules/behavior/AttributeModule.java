@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -39,7 +37,6 @@ import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.helper.TooltipUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -52,31 +49,33 @@ import java.util.function.Supplier;
  * Module to add an attribute to a tool.
  */
 public record AttributeModule(String unique, Attribute attribute, Operation operation, ToolFormula formula, UUID[] slotUUIDs, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) implements AttributesModifierHook, ModifierModule, EquipmentChangeModifierHook, TooltipModifierHook, ConditionalModule<IToolStackView> {
-  /** Default variables */
-  private static final String[] VARIABLES = { "level" };
-  /** Loader for the variables */
+  /**
+   * Default variables
+   */
+  private static final String[] VARIABLES = {"level"};
+  /**
+   * Loader for the variables
+   */
   private static final RecordLoadable<ToolFormula> VARIABLE_LOADER = new VariableFormulaLoadable<>(ToolVariable.LOADER, VARIABLES, FallbackFormula.IDENTITY, (formula, variables, percent) -> new ToolFormula(formula, variables, VariableFormula.EMPTY_STRINGS));
   /* Default hook options */
   private static final List<ModuleHook<?>> ATTRIBUTE_HOOKS = HookProvider.<AttributeModule>defaultHooks(ModifierHooks.ATTRIBUTES);
   private static final List<ModuleHook<?>> TOOLTIP_HOOKS = HookProvider.<AttributeModule>defaultHooks(ModifierHooks.EQUIPMENT_CHANGE, ModifierHooks.TOOLTIP);
   private static final List<ModuleHook<?>> NO_TOOLTIP_HOOKS = HookProvider.<AttributeModule>defaultHooks(ModifierHooks.EQUIPMENT_CHANGE);
-  /** Loader for the module */
-  public static final RecordLoadable<AttributeModule> LOADER = RecordLoadable.create(
-    new AttributeUniqueField<>(AttributeModule::unique),
-    Loadables.ATTRIBUTE.requiredField("attribute", AttributeModule::attribute),
-    TinkerLoadables.OPERATION.requiredField("operation", AttributeModule::operation),
-    VARIABLE_LOADER.directField(AttributeModule::formula),
-    TinkerLoadables.EQUIPMENT_SLOT_SET.requiredField("slots", m -> uuidsToSlots(m.slotUUIDs)),
-    TooltipStyle.LOADABLE.defaultField("tooltip_style", TooltipStyle.ATTRIBUTE, AttributeModule::tooltipStyle),
-    ModifierCondition.TOOL_FIELD,
-    (unique, attribute, operation, amount, slots, tooltipStyle, condition) -> new AttributeModule(unique, attribute, operation, amount, slotsToUUIDs(unique, slots), tooltipStyle, condition));
+  /**
+   * Loader for the module
+   */
+  public static final RecordLoadable<AttributeModule> LOADER = RecordLoadable.create(new AttributeUniqueField<>(AttributeModule::unique), Loadables.ATTRIBUTE.requiredField("attribute", AttributeModule::attribute), TinkerLoadables.OPERATION.requiredField("operation", AttributeModule::operation), VARIABLE_LOADER.directField(AttributeModule::formula), TinkerLoadables.EQUIPMENT_SLOT_SET.requiredField("slots", m -> uuidsToSlots(m.slotUUIDs)), TooltipStyle.LOADABLE.defaultField("tooltip_style", TooltipStyle.ATTRIBUTE, AttributeModule::tooltipStyle), ModifierCondition.TOOL_FIELD, (unique, attribute, operation, amount, slots, tooltipStyle, condition) -> new AttributeModule(unique, attribute, operation, amount, slotsToUUIDs(unique, slots), tooltipStyle, condition));
 
-  /** Gets the UUID from a name */
+  /**
+   * Gets the UUID from a name
+   */
   public static UUID getUUID(String name, EquipmentSlot slot) {
     return UUID.nameUUIDFromBytes((name + "." + slot.getName()).getBytes());
   }
 
-  /** Converts a list of slots to an array of UUIDs at each index */
+  /**
+   * Converts a list of slots to an array of UUIDs at each index
+   */
   public static UUID[] slotsToUUIDs(String name, Collection<EquipmentSlot> slots) {
     UUID[] slotUUIDs = new UUID[6];
     for (EquipmentSlot slot : slots) {
@@ -85,7 +84,9 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
     return slotUUIDs;
   }
 
-  /** Maps the UUID array to a set for serializing */
+  /**
+   * Maps the UUID array to a set for serializing
+   */
   public static Set<EquipmentSlot> uuidsToSlots(UUID[] uuids) {
     Set<EquipmentSlot> set = EnumSet.noneOf(EquipmentSlot.class);
     for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -96,17 +97,24 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
     return set;
   }
 
-  /** @apiNote Internal constructor, use {@link #builder(Attribute, Operation)} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder(Attribute, Operation)}
+   */
   @Internal
-  public AttributeModule {}
+  public AttributeModule {
+  }
 
-  /** Gets the UUID for this slot */
+  /**
+   * Gets the UUID for this slot
+   */
   @Nullable
   private UUID getUUID(EquipmentSlot slot) {
     return slotUUIDs[slimeknights.tconstruct.library.tools.context.EquipmentContext.slotIndex(slot)];
   }
 
-  /** Creates an attribute for the given slot */
+  /**
+   * Creates an attribute for the given slot
+   */
   @Nullable
   private AttributeModifier createModifier(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot) {
     UUID uuid = getUUID(slot);
@@ -117,7 +125,7 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
   }
 
   @Override
-  public void addAttributes(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot, BiConsumer<Attribute,AttributeModifier> consumer) {
+  public void addAttributes(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot, BiConsumer<Attribute, AttributeModifier> consumer) {
     if (condition.matches(tool, modifier)) {
       AttributeModifier attributeModifier = createModifier(tool, modifier, slot);
       if (attributeModifier != null) {
@@ -125,7 +133,6 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
       }
     }
   }
-
 
   /* Equipment change approach, for when you wish to not show the attribute in the tooltip */
   @Override
@@ -156,7 +163,9 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
     }
   }
 
-  /** Adds the tooltip for the given attribute */
+  /**
+   * Adds the tooltip for the given attribute
+   */
   public static void addTooltip(Modifier modifier, Attribute attribute, Operation operation, TooltipStyle tooltipStyle, float amount, @Nullable UUID uuid, @Nullable Player player, List<Component> tooltip) {
     switch (tooltipStyle) {
       case ATTRIBUTE -> TooltipUtil.addAttribute(attribute, operation, amount, uuid, player, tooltip);
@@ -191,15 +200,18 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
     return LOADER;
   }
 
-  /** Module tooltip styles */
+
+  /**
+   * Module tooltip styles
+   */
   public enum TooltipStyle {
     ATTRIBUTE, NONE, BOOST, PERCENT;
-
     public static final EnumLoadable<TooltipStyle> LOADABLE = new EnumLoadable<>(TooltipStyle.class);
   }
 
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder(Attribute attribute, Operation operation) {
     return new Builder(attribute, operation);
   }
@@ -208,15 +220,15 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
     return new Builder(attribute.get(), operation);
   }
 
-  @Accessors(fluent = true)
-  public static class Builder extends VariableFormula.Builder<Builder,AttributeModule,ToolVariable> {
+
+  public static class Builder extends VariableFormula.Builder<Builder, AttributeModule, ToolVariable> {
     protected final Attribute attribute;
     protected final Operation operation;
-    @Setter
     protected String unique = "";
     private EquipmentSlot[] slots = EquipmentSlot.values();
-    /** Tooltip style override. If set, switches from item stack attributes to equipment change attributes and shows modifier style tooltips. */
-    @Setter
+    /**
+     * Tooltip style override. If set, switches from item stack attributes to equipment change attributes and shows modifier style tooltips.
+     */
     private TooltipStyle tooltipStyle = TooltipStyle.ATTRIBUTE;
 
     protected Builder(Attribute attribute, Operation operation) {
@@ -225,7 +237,9 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
       this.operation = operation;
     }
 
-    /** Adds the given slots to this builder */
+    /**
+     * Adds the given slots to this builder
+     */
     public Builder slots(EquipmentSlot... slots) {
       this.slots = slots;
       return this;
@@ -238,7 +252,9 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
       return unique(id.getNamespace() + ".modifier." + id.getPath());
     }
 
-    /** @deprecated use {@link #tooltipStyle(TooltipStyle)} */
+    /**
+     * @deprecated use {@link #tooltipStyle(TooltipStyle)}
+     */
     @Deprecated
     @Override
     public Builder percent() {
@@ -249,6 +265,23 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
     @Override
     protected AttributeModule build(ModifierFormula formula) {
       return new AttributeModule(unique, attribute, operation, new ToolFormula(formula, variables), slotsToUUIDs(unique, List.of(slots)), tooltipStyle, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public AttributeModule.Builder unique(final String unique) {
+      this.unique = unique;
+      return this;
+    }
+
+    /**
+     * Tooltip style override. If set, switches from item stack attributes to equipment change attributes and shows modifier style tooltips.
+     * @return {@code this}.
+     */
+    public AttributeModule.Builder tooltipStyle(final TooltipStyle tooltipStyle) {
+      this.tooltipStyle = tooltipStyle;
+      return this;
     }
   }
 }

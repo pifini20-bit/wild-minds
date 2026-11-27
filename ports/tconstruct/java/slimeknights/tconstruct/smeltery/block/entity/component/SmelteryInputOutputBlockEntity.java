@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.component;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
@@ -19,27 +18,25 @@ import slimeknights.tconstruct.common.multiblock.IMasterLogic;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ISmelteryTankHandler;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
-
 import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
 
 /**
  * Shared logic between drains and ducts.
  */
 public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponentBlockEntity implements IRetexturedBlockEntity {
-  /** Empty handler for in case the valid handler becomes invalid. */
+  /**
+   * Empty handler for in case the valid handler becomes invalid.
+   */
   protected final T emptyInstance;
   @Nullable
   private T cachedHandler = null;
   @Nullable
   private BlockEntity cachedMaster = null;
-
   /* Retexturing */
   @Nonnull
-  @Getter
   private Block texture = Blocks.AIR;
 
   protected SmelteryInputOutputBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, T emptyInstance) {
@@ -47,7 +44,9 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     this.emptyInstance = emptyInstance;
   }
 
-  /** Clears all cached handlers. */
+  /**
+   * Clears all cached handlers.
+   */
   protected void clearHandler() {
     cachedHandler = null;
     cachedMaster = null;
@@ -65,7 +64,6 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   @Override
   protected void setMaster(@Nullable BlockPos master, @Nullable Block block) {
     assert level != null;
-
     boolean masterChanged = false;
     if (!Objects.equals(getMasterPos(), master)) {
       clearHandler();
@@ -86,7 +84,9 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     return emptyInstance;
   }
 
-  /** Fetches the cached handler, falling back to the empty handler when no valid master exists. */
+  /**
+   * Fetches the cached handler, falling back to the empty handler when no valid master exists.
+   */
   @Nonnull
   public T getHandler() {
     if (level == null || !validateMaster()) {
@@ -112,7 +112,6 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   }
 
   /* Retexturing */
-
   @Override
   @Nonnull
   public com.wildminds.port.neoforged.neoforge.model.data.ModelData getModelData() {
@@ -135,7 +134,6 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   }
 
   /* NBT */
-
   @Override
   protected boolean shouldSyncOnUpdate() {
     return true;
@@ -156,13 +154,18 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     }
   }
 
-  /** Fluid implementation of smeltery IO. */
+
+  /**
+   * Fluid implementation of smeltery IO.
+   */
   public static abstract class SmelteryFluidIO extends SmelteryInputOutputBlockEntity<IFluidHandler> {
     protected SmelteryFluidIO(BlockEntityType<?> type, BlockPos pos, BlockState state) {
       super(type, pos, state, EmptyFluidHandler.INSTANCE);
     }
 
-    /** Wraps the given smeltery fluid handler. */
+    /**
+     * Wraps the given smeltery fluid handler.
+     */
     protected IFluidHandler makeWrapper(IFluidHandler handler) {
       return handler;
     }
@@ -177,7 +180,10 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     }
   }
 
-  /** Item implementation of smeltery IO. */
+
+  /**
+   * Item implementation of smeltery IO.
+   */
   public static class ChuteBlockEntity extends SmelteryInputOutputBlockEntity<IItemHandler> {
     public ChuteBlockEntity(BlockPos pos, BlockState state) {
       this(TinkerSmeltery.chute.get(), pos, state);
@@ -194,5 +200,10 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
       }
       return emptyInstance;
     }
+  }
+
+  @Nonnull
+  public Block getTexture() {
+    return this.texture;
   }
 }

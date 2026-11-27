@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.tools.definition.module.material;
 
-import lombok.AllArgsConstructor;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.TConstruct;
@@ -15,7 +14,6 @@ import slimeknights.tconstruct.library.tools.definition.module.ToolModule;
 import slimeknights.tconstruct.library.tools.definition.module.build.ToolTraitHook;
 import slimeknights.tconstruct.library.tools.helper.ModifierBuilder;
 import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -23,15 +21,10 @@ import java.util.List;
  * Module to add a single trait to the given tool.
  * Generally it's better to use {@link MaterialStatsModule} as it will add all traits to the tool. This module is used in some special circumstances.
  */
-@AllArgsConstructor
 public final class MaterialTraitsModule implements ToolTraitHook, ToolModule {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MaterialTraitsModule>defaultHooks(ToolHooks.TOOL_TRAITS);
   private static final MaterialStatsId MISSING = new MaterialStatsId(TConstruct.MOD_ID, "missingno");
-  public static final RecordLoadable<MaterialTraitsModule> LOADER = RecordLoadable.create(
-    MaterialStatsId.PARSER.nullableField("stat_type", m -> m.statType),
-    IntLoadable.FROM_ZERO.requiredField("material_index", m -> m.materialIndex),
-    MaterialTraitsModule::new);
-
+  public static final RecordLoadable<MaterialTraitsModule> LOADER = RecordLoadable.create(MaterialStatsId.PARSER.nullableField("stat_type", m -> m.statType), IntLoadable.FROM_ZERO.requiredField("material_index", m -> m.materialIndex), MaterialTraitsModule::new);
   @Nullable
   private MaterialStatsId statType;
   private final int materialIndex;
@@ -50,7 +43,9 @@ public final class MaterialTraitsModule implements ToolTraitHook, ToolModule {
     return DEFAULT_HOOKS;
   }
 
-  /** Gets the stat type given the definition */
+  /**
+   * Gets the stat type given the definition
+   */
   private MaterialStatsId getStatType(ToolDefinition definition) {
     if (statType == null) {
       // we can cache it given this module lives in the definition, so its not going to be given a different definition later
@@ -74,5 +69,10 @@ public final class MaterialTraitsModule implements ToolTraitHook, ToolModule {
         builder.add(MaterialRegistry.getInstance().getTraits(material.getId(), getStatType(definition)));
       }
     }
+  }
+
+  public MaterialTraitsModule(@Nullable final MaterialStatsId statType, final int materialIndex) {
+    this.statType = statType;
+    this.materialIndex = materialIndex;
   }
 }

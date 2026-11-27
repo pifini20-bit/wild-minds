@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.multiblock;
 
 import com.google.common.collect.ImmutableList;
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -19,7 +18,6 @@ import slimeknights.tconstruct.smeltery.block.component.SearedBlock;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
 import slimeknights.tconstruct.smeltery.block.entity.multiblock.HeatingStructureMultiblock.StructureData;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,15 +25,17 @@ import java.util.List;
 import java.util.Set;
 
 /**
- *
  */
 public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & IMasterLogic> extends MultiblockCuboid<StructureData> {
   private static final String TAG_TANKS = "tanks";
   private static final String TAG_INSIDE_CHECK = "insideCheck";
-
-  /** Parent structure instance */
+  /**
+   * Parent structure instance
+   */
   protected final T parent;
-  /** List to check if a tank is found between valid block checks */
+  /**
+   * List to check if a tank is found between valid block checks
+   */
   protected final List<BlockPos> tanks = new ArrayList<>();
 
   public HeatingStructureMultiblock(T parent, boolean hasFloor, boolean hasFrame, boolean hasCeiling, int maxHeight, int innerLimit) {
@@ -91,7 +91,6 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
    */
   protected boolean isValidSlave(Level world, BlockPos pos) {
     BlockEntity te = world.getBlockEntity(pos);
-
     // slave-blocks are only allowed if they already belong to this smeltery
     if (te instanceof IServantLogic servant) {
       return servant.isValidMaster(parent);
@@ -109,7 +108,8 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
     // I really doubt we ever will want a structure with neither... if we did they can override this logic
     BlockPos min = data.getMinPos();
     BlockPos max = data.getMaxPos();
-    BlockPos from, to;
+    BlockPos from;
+    BlockPos to;
     if (hasFloor) {
       to = max.above();
       from = new BlockPos(min.getX(), to.getY(), min.getZ());
@@ -118,24 +118,31 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
       to = new BlockPos(max.getX(), from.getY(), max.getZ());
     }
     // want two positions one layer above the structure
-    MultiblockResult result = detectLayer(world, from, to, pos -> {});
+    MultiblockResult result = detectLayer(world, from, to, pos -> {
+    });
     setLastResult(result);
     return result.isSuccess();
   }
 
-
   /* Block checks */
-
-  /** Return true for blocks valid at any location in the structure */
+  /**
+   * Return true for blocks valid at any location in the structure
+   */
   protected abstract boolean isValidBlock(Block block);
 
-  /** Return true for blocks valid in the structure floor */
+  /**
+   * Return true for blocks valid in the structure floor
+   */
   protected abstract boolean isValidFloor(Block block);
 
-  /** Return true for blocks that serve as tanks */
+  /**
+   * Return true for blocks that serve as tanks
+   */
   protected abstract boolean isValidTank(Block block);
 
-  /** Return true for blocks valid in the structure walls */
+  /**
+   * Return true for blocks valid in the structure walls
+   */
   protected abstract boolean isValidWall(Block block);
 
   @Override
@@ -154,13 +161,11 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
     if (state.getValue(SearedBlock.IN_STRUCTURE) && !isValidSlave(world, pos)) {
       return false;
     }
-
     // floor has a smaller list
     // treat frame blocks as walls, its more natural
     if (side == CuboidSide.FLOOR && !isFrame) {
       return isValidFloor(state.getBlock());
     }
-
     // add tanks to the internal lists
     if (isValidTank(state.getBlock())) {
       tanks.add(pos.immutable());
@@ -181,17 +186,22 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
       // note we don't do a check for a valid inner block, if it is a valid inner block we need to update to include it
       return structure.isInside(pos) && !isAirBlock(state);
     }
-
     // if its one block above, might be trying to expand upwards
     return structure.isDirectlyAbove(pos) && isValidWall(state.getBlock());
   }
 
-  /** Extension of structure data to contain tanks list and the inside check */
+
+  /**
+   * Extension of structure data to contain tanks list and the inside check
+   */
   public static class StructureData extends MultiblockStructureData {
-    /** Positions of all tanks in the structure area */
-    @Getter
+    /**
+     * Positions of all tanks in the structure area
+     */
     private final List<BlockPos> tanks;
-    /** Next position to check for inside checks */
+    /**
+     * Next position to check for inside checks
+     */
     private BlockPos insideCheck;
 
     protected StructureData(BlockPos minPos, BlockPos maxPos, Set<BlockPos> extraPositions, boolean hasFloor, boolean hasFrame, boolean hasCeiling, List<BlockPos> tanks) {
@@ -221,7 +231,6 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
       if (prev.getX() < min.getX() || prev.getY() < min.getY() || prev.getZ() < min.getZ()) {
         return min;
       }
-
       BlockPos max = getMaxInside();
       // end of row
       if (prev.getZ() >= max.getZ()) {
@@ -283,6 +292,13 @@ public abstract class HeatingStructureMultiblock<T extends MantleBlockEntity & I
         nbt.put(TAG_INSIDE_CHECK, BlockPosNbt.write(insideCheck.subtract(controllerPos)));
       }
       return nbt;
+    }
+
+    /**
+     * Positions of all tanks in the structure area
+     */
+    public List<BlockPos> getTanks() {
+      return this.tanks;
     }
   }
 }

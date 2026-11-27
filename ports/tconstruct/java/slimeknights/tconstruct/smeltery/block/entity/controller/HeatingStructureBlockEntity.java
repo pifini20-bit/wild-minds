@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.controller;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.HolderLookup;
@@ -31,7 +30,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.storage.ValueInput;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import com.wildminds.port.neoforged.neoforge.model.data.ModelData;
-
 import com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler;
 import com.wildminds.port.neoforged.neoforge.items.IItemHandler;
 import com.wildminds.port.neoforged.neoforge.items.ItemHandlerHelper;
@@ -47,7 +45,6 @@ import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.mantle.Mantle;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
 import slimeknights.tconstruct.library.client.model.ModelProperties;
-
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
 import slimeknights.tconstruct.smeltery.block.controller.ControllerBlock;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
@@ -77,7 +74,6 @@ import slimeknights.tconstruct.smeltery.network.StructureErrorPositionPacket;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
 import slimeknights.tconstruct.smeltery.network.StructureUpdatePacket;
 import slimeknights.tconstruct.library.utils.BlockPosNbt;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
@@ -87,7 +83,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-
 import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
 
 public abstract class HeatingStructureBlockEntity extends NameableBlockEntity implements IMasterLogic, ISmelteryTankHandler, IRetexturedBlockEntity {
@@ -96,68 +91,90 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   private static final String TAG_INVENTORY = "inventory";
   private static final String TAG_ERROR_POS = "lastError";
   private static final String TAG_FUEL = "fuel_data";
-
-  /** Ticker instance for the serverside */
+  /**
+   * Ticker instance for the serverside
+   */
   public static final BlockEntityTicker<HeatingStructureBlockEntity> SERVER_TICKER = (level, pos, state, self) -> self.serverTick(level, pos, state);
-  /** Ticker instance for the clientside */
+  /**
+   * Ticker instance for the clientside
+   */
   public static final BlockEntityTicker<HeatingStructureBlockEntity> CLIENT_TICKER = (level, pos, state, self) -> self.clientTick(level, pos, state);
-
-  /** Sub module to detect the multiblock for this structure */
+  /**
+   * Sub module to detect the multiblock for this structure
+   */
   private final HeatingStructureMultiblock<?> multiblock = createMultiblock();
-
-  /** Position of the block causing the structure to not form */
-  @Nullable @Getter
+  /**
+   * Position of the block causing the structure to not form
+   */
+  @Nullable
   private BlockPos errorPos;
-  /** Number of ticks the error will remain visible for */
+  /**
+   * Number of ticks the error will remain visible for
+   */
   private int errorVisibleFor = 0;
-  /** Temporary hack until forge fixes {@link #onLoad()}, do a first tick listener here as drains don't tick */
+  /**
+   * Temporary hack until forge fixes {@link #onLoad()}, do a first tick listener here as drains don't tick
+   */
   private boolean addedFluidListeners = false;
-
   /* Saved data, written to Tag */
-  /** Current structure contents */
-  @Nullable @Getter
+  /**
+   * Current structure contents
+   */
+  @Nullable
   protected StructureData structure;
-  /** Tank instance for this smeltery */
-  @Getter
+  /**
+   * Tank instance for this smeltery
+   */
   protected final SmelteryTank<HeatingStructureBlockEntity> tank = new SmelteryTank<>(this);
-
-  /** Inventory handling melting items */
-  @Getter
+  /**
+   * Inventory handling melting items
+   */
   protected final MeltingModuleInventory meltingInventory = createMeltingInventory();
-
-  /** Fuel module */
-  @Getter
+  /**
+   * Fuel module
+   */
   protected final MultitankFuelModule fuelModule = new MultitankFuelModule(this, () -> structure != null ? structure.getTanks() : Collections.emptyList());
-  /** Current fuel consumption rate */
+  /**
+   * Current fuel consumption rate
+   */
   protected int fuelRate = 1;
-
-
-  /** Module handling entity interaction */
+  /**
+   * Module handling entity interaction
+   */
   protected final EntityMeltingModule entityModule = new EntityMeltingModule(this, tank, this::canMeltEntities, this::insertIntoInventory, () -> structure == null ? null : structure.getBounds());
-
-
   /* Instance data, this data is not written to Tag */
-  /** Timer to allow delaying actions based on number of ticks alive */
+  /**
+   * Timer to allow delaying actions based on number of ticks alive
+   */
   protected int tick = 0;
-  /** Updates every second. Once it reaches 10, checks above the smeltery for a layer to see if we can expand up */
+  /**
+   * Updates every second. Once it reaches 10, checks above the smeltery for a layer to see if we can expand up
+   */
   private int expandCounter = 0;
-  /** If true, structure will check for an update next tick */
+  /**
+   * If true, structure will check for an update next tick
+   */
   private boolean structureUpdateQueued = false;
-  /** If true, fluids have changed since the last update and should be synced to the client, synced at most once every 4 ticks */
+  /**
+   * If true, fluids have changed since the last update and should be synced to the client, synced at most once every 4 ticks
+   */
   private boolean fluidUpdateQueued = false;
-  /** Cache of the bounds for the case of no structure */
+  /**
+   * Cache of the bounds for the case of no structure
+   */
   private AABB defaultBounds;
   @Nonnull
-  @Getter
   private Block texture = Blocks.AIR;
-
   /* Client display */
   private final List<WeakReference<IDisplayFluidListener>> fluidDisplayListeners = new ArrayList<>();
-
   /* Misc helpers */
-  /** Function to drop an item */
+  /**
+   * Function to drop an item
+   */
   protected final Consumer<ItemStack> dropItem = this::dropItem;
-  /** Fluid being displayed in the block model */
+  /**
+   * Fluid being displayed in the block model
+   */
   private FluidStack displayFluid = FluidStack.EMPTY;
 
   protected HeatingStructureBlockEntity(BlockEntityType<? extends HeatingStructureBlockEntity> type, BlockPos pos, BlockState state, Component name) {
@@ -165,17 +182,24 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   /* Abstract methods */
-
-  /** Creates the multiblock for this tile */
+  /**
+   * Creates the multiblock for this tile
+   */
   protected abstract HeatingStructureMultiblock<?> createMultiblock();
 
-  /** Creates the melting inventory for this structure  */
+  /**
+   * Creates the melting inventory for this structure
+   */
   protected abstract MeltingModuleInventory createMeltingInventory();
 
-  /** Called while active to heat the contained items */
+  /**
+   * Called while active to heat the contained items
+   */
   protected abstract void heat();
 
-  /** Called while inactive or we lack a fuel tank to cool contained items */
+  /**
+   * Called while inactive or we lack a fuel tank to cool contained items
+   */
   protected void cool() {
     // every 4 ticks, consume fuel and cool items, so an invalid structure doesn't keep smelting
     switch (tick % 4) {
@@ -199,8 +223,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   /* Logic */
-
-  /** Updates the error position and syncs to the client if relevant */
+  /**
+   * Updates the error position and syncs to the client if relevant
+   */
   private void updateErrorPos() {
     BlockPos oldErrorPos = this.errorPos;
     this.errorPos = multiblock.getLastResult().getPos();
@@ -209,7 +234,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** Updates all drain listeners */
+  /**
+   * Updates all drain listeners
+   */
   private void updateFluidListeners(StructureData newStructure) {
     if (level != null) {
       // we never actually sync to client that the structure was removed, only added or changed
@@ -221,7 +248,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
           fluidDisplayListeners.add(new WeakReference<>(listener));
         }
       });
-
       // if we have listeners and a fluid, send a first update
       if (!fluidDisplayListeners.isEmpty()) {
         FluidStack fluid = tank.getFluidInTank(0);
@@ -232,7 +258,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** Handles the client tick */
+  /**
+   * Handles the client tick
+   */
   protected void clientTick(Level level, BlockPos pos, BlockState state) {
     if (errorVisibleFor > 0) {
       errorVisibleFor--;
@@ -247,7 +275,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** Handles the server tick */
+  /**
+   * Handles the server tick
+   */
   protected void serverTick(Level level, BlockPos pos, BlockState state) {
     if (level.isClientSide()) {
       if (errorVisibleFor > 0) {
@@ -259,13 +289,11 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     if (!state.hasProperty(ControllerBlock.IN_STRUCTURE)) {
       return;
     }
-
     // run structure update if requested
     if (structureUpdateQueued) {
       checkStructure();
       structureUpdateQueued = false;
     }
-
     // if we have a structure, run smeltery logic
     if (structure != null && state.getValue(SmelteryControllerBlock.IN_STRUCTURE)) {
       // every 15 seconds, check above the smeltery to try to expand
@@ -286,10 +314,8 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
           updateStructure();
         }
       }
-
       // main heating logic
       heat();
-
       // fluid update sync every four ticks, whether it has tanks or not
       if (tick % 4 == 3) {
         if (fluidUpdateQueued) {
@@ -305,7 +331,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       }
       cool();
     }
-
     // update tick timer
     tick = (tick + 1) % 20;
   }
@@ -317,19 +342,17 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   protected void dropItem(ItemStack stack) {
     assert level != null;
     if (!level.isClientSide() && !stack.isEmpty()) {
-      double x = (double)(level.getRandom().nextFloat() * 0.5F) + 0.25D;
-      double y = (double)(level.getRandom().nextFloat() * 0.5F) + 0.25D;
-      double z = (double)(level.getRandom().nextFloat() * 0.5F) + 0.25D;
+      double x = (double) (level.getRandom().nextFloat() * 0.5F) + 0.25;
+      double y = (double) (level.getRandom().nextFloat() * 0.5F) + 0.25;
+      double z = (double) (level.getRandom().nextFloat() * 0.5F) + 0.25;
       BlockPos pos = this.worldPosition.relative(getBlockState().getValue(ControllerBlock.FACING));
-      ItemEntity itementity = new ItemEntity(level, (double)pos.getX() + x, (double)pos.getY() + y, (double)pos.getZ() + z, stack);
+      ItemEntity itementity = new ItemEntity(level, (double) pos.getX() + x, (double) pos.getY() + y, (double) pos.getZ() + z, stack);
       itementity.setDefaultPickUpDelay();
       level.addFreshEntity(itementity);
     }
   }
 
-
   /* Load */
-
   @Override
   public void onLoad() {
     super.onLoad();
@@ -352,7 +375,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   /* Capability */
-
   public IItemHandler getItemCapability() {
     return meltingInventory;
   }
@@ -363,7 +385,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   /* Structure */
-
   /**
    * Marks the smeltery for a structure check
    */
@@ -373,7 +394,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** Refreshes the multiblock immediately before opening the menu. */
+  /**
+   * Refreshes the multiblock immediately before opening the menu.
+   */
   public boolean refreshStructureNow() {
     checkStructure();
     structureUpdateQueued = false;
@@ -399,7 +422,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     boolean wasFormed = getBlockState().getValue(ControllerBlock.IN_STRUCTURE);
     StructureData oldStructure = structure;
     StructureData newStructure = multiblock.detectMultiblock(level, worldPosition, getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING));
-
     // update block state
     boolean formed = newStructure != null;
     if (true) {
@@ -412,29 +434,22 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       }
       level.setBlockAndUpdate(worldPosition, newState);
     }
-
     // structure info updates
     if (formed) {
       // sync size to the client
-      TinkerNetwork.getInstance().sendToClientsAround(
-        new StructureUpdatePacket(worldPosition, newStructure.getMinPos(), newStructure.getMaxPos(), newStructure.getTanks()), level, worldPosition);
-
-
+      TinkerNetwork.getInstance().sendToClientsAround(new StructureUpdatePacket(worldPosition, newStructure.getMinPos(), newStructure.getMaxPos(), newStructure.getTanks()), level, worldPosition);
       // set master positions
       newStructure.assignMaster(this, oldStructure);
       setStructure(newStructure);
     } else {
-
       // clear positions
       if (oldStructure != null) {
         oldStructure.clearMaster(this);
       }
       setStructure(null);
     }
-
     // update the error position, we do on both success and failure for the sake of expanding positions
     updateErrorPos();
-
     // clear expand counter either way
     expandCounter = 0;
   }
@@ -462,20 +477,20 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     if (structure == null || level == null || level.isClientSide()) {
       return;
     }
-
     if (multiblock.shouldUpdate(level, structure, pos, state)) {
       structureUpdateQueued = false;
       checkStructure();
     }
   }
 
-  /** Gets the last result from this multiblock */
+  /**
+   * Gets the last result from this multiblock
+   */
   public MultiblockResult getStructureResult() {
     return multiblock.getLastResult();
   }
 
   /* Tank */
-
   @Override
   public void updateFluidsFromPacket(List<FluidStack> fluids) {
     tank.setFluids(fluids);
@@ -492,7 +507,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** Updates all fluid display listeners */
+  /**
+   * Updates all fluid display listeners
+   */
   private void updateListeners(FluidStack fluid) {
     Iterator<WeakReference<IDisplayFluidListener>> iterator = fluidDisplayListeners.iterator();
     while (iterator.hasNext()) {
@@ -546,7 +563,6 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
   /* Heating helpers */
-
   /**
    * Checks if we can melt entities
    * @return  True if we can melt entities
@@ -566,9 +582,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     return ItemHandlerHelper.insertItem(meltingInventory, stack, false);
   }
 
-
   /* UI and sync */
-
   @Nullable
   @Override
   public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
@@ -583,7 +597,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
    * @param minPos  Min structure position
    * @param maxPos  Max structure position
    */
-  /** Writes formed structure data into the menu-open payload so the client creates the same slots as the server. */
+  /**
+   * Writes formed structure data into the menu-open payload so the client creates the same slots as the server.
+   */
   public void writeMenuSync(FriendlyByteBuf buffer) {
     StructureData structure = this.structure;
     buffer.writeBoolean(structure != null);
@@ -598,7 +614,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** Reads structure data from the menu-open payload before menu slots are created. */
+  /**
+   * Reads structure data from the menu-open payload before menu slots are created.
+   */
   public void readMenuSync(FriendlyByteBuf buffer) {
     if (buffer.readBoolean()) {
       BlockPos minPos = buffer.readBlockPos();
@@ -611,6 +629,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
       setStructureSize(minPos, maxPos, tanks);
     }
   }
+
   public void setStructureSize(BlockPos minPos, BlockPos maxPos, List<BlockPos> tanks) {
     setStructure(multiblock.createClient(minPos, maxPos, tanks));
     fuelModule.clearFluidListeners();
@@ -622,7 +641,9 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** Updates the error position from the server */
+  /**
+   * Updates the error position from the server
+   */
   public void setErrorPos(@Nullable BlockPos errorPos) {
     this.errorPos = errorPos;
     if (errorPos != null && this.level != null) {
@@ -631,24 +652,26 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-  /** If true, the error position should be visible */
+  /**
+   * If true, the error position should be visible
+   */
   public boolean isHighlightError() {
     return errorVisibleFor > 0;
   }
 
-  /** If true, the given item triggers debug blocks */
+  /**
+   * If true, the given item triggers debug blocks
+   */
   protected abstract boolean isDebugItem(ItemStack stack);
 
-  /** If true, debug blocks should show in the TESR to the given player */
+  /**
+   * If true, debug blocks should show in the TESR to the given player
+   */
   public boolean showDebugBlockBorder(Player player) {
-    return isDebugItem(player.getMainHandItem())
-           || isDebugItem(player.getOffhandItem())
-           || isDebugItem(player.getItemBySlot(EquipmentSlot.HEAD));
+    return isDebugItem(player.getMainHandItem()) || isDebugItem(player.getOffhandItem()) || isDebugItem(player.getItemBySlot(EquipmentSlot.HEAD));
   }
 
-
   /* Retexturing */
-
   @Override
   public String getTextureName() {
     return RetexturedHelper.getTextureName(texture);
@@ -664,10 +687,7 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     }
   }
 
-
-
   /* Tag */
-
   @Override
   protected boolean shouldSyncOnUpdate() {
     return true;
@@ -762,13 +782,54 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
     return nbt;
   }
 
-
   /* Helpers */
-
-
-  /** Handles the unchecked cast for a block entity ticker */
+  /**
+   * Handles the unchecked cast for a block entity ticker
+   */
   @Nullable
   public static <HAVE extends HeatingStructureBlockEntity, RET extends BlockEntity> BlockEntityTicker<RET> getTicker(Level level, BlockEntityType<RET> expected, BlockEntityType<HAVE> have) {
     return BlockEntityHelper.castTicker(expected, have, level.isClientSide() ? CLIENT_TICKER : SERVER_TICKER);
+  }
+
+  /**
+   * Position of the block causing the structure to not form
+   */
+  @Nullable
+  public BlockPos getErrorPos() {
+    return this.errorPos;
+  }
+
+  /**
+   * Current structure contents
+   */
+  @Nullable
+  public StructureData getStructure() {
+    return this.structure;
+  }
+
+  /**
+   * Tank instance for this smeltery
+   */
+  public SmelteryTank<HeatingStructureBlockEntity> getTank() {
+    return this.tank;
+  }
+
+  /**
+   * Inventory handling melting items
+   */
+  public MeltingModuleInventory getMeltingInventory() {
+    return this.meltingInventory;
+  }
+
+  /**
+   * Fuel module
+   */
+  public MultitankFuelModule getFuelModule() {
+    return this.fuelModule;
+  }
+
+  @Nonnull
+  public Block getTexture() {
+    return this.texture;
   }
 }

@@ -1,23 +1,27 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.items.ItemStackHandler;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-/** Base logic for scaling chest inventories */
+/**
+ * Base logic for scaling chest inventories
+ */
 public abstract class ScalingChestItemHandler extends ItemStackHandler implements IChestItemHandler {
-  /** Default maximum size */
+  /**
+   * Default maximum size
+   */
   protected static final int DEFAULT_MAX = 256;
-  /** Current size for display in containers */
-  @Getter
+  /**
+   * Current size for display in containers
+   */
   private int visualSize = 1;
-  /** TE owning this inventory */
-  @Setter @Nullable
+  /**
+   * TE owning this inventory
+   */
+  @Nullable
   private MantleBlockEntity parent;
 
   public ScalingChestItemHandler(int size) {
@@ -42,7 +46,9 @@ public abstract class ScalingChestItemHandler extends ItemStackHandler implement
     this.visualSize = newLimit;
   }
 
-  /** Updates the visual size of the inventory */
+  /**
+   * Updates the visual size of the inventory
+   */
   private void updateVisualSize(int slotChanged, ItemStack stack) {
     // if the slot is too large, nothing to do
     int maxSlots = getSlots();
@@ -60,14 +66,12 @@ public abstract class ScalingChestItemHandler extends ItemStackHandler implement
     } else {
       // if the current index is past the max, increase visual size to this plus 1
       if (visualSize < maxSlots && visualSize < slotChanged + 2) {
-        visualSize =slotChanged + 2;
+        visualSize = slotChanged + 2;
       }
     }
   }
 
-
   /* Hook in visual size update */
-
   @Override
   public void setStackInSlot(int slot, ItemStack stack) {
     super.setStackInSlot(slot, stack);
@@ -99,5 +103,19 @@ public abstract class ScalingChestItemHandler extends ItemStackHandler implement
     if (parent != null) {
       parent.setChangedFast();
     }
+  }
+
+  /**
+   * Current size for display in containers
+   */
+  public int getVisualSize() {
+    return this.visualSize;
+  }
+
+  /**
+   * TE owning this inventory
+   */
+  public void setParent(@Nullable final MantleBlockEntity parent) {
+    this.parent = parent;
   }
 }

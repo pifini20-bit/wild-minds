@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.block.entity.chest;
 
-import lombok.Getter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -19,23 +18,24 @@ import slimeknights.mantle.block.entity.NameableBlockEntity;
 import slimeknights.tconstruct.library.utils.ItemStackNbtHelper;
 import slimeknights.tconstruct.tables.block.entity.inventory.IChestItemHandler;
 import slimeknights.tconstruct.tables.menu.TinkerChestContainerMenu;
-
 import javax.annotation.Nullable;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/** Shared base logic for all Tinkers' chest tile entities */
+/**
+ * Shared base logic for all Tinkers' chest tile entities
+ */
 public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
   private static final String KEY_ITEMS = "Items";
-
-  @Getter
   private final IChestItemHandler itemHandler;
+
   protected AbstractChestBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Component name, IChestItemHandler itemHandler) {
     super(type, pos, state, name);
     itemHandler.setParent(this);
     this.itemHandler = itemHandler;
   }
-@Nullable
+
+  @Nullable
   @Override
   public AbstractContainerMenu createMenu(int menuId, Inventory playerInventory, Player playerEntity) {
     return new TinkerChestContainerMenu(menuId, playerInventory, this);
@@ -82,7 +82,9 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
     }
   }
 
-  /** Fills the chest from a placed item, which also keeps the contents out of the stored component patch. */
+  /**
+   * Fills the chest from a placed item, which also keeps the contents out of the stored component patch.
+   */
   @Override
   protected void applyImplicitComponents(DataComponentGetter components) {
     super.applyImplicitComponents(components);
@@ -92,7 +94,9 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
     }
   }
 
-  /** Writes the inventory to persistent data. */
+  /**
+   * Writes the inventory to persistent data.
+   */
   private void writeInventory(ValueOutput output) {
     ValueOutput.TypedOutputList<ItemStack> list = output.list(KEY_ITEMS, ItemStack.OPTIONAL_CODEC);
     for (int i = 0; i < itemHandler.getSlots(); i++) {
@@ -105,7 +109,9 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
     }
   }
 
-  /** Writes the inventory to legacy/custom-data NBT for dropped chest items. */
+  /**
+   * Writes the inventory to legacy/custom-data NBT for dropped chest items.
+   */
   private void writeInventory(CompoundTag tags) {
     ListTag list = new ListTag();
     for (int i = 0; i < itemHandler.getSlots(); i++) {
@@ -121,7 +127,9 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
     }
   }
 
-  /** Reads the inventory from NBT */
+  /**
+   * Reads the inventory from NBT
+   */
   public void readInventory(CompoundTag tags) {
     for (int i = 0; i < itemHandler.getSlots(); i++) {
       itemHandler.setStackInSlot(i, ItemStack.EMPTY);
@@ -149,5 +157,9 @@ public abstract class AbstractChestBlockEntity extends NameableBlockEntity {
       }
       itemHandler.setStackInSlot(slot++, stack);
     }
+  }
+
+  public IChestItemHandler getItemHandler() {
+    return this.itemHandler;
   }
 }

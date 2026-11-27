@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.menu;
 
-import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,7 +14,6 @@ import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.block.entity.table.ModifierWorktableBlockEntity;
 import slimeknights.tconstruct.tables.menu.slot.ArmorSlot;
 import slimeknights.tconstruct.tables.menu.slot.LazyResultSlot;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,14 +21,11 @@ import java.util.List;
 
 public class ModifierWorktableContainerMenu extends TabbedContainerMenu<ModifierWorktableBlockEntity> {
   // slots
-  @Getter
   private final List<Slot> inputSlots;
-  @Getter
   private final LazyResultSlot outputSlot;
 
   public ModifierWorktableContainerMenu(int windowIdIn, Inventory inv, @Nullable ModifierWorktableBlockEntity tile) {
     super(TinkerTables.modifierWorktableContainer.get(), windowIdIn, inv, tile);
-
     // unfortunately, nothing works with no tile
     if (tile != null) {
       // slots
@@ -38,11 +33,10 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
       inputSlots = new ArrayList<>();
       inputSlots.add(this.addSlot(new WorktableSlot(this, tile, ModifierWorktableBlockEntity.TINKER_SLOT, 8, 21)));
       for (int index = 0; index < tile.getContainerSize() - 1; index++) {
-        inputSlots.add(this.addSlot(new WorktableSlot(this, tile, index + ModifierWorktableBlockEntity.INPUT_START, 8, 45 + 22*index)));
+        inputSlots.add(this.addSlot(new WorktableSlot(this, tile, index + ModifierWorktableBlockEntity.INPUT_START, 8, 45 + 22 * index)));
       }
       // result
       this.addSlot(this.outputSlot = new LazyResultSlot(tile.getCraftingResult(), 125, 42));
-
       // listen for the button to change in the tile
       this.addDataSlot(new LambdaDataSlot(-1, tile::getSelectedIndex, i -> {
         tile.updateClientSelection(i);
@@ -55,13 +49,11 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
       this.inputSlots = Collections.emptyList();
       this.outputSlot = null;
     }
-
     // add armor and offhand slots, for convenience
     for (ArmorType slotType : ModifiableArmorMaterial.ARMOR_TYPES) {
       this.addSlot(new ArmorSlot(inv, slotType.getSlot(), 152, 16 + slotType.ordinal() * 18));
     }
     this.addSlot(new Slot(inv, 40, 132, 70).setBackground(InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
-
     // other inventories
     this.addChestSideInventory();
     this.addInventorySlots();
@@ -78,7 +70,6 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
 
   @Override
   public void slotsChanged(Container inventoryIn) {
-
   }
 
   /**
@@ -102,11 +93,14 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
     return slotIn != this.outputSlot && super.canTakeItemForPickAll(stack, slotIn);
   }
 
-  /** Slot to update recipe on change */
-  private static class WorktableSlot extends Slot {
 
+  /**
+   * Slot to update recipe on change
+   */
+  private static class WorktableSlot extends Slot {
     private final TabbedContainerMenu<?> menu;
     private final ModifierWorktableBlockEntity tile;
+
     public WorktableSlot(TabbedContainerMenu<?> menu, ModifierWorktableBlockEntity tile, int index, int xPosition, int yPosition) {
       super(tile, index, xPosition, yPosition);
       this.menu = menu;
@@ -119,5 +113,13 @@ public class ModifierWorktableContainerMenu extends TabbedContainerMenu<Modifier
       super.setChanged();
       menu.updateScreen();
     }
+  }
+
+  public List<Slot> getInputSlots() {
+    return this.inputSlots;
+  }
+
+  public LazyResultSlot getOutputSlot() {
+    return this.outputSlot;
   }
 }

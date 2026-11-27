@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -16,16 +14,15 @@ import slimeknights.tconstruct.library.recipe.modifiers.ModifierSalvage;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.SlotType.SlotCount;
-
 import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.function.Consumer;
-
 import static slimeknights.tconstruct.library.modifiers.ModifierEntry.VALID_LEVEL;
 
-/** Shared logic between normal and incremental modifier recipe builders */
+/**
+ * Shared logic between normal and incremental modifier recipe builders
+ */
 @SuppressWarnings("unchecked")
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class AbstractModifierRecipeBuilder<T extends AbstractModifierRecipeBuilder<T>> extends AbstractRecipeBuilder<T> {
   // shared
   protected final ModifierId result;
@@ -107,12 +104,16 @@ public abstract class AbstractModifierRecipeBuilder<T extends AbstractModifierRe
     return (T) this;
   }
 
-  /** Sets this modifier to only work at a single level */
+  /**
+   * Sets this modifier to only work at a single level
+   */
   public T exactLevel(int level) {
     return setLevelRange(level, level);
   }
 
-  /** Sets this modifier to work on the given range of levels */
+  /**
+   * Sets this modifier to work on the given range of levels
+   */
   public T setLevelRange(int min, int max) {
     setMinLevel(min);
     setMaxLevel(max);
@@ -146,9 +147,7 @@ public abstract class AbstractModifierRecipeBuilder<T extends AbstractModifierRe
     return (T) this;
   }
 
-
   /* Slots */
-
   /**
    * Sets the number of slots required by this recipe
    * @param slotType  Slot type
@@ -162,7 +161,6 @@ public abstract class AbstractModifierRecipeBuilder<T extends AbstractModifierRe
     this.slots = new SlotCount(slotType, slots);
     return (T) this;
   }
-
 
   @Override
   public void save(RecipeOutput consumer) {
@@ -190,8 +188,14 @@ public abstract class AbstractModifierRecipeBuilder<T extends AbstractModifierRe
     return (T) this;
   }
 
-  /** Makes the salvage recipe to save in {@link #saveSalvage(Consumer, Identifier)} */
+  /**
+   * Makes the salvage recipe to save in {@link #saveSalvage(Consumer, Identifier)}
+   */
   protected ModifierSalvage makeSalvage(Identifier id) {
     return new ModifierSalvage(id, tools, maxToolSize, result, VALID_LEVEL.range(minLevel, useSalvageMax ? maxLevel : VALID_LEVEL.max()), Objects.requireNonNull(slots));
+  }
+
+  protected AbstractModifierRecipeBuilder(final ModifierId result) {
+    this.result = result;
   }
 }

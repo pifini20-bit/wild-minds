@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.modules;
 
-import lombok.Getter;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +25,6 @@ import slimeknights.tconstruct.library.tools.capability.TinkerDataKeys;
 import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -42,7 +40,7 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
       if (timeLeft == useDuration) {
         living.playSound(SoundEvents.SPYGLASS_USE, 1.0F, 1.0F);
         if (living.level().isClientSide()) {
-          setZoom(modifier, living, 0.1f);
+          setZoom(modifier, living, 0.1F);
         }
       }
     }
@@ -57,17 +55,16 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
           if (drawTime <= 0) {
             drawTime = 20;
           }
-          float fov = 1 - (0.6f * Math.min(useTime / drawTime, 1));
+          float fov = 1 - (0.6F * Math.min(useTime / drawTime, 1));
           setZoom(modifier, entity, fov);
         }
       }
     }
   };
-
-  /** Loader instance */
+  /**
+   * Loader instance
+   */
   public static final RecordLoadable<ZoomModule> LOADER = new SimpleRecordLoadable<>(new EnumLoadable<>(ZoomModule.class), "style", null, false);
-
-  @Getter
   private final List<ModuleHook<?>> defaultHooks;
 
   @SafeVarargs
@@ -85,10 +82,10 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
     return LOADER;
   }
 
-
   /* Helpers */
-
-  /** Starts spyglass style zooming */
+  /**
+   * Starts spyglass style zooming
+   */
   private static void setZoom(ModifierEntry modifier, LivingEntity living, float amount) {
     TinkerDataCapability.Holder data = TinkerDataCapability.getData(living);
     if (data != null) {
@@ -96,19 +93,21 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
     }
   }
 
-  /** Stops zooming */
+  /**
+   * Stops zooming
+   */
   private static void stopZoom(ModifierEntry modifier, Optional<TinkerDataCapability.Holder> tinkerData) {
     tinkerData.ifPresent(data -> data.computeIfAbsent(TinkerDataKeys.FOV_MODIFIER).remove(modifier.getId().getId()));
   }
 
-  /** Stops zooming */
+  /**
+   * Stops zooming
+   */
   private static void stopZoom(ModifierEntry modifier, LivingEntity entity) {
     stopZoom(modifier, Optional.ofNullable(TinkerDataCapability.getData(entity)));
   }
 
-
   /* Start zooming */
-
   @Override
   public InteractionResult onToolUse(IToolStackView tool, ModifierEntry modifier, Player player, InteractionHand hand, InteractionSource source) {
     if (source == InteractionSource.RIGHT_CLICK) {
@@ -123,14 +122,12 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
     player.playSound(SoundEvents.SPYGLASS_USE, 1.0F, 1.0F);
     if (player.level().isClientSide()) {
       // TODO: consider allowing scope on helmets, is that even useful?
-      setZoom(modifier, player, 0.1f);
+      setZoom(modifier, player, 0.1F);
     }
     return true;
   }
 
-
   /* Zoom properties, only used if zooming starting the interaction */
-
   @Override
   public ItemUseAnimation getUseAction(IToolStackView tool, ModifierEntry modifier) {
     return ModifierUtil.blockWhileCharging(tool, ItemUseAnimation.SPYGLASS);
@@ -141,9 +138,7 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
     return 1200;
   }
 
-
   /* Stop zooming */
-
   @Override
   public void stopInteract(IToolStackView tool, ModifierEntry modifier, Player player, EquipmentSlot slot) {
     player.playSound(SoundEvents.SPYGLASS_STOP_USING, 1.0F, 1.0F);
@@ -168,5 +163,9 @@ public enum ZoomModule implements ModifierModule, GeneralInteractionModifierHook
         stopZoom(modifier, context.getTinkerData());
       }
     }
+  }
+
+  public List<ModuleHook<?>> getDefaultHooks() {
+    return this.defaultHooks;
   }
 }

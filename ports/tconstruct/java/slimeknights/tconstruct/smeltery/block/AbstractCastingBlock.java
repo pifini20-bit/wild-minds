@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.block;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,15 +19,15 @@ import net.minecraft.world.phys.BlockHitResult;
 import slimeknights.mantle.util.BlockEntityHelper;
 import slimeknights.tconstruct.shared.block.TableBlock;
 import slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity;
-
 import javax.annotation.Nullable;
 
 public abstract class AbstractCastingBlock extends TableBlock {
-  /** Property for when the casting block has an item inside */
+  /**
+   * Property for when the casting block has an item inside
+   */
   public static final BooleanProperty HAS_ITEM = BooleanProperty.create("has_item");
-
-  @Getter
   private final boolean requireCast;
+
   protected AbstractCastingBlock(Properties builder, boolean requireCast) {
     super(builder);
     this.requireCast = requireCast;
@@ -98,5 +97,9 @@ public abstract class AbstractCastingBlock extends TableBlock {
   @Override
   protected int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos, Direction direction) {
     return BlockEntityHelper.get(CastingBlockEntity.class, worldIn, pos).map(CastingBlockEntity::getAnalogSignal).orElse(0);
+  }
+
+  public boolean isRequireCast() {
+    return this.requireCast;
   }
 }

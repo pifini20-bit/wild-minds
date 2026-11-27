@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.repairing;
 
-import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -22,18 +21,13 @@ import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import java.util.function.Predicate;
 
 public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModifierRepairRecipe {
   public static final RecordLoadable<ModifierRepairCraftingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), MODIFIER_FIELD, INGREDIENT_FIELD, REPAIR_AMOUNT_FIELD, ModifierRepairCraftingRecipe::new);
   private static final Predicate<ItemStack> TOOLS = stack -> stack.is(TinkerTags.Items.DURABILITY);
-
-  @Getter
   private final ModifierId modifier;
-  @Getter
   private final Ingredient ingredient;
-  @Getter
   private final int repairAmount;
   private final Identifier id;
 
@@ -63,7 +57,6 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
       TConstruct.LOG.error("Recipe repair on {} failed to find items after matching", id);
       return ItemStack.EMPTY;
     }
-
     // scale the repair based on the modifiers
     ToolStack tool = ToolStack.from(inputs.tool());
     float repairAmount = inputs.itemsFound() * this.repairAmount * tool.getModifierLevel(modifier);
@@ -74,10 +67,9 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
         return ItemStack.EMPTY;
       }
     }
-
     // repair the tool
     tool = tool.copy();
-    ToolDamageUtil.repair(tool, (int)repairAmount);
+    ToolDamageUtil.repair(tool, (int) repairAmount);
     return tool.copyStack(inputs.tool(), 1);
   }
 
@@ -99,10 +91,9 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
             break;
           }
         }
-        repairPerItem = (int)repairFloat;
+        repairPerItem = (int) repairFloat;
       }
     }
-
     // step 2: consume as many items as are needed to do the repair
     return OverslimeCraftingTableRecipe.getRemainingItems(inv, ingredient, repairNeeded, repairPerItem);
   }
@@ -114,5 +105,17 @@ public class ModifierRepairCraftingRecipe extends CustomRecipe implements IModif
   @Override
   public RecipeSerializer<? extends CustomRecipe> getSerializer() {
     return TinkerModifiers.craftingModifierRepair.get();
+  }
+
+  public ModifierId getModifier() {
+    return this.modifier;
+  }
+
+  public Ingredient getIngredient() {
+    return this.ingredient;
+  }
+
+  public int getRepairAmount() {
+    return this.repairAmount;
   }
 }

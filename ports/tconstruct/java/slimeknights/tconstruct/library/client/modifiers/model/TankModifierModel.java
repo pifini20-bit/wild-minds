@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.client.modifiers.model;
 
 import com.mojang.math.Transformation;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -14,23 +13,16 @@ import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Model for a tank showing its fluid on the tool */
-@RequiredArgsConstructor
+/**
+ * Model for a tank showing its fluid on the tool
+ */
 public class TankModifierModel implements ModifierModel {
-  public static final RecordLoadable<TankModifierModel> LOADER = RecordLoadable.create(
-    ModifierModel.MATERIAL_LOADABLE.nullableField("partial", m -> m.smallPartial),
-    ModifierModel.MATERIAL_LOADABLE.nullableField("full", m -> m.smallFull),
-    ModifierModel.MATERIAL_LOADABLE.nullableField("partial_large", m -> m.largePartial),
-    ModifierModel.MATERIAL_LOADABLE.nullableField("full_large", m -> m.largeFull),
-    IntLoadable.FROM_ZERO.defaultField("tolerance", 0, false, m -> m.tolerance),
-    TankModifierModel::new);
-
+  public static final RecordLoadable<TankModifierModel> LOADER = RecordLoadable.create(ModifierModel.MATERIAL_LOADABLE.nullableField("partial", m -> m.smallPartial), ModifierModel.MATERIAL_LOADABLE.nullableField("full", m -> m.smallFull), ModifierModel.MATERIAL_LOADABLE.nullableField("partial_large", m -> m.largePartial), ModifierModel.MATERIAL_LOADABLE.nullableField("full_large", m -> m.largeFull), IntLoadable.FROM_ZERO.defaultField("tolerance", 0, false, m -> m.tolerance), TankModifierModel::new);
   @Nullable
   private final Material smallPartial;
   @Nullable
@@ -58,7 +50,9 @@ public class TankModifierModel implements ModifierModel {
     if (largeFull != null) spriteGetter.apply(largeFull);
   }
 
-  private record CacheKey(Fluid fluid, DataComponentPatch tag, boolean partial) {}
+
+  private record CacheKey(Fluid fluid, DataComponentPatch tag, boolean partial) {
+  }
 
   @Nullable
   @Override
@@ -73,7 +67,8 @@ public class TankModifierModel implements ModifierModel {
 
   @Override
   public void addQuads(IToolStackView tool, ModifierEntry modifier, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
-    Material partial, full;
+    Material partial;
+    Material full;
     if (isLarge) {
       partial = largePartial;
       full = largeFull;
@@ -91,5 +86,13 @@ public class TankModifierModel implements ModifierModel {
         }
       }
     }
+  }
+
+  public TankModifierModel(@Nullable final Material smallPartial, @Nullable final Material smallFull, @Nullable final Material largePartial, @Nullable final Material largeFull, final int tolerance) {
+    this.smallPartial = smallPartial;
+    this.smallFull = smallFull;
+    this.largePartial = largePartial;
+    this.largeFull = largeFull;
+    this.tolerance = tolerance;
   }
 }

@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.modules.armor;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -28,22 +26,21 @@ import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.TeleportHelper;
 import slimeknights.tconstruct.shared.TinkerEffects;
-
 import java.util.List;
 
-/** Module for armor to randomly teleport the wearer to prevent damage. */
+/**
+ * Module for armor to randomly teleport the wearer to prevent damage.
+ */
 public record TeleportDodgeModule(IJsonPredicate<LivingEntity> defender, IJsonPredicate<DamageSource> damageSource, LevelingValue chance, LevelingInt cooldown, ModifierCondition<IToolStackView> condition) implements ModifierModule, ModifyDamageModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<TeleportDodgeModule>defaultHooks(ModifierHooks.MODIFY_HURT);
-  public static final RecordLoadable<TeleportDodgeModule> LOADER = RecordLoadable.create(
-    LivingEntityPredicate.LOADER.defaultField("defender", TeleportDodgeModule::defender),
-    DamageSourcePredicate.LOADER.defaultField("damage_source", TeleportDodgeModule::damageSource),
-    LevelingValue.LOADABLE.requiredField("chance", TeleportDodgeModule::chance),
-    LevelingInt.LOADABLE.requiredField("cooldown", TeleportDodgeModule::cooldown),
-    ModifierCondition.TOOL_FIELD, TeleportDodgeModule::new);
+  public static final RecordLoadable<TeleportDodgeModule> LOADER = RecordLoadable.create(LivingEntityPredicate.LOADER.defaultField("defender", TeleportDodgeModule::defender), DamageSourcePredicate.LOADER.defaultField("damage_source", TeleportDodgeModule::damageSource), LevelingValue.LOADABLE.requiredField("chance", TeleportDodgeModule::chance), LevelingInt.LOADABLE.requiredField("cooldown", TeleportDodgeModule::cooldown), ModifierCondition.TOOL_FIELD, TeleportDodgeModule::new);
 
-  /** @apiNote use {@link #builder()} */
+  /**
+   * @apiNote use {@link #builder()}
+   */
   @Internal
-  public TeleportDodgeModule {}
+  public TeleportDodgeModule {
+  }
 
   @Override
   public RecordLoadable<? extends ModifierModule> getLoader() {
@@ -69,7 +66,7 @@ public record TeleportDodgeModule(IJsonPredicate<LivingEntity> defender, IJsonPr
           entity.addEffect(new MobEffectInstance(TinkerEffects.holder(TinkerEffects.enderference), cooldown));
         }
         // damage tool based on how much damage we blocked
-        ToolDamageUtil.damageAnimated(tool, (int)amount, entity, slotType, modifier.getId());
+        ToolDamageUtil.damageAnimated(tool, (int) amount, entity, slotType, modifier.getId());
         // prevent said damage
         return 0;
       }
@@ -77,25 +74,47 @@ public record TeleportDodgeModule(IJsonPredicate<LivingEntity> defender, IJsonPr
     return amount;
   }
 
-
   /* Builder */
-
   public static Builder builder() {
     return new Builder();
   }
 
-  @Setter
-  @Accessors(fluent = true)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingInt.Builder<TeleportDodgeModule> {
     private IJsonPredicate<LivingEntity> defender = LivingEntityPredicate.ANY;
     private IJsonPredicate<DamageSource> damageSource = DamageSourcePredicate.ANY;
     private LevelingValue chance = LevelingValue.ONE;
 
-    private Builder() {}
+    private Builder() {
+    }
 
     @Override
     public TeleportDodgeModule amount(int flat, int eachLevel) {
       return new TeleportDodgeModule(defender, damageSource, chance, new LevelingInt(flat, eachLevel), condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public TeleportDodgeModule.Builder defender(final IJsonPredicate<LivingEntity> defender) {
+      this.defender = defender;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public TeleportDodgeModule.Builder damageSource(final IJsonPredicate<DamageSource> damageSource) {
+      this.damageSource = damageSource;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public TeleportDodgeModule.Builder chance(final LevelingValue chance) {
+      this.chance = chance;
+      return this;
     }
   }
 }

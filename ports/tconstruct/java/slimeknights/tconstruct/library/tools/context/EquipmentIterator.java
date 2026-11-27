@@ -1,13 +1,10 @@
 package slimeknights.tconstruct.library.tools.context;
 
 import com.google.common.collect.AbstractIterator;
-import lombok.Getter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.entity.EquipmentSlot;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.context.EquipmentIterator.EquipmentEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.CheckForNull;
 import java.util.Collections;
 import java.util.List;
@@ -17,7 +14,9 @@ import java.util.List;
  * Effectively is like a merge sort, only instead of sorting the list we compute the values inline.
  */
 public class EquipmentIterator extends AbstractIterator<EquipmentEntry> {
-  /** Creates an iterable over the given tools */
+  /**
+   * Creates an iterable over the given tools
+   */
   public static Iterable<EquipmentEntry> iterable(List<IToolStackView> tools, List<EquipmentSlot> slots) {
     if (tools.size() != slots.size()) {
       throw new IllegalArgumentException("Tools and slots sizes must match");
@@ -40,16 +39,25 @@ public class EquipmentIterator extends AbstractIterator<EquipmentEntry> {
     return () -> new EquipmentIterator(toolEntries);
   }
 
-
-  /** Entry to return during iteration. Values inside the entry are mutated for efficiency */
+  /**
+   * Entry to return during iteration. Values inside the entry are mutated for efficiency
+   */
   protected final EquipmentEntry entry = new EquipmentEntry();
-  /** Tools to iterate */
+  /**
+   * Tools to iterate
+   */
   private final ToolEntry[] tools;
-  /** Last index within each tool modifier list */
+  /**
+   * Last index within each tool modifier list
+   */
   private final int[] lastModifier;
-  /** Index of the last tool considered. If -1, we ran out of data. */
+  /**
+   * Index of the last tool considered. If -1, we ran out of data.
+   */
   private int lastTool = -1;
-  /** Priority of the last modifier that ran */
+  /**
+   * Priority of the last modifier that ran
+   */
   private int lastPriority = Integer.MAX_VALUE;
 
   private EquipmentIterator(ToolEntry[] tools) {
@@ -62,7 +70,9 @@ public class EquipmentIterator extends AbstractIterator<EquipmentEntry> {
     }
   }
 
-  /** Finds which tool has the modifier with the highest priority */
+  /**
+   * Finds which tool has the modifier with the highest priority
+   */
   private void findNextModifier() {
     int max = Integer.MIN_VALUE;
     int index = -1;
@@ -124,7 +134,9 @@ public class EquipmentIterator extends AbstractIterator<EquipmentEntry> {
   }
 
 
-  /** Optimization for when the context has just 1 tool. */
+  /**
+   * Optimization for when the context has just 1 tool.
+   */
   private static class SingleEquipmentIterator extends AbstractIterator<EquipmentEntry> {
     private final EquipmentEntry entry = new EquipmentEntry();
     private final List<ModifierEntry> modifiers;
@@ -152,27 +164,57 @@ public class EquipmentIterator extends AbstractIterator<EquipmentEntry> {
     }
   }
 
-
   /* Helpers */
-
-  /** Entry of a tool and its modifiers */
+  /**
+   * Entry of a tool and its modifiers
+   */
   private record ToolEntry(IToolStackView tool, List<ModifierEntry> modifiers, int size, EquipmentSlot slot) {
-    /** Creates a new instance from the given tool */
+    /**
+     * Creates a new instance from the given tool
+     */
     public static ToolEntry from(IToolStackView tool, EquipmentSlot slot) {
       List<ModifierEntry> modifiers = tool.getModifierList();
       return new ToolEntry(tool, modifiers, modifiers.size(), slot);
     }
   }
 
-  /** Data class containing the current tool and modifier to run hooks */
-  @Accessors(fluent = true)
-  @Getter
+
+  /**
+   * Data class containing the current tool and modifier to run hooks
+   */
   public static class EquipmentEntry {
-    /** Active tool for this iteration */
+    /**
+     * Active tool for this iteration
+     */
     private IToolStackView tool;
-    /** Slot containing the active tool */
+    /**
+     * Slot containing the active tool
+     */
     private EquipmentSlot slot;
-    /** Active modifier */
+    /**
+     * Active modifier
+     */
     private ModifierEntry modifier;
+
+    /**
+     * Active tool for this iteration
+     */
+    public IToolStackView tool() {
+      return this.tool;
+    }
+
+    /**
+     * Slot containing the active tool
+     */
+    public EquipmentSlot slot() {
+      return this.slot;
+    }
+
+    /**
+     * Active modifier
+     */
+    public ModifierEntry modifier() {
+      return this.modifier;
+    }
   }
 }

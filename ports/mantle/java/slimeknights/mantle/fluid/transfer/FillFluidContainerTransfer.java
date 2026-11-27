@@ -6,7 +6,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -23,15 +22,14 @@ import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import java.lang.reflect.Type;
 import java.util.function.Consumer;
 
-/** Fluid transfer info that fills a fluid into an item */
-@RequiredArgsConstructor
+/**
+ * Fluid transfer info that fills a fluid into an item
+ */
 public class FillFluidContainerTransfer implements IFluidContainerTransfer.WithDirection {
   public static final Identifier ID = Mantle.getResource("fill_item");
-
   private final Ingredient input;
   private final ItemOutput result;
   private final FluidIngredient fluid;
@@ -41,16 +39,19 @@ public class FillFluidContainerTransfer implements IFluidContainerTransfer.WithD
     try {
       input.items().forEach(holder -> consumer.accept(holder.value()));
     } catch (UnsupportedOperationException ignored) {
-      // NeoForge may leave tag ingredients unresolved while constructing the sync payload.
-      // Skip those representatives instead of preventing players from joining the world.
     }
+    // NeoForge may leave tag ingredients unresolved while constructing the sync payload.
+    // Skip those representatives instead of preventing players from joining the world.
   }
+
   @Override
   public boolean matches(ItemStack stack, FluidStack fluid) {
     return input.test(stack) && this.fluid.test(fluid);
   }
 
-  /** Gets the output filled with the given fluid */
+  /**
+   * Gets the output filled with the given fluid
+   */
   protected ItemStack getFilled(FluidStack drained) {
     return this.result.get().copy();
   }
@@ -91,6 +92,7 @@ public class FillFluidContainerTransfer implements IFluidContainerTransfer.WithD
    */
   public static final JsonDeserializer<FillFluidContainerTransfer> DESERIALIZER = new Deserializer<>(FillFluidContainerTransfer::new);
 
+
   public record Deserializer<T extends FillFluidContainerTransfer>(TriFunction<Ingredient, ItemOutput, FluidIngredient, T> factory) implements JsonDeserializer<T> {
     @Override
     public T deserialize(JsonElement element, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
@@ -100,5 +102,11 @@ public class FillFluidContainerTransfer implements IFluidContainerTransfer.WithD
       FluidIngredient fluid = FluidIngredient.LOADABLE.getIfPresent(json, "fluid");
       return factory.apply(input, result, fluid);
     }
+  }
+
+  public FillFluidContainerTransfer(final Ingredient input, final ItemOutput result, final FluidIngredient fluid) {
+    this.input = input;
+    this.result = result;
+    this.fluid = fluid;
   }
 }

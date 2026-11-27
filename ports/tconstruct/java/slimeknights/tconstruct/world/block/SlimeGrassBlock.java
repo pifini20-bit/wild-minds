@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.world.block;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,19 +17,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.world.TinkerWorld;
-
 import javax.annotation.Nullable;
 
 public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
-  @Getter
   private final FoliageType foliageType;
+
   public SlimeGrassBlock(Properties properties, FoliageType foliageType) {
     super(properties);
     this.foliageType = foliageType;
   }
 
   /* Bonemeal interactions */
-
   @Override
   public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
     return world.getBlockState(pos.above()).isAir();
@@ -103,7 +100,6 @@ public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
   }
 
   /* Spreading */
-
   @SuppressWarnings("deprecation")
   @Deprecated
   @Override
@@ -111,7 +107,6 @@ public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
     // based on vanilla logic, reimplemented to remove dirt hardcode
     // prevent loading unloaded chunks
     if (!world.isAreaLoaded(pos, 3)) return;
-
     // if this is no longer valid grass, destroy
     if (!isValidPos(state, world, pos)) {
       world.setBlockAndUpdate(pos, getDirtState(state));
@@ -127,7 +122,9 @@ public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
     }
   }
 
-  /** Checks if the position can be slime grass */
+  /**
+   * Checks if the position can be slime grass
+   */
   private static boolean isValidPos(BlockState targetState, LevelReader world, BlockPos pos) {
     BlockPos above = pos.above();
     BlockState aboveState = world.getBlockState(above);
@@ -144,15 +141,15 @@ public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
     return LightEngine.getLightBlockInto(targetState, aboveState, Direction.UP, aboveState.getLightDampening()) < LightEngine.MAX_LEVEL;
   }
 
-  /** Checks if the grass at the given position can spread */
+  /**
+   * Checks if the grass at the given position can spread
+   */
   private static boolean canSpread(BlockState state, LevelReader world, BlockPos pos) {
     BlockPos above = pos.above();
     return isValidPos(state, world, pos) && !world.getFluidState(above).is(FluidTags.WATER);
   }
 
-
   /* Helpers */
-
   /**
    * Gets the dirt state for the given grass state
    * @param grassState  Grass state
@@ -183,5 +180,9 @@ public class SlimeGrassBlock extends SnowyBlock implements BonemealableBlock {
       }
     }
     return null;
+  }
+
+  public FoliageType getFoliageType() {
+    return this.foliageType;
   }
 }

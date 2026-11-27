@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.combat;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,7 +36,6 @@ import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.stat.INumericToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -52,20 +49,22 @@ import java.util.List;
  */
 public record ConditionalPowerModule(IJsonPredicate<LivingEntity> target, IJsonPredicate<LivingEntity> holder, PowerFormula formula, IntRange modifierLevel) implements ModifierModule, ProjectileLaunchModifierHook.NoShooter, ProjectileHitModifierHook, SlingForceModifierHook, ConditionalStatTooltip {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ConditionalPowerModule>defaultHooks(ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_SHOT, ModifierHooks.PROJECTILE_HIT, ModifierHooks.SLING_FORCE, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<ConditionalPowerModule> LOADER = RecordLoadable.create(
-    LivingEntityPredicate.LOADER.defaultField("target", ConditionalPowerModule::target),
-    LivingEntityPredicate.LOADER.defaultField("holder", ConditionalPowerModule::holder),
-    PowerFormula.LOADER.directField(ConditionalPowerModule::formula),
-    ModifierEntry.VALID_LEVEL.defaultField("modifier_level", ConditionalPowerModule::modifierLevel),
-    ConditionalPowerModule::new);
-  /** Projectile persistent data key for the stat multiplier */
+  public static final RecordLoadable<ConditionalPowerModule> LOADER = RecordLoadable.create(LivingEntityPredicate.LOADER.defaultField("target", ConditionalPowerModule::target), LivingEntityPredicate.LOADER.defaultField("holder", ConditionalPowerModule::holder), PowerFormula.LOADER.directField(ConditionalPowerModule::formula), ModifierEntry.VALID_LEVEL.defaultField("modifier_level", ConditionalPowerModule::modifierLevel), ConditionalPowerModule::new);
+  /**
+   * Projectile persistent data key for the stat multiplier
+   */
   private static final Identifier AMMO_MULTIPLIER = ToolStats.PROJECTILE_DAMAGE.getName().withSuffix("_ammo_multiplier");
-  /** Projectile persistent data key for the stat multiplier */
+  /**
+   * Projectile persistent data key for the stat multiplier
+   */
   private static final Identifier BOW_MULTIPLIER = ToolStats.PROJECTILE_DAMAGE.getName().withSuffix("_bow_multiplier");
 
-  /** @apiNote Internal constructor, use {@link #builder()} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder()}
+   */
   @Internal
-  public ConditionalPowerModule {}
+  public ConditionalPowerModule {
+  }
 
   @Override
   public boolean percent() {
@@ -151,18 +150,19 @@ public record ConditionalPowerModule(IJsonPredicate<LivingEntity> target, IJsonP
     return formula.apply(tool.getModifiers(), tool.getPersistentData(), entry, null, null, player, null, 1, tool.getMultiplier(ToolStats.PROJECTILE_DAMAGE));
   }
 
-
   /* Builder */
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Builder class */
-  @Setter
-  @Accessors(fluent = true)
-  public static class Builder extends VariableFormula.Builder<ConditionalPowerModule.Builder,ConditionalPowerModule, PowerVariable> {
+
+  /**
+   * Builder class
+   */
+  public static class Builder extends VariableFormula.Builder<ConditionalPowerModule.Builder, ConditionalPowerModule, PowerVariable> {
     private IJsonPredicate<LivingEntity> target = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
 
@@ -173,6 +173,22 @@ public record ConditionalPowerModule(IJsonPredicate<LivingEntity> target, IJsonP
     @Override
     protected ConditionalPowerModule build(ModifierFormula formula) {
       return new ConditionalPowerModule(target, holder, new PowerFormula(formula, variables, percent), condition.modifierLevel());
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ConditionalPowerModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ConditionalPowerModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
     }
   }
 }

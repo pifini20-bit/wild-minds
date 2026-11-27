@@ -1,6 +1,5 @@
 package slimeknights.mantle.client.screen;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -45,8 +44,8 @@ public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends 
 		graphics.blit(RenderPipelines.GUI_TEXTURED, this.background, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
-	@RequiredArgsConstructor(staticName = "of")
-	public static class Factory<T extends AbstractContainerMenu> implements ScreenConstructor<T,BackgroundContainerScreen<T>> {
+
+	public static class Factory<T extends AbstractContainerMenu> implements ScreenConstructor<T, BackgroundContainerScreen<T>> {
 		private final Identifier background;
 		private final int height;
 
@@ -59,9 +58,18 @@ public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends 
 			return of(Identifier.fromNamespaceAndPath(name.getNamespace(), String.format("textures/gui/%s.png", name.getPath())), height);
 		}
 
-    @Override
-    public BackgroundContainerScreen<T> create(T menu, Inventory inventory, Component title) {
-      return new BackgroundContainerScreen<>(menu, inventory, title, height, background);
-    }
+		@Override
+		public BackgroundContainerScreen<T> create(T menu, Inventory inventory, Component title) {
+			return new BackgroundContainerScreen<>(menu, inventory, title, height, background);
+		}
+
+		private Factory(final Identifier background, final int height) {
+			this.background = background;
+			this.height = height;
+		}
+
+		public static <T extends AbstractContainerMenu> BackgroundContainerScreen.Factory<T> of(final Identifier background, final int height) {
+			return new BackgroundContainerScreen.Factory<T>(background, height);
+		}
 	}
 }

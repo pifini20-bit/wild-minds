@@ -6,7 +6,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonSyntaxException;
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import slimeknights.mantle.data.listener.MergingJsonDataLoader;
@@ -18,7 +17,6 @@ import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.library.utils.IdentifierGsonAdapter;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -41,23 +39,21 @@ import java.util.stream.Collectors;
  * The location inside datapacks is "materials/traits".
  * So if your mods name is "foobar", the location for your mads material stats is "data/foobar/materials/traits".
  */
-@Log4j2
 public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.Builder> {
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(MaterialTraitsManager.class);
   public static final String FOLDER = "tinkering/materials/traits";
-  public static final Gson GSON = (new GsonBuilder())
-    .registerTypeAdapter(Identifier.class, IdentifierGsonAdapter.INSTANCE)
-    .registerTypeAdapter(ModifierEntry.class, ModifierEntry.OPTIONAL_LOADABLE)
-    .setPrettyPrinting()
-    .disableHtmlEscaping()
-    .create();
-
-  /** Runnable to run after loading traits */
+  public static final Gson GSON = (new GsonBuilder()).registerTypeAdapter(Identifier.class, IdentifierGsonAdapter.INSTANCE).registerTypeAdapter(ModifierEntry.class, ModifierEntry.OPTIONAL_LOADABLE).setPrettyPrinting().disableHtmlEscaping().create();
+  /**
+   * Runnable to run after loading traits
+   */
   private final Runnable onLoaded;
-
-  /** Map of fallback stat ID to use if the stat ID lacks traits */
+  /**
+   * Map of fallback stat ID to use if the stat ID lacks traits
+   */
   private final Map<MaterialStatsId, MaterialStatsId> statTypeFallbacks = new HashMap<>();
-
-  /** Map of material ID to all relevant trait data */
+  /**
+   * Map of material ID to all relevant trait data
+   */
   @VisibleForTesting
   protected Map<MaterialId, MaterialTraits> materialTraits = Collections.emptyMap();
 
@@ -68,7 +64,8 @@ public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.
 
   @VisibleForTesting
   MaterialTraitsManager() {
-    this(() -> {});
+    this(() -> {
+    });
   }
 
   /**
@@ -126,7 +123,7 @@ public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.
    * Updates the traits from the server
    * @param materialToTraits  Traits map
    */
-  public void updateFromServer(Map<MaterialId,MaterialTraits> materialToTraits) {
+  public void updateFromServer(Map<MaterialId, MaterialTraits> materialToTraits) {
     this.materialTraits = materialToTraits;
     onLoaded.run();
   }
@@ -135,24 +132,18 @@ public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.
   protected void parse(MaterialTraits.Builder builder, Identifier id, JsonElement element) throws JsonSyntaxException {
     MaterialTraitsJson json = GSON.fromJson(element, MaterialTraitsJson.class);
     builder.setDefaultTraits(json.getDefaultTraits());
-    for (Entry<MaterialStatsId,List<ModifierEntry>> entry : json.getPerStat().entrySet()) {
+    for (Entry<MaterialStatsId, List<ModifierEntry>> entry : json.getPerStat().entrySet()) {
       builder.setTraits(entry.getKey(), entry.getValue());
     }
   }
 
   @Override
-  protected void finishLoad(Map<Identifier,MaterialTraits.Builder> map, ResourceManager manager) {
-    ImmutableMap.Builder<MaterialId,MaterialTraits> builder = ImmutableMap.builder();
+  protected void finishLoad(Map<Identifier, MaterialTraits.Builder> map, ResourceManager manager) {
+    ImmutableMap.Builder<MaterialId, MaterialTraits> builder = ImmutableMap.builder();
     map.entrySet().stream().sorted(Entry.comparingByKey(java.util.Comparator.comparing(Object::toString))).forEach(entry -> {
       MaterialTraits traits = entry.getValue().build(statTypeFallbacks);
       builder.put(new MaterialId(entry.getKey()), traits);
-      log.debug("Loaded traits for material '{}': \n\tDefault - {}{}",
-                entry.getKey(),
-                Arrays.toString(traits.getDefaultTraits().toArray()),
-                Util.toIndentedStringList(traits.getTraitsPerStats().entrySet().stream()
-                  .sorted(Entry.comparingByKey(java.util.Comparator.comparing(Object::toString)))
-                  .map(entry2 -> String.format("%s - %s", entry2.getKey(), Arrays.toString(entry2.getValue().toArray())))
-                  .collect(Collectors.toList())));
+      log.debug("Loaded traits for material \'{}\': \n\tDefault - {}{}", entry.getKey(), Arrays.toString(traits.getDefaultTraits().toArray()), Util.toIndentedStringList(traits.getTraitsPerStats().entrySet().stream().sorted(Entry.comparingByKey(java.util.Comparator.comparing(Object::toString))).map(entry2 -> String.format("%s - %s", entry2.getKey(), Arrays.toString(entry2.getValue().toArray()))).collect(Collectors.toList())));
     });
     materialTraits = builder.build();
     onLoaded.run();
@@ -162,8 +153,6 @@ public class MaterialTraitsManager extends MergingJsonDataLoader<MaterialTraits.
   public void onResourceManagerReload(ResourceManager manager) {
     long time = System.nanoTime();
     super.onResourceManagerReload(manager);
-    log.info("{} traits loaded for {} materials in {} ms",
-             materialTraits.values().stream().mapToInt(traits -> traits.getTraitsPerStats().size() + (traits.getDefaultTraits().isEmpty() ? 0 : 1)).sum(),
-             materialTraits.size(), (System.nanoTime() - time) / 1000000f);
+    log.info("{} traits loaded for {} materials in {} ms", materialTraits.values().stream().mapToInt(traits -> traits.getTraitsPerStats().size() + (traits.getDefaultTraits().isEmpty() ? 0 : 1)).sum(), materialTraits.size(), (System.nanoTime() - time) / 1000000.0F);
   }
 }

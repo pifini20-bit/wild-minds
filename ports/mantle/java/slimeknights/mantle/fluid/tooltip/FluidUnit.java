@@ -1,18 +1,14 @@
 package slimeknights.mantle.fluid.tooltip;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-
 import java.util.List;
-
+// needed in GSON
 /**
  * Single entry for text options
  */
-@SuppressWarnings("ClassCanBeRecord") // needed in GSON
-@RequiredArgsConstructor
+@SuppressWarnings("ClassCanBeRecord")
 public class FluidUnit {
-
   private final String key;
   private final int needed;
 
@@ -26,5 +22,10 @@ public class FluidUnit {
       tooltip.add(Component.translatable(key, full).withStyle(ChatFormatting.GRAY));
     }
     return amount % needed;
+  }
+
+  public FluidUnit(final String key, final int needed) {
+    this.key = key;
+    this.needed = needed;
   }
 }

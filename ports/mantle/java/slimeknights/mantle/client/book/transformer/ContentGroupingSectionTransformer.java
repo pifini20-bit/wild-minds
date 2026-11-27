@@ -1,7 +1,6 @@
 package slimeknights.mantle.client.book.transformer;
 
 import com.google.common.collect.Lists;
-import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.Mantle;
@@ -12,7 +11,6 @@ import slimeknights.mantle.client.book.data.content.ContentListing;
 import slimeknights.mantle.client.book.data.content.ContentPadding.ContentRightPadding;
 import slimeknights.mantle.client.screen.book.BookScreen;
 import slimeknights.mantle.client.screen.book.TextDataRenderer;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,9 +20,9 @@ import java.util.List;
  */
 public class ContentGroupingSectionTransformer extends SectionTransformer {
   private static final Identifier INDEX_EXTRA_DATA = Mantle.getResource("index");
-
   private final Boolean largeTitle;
   private final Boolean centerTitle;
+
   public ContentGroupingSectionTransformer(String sectionName, @Nullable Boolean largeTitle, @Nullable Boolean centerTitle) {
     super(sectionName);
     this.largeTitle = largeTitle;
@@ -43,11 +41,9 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
     if (book.strings.containsKey(subtextKey)) {
       subText = book.translate(subtextKey);
     }
-
     // start building the listing
     GroupingBuilder builder = new GroupingBuilder(data, title, subText, largeTitle, centerTitle);
     data.pages.removeIf(sectionPage -> !processPage(book, builder, sectionPage));
-
     // create pages for each listing if any exist
     if (builder.hasEntries()) {
       // add padding page to keep indexes stretching over two pages together
@@ -68,7 +64,6 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
           newPages.add(padding);
         }
       }
-
       // add a page for each finished listing
       for (ContentListing listing : finishedListings) {
         PageData listingPage = new PageData(true);
@@ -84,7 +79,9 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
     }
   }
 
-  /** Overridable method to process a single page */
+  /**
+   * Overridable method to process a single page
+   */
   protected boolean processPage(BookData book, GroupingBuilder builder, PageData page) {
     if (!IndexTransformer.isPageHidden(page) && !page.name.equals("hidden")) {
       builder.addPage(page.getTitle(), page);
@@ -92,22 +89,35 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
     return true;
   }
 
-  /** Builder to create a all content listing pages */
+
+  /**
+   * Builder to create a all content listing pages
+   */
   public static class GroupingBuilder {
     private static final int COLUMN_WIDTH = BookScreen.PAGE_WIDTH / 3;
-
-    /** Section containing this grouping */
+    /**
+     * Section containing this grouping
+     */
     private final SectionData section;
-    /** Number of columns on the page, makes a new page if its 3 */
+    /**
+     * Number of columns on the page, makes a new page if its 3
+     */
     private int columns = 1;
-    /** Number of entries in the current column, when too big a new column starts */
+    /**
+     * Number of entries in the current column, when too big a new column starts
+     */
     private int entriesInColumn = 0;
-    /** Max number of entries in a column */
+    /**
+     * Max number of entries in a column
+     */
     private int maxInColumn;
-    /** Listing that is currently being built */
+    /**
+     * Listing that is currently being built
+     */
     private ContentListing currentListing = new ContentListing();
-    /** All listings to include in the book */
-    @Getter
+    /**
+     * All listings to include in the book
+     */
     private final List<ContentListing> finishedListings = Lists.newArrayList(currentListing);
 
     public GroupingBuilder(SectionData section, @Nullable String title, @Nullable String subText, @Nullable Boolean largeTitle, @Nullable Boolean centerTitle) {
@@ -119,12 +129,16 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
       maxInColumn = currentListing.getEntriesInColumn(section);
     }
 
-    /** If true, entries were added */
+    /**
+     * If true, entries were added
+     */
     public boolean hasEntries() {
       return entriesInColumn > 0; // should be sufficient, only 0 when nothing is added
     }
 
-    /** Gets the number of entries needed to represent the given text. */
+    /**
+     * Gets the number of entries needed to represent the given text.
+     */
     private int entryCount(String text, boolean bold) {
       if (bold) {
         return TextDataRenderer.getLinesForString(text, ChatFormatting.BOLD.toString(), COLUMN_WIDTH, "", section.parent.fontRenderer);
@@ -133,7 +147,9 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
       }
     }
 
-    /** Starts a new column */
+    /**
+     * Starts a new column
+     */
     private void startNewColumn(boolean forceBreak) {
       // already have 3 columns? start a new one
       if (columns == 3) {
@@ -155,19 +171,22 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
       entriesInColumn = 0;
     }
 
-    /** Adds a group to this listing */
+    /**
+     * Adds a group to this listing
+     */
     public void addGroup(String name, @Nullable PageData data) {
       // if a group already exists, start a new column
       if (entriesInColumn != 0) {
         startNewColumn(true);
       }
-
       // add the title entry to the column
       entriesInColumn += entryCount(name, true);
       currentListing.addEntry(name, data, true);
     }
 
-    /** Adds a page to the current group in the listing */
+    /**
+     * Adds a page to the current group in the listing
+     */
     public void addPage(String name, PageData data) {
       int needed = entryCount(name, false);
       // if no space for the number of entries we want to add, start the next column
@@ -177,6 +196,13 @@ public class ContentGroupingSectionTransformer extends SectionTransformer {
       }
       entriesInColumn += needed;
       currentListing.addEntry(name, data, false);
+    }
+
+    /**
+     * All listings to include in the book
+     */
+    public List<ContentListing> getFinishedListings() {
+      return this.finishedListings;
     }
   }
 }

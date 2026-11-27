@@ -1,9 +1,7 @@
 package slimeknights.mantle.registration.adapter;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.fml.ModLoadingContext;
-
 import java.util.function.BiConsumer;
 
 /**
@@ -12,7 +10,6 @@ import java.util.function.BiConsumer;
  * There also is a convenience variant for items and itemblocks, see {@link ItemRegistryAdapter}.
  */
 @SuppressWarnings("WeakerAccess")
-@RequiredArgsConstructor
 public class RegistryAdapter<T> {
   private final BiConsumer<Identifier, T> register;
   private final String modId;
@@ -64,5 +61,10 @@ public class RegistryAdapter<T> {
   public <I extends T> I register(I entry, Identifier location) {
     register.accept(location, entry);
     return entry;
+  }
+
+  public RegistryAdapter(final BiConsumer<Identifier, T> register, final String modId) {
+    this.register = register;
+    this.modId = modId;
   }
 }

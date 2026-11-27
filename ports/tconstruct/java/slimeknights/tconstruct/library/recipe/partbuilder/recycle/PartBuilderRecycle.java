@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.recipe.partbuilder.recycle;
 
 import net.minecraft.core.RegistryAccess;
-
-import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -27,41 +25,43 @@ import slimeknights.tconstruct.library.recipe.partbuilder.IPartBuilderRecipe;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Stream;
-
 import static slimeknights.tconstruct.tables.recipe.PartBuilderToolRecycle.NO_MODIFIERS;
 
-/** Recipe for recycling a vanilla tool or a tinkers tool with no materials in the part builder */
+/**
+ * Recipe for recycling a vanilla tool or a tinkers tool with no materials in the part builder
+ */
 public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<DisplayPartRecipe> {
-  /** Title for the screen */
+  /**
+   * Title for the screen
+   */
   private static final Component RECYCLING = TConstruct.makeTranslation("recipe", "recycling");
-  /** General instructions for recycling */
+  /**
+   * General instructions for recycling
+   */
   private static final List<Component> INSTRUCTIONS = List.of(TConstruct.makeTranslation("recipe", "recycling.info"));
-  /** Error when durability is too low */
+  /**
+   * Error when durability is too low
+   */
   private static final List<Component> NOT_ENOUGH_DURABILITY = List.of(TConstruct.makeTranslation("recipe", "recycling.not_enough_durability").withStyle(ChatFormatting.RED));
-  /** Error for trying to recycle a tool with enchantments */
+  /**
+   * Error for trying to recycle a tool with enchantments
+   */
   private static final List<Component> NO_ENCHANTMENTS = List.of(TConstruct.makeTranslation("recipe", "recycling.no_enchantments").withStyle(ChatFormatting.RED));
-
-  /** Loader instance */
-  public static final RecordLoadable<PartBuilderRecycle> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("tool", r -> r.tool),
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("pattern", r -> r.pattern),
-    Pattern.PARSER.mapWithValues(ItemOutput.Loadable.REQUIRED_STACK).requiredField("results", r -> r.results),
-    PartBuilderRecycle::new);
-
-  @Getter
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<PartBuilderRecycle> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), IngredientLoadable.DISALLOW_EMPTY.requiredField("tool", r -> r.tool), IngredientLoadable.DISALLOW_EMPTY.requiredField("pattern", r -> r.pattern), Pattern.PARSER.mapWithValues(ItemOutput.Loadable.REQUIRED_STACK).requiredField("results", r -> r.results), PartBuilderRecycle::new);
   private final Identifier id;
   private final Ingredient tool;
   private final Ingredient pattern;
-  private final Map<Pattern,ItemOutput> results;
+  private final Map<Pattern, ItemOutput> results;
   private final int resultCount;
 
-  public PartBuilderRecycle(Identifier id, Ingredient tool, Ingredient pattern, Map<Pattern,ItemOutput> results) {
+  public PartBuilderRecycle(Identifier id, Ingredient tool, Ingredient pattern, Map<Pattern, ItemOutput> results) {
     this.id = id;
     this.tool = tool;
     this.pattern = pattern;
@@ -89,7 +89,9 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<Disp
     return pattern.test(inv.getPatternStack()) && tool.test(inv.getStack());
   }
 
-  /** Scales the amount based on the tack damage */
+  /**
+   * Scales the amount based on the tack damage
+   */
   private static int getAmount(ItemStack stack, int max) {
     int maxDamage = stack.getMaxDamage();
     if (maxDamage == 0) {
@@ -101,8 +103,7 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<Disp
   @Override
   public boolean matches(IPartBuilderContainer inv, Level level) {
     ItemStack stack = inv.getStack();
-    return partialMatch(inv) && getAmount(stack, resultCount) > 0
-      && (stack.is(TinkerTags.Items.MODIFIABLE) ? !ModifierUtil.hasUpgrades(stack) : !stack.isEnchanted());
+    return partialMatch(inv) && getAmount(stack, resultCount) > 0 && (stack.is(TinkerTags.Items.MODIFIABLE) ? !ModifierUtil.hasUpgrades(stack) : !stack.isEnchanted());
   }
 
   @Override
@@ -135,14 +136,14 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<Disp
     return ItemStack.EMPTY;
   }
 
-  /** All possible extra results, without consuming RNG while a recipe viewer builds its pages. */
+  /**
+   * All possible extra results, without consuming RNG while a recipe viewer builds its pages.
+   */
   public List<ItemStack> getDisplayLeftovers(IPartBuilderContainer inv, Pattern pattern) {
     ItemOutput selected = results.get(pattern);
     int remaining = getAmount(inv.getStack(), resultCount) - (selected == null ? 0 : selected.getCount());
     if (remaining <= 0 || results.size() <= 1) return List.of();
-    return results.entrySet().stream().filter(entry -> !entry.getKey().equals(pattern))
-      .map(entry -> entry.getValue().get().copyWithCount(Math.min(remaining, entry.getValue().getCount())))
-      .filter(stack -> !stack.isEmpty()).toList();
+    return results.entrySet().stream().filter(entry -> !entry.getKey().equals(pattern)).map(entry -> entry.getValue().get().copyWithCount(Math.min(remaining, entry.getValue().getCount()))).filter(stack -> !stack.isEmpty()).toList();
   }
 
   @Override
@@ -150,17 +151,13 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<Disp
     return TinkerTables.partBuilderDamageableRecycling.get();
   }
 
-
   /* Unused */
-
   @Override
   public int getCost() {
     return 0;
-  }
-
+  }
 
   /* Display */
-
   @Nullable
   @Override
   public Component getTitle() {
@@ -183,7 +180,6 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<Disp
     return INSTRUCTIONS;
   }
 
-
   /* JEI */
   private List<DisplayPartRecipe> displayRecipes;
   private long displayRevision = -1;
@@ -197,9 +193,12 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<Disp
     if (displayRecipes == null) {
       List<ItemStack> patternItems = MaterialRecipeCache.getDisplayItems(pattern);
       List<ItemStack> toolItems = MaterialRecipeCache.getDisplayItems(tool);
-      displayRecipes = results.entrySet().stream()
-        .map(entry -> new DisplayPartRecipe(id, MaterialVariant.UNKNOWN, entry.getKey(), patternItems, 0, toolItems, List.of(entry.getValue().get()))).toList();
+      displayRecipes = results.entrySet().stream().map(entry -> new DisplayPartRecipe(id, MaterialVariant.UNKNOWN, entry.getKey(), patternItems, 0, toolItems, List.of(entry.getValue().get()))).toList();
     }
     return displayRecipes;
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

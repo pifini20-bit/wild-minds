@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.menu;
 
-import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -23,20 +22,19 @@ import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInvento
 import slimeknights.tconstruct.smeltery.block.entity.module.MultitankFuelModule;
 import slimeknights.tconstruct.smeltery.block.entity.tank.SmelteryTank;
 import slimeknights.tconstruct.tables.menu.module.SideInventoryContainer;
-
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 public class HeatingStructureContainerMenu extends TriggeringMultiModuleContainerMenu<HeatingStructureBlockEntity> implements TransferDirectionSupplier {
-  /** List of directions to consider. Not using values() as we want to ensure future potential reverse direction is not used. */
-  private static final TransferDirection[] TRANSFER_DIRECTIONS = { TransferDirection.AUTO, TransferDirection.EMPTY_ITEM, TransferDirection.FILL_ITEM };
-  @Getter
+  /**
+   * List of directions to consider. Not using values() as we want to ensure future potential reverse direction is not used.
+   */
+  private static final TransferDirection[] TRANSFER_DIRECTIONS = {TransferDirection.AUTO, TransferDirection.EMPTY_ITEM, TransferDirection.FILL_ITEM};
   private final SideInventoryContainer<HeatingStructureBlockEntity> sideInventory;
-  @Getter
   private final Container bucketContainer;
-  @Getter
   private TransferDirection transferDirection = TransferDirection.AUTO;
   private final Slot bucketResultSlot;
+
   public HeatingStructureContainerMenu(int id, @Nullable Inventory inv, @Nullable HeatingStructureBlockEntity structure) {
     super(TinkerSmeltery.smelteryContainer.get(), id, inv, structure);
     bucketContainer = new SimpleContainer(2);
@@ -50,13 +48,11 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
         addSlot(new BucketSlot(bucketContainer, 0, 125, 46));
         bucketResultSlot = addSlot(new ResultSlot(bucketContainer, 1, 125, 104));
       }
-
       // can hold 7 in a column, so try to fill the first column first
       // cap to 4 columns
       MeltingModuleInventory inventory = structure.getMeltingInventory();
       sideInventory = new SideInventoryContainer<>(TinkerSmeltery.smelteryContainer.get(), id, inv, structure, 0, 0, calcColumns(inventory.getSlots()));
       addSubContainer(sideInventory, true);
-
       Consumer<DataSlot> referenceConsumer = this::addDataSlot;
       ValidZeroDataSlot.trackIntArray(referenceConsumer, structure.getFuelModule());
       inventory.trackInts(array -> ValidZeroDataSlot.trackIntArray(referenceConsumer, array));
@@ -85,7 +81,9 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     return 138;
   }
 
-  /** Updates the bucket inventory */
+  /**
+   * Updates the bucket inventory
+   */
   private void updateBucket(Player player) {
     // changing mode means we might have an update
     if (!player.level().isClientSide() && tile != null) {
@@ -159,7 +157,6 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
         return true;
       }
     }
-
     return false;
   }
 
@@ -186,7 +183,10 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     return Math.max(1, Math.min(4, (slots + 6) / 7));
   }
 
-  /** Filtered slot instance, used on both sides to prevent placing non-fluid containers in the bucket slot */
+
+  /**
+   * Filtered slot instance, used on both sides to prevent placing non-fluid containers in the bucket slot
+   */
   public static class BucketSlot extends Slot {
     public BucketSlot(Container pContainer, int pSlot, int pX, int pY) {
       super(pContainer, pSlot, pX, pY);
@@ -198,11 +198,15 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     }
   }
 
-  /** Bucket input slot - used serverside only to handle draining the bucket when placed in the slot */
+
+  /**
+   * Bucket input slot - used serverside only to handle draining the bucket when placed in the slot
+   */
   public static class BucketInputSlot extends BucketSlot {
     private final IFluidHandler tank;
     private final TransferDirectionSupplier directionSupplier;
     private final Player player;
+
     public BucketInputSlot(Container pContainer, int pX, int pY, IFluidHandler tank, TransferDirectionSupplier directionSupplier, Player player) {
       super(pContainer, 0, pX, pY);
       this.tank = tank;
@@ -223,7 +227,10 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     }
   }
 
-  /** Result slot - used both sides to disallow placing items in the result */
+
+  /**
+   * Result slot - used both sides to disallow placing items in the result
+   */
   public static class ResultSlot extends Slot {
     public ResultSlot(Container pContainer, int pSlot, int pX, int pY) {
       super(pContainer, pSlot, pX, pY);
@@ -235,11 +242,15 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
     }
   }
 
-  /** Bucket result slot - used serverside to trigger fluid transfer when the slot is emptied */
+
+  /**
+   * Bucket result slot - used serverside to trigger fluid transfer when the slot is emptied
+   */
   public static class BucketResultSlot extends ResultSlot {
     private final IFluidHandler tank;
     private final TransferDirectionSupplier directionSupplier;
     private final Player player;
+
     public BucketResultSlot(Container pContainer, int pX, int pY, IFluidHandler tank, TransferDirectionSupplier directionSupplier, Player player) {
       super(pContainer, 1, pX, pY);
       this.tank = tank;
@@ -262,5 +273,17 @@ public class HeatingStructureContainerMenu extends TriggeringMultiModuleContaine
       }
       super.set(stack);
     }
+  }
+
+  public SideInventoryContainer<HeatingStructureBlockEntity> getSideInventory() {
+    return this.sideInventory;
+  }
+
+  public Container getBucketContainer() {
+    return this.bucketContainer;
+  }
+
+  public TransferDirection getTransferDirection() {
+    return this.transferDirection;
   }
 }

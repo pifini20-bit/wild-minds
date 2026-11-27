@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.network;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,14 +11,12 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity;
 import slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu;
 
-/** Packet to send to the server to update the name in the UI */
-@RequiredArgsConstructor
+/**
+ * Packet to send to the server to update the name in the UI
+ */
 public class TinkerStationRenamePacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<TinkerStationRenamePacket> TYPE = new Type<>(TConstruct.getResource("tinker_station_rename"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, TinkerStationRenamePacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    TinkerStationRenamePacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, TinkerStationRenamePacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), TinkerStationRenamePacket::new);
   private final String name;
 
   public TinkerStationRenamePacket(RegistryFriendlyByteBuf buf) {
@@ -45,5 +42,9 @@ public class TinkerStationRenamePacket implements IThreadsafePacket, CustomPacke
         station.getTile().setItemName(name);
       }
     }
+  }
+
+  public TinkerStationRenamePacket(final String name) {
+    this.name = name;
   }
 }

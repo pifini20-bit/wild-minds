@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.entity;
 
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -57,33 +56,44 @@ import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.data.ModifierIds;
 import slimeknights.tconstruct.tools.modifiers.effect.MagneticEffect;
-
 import javax.annotation.Nullable;
 
-/** Based on {@link net.minecraft.world.entity.projectile.ThrownTrident} for throwing a modifiable weapon. */
+/**
+ * Based on {@link net.minecraft.world.entity.projectile.ThrownTrident} for throwing a modifiable weapon.
+ */
 public class ThrownTool extends ThrownTrident implements ToolProjectile {
-  /** Key to sync the stack to the client */
+  /**
+   * Key to sync the stack to the client
+   */
   protected static final EntityDataAccessor<ItemStack> STACK = SynchedEntityData.defineId(ThrownTool.class, EntityDataSerializers.ITEM_STACK);
-  /** Movement speed in water */
+  /**
+   * Movement speed in water
+   */
   protected static final EntityDataAccessor<Float> WATER_INERTIA = SynchedEntityData.defineId(ThrownTool.class, EntityDataSerializers.FLOAT);
-  /** Foil state, replacing the private vanilla trident data accessor. */
+  /**
+   * Foil state, replacing the private vanilla trident data accessor.
+   */
   private static final EntityDataAccessor<Boolean> FOIL_DATA = SynchedEntityData.defineId(ThrownTool.class, EntityDataSerializers.BOOLEAN);
-  /** Volatile integer key for the loyalty level */
+  /**
+   * Volatile integer key for the loyalty level
+   */
   public static final Identifier LOYALTY = TConstruct.getResource("loyalty");
-  /** Volatile integer key for the magnet level */
+  /**
+   * Volatile integer key for the magnet level
+   */
   public static final Identifier MAGNET = TConstruct.getResource("magnet");
-
   @Nullable
   private IToolStackView tool = null;
   private float charge = 1;
   private float multiplier = 1;
   private boolean noDespawn = false;
   private int magnet = 0;
-  @Setter
   private int originalSlot = -1;
   private boolean hitBlock = false;
   private int customLife = 0;
-  /** Tasks queued by modifiers */
+  /**
+   * Tasks queued by modifiers
+   */
   private Schedule tasks = Schedule.EMPTY;
 
   public ThrownTool(EntityType<? extends ThrownTrident> type, Level level) {
@@ -111,7 +121,9 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     return this.getPickupItemStackOrigin();
   }
 
-  /** Sets any relevant properties from the stack */
+  /**
+   * Sets any relevant properties from the stack
+   */
   private void updateFromStack() {
     // Snapshot. The held stack can be shrunk after throw, and entity data must keep its own copy.
     ItemStack thrown = getThrownStack();
@@ -128,7 +140,9 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     }
   }
 
-  /** Returning level on the thrown tool. Volatile data and the modifier level should match; use whichever is higher. */
+  /**
+   * Returning level on the thrown tool. Volatile data and the modifier level should match; use whichever is higher.
+   */
   private static int loyaltyLevel(ItemStack stack) {
     int loyalty = ModifierUtil.getVolatileInt(stack, LOYALTY);
     if (!stack.isEmpty() && stack.getItem() instanceof ModifiableItem) {
@@ -137,7 +151,9 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     return Math.min(Math.max(loyalty, 0), 127);
   }
 
-  /** Called after {@link #shoot(double, double, double, float, float)} but before the first tick of hte projectile to do final setup. */
+  /**
+   * Called after {@link #shoot(double, double, double, float, float)} but before the first tick of hte projectile to do final setup.
+   */
   public void onRelease(LivingEntity entity, ModDataNBT arrowData) {
     IToolStackView tool = getTool();
     for (ModifierEntry entry : tool.getModifierList()) {
@@ -164,9 +180,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     return ToolNameHook.getName(tool.getDefinition(), getThrownStack(), tool);
   }
 
-
   /* Despawn */
-
   @Override
   public void tickDespawn() {
     // if no pickup, despawn in 1 minute
@@ -175,8 +189,9 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
       if (customLife >= 1200) {
         this.discard();
       }
-      // if its worldbound or loyalty, don't despawn
-    } else if (!noDespawn && this.entityData.get(ID_LOYALTY) == 0) {
+    } else 
+    // if its worldbound or loyalty, don't despawn
+    if (!noDespawn && this.entityData.get(ID_LOYALTY) == 0) {
       // otherwise despawn in 5 minutes like a normal item. Like seriously mojang, why does your rare enchanted trident despawn in 1 minute?
       this.customLife += 1;
       if (this.customLife >= 6000) {
@@ -200,10 +215,10 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     }
   }
 
-
   /* Combat */
-
-  /** Gets the tool instance, ensuring its created */
+  /**
+   * Gets the tool instance, ensuring its created
+   */
   private IToolStackView getTool() {
     if (tool == null) {
       tool = ToolStack.from(getThrownStack());
@@ -226,12 +241,10 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     }
     // ThrownTrident#tick runs the loyalty return from ID_LOYALTY and the inherited dealtDamage flag (see updateFromStack).
     super.tick();
-
     // magnet
     if (magnet > 0) {
-      MagneticEffect.applyVelocity(level(), position(), magnet - 1, ItemEntity.class, 3, 0.05f, 32);
+      MagneticEffect.applyVelocity(level(), position(), magnet - 1, ItemEntity.class, 3, 0.05F, 32);
     }
-
     // check if any tasks are ready
     if (!tasks.isEmpty() && !getThrownStack().isEmpty()) {
       ScheduledProjectileTaskModifierHook.checkSchedule(getTool(), getThrownStack(), this, null, tasks);
@@ -241,11 +254,9 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
   @Override
   protected void onHitEntity(EntityHitResult pResult) {
     this.dealtDamage = true;
-
     // need a living entity to run our attack hooks, just do nothing if we lack an owner
     if (!getThrownStack().isEmpty() && this.getOwner() instanceof LivingEntity owner) {
       Entity target = pResult.getEntity();
-
       IToolStackView tool = getTool();
       if (ToolAttackUtil.canPerformAttack(tool) && ToolAttackUtil.isAttackable(owner, target)) {
         // if the tool is blunted, don't deal damage and instead go squeak
@@ -267,25 +278,22 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
               this.doPostHurtEffects(living);
             }
           }
-
           // restore held item
           if (notSelf) {
             owner.setItemInHand(InteractionHand.OFF_HAND, offhand);
           }
-
           // cancel post hit logic if it hit an enderman with no enderference
           if (!TinkerEffects.canHitWithProjectile(context.getLivingTarget())) {
             return;
           }
         }
       }
-
       // back off from the target
       this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
       if (!level().isClientSide()) {
         // play sound
         if (tool.getModifiers().getLevel(ModifierIds.channeling) == 0) {
-          this.playSound(tool.isBroken() ? SoundEvents.ITEM_BREAK.value() : SoundEvents.TRIDENT_HIT, 1.0f, 1.0f);
+          this.playSound(tool.isBroken() ? SoundEvents.ITEM_BREAK.value() : SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
         }
         // update the stack so visual changes to the tool render (e.g. broken or fluid)
         // need to force since its the same instance, just NBT changes
@@ -297,9 +305,7 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     }
   }
 
-
   /* block breaking */
-
   @Override
   protected void onHitBlock(BlockHitResult result) {
     // ensure we did not attempt to hit before
@@ -323,11 +329,10 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
               miningSpeed = Math.max(1, tool.getHook(ToolHooks.MINING_SPEED).modifyDestroySpeed(tool, state, tool.getStats().get(ToolStats.MINING_SPEED)));
               float multiplier = charge * this.multiplier;
               // if underwater and no fins, give underwater penalty
-              if (isInWater() && getWaterInertia() < 0.9f) {
+              if (isInWater() && getWaterInertia() < 0.9F) {
                 multiplier /= 5;
               }
               miningSpeed *= multiplier;
-
               // apply mining speed modifiers
               ModifierNBT modifiers = tool.getModifiers();
               Direction sideHit = result.getDirection();
@@ -346,7 +351,6 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
               owner.setItemInHand(InteractionHand.MAIN_HAND, getThrownStack());
               int harvested = ToolHarvestLogic.runBlockBreak(getThrownStack(), tool, state, pos, result.getDirection(), owner, this);
               owner.setItemInHand(InteractionHand.MAIN_HAND, mainhand);
-
               // if we broke anything, back off and skip standard stick in block logic
               if (harvested > 0) {
                 // no damaging a monster after this, and also reminds loyalty to return
@@ -368,16 +372,13 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     super.onHitBlock(result);
   }
 
-
   /*
    * Merge note (3.12.4): upstream added returnToOwner, isAcceptableReturnOwner and a findHitEntity override here
    * because its ThrownTool shadowed vanilla's loyalty accessor and dealtDamage flag. This port uses the inherited
    * ones (as official 3.12.1 does), so ThrownTrident already runs the same owner check, the return pull and the
    * "no second entity hit after impact" rule. Keeping upstream's copies would pull the tool twice per tick.
    */
-
   /* returning to slot */
-
   /**
    * Handles returning the item to the player.
    * Unlike {@link Inventory#add(ItemStack)}, supports adding to the offhand/armor slots, and does not overwrite existing tool stacks in the slot.
@@ -407,14 +408,12 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     };
   }
 
-
   /* Client */
-
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
     builder.define(STACK, ItemStack.EMPTY);
-    builder.define(WATER_INERTIA, 0.6f);
+    builder.define(WATER_INERTIA, 0.6F);
     builder.define(FOIL_DATA, false);
   }
 
@@ -427,7 +426,6 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
   public ItemStack getDisplayTool() {
     return this.entityData.get(STACK);
   }
-
 
   /* NBT */
   private static final String KEY_CHARGE = "charge";
@@ -462,12 +460,16 @@ public class ThrownTool extends ThrownTrident implements ToolProjectile {
     updateFromStack();
     this.charge = input.getFloatOr(KEY_CHARGE, 1);
     this.multiplier = input.getFloatOr(KEY_MULTIPLIER, 1);
-    this.entityData.set(WATER_INERTIA, input.getFloatOr(KEY_WATER_INERTIA, 0.6f));
+    this.entityData.set(WATER_INERTIA, input.getFloatOr(KEY_WATER_INERTIA, 0.6F));
     this.hitBlock = input.getBooleanOr(KEY_HIT_BLOCK, false);
     // Older Continuum saves kept tool impacts separate from vanilla's DealtDamage field.
     this.dealtDamage |= input.getBooleanOr("TConDealtDamage", false);
     this.customLife = input.getIntOr("TConLife", 0);
     this.originalSlot = input.getIntOr(KEY_ORIGINAL_SLOT, -1);
     input.read(KEY_TASKS, CompoundTag.CODEC).map(tag -> tag.getListOrEmpty(KEY_TASKS)).ifPresent(list -> this.tasks = Schedule.deserialize(list));
+  }
+
+  public void setOriginalSlot(final int originalSlot) {
+    this.originalSlot = originalSlot;
   }
 }

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei;
 
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -24,22 +23,24 @@ import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.molding.MoldingRecipe;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import java.util.Collections;
 import java.util.List;
 
-/** Recipe category for molding casts */
+/**
+ * Recipe category for molding casts
+ */
 public class MoldingRecipeCategory implements IRecipeCategory<MoldingRecipe> {
   private static final Identifier BACKGROUND_LOC = TConstruct.getResource("textures/gui/jei/casting.png");
   private static final Component TITLE = TConstruct.makeTranslation("jei", "molding.title");
   private static final Component TOOLTIP_PATTERN_CONSUMED = Component.translatable(TConstruct.makeTranslationKey("jei", "molding.pattern_consumed"));
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
-  private final IDrawable table, basin, downArrow, upArrow;
+  private final IDrawable table;
+  private final IDrawable basin;
+  private final IDrawable downArrow;
+  private final IDrawable upArrow;
+
   public MoldingRecipeCategory(IGuiHelper helper) {
     this.background = helper.createDrawable(BACKGROUND_LOC, 0, 55, 70, 57);
     this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(TinkerSmeltery.blankSandCast.get()));
@@ -58,17 +59,22 @@ public class MoldingRecipeCategory implements IRecipeCategory<MoldingRecipe> {
   public Component getTitle() {
     return TITLE;
   }
+
   @Override
-  public int getWidth() { return 70; }
+  public int getWidth() {
+    return 70;
+  }
+
   @Override
-  public int getHeight() { return 57; }
+  public int getHeight() {
+    return 57;
+  }
 
   @Override
   public void draw(MoldingRecipe recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     // draw the main block
     IDrawable block = recipe.getType() == TinkerRecipeTypes.MOLDING_BASIN.get() ? basin : table;
     block.draw(graphics, 3, 40);
-
     // if no mold, we "pickup" the item, so draw no table
     if (!MaterialRecipeCache.getDisplayItems(recipe.getPattern()).isEmpty()) {
       block.draw(graphics, 51, 40);
@@ -80,7 +86,7 @@ public class MoldingRecipeCategory implements IRecipeCategory<MoldingRecipe> {
 
   @Override
   public void getTooltip(ITooltipBuilder tooltip, MoldingRecipe recipe, IRecipeSlotsView slots, double mouseX, double mouseY) {
-    if (recipe.isPatternConsumed() && !MaterialRecipeCache.getDisplayItems(recipe.getPattern()).isEmpty() && GuiUtil.isHovered((int)mouseX, (int)mouseY, 50, 7, 18, 18)) {
+    if (recipe.isPatternConsumed() && !MaterialRecipeCache.getDisplayItems(recipe.getPattern()).isEmpty() && GuiUtil.isHovered((int) mouseX, (int) mouseY, 50, 7, 18, 18)) {
       tooltip.add(TOOLTIP_PATTERN_CONSUMED);
     }
   }
@@ -93,7 +99,6 @@ public class MoldingRecipeCategory implements IRecipeCategory<MoldingRecipe> {
     if (access != null) {
       builder.addSlot(RecipeIngredientRole.OUTPUT, 51, 24).addItemStack(recipe.assemble(null));
     }
-
     // if we have a mold, we are pressing into the table, so draw pressed item on input and output
     Ingredient pattern = recipe.getPattern();
     if (!MaterialRecipeCache.getDisplayItems(pattern).isEmpty()) {
@@ -108,5 +113,13 @@ public class MoldingRecipeCategory implements IRecipeCategory<MoldingRecipe> {
   @Override
   public Identifier getIdentifier(MoldingRecipe recipe) {
     return recipe.getId();
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

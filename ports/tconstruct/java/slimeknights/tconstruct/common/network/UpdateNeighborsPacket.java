@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.common.network;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,13 +16,9 @@ import slimeknights.tconstruct.TConstruct;
 /**
  * Packet to notify neighbors that a block changed, used when breaking blocks in weird contexts that vanilla suppresses updates in for some reason
  */
-@RequiredArgsConstructor
 public class UpdateNeighborsPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<UpdateNeighborsPacket> TYPE = new Type<>(TConstruct.getResource("update_neighbors"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateNeighborsPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    UpdateNeighborsPacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateNeighborsPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), UpdateNeighborsPacket::new);
   private final BlockState state;
   private final BlockPos pos;
 
@@ -48,6 +43,7 @@ public class UpdateNeighborsPacket implements IThreadsafePacket, CustomPacketPay
     HandleClient.handle(this);
   }
 
+
   private static class HandleClient {
     private static void handle(UpdateNeighborsPacket packet) {
       Level level = Minecraft.getInstance().level;
@@ -56,5 +52,10 @@ public class UpdateNeighborsPacket implements IThreadsafePacket, CustomPacketPay
         packet.state.updateIndirectNeighbourShapes(level, packet.pos, Block.UPDATE_CLIENTS, 511);
       }
     }
+  }
+
+  public UpdateNeighborsPacket(final BlockState state, final BlockPos pos) {
+    this.state = state;
+    this.pos = pos;
   }
 }

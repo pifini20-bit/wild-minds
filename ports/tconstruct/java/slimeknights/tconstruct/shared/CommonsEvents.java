@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.shared;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,16 +20,13 @@ import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.world.TinkerWorld;
 
 @SuppressWarnings("unused")
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CommonsEvents {
-
   // Slimy block jump stuff
   @SubscribeEvent
   static void onLivingJump(LivingEvent.LivingJumpEvent event) {
     if (!(event.getEntity() instanceof Entity entity)) {
       return;
     }
-
     // check if we jumped from a slime block
     BlockPos pos = BlockPos.containing(entity.position());
     if (entity.level().isEmptyBlock(pos)) {
@@ -39,16 +34,18 @@ public class CommonsEvents {
     }
     BlockState state = entity.level().getBlockState(pos);
     Block block = state.getBlock();
-
     if (TinkerWorld.congealedSlime.contains(block)) {
-      bounce(entity, 0.25f);
+      bounce(entity, 0.25F);
     } else if (state.is(TinkerTags.Blocks.SLIMY_SOIL)) {
-      bounce(entity, 0.06f);
+      bounce(entity, 0.06F);
     }
   }
 
-  /** Handles opening our containers as the vanilla logic does not grant TE access */
-  @SuppressWarnings("deprecation")  // I don't feel like forge and its nullable keys
+  // I don't feel like forge and its nullable keys
+  /**
+   * Handles opening our containers as the vanilla logic does not grant TE access
+   */
+  @SuppressWarnings("deprecation")
   @SubscribeEvent
   static void openSpectatorMenu(RightClickBlock event) {
     Player player = event.getEntity();
@@ -75,7 +72,10 @@ public class CommonsEvents {
   }
 
   private static void bounce(Entity entity, float amount) {
-    entity.setDeltaMovement(entity.getDeltaMovement().add(0.0D, amount, 0.0D));
-    entity.playSound(Sounds.SLIMY_BOUNCE.getSound(), 0.5f + amount, 1f);
+    entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, amount, 0.0));
+    entity.playSound(Sounds.SLIMY_BOUNCE.getSound(), 0.5F + amount, 1.0F);
+  }
+
+  private CommonsEvents() {
   }
 }

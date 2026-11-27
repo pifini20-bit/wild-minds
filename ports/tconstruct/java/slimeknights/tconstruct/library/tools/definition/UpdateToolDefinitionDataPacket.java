@@ -2,9 +2,6 @@ package slimeknights.tconstruct.library.tools.definition;
 
 import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
 import com.google.common.collect.ImmutableMap;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,19 +9,15 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
-
 import java.util.Map;
 import java.util.Map.Entry;
 
-/** Packet to sync tool definitions to the client */
-@RequiredArgsConstructor
+/**
+ * Packet to sync tool definitions to the client
+ */
 public class UpdateToolDefinitionDataPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<UpdateToolDefinitionDataPacket> TYPE = new Type<>(TConstruct.getResource("update_tool_definitions"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateToolDefinitionDataPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    UpdateToolDefinitionDataPacket::new);
-
-  @Getter(AccessLevel.PROTECTED)
+  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateToolDefinitionDataPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), UpdateToolDefinitionDataPacket::new);
   private final Map<Identifier, ToolDefinitionData> dataMap;
 
   public UpdateToolDefinitionDataPacket(RegistryFriendlyByteBuf buffer) {
@@ -66,5 +59,13 @@ public class UpdateToolDefinitionDataPacket implements IThreadsafePacket, Custom
   @Override
   public void handleThreadsafe(IPayloadContext context) {
     ToolDefinitionLoader.getInstance().updateDataFromServer(dataMap);
+  }
+
+  public UpdateToolDefinitionDataPacket(final Map<Identifier, ToolDefinitionData> dataMap) {
+    this.dataMap = dataMap;
+  }
+
+  protected Map<Identifier, ToolDefinitionData> getDataMap() {
+    return this.dataMap;
   }
 }

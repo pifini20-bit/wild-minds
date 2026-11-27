@@ -7,39 +7,45 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.shared.command.argument.SlotTypeArgument.OptionalSlotType;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
-/** Argument of a modifier slot type */
-@RequiredArgsConstructor(staticName = "slotType")
+/**
+ * Argument of a modifier slot type
+ */
 public class SlotTypeArgument implements ArgumentType<OptionalSlotType> {
   private static final Collection<String> EXAMPLES = Arrays.asList("upgrades", "abilities");
   private static final DynamicCommandExceptionType SLOT_TYPE_NOT_FOUND = new DynamicCommandExceptionType(name -> Component.translatable("command.tconstruct.slot_type.not_found", name));
-
-  /** If true, slotless is allowed, producing null for a filter */
+  /**
+   * If true, slotless is allowed, producing null for a filter
+   */
   private final boolean allowSlotless;
 
-  /** Makes a slot type argument for no types */
+  /**
+   * Makes a slot type argument for no types
+   */
   public static SlotTypeArgument slotType() {
     return slotType(true);
   }
 
-  /** Gets a modifier from the command context */
+  /**
+   * Gets a modifier from the command context
+   */
   public static OptionalSlotType getOptional(CommandContext<CommandSourceStack> context, String name) {
     return context.getArgument(name, OptionalSlotType.class);
   }
 
-  /** Gets a modifier from the command context */
+  /**
+   * Gets a modifier from the command context
+   */
   public static SlotType getSlotType(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
     SlotType slot = getOptional(context, name).slotType();
     if (slot == null) {
@@ -75,6 +81,28 @@ public class SlotTypeArgument implements ArgumentType<OptionalSlotType> {
     return EXAMPLES;
   }
 
-  /** Object holding a nullable slot type */
-  public record OptionalSlotType(@Nullable SlotType slotType) {}
+
+  /**
+   * Object holding a nullable slot type
+   */
+  public record OptionalSlotType(@Nullable SlotType slotType) {
+  }
+
+  /**
+   * Creates a new {@code SlotTypeArgument} instance.
+   *
+   * @param allowSlotless If true, slotless is allowed, producing null for a filter
+   */
+  private SlotTypeArgument(final boolean allowSlotless) {
+    this.allowSlotless = allowSlotless;
+  }
+
+  /**
+   * Creates a new {@code SlotTypeArgument} instance.
+   *
+   * @param allowSlotless If true, slotless is allowed, producing null for a filter
+   */
+  public static SlotTypeArgument slotType(final boolean allowSlotless) {
+    return new SlotTypeArgument(allowSlotless);
+  }
 }

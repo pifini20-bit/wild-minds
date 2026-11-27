@@ -8,35 +8,39 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.stat.IToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStatId;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.IdParser;
-
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-/** Argument for a tool stat type */
+/**
+ * Argument for a tool stat type
+ */
 @SuppressWarnings("rawtypes")
-@RequiredArgsConstructor(staticName = "stat")
 public class ToolStatArgument<T extends IToolStat> implements ArgumentType<T> {
   private static final Collection<String> EXAMPLES = Arrays.asList("tconstruct:mining_speed", "tconstruct:durability");
   private static final DynamicCommandExceptionType NOT_FOUND = new DynamicCommandExceptionType(name -> TConstruct.makeTranslation("command", "stat_type.not_found", name));
   private static final Dynamic2CommandExceptionType WRONG_TYPE = new Dynamic2CommandExceptionType((name, clazz) -> TConstruct.makeTranslation("command", "stat_type.wrong_type", name, clazz));
-
-  /** Filter to limit types of tool stats supported */
+  /**
+   * Filter to limit types of tool stats supported
+   */
   private final Class<T> filter;
 
-  /** Creates a stat type argument for any tool stat */
+  /**
+   * Creates a stat type argument for any tool stat
+   */
   public static ToolStatArgument<IToolStat> stat() {
     return stat(IToolStat.class);
   }
 
-  /** Gets the tool stat from the context */
+  /**
+   * Gets the tool stat from the context
+   */
   public static IToolStat<?> getStat(CommandContext<CommandSourceStack> context, String name) {
     return context.getArgument(name, IToolStat.class);
   }
@@ -62,5 +66,23 @@ public class ToolStatArgument<T extends IToolStat> implements ArgumentType<T> {
   @Override
   public Collection<String> getExamples() {
     return EXAMPLES;
+  }
+
+  /**
+   * Creates a new {@code ToolStatArgument} instance.
+   *
+   * @param filter Filter to limit types of tool stats supported
+   */
+  private ToolStatArgument(final Class<T> filter) {
+    this.filter = filter;
+  }
+
+  /**
+   * Creates a new {@code ToolStatArgument} instance.
+   *
+   * @param filter Filter to limit types of tool stats supported
+   */
+  public static <T extends IToolStat> ToolStatArgument<T> stat(final Class<T> filter) {
+    return new ToolStatArgument<T>(filter);
   }
 }

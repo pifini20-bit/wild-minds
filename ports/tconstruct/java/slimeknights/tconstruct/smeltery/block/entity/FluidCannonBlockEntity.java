@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
-
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -39,25 +37,24 @@ import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.ITankBlockEntity.ITankInventoryBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity;
 import slimeknights.tconstruct.tools.entity.FluidEffectProjectile;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
 import static net.minecraft.world.level.block.DirectionalBlock.FACING;
 
-/** Tank block entity which also shoots a fluid */
+/**
+ * Tank block entity which also shoots a fluid
+ */
 public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInventoryBlockEntity {
   private final IFluidCannon block;
-  @Getter
   private final FluidCannonItemHandler itemHandler = new FluidCannonItemHandler();
 
   public FluidCannonBlockEntity(BlockPos pos, BlockState state) {
-    this(pos, state, state.getBlock() instanceof IFluidCannon tank
-                     ? tank
-                     : TinkerSmeltery.searedFluidCannon.get());
+    this(pos, state, state.getBlock() instanceof IFluidCannon tank ? tank : TinkerSmeltery.searedFluidCannon.get());
   }
 
-  /** Main constructor */
+  /**
+   * Main constructor
+   */
   public FluidCannonBlockEntity(BlockPos pos, BlockState state, IFluidCannon block) {
     this(TinkerSmeltery.fluidCannon.get(), pos, state, block);
   }
@@ -67,7 +64,9 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
     this.block = block;
   }
 
-  /** Called when a player interacts with the fluid cannon */
+  /**
+   * Called when a player interacts with the fluid cannon
+   */
   public void interact(Player player, InteractionHand hand, boolean clickedTank) {
     // skip client side, and skip if the recipe already started
     if (level == null || level.isClientSide()) {
@@ -89,8 +88,9 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
           itemHandler.setStack(held);
           player.setItemInHand(hand, ItemStack.EMPTY);
         }
-        // if not holding anything, pick up the stack
-      } else if (held.isEmpty()) {
+      } else 
+      // if not holding anything, pick up the stack
+      if (held.isEmpty()) {
         player.setItemInHand(hand, inventory);
         itemHandler.setStack(ItemStack.EMPTY);
       } else {
@@ -101,7 +101,9 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
     }
   }
 
-  /** Runs the cannon */
+  /**
+   * Runs the cannon
+   */
   public void shoot(BlockState state, ServerLevel level, RandomSource random) {
     FluidStack fluid = tank.getFluid();
     // if no fluid, just cancel out
@@ -112,7 +114,6 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
         Direction facing = state.getValue(FACING);
         BlockPos target = worldPosition.relative(facing);
         BlockState targetState = level.getBlockState(target);
-
         // if it has block effects, try applying to the block directly in front
         if (recipe.hasBlockEffects() && !targetState.getShape(level, target).isEmpty()) {
           // if a block is in the way, apply directly to the block
@@ -131,21 +132,16 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
             return;
           }
         }
-
-
         // if we could not apply the fluid to the block, make a projectile provided its not blocked
         if (!targetState.isFaceSturdy(level, target, facing.getOpposite())) {
           // setup projectile
-          int amount = Math.min(fluid.getAmount(), (int)(recipe.getAmount(fluid.getFluid()) * power));
+          int amount = Math.min(fluid.getAmount(), (int) (recipe.getAmount(fluid.getFluid()) * power));
           FluidEffectProjectile projectile = new FluidEffectProjectile(level, worldPosition, facing, fluid.copyWithAmount(amount), power);
-
           // setup projectile target - numbers based on arrow dispenser behavior
-          projectile.shoot(facing.getStepX(), facing.getStepY() + 0.1f, facing.getStepZ(), block.getVelocity(), block.getInaccuracy());
-
+          projectile.shoot(facing.getStepX(), facing.getStepY() + 0.1F, facing.getStepZ(), block.getVelocity(), block.getInaccuracy());
           // finally, fire the projectile
           level.addFreshEntity(projectile);
           level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(), SoundEvents.LLAMA_SPIT, SoundSource.BLOCKS, 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + 0.5F);
-
           fluid.shrink(amount);
           tank.setFluid(fluid);
           tank.onContentsChanged();
@@ -154,18 +150,18 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
         }
       }
     }
-
     // did not run a recipe, play the sound of failure
     level.levelEvent(LevelEvent.SOUND_DISPENSER_FAIL, worldPosition, 0);
     level.gameEvent(GameEvent.BLOCK_ACTIVATE, worldPosition, GameEvent.Context.of(state));
   }
 
-
   /* Inventory */
   private static final String TAG_ITEM = "item";
+
   public IItemHandler getItemCapability() {
     return itemHandler;
   }
+
   @Override
   protected void loadAdditional(ValueInput input) {
     super.loadAdditional(input);
@@ -187,17 +183,26 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
   }
 
 
-  /** Interface for cannons to return power and capacity */
+  /**
+   * Interface for cannons to return power and capacity
+   */
   public interface IFluidCannon extends ITankBlock {
-    /** Gets the projectile power, determining how much fluid is used per shot. More fluid means a stronger projectile */
+    /**
+     * Gets the projectile power, determining how much fluid is used per shot. More fluid means a stronger projectile
+     */
     float getPower();
 
-    /** Gets the speed for the projectile to move */
+    /**
+     * Gets the speed for the projectile to move
+     */
     float getVelocity();
 
-    /** Gets the amount the projectile may randomly stray from the target */
+    /**
+     * Gets the amount the projectile may randomly stray from the target
+     */
     float getInaccuracy();
   }
+
 
   private class FluidCannonItemHandler extends SingleItemHandler<FluidCannonBlockEntity> {
     public FluidCannonItemHandler() {
@@ -219,5 +224,9 @@ public class FluidCannonBlockEntity extends TankBlockEntity implements ITankInve
         TinkerNetwork.getInstance().sendToClientsAround(new InventorySlotSyncPacket(newStack, 0, pos), world, pos);
       }
     }
+  }
+
+  public FluidCannonItemHandler getItemHandler() {
+    return this.itemHandler;
   }
 }

@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.display;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -40,7 +36,6 @@ import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -49,13 +44,7 @@ import java.util.List;
  */
 public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instrument> tag, IJsonPredicate<LivingEntity> attacker, IJsonPredicate<LivingEntity> target, ModifierCondition<IToolStackView> condition) implements ModifierModule, ConditionalModule<IToolStackView>, MeleeHitModifierHook, MonsterMeleeHitModifierHook, DamageDealtModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MeleeInstrumentModule>defaultHooks(ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.DAMAGE_DEALT);
-  public static final RecordLoadable<MeleeInstrumentModule> LOADER = RecordLoadable.create(
-    MaterialId.PARSER.nullableField("instrument_material", MeleeInstrumentModule::material),
-    TinkerLoadables.INSTRUMENT_TAGS.requiredField("instrument_tag", MeleeInstrumentModule::tag),
-    LivingEntityPredicate.LOADER.defaultField("attacker", MeleeInstrumentModule::attacker),
-    LivingEntityPredicate.LOADER.defaultField("target", MeleeInstrumentModule::target),
-    ModifierCondition.TOOL_FIELD,
-    MeleeInstrumentModule::new);
+  public static final RecordLoadable<MeleeInstrumentModule> LOADER = RecordLoadable.create(MaterialId.PARSER.nullableField("instrument_material", MeleeInstrumentModule::material), TinkerLoadables.INSTRUMENT_TAGS.requiredField("instrument_tag", MeleeInstrumentModule::tag), LivingEntityPredicate.LOADER.defaultField("attacker", MeleeInstrumentModule::attacker), LivingEntityPredicate.LOADER.defaultField("target", MeleeInstrumentModule::target), ModifierCondition.TOOL_FIELD, MeleeInstrumentModule::new);
 
   @Override
   public RecordLoadable<? extends ModifierModule> getLoader() {
@@ -67,7 +56,9 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
     return DEFAULT_HOOKS;
   }
 
-  /** Plays the sound for this attack */
+  /**
+   * Plays the sound for this attack
+   */
   private void playSound(IToolStackView tool, LivingEntity attacker, Entity target, boolean sprintingSnapshot) {
     if (!matchesAttacker(attacker, sprintingSnapshot)) {
       return;
@@ -85,10 +76,7 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
           }
           Identifier key = Identifier.tryParse(variant);
           if (key != null) {
-            instrument = attacker.level().registryAccess().lookupOrThrow(Registries.INSTRUMENT)
-              .get(ResourceKey.create(Registries.INSTRUMENT, key))
-              .map(Holder::value)
-              .orElse(null);
+            instrument = attacker.level().registryAccess().lookupOrThrow(Registries.INSTRUMENT).get(ResourceKey.create(Registries.INSTRUMENT, key)).map(Holder::value).orElse(null);
           }
           break;
         }
@@ -96,20 +84,15 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
     }
     var instruments = attacker.level().registryAccess().lookupOrThrow(Registries.INSTRUMENT);
     if (instrument == null) {
-      instrument = instruments.get(tag)
-        .flatMap(named -> named.getRandomElement(attacker.getRandom()))
-        .map(Holder::value)
-        .orElse(null);
+      instrument = instruments.get(tag).flatMap(named -> named.getRandomElement(attacker.getRandom())).map(Holder::value).orElse(null);
     }
     if (instrument == null) {
-      instrument = instruments.get(ResourceKey.create(Registries.INSTRUMENT, Identifier.withDefaultNamespace("ponder_goat_horn")))
-        .map(Holder::value)
-        .orElse(null);
+      instrument = instruments.get(ResourceKey.create(Registries.INSTRUMENT, Identifier.withDefaultNamespace("ponder_goat_horn"))).map(Holder::value).orElse(null);
     }
     if (instrument != null) {
-      float range = instrument.range() / 16f;
+      float range = instrument.range() / 16.0F;
       Level level = attacker.level();
-      level.playSound(null, target, instrument.soundEvent().value(), SoundSource.RECORDS, range, 1.0f);
+      level.playSound(null, target, instrument.soundEvent().value(), SoundSource.RECORDS, range, 1.0F);
       level.gameEvent(attacker, GameEvent.INSTRUMENT_PLAY, target.position());
     }
   }
@@ -143,16 +126,12 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
     }
   }
 
-
   /* Builder */
-
   public static Builder tag(TagKey<Instrument> tag) {
     return new Builder(tag);
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Accessors(fluent = true)
-  @Setter
+
   public static class Builder extends Stack<Builder> {
     private final TagKey<Instrument> tag;
     @Nullable
@@ -160,9 +139,39 @@ public record MeleeInstrumentModule(@Nullable MaterialId material, TagKey<Instru
     private IJsonPredicate<LivingEntity> attacker = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> target = LivingEntityPredicate.ANY;
 
-    /** Builds the final module */
+    /**
+     * Builds the final module
+     */
     public MeleeInstrumentModule build() {
       return new MeleeInstrumentModule(material, tag, attacker, target, condition);
+    }
+
+    private Builder(final TagKey<Instrument> tag) {
+      this.tag = tag;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeleeInstrumentModule.Builder material(@Nullable final MaterialId material) {
+      this.material = material;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeleeInstrumentModule.Builder attacker(final IJsonPredicate<LivingEntity> attacker) {
+      this.attacker = attacker;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeleeInstrumentModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
     }
   }
 }

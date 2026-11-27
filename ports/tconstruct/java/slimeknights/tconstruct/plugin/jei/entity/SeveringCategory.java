@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei.entity;
 
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -23,14 +22,13 @@ import slimeknights.tconstruct.tools.TinkerTools;
 public class SeveringCategory implements IRecipeCategory<SeveringRecipe> {
   public static final Identifier BACKGROUND_LOC = TConstruct.getResource("textures/gui/jei/tinker_station.png");
   private static final Component TITLE = TConstruct.makeTranslation("jei", "severing.title");
-
-  /** Renderer instance to use in this category */
+  /**
+   * Renderer instance to use in this category
+   */
   private final EntityIngredientRenderer entityRenderer = new EntityIngredientRenderer(32);
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
+
   public SeveringCategory(IGuiHelper helper) {
     this.background = helper.createDrawable(BACKGROUND_LOC, 0, 78, 100, 38);
     this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, TinkerTools.cleaver.get().getRenderTool());
@@ -45,19 +43,22 @@ public class SeveringCategory implements IRecipeCategory<SeveringRecipe> {
   public Component getTitle() {
     return TITLE;
   }
+
   @Override
-  public int getWidth() { return 100; }
+  public int getWidth() {
+    return 100;
+  }
+
   @Override
-  public int getHeight() { return 38; }
+  public int getHeight() {
+    return 38;
+  }
 
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, SeveringRecipe recipe, IFocusGroup focuses) {
     EntityIngredient input = recipe.getIngredient();
-    builder.addSlot(RecipeIngredientRole.INPUT, 3, 3)
-           .setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, entityRenderer)
-           .addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
+    builder.addSlot(RecipeIngredientRole.INPUT, 3, 3).setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, entityRenderer).addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
     builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStacks(input.getEggs());
-
     // output
     builder.addSlot(RecipeIngredientRole.OUTPUT, 76, 11).addItemStack(recipe.getOutput());
   }
@@ -65,5 +66,13 @@ public class SeveringCategory implements IRecipeCategory<SeveringRecipe> {
   @Override
   public Identifier getIdentifier(SeveringRecipe recipe) {
     return recipe.getId();
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

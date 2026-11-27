@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.network;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -14,13 +13,9 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu;
 
-@RequiredArgsConstructor
 public class TinkerStationSelectionPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<TinkerStationSelectionPacket> TYPE = new Type<>(TConstruct.getResource("tinker_station_selection"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, TinkerStationSelectionPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    TinkerStationSelectionPacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, TinkerStationSelectionPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), TinkerStationSelectionPacket::new);
   private final Identifier layoutName;
 
   public TinkerStationSelectionPacket(RegistryFriendlyByteBuf buffer) {
@@ -46,5 +41,9 @@ public class TinkerStationSelectionPacket implements IThreadsafePacket, CustomPa
         tinker.setToolSelection(StationSlotLayoutLoader.getInstance().get(layoutName));
       }
     }
+  }
+
+  public TinkerStationSelectionPacket(final Identifier layoutName) {
+    this.layoutName = layoutName;
   }
 }

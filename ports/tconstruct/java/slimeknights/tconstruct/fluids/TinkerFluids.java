@@ -6,13 +6,8 @@ import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.CreativeModeTab;
@@ -34,7 +29,6 @@ import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import com.wildminds.port.neoforged.neoforge.common.brewing.BrewingRecipe;
 import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
 import com.wildminds.port.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import com.wildminds.port.neoforged.neoforge.data.event.GatherDataEvent;
 import com.wildminds.port.neoforged.neoforge.event.RegisterCauldronInteractionEvent;
 import com.wildminds.port.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
@@ -44,10 +38,8 @@ import net.minecraft.world.level.material.FlowingFluid;
 import com.wildminds.port.neoforged.fml.ModList;
 import com.wildminds.port.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import com.wildminds.port.neoforged.neoforge.registries.DeferredHolder;
-import slimeknights.mantle.datagen.MantleTags;
 import slimeknights.mantle.fluid.InvertedFluid;
 import slimeknights.mantle.fluid.UnplaceableFluid;
-import slimeknights.mantle.fluid.texture.FluidTextureCameraProvider;
 import slimeknights.mantle.registration.RegistrationHelper;
 import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.FlowingFluidObject;
@@ -55,10 +47,6 @@ import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerModule;
-import slimeknights.tconstruct.fluids.data.FluidBlockstateModelProvider;
-import slimeknights.tconstruct.fluids.data.FluidBucketModelProvider;
-import slimeknights.tconstruct.fluids.data.FluidTextureProvider;
-import slimeknights.tconstruct.fluids.data.FluidTooltipProvider;
 import slimeknights.tconstruct.fluids.fluids.PotionFluidType;
 import slimeknights.tconstruct.fluids.fluids.SlimeFluid;
 import slimeknights.tconstruct.fluids.fluids.SlimeFluidType;
@@ -82,7 +70,6 @@ import slimeknights.tconstruct.world.TinkerWorld;
 import static slimeknights.mantle.Mantle.commonResource;
 import static slimeknights.tconstruct.fluids.block.BurningLiquidBlock.createBurning;
 import static slimeknights.tconstruct.fluids.block.MobEffectLiquidBlock.createEffect;
-import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.tconstruct.fluids.util.EmptyBottleIntoEmpty;
@@ -275,18 +262,6 @@ public final class TinkerFluids extends TinkerModule {
       .motionScale(0.0023333333333333335D)
       .canSwim(false).canDrown(false)
       .pathType(PathType.LAVA).adjacentPathType(null);
-  }
-
-  @SubscribeEvent
-  void gatherData(final GatherDataEvent.Client event) {
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    generator.addProvider(true, new FluidTooltipProvider(packOutput));
-    FluidTextureProvider textureProvider = new FluidTextureProvider(packOutput);
-    generator.addProvider(true, textureProvider);
-    generator.addProvider(true, new FluidTextureCameraProvider(packOutput, event.getResourceManager(PackType.CLIENT_RESOURCES), textureProvider));
-    generator.addProvider(true, new FluidBucketModelProvider(packOutput, TConstruct.MOD_ID));
-    generator.addProvider(true, new FluidBlockstateModelProvider(packOutput, TConstruct.MOD_ID));
   }
 
   @SubscribeEvent

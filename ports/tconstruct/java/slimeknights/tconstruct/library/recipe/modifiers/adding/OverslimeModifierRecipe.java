@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
-import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,12 +27,10 @@ import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-
 import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe.withModifiers;
 
 /**
@@ -42,14 +39,7 @@ import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayMo
 public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayModifierRecipe {
   private static final RecipeResult<LazyToolStack> AT_CAPACITY = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "overslime.at_capacity"));
   private static final String KEY_AMOUNT = TConstruct.makeTranslationKey("recipe", "modifier.amount");
-  public static final RecordLoadable<OverslimeModifierRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    IngredientLoadable.DISALLOW_EMPTY.defaultField("tools", Ingredient.of(net.minecraft.world.item.Items.STONE), true, r -> r.tools),
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r.ingredient),
-    IntLoadable.FROM_ONE.requiredField("restore_amount", r -> r.restoreAmount),
-    OverslimeModifierRecipe::new);
-
-  @Getter
+  public static final RecordLoadable<OverslimeModifierRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), IngredientLoadable.DISALLOW_EMPTY.defaultField("tools", Ingredient.of(net.minecraft.world.item.Items.STONE), true, r -> r.tools), IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r.ingredient), IntLoadable.FROM_ONE.requiredField("restore_amount", r -> r.restoreAmount), OverslimeModifierRecipe::new);
   private final Identifier id;
   private final Ingredient tools;
   private final Ingredient ingredient;
@@ -64,7 +54,9 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
     ModifierRecipeLookup.addRecipeModifier(null, TinkerModifiers.overslime);
   }
 
-  /** @deprecated use {@link #OverslimeModifierRecipe(Identifier, Ingredient, Ingredient, int)} */
+  /**
+   * @deprecated use {@link #OverslimeModifierRecipe(Identifier, Ingredient, Ingredient, int)}
+   */
   @Deprecated(forRemoval = true)
   public OverslimeModifierRecipe(Identifier id, Ingredient ingredient, int restoreAmount) {
     this(id, slimeknights.tconstruct.library.recipe.ingredient.LegacyIngredientType.ofTag(TinkerTags.Items.DURABILITY), ingredient, restoreAmount);
@@ -100,7 +92,6 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
       // copy the tool as we will change it later
       tool = tool.copy();
     }
-
     // see how much value is available, update overslime to the max possible
     int available = IncrementalModifierRecipe.getAvailableAmount(inv, ingredient, restoreAmount);
     OverslimeModule.INSTANCE.addAmount(tool, available);
@@ -122,10 +113,15 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
   }
 
   /* JEI display */
-  /** Cache of modifier result, same for all overslime */
+  /**
+   * Cache of modifier result, same for all overslime
+   */
   private static final ModifierEntry RESULT = new ModifierEntry(TinkerModifiers.overslime, 1);
-  /** Cache of input and output tools for display */
-  private List<ItemStack> toolWithoutModifier, toolWithModifier = null;
+  /**
+   * Cache of input and output tools for display
+   */
+  private List<ItemStack> toolWithoutModifier;
+  private List<ItemStack> toolWithModifier = null;
 
   @Nullable
   @Override
@@ -181,14 +177,15 @@ public class OverslimeModifierRecipe implements ITinkerStationRecipe, IDisplayMo
   public List<ItemStack> getToolWithModifier(ContextMap displayContext) {
     List<ModifierEntry> result = List.of(RESULT);
     int maxSize = shrinkToolSlotBy();
-    return AbstractModifierRecipe.getToolInputStacks(this.tools, displayContext).stream()
-      .map(MAP_TOOL_STACK_FOR_RENDERING)
-      .map(stack -> withModifiers(stack, maxSize, result, data -> OverslimeModule.INSTANCE.setAmountRaw(data, restoreAmount)))
-      .toList();
+    return AbstractModifierRecipe.getToolInputStacks(this.tools, displayContext).stream().map(MAP_TOOL_STACK_FOR_RENDERING).map(stack -> withModifiers(stack, maxSize, result, data -> OverslimeModule.INSTANCE.setAmountRaw(data, restoreAmount))).toList();
   }
 
   @Override
   public ModifierEntry getDisplayResult() {
     return RESULT;
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

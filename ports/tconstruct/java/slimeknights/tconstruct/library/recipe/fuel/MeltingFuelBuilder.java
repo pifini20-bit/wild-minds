@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.recipe.fuel;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -11,20 +7,15 @@ import com.wildminds.port.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
-
-
 import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getTemperature;
 
 /**
  * Builds a new recipe for a melter or smeltery fuel
  */
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class MeltingFuelBuilder extends AbstractRecipeBuilder<MeltingFuelBuilder> {
   private final FluidIngredient input;
   private final int duration;
   private final int temperature;
-  @Setter
-  @Accessors(fluent = true)
   private int rate;
 
   /**
@@ -47,7 +38,9 @@ public class MeltingFuelBuilder extends AbstractRecipeBuilder<MeltingFuelBuilder
     return fuel(FluidIngredient.of(fluid), duration, getTemperature(fluid));
   }
 
-  /** Setups the builder for solid fuel */
+  /**
+   * Setups the builder for solid fuel
+   */
   @Internal
   public static MeltingFuelBuilder solid(int temperature) {
     return fuel(FluidIngredient.EMPTY, 0, temperature);
@@ -66,5 +59,20 @@ public class MeltingFuelBuilder extends AbstractRecipeBuilder<MeltingFuelBuilder
     var key = recipeKey(id);
     var advancement = this.buildOptionalAdvancement(key, "melting_fuel");
     consumer.accept(key, new MeltingFuel(id, input, duration, temperature, rate), advancement);
+  }
+
+  private MeltingFuelBuilder(final FluidIngredient input, final int duration, final int temperature, final int rate) {
+    this.input = input;
+    this.duration = duration;
+    this.temperature = temperature;
+    this.rate = rate;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public MeltingFuelBuilder rate(final int rate) {
+    this.rate = rate;
+    return this;
   }
 }

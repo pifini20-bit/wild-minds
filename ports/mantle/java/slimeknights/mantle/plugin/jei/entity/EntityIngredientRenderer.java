@@ -1,6 +1,5 @@
 package slimeknights.mantle.plugin.jei.entity;
 
-import lombok.RequiredArgsConstructor;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.Level;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-@RequiredArgsConstructor
 public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngredient.EntityInput> {
   private static final Set<EntityType<?>> IGNORED_ENTITIES = new HashSet<>();
   private final int size;
@@ -48,7 +45,6 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
   @Override
   public void render(GuiGraphicsExtractor graphics, @Nullable EntityIngredient.EntityInput input) {
     if (input == null) return;
-
     EntityType<?> type = input.type();
     Entity entity = ENTITY_MAP.get(type);
     if (entity == null && !IGNORED_ENTITIES.contains(type)) {
@@ -73,7 +69,6 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
       }
     }
     if (entity == null) return;
-
     if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) return;
     living.setYRot(0);
     living.setXRot(0);
@@ -88,12 +83,12 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
     float height = living.getBbHeight();
     float width = living.getBbWidth();
     if (height > 2 || width > 2) {
-      scale = (int)(size / Math.max(height, width));
+      scale = (int) (size / Math.max(height, width));
     }
     // Use the current scaled GUI mouse position, matching the original interactive renderer.
     Minecraft minecraft = Minecraft.getInstance();
-    float mouseX = (float)minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
-    float mouseY = (float)minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+    float mouseX = (float) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+    float mouseY = (float) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
     InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0, mouseX, mouseY, living);
   }
 
@@ -105,5 +100,9 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
       tooltip.add((Component.literal(BuiltInRegistries.ENTITY_TYPE.getKey(type.type()).toString())).withStyle(ChatFormatting.DARK_GRAY));
     }
     return tooltip;
+  }
+
+  public EntityIngredientRenderer(final int size) {
+    this.size = size;
   }
 }

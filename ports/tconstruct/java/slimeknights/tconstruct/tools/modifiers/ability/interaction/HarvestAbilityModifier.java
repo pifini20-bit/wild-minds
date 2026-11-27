@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.modifiers.ability.interaction;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -11,14 +9,13 @@ import slimeknights.tconstruct.library.modifiers.modules.behavior.ShowOffhandMod
 import slimeknights.tconstruct.library.module.ModuleHookMap.Builder;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.tools.modules.interaction.HarvestModule;
-
 import javax.annotation.Nullable;
 
-/** @deprecated use {@link HarvestModule} */
+/**
+ * @deprecated use {@link HarvestModule}
+ */
 @Deprecated(forRemoval = true)
-@RequiredArgsConstructor
 public class HarvestAbilityModifier extends NoLevelsModifier {
-  @Getter
   private final int priority;
 
   @Override
@@ -35,5 +32,13 @@ public class HarvestAbilityModifier extends NoLevelsModifier {
   @Override
   public Component getDisplayName(IToolStackView tool, ModifierEntry entry, @Nullable RegistryAccess access) {
     return InteractionSource.formatModifierName(tool, this, super.getDisplayName(tool, entry, access));
+  }
+
+  public HarvestAbilityModifier(final int priority) {
+    this.priority = priority;
+  }
+
+  public int getPriority() {
+    return this.priority;
   }
 }

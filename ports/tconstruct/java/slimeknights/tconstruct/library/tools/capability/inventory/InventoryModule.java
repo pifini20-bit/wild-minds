@@ -1,10 +1,5 @@
 package slimeknights.tconstruct.library.tools.capability.inventory;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -48,7 +43,6 @@ import slimeknights.tconstruct.library.tools.nbt.IToolContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -57,40 +51,60 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-@Getter
-@Accessors(fluent = true)
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventoryModule implements ModifierModule, InventoryModifierHook, VolatileDataModifierHook, ValidateModifierHook, ModifierRemovalHook, ModuleWithKey, ConditionalModule<IToolContext>, SlotStackModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<InventoryModule>defaultHooks(ToolInventoryCapability.HOOK, ModifierHooks.VOLATILE_DATA, ModifierHooks.VALIDATE, ModifierHooks.REMOVE, ModifierHooks.SLOT_STACK);
-  /** Mod Data NBT mapper to get a compound list */
-  public static final BiFunction<CompoundTag,String,ListTag> GET_COMPOUND_LIST = (nbt, name) -> nbt.getList(name).orElseGet(ListTag::new);
-  /** Error for if the container has items preventing modifier removal */
+  /**
+   * Mod Data NBT mapper to get a compound list
+   */
+  public static final BiFunction<CompoundTag, String, ListTag> GET_COMPOUND_LIST = (nbt, name) -> nbt.getList(name).orElseGet(ListTag::new);
+  /**
+   * Error for if the container has items preventing modifier removal
+   */
   private static final Component HAS_ITEMS = TConstruct.makeTranslation("modifier", "inventory_cannot_remove");
-  /** NBT key to store the slot for a stack */
+  /**
+   * NBT key to store the slot for a stack
+   */
   public static final String TAG_SLOT = "Slot";
   // fields
-  protected static final LoadableField<Identifier,? super InventoryModule> KEY_FIELD = ModuleWithKey.FIELD;
+  protected static final LoadableField<Identifier, ? super InventoryModule> KEY_FIELD = ModuleWithKey.FIELD;
   protected static final LoadableField<LevelingInt, InventoryModule> SLOTS_FIELD = LevelingInt.LOADABLE.requiredField("slots", InventoryModule::slots);
   protected static final LoadableField<LevelingInt, InventoryModule> LIMIT_FIELD = LevelingInt.LOADABLE.defaultField("limit", LevelingInt.flat(64), InventoryModule::slotLimit);
   protected static final LoadableField<IJsonPredicate<Item>, InventoryModule> FILTER_FIELD = ItemPredicate.LOADER.defaultField("filter", InventoryModule::filter);
   protected static final LoadableField<Pattern, InventoryModule> PATTERN_FIELD = Pattern.PARSER.nullableField("pattern", InventoryModule::pattern);
-  protected static final LoadableField<IntRange,InventoryModule> VALIDATION_FIELD = ModifierEntry.VALID_LEVEL.defaultField("validation_level", InventoryModule::validationLevel);
-  /** Loader instance */
+  protected static final LoadableField<IntRange, InventoryModule> VALIDATION_FIELD = ModifierEntry.VALID_LEVEL.defaultField("validation_level", InventoryModule::validationLevel);
+  /**
+   * Loader instance
+   */
   public static final RecordLoadable<InventoryModule> LOADER = RecordLoadable.create(KEY_FIELD, SLOTS_FIELD, LIMIT_FIELD, FILTER_FIELD, PATTERN_FIELD, ModifierCondition.CONTEXT_FIELD, VALIDATION_FIELD, InventoryModule::new);
-
-  /** Module adding an inventory to a tool */
-  private final @Nullable Identifier key;
-  /** Location to save the inventory */
+  /**
+   * Module adding an inventory to a tool
+   */
+  @Nullable
+  private final Identifier key;
+  /**
+   * Location to save the inventory
+   */
   private final LevelingInt slots;
-  /** Slots to add to the tool */
+  /**
+   * Slots to add to the tool
+   */
   private final LevelingInt slotLimit;
-  /** Maximum stack size in each slot */
+  /**
+   * Maximum stack size in each slot
+   */
   private final IJsonPredicate<Item> filter;
-  /** Filter for valid items in the slot */
-  private final @Nullable Pattern pattern;
-  /** Slot background to show */
+  /**
+   * Filter for valid items in the slot
+   */
+  @Nullable
+  private final Pattern pattern;
+  /**
+   * Slot background to show
+   */
   private final ModifierCondition<IToolContext> condition;
-  /** Additional conditions */
+  /**
+   * Additional conditions
+   */
   private final IntRange validationLevel;
 
   @Override
@@ -103,10 +117,10 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     return DEFAULT_HOOKS;
   }
 
-
   /* Properties */
-
-  /** Gets the number of slots at the given level, assuming this module is active */
+  /**
+   * Gets the number of slots at the given level, assuming this module is active
+   */
   private int getPotentialSlots(float level) {
     return Math.max(0, slots.computeForLevel(level));
   }
@@ -143,8 +157,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     if (filterJson.contains(itemId.toString()) || filterJson.contains(itemId.getPath())) {
       return true;
     }
-    if ((itemId.getPath().contains("slime_ball") || itemId.getPath().equals("magma_cream"))
-      && (filterJson.contains("slimeball") || filterJson.contains("slime_ball") || filterJson.contains("magma_cream"))) {
+    if ((itemId.getPath().contains("slime_ball") || itemId.getPath().equals("magma_cream")) && (filterJson.contains("slimeball") || filterJson.contains("slime_ball") || filterJson.contains("magma_cream"))) {
       return true;
     }
     return mentionedTags(filterJson).anyMatch(tag -> stack.is(tag) || RegistryHelper.contains(tag, stack.getItem()));
@@ -168,14 +181,14 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
       if (next < 0) {
         break;
       }
-      int start = filterJson.indexOf('"', next + 1);
+      int start = filterJson.indexOf('\"', next + 1);
       if (tagKey == next) {
-        start = filterJson.indexOf('"', tagKey + 5);
+        start = filterJson.indexOf('\"', tagKey + 5);
       }
       if (start < 0) {
         break;
       }
-      int end = filterJson.indexOf('"', start + 1);
+      int end = filterJson.indexOf('\"', start + 1);
       if (end < 0) {
         break;
       }
@@ -200,9 +213,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     return hasStack ? null : pattern;
   }
 
-
   /* Inventory */
-
   @Override
   public ItemStack getStack(IToolStackView tool, ModifierEntry modifier, int slot) {
     IModDataView modData = tool.getPersistentData();
@@ -241,8 +252,9 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
               writeStack(stack, slot, compound);
             }
             return;
+          } else 
           // try to keep the stacks in order by inserting after the last slot smaller than the target
-          } else if (listSlot < slot) {
+          if (listSlot < slot) {
             insertIndex = i + 1;
           }
         }
@@ -253,7 +265,6 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
         list = new ListTag();
         modData.put(key, list);
       }
-
       // list did not contain the slot, so add it
       if (!stack.isEmpty()) {
         CompoundTag compound = writeStack(stack, slot, new CompoundTag());
@@ -267,9 +278,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     }
   }
 
-
   /* Validation */
-
   @Nullable
   @Override
   public Component validate(IToolStackView tool, ModifierEntry modifier) {
@@ -322,9 +331,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     return null;
   }
 
-
   /* Helpers */
-
   /**
    * Writes a stack to NBT, including the slot
    * @param stack  Stack to write
@@ -333,7 +340,11 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
    * @return Tag written to, same as {@code compound}.
    */
   public static CompoundTag writeStack(ItemStack stack, int slot, CompoundTag compound) {
-    ItemStack.OPTIONAL_CODEC.encodeStart(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY)), stack).result().ifPresent(tag -> { if (tag instanceof CompoundTag saved) { compound.merge(saved); } });
+    ItemStack.OPTIONAL_CODEC.encodeStart(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY)), stack).result().ifPresent(tag -> {
+      if (tag instanceof CompoundTag saved) {
+        compound.merge(saved);
+      }
+    });
     compound.putInt(TAG_SLOT, slot);
     return compound;
   }
@@ -373,7 +384,6 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
       Identifier key = getKey(entry.getModifier());
       if (modData.contains(key, Tag.TAG_LIST)) {
         ListTag list = modData.get(key, GET_COMPOUND_LIST);
-
         // make sure the stacks are in order, NBT could store them in any order
         ItemStack[] parsed = new ItemStack[max];
         for (int i = 0; i < list.size(); i++) {
@@ -395,9 +405,7 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     return stackList;
   }
 
-
   /* Slot interaction */
-
   @Override
   public boolean overrideOtherStackedOnMe(IToolStackView slotTool, ModifierEntry modifier, ItemStack held, Slot slot, Player player, SlotAccess access) {
     if (getSlots(slotTool, modifier) > 0) {
@@ -407,14 +415,14 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
   }
 
   /* Builder */
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  @Accessors(fluent = true)
-  @Setter
+
   public static class Builder extends ModuleBuilder.Context<Builder> {
     @Nullable
     protected Identifier key = null;
@@ -424,9 +432,12 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
     protected Pattern pattern = null;
     protected IntRange validationLevel = ModifierEntry.VALID_LEVEL;
 
-    protected Builder() {}
+    protected Builder() {
+    }
 
-    /** Copies properties from the given module, excluding slots which is terminal. */
+    /**
+     * Copies properties from the given module, excluding slots which is terminal.
+     */
     public Builder from(InventoryModule inventory) {
       this.key = inventory.key;
       this.slotLimit = inventory.slotLimit;
@@ -437,34 +448,158 @@ public class InventoryModule implements ModifierModule, InventoryModifierHook, V
       return this;
     }
 
-    /** Sets the base slot limit */
+    /**
+     * Sets the base slot limit
+     */
     public Builder flatLimit(int limit) {
       return slotLimit(LevelingInt.flat(limit));
     }
 
-    /** Sets the base slot limit */
+    /**
+     * Sets the base slot limit
+     */
     public Builder limitPerLevel(int limit) {
       return slotLimit(LevelingInt.eachLevel(limit));
     }
 
-    /** Builds the final instance */
+    /**
+     * Builds the final instance
+     */
     public InventoryModule slots(LevelingInt slots) {
       return new InventoryModule(key, slots, slotLimit, filter, pattern, condition, validationLevel);
     }
 
-    /** Builds the final instance */
+    /**
+     * Builds the final instance
+     */
     public InventoryModule slots(int base, int perLevel) {
       return slots(new LevelingInt(base, perLevel));
     }
 
-    /** Builds the final instance */
+    /**
+     * Builds the final instance
+     */
     public InventoryModule flatSlots(int slots) {
       return slots(slots, 0);
     }
 
-    /** Builds the final instance */
+    /**
+     * Builds the final instance
+     */
     public InventoryModule slotsPerLevel(int slots) {
       return slots(0, slots);
     }
+
+    /**
+     * @return {@code this}.
+     */
+    public InventoryModule.Builder key(@Nullable final Identifier key) {
+      this.key = key;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public InventoryModule.Builder slotLimit(final LevelingInt slotLimit) {
+      this.slotLimit = slotLimit;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public InventoryModule.Builder filter(final IJsonPredicate<Item> filter) {
+      this.filter = filter;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public InventoryModule.Builder pattern(@Nullable final Pattern pattern) {
+      this.pattern = pattern;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public InventoryModule.Builder validationLevel(final IntRange validationLevel) {
+      this.validationLevel = validationLevel;
+      return this;
+    }
+  }
+
+  /**
+   * Module adding an inventory to a tool
+   */
+  @Nullable
+  public Identifier key() {
+    return this.key;
+  }
+
+  /**
+   * Location to save the inventory
+   */
+  public LevelingInt slots() {
+    return this.slots;
+  }
+
+  /**
+   * Slots to add to the tool
+   */
+  public LevelingInt slotLimit() {
+    return this.slotLimit;
+  }
+
+  /**
+   * Maximum stack size in each slot
+   */
+  public IJsonPredicate<Item> filter() {
+    return this.filter;
+  }
+
+  /**
+   * Filter for valid items in the slot
+   */
+  @Nullable
+  public Pattern pattern() {
+    return this.pattern;
+  }
+
+  /**
+   * Slot background to show
+   */
+  public ModifierCondition<IToolContext> condition() {
+    return this.condition;
+  }
+
+  /**
+   * Additional conditions
+   */
+  public IntRange validationLevel() {
+    return this.validationLevel;
+  }
+
+  /**
+   * Creates a new {@code InventoryModule} instance.
+   *
+   * @param key Module adding an inventory to a tool
+   * @param slots Location to save the inventory
+   * @param slotLimit Slots to add to the tool
+   * @param filter Maximum stack size in each slot
+   * @param pattern Filter for valid items in the slot
+   * @param condition Slot background to show
+   * @param validationLevel Additional conditions
+   */
+  protected InventoryModule(@Nullable final Identifier key, final LevelingInt slots, final LevelingInt slotLimit, final IJsonPredicate<Item> filter, @Nullable final Pattern pattern, final ModifierCondition<IToolContext> condition, final IntRange validationLevel) {
+    this.key = key;
+    this.slots = slots;
+    this.slotLimit = slotLimit;
+    this.filter = filter;
+    this.pattern = pattern;
+    this.condition = condition;
+    this.validationLevel = validationLevel;
   }
 }

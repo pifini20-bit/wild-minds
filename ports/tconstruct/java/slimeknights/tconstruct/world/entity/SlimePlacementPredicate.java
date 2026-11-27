@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.world.entity;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -11,8 +10,10 @@ import net.minecraft.world.entity.SpawnPlacements.SpawnPredicate;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
-/** Placement predicate using a slime type */
-@RequiredArgsConstructor
+
+/**
+ * Placement predicate using a slime type
+ */
 public class SlimePlacementPredicate<T extends Slime> implements SpawnPredicate<T> {
   private final TagKey<Block> tag;
 
@@ -27,5 +28,9 @@ public class SlimePlacementPredicate<T extends Slime> implements SpawnPredicate<
       result = world.getBlockState(pos.below()).is(tag);
     }
     return result;
+  }
+
+  public SlimePlacementPredicate(final TagKey<Block> tag) {
+    this.tag = tag;
   }
 }

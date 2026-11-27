@@ -148,7 +148,9 @@ public interface IAttributeExtension {
      * 
      * @param positive If the attribute modifier value is positive or not.
      */
-    TextColor getMergedStyle(boolean isPositive);
+    default TextColor getMergedStyle(boolean isPositive) {
+        return TextColor.fromRgb(isPositive ? 0x7A7AFF : 0xFF5555); // NeoForge's merged tooltip colours
+    }
 
     public static boolean isNullOrAddition(@Nullable Operation op) {
         return op == null || op == Operation.ADD_VALUE;

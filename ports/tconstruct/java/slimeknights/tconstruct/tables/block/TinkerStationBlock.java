@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.block;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -17,11 +16,9 @@ import slimeknights.tconstruct.library.materials.definition.IMaterial;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity;
-
 import javax.annotation.Nullable;
 
 public class TinkerStationBlock extends RetexturedTableBlock {
-  @Getter
   private final int slotCount;
 
   public TinkerStationBlock(Properties builder, int slotCount) {
@@ -35,9 +32,7 @@ public class TinkerStationBlock extends RetexturedTableBlock {
     return new TinkerStationBlockEntity(pPos, pState, getSlotCount());
   }
 
-
   /* Material texture */
-
   @Override
   public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
     super.setPlacedBy(level, pos, state, placer, stack);
@@ -68,5 +63,9 @@ public class TinkerStationBlock extends RetexturedTableBlock {
       }
     }
     return stack;
+  }
+
+  public int getSlotCount() {
+    return this.slotCount;
   }
 }

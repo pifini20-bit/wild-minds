@@ -7,20 +7,19 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.NoArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.utils.IdParser;
-
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-/** Argument type for a modifier */
-@NoArgsConstructor(staticName = "modifierHook")
+/**
+ * Argument type for a modifier
+ */
 public class ModifierHookArgument implements ArgumentType<ModuleHook<?>> {
   private static final Collection<String> EXAMPLES = Arrays.asList("tconstruct:tool_stats", "tconstruct:tooltip");
   private static final DynamicCommandExceptionType HOOK_NOT_FOUND = new DynamicCommandExceptionType(name -> TConstruct.makeTranslation("command", "modifier_hook.not_found", name));
@@ -35,7 +34,9 @@ public class ModifierHookArgument implements ArgumentType<ModuleHook<?>> {
     return hook;
   }
 
-  /** Gets a modifier from the command context */
+  /**
+   * Gets a modifier from the command context
+   */
   public static ModuleHook<?> getModifier(CommandContext<CommandSourceStack> context, String name) {
     return context.getArgument(name, ModuleHook.class);
   }
@@ -48,5 +49,12 @@ public class ModifierHookArgument implements ArgumentType<ModuleHook<?>> {
   @Override
   public Collection<String> getExamples() {
     return EXAMPLES;
+  }
+
+  private ModifierHookArgument() {
+  }
+
+  public static ModifierHookArgument modifierHook() {
+    return new ModifierHookArgument();
   }
 }

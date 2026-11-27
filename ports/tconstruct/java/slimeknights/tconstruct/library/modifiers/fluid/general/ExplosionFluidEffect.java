@@ -2,10 +2,6 @@ package slimeknights.tconstruct.library.modifiers.fluid.general;
 
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.errorprone.annotations.CheckReturnValue;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,21 +22,22 @@ import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 import slimeknights.tconstruct.library.modifiers.fluid.entity.DamageFluidEffect.DamageTypePair;
 import slimeknights.tconstruct.library.utils.CustomExplosion;
 
-/** Fluid effect that simply explodes */
+/**
+ * Fluid effect that simply explodes
+ */
 public record ExplosionFluidEffect(LevelingValue radius, LevelingValue damage, LevelingValue knockback, boolean placeFire, Explosion.BlockInteraction blockInteraction) implements FluidEffect<FluidEffectContext> {
-  public static final RecordLoadable<ExplosionFluidEffect> LOADER = RecordLoadable.create(
-    LevelingValue.LOADABLE.requiredField("radius", ExplosionFluidEffect::radius),
-    LevelingValue.LOADABLE.requiredField("damage", ExplosionFluidEffect::damage),
-    LevelingValue.LOADABLE.defaultField("knockback", LevelingValue.flat(1), true, ExplosionFluidEffect::knockback),
-    BooleanLoadable.INSTANCE.defaultField("place_fire", false, ExplosionFluidEffect::placeFire),
-    new EnumLoadable<>(Explosion.BlockInteraction.class).requiredField("block_interaction", ExplosionFluidEffect::blockInteraction),
-    ExplosionFluidEffect::new);
+  public static final RecordLoadable<ExplosionFluidEffect> LOADER = RecordLoadable.create(LevelingValue.LOADABLE.requiredField("radius", ExplosionFluidEffect::radius), LevelingValue.LOADABLE.requiredField("damage", ExplosionFluidEffect::damage), LevelingValue.LOADABLE.defaultField("knockback", LevelingValue.flat(1), true, ExplosionFluidEffect::knockback), BooleanLoadable.INSTANCE.defaultField("place_fire", false, ExplosionFluidEffect::placeFire), new EnumLoadable<>(Explosion.BlockInteraction.class).requiredField("block_interaction", ExplosionFluidEffect::blockInteraction), ExplosionFluidEffect::new);
 
-  /** Use the builder via {@link #radius(float, float)}, directly calling the constructor is subject to break when we add new features. */
+  /**
+   * Use the builder via {@link #radius(float, float)}, directly calling the constructor is subject to break when we add new features.
+   */
   @Internal
-  public ExplosionFluidEffect {}
+  public ExplosionFluidEffect {
+  }
 
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder radius(float flat, float perLevel) {
     return new Builder(new LevelingValue(flat, perLevel));
   }
@@ -59,10 +56,9 @@ public record ExplosionFluidEffect(LevelingValue radius, LevelingValue damage, L
     }
     float value = level.value();
     float radius = this.radius.computeForScale(value);
-    if (radius < 0.5f) {
+    if (radius < 0.5F) {
       return 0;
     }
-
     if (action.execute() && context.getLevel() instanceof net.minecraft.server.level.ServerLevel world) {
       // select the damage source based on the entities and whether we want difficulty scaling
       Entity cause = context.getEntity();
@@ -76,52 +72,110 @@ public record ExplosionFluidEffect(LevelingValue radius, LevelingValue damage, L
       }
       // create the explosion
       boolean breakRestricted = context.breakRestricted();
-      new CustomExplosion(
-        // source is projectile, if null set no source to prevent the user from being immune to the explosion
-        world, context.getLocation(), radius, projectile, null,
-        damage.computeForScale(value), damageSource, knockback.computeForScale(value), null,
-        placeFire && !breakRestricted, breakRestricted ? Explosion.BlockInteraction.KEEP : blockInteraction, true
-      ).handleServer();
+      
+      // source is projectile, if null set no source to prevent the user from being immune to the explosion
+      new CustomExplosion(world, context.getLocation(), radius, projectile, null, damage.computeForScale(value), damageSource, knockback.computeForScale(value), null, placeFire && !breakRestricted, breakRestricted ? Explosion.BlockInteraction.KEEP : blockInteraction, true).handleServer();
     }
     return isFlat ? 1 : level.value();
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Accessors(fluent = true)
-  @Setter
+  // API
   @CanIgnoreReturnValue
-  @SuppressWarnings("unused") // API
+  @SuppressWarnings("unused")
   public static class Builder {
-    /** Explosion distance from target */
+    /**
+     * Explosion distance from target
+     */
     private final LevelingValue radius;
-    /** Explosion damage multiplier for entities */
+    /**
+     * Explosion damage multiplier for entities
+     */
     private LevelingValue damage = LevelingValue.flat(0);
-    /** Explosion knockback multiplier for entities */
-    private LevelingValue knockback = LevelingValue.flat(1f);
-    /** If true, explosion places fires */
+    /**
+     * Explosion knockback multiplier for entities
+     */
+    private LevelingValue knockback = LevelingValue.flat(1.0F);
+    /**
+     * If true, explosion places fires
+     */
     private boolean placeFire = false;
-    /** Behavior of explosion against blocks */
+    /**
+     * Behavior of explosion against blocks
+     */
     private BlockInteraction blockInteraction = BlockInteraction.DESTROY_WITH_DECAY;
 
-    /** Sets the explosion not damage blocks */
+    /**
+     * Sets the explosion not damage blocks
+     */
     public Builder ignoreBlocks() {
       return blockInteraction(BlockInteraction.KEEP);
     }
 
-    /** Sets the explosion to drop all blocks */
+    /**
+     * Sets the explosion to drop all blocks
+     */
     public Builder noBlockDecay() {
       return blockInteraction(BlockInteraction.DESTROY);
     }
 
-    /** Sets this to place fire */
+    /**
+     * Sets this to place fire
+     */
     public Builder placeFire() {
       return placeFire(true);
     }
 
-    /** Builds the final effect */
+    /**
+     * Builds the final effect
+     */
     @CheckReturnValue
     public ExplosionFluidEffect build() {
       return new ExplosionFluidEffect(radius, damage, knockback, placeFire, blockInteraction);
+    }
+
+    /**
+     * Creates a new {@code Builder} instance.
+     *
+     * @param radius Explosion distance from target
+     */
+    private Builder(final LevelingValue radius) {
+      this.radius = radius;
+    }
+
+    /**
+     * Explosion damage multiplier for entities
+     * @return {@code this}.
+     */
+    public ExplosionFluidEffect.Builder damage(final LevelingValue damage) {
+      this.damage = damage;
+      return this;
+    }
+
+    /**
+     * Explosion knockback multiplier for entities
+     * @return {@code this}.
+     */
+    public ExplosionFluidEffect.Builder knockback(final LevelingValue knockback) {
+      this.knockback = knockback;
+      return this;
+    }
+
+    /**
+     * If true, explosion places fires
+     * @return {@code this}.
+     */
+    public ExplosionFluidEffect.Builder placeFire(final boolean placeFire) {
+      this.placeFire = placeFire;
+      return this;
+    }
+
+    /**
+     * Behavior of explosion against blocks
+     * @return {@code this}.
+     */
+    public ExplosionFluidEffect.Builder blockInteraction(final BlockInteraction blockInteraction) {
+      this.blockInteraction = blockInteraction;
+      return this;
     }
   }
 

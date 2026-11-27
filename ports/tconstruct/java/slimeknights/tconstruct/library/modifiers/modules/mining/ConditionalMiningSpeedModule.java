@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.mining;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +28,6 @@ import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.stat.INumericToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -41,22 +38,16 @@ import java.util.List;
  * @param formula    Damage formula
  * @param condition  Standard modifier conditions
  */
-public record ConditionalMiningSpeedModule(
-  IJsonPredicate<BlockState> block, IJsonPredicate<LivingEntity> holder, boolean requireEffective,
-  MiningSpeedFormula formula, ModifierCondition<IToolStackView> condition
-) implements BreakSpeedModifierHook, ConditionalStatTooltip, ModifierModule, ConditionalModule<IToolStackView> {
+public record ConditionalMiningSpeedModule(IJsonPredicate<BlockState> block, IJsonPredicate<LivingEntity> holder, boolean requireEffective, MiningSpeedFormula formula, ModifierCondition<IToolStackView> condition) implements BreakSpeedModifierHook, ConditionalStatTooltip, ModifierModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ConditionalMiningSpeedModule>defaultHooks(ModifierHooks.BREAK_SPEED, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<ConditionalMiningSpeedModule> LOADER = RecordLoadable.create(
-    BlockPredicate.LOADER.defaultField("blocks", ConditionalMiningSpeedModule::block),
-    LivingEntityPredicate.LOADER.defaultField("entity", ConditionalMiningSpeedModule::holder),
-    BooleanLoadable.INSTANCE.defaultField("require_effective", true, ConditionalMiningSpeedModule::requireEffective),
-    MiningSpeedFormula.LOADER.directField(ConditionalMiningSpeedModule::formula),
-    ModifierCondition.TOOL_FIELD,
-    ConditionalMiningSpeedModule::new);
+  public static final RecordLoadable<ConditionalMiningSpeedModule> LOADER = RecordLoadable.create(BlockPredicate.LOADER.defaultField("blocks", ConditionalMiningSpeedModule::block), LivingEntityPredicate.LOADER.defaultField("entity", ConditionalMiningSpeedModule::holder), BooleanLoadable.INSTANCE.defaultField("require_effective", true, ConditionalMiningSpeedModule::requireEffective), MiningSpeedFormula.LOADER.directField(ConditionalMiningSpeedModule::formula), ModifierCondition.TOOL_FIELD, ConditionalMiningSpeedModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder()} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder()}
+   */
   @Internal
-  public ConditionalMiningSpeedModule {}
+  public ConditionalMiningSpeedModule {
+  }
 
   @Override
   public boolean percent() {
@@ -108,20 +99,20 @@ public record ConditionalMiningSpeedModule(
     return LOADER;
   }
 
-
   /* Builder */
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Builder class */
-  @Accessors(fluent = true)
-  public static class Builder extends VariableFormula.Builder<Builder,ConditionalMiningSpeedModule,MiningSpeedVariable> {
-    @Setter
+
+  /**
+   * Builder class
+   */
+  public static class Builder extends VariableFormula.Builder<Builder, ConditionalMiningSpeedModule, MiningSpeedVariable> {
     private IJsonPredicate<BlockState> blocks = BlockPredicate.ANY;
-    @Setter
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
     private boolean requireEffective = true;
 
@@ -129,7 +120,9 @@ public record ConditionalMiningSpeedModule(
       super(MiningSpeedFormula.VARIABLES);
     }
 
-    /** Sets this to a percent boost formula */
+    /**
+     * Sets this to a percent boost formula
+     */
     public Builder allowIneffective() {
       this.requireEffective = false;
       return this;
@@ -138,6 +131,22 @@ public record ConditionalMiningSpeedModule(
     @Override
     protected ConditionalMiningSpeedModule build(ModifierFormula formula) {
       return new ConditionalMiningSpeedModule(blocks, holder, requireEffective, new MiningSpeedFormula(formula, variables, percent), condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ConditionalMiningSpeedModule.Builder blocks(final IJsonPredicate<BlockState> blocks) {
+      this.blocks = blocks;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ConditionalMiningSpeedModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
     }
   }
 }

@@ -3,7 +3,6 @@ package slimeknights.mantle.data.loadable.primitive;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -12,45 +11,67 @@ import slimeknights.mantle.data.loadable.array.ByteArrayLoadable;
 import slimeknights.mantle.data.loadable.array.IntArrayLoadable;
 import slimeknights.mantle.data.loadable.array.ShortArrayLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
-
+// API
 /**
  * Loadable for an integer.
  * @see slimeknights.mantle.data.loadable.common.ColorLoadable
  */
-@SuppressWarnings("unused")  // API
-@RequiredArgsConstructor
+@SuppressWarnings("unused")
 public class IntLoadable implements Loadable<Integer> {
-  /** Loadable ranging from integer min to integer max */
+  /**
+   * Loadable ranging from integer min to integer max
+   */
   public static final IntLoadable ANY_FULL = range(Integer.MIN_VALUE, Integer.MAX_VALUE);
-  /** Loadable ranging from short min to short max */
+  /**
+   * Loadable ranging from short min to short max
+   */
   public static final IntLoadable ANY_SHORT = range(Short.MIN_VALUE, Short.MAX_VALUE);
-  /** Loadable ranging from short min to short max */
+  /**
+   * Loadable ranging from short min to short max
+   */
   public static final IntLoadable ANY_BYTE = range(Byte.MIN_VALUE, Byte.MAX_VALUE);
-  /** Loadable ranging from -1 to integer max */
+  /**
+   * Loadable ranging from -1 to integer max
+   */
   public static final IntLoadable FROM_MINUS_ONE = range(-1, Short.MAX_VALUE);
-  /** Loadable ranging from zero to integer max */
+  /**
+   * Loadable ranging from zero to integer max
+   */
   public static final IntLoadable FROM_ZERO = min(0);
-  /** Loadable ranging from one to integer max */
+  /**
+   * Loadable ranging from one to integer max
+   */
   public static final IntLoadable FROM_ONE = min(1);
-
-  /** Minimum allowed value */
+  /**
+   * Minimum allowed value
+   */
   private final int min;
-  /** Maximum allowed value */
+  /**
+   * Maximum allowed value
+   */
   private final int max;
-  /** Method of writing to the network */
+  /**
+   * Method of writing to the network
+   */
   private final IntNetwork network;
 
-  /** Creates a loadable with defaulting networking */
+  /**
+   * Creates a loadable with defaulting networking
+   */
   public static IntLoadable range(int min, int max) {
     return new IntLoadable(min, max, IntNetwork.recommended(min, max));
   }
 
-  /** Creates a loadable ranging from the parameter to int max */
+  /**
+   * Creates a loadable ranging from the parameter to int max
+   */
   public static IntLoadable min(int min) {
     return range(min, Integer.MAX_VALUE);
   }
 
-  /** ensures the int is within valid ranges */
+  /**
+   * ensures the int is within valid ranges
+   */
   protected int validate(int value, String key) {
     if (min <= value && value <= max) {
       return value;
@@ -74,9 +95,7 @@ public class IntLoadable implements Loadable<Integer> {
     return new JsonPrimitive(validate(value, "Value"));
   }
 
-
   /* Networking */
-
   @Override
   public Integer decode(FriendlyByteBuf buffer, TypedMap context) {
     return network.fromNetwork(buffer);
@@ -87,7 +106,10 @@ public class IntLoadable implements Loadable<Integer> {
     network.toNetwork(object, buffer);
   }
 
-  /** Methods of writing an int to the network */
+
+  /**
+   * Methods of writing an int to the network
+   */
   public enum IntNetwork {
     INT {
       @Override
@@ -134,13 +156,19 @@ public class IntLoadable implements Loadable<Integer> {
       }
     };
 
-    /** Reads the int from the network */
+    /**
+     * Reads the int from the network
+     */
     abstract int fromNetwork(FriendlyByteBuf buffer);
 
-    /** Writes the int to the network */
+    /**
+     * Writes the int to the network
+     */
     abstract void toNetwork(int value, FriendlyByteBuf buffer);
 
-    /** Recommended int network type based on the ranged */
+    /**
+     * Recommended int network type based on the ranged
+     */
     public static IntNetwork recommended(int min, int max) {
       if (min >= 0) {
         return IntNetwork.VAR_INT;
@@ -155,42 +183,50 @@ public class IntLoadable implements Loadable<Integer> {
     }
   }
 
-
   /* Arrays */
-
-  /** Creates a loadable for a integer array */
+  /**
+   * Creates a loadable for a integer array
+   */
   public ArrayLoadable<int[]> array(int minSize, int maxSize) {
     return new IntArrayLoadable(this, minSize, maxSize);
   }
 
-  /** Creates a loadable for a short array */
+  /**
+   * Creates a loadable for a short array
+   */
   public ArrayLoadable<short[]> shortArray(int minSize, int maxSize) {
     return new ShortArrayLoadable<>(this, minSize, maxSize, Integer::valueOf);
   }
 
-  /** Creates a loadable for a byte array */
+  /**
+   * Creates a loadable for a byte array
+   */
   public ArrayLoadable<byte[]> byteArray(int minSize, int maxSize) {
     return new ByteArrayLoadable<>(this, minSize, maxSize, Integer::valueOf);
   }
 
-  /** Creates a loadable for a integer array */
+  /**
+   * Creates a loadable for a integer array
+   */
   public ArrayLoadable<int[]> array(int minSize) {
     return array(minSize, Integer.MAX_VALUE);
   }
 
-  /** Creates a loadable for a short array */
+  /**
+   * Creates a loadable for a short array
+   */
   public ArrayLoadable<short[]> shortArray(int minSize) {
     return shortArray(minSize, Integer.MAX_VALUE);
   }
 
-  /** Creates a loadable for a byte array */
+  /**
+   * Creates a loadable for a byte array
+   */
   public ArrayLoadable<byte[]> byteArray(int minSize) {
     return byteArray(minSize, Integer.MAX_VALUE);
   }
 
-
   /* Strings */
-
   /**
    * Creates an int loadable that writes to JSON as a string, can be used as a map key.
    * @param radix  Base for conversion, base 10 is standard JSON numbers.
@@ -200,9 +236,12 @@ public class IntLoadable implements Loadable<Integer> {
   }
 
 
-  /** Writes to a string instead of to an integer */
+  /**
+   * Writes to a string instead of to an integer
+   */
   private static class StringIntLoadable extends IntLoadable implements StringLoadable<Integer> {
     private final int radix;
+
     public StringIntLoadable(int min, int max, int radix, IntNetwork network) {
       super(min, max, network);
       if (radix < Character.MIN_RADIX || radix > Character.MAX_RADIX) {
@@ -234,5 +273,18 @@ public class IntLoadable implements Loadable<Integer> {
     public JsonElement serialize(Integer value) {
       return new JsonPrimitive(getString(value));
     }
+  }
+
+  /**
+   * Creates a new {@code IntLoadable} instance.
+   *
+   * @param min Minimum allowed value
+   * @param max Maximum allowed value
+   * @param network Method of writing to the network
+   */
+  public IntLoadable(final int min, final int max, final IntNetwork network) {
+    this.min = min;
+    this.max = max;
+    this.network = network;
   }
 }

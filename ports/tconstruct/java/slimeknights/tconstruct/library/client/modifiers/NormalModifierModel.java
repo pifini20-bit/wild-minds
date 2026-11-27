@@ -2,8 +2,6 @@ package slimeknights.tconstruct.library.client.modifiers;
 
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
-import lombok.Getter;
-import lombok.experimental.Accessors;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -16,7 +14,6 @@ import slimeknights.mantle.util.ItemLayerPixels;
 import slimeknights.tconstruct.library.client.modifiers.model.SimpleModifierModel;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.function.Consumer;
@@ -26,24 +23,29 @@ import java.util.function.Function;
  * Default modifier model loader, loads a single texture from the standard path.
  * TODO 1.21: move to {@link slimeknights.tconstruct.library.modifiers.modules}
  */
-@Getter
-@Accessors(fluent = true)
 public class NormalModifierModel implements SimpleModifierModel {
   protected static final LoadableField<Integer, NormalModifierModel> COLOR_FIELD = ColorLoadable.ALPHA.defaultField("color", false, m -> m.color);
   protected static final LoadableField<Integer, NormalModifierModel> LUMINOSITY_FIELD = IntLoadable.range(0, 15).defaultField("luminosity", 0, false, m -> m.luminosity);
   public static final RecordLoadable<NormalModifierModel> LOADER = RecordLoadable.create(TEXTURE_FIELD, LARGE_TEXTURE_FIELD, COLOR_FIELD, LUMINOSITY_FIELD, NormalModifierModel::new);
-  /** @deprecated legacy system, use {@link #LOADER */
+  /**
+   * @deprecated legacy system, use {@link #LOADER
+   */
   @Deprecated
   public static final IUnbakedModifierModel UNBAKED_INSTANCE = new Unbaked(-1, 0);
-
-  /** Textures to show */
+  /**
+   * Textures to show
+   */
   @Nullable
   private final Material small;
   @Nullable
   private final Material large;
-  /** Color to apply to the texture */
+  /**
+   * Color to apply to the texture
+   */
   private final int color;
-  /** Luminosity to apply to the texture */
+  /**
+   * Luminosity to apply to the texture
+   */
   private final int luminosity;
 
   public NormalModifierModel(@Nullable Material smallTexture, @Nullable Material largeTexture, int color, int luminosity) {
@@ -79,17 +81,18 @@ public class NormalModifierModel implements SimpleModifierModel {
   }
 
   @Override
-  public void addQuads(IToolStackView tool, ModifierEntry entry, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
+  public void addQuads(IToolStackView tool, ModifierEntry entry, Function<Material, TextureAtlasSprite> spriteGetter, Transformation transforms, boolean isLarge, int startTintIndex, Consumer<Collection<BakedQuad>> quadConsumer, @Nullable ItemLayerPixels pixels) {
     Material spriteName = isLarge ? large : small;
     if (spriteName != null) {
       quadConsumer.accept(MantleItemLayerModel.getQuadsForSprite(color, -1, spriteGetter.apply(spriteName), transforms, luminosity, pixels));
     }
   }
 
+
   private record Unbaked(int color, int luminosity) implements IUnbakedModifierModel {
     @Nullable
     @Override
-    public IBakedModifierModel forTool(Function<String,Material> smallGetter, Function<String,Material> largeGetter) {
+    public IBakedModifierModel forTool(Function<String, Material> smallGetter, Function<String, Material> largeGetter) {
       Material smallTexture = smallGetter.apply("");
       Material largeTexture = largeGetter.apply("");
       if (smallTexture != null || largeTexture != null) {
@@ -108,5 +111,27 @@ public class NormalModifierModel implements SimpleModifierModel {
       }
       return this;
     }
+  }
+
+  /**
+   * Textures to show
+   */
+  @Nullable
+  public Material small() {
+    return this.small;
+  }
+
+  /**
+   * Color to apply to the texture
+   */
+  public int color() {
+    return this.color;
+  }
+
+  /**
+   * Luminosity to apply to the texture
+   */
+  public int luminosity() {
+    return this.luminosity;
   }
 }

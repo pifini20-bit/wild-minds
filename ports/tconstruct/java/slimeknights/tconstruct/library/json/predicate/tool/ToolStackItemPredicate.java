@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import com.google.gson.JsonObject;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -17,14 +16,12 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.utils.JsonUtils;
 
-/** Variant of ItemPredicate for matching Tinker tools */
-@RequiredArgsConstructor(staticName = "ofTool")
+/**
+ * Variant of ItemPredicate for matching Tinker tools
+ */
 public class ToolStackItemPredicate {
   public static final Identifier ID = TConstruct.getResource("tool_stack");
-  public static final Codec<ToolStackItemPredicate> CODEC = Codec.PASSTHROUGH.xmap(
-    dynamic -> deserialize(dynamic.convert(JsonOps.INSTANCE).getValue().getAsJsonObject()),
-    predicate -> new Dynamic<>(JsonOps.INSTANCE, predicate.serializeToJson()));
-
+  public static final Codec<ToolStackItemPredicate> CODEC = Codec.PASSTHROUGH.xmap(dynamic -> deserialize(dynamic.convert(JsonOps.INSTANCE).getValue().getAsJsonObject()), predicate -> new Dynamic<>(JsonOps.INSTANCE, predicate.serializeToJson()));
   private final IJsonPredicate<IToolStackView> predicate;
 
   public static ToolStackItemPredicate ofContext(IJsonPredicate<IToolContext> predicate) {
@@ -42,8 +39,18 @@ public class ToolStackItemPredicate {
     return json;
   }
 
-  /** Deserializes the tool predicate from JSON */
+  /**
+   * Deserializes the tool predicate from JSON
+   */
   public static ToolStackItemPredicate deserialize(JsonObject json) {
     return new ToolStackItemPredicate(ToolStackPredicate.LOADER.getIfPresent(json, "predicate"));
+  }
+
+  private ToolStackItemPredicate(final IJsonPredicate<IToolStackView> predicate) {
+    this.predicate = predicate;
+  }
+
+  public static ToolStackItemPredicate ofTool(final IJsonPredicate<IToolStackView> predicate) {
+    return new ToolStackItemPredicate(predicate);
   }
 }

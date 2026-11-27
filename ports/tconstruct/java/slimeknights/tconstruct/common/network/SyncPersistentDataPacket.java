@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.common.network;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -13,14 +12,12 @@ import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.capability.PersistentDataCapability;
 
-/** Packet to sync player persistent data to the client */
-@RequiredArgsConstructor
+/**
+ * Packet to sync player persistent data to the client
+ */
 public class SyncPersistentDataPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<SyncPersistentDataPacket> TYPE = new Type<>(TConstruct.getResource("sync_persistent_data"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, SyncPersistentDataPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    SyncPersistentDataPacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, SyncPersistentDataPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), SyncPersistentDataPacket::new);
   private final CompoundTag data;
 
   public SyncPersistentDataPacket(RegistryFriendlyByteBuf buffer) {
@@ -42,7 +39,10 @@ public class SyncPersistentDataPacket implements IThreadsafePacket, CustomPacket
     HandleClient.handle(this);
   }
 
-  /** Handles client side only code safely */
+
+  /**
+   * Handles client side only code safely
+   */
   private static class HandleClient {
     private static void handle(SyncPersistentDataPacket packet) {
       Player player = Minecraft.getInstance().player;
@@ -50,5 +50,9 @@ public class SyncPersistentDataPacket implements IThreadsafePacket, CustomPacket
         PersistentDataCapability.getOrWarn(player).copyFrom(packet.data);
       }
     }
+  }
+
+  public SyncPersistentDataPacket(final CompoundTag data) {
+    this.data = data;
   }
 }

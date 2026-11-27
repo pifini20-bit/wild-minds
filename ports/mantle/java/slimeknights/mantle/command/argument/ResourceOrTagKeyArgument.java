@@ -7,7 +7,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -20,27 +19,34 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import slimeknights.mantle.command.argument.ResourceOrTagKeyArgument.Result;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-/** Argument that can be either a tag or a value. Like {@link net.minecraft.commands.arguments.ResourceOrTagKeyArgument} but without a required registry. */
+/**
+ * Argument that can be either a tag or a value. Like {@link net.minecraft.commands.arguments.ResourceOrTagKeyArgument} but without a required registry.
+ */
 public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Registry<T>> registry) implements ArgumentType<Result> {
   private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012", "#skeletons", "#minecraft:skeletons");
 
-  /** Creates an argument */
+  /**
+   * Creates an argument
+   */
   public static ResourceOrTagKeyArgument<?> key() {
     return new ResourceOrTagKeyArgument<>(null);
   }
 
-  /** Creates an argument */
+  /**
+   * Creates an argument
+   */
   public static <T> ResourceOrTagKeyArgument<T> registry(ResourceKey<? extends Registry<T>> registry) {
     return new ResourceOrTagKeyArgument<>(registry);
   }
 
-  /** Gets the result */
+  /**
+   * Gets the result
+   */
   public static Result get(CommandContext<CommandSourceStack> context, String key) {
     return context.getArgument(key, Result.class);
   }
@@ -74,9 +80,14 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
     return EXAMPLES;
   }
 
-  /** Result for this argument type */
+
+  /**
+   * Result for this argument type
+   */
   public record Result(Identifier location, boolean isTag) {
-    /** Creates a resource key from the result */
+    /**
+     * Creates a resource key from the result
+     */
     public <T> TagKey<T> resource(ResourceKey<? extends Registry<T>> registry) {
       if (isTag) {
         throw new IllegalStateException("Cannot create a resource key for a tag result");
@@ -85,7 +96,9 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
       }
     }
 
-    /** Creates a tag key from the result */
+    /**
+     * Creates a tag key from the result
+     */
     public <T> TagKey<T> tag(ResourceKey<? extends Registry<T>> registry) {
       if (isTag) {
         return TagKey.create(registry, location);
@@ -94,7 +107,9 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
       }
     }
 
-    /** Creates a tag entry from this result */
+    /**
+     * Creates a tag entry from this result
+     */
     public TagEntry tagEntry() {
       if (isTag) {
         return TagEntry.tag(location);
@@ -103,7 +118,9 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
       }
     }
 
-    /** Gets a string representation of this result */
+    /**
+     * Gets a string representation of this result
+     */
     @Override
     public String toString() {
       if (isTag) {
@@ -113,7 +130,10 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
     }
   }
 
-  /** Apparently you need all this to serialize argument info */
+
+  /**
+   * Apparently you need all this to serialize argument info
+   */
   public static class Info<T> implements ArgumentTypeInfo<ResourceOrTagKeyArgument<T>, ResourceOrTagKeyArgument.Info<T>.Template> {
     @Override
     public void serializeToJson(Template template, JsonObject json) {
@@ -145,7 +165,7 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
       return new Template(argument.registry);
     }
 
-    @RequiredArgsConstructor
+
     public class Template implements ArgumentTypeInfo.Template<ResourceOrTagKeyArgument<T>> {
       @Nullable
       private final ResourceKey<? extends Registry<T>> registry;
@@ -158,6 +178,10 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
       @Override
       public ArgumentTypeInfo<ResourceOrTagKeyArgument<T>, ?> type() {
         return Info.this;
+      }
+
+      public Template(@Nullable final ResourceKey<? extends Registry<T>> registry) {
+        this.registry = registry;
       }
     }
   }

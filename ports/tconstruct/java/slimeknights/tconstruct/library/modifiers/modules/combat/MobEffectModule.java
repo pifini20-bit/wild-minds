@@ -1,10 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.combat;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -65,48 +59,55 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.tools.modules.armor.CounterModule;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
-
 import static java.util.Objects.requireNonNullElse;
 import static slimeknights.tconstruct.TConstruct.RANDOM;
 
-/** Module that applies a mob effect on various causes. */
+/**
+ * Module that applies a mob effect on various causes.
+ */
 public interface MobEffectModule extends ModifierModule, ConditionalModule<IToolStackView> {
-  /** Shared effect field instance */
+  /**
+   * Shared effect field instance
+   */
   RecordField<ModifierMobEffect, MobEffectModule> EFFECT_FIELD = ModifierMobEffect.LOADER.directField(MobEffectModule::effect);
-  /** Shared chance field */
+  /**
+   * Shared chance field
+   */
   RecordField<LevelingValue, MobEffectModule> CHANCE_FIELD = LevelingValue.LOADABLE.defaultField("chance", LevelingValue.ONE, MobEffectModule::chance);
-
-  /** @deprecated use {@link Weapon#LOADER} or {@link ArmorCounter#LOADER}. */
+  /**
+   * @deprecated use {@link Weapon#LOADER} or {@link ArmorCounter#LOADER}.
+   */
   @Deprecated
-  RecordLoadable<Legacy> LOADER = LegacyLoadable.message(RecordLoadable.create(
-    EFFECT_FIELD, WeaponCommon.BEFORE_MELEE_FIELD,
-    LevelingValue.LOADABLE.defaultField("chance", LevelingValue.eachLevel(0.25f), MobEffectModule::chance),
-    IntLoadable.FROM_ZERO.defaultField("counter_durability_usage", 1, CounterCommon::durabilityUsage),
-    ModifierCondition.TOOL_FIELD,
-    Legacy::new), "Using deprecated modifier module 'tconstruct:mob_effect'. Use one or both of 'tconstruct:weapon_mob_effect' or 'tconstruct:counter_mob_effect'");
+  RecordLoadable<Legacy> LOADER = LegacyLoadable.message(RecordLoadable.create(EFFECT_FIELD, WeaponCommon.BEFORE_MELEE_FIELD, LevelingValue.LOADABLE.defaultField("chance", LevelingValue.eachLevel(0.25F), MobEffectModule::chance), IntLoadable.FROM_ZERO.defaultField("counter_durability_usage", 1, CounterCommon::durabilityUsage), ModifierCondition.TOOL_FIELD, Legacy::new), "Using deprecated modifier module \'tconstruct:mob_effect\'. Use one or both of \'tconstruct:weapon_mob_effect\' or \'tconstruct:counter_mob_effect\'");
 
-  /** Gets the effect for this module */
+  /**
+   * Gets the effect for this module
+   */
   ModifierMobEffect effect();
 
-  /** Chance of the effect applying. */
+  /**
+   * Chance of the effect applying.
+   */
   default LevelingValue chance() {
     return LevelingValue.ONE;
   }
 
-  /** Checks if the modifier passes the chance to apply. */
+  /**
+   * Checks if the modifier passes the chance to apply.
+   */
   default boolean checkChance(float level) {
     float chance = this.chance().compute(level);
     return chance > 0 && (chance >= 1 || RANDOM.nextFloat() < chance);
   }
 
-  /** Checks if the modifier passes the chance to apply. */
+  /**
+   * Checks if the modifier passes the chance to apply.
+   */
   default boolean checkChance(ModifierEntry entry) {
     return checkChance(entry.getEffectiveLevel());
   }
@@ -114,63 +115,93 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
   @Override
   RecordLoadable<? extends MobEffectModule> getLoader();
 
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   static MobEffectModule.Builder builder(MobEffect effect) {
     return new Builder(effect);
   }
 
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   static MobEffectModule.Builder builder(Supplier<? extends MobEffect> effect) {
     return new Builder(effect.get());
   }
 
-  /** Builder for this modifier in datagen */
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Accessors(fluent = true)
-  @Setter
+
+  /**
+   * Builder for this modifier in datagen
+   */
   class Builder extends ModuleBuilder.Stack<Builder> {
     // general fields
-    /** Effect to apply. */
+    /**
+     * Effect to apply.
+     */
     private final MobEffect effect;
-    /** Entity getting the effect. */
+    /**
+     * Entity getting the effect.
+     */
     private IJsonPredicate<LivingEntity> target = LivingEntityPredicate.ANY;
-    /** Entity using the weapon. Unused for non-combat effects. */
+    /**
+     * Entity using the weapon. Unused for non-combat effects.
+     */
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
-    /** Effect level, starting from 1. */
+    /**
+     * Effect level, starting from 1.
+     */
     private RandomLevelingValue level = RandomLevelingValue.flat(1);
-    /** Effect time in ticks. */
+    /**
+     * Effect time in ticks.
+     */
     private RandomLevelingValue time = RandomLevelingValue.flat(0);
-    /** Chance of applying the effect. */
+    /**
+     * Chance of applying the effect.
+     */
     @Nullable
     private LevelingValue chance = null;
-    /** Curative items */
+    /**
+     * Curative items
+     */
     @Nullable
     private List<Item> curativeItems = null;
-
     // weapon
-    /** Applies the effect before melee hit instead of after. */
+    /**
+     * Applies the effect before melee hit instead of after.
+     */
     private boolean applyBeforeMelee = false;
-
     // armor
-    /** Direct damage condition for the armor attack */
+    /**
+     * Direct damage condition for the armor attack
+     */
     @Nullable
     private BooleanPredicate directDamage = null;
-    /** Damage source condition for applying on armor attack */
+    /**
+     * Damage source condition for applying on armor attack
+     */
     private IJsonPredicate<DamageSource> damageSource = DamageSourcePredicate.ANY;
     // counter
-    /** Amount of durability spent applying this modifier to counter-attacks. TODO 1.21: rename to {@code durabilityUsage} */
+    /**
+     * Amount of durability spent applying this modifier to counter-attacks. TODO 1.21: rename to {@code durabilityUsage}
+     */
     private int counterDurabilityUsage = 1;
-    /** If true, the counter module targets ourselves instead of the attacker. For non-counter modules, {@link #buildToolUsage()} will target yourself. */
+    /**
+     * If true, the counter module targets ourselves instead of the attacker. For non-counter modules, {@link #buildToolUsage()} will target yourself.
+     */
     private boolean targetSelf = false;
-
     // tool usage
-    /** Predicate for whether to apply the effect to AOE tool usages. */
+    /**
+     * Predicate for whether to apply the effect to AOE tool usages.
+     */
     private BooleanPredicate isAoe = BooleanPredicate.FALSE;
-    /** Predicate for whether to apply the effect to usages from projectiles, such as throwing or arrow hit */
+    /**
+     * Predicate for whether to apply the effect to usages from projectiles, such as throwing or arrow hit
+     */
     private BooleanPredicate isProjectile = BooleanPredicate.FALSE;
 
-    /** Sets curative items to the builder. May call with no arguments to force curative items to empty. */
+    /**
+     * Sets curative items to the builder. May call with no arguments to force curative items to empty.
+     */
     public Builder curativeItem(Item... items) {
       if (curativeItems == null) {
         curativeItems = new ArrayList<>();
@@ -179,51 +210,187 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
       return this;
     }
 
-
-    /** Builds the effect */
+    /**
+     * Builds the effect
+     */
     private ModifierMobEffect buildEffect() {
       return new ModifierMobEffect(effect, level, time, target, curativeItems);
     }
 
-    /** Effect targets an entity hit with this weapon, melee or ranged */
+    /**
+     * Effect targets an entity hit with this weapon, melee or ranged
+     */
     public Weapon buildWeapon() {
       return new Weapon(buildEffect(), requireNonNullElse(chance, LevelingValue.ONE), holder, applyBeforeMelee, condition);
     }
 
-    /** Effect targets the entity attacking us */
+    /**
+     * Effect targets the entity attacking us
+     */
     public ArmorCounter buildCounter() {
-      return new ArmorCounter(buildEffect(), requireNonNullElse(chance, LevelingValue.eachLevel(0.15f)), holder, requireNonNullElse(directDamage, BooleanPredicate.TRUE), damageSource, counterDurabilityUsage, targetSelf, condition);
+      return new ArmorCounter(buildEffect(), requireNonNullElse(chance, LevelingValue.eachLevel(0.15F)), holder, requireNonNullElse(directDamage, BooleanPredicate.TRUE), damageSource, counterDurabilityUsage, targetSelf, condition);
     }
 
-    /** Effect targets entities attacked by us while wearing this as armor */
+    /**
+     * Effect targets entities attacked by us while wearing this as armor
+     */
     public ArmorAttack buildArmorAttack() {
       return new ArmorAttack(buildEffect(), requireNonNullElse(chance, LevelingValue.ONE), holder, requireNonNullElse(directDamage, BooleanPredicate.ALWAYS), damageSource, condition);
     }
 
-    /** Effect targets ourselves after using the tool */
+    /**
+     * Effect targets ourselves after using the tool
+     */
     public ToolUsage buildToolUsage() {
       return new ToolUsage(buildEffect(), requireNonNullElse(chance, LevelingValue.ONE), isAoe, isProjectile, condition);
     }
 
-    /** Builds the finished modifier */
+    /**
+     * Builds the finished modifier
+     */
     @Deprecated(forRemoval = true)
     public Legacy build() {
-      return new Legacy(buildEffect(), applyBeforeMelee, requireNonNullElse(chance, LevelingValue.eachLevel(0.25f)), counterDurabilityUsage, condition);
+      return new Legacy(buildEffect(), applyBeforeMelee, requireNonNullElse(chance, LevelingValue.eachLevel(0.25F)), counterDurabilityUsage, condition);
+    }
+
+    /**
+     * Creates a new {@code Builder} instance.
+     *
+     * @param effect Effect to apply.
+     */
+    private Builder(final MobEffect effect) {
+      this.effect = effect;
+    }
+
+    /**
+     * Entity getting the effect.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
+    }
+
+    /**
+     * Entity using the weapon. Unused for non-combat effects.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
+    }
+
+    /**
+     * Effect level, starting from 1.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder level(final RandomLevelingValue level) {
+      this.level = level;
+      return this;
+    }
+
+    /**
+     * Effect time in ticks.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder time(final RandomLevelingValue time) {
+      this.time = time;
+      return this;
+    }
+
+    /**
+     * Chance of applying the effect.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder chance(@Nullable final LevelingValue chance) {
+      this.chance = chance;
+      return this;
+    }
+
+    /**
+     * Curative items
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder curativeItems(@Nullable final List<Item> curativeItems) {
+      this.curativeItems = curativeItems;
+      return this;
+    }
+
+    /**
+     * Applies the effect before melee hit instead of after.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder applyBeforeMelee(final boolean applyBeforeMelee) {
+      this.applyBeforeMelee = applyBeforeMelee;
+      return this;
+    }
+
+    /**
+     * Direct damage condition for the armor attack
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder directDamage(@Nullable final BooleanPredicate directDamage) {
+      this.directDamage = directDamage;
+      return this;
+    }
+
+    /**
+     * Damage source condition for applying on armor attack
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder damageSource(final IJsonPredicate<DamageSource> damageSource) {
+      this.damageSource = damageSource;
+      return this;
+    }
+
+    /**
+     * Amount of durability spent applying this modifier to counter-attacks. TODO 1.21: rename to {@code durabilityUsage}
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder counterDurabilityUsage(final int counterDurabilityUsage) {
+      this.counterDurabilityUsage = counterDurabilityUsage;
+      return this;
+    }
+
+    /**
+     * If true, the counter module targets ourselves instead of the attacker. For non-counter modules, {@link #buildToolUsage()} will target yourself.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder targetSelf(final boolean targetSelf) {
+      this.targetSelf = targetSelf;
+      return this;
+    }
+
+    /**
+     * Predicate for whether to apply the effect to AOE tool usages.
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder isAoe(final BooleanPredicate isAoe) {
+      this.isAoe = isAoe;
+      return this;
+    }
+
+    /**
+     * Predicate for whether to apply the effect to usages from projectiles, such as throwing or arrow hit
+     * @return {@code this}.
+     */
+    public MobEffectModule.Builder isProjectile(final BooleanPredicate isProjectile) {
+      this.isProjectile = isProjectile;
+      return this;
     }
   }
 
-  /** Represents a mob effect applied via a modifier. Meant to be nested inside a modifier module. */
-  record ModifierMobEffect(MobEffect effect, RandomLevelingValue level, RandomLevelingValue time, IJsonPredicate<LivingEntity> target, @Nullable List<Item> curativeItems) {
-    public static final RecordLoadable<ModifierMobEffect> LOADER = RecordLoadable.create(
-      Loadables.MOB_EFFECT.requiredField("effect", ModifierMobEffect::effect),
-      RandomLevelingValue.LOADABLE.requiredField("level", ModifierMobEffect::level),
-      RandomLevelingValue.LOADABLE.requiredField("time", ModifierMobEffect::time),
-      LivingEntityPredicate.LOADER.defaultField("target", ModifierMobEffect::target),
-      Loadables.ITEM.list(0).nullableField("curative_items", ModifierMobEffect::curativeItems),
-      ModifierMobEffect::new);
-    // TODO: visibility?
 
-    /** Applies the effect for the given level */
+  /**
+   * Represents a mob effect applied via a modifier. Meant to be nested inside a modifier module.
+   */
+  record ModifierMobEffect(MobEffect effect, RandomLevelingValue level, RandomLevelingValue time, IJsonPredicate<LivingEntity> target, @Nullable List<Item> curativeItems) {
+    public static final RecordLoadable<ModifierMobEffect> LOADER = RecordLoadable.create(Loadables.MOB_EFFECT.requiredField("effect", ModifierMobEffect::effect), RandomLevelingValue.LOADABLE.requiredField("level", ModifierMobEffect::level), RandomLevelingValue.LOADABLE.requiredField("time", ModifierMobEffect::time), LivingEntityPredicate.LOADER.defaultField("target", ModifierMobEffect::target), Loadables.ITEM.list(0).nullableField("curative_items", ModifierMobEffect::curativeItems), ModifierMobEffect::new);
+
+    // TODO: visibility?
+    /**
+     * Applies the effect for the given level
+     */
     public void applyEffect(@Nullable LivingEntity target, float scaledLevel, @Nullable Entity cause) {
       if (target == null || !this.target.matches(target)) {
         return;
@@ -234,36 +401,45 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
       }
       float duration = this.time.computeValue(scaledLevel);
       if (duration > 0) {
-        MobEffectInstance instance = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), (int)duration, level);
+        MobEffectInstance instance = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), (int) duration, level);
         target.addEffect(instance, cause);
       }
     }
 
-    /** Applies the effect for the given modifier entry */
+    /**
+     * Applies the effect for the given modifier entry
+     */
     public void applyEffect(@Nullable LivingEntity target, ModifierEntry entry, @Nullable Entity cause) {
       applyEffect(target, entry.getEffectiveLevel(), cause);
     }
   }
 
-
   /* Implementations */
-
-  /** Common field between modules which distinguish holder from target */
+  /**
+   * Common field between modules which distinguish holder from target
+   */
   interface Combat extends MobEffectModule {
-    RecordField<IJsonPredicate<LivingEntity>,Combat> HOLDER_FIELD = LivingEntityPredicate.LOADER.defaultField("holder", Combat::holder);
+    RecordField<IJsonPredicate<LivingEntity>, Combat> HOLDER_FIELD = LivingEntityPredicate.LOADER.defaultField("holder", Combat::holder);
 
-    /** Predicate on the entity holding this weapon or wearing this armor. */
+    /**
+     * Predicate on the entity holding this weapon or wearing this armor.
+     */
     default IJsonPredicate<LivingEntity> holder() {
       return LivingEntityPredicate.ANY;
     }
   }
 
-  /** Common logic between {@link Weapon} and {@link Legacy}. TODO 1.21: merge into {@link Weapon} */
+
+  /**
+   * Common logic between {@link Weapon} and {@link Legacy}. TODO 1.21: merge into {@link Weapon}
+   */
   @Internal
   interface WeaponCommon extends Combat, MeleeHitModifierHook, MonsterMeleeHitModifierHook, ProjectileHitModifierHook {
-    RecordField<Boolean,WeaponCommon> BEFORE_MELEE_FIELD = BooleanLoadable.INSTANCE.defaultField("apply_before_melee", false, false, WeaponCommon::applyBeforeMelee);
+    RecordField<Boolean, WeaponCommon> BEFORE_MELEE_FIELD = BooleanLoadable.INSTANCE.defaultField("apply_before_melee", false, false, WeaponCommon::applyBeforeMelee);
 
-    /** If true, this applies before melee hits instead of after. */
+    /**
+     * If true, this applies before melee hits instead of after.
+     */
     boolean applyBeforeMelee();
 
     @Override
@@ -300,16 +476,24 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
     }
   }
 
-  /** Implementation for melee and ranged weapons, applying the effect to the target. */
+
+  /**
+   * Implementation for melee and ranged weapons, applying the effect to the target.
+   */
   @Internal
   record Weapon(ModifierMobEffect effect, LevelingValue chance, IJsonPredicate<LivingEntity> holder, boolean applyBeforeMelee, ModifierCondition<IToolStackView> condition) implements WeaponCommon {
     private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<Weapon>defaultHooks(ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.PROJECTILE_HIT);
-    /** Loader for a weapon effect. */
+    /**
+     * Loader for a weapon effect.
+     */
     public static final RecordLoadable<Weapon> LOADER = RecordLoadable.create(EFFECT_FIELD, CHANCE_FIELD, HOLDER_FIELD, BEFORE_MELEE_FIELD, ModifierCondition.TOOL_FIELD, Weapon::new);
 
-    /** @apiNote use {@link Builder#buildWeapon()} ()} */
+    /**
+     * @apiNote use {@link Builder#buildWeapon()} ()}
+     */
     @Internal
-    public Weapon {}
+    public Weapon {
+    }
 
     @Override
     public List<ModuleHook<?>> getDefaultHooks() {
@@ -322,26 +506,39 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
     }
   }
 
-  /** Common logic between {@link ArmorCounter} and {@link Legacy}. TODO 1.21: merge into {@link ArmorCounter}. */
+
+  /**
+   * Common logic between {@link ArmorCounter} and {@link Legacy}. TODO 1.21: merge into {@link ArmorCounter}.
+   */
   @Internal
   interface CounterCommon extends Combat, OnAttackedModifierHook {
-    /** Reimplementation of chance field to change the default */
-    RecordField<LevelingValue, CounterCommon> CHANCE_FIELD = LevelingValue.LOADABLE.defaultField("chance", LevelingValue.eachLevel(0.15f), false, CounterCommon::chance);
+    /**
+     * Reimplementation of chance field to change the default
+     */
+    RecordField<LevelingValue, CounterCommon> CHANCE_FIELD = LevelingValue.LOADABLE.defaultField("chance", LevelingValue.eachLevel(0.15F), false, CounterCommon::chance);
 
-    /** Gets the amount of durability consumed by counter-attacks. */
+    /**
+     * Gets the amount of durability consumed by counter-attacks.
+     */
     int durabilityUsage();
 
-    /** If true, effect targets ourselves. If false, effect targets the attacker. */
+    /**
+     * If true, effect targets ourselves. If false, effect targets the attacker.
+     */
     default boolean targetSelf() {
       return false;
     }
 
-    /** Condition on the direct damage parameter. */
+    /**
+     * Condition on the direct damage parameter.
+     */
     default BooleanPredicate directDamage() {
       return BooleanPredicate.TRUE;
     }
 
-    /** Condition on the direct damage source. */
+    /**
+     * Condition on the direct damage source.
+     */
     default IJsonPredicate<DamageSource> damageSource() {
       return DamageSourcePredicate.ANY;
     }
@@ -375,20 +572,20 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
     }
   }
 
-  /** Implementation for counter-attacks from armor */
+
+  /**
+   * Implementation for counter-attacks from armor
+   */
   record ArmorCounter(ModifierMobEffect effect, LevelingValue chance, IJsonPredicate<LivingEntity> holder, BooleanPredicate directDamage, IJsonPredicate<DamageSource> damageSource, int durabilityUsage, boolean targetSelf, ModifierCondition<IToolStackView> condition) implements CounterCommon {
     private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ArmorCounter>defaultHooks(ModifierHooks.ON_ATTACKED);
-    public static final RecordLoadable<ArmorCounter> LOADER = RecordLoadable.create(
-      EFFECT_FIELD, CHANCE_FIELD, HOLDER_FIELD,
-      BooleanPredicate.LOADABLE.defaultField("direct_damage", BooleanPredicate.TRUE, ArmorCounter::directDamage),
-      DamageSourcePredicate.LOADER.defaultField("damage_source", ArmorCounter::damageSource),
-      IntLoadable.FROM_ZERO.defaultField("durability_usage", 1, ArmorCounter::durabilityUsage),
-      BooleanLoadable.INSTANCE.defaultField("target_self", false, false, ArmorCounter::targetSelf),
-      ModifierCondition.TOOL_FIELD, ArmorCounter::new);
+    public static final RecordLoadable<ArmorCounter> LOADER = RecordLoadable.create(EFFECT_FIELD, CHANCE_FIELD, HOLDER_FIELD, BooleanPredicate.LOADABLE.defaultField("direct_damage", BooleanPredicate.TRUE, ArmorCounter::directDamage), DamageSourcePredicate.LOADER.defaultField("damage_source", ArmorCounter::damageSource), IntLoadable.FROM_ZERO.defaultField("durability_usage", 1, ArmorCounter::durabilityUsage), BooleanLoadable.INSTANCE.defaultField("target_self", false, false, ArmorCounter::targetSelf), ModifierCondition.TOOL_FIELD, ArmorCounter::new);
 
-    /** @apiNote use {@link Builder#buildCounter()} */
+    /**
+     * @apiNote use {@link Builder#buildCounter()}
+     */
     @Internal
-    public ArmorCounter {}
+    public ArmorCounter {
+    }
 
     @Override
     public List<ModuleHook<?>> getDefaultHooks() {
@@ -401,18 +598,20 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
     }
   }
 
-  /** Module for dealing damage with any weapon while wearing this as armor. */
+
+  /**
+   * Module for dealing damage with any weapon while wearing this as armor.
+   */
   record ArmorAttack(ModifierMobEffect effect, LevelingValue chance, IJsonPredicate<LivingEntity> holder, BooleanPredicate directDamage, IJsonPredicate<DamageSource> damageSource, ModifierCondition<IToolStackView> condition) implements Combat, DamageDealtModifierHook {
     private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ArmorAttack>defaultHooks(ModifierHooks.DAMAGE_DEALT);
-    public static final RecordLoadable<ArmorAttack> LOADER = RecordLoadable.create(
-      EFFECT_FIELD, CHANCE_FIELD, HOLDER_FIELD,
-      BooleanPredicate.LOADABLE.defaultField("direct_damage", BooleanPredicate.ALWAYS, ArmorAttack::directDamage),
-      DamageSourcePredicate.LOADER.defaultField("damage_source", ArmorAttack::damageSource),
-      ModifierCondition.TOOL_FIELD, ArmorAttack::new);
+    public static final RecordLoadable<ArmorAttack> LOADER = RecordLoadable.create(EFFECT_FIELD, CHANCE_FIELD, HOLDER_FIELD, BooleanPredicate.LOADABLE.defaultField("direct_damage", BooleanPredicate.ALWAYS, ArmorAttack::directDamage), DamageSourcePredicate.LOADER.defaultField("damage_source", ArmorAttack::damageSource), ModifierCondition.TOOL_FIELD, ArmorAttack::new);
 
-    /** @apiNote use {@link Builder#buildArmorAttack()} */
+    /**
+     * @apiNote use {@link Builder#buildArmorAttack()}
+     */
     @Internal
-    public ArmorAttack {}
+    public ArmorAttack {
+    }
 
     @Override
     public RecordLoadable<? extends MobEffectModule> getLoader() {
@@ -435,14 +634,13 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
     }
   }
 
-  /** Grants a mob effect when a tool is used to perform its standard tasks. */
+
+  /**
+   * Grants a mob effect when a tool is used to perform its standard tasks.
+   */
   record ToolUsage(ModifierMobEffect effect, LevelingValue chance, BooleanPredicate isAoe, BooleanPredicate isProjectile, ModifierCondition<IToolStackView> condition) implements MobEffectModule, BlockBreakModifierHook, MeleeHitModifierHook, MonsterMeleeHitModifierHook.RedirectAfter, ProjectileLaunchModifierHook, ProjectileHitModifierHook, PlantHarvestModifierHook, ShearsModifierHook, SlingLaunchModifierHook {
     private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ToolUsage>defaultHooks(ModifierHooks.BLOCK_BREAK, ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_SHOT, ModifierHooks.PROJECTILE_THROWN, ModifierHooks.PROJECTILE_HIT, ModifierHooks.PLANT_HARVEST, ModifierHooks.SHEAR_ENTITY, ModifierHooks.SLING_LAUNCH);
-    public static final RecordLoadable<ToolUsage> LOADER = RecordLoadable.create(
-      EFFECT_FIELD, CHANCE_FIELD,
-      BooleanPredicate.LOADABLE.defaultField("is_aoe", BooleanPredicate.FALSE, ToolUsage::isAoe),
-      BooleanPredicate.LOADABLE.defaultField("is_projectile", BooleanPredicate.FALSE, ToolUsage::isProjectile),
-      ModifierCondition.TOOL_FIELD, ToolUsage::new);
+    public static final RecordLoadable<ToolUsage> LOADER = RecordLoadable.create(EFFECT_FIELD, CHANCE_FIELD, BooleanPredicate.LOADABLE.defaultField("is_aoe", BooleanPredicate.FALSE, ToolUsage::isAoe), BooleanPredicate.LOADABLE.defaultField("is_projectile", BooleanPredicate.FALSE, ToolUsage::isProjectile), ModifierCondition.TOOL_FIELD, ToolUsage::new);
 
     @Override
     public RecordLoadable<? extends MobEffectModule> getLoader() {
@@ -515,14 +713,20 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
     }
   }
 
-  /** Legacy implementation that does weapon, armor, and alike. Too many things happening. */
+
+  /**
+   * Legacy implementation that does weapon, armor, and alike. Too many things happening.
+   */
   @Deprecated
   record Legacy(ModifierMobEffect effect, boolean applyBeforeMelee, LevelingValue chance, int durabilityUsage, ModifierCondition<IToolStackView> condition) implements WeaponCommon, CounterCommon {
     private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<Legacy>defaultHooks(ModifierHooks.ON_ATTACKED, ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.PROJECTILE_HIT);
 
-    /** @apiNote use {@link Builder#build()} */
+    /**
+     * @apiNote use {@link Builder#build()}
+     */
     @Internal
-    public Legacy {}
+    public Legacy {
+    }
 
     @Override
     public List<ModuleHook<?>> getDefaultHooks() {

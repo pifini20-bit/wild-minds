@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.tables.client.inventory;
 
 import com.google.common.collect.Lists;
-import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -38,30 +37,20 @@ import slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu;
 import slimeknights.tconstruct.tables.menu.slot.TinkerStationSlot;
 import slimeknights.tconstruct.tables.network.TinkerStationRenamePacket;
 import slimeknights.tconstruct.tables.network.TinkerStationSelectionPacket;
-
 import javax.annotation.Nonnull;
 import java.util.List;
-
 import static slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity.INPUT_SLOT;
 import static slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity.TINKER_SLOT;
 
-public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntity,TinkerStationContainerMenu> {
+public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntity, TinkerStationContainerMenu> {
   // titles to display
   private static final Component COMPONENTS_TEXT = TConstruct.makeTranslation("gui", "tinker_station.components");
- // fallback text for crafting with no named slots
-  private static final Component ASCII_ANVIL = Component.literal("\n\n")
-    .append("       .\n")
-    .append("     /( _________\n")
-    .append("     |  >:=========`\n")
-    .append("     )(  \n")
-    .append("     \"\"")
-    .withStyle(ChatFormatting.DARK_GRAY);
-
+  // fallback text for crafting with no named slots
+  private static final Component ASCII_ANVIL = Component.literal("\n\n").append("       .\n").append("     /( _________\n").append("     |  >:=========`\n").append("     )(  \n").append("     \"\"").withStyle(ChatFormatting.DARK_GRAY);
   // parameters to display the still filled slots when changing layout
   private static final int STILL_FILLED_X = 112;
   private static final int STILL_FILLED_Y = 62;
   private static final int STILL_FILLED_SPACING = 18;
-
   // texture
   private static final Identifier TINKER_TEXTURE = TConstruct.getResource("textures/gui/tinker.png");
   // texture elements
@@ -80,52 +69,55 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   private static final ScalableElementScreen CENTER_BEAM = new ScalableElementScreen(TINKER_TEXTURE, 2, 202, 129, 7, 256, 256);
   // text boxes
   private static final ElementScreen TEXT_BOX = ACTIVE_TEXT_FIELD.move(0, 244, 90, 12);
-
-  /** Number of button columns in the UI */
+  /**
+   * Number of button columns in the UI
+   */
   public static final int COLUMN_COUNT = 6;
   // TODO: a scrollbar for this instead would be good
-  /** If we have more than this many buttons, offset the armor stand down slightly */
+  /**
+   * If we have more than this many buttons, offset the armor stand down slightly
+   */
   private static final int OFFSET_ARMOR_STAND_AFTER = COLUMN_COUNT * 5;
-  /** If we have more than this many buttons, disable the armor stand preview */
+  /**
+   * If we have more than this many buttons, disable the armor stand preview
+   */
   private static final int DISABLE_ARMOR_STAND_AFTER = COLUMN_COUNT * 6;
-
   // configurable elements
   protected ElementScreen buttonDecorationTop = SLOT_SPACE_TOP;
   protected ElementScreen buttonDecorationBot = SLOT_SPACE_BOTTOM;
   protected ElementScreen panelDecorationL = PANEL_SPACE_LEFT;
   protected ElementScreen panelDecorationR = PANEL_SPACE_RIGHT;
-
   protected ElementScreen leftBeam = ACTIVE_TEXT_FIELD.move(0, 0, 0, 0);
   protected ElementScreen rightBeam = ACTIVE_TEXT_FIELD.move(0, 0, 0, 0);
   protected ScalableElementScreen centerBeam = CENTER_BEAM.move(0, 0, 0, 0);
-
-  /** Gets the default layout to apply, the "repair" button */
-  @Nonnull @Getter
+  /**
+   * Gets the default layout to apply, the "repair" button
+   */
+  @Nonnull
   private final StationSlotLayout defaultLayout;
-  /** Currently selected tool */
-  @Nonnull @Getter
+  /**
+   * Currently selected tool
+   */
+  @Nonnull
   private StationSlotLayout currentLayout;
-
   // components
   protected EditBox textField;
   protected TinkerStationButtonsWidget buttonsScreen;
-
-  /** Maximum available slots */
-  @Getter
+  /**
+   * Maximum available slots
+   */
   private final int maxInputs;
-  /** How many of the available input slots are active */
+  /**
+   * How many of the available input slots are active
+   */
   protected int activeInputs;
-
 
   @SuppressWarnings("deprecation")
   public TinkerStationScreen(TinkerStationContainerMenu container, Inventory playerInventory, Component title) {
     super(container, playerInventory, title);
-
     this.tinkerInfo.yOffset = 5;
     this.modifierInfo.yOffset = this.tinkerInfo.getImageHeight() + 9;
-
     this.realHeight = 184;
-
     // determine number of inputs
     int max = 5;
     TinkerStationBlockEntity te = container.getTile();
@@ -133,7 +125,6 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       max = te.getInputCount(); // TODO: not station sensitive
     }
     this.maxInputs = max;
-
     // large if at least 4, todo can configure?
     if (max > 3) {
       this.metal();
@@ -153,19 +144,14 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   @Override
   public void init() {
     assert this.minecraft != null;
-
     this.tinkerInfo.xOffset = 2;
     this.tinkerInfo.yOffset = this.centerBeam.h + this.panelDecorationL.h;
     this.modifierInfo.xOffset = this.tinkerInfo.xOffset;
     this.modifierInfo.yOffset = this.tinkerInfo.yOffset + this.tinkerInfo.getImageHeight() + 4;
-
     int buttonsStyle = this.maxInputs > 3 ? TinkerStationButtonsWidget.METAL_STYLE : TinkerStationButtonsWidget.WOOD_STYLE;
-
     List<StationSlotLayout> layouts = Lists.newArrayList();
     layouts.add(this.defaultLayout);
-    layouts.addAll(StationSlotLayoutLoader.getInstance().getSortedSlots().stream()
-      .filter(layout -> layout.getInputSlots().size() <= this.maxInputs).toList());
-
+    layouts.addAll(StationSlotLayoutLoader.getInstance().getSortedSlots().stream().filter(layout -> layout.getInputSlots().size() <= this.maxInputs).toList());
     int size = layouts.size();
     int armorY = 195;
     if (size > DISABLE_ARMOR_STAND_AFTER) {
@@ -173,9 +159,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     } else if (size > OFFSET_ARMOR_STAND_AFTER) {
       armorY = 210;
     }
-
     super.init();
-
     textField = new EditBox(this.font, this.leftPos + 80, this.topPos + 7, 82, 9, Component.empty());
     textField.setCanLoseFocus(true);
     textField.setTextColor(-1);
@@ -187,15 +171,14 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     addWidget(textField);
     textField.visible = false;
     textField.setEditable(false);
-
-    this.buttonsScreen = new TinkerStationButtonsWidget(this, this.cornerX - TinkerStationButtonsWidget.width(COLUMN_COUNT) - 2,
-      this.cornerY + this.centerBeam.h + this.buttonDecorationTop.h, layouts, buttonsStyle);
-
+    this.buttonsScreen = new TinkerStationButtonsWidget(this, this.cornerX - TinkerStationButtonsWidget.width(COLUMN_COUNT) - 2, this.cornerY + this.centerBeam.h + this.buttonDecorationTop.h, layouts, buttonsStyle);
     this.setupArmorStandPreview(-55, armorY, 35);
     this.updateLayout();
   }
 
-  /** Updates all slots for the current slot layout */
+  /**
+   * Updates all slots for the current slot layout
+   */
   public void updateLayout() {
     int stillFilled = 0;
     for (int i = 0; i <= maxInputs; i++) {
@@ -217,7 +200,6 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
         }
       }
     }
-
     this.updateDisplay();
   }
 
@@ -226,17 +208,14 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     if (this.tile == null) {
       return;
     }
-
     // fetch the tool version of the result for the screen
     LazyToolStack lazyResult = tile.getResult();
-
     // if we have a message, display instead of refreshing the tool
     Component currentError = tile.getCurrentError();
     if (currentError != null) {
       error(currentError);
       return;
     }
-
     // only get to rename new tool in the station
     // anvil can rename on any tool change
     if (lazyResult == null || (tile.getInputCount() <= 4 && this.getMenu().getSlot(TINKER_SLOT).hasItem())) {
@@ -249,24 +228,21 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       textField.visible = true;
       textField.setValue(tile.getItemName());
     }
-
     // if there is no result, use the input
     if (lazyResult == null) {
       lazyResult = tile.getTool();
     }
     updateArmorStandPreview(lazyResult.getStack());
-
     // if the contained stack is modifiable, display some information
     if (lazyResult.hasTag(TinkerTags.Items.MODIFIABLE)) {
       ToolStack tool = lazyResult.getTool();
       updateToolPanel(lazyResult);
       updateModifierPanel(tool);
-    }
+    } else 
     // tool build info
-    else {
+    {
       this.tinkerInfo.setCaption(this.currentLayout.getDisplayName());
       this.tinkerInfo.setText(this.currentLayout.getDescription());
-
       // for each named slot, color the slot if the slot is filled
       // typically all input slots should be named, or none of them
       MutableComponent fullText = Component.literal("");
@@ -299,7 +275,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   @Override
   protected void drawContainerName(GuiGraphicsExtractor graphics) {
     // 26.1 skips text whose color has no alpha byte; official 4210752 (0x404040) drew opaque
-    graphics.text(this.font, this.getTitle(), 8, 8, 0xFF404040, false);
+    graphics.text(this.font, this.getTitle(), 8, 8, -12566464, false);
   }
 
   public static void renderIcon(GuiGraphicsExtractor graphics, LayoutIcon icon, int x, int y) {
@@ -309,7 +285,6 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       GuiUtil.renderPattern(graphics, pattern, x, y);
       return;
     }
-
     ItemStack stack = icon.getValue(ItemStack.class);
     if (stack != null) {
       graphics.item(stack, x, y);
@@ -319,15 +294,12 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   @Override
   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
     this.drawBackground(graphics, TINKER_TEXTURE);
-
     int x = 0;
     int y = 0;
-
     // draw the item background
-    final float scale = 3.7f;
-    final float xOff = 12.5f;
-    final float yOff = 22f;
-
+    final float scale = 3.7F;
+    final float xOff = 12.5F;
+    final float yOff = 22.0F;
     // render the background icon
     org.joml.Matrix3x2fStack renderPose = graphics.pose();
     renderPose.pushMatrix();
@@ -335,9 +307,7 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     renderPose.scale(scale, scale);
     renderIcon(graphics, currentLayout.getIcon(), (int) (this.cornerX / scale), (int) (this.cornerY / scale));
     renderPose.popMatrix();
-
     ITEM_COVER.draw(graphics, this.cornerX + 7, this.cornerY + 18);
-
     // slot backgrounds, are transparent
     if (!this.currentLayout.getToolSlot().isHidden()) {
       Slot slot = this.getMenu().getSlot(TINKER_SLOT);
@@ -347,7 +317,6 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
       Slot slot = this.getMenu().getSlot(i + INPUT_SLOT);
       SLOT_BACKGROUND.draw(graphics, x + this.cornerX + slot.x - 1, y + this.cornerY + slot.y - 1);
     }
-
     // slot borders, are opaque
     for (int i = 0; i <= maxInputs; i++) {
       Slot slot = this.getMenu().getSlot(i);
@@ -355,7 +324,6 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
         SLOT_BORDER.draw(graphics, x + this.cornerX + slot.x - 1, y + this.cornerY + slot.y - 1);
       }
     }
-
     // sidebar beams
     x = this.buttonsScreen.getLeftPos() - this.leftBeam.w;
     y = this.cornerY;
@@ -364,13 +332,11 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     x += this.leftBeam.w;
     x += this.centerBeam.drawScaledX(graphics, x, y, this.buttonsScreen.getImageWidth());
     this.rightBeam.draw(graphics, x, y);
-
     x = tinkerInfo.guiLeft() - this.leftBeam.w;
     this.leftBeam.draw(graphics, x, y);
     x += this.leftBeam.w;
     x += this.centerBeam.drawScaledX(graphics, x, y, this.tinkerInfo.getImageWidth());
     this.rightBeam.draw(graphics, x, y);
-
     // draw the decoration for the buttons
     for (SlotButtonItem button : this.buttonsScreen.getButtons()) {
       this.buttonDecorationTop.draw(graphics, button.getX(), button.getY() - this.buttonDecorationTop.h);
@@ -379,13 +345,11 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
         this.buttonDecorationBot.draw(graphics, button.getX(), button.getY() + button.getHeight());
       }
     }
-
     // draw the decorations for the panels
     this.panelDecorationL.draw(graphics, this.tinkerInfo.guiLeft() + 5, this.tinkerInfo.guiTop() - this.panelDecorationL.h);
     this.panelDecorationR.draw(graphics, this.tinkerInfo.guiRight() - 5 - this.panelDecorationR.w, this.tinkerInfo.guiTop() - this.panelDecorationR.h);
     this.panelDecorationL.draw(graphics, this.modifierInfo.guiLeft() + 5, this.modifierInfo.guiTop() - this.panelDecorationL.h);
     this.panelDecorationR.draw(graphics, this.modifierInfo.guiRight() - 5 - this.panelDecorationR.w, this.modifierInfo.guiTop() - this.panelDecorationR.h);
-
     // render slot background icons
     for (int i = 0; i <= maxInputs; i++) {
       Slot slot = this.getMenu().getSlot(i);
@@ -396,36 +360,27 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
         }
       }
     }
-
     super.extractBackground(graphics, mouseX, mouseY, partialTicks);
-
     this.buttonsScreen.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-
     // text field
     if (textField != null && textField.visible) {
       TEXT_BOX.draw(graphics, this.cornerX + 79, this.cornerY + 5);
       this.textField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
     }
-
     renderArmorStand(graphics);
   }
-
-
 
   @Override
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
     if (this.tinkerInfo.handleMouseClicked(event.x(), event.y(), event.button())) {
       return false;
     }
-
     if (this.modifierInfo.handleMouseClicked(event.x(), event.y(), event.button())) {
       return false;
     }
-    
-    if(this.buttonsScreen.handleMouseClicked(event, doubleClick)) {
+    if (this.buttonsScreen.handleMouseClicked(event, doubleClick)) {
       return false;
     }
-
     return super.mouseClicked(event, doubleClick);
   }
 
@@ -437,11 +392,9 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     if (this.tinkerInfo.handleMouseClickMove(mouseX, mouseY, clickedMouseButton, dx)) {
       return false;
     }
-
     if (this.modifierInfo.handleMouseClickMove(mouseX, mouseY, clickedMouseButton, dx)) {
       return false;
     }
-
     return super.mouseDragged(event, dx, dy);
   }
 
@@ -450,11 +403,9 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     if (this.tinkerInfo.handleMouseScrolled(mouseX, mouseY, scrollY)) {
       return false;
     }
-
     if (this.modifierInfo.handleMouseScrolled(mouseX, mouseY, scrollY)) {
       return false;
     }
-
     return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
   }
 
@@ -466,24 +417,24 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     if (this.tinkerInfo.handleMouseReleased(mouseX, mouseY, state)) {
       return false;
     }
-
     if (this.modifierInfo.handleMouseReleased(mouseX, mouseY, state)) {
       return false;
     }
-
     if (this.buttonsScreen.handleMouseReleased(event)) {
       return false;
     }
-
     return super.mouseReleased(event);
   }
 
-  /** Returns true if a key changed that requires a display update */
+  /**
+   * Returns true if a key changed that requires a display update
+   */
   static boolean needsDisplayUpdate(int keyCode) {
     if (keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
       return true;
     }
-    if (false) { // TODO: Minecraft.ON_OSX removed, replace with platform check
+    if (false) {
+      // TODO: Minecraft.ON_OSX removed, replace with platform check
       return keyCode == GLFW.GLFW_KEY_LEFT_SUPER || keyCode == GLFW.GLFW_KEY_RIGHT_SUPER;
     }
     return keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL;
@@ -534,12 +485,10 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   protected void wood() {
     this.tinkerInfo.wood();
     this.modifierInfo.wood();
-
     this.buttonDecorationTop = SLOT_SPACE_TOP.shift(SLOT_SPACE_TOP.w, 0);
     this.buttonDecorationBot = SLOT_SPACE_BOTTOM.shift(SLOT_SPACE_BOTTOM.w, 0);
     this.panelDecorationL = PANEL_SPACE_LEFT.shift(18, 0);
     this.panelDecorationR = PANEL_SPACE_RIGHT.shift(18, 0);
-
     this.leftBeam = LEFT_BEAM;
     this.rightBeam = RIGHT_BEAM;
     this.centerBeam = CENTER_BEAM;
@@ -548,12 +497,10 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   protected void metal() {
     this.tinkerInfo.metal();
     this.modifierInfo.metal();
-
     this.buttonDecorationTop = SLOT_SPACE_TOP.shift(SLOT_SPACE_TOP.w * 2, 0);
     this.buttonDecorationBot = SLOT_SPACE_BOTTOM.shift(SLOT_SPACE_BOTTOM.w * 2, 0);
     this.panelDecorationL = PANEL_SPACE_LEFT.shift(18 * 2, 0);
     this.panelDecorationR = PANEL_SPACE_RIGHT.shift(18 * 2, 0);
-
     this.leftBeam = LEFT_BEAM.shift(0, LEFT_BEAM.h);
     this.rightBeam = RIGHT_BEAM.shift(0, RIGHT_BEAM.h);
     this.centerBeam = CENTER_BEAM.shift(0, CENTER_BEAM.h);
@@ -583,7 +530,6 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
     this.activeInputs = Math.min(layout.getInputCount(), maxInputs);
     this.currentLayout = layout;
     this.updateLayout();
-
     // update the active slots and filter in the container
     // this.container.setToolSelection(layout); TODO: needed?
     TinkerNetwork.getInstance().sendToServer(new TinkerStationSelectionPacket(layout.getName()));
@@ -598,13 +544,10 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
 
   @Override
   protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
-    return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop)
-      && !this.buttonsScreen.isMouseOver(mouseX, mouseY);
+    return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop) && !this.buttonsScreen.isMouseOver(mouseX, mouseY);
   }
 
-
   /* Text field stuff */
-
   private void onNameChanged(String name) {
     if (tile != null) {
       this.tile.setItemName(name);
@@ -633,7 +576,29 @@ public class TinkerStationScreen extends ToolTableScreen<TinkerStationBlockEntit
   @Override
   public void onClose() {
     super.onClose();
-
     assert this.minecraft != null;
+  }
+
+  /**
+   * Gets the default layout to apply, the "repair" button
+   */
+  @Nonnull
+  public StationSlotLayout getDefaultLayout() {
+    return this.defaultLayout;
+  }
+
+  /**
+   * Currently selected tool
+   */
+  @Nonnull
+  public StationSlotLayout getCurrentLayout() {
+    return this.currentLayout;
+  }
+
+  /**
+   * Maximum available slots
+   */
+  public int getMaxInputs() {
+    return this.maxInputs;
   }
 }

@@ -3,46 +3,61 @@ package slimeknights.mantle.data.loadable.primitive;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.array.ArrayLoadable;
 import slimeknights.mantle.data.loadable.array.LongArrayLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
-
+// API
 /**
  * Loadable for a long
  * @see IntLoadable
  */
-@SuppressWarnings("unused")  // API
-@RequiredArgsConstructor
+@SuppressWarnings("unused")
 public class LongLoadable implements Loadable<Long> {
-  /** Loadable ranging from long min to long max */
+  /**
+   * Loadable ranging from long min to long max
+   */
   public static final LongLoadable ANY = range(Long.MIN_VALUE, Long.MAX_VALUE);
-  /** Loadable ranging from zero to long max */
+  /**
+   * Loadable ranging from zero to long max
+   */
   public static final LongLoadable FROM_ZERO = min(0);
-  /** Loadable ranging from one to long max */
+  /**
+   * Loadable ranging from one to long max
+   */
   public static final LongLoadable FROM_ONE = min(1);
-
-  /** Minimum allowed value */
+  /**
+   * Minimum allowed value
+   */
   private final long min;
-  /** Maximum allowed value */
+  /**
+   * Maximum allowed value
+   */
   private final long max;
-  /** If true, writes using var long. If false, writes using full 8 bytes every time */
+  /**
+   * If true, writes using var long. If false, writes using full 8 bytes every time
+   */
   private final boolean var;
 
-  /** Creates a loadable */
+  /**
+   * Creates a loadable
+   */
   public static LongLoadable range(long min, long max) {
     return new LongLoadable(min, max, true);
   }
 
-  /** Creates a loadable ranging from the parameter to long max */
+  /**
+   * Creates a loadable ranging from the parameter to long max
+   */
   public static LongLoadable min(long min) {
     return range(min, Long.MAX_VALUE);
   }
 
-  /** ensures the int is within valid ranges */
+  /**
+   * ensures the int is within valid ranges
+   */
   protected long validate(long value, String key) {
     if (min <= value && value <= max) {
       return value;
@@ -66,9 +81,7 @@ public class LongLoadable implements Loadable<Long> {
     return new JsonPrimitive(validate(value, "Value"));
   }
 
-
   /* Networking */
-
   @Override
   public Long decode(FriendlyByteBuf buffer, TypedMap context) {
     return var ? buffer.readVarLong() : buffer.readLong();
@@ -83,22 +96,22 @@ public class LongLoadable implements Loadable<Long> {
     }
   }
 
-
   /* Arrays */
-
-  /** Creates a loadable for a integer array */
+  /**
+   * Creates a loadable for a integer array
+   */
   public ArrayLoadable<long[]> array(int minSize, int maxSize) {
     return new LongArrayLoadable(this, minSize, maxSize);
   }
 
-  /** Creates a loadable for a integer array */
+  /**
+   * Creates a loadable for a integer array
+   */
   public ArrayLoadable<long[]> array(int minSize) {
     return array(minSize, Integer.MAX_VALUE);
   }
 
-
   /* Strings */
-
   /**
    * Creates an int loadable that writes to JSON as a string, can be used as a map key.
    * @param radix  Base for conversion, base 10 is standard JSON numbers.
@@ -108,9 +121,12 @@ public class LongLoadable implements Loadable<Long> {
   }
 
 
-  /** Writes to a string instead of to an integer */
+  /**
+   * Writes to a string instead of to an integer
+   */
   private static class StringLongLoadable extends LongLoadable implements StringLoadable<Long> {
     private final int radix;
+
     public StringLongLoadable(long min, long max, int radix, boolean var) {
       super(min, max, var);
       if (radix < Character.MIN_RADIX || radix > Character.MAX_RADIX) {
@@ -142,5 +158,18 @@ public class LongLoadable implements Loadable<Long> {
     public JsonElement serialize(Long value) {
       return new JsonPrimitive(getString(value));
     }
+  }
+
+  /**
+   * Creates a new {@code LongLoadable} instance.
+   *
+   * @param min Minimum allowed value
+   * @param max Maximum allowed value
+   * @param var If true, writes using var long. If false, writes using full 8 bytes every time
+   */
+  public LongLoadable(final long min, final long max, final boolean var) {
+    this.min = min;
+    this.max = max;
+    this.var = var;
   }
 }

@@ -2,11 +2,6 @@ package slimeknights.tconstruct.library.tools.definition.module.material;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -41,24 +36,20 @@ import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
 import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 import slimeknights.tconstruct.tools.modules.ArmorModuleBuilder;
 import slimeknights.tconstruct.tools.stats.PlatingMaterialStats;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-/** Module for building tool stats using materials */
+/**
+ * Module for building tool stats using materials
+ */
 public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMaterialHook, MaterialRepairToolHook, ToolModule, VolatileDataToolHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MaterialStatsModule>defaultHooks(ToolHooks.TOOL_STATS, ToolHooks.TOOL_TRAITS, ToolHooks.TOOL_MATERIALS, ToolHooks.MATERIAL_REPAIR, ToolHooks.VOLATILE_DATA);
-  protected static final LoadableField<Integer,MaterialStatsModule> PRIMARY_PART_FIELD = IntLoadable.FROM_MINUS_ONE.defaultField("primary_part", 0, true, m -> m.primaryPart);
-  public static final RecordLoadable<MaterialStatsModule> LOADER = RecordLoadable.create(
-    new OptionallyNestedLoadable<>(MaterialStatsId.PARSER, "stat").list().requiredField("stat_types", m -> m.statTypes),
-    new StatScaleField("stat", "stat_types"),
-    PRIMARY_PART_FIELD,
-    MaterialStatsModule::new);
-
+  protected static final LoadableField<Integer, MaterialStatsModule> PRIMARY_PART_FIELD = IntLoadable.FROM_MINUS_ONE.defaultField("primary_part", 0, true, m -> m.primaryPart);
+  public static final RecordLoadable<MaterialStatsModule> LOADER = RecordLoadable.create(new OptionallyNestedLoadable<>(MaterialStatsId.PARSER, "stat").list().requiredField("stat_types", m -> m.statTypes), new StatScaleField("stat", "stat_types"), PRIMARY_PART_FIELD, MaterialStatsModule::new);
   private final List<MaterialStatsId> statTypes;
-  @Getter @VisibleForTesting
+  @VisibleForTesting
   final float[] scales;
   private int[] repairIndices;
   private final int primaryPart;
@@ -120,7 +111,9 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
     return 1;
   }
 
-  /** Gets the repair indices, calculating them if needed */
+  /**
+   * Gets the repair indices, calculating them if needed
+   */
   private int[] getRepairIndices() {
     if (repairIndices == null) {
       IMaterialRegistry registry = MaterialRegistry.getInstance();
@@ -188,59 +181,74 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
     }
   }
 
-
   /* Builder */
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder stats() {
     return new Builder();
   }
 
-  /** Starts a builder for armor stats */
+  /**
+   * Starts a builder for armor stats
+   */
   public static ArmorBuilder armorStats(List<ArmorType> slots) {
     return new ArmorBuilder(slots);
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder {
     private final ImmutableList.Builder<MaterialStatsId> stats = ImmutableList.builder();
     private final ImmutableList.Builder<Float> scales = ImmutableList.builder();
-    @Setter @Accessors(fluent = true)
     private int primaryPart = 0;
 
-    /** Adds a stat type */
+    /**
+     * Adds a stat type
+     */
     public Builder stat(MaterialStatsId stat, float scale) {
       stats.add(stat);
       scales.add(scale);
       return this;
     }
 
-    /** Adds a stat type */
+    /**
+     * Adds a stat type
+     */
     public Builder stat(IMaterialStats stat, float scale) {
       return stat(stat.getIdentifier(), scale);
     }
 
-    /** Adds a stat type */
+    /**
+     * Adds a stat type
+     */
     public Builder stat(MaterialStatType<?> stat, float scale) {
       return stat(new MaterialStatsId(stat.getId()), scale);
     }
 
-    /** Adds a stat type */
+    /**
+     * Adds a stat type
+     */
     public Builder stat(MaterialStatsId stat) {
       return stat(stat, 1);
     }
 
-    /** Adds a stat type */
+    /**
+     * Adds a stat type
+     */
     public Builder stat(IMaterialStats stat) {
       return stat(stat, 1);
     }
 
-    /** Adds a stat type */
+    /**
+     * Adds a stat type
+     */
     public Builder stat(MaterialStatType<?> stat) {
       return stat(stat, 1);
     }
 
-    /** Builds the array of scales from the list */
+    /**
+     * Builds the array of scales from the list
+     */
     static float[] buildScales(List<Float> list) {
       float[] scales = new float[list.size()];
       for (int i = 0; i < list.size(); i++) {
@@ -249,7 +257,9 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
       return scales;
     }
 
-    /** Builds the module */
+    /**
+     * Builds the module
+     */
     public MaterialStatsModule build() {
       List<MaterialStatsId> stats = this.stats.build();
       if (primaryPart >= stats.size() || primaryPart < -1) {
@@ -257,9 +267,23 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
       }
       return new MaterialStatsModule(stats, buildScales(scales.build()), primaryPart);
     }
+
+    private Builder() {
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaterialStatsModule.Builder primaryPart(final int primaryPart) {
+      this.primaryPart = primaryPart;
+      return this;
+    }
   }
 
-  /** Builder for armor */
+
+  /**
+   * Builder for armor
+   */
   public static class ArmorBuilder implements ArmorModuleBuilder<MaterialStatsModule> {
     private final List<ArmorType> slotTypes;
     private final Builder[] builders = new Builder[4];
@@ -271,7 +295,9 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
       }
     }
 
-    /** Gets the builder for the given slot */
+    /**
+     * Gets the builder for the given slot
+     */
     protected Builder getBuilder(ArmorType slotType) {
       Builder builder = builders[slotType.ordinal()];
       if (builder == null) {
@@ -280,13 +306,17 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
       return builder;
     }
 
-    /** Adds a stat to the given slot */
+    /**
+     * Adds a stat to the given slot
+     */
     public ArmorBuilder part(ArmorType slotType, MaterialStatsId stat, float scale) {
       getBuilder(slotType).stat(stat, scale);
       return this;
     }
 
-    /** Adds a stat to all slots */
+    /**
+     * Adds a stat to all slots
+     */
     public ArmorBuilder stat(MaterialStatsId stat, float scale) {
       for (ArmorType slotType : slotTypes) {
         getBuilder(slotType).stat(stat, scale);
@@ -294,12 +324,16 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
       return this;
     }
 
-    /** Adds a stat to all slots */
+    /**
+     * Adds a stat to all slots
+     */
     public ArmorBuilder stat(IMaterialStats stat, float scale) {
       return stat(stat.getIdentifier(), scale);
     }
 
-    /** Adds a stat to all slots from the given stat type list */
+    /**
+     * Adds a stat to all slots from the given stat type list
+     */
     public ArmorBuilder stat(List<? extends MaterialStatType<?>> stats, float scale) {
       for (ArmorType slotType : slotTypes) {
         getBuilder(slotType).stat(new MaterialStatsId(stats.get(slotType.ordinal()).getId()), scale);
@@ -307,12 +341,16 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
       return this;
     }
 
-    /** Adds a plating part type */
+    /**
+     * Adds a plating part type
+     */
     public ArmorBuilder plating(float scale) {
       return stat(PlatingMaterialStats.TYPES, scale);
     }
 
-    /** Sets the primary part for all slots, assuming its the same index as you defined the parts using this builder. */
+    /**
+     * Sets the primary part for all slots, assuming its the same index as you defined the parts using this builder.
+     */
     public ArmorBuilder primaryPart(int index) {
       for (ArmorType slotType : slotTypes) {
         getBuilder(slotType).primaryPart(index);
@@ -324,5 +362,9 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
     public MaterialStatsModule build(ArmorType slot) {
       return getBuilder(slot).build();
     }
+  }
+
+  public float[] getScales() {
+    return this.scales;
   }
 }

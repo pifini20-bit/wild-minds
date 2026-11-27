@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -45,7 +42,6 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,45 +51,49 @@ import java.util.Objects;
  * This recipe is used for crafting a set of parts into a tool.
  * TODO 1.21: extend {@link MaterialSwappingRecipe} to automatically provide part swapping here.
  */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class ToolBuildingRecipe implements ITinkerStationRecipe {
   // placement of recipes in JEI
   public static final int X_OFFSET = -6;
   public static final int Y_OFFSET = -15;
   public static final int SLOT_SIZE = 18;
-  /** Error for when the result ends up at stack size 0 due to weird tool traits */
+  /**
+   * Error for when the result ends up at stack size 0 due to weird tool traits
+   */
   protected static final RecipeResult<LazyToolStack> NO_COUNT = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "tool_build.no_count"));
   // loadable fields
-  protected static final LoadableField<IModifiable,ToolBuildingRecipe> RESULT_FIELD = TinkerLoadables.MODIFIABLE_ITEM.requiredField("result", r -> r.output);
-  protected static final LoadableField<Identifier,ToolBuildingRecipe> LAYOUT_FIELD = Loadables.RESOURCE_LOCATION.nullableField("slot_layout",  r -> r.layoutSlot);
-  /** Loader instance */
-  public static final RecordLoadable<ToolBuildingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, RESULT_FIELD,
-    IntLoadable.FROM_ONE.defaultField("result_count", 1, true, r -> r.outputCount),
-    LAYOUT_FIELD,
-    IngredientLoadable.DISALLOW_EMPTY.list(0).defaultField("extra_requirements", List.of(), r -> r.ingredients),
-    TinkerLoadables.TOOL_PART_ITEM.list(0).nullableField("parts_override", r -> r.parts),
-    MaterialVariantId.LOADABLE.list(0).defaultField("extra_materials", List.of(), false, r -> r.materials),
-    ToolBuildingRecipe::new);
-
-  @Getter
+  protected static final LoadableField<IModifiable, ToolBuildingRecipe> RESULT_FIELD = TinkerLoadables.MODIFIABLE_ITEM.requiredField("result", r -> r.output);
+  protected static final LoadableField<Identifier, ToolBuildingRecipe> LAYOUT_FIELD = Loadables.RESOURCE_LOCATION.nullableField("slot_layout", r -> r.layoutSlot);
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<ToolBuildingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, RESULT_FIELD, IntLoadable.FROM_ONE.defaultField("result_count", 1, true, r -> r.outputCount), LAYOUT_FIELD, IngredientLoadable.DISALLOW_EMPTY.list(0).defaultField("extra_requirements", List.of(), r -> r.ingredients), TinkerLoadables.TOOL_PART_ITEM.list(0).nullableField("parts_override", r -> r.parts), MaterialVariantId.LOADABLE.list(0).defaultField("extra_materials", List.of(), false, r -> r.materials), ToolBuildingRecipe::new);
   protected final Identifier id;
-  @Getter
   protected final String group;
-  /** Tool result */
-  @Getter
+  /**
+   * Tool result
+   */
   protected final IModifiable output;
-  /** Size of the result */
+  /**
+   * Size of the result
+   */
   protected final int outputCount;
-  /** Layout for slots in JEI */
+  /**
+   * Layout for slots in JEI
+   */
   @Nullable
   protected final Identifier layoutSlot;
-  /** List of input ingredients required in addition to the parts */
+  /**
+   * List of input ingredients required in addition to the parts
+   */
   protected final List<Ingredient> ingredients;
-  /** If nonnull, uses these parts to craft the tool. If null, parts are pulled from the tool definition */
+  /**
+   * If nonnull, uses these parts to craft the tool. If null, parts are pulled from the tool definition
+   */
   @Nullable
   protected final List<IToolPart> parts;
-  /** List of materials to apply after the parts */
+  /**
+   * List of materials to apply after the parts
+   */
   protected final List<MaterialVariantId> materials;
   // JEI cache
   protected List<LayoutSlot> layoutSlots;
@@ -111,7 +111,9 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     return TinkerTables.toolBuildingRecipeSerializer.get();
   }
 
-  /** Gets the tool definition, logging broken port state instead of crashing recipe scans. */
+  /**
+   * Gets the tool definition, logging broken port state instead of crashing recipe scans.
+   */
   @Nullable
   private ToolDefinition getOutputDefinition() {
     ToolDefinition definition = output.getToolDefinition();
@@ -121,7 +123,9 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     return definition;
   }
 
-  /** Gets the tool parts for this tool */
+  /**
+   * Gets the tool parts for this tool
+   */
   public List<IToolPart> getToolParts() {
     if (parts != null) {
       return parts;
@@ -133,7 +137,9 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     return ToolPartsHook.parts(definition);
   }
 
-  /** Gets the additional recipe requirements beyond the tool parts */
+  /**
+   * Gets the additional recipe requirements beyond the tool parts
+   */
   public List<Ingredient> getExtraRequirements() {
     return ingredients;
   }
@@ -148,11 +154,9 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     if (requiredInputs == 0 || requiredInputs > maxInputs) {
       return null;
     }
-
     boolean[] used = new boolean[maxInputs];
     int[] matchedSlots = new int[requiredInputs];
     int matched = 0;
-
     for (IToolPart part : parts) {
       int slot = findUnusedInput(inv, used, Ingredient.of(part.asItem()));
       if (slot < 0) {
@@ -161,7 +165,6 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
       used[slot] = true;
       matchedSlots[matched++] = slot;
     }
-
     for (Ingredient ingredient : ingredients) {
       int slot = findUnusedInput(inv, used, ingredient);
       if (slot < 0) {
@@ -170,7 +173,6 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
       used[slot] = true;
       matchedSlots[matched++] = slot;
     }
-
     for (int i = 0; i < maxInputs; i++) {
       if (!used[i] && !inv.getInput(i).isEmpty()) {
         return null;
@@ -239,7 +241,6 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
       }
       count = (int) newCount;
     }
-
     // validate the tool, lets people have traits reject each other or do weird slot shenanigans
     Component error = tool.tryValidate();
     if (error != null) {
@@ -248,10 +249,10 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     return LazyToolStack.success(tool, Math.min(new ItemStack(output.asItem()).getMaxStackSize(), count));
   }
 
-
   /* JEI */
-
-  /** Helper to determine if an anvil is required */
+  /**
+   * Helper to determine if an anvil is required
+   */
   public boolean requiresAnvil() {
     return getToolParts().size() + getExtraRequirements().size() >= 4;
   }
@@ -270,12 +271,7 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
    */
   public List<List<ItemStack>> getAllToolParts() {
     if (allToolParts == null) {
-      allToolParts = getToolParts().stream()
-        .map(part -> MaterialRecipeCache.getAllVariants().stream()
-          .filter(mat -> part.canUseMaterial(mat.getMaterialId()))
-          .map(part::withMaterial)
-          .toList())
-        .toList();
+      allToolParts = getToolParts().stream().map(part -> MaterialRecipeCache.getAllVariants().stream().filter(mat -> part.canUseMaterial(mat.getMaterialId())).map(part::withMaterial).toList()).toList();
     }
     return allToolParts;
   }
@@ -285,16 +281,14 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
    */
   public List<ItemStack> getHiddenInputs() {
     if (hiddenInputs == null) {
-      hiddenInputs = getToolParts().stream()
-        .flatMap(part -> MaterialRecipeCache.getHiddenVariants().stream()
-          .filter(mat -> part.canUseMaterial(mat.getMaterialId()))
-          .map(part::withMaterial))
-        .toList();
+      hiddenInputs = getToolParts().stream().flatMap(part -> MaterialRecipeCache.getHiddenVariants().stream().filter(mat -> part.canUseMaterial(mat.getMaterialId())).map(part::withMaterial)).toList();
     }
     return hiddenInputs;
   }
 
-  /** Gets the layout slots so we know where go position item slots for guis */
+  /**
+   * Gets the layout slots so we know where go position item slots for guis
+   */
   public List<LayoutSlot> getLayoutSlots() {
     if (layoutSlots == null) {
       layoutSlots = StationSlotLayoutLoader.getInstance().get(getLayoutSlotId()).getInputSlots();
@@ -315,7 +309,9 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     return layoutSlots;
   }
 
-  /** Gets the result to display */
+  /**
+   * Gets the result to display
+   */
   public List<ItemStack> getDisplayOutput() {
     if (displayOutput == null) {
       // apply extra materials
@@ -331,28 +327,28 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
         } else {
           int materialCount = ToolMaterialHook.stats(definition).size();
           if (offset < materialCount) {
-          List<MaterialVariantId> list = new ArrayList<>(materialCount);
-          // fill in all provided parts with render materials
-          for (int i = 0; i < offset; i++) {
-            list.add(ToolBuildHandler.getRenderMaterial(i));
-          }
-          // finally, if the original size was too small, append to the end
-          int max = Math.min(materialCount - offset, materials.size());
-          for (int i = 0; i < max; i++) {
-            list.add(materials.get(i));
-          }
-          // if we have only real materials, make a proper tool
-          if (offset == 0) {
-            result = ToolBuildHandler.buildItemFromMaterials(output, new MaterialNBT(list.stream().map(MaterialVariant::of).toList()));
-            result.setCount(outputCount);
-          } else {
-            // not a full list? mark it for display with just the materials on the end
-            result = new MaterialIdNBT(list).updateStack(new ItemStack(output, outputCount));
-            // TODO 1.21: restore display marker with a data component once tooltips are ported.
+            List<MaterialVariantId> list = new ArrayList<>(materialCount);
+            // fill in all provided parts with render materials
+            for (int i = 0; i < offset; i++) {
+              list.add(ToolBuildHandler.getRenderMaterial(i));
+            }
+            // finally, if the original size was too small, append to the end
+            int max = Math.min(materialCount - offset, materials.size());
+            for (int i = 0; i < max; i++) {
+              list.add(materials.get(i));
+            }
+            // if we have only real materials, make a proper tool
+            if (offset == 0) {
+              result = ToolBuildHandler.buildItemFromMaterials(output, new MaterialNBT(list.stream().map(MaterialVariant::of).toList()));
+              result.setCount(outputCount);
+            } else {
+              // not a full list? mark it for display with just the materials on the end
+              result = new MaterialIdNBT(list).updateStack(new ItemStack(output, outputCount));
+              // TODO 1.21: restore display marker with a data component once tooltips are ported.
+            }
           }
         }
       }
-        }
       // if the materials override did not make a tool successfully, make one now
       if (result == null) {
         result = output instanceof IModifiableDisplay modifiable ? modifiable.getRenderTool() : output.asItem().getDefaultInstance();
@@ -366,9 +362,7 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
     return displayOutput;
   }
 
-
   /* Unused */
-
   @Deprecated
   @Override
   public ItemStack getResultItem(RegistryAccess access) {
@@ -379,5 +373,43 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
   @Override
   public ItemStack assemble(ITinkerStationContainer inv, RegistryAccess access) {
     return getValidatedResult(inv, access).getResult().getStack();
+  }
+
+  /**
+   * Creates a new {@code ToolBuildingRecipe} instance.
+   *
+   * @param id
+   * @param group
+   * @param output Tool result
+   * @param outputCount Size of the result
+   * @param layoutSlot Layout for slots in JEI
+   * @param ingredients List of input ingredients required in addition to the parts
+   * @param parts If nonnull, uses these parts to craft the tool. If null, parts are pulled from the tool definition
+   * @param materials List of materials to apply after the parts
+   */
+  protected ToolBuildingRecipe(final Identifier id, final String group, final IModifiable output, final int outputCount, @Nullable final Identifier layoutSlot, final List<Ingredient> ingredients, @Nullable final List<IToolPart> parts, final List<MaterialVariantId> materials) {
+    this.id = id;
+    this.group = group;
+    this.output = output;
+    this.outputCount = outputCount;
+    this.layoutSlot = layoutSlot;
+    this.ingredients = ingredients;
+    this.parts = parts;
+    this.materials = materials;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public String getGroup() {
+    return this.group;
+  }
+
+  /**
+   * Tool result
+   */
+  public IModifiable getOutput() {
+    return this.output;
   }
 }

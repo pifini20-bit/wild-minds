@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.utils;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.world.InteractionHand;
@@ -10,14 +9,15 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-
 import javax.annotation.Nullable;
 
-/** Mutable use on context that can easily be moved to another location */
+/**
+ * Mutable use on context that can easily be moved to another location
+ */
 public class MutableUseOnContext extends UseOnContext {
   private final MutableBlockPos offsetPos;
-  @Getter
   private Vec3 clickedLocation;
+
   public MutableUseOnContext(UseOnContext base) {
     this(base.getLevel(), base.getPlayer(), base.getHand(), base.getItemInHand(), new BlockHitResult(base.getClickLocation(), base.getClickedFace(), base.getClickedPos(), false));
   }
@@ -33,12 +33,15 @@ public class MutableUseOnContext extends UseOnContext {
     return offsetPos;
   }
 
-  /** Sets the offset position */
+  /**
+   * Sets the offset position
+   */
   public void setOffsetPos(BlockPos offset) {
-    clickedLocation = clickedLocation.add(
-      offset.getX() - offsetPos.getX(),
-      offset.getY() - offsetPos.getY(),
-      offset.getZ() - offsetPos.getZ());
+    clickedLocation = clickedLocation.add(offset.getX() - offsetPos.getX(), offset.getY() - offsetPos.getY(), offset.getZ() - offsetPos.getZ());
     offsetPos.set(offset.getX(), offset.getY(), offset.getZ());
+  }
+
+  public Vec3 getClickedLocation() {
+    return this.clickedLocation;
   }
 }

@@ -9,8 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Unit;
@@ -31,7 +29,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.block.DispenserBlock;
 
-import com.wildminds.port.neoforged.neoforge.data.event.GatherDataEvent;
 import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
 import com.wildminds.port.neoforged.fml.ModList;
 import com.wildminds.port.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -44,11 +41,6 @@ import slimeknights.mantle.registration.object.EnumObject;
 import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerModule;
-import slimeknights.tconstruct.common.config.Config;
-import slimeknights.tconstruct.common.data.tags.MaterialTagProvider;
-import slimeknights.tconstruct.library.client.data.material.GeneratorPartTextureJsonGenerator;
-import slimeknights.tconstruct.library.client.data.material.MaterialPaletteDebugGenerator;
-import slimeknights.tconstruct.library.client.data.material.MaterialPartTextureGenerator;
 import slimeknights.tconstruct.library.json.predicate.tool.HasMaterialPredicate;
 import slimeknights.tconstruct.library.json.predicate.tool.HasModifierPredicate;
 import slimeknights.tconstruct.library.json.predicate.tool.HasStatTypePredicate;
@@ -135,22 +127,8 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.BlockSideHitListener;
 import slimeknights.tconstruct.tables.TinkerTables;
-import slimeknights.tconstruct.tools.data.ArmorModelProvider;
 import slimeknights.tconstruct.tools.data.ModifierIds;
-import slimeknights.tconstruct.tools.data.StationSlotLayoutProvider;
-import slimeknights.tconstruct.tools.data.ToolDefinitionDataProvider;
-import slimeknights.tconstruct.tools.data.ToolItemModelProvider;
-import slimeknights.tconstruct.tools.data.ToolsRecipeProvider;
-import slimeknights.tconstruct.tools.data.client.ModifierModelMapProvider;
-import slimeknights.tconstruct.tools.data.material.MaterialDataProvider;
 import slimeknights.tconstruct.tools.data.material.MaterialIds;
-import slimeknights.tconstruct.tools.data.material.MaterialRecipeProvider;
-import slimeknights.tconstruct.tools.data.material.MaterialRenderInfoProvider;
-import slimeknights.tconstruct.tools.data.material.MaterialStatsDataProvider;
-import slimeknights.tconstruct.tools.data.material.MaterialTraitsDataProvider;
-import slimeknights.tconstruct.tools.data.sprite.TinkerMaterialSpriteProvider;
-import slimeknights.tconstruct.tools.data.sprite.TinkerPartSpriteProvider;
-import slimeknights.tconstruct.tools.data.sprite.TinkerTrimMaterialPaletteGenerator;
 import slimeknights.tconstruct.tools.entity.CombatFishingHook;
 import slimeknights.tconstruct.tools.entity.ModifiableArrow;
 import slimeknights.tconstruct.tools.entity.ThrownShuriken;
@@ -449,37 +427,6 @@ public final class TinkerTools extends TinkerModule {
       ToolStackPredicate.LOADER.register(getResource("has_volatile_key"), VolatileDataPredicate.LOADER);
       ToolStackPredicate.LOADER.register(getResource("variable_range"), ToolVariableRangePredicate.LOADER);
     }
-  }
-
-  @SubscribeEvent
-  void gatherServerData(final GatherDataEvent.Server event) {
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    generator.addProvider(true, new ToolsRecipeProvider.Runner(packOutput, event.getLookupProvider()));
-    generator.addProvider(true, new MaterialRecipeProvider.Runner(packOutput, event.getLookupProvider()));
-    MaterialDataProvider materials = new MaterialDataProvider(packOutput);
-    generator.addProvider(true, materials);
-    generator.addProvider(true, new MaterialStatsDataProvider(packOutput, materials));
-    generator.addProvider(true, new MaterialTraitsDataProvider(packOutput, materials));
-    generator.addProvider(true, new ToolDefinitionDataProvider(packOutput));
-    generator.addProvider(true, new StationSlotLayoutProvider(packOutput, event.getLookupProvider()));
-    generator.addProvider(true, new MaterialTagProvider(packOutput));
-  }
-
-  @SubscribeEvent
-  void gatherClientData(final GatherDataEvent.Client event) {
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    generator.addProvider(true, new ToolItemModelProvider(packOutput, event.getResourceManager(PackType.CLIENT_RESOURCES)));
-    TinkerMaterialSpriteProvider materialSprites = new TinkerMaterialSpriteProvider();
-    TinkerPartSpriteProvider partSprites = new TinkerPartSpriteProvider();
-    generator.addProvider(true, new MaterialRenderInfoProvider(packOutput, materialSprites, event.getResourceManager(PackType.CLIENT_RESOURCES)));
-    generator.addProvider(true, new GeneratorPartTextureJsonGenerator(packOutput, TConstruct.MOD_ID, partSprites));
-    generator.addProvider(true, new MaterialPartTextureGenerator(packOutput, event.getResourceManager(PackType.CLIENT_RESOURCES), partSprites, materialSprites));
-    generator.addProvider(true, new MaterialPaletteDebugGenerator(packOutput, TConstruct.MOD_ID, materialSprites));
-    generator.addProvider(true, new ArmorModelProvider(packOutput));
-    generator.addProvider(true, new TinkerTrimMaterialPaletteGenerator(packOutput, event.getResourceManager(PackType.CLIENT_RESOURCES), materialSprites));
-    generator.addProvider(true, new ModifierModelMapProvider(packOutput));
   }
   /** Adds all relevant items to the creative tab */
   private static void addTabItems(ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output tab) {

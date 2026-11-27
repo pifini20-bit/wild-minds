@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -13,7 +10,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.part.IToolPart;
 import slimeknights.tconstruct.tools.recipe.TippedToolTransformRecipe;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,34 +18,39 @@ import java.util.List;
 /**
  * Builder for a recipe that builds a tool
  */
-@RequiredArgsConstructor(staticName = "toolBuildingRecipe")
-@Accessors(fluent = true)
 public class ToolBuildingRecipeBuilder extends AbstractRecipeBuilder<ToolBuildingRecipeBuilder> {
   private final IModifiable output;
-  @Setter
   private int outputSize = 1;
-  @Nullable @Setter
+  @Nullable
   private Identifier layoutSlot = null;
   private final List<Ingredient> extraRequirements = new ArrayList<>();
   private List<IToolPart> partsOverride = null;
   private final List<MaterialVariantId> extraMaterials = new ArrayList<>();
-  /** Modifier ID for the tipped arrow transformation recipe. Not typically needed by addons, just didn't feel like making another builder. */
-  @Nullable @Setter
+  /**
+   * Modifier ID for the tipped arrow transformation recipe. Not typically needed by addons, just didn't feel like making another builder.
+   */
+  @Nullable
   private ModifierId tippedModifier = null;
 
-  /** Adds an extra ingredient requirement */
+  /**
+   * Adds an extra ingredient requirement
+   */
   public ToolBuildingRecipeBuilder addExtraRequirement(Ingredient ingredient) {
     extraRequirements.add(ingredient);
     return this;
   }
 
-  /** Overrides the parts list to empty */
+  /**
+   * Overrides the parts list to empty
+   */
   public ToolBuildingRecipeBuilder noParts() {
     this.partsOverride = new ArrayList<>();
     return this;
   }
 
-  /** Overrides the parts list from the tool definition, using the passed list instead */
+  /**
+   * Overrides the parts list from the tool definition, using the passed list instead
+   */
   public ToolBuildingRecipeBuilder partOverride(IToolPart part) {
     if (partsOverride == null) {
       partsOverride = new ArrayList<>();
@@ -58,13 +59,17 @@ public class ToolBuildingRecipeBuilder extends AbstractRecipeBuilder<ToolBuildin
     return this;
   }
 
-  /** Adds a material to set after the end of the parts list */
+  /**
+   * Adds a material to set after the end of the parts list
+   */
   public ToolBuildingRecipeBuilder addExtraMaterial(MaterialVariantId material) {
     extraMaterials.add(material);
     return this;
   }
 
-  /** Adds a material to set after the end of the parts list */
+  /**
+   * Adds a material to set after the end of the parts list
+   */
   public ToolBuildingRecipeBuilder addExtraMaterial(MaterialVariantId... materials) {
     Collections.addAll(extraMaterials, materials);
     return this;
@@ -90,5 +95,38 @@ public class ToolBuildingRecipeBuilder extends AbstractRecipeBuilder<ToolBuildin
     } else {
       consumerIn.accept(key, new ToolBuildingRecipe(id, group, output, outputSize, layoutSlot, extraRequirements, partsOverride, extraMaterials), advancement);
     }
+  }
+
+  private ToolBuildingRecipeBuilder(final IModifiable output) {
+    this.output = output;
+  }
+
+  public static ToolBuildingRecipeBuilder toolBuildingRecipe(final IModifiable output) {
+    return new ToolBuildingRecipeBuilder(output);
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public ToolBuildingRecipeBuilder outputSize(final int outputSize) {
+    this.outputSize = outputSize;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public ToolBuildingRecipeBuilder layoutSlot(@Nullable final Identifier layoutSlot) {
+    this.layoutSlot = layoutSlot;
+    return this;
+  }
+
+  /**
+   * Modifier ID for the tipped arrow transformation recipe. Not typically needed by addons, just didn't feel like making another builder.
+   * @return {@code this}.
+   */
+  public ToolBuildingRecipeBuilder tippedModifier(@Nullable final ModifierId tippedModifier) {
+    this.tippedModifier = tippedModifier;
+    return this;
   }
 }

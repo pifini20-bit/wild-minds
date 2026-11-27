@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.gadgets.entity;
 
-import lombok.Getter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,7 +20,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 
-/** Extension of {@link ArmorStand} with extra features */
+/**
+ * Extension of {@link ArmorStand} with extra features
+ */
 public class FancyArmorStandEntity extends ArmorStand {
   private static final String TAG_VARIANT = "Variant";
   private static final String TAG_LEFT = "LeftHanded";
@@ -32,9 +33,7 @@ public class FancyArmorStandEntity extends ArmorStand {
     super(type, level);
   }
 
-
   /* Data */
-
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     super.defineSynchedData(builder);
@@ -56,15 +55,15 @@ public class FancyArmorStandEntity extends ArmorStand {
     this.entityData.set(LEFT_HANDED, input.getBooleanOr(TAG_LEFT, false));
   }
 
-
   /* Extra behavior */
-
   @Override
   public boolean fireImmune() {
     return true;
   }
 
-  /** Checks if this stand should not be rendered */
+  /**
+   * Checks if this stand should not be rendered
+   */
   public boolean isClearHidden() {
     if (getStandId() == StandType.CLEAR.id) {
       for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -81,9 +80,7 @@ public class FancyArmorStandEntity extends ArmorStand {
     return isClearHidden() || super.isInvisibleTo(player);
   }
 
-
   /* Hand */
-
   private boolean isLeft() {
     return this.entityData.get(LEFT_HANDED);
   }
@@ -97,9 +94,7 @@ public class FancyArmorStandEntity extends ArmorStand {
     return isLeft() ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
   }
 
-
   /* Variant definition */
-
   protected int getStandId() {
     return this.entityData.get(VARIANT);
   }
@@ -112,15 +107,15 @@ public class FancyArmorStandEntity extends ArmorStand {
     this.entityData.set(VARIANT, type.getId());
   }
 
-  /** Makes this armor stand small */
+  /**
+   * Makes this armor stand small
+   */
   void setSmall() {
-    this.entityData.set(DATA_CLIENT_FLAGS, (byte)(this.entityData.get(DATA_CLIENT_FLAGS) | 1));
+    this.entityData.set(DATA_CLIENT_FLAGS, (byte) (this.entityData.get(DATA_CLIENT_FLAGS) | 1));
     this.refreshDimensions();
   }
 
-
   /* Variant items */
-
   public Item getStandItem() {
     return TinkerGadgets.armorStand.get(getStandType());
   }
@@ -135,7 +130,9 @@ public class FancyArmorStandEntity extends ArmorStand {
     return Component.translatable(getStandItem().getDescriptionId());
   }
 
-  /** Replaces the vanilla stand drop while retaining the parent equipment-drop path. */
+  /**
+   * Replaces the vanilla stand drop while retaining the parent equipment-drop path.
+   */
   @Override
   protected void brokenByPlayer(ServerLevel level, DamageSource source) {
     ItemStack stack = new ItemStack(getStandItem());
@@ -147,7 +144,9 @@ public class FancyArmorStandEntity extends ArmorStand {
   }
 
 
-  /** List of all stand types */
+  /**
+   * List of all stand types
+   */
   public enum StandType {
     BAMBOO {
       @Override
@@ -171,9 +170,7 @@ public class FancyArmorStandEntity extends ArmorStand {
       }
     },
     CLEAR;
-
     private static final StandType[] VALUES = values();
-    @Getter
     private final int id = ordinal();
 
     public void onPlace(FancyArmorStandEntity entity) {
@@ -189,6 +186,10 @@ public class FancyArmorStandEntity extends ArmorStand {
         id = 0;
       }
       return VALUES[id];
+    }
+
+    public int getId() {
+      return this.id;
     }
   }
 }

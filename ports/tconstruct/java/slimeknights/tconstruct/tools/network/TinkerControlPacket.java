@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.tools.network;
 
 import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,35 +17,23 @@ import slimeknights.tconstruct.tools.logic.InteractionHandler;
 /**
  * Generic packet for various controls the client may send to the server
  */
-@RequiredArgsConstructor
 public enum TinkerControlPacket implements IThreadsafePacket, CustomPacketPayload {
-  DOUBLE_JUMP,
-  ANTIGRAVITY_JUMP,
+  DOUBLE_JUMP, ANTIGRAVITY_JUMP, 
   // helmet
-  START_HELMET_INTERACT(TooltipKey.NORMAL),
-  START_HELMET_INTERACT_SHIFT(TooltipKey.SHIFT),
-  START_HELMET_INTERACT_CONTROL(TooltipKey.CONTROL),
-  START_HELMET_INTERACT_ALT(TooltipKey.ALT),
-  STOP_HELMET_INTERACT,
+  START_HELMET_INTERACT(TooltipKey.NORMAL), START_HELMET_INTERACT_SHIFT(TooltipKey.SHIFT), START_HELMET_INTERACT_CONTROL(TooltipKey.CONTROL), START_HELMET_INTERACT_ALT(TooltipKey.ALT), STOP_HELMET_INTERACT, 
   // leggings
-  START_LEGGINGS_INTERACT(TooltipKey.NORMAL),
-  START_LEGGINGS_INTERACT_SHIFT(TooltipKey.SHIFT),
-  START_LEGGINGS_INTERACT_CONTROL(TooltipKey.CONTROL),
-  START_LEGGINGS_INTERACT_ALT(TooltipKey.ALT),
-  STOP_LEGGINGS_INTERACT;
-
+  START_LEGGINGS_INTERACT(TooltipKey.NORMAL), START_LEGGINGS_INTERACT_SHIFT(TooltipKey.SHIFT), START_LEGGINGS_INTERACT_CONTROL(TooltipKey.CONTROL), START_LEGGINGS_INTERACT_ALT(TooltipKey.ALT), STOP_LEGGINGS_INTERACT;
   public static final Type<TinkerControlPacket> TYPE = new Type<>(TConstruct.getResource("tinker_control"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, TinkerControlPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    TinkerControlPacket::read);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, TinkerControlPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), TinkerControlPacket::read);
   private final TooltipKey modifier;
 
   TinkerControlPacket() {
     this(TooltipKey.UNKNOWN);
   }
 
-  /** Gets the packet for helmet interaction */
+  /**
+   * Gets the packet for helmet interaction
+   */
   public static TinkerControlPacket getStartHelmetInteract(TooltipKey key) {
     return switch (key) {
       case SHIFT -> START_HELMET_INTERACT_SHIFT;
@@ -56,7 +43,9 @@ public enum TinkerControlPacket implements IThreadsafePacket, CustomPacketPayloa
     };
   }
 
-  /** Gets the packet for leggings interaction */
+  /**
+   * Gets the packet for leggings interaction
+   */
   public static TinkerControlPacket getStartLeggingsInteract(TooltipKey key) {
     return switch (key) {
       case SHIFT -> START_LEGGINGS_INTERACT_SHIFT;
@@ -87,13 +76,15 @@ public enum TinkerControlPacket implements IThreadsafePacket, CustomPacketPayloa
       switch (this) {
         case DOUBLE_JUMP -> DoubleJumpHandler.extraJump(player);
         case ANTIGRAVITY_JUMP -> TinkerEffects.antigravity.get().antigravityJump(player);
-        case START_HELMET_INTERACT, START_HELMET_INTERACT_SHIFT, START_HELMET_INTERACT_CONTROL, START_HELMET_INTERACT_ALT
-          -> InteractionHandler.startArmorInteract(player, EquipmentSlot.HEAD, this.modifier);
+        case START_HELMET_INTERACT, START_HELMET_INTERACT_SHIFT, START_HELMET_INTERACT_CONTROL, START_HELMET_INTERACT_ALT -> InteractionHandler.startArmorInteract(player, EquipmentSlot.HEAD, this.modifier);
         case STOP_HELMET_INTERACT -> InteractionHandler.stopArmorInteract(player, EquipmentSlot.HEAD);
-        case START_LEGGINGS_INTERACT, START_LEGGINGS_INTERACT_SHIFT, START_LEGGINGS_INTERACT_CONTROL, START_LEGGINGS_INTERACT_ALT
-          -> InteractionHandler.startArmorInteract(player, EquipmentSlot.LEGS, this.modifier);
+        case START_LEGGINGS_INTERACT, START_LEGGINGS_INTERACT_SHIFT, START_LEGGINGS_INTERACT_CONTROL, START_LEGGINGS_INTERACT_ALT -> InteractionHandler.startArmorInteract(player, EquipmentSlot.LEGS, this.modifier);
         case STOP_LEGGINGS_INTERACT -> InteractionHandler.stopArmorInteract(player, EquipmentSlot.LEGS);
       }
     }
+  }
+
+  private TinkerControlPacket(final TooltipKey modifier) {
+    this.modifier = modifier;
   }
 }

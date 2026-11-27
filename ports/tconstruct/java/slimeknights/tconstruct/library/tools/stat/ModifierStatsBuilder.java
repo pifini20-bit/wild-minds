@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.tools.stat;
 
-import lombok.NoArgsConstructor;
 import slimeknights.tconstruct.library.tools.nbt.MultiplierNBT;
 import slimeknights.tconstruct.library.tools.nbt.StatsNBT;
 

@@ -3,19 +3,19 @@ package slimeknights.mantle.data.predicate;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import javax.annotation.Nullable;
 import java.util.function.Function;
 
-/** Predicate registry that upon failure to find a predicate type will fallback to the fallback type */
-public class FallbackPredicateRegistry<T,F> extends PredicateRegistry<T> {
-  private final Function<T,F> getter;
+/**
+ * Predicate registry that upon failure to find a predicate type will fallback to the fallback type
+ */
+public class FallbackPredicateRegistry<T, F> extends PredicateRegistry<T> {
+  private final Function<T, F> getter;
   private final PredicateRegistry<F> fallback;
   private final RecordLoadable<FallbackPredicate> fallbackLoader;
 
@@ -28,7 +28,7 @@ public class FallbackPredicateRegistry<T,F> extends PredicateRegistry<T> {
    * @param getter        Logic to fetch the fallback from the predicate type.
    * @param fallbackName  Name of the fallback type for JSON.
    */
-  public FallbackPredicateRegistry(String name, IJsonPredicate<T> anyInstance, @Nullable IJsonPredicate<T> noneInstance, PredicateRegistry<F> fallback, Function<T,F> getter, String fallbackName) {
+  public FallbackPredicateRegistry(String name, IJsonPredicate<T> anyInstance, @Nullable IJsonPredicate<T> noneInstance, PredicateRegistry<F> fallback, Function<T, F> getter, String fallbackName) {
     super(name, anyInstance, noneInstance);
     this.fallback = fallback;
     this.getter = getter;
@@ -36,13 +36,17 @@ public class FallbackPredicateRegistry<T,F> extends PredicateRegistry<T> {
     this.register(Mantle.getResource(fallbackName), fallbackLoader);
   }
 
-  /** @deprecated use {@link #FallbackPredicateRegistry(String, IJsonPredicate, IJsonPredicate, PredicateRegistry, Function, String)} */
+  /**
+   * @deprecated use {@link #FallbackPredicateRegistry(String, IJsonPredicate, IJsonPredicate, PredicateRegistry, Function, String)}
+   */
   @Deprecated(forRemoval = true)
-  public FallbackPredicateRegistry(String name, IJsonPredicate<T> anyInstance, PredicateRegistry<F> fallback, Function<T,F> getter, String fallbackName) {
+  public FallbackPredicateRegistry(String name, IJsonPredicate<T> anyInstance, PredicateRegistry<F> fallback, Function<T, F> getter, String fallbackName) {
     this(name, anyInstance, null, fallback, getter, fallbackName);
   }
 
-  /** Creates a fallback predicate instance */
+  /**
+   * Creates a fallback predicate instance
+   */
   public IJsonPredicate<T> fallback(IJsonPredicate<F> predicate) {
     return new FallbackPredicate(predicate);
   }
@@ -86,7 +90,7 @@ public class FallbackPredicateRegistry<T,F> extends PredicateRegistry<T> {
   public JsonElement serialize(IJsonPredicate<T> src) {
     // write the fallback directly to JSON instead of as a nested type
     if (src instanceof NestedPredicate<?>) {
-      return this.fallback.serialize(((NestedPredicate<F>)src).predicate());
+      return this.fallback.serialize(((NestedPredicate<F>) src).predicate());
     }
     return super.serialize(src);
   }
@@ -95,19 +99,24 @@ public class FallbackPredicateRegistry<T,F> extends PredicateRegistry<T> {
   @Override
   public void serialize(IJsonPredicate<T> src, JsonObject json) {
     if (src instanceof NestedPredicate<?>) {
-      this.fallback.serialize(((NestedPredicate<F>)src).predicate(), json);
+      this.fallback.serialize(((NestedPredicate<F>) src).predicate(), json);
     } else {
       super.serialize(src, json);
     }
   }
 
-  /** Helper interface to make the cast work */
+
+  /**
+   * Helper interface to make the cast work
+   */
   private interface NestedPredicate<F> {
     IJsonPredicate<F> predicate();
   }
 
-  /** Predicate matching another predicate type */
-  @RequiredArgsConstructor
+
+  /**
+   * Predicate matching another predicate type
+   */
   public class FallbackPredicate implements IJsonPredicate<T>, NestedPredicate<F> {
     private final IJsonPredicate<F> predicate;
 
@@ -129,6 +138,10 @@ public class FallbackPredicateRegistry<T,F> extends PredicateRegistry<T> {
     @Override
     public RecordLoadable<? extends IJsonPredicate<T>> getLoader() {
       return fallbackLoader;
+    }
+
+    public FallbackPredicate(final IJsonPredicate<F> predicate) {
+      this.predicate = predicate;
     }
   }
 }

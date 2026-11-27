@@ -2,7 +2,6 @@ package slimeknights.tconstruct.library.tools.item.armor;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.component.DataComponents;
@@ -16,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -64,7 +62,6 @@ import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.module.display.ToolNameHook;
 import slimeknights.tconstruct.library.tools.definition.module.build.ToolElytraHooks;
-
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolBuildHandler;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
@@ -75,7 +72,6 @@ import slimeknights.tconstruct.library.tools.nbt.StatsNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
@@ -85,27 +81,40 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class ModifiableArmorItem extends Item implements IModifiableDisplay {
-  /** Volatile modifier tag to make piglins neutal when worn */
+  /**
+   * Volatile modifier tag to make piglins neutal when worn
+   */
   public static final Identifier PIGLIN_NEUTRAL = TConstruct.getResource("piglin_neutral");
-  /** Volatile modifier tag to make this item an elytra */
+  /**
+   * Volatile modifier tag to make this item an elytra
+   */
   public static final Identifier ELYTRA = TConstruct.getResource("elyta");
-  /** Volatile flag for a boot item to walk on powdered snow. Cold immunity is handled through a tag */
+  /**
+   * Volatile flag for a boot item to walk on powdered snow. Cold immunity is handled through a tag
+   */
   public static final Identifier SNOW_BOOTS = TConstruct.getResource("snow_boots");
-  /** Volatile flag for an item to act as an enderman mask, stopping them from getting angry. */
+  /**
+   * Volatile flag for an item to act as an enderman mask, stopping them from getting angry.
+   */
   public static final Identifier ENDERMASK = TConstruct.getResource("endermask");
-  /** Generic equipment asset; client extension remaps its numbered layers to Tinkers armor textures. */
+  /**
+   * Generic equipment asset; client extension remaps its numbered layers to Tinkers armor textures.
+   */
   private static final ResourceKey<EquipmentAsset> TINKER_ARMOR_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, TConstruct.getResource("tinker_armor"));
-
-  @Getter
   private final ToolDefinition toolDefinition;
   private final ArmorType type;
-  /** Cache of the tool built for rendering */
+  /**
+   * Cache of the tool built for rendering
+   */
   private ItemStack toolForRendering = null;
+
   public ModifiableArmorItem(Properties builderIn, ToolDefinition toolDefinition) {
     this(builderIn, toolDefinition, ArmorType.CHESTPLATE, SoundEvents.ARMOR_EQUIP_GENERIC);
   }
 
-  /** Constructor for JsonThings armor types with a custom equip sound. */
+  /**
+   * Constructor for JsonThings armor types with a custom equip sound.
+   */
   public ModifiableArmorItem(DummyArmorMaterial material, ArmorType type, Properties properties, ToolDefinition toolDefinition) {
     this(properties, toolDefinition, type, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(material.getEquipSound()));
   }
@@ -122,90 +131,97 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
     this(properties, toolDefinition, type, equipSound, TINKER_ARMOR_ASSET);
   }
 
-  protected ModifiableArmorItem(Properties properties, ToolDefinition toolDefinition, ArmorType type,
-                                Holder<SoundEvent> equipSound, ResourceKey<EquipmentAsset> equipmentAsset) {
-    super(slimeknights.mantle.registration.deferred.ItemDeferredRegister.setIdFromCurrentKey(
-      TooltipUtil.hideVanillaEnchantments(addEquippable(properties, type, equipSound, equipmentAsset))));
+  protected ModifiableArmorItem(Properties properties, ToolDefinition toolDefinition, ArmorType type, Holder<SoundEvent> equipSound, ResourceKey<EquipmentAsset> equipmentAsset) {
+    super(slimeknights.mantle.registration.deferred.ItemDeferredRegister.setIdFromCurrentKey(TooltipUtil.hideVanillaEnchantments(addEquippable(properties, type, equipSound, equipmentAsset))));
     this.toolDefinition = toolDefinition;
     this.type = type;
   }
 
-  private static Properties addEquippable(Properties properties, ArmorType type, Holder<SoundEvent> equipSound,
-                                          ResourceKey<EquipmentAsset> equipmentAsset) {
-    return properties.component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
-      .setEquipSound(equipSound)
-      .setAsset(equipmentAsset)
-      .setSwappable(true)
-      .setDamageOnHurt(true)
-      .build());
+  private static Properties addEquippable(Properties properties, ArmorType type, Holder<SoundEvent> equipSound, ResourceKey<EquipmentAsset> equipmentAsset) {
+    return properties.component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot()).setEquipSound(equipSound).setAsset(equipmentAsset).setSwappable(true).setDamageOnHurt(true).build());
   }
+
   /* Basic properties */
   public int getMaxStackSize(ItemStack stack) {
     return 1;
   }
+
   public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
     return ModifierUtil.checkVolatileFlag(stack, PIGLIN_NEUTRAL);
   }
+
   public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
     return type == ArmorType.BOOTS && ModifierUtil.checkVolatileFlag(stack, SNOW_BOOTS);
   }
-  /** 26.1 renamed the enderman mask hook and widened it to cover every gaze attack, such as the creaking */
+
+  /**
+   * 26.1 renamed the enderman mask hook and widened it to cover every gaze attack, such as the creaking
+   */
   @Override
   public boolean isGazeDisguise(ItemStack stack, Player player, @Nullable LivingEntity target) {
     return type == ArmorType.HELMET && ModifierUtil.checkVolatileFlag(stack, ENDERMASK);
   }
+
   public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
     return ModifierUtil.canPerformAction(ToolStack.from(stack), itemAbility);
   }
+
   @Override
   public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
     return stack instanceof ItemStack itemStack && canPerformAction(itemStack, itemAbility);
   }
+
   public boolean isNotReplaceableByPickAction(ItemStack stack, Player player, int inventorySlot) {
     return true;
   }
-
 
   /* Enchantments */
   public boolean isEnchantable(ItemStack stack) {
     return false;
   }
+
   public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
     return false;
   }
+
   public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
     return false;
   }
+
   @Override
   public int getEnchantmentLevel(ItemInstance stack, Holder<Enchantment> enchantment) {
     return EnchantmentModifierHook.getEnchantmentLevel(stack, enchantment);
   }
+
   @Override
   public ItemEnchantments getAllEnchantments(ItemStack stack, RegistryLookup<Enchantment> lookup) {
     return EnchantmentModifierHook.getAllEnchantments(stack, lookup);
   }
+
   public int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
     return EnchantmentModifierHook.getEnchantmentLevel(stack, enchantment);
   }
-  public Map<Enchantment,Integer> getAllEnchantments(ItemStack stack) {
+
+  public Map<Enchantment, Integer> getAllEnchantments(ItemStack stack) {
     return EnchantmentModifierHook.getAllEnchantments(stack);
   }
 
-
   /* Loading */
-
   @Nullable
   public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
     return new ToolCapabilityProvider(stack);
   }
+
   public void verifyTagAfterLoad(CompoundTag nbt) {
     ToolStack.verifyTag(this, nbt, getToolDefinition());
   }
+
   @Override
   public void onCraftedBy(ItemStack stack, Player playerIn) {
     ToolStack.ensureInitialized(stack, getToolDefinition());
     TinkerCommons.TOOL_INVENTORY_CHANGED_TRIGGER.trigger(playerIn, stack);
   }
+
   public InteractionResult use(Level levelIn, Player playerIn, InteractionHand handIn) {
     if (playerIn.isCrouching()) {
       ItemStack stack = playerIn.getItemInHand(handIn);
@@ -221,17 +237,16 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
     ToolInventoryCapability.onDestroyed(entity);
   }
 
-
   /* Display */
   public boolean isFoil(ItemStack stack) {
     // we use enchantments to handle some modifiers, so don't glow from them
     // however, if a modifier wants to glow let them
     return ModifierUtil.checkVolatileFlag(stack, SHINY);
   }
+
   public Rarity getRarity(ItemStack stack) {
     return RarityModule.getRarity(stack);
   }
-
 
   /* Indestructible items */
   public boolean hasCustomEntity(ItemStack stack) {
@@ -243,24 +258,27 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
     return IndestructibleItemEntity.createFrom(level, original, stack);
   }
 
-
   /* Damage/Durability */
   public boolean isRepairable(ItemStack stack) {
     // handle in the tinker station
     return false;
   }
+
   public boolean canBeDepleted() {
     return true;
   }
+
   public int getMaxDamage(ItemStack stack) {
     return ToolDamageUtil.getFakeMaxDamage(stack);
   }
+
   public int getDamage(ItemStack stack) {
     if (!canBeDepleted()) {
       return 0;
     }
     return ToolStack.from(stack).getDamage();
   }
+
   public void setDamage(ItemStack stack, int damage) {
     if (canBeDepleted()) {
       // parity/materials: ToolStack.from works on a copy of the custom data on 26.1, so write the damage back
@@ -270,6 +288,7 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
       tool.updateStack(stack, false);
     }
   }
+
   public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T damager, Consumer<Item> onBroken) {
     if (canBeDepleted() && ToolDamageUtil.damage(ToolStack.from(stack), amount, damager, stack)) {
       onBroken.accept(stack.getItem());
@@ -277,28 +296,28 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
     return 0;
   }
 
-
   /* Durability display */
   public boolean isBarVisible(ItemStack pStack) {
     return DurabilityDisplayModifierHook.showDurabilityBar(pStack);
   }
+
   public int getBarColor(ItemStack pStack) {
     return DurabilityDisplayModifierHook.getDurabilityRGB(pStack);
   }
+
   public int getBarWidth(ItemStack pStack) {
     return DurabilityDisplayModifierHook.getDurabilityWidth(pStack);
   }
-
 
   /* Armor properties */
   public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
     return false;
   }
-  public Multimap<Attribute,AttributeModifier> getAttributeModifiers(IToolStackView tool, EquipmentSlot slot) {
+
+  public Multimap<Attribute, AttributeModifier> getAttributeModifiers(IToolStackView tool, EquipmentSlot slot) {
     if (slot != type.getSlot()) {
       return ImmutableMultimap.of();
     }
-
     ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
     if (!tool.isBroken()) {
       // base stats
@@ -317,20 +336,21 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
         builder.put(Attributes.KNOCKBACK_RESISTANCE.value(), new AttributeModifier(modifierId.withSuffix("/knockback_resistance"), knockbackResistance, AttributeModifier.Operation.ADD_VALUE));
       }
       // grab attributes from modifiers
-      BiConsumer<Attribute,AttributeModifier> attributeConsumer = builder::put;
+      BiConsumer<Attribute, AttributeModifier> attributeConsumer = builder::put;
       for (ModifierEntry entry : tool.getModifierList()) {
         entry.getHook(ModifierHooks.ATTRIBUTES).addAttributes(tool, entry, slot, attributeConsumer);
       }
     }
-
     return builder.build();
   }
-  public Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+
+  public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
     if (slot != type.getSlot() || !stack.has(DataComponents.CUSTOM_DATA)) {
       return ImmutableMultimap.of();
     }
     return getAttributeModifiers(ToolStack.from(stack), slot);
   }
+
   @Override
   public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
     if (!stack.has(DataComponents.CUSTOM_DATA)) {
@@ -372,7 +392,6 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
     return false;
   }
 
-
   /* Ticking */
   @Override
   public void inventoryTick(ItemStack stack, ServerLevel levelIn, Entity entityIn, @Nullable EquipmentSlot slot) {
@@ -404,30 +423,34 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
       }
     }
   }
+
   public boolean overrideStackedOnOther(ItemStack held, Slot slot, ClickAction action, Player player) {
     return SlotStackModifierHook.overrideStackedOnOther(held, slot, action, player) || super.overrideStackedOnOther(held, slot, action, player);
   }
+
   public boolean overrideOtherStackedOnMe(ItemStack slotStack, ItemStack held, Slot slot, ClickAction action, Player player, SlotAccess access) {
     return SlotStackModifierHook.overrideOtherStackedOnMe(slotStack, held, slot, action, player, access) || super.overrideOtherStackedOnMe(slotStack, held, slot, action, player, access);
   }
-
 
   /* Tooltips */
   public Component getName(ItemStack stack) {
     RarityModule.applyToStack(stack);
     return ToolNameHook.getName(getToolDefinition(), stack);
   }
+
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
     List<Component> lines = new java.util.ArrayList<>();
     TooltipUtil.addInformation(this, stack, context.level(), lines, SafeClientAccess.getTooltipKey(), flag);
     lines.forEach(tooltip);
   }
+
   public List<Component> getStatInformation(IToolStackView tool, @Nullable Player player, List<Component> tooltips, TooltipKey key, TooltipFlag tooltipFlag) {
     tooltips = TooltipUtil.getArmorStats(tool, player, tooltips, key, tooltipFlag);
     TooltipUtil.addAttributes(this, tool, player, tooltips, TooltipUtil.SHOW_ARMOR_ATTRIBUTES, type.getSlot());
     return tooltips;
   }
+
   public int getDefaultTooltipHideFlags(ItemStack stack) {
     return TooltipUtil.getModifierHideFlags(getToolDefinition());
   }
@@ -438,5 +461,9 @@ public class ModifiableArmorItem extends Item implements IModifiableDisplay {
       toolForRendering = ToolBuildHandler.buildToolForRendering(this, this.getToolDefinition());
     }
     return toolForRendering;
+  }
+
+  public ToolDefinition getToolDefinition() {
+    return this.toolDefinition;
   }
 }

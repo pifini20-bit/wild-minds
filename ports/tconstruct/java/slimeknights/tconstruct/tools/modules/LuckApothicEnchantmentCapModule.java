@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.tools.modules;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
 import com.wildminds.port.neoforged.fml.ModList;
@@ -18,28 +15,18 @@ import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
 import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 import java.util.List;
 
-/** Caps luck using the Apothic Enchanting cap for the enchantment matching the tool role. */
-@Getter
-@Accessors(fluent = true)
-@RequiredArgsConstructor
+/**
+ * Caps luck using the Apothic Enchanting cap for the enchantment matching the tool role.
+ */
 public class LuckApothicEnchantmentCapModule implements ModifierModule, ValidateModifierHook, RequirementsModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<LuckApothicEnchantmentCapModule>defaultHooks(ModifierHooks.VALIDATE_UPGRADE, ModifierHooks.REQUIREMENTS);
   private static final String APOTHIC_ENCHANTING = "apothic_enchanting";
   private static final String TRANSLATION_KEY = "modifier.tconstruct.apotheosis.cap";
-
-  public static final RecordLoadable<LuckApothicEnchantmentCapModule> LOADER = RecordLoadable.create(
-    TinkerEnchantmentLoadable.INSTANCE.requiredField("fortune", LuckApothicEnchantmentCapModule::fortune),
-    TinkerEnchantmentLoadable.INSTANCE.requiredField("looting", LuckApothicEnchantmentCapModule::looting),
-    TinkerEnchantmentLoadable.INSTANCE.requiredField("luck_of_the_sea", LuckApothicEnchantmentCapModule::luckOfTheSea),
-    IntLoadable.FROM_ONE.requiredField("min_level", LuckApothicEnchantmentCapModule::minLevel),
-    IntLoadable.FROM_ONE.requiredField("fallback_max", LuckApothicEnchantmentCapModule::fallbackMax),
-    LuckApothicEnchantmentCapModule::new);
-
+  public static final RecordLoadable<LuckApothicEnchantmentCapModule> LOADER = RecordLoadable.create(TinkerEnchantmentLoadable.INSTANCE.requiredField("fortune", LuckApothicEnchantmentCapModule::fortune), TinkerEnchantmentLoadable.INSTANCE.requiredField("looting", LuckApothicEnchantmentCapModule::looting), TinkerEnchantmentLoadable.INSTANCE.requiredField("luck_of_the_sea", LuckApothicEnchantmentCapModule::luckOfTheSea), IntLoadable.FROM_ONE.requiredField("min_level", LuckApothicEnchantmentCapModule::minLevel), IntLoadable.FROM_ONE.requiredField("fallback_max", LuckApothicEnchantmentCapModule::fallbackMax), LuckApothicEnchantmentCapModule::new);
   private final Enchantment fortune;
   private final Enchantment looting;
   private final Enchantment luckOfTheSea;
@@ -60,7 +47,9 @@ public class LuckApothicEnchantmentCapModule implements ModifierModule, Validate
     return null;
   }
 
-  /** Gets the configured cap, falling back to the existing fixed cap if Apothic Enchanting is not present. */
+  /**
+   * Gets the configured cap, falling back to the existing fixed cap if Apothic Enchanting is not present.
+   */
   private int getCap(Enchantment enchantment) {
     if (ModList.get().isLoaded(APOTHIC_ENCHANTING)) {
       try {
@@ -70,7 +59,8 @@ public class LuckApothicEnchantmentCapModule implements ModifierModule, Validate
         if (cap instanceof Integer value) {
           return Math.max(value, fallbackMax);
         }
-      } catch (ReflectiveOperationException | LinkageError ignored) {}
+      } catch (ReflectiveOperationException | LinkageError ignored) {
+      }
     }
     return fallbackMax;
   }
@@ -114,5 +104,33 @@ public class LuckApothicEnchantmentCapModule implements ModifierModule, Validate
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
     return DEFAULT_HOOKS;
+  }
+
+  public Enchantment fortune() {
+    return this.fortune;
+  }
+
+  public Enchantment looting() {
+    return this.looting;
+  }
+
+  public Enchantment luckOfTheSea() {
+    return this.luckOfTheSea;
+  }
+
+  public int minLevel() {
+    return this.minLevel;
+  }
+
+  public int fallbackMax() {
+    return this.fallbackMax;
+  }
+
+  public LuckApothicEnchantmentCapModule(final Enchantment fortune, final Enchantment looting, final Enchantment luckOfTheSea, final int minLevel, final int fallbackMax) {
+    this.fortune = fortune;
+    this.looting = looting;
+    this.luckOfTheSea = luckOfTheSea;
+    this.minLevel = minLevel;
+    this.fallbackMax = fallbackMax;
   }
 }

@@ -3,7 +3,6 @@ package slimeknights.tconstruct.plugin.jei.casting;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -30,28 +29,26 @@ import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.casting.IDisplayableCastingRecipe;
 import slimeknights.tconstruct.plugin.jei.util.FluidTooltipCallback;
-
 import javax.annotation.Nullable;
 import java.awt.Color;
 import java.util.Collections;
 import java.util.List;
 
-/** Shared base logic for the two casting recipe types */
+/**
+ * Shared base logic for the two casting recipe types
+ */
 public abstract class AbstractCastingCategory implements IRecipeCategory<IDisplayableCastingRecipe> {
   private static final String KEY_COOLING_TIME = TConstruct.makeTranslationKey("jei", "time");
   private static final String KEY_CAST_KEPT = TConstruct.makeTranslationKey("jei", "casting.cast_kept");
   private static final String KEY_CAST_CONSUMED = TConstruct.makeTranslationKey("jei", "casting.cast_consumed");
   protected static final Identifier BACKGROUND_LOC = TConstruct.getResource("textures/gui/jei/casting.png");
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
   private final IDrawable tankOverlay;
   private final IDrawable castConsumed;
   private final IDrawable castKept;
   private final IDrawable block;
-  private final LoadingCache<Integer,IDrawableAnimated> cachedArrows;
+  private final LoadingCache<Integer, IDrawableAnimated> cachedArrows;
 
   protected AbstractCastingCategory(IGuiHelper guiHelper, Block icon, IDrawable block) {
     this.background = guiHelper.createDrawable(BACKGROUND_LOC, 0, 0, 117, 54);
@@ -69,9 +66,15 @@ public abstract class AbstractCastingCategory implements IRecipeCategory<IDispla
   }
 
   @Override
-  public int getWidth() { return 117; }
+  public int getWidth() {
+    return 117;
+  }
+
   @Override
-  public int getHeight() { return 54; }
+  public int getHeight() {
+    return 54;
+  }
+
   @Override
   public void draw(IDisplayableCastingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     cachedArrows.getUnchecked(Math.max(1, recipe.getCoolingTime())).draw(graphics, 58, 18);
@@ -79,7 +82,6 @@ public abstract class AbstractCastingCategory implements IRecipeCategory<IDispla
     if (recipe.hasCast()) {
       (recipe.isConsumed() ? castConsumed : castKept).draw(graphics, 63, 39);
     }
-
     int coolingTime = recipe.getCoolingTime() / 20;
     String coolingString = I18n.get(KEY_COOLING_TIME, coolingTime);
     Font fontRenderer = Minecraft.getInstance().font;
@@ -89,7 +91,7 @@ public abstract class AbstractCastingCategory implements IRecipeCategory<IDispla
 
   @Override
   public void getTooltip(ITooltipBuilder tooltip, IDisplayableCastingRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
-    if (recipe.hasCast() && GuiUtil.isHovered((int)mouseX, (int)mouseY, 63, 39, 13, 11)) {
+    if (recipe.hasCast() && GuiUtil.isHovered((int) mouseX, (int) mouseY, 63, 39, 13, 11)) {
       tooltip.add(Component.translatable(recipe.isConsumed() ? KEY_CAST_CONSUMED : KEY_CAST_KEPT));
     }
   }
@@ -107,26 +109,17 @@ public abstract class AbstractCastingCategory implements IRecipeCategory<IDispla
         builder.createFocusLink(output, cast);
       }
     }
-
     // fluids
     // tank fluids
     int capacity = FluidValues.METAL_BLOCK;
     List<FluidStack> inputs = recipe.getFluids();
-    IRecipeSlotBuilder tank = builder.addSlot(RecipeIngredientRole.INPUT, 3, 3)
-           .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-           .setFluidRenderer(capacity, false, 32, 32)
-           .setOverlay(tankOverlay, 0, 0)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, inputs);
+    IRecipeSlotBuilder tank = builder.addSlot(RecipeIngredientRole.INPUT, 3, 3).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(capacity, false, 32, 32).setOverlay(tankOverlay, 0, 0).addIngredients(NeoForgeTypes.FLUID_STACK, inputs);
     // pouring fluid
     int h = 11;
     if (!recipe.hasCast()) {
       h += 16;
     }
-    IRecipeSlotBuilder faucet = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 43, 8)
-           .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-           .setFluidRenderer(1, false, 6, h)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, inputs);
-
+    IRecipeSlotBuilder faucet = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 43, 8).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(1, false, 6, h).addIngredients(NeoForgeTypes.FLUID_STACK, inputs);
     builder.createFocusLink(tank, faucet);
   }
 
@@ -134,5 +127,13 @@ public abstract class AbstractCastingCategory implements IRecipeCategory<IDispla
   @Override
   public Identifier getIdentifier(IDisplayableCastingRecipe recipe) {
     return recipe.getRecipeId();
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

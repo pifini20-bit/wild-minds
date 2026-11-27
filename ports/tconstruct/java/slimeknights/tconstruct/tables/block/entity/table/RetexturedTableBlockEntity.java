@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,24 +15,22 @@ import com.wildminds.port.neoforged.neoforge.model.data.ModelData;
 import slimeknights.mantle.block.entity.IRetexturedBlockEntity;
 import slimeknights.mantle.util.RetexturedHelper;
 import slimeknights.tconstruct.shared.block.entity.TableBlockEntity;
-
 import javax.annotation.Nonnull;
 
 public abstract class RetexturedTableBlockEntity extends TableBlockEntity implements IRetexturedBlockEntity {
   private static final String TAG_TEXTURE = "texture";
-
-  @Nonnull @Getter
+  @Nonnull
   protected Block texture = Blocks.AIR;
+
   public RetexturedTableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Component name, int size) {
     super(type, pos, state, name, size);
   }
+
   public AABB getRenderBoundingBox() {
     return new AABB(Vec3.atLowerCornerOf(worldPosition), Vec3.atLowerCornerOf(worldPosition.offset(1, 2, 1)));
   }
 
-
   /* Textures */
-
   @Nonnull
   @Override
   public ModelData getModelData() {
@@ -90,5 +87,10 @@ public abstract class RetexturedTableBlockEntity extends TableBlockEntity implem
     if (texture != Blocks.AIR) {
       output.putString(TAG_TEXTURE, getTextureName());
     }
+  }
+
+  @Nonnull
+  public Block getTexture() {
+    return this.texture;
   }
 }

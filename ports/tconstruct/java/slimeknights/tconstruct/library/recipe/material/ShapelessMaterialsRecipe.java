@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.recipe.material;
 
 import com.mojang.serialization.MapCodec;
-import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -19,7 +18,6 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,9 +33,7 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
   }
 
   private final Identifier id;
-  @Getter
   private final int partCount;
-  @Getter
   private final List<MaterialVariantId> extraMaterials;
   private final List<Ingredient> ingredients;
   private final ItemStackTemplate result;
@@ -51,7 +47,9 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
     this.result = template(result);
   }
 
-  /** Creates the runtime material recipe from a decoded vanilla shapeless recipe. */
+  /**
+   * Creates the runtime material recipe from a decoded vanilla shapeless recipe.
+   */
   ShapelessMaterialsRecipe(ShapelessRecipe recipe, ItemStackTemplate result, List<Ingredient> ingredients, int partCount, List<MaterialVariantId> extraMaterials) {
     super(new Recipe.CommonInfo(recipe.showNotification()), new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()), template(result), NonNullList.copyOf(ingredients));
     this.id = TConstruct.getResource("decoded_shapeless_materials");
@@ -82,11 +80,11 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
 
   @Override
   public RecipeSerializer<ShapelessRecipe> getSerializer() {
-    return (RecipeSerializer<ShapelessRecipe>)(RecipeSerializer<?>)TinkerTables.shapelessMaterialsRecipeSerializer.get();
+    return (RecipeSerializer<ShapelessRecipe>) (RecipeSerializer<?>) TinkerTables.shapelessMaterialsRecipeSerializer.get();
   }
 
   public static RecipeSerializer<ShapelessMaterialsRecipe> serializer() {
-    return new RecipeSerializer<>((MapCodec<ShapelessMaterialsRecipe>)(MapCodec<?>)MaterialRecipeMapCodecs.SHAPELESS_MATERIALS, StreamCodec.of(ShapelessMaterialsRecipe::encodeNetwork, ShapelessMaterialsRecipe::decodeNetwork));
+    return new RecipeSerializer<>((MapCodec<ShapelessMaterialsRecipe>) (MapCodec<?>) MaterialRecipeMapCodecs.SHAPELESS_MATERIALS, StreamCodec.of(ShapelessMaterialsRecipe::encodeNetwork, ShapelessMaterialsRecipe::decodeNetwork));
   }
 
   private static void encodeNetwork(RegistryFriendlyByteBuf buffer, ShapelessMaterialsRecipe recipe) {
@@ -120,5 +118,13 @@ public class ShapelessMaterialsRecipe extends ShapelessRecipe implements Materia
       extraMaterials.add(MaterialVariantId.parse(buffer.readUtf()));
     }
     return new ShapelessMaterialsRecipe(recipe, result, ingredients, partCount, extraMaterials);
+  }
+
+  public int getPartCount() {
+    return this.partCount;
+  }
+
+  public List<MaterialVariantId> getExtraMaterials() {
+    return this.extraMaterials;
   }
 }

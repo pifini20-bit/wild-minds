@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
 import com.google.gson.JsonSyntaxException;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -18,13 +16,11 @@ import slimeknights.tconstruct.library.recipe.modifiers.adding.MultilevelModifie
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
 import slimeknights.tconstruct.library.tools.SlotType;
 import slimeknights.tconstruct.library.tools.SlotType.SlotCount;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class AbstractMultilevelModifierRecipeBuilder<T extends AbstractMultilevelModifierRecipeBuilder<T>> extends AbstractRecipeBuilder<T> {
   protected final ModifierId result;
   protected final List<LevelEntry> levels = new ArrayList<>();
@@ -33,15 +29,15 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
   protected int maxToolSize = ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE;
   protected boolean checkTraitLevel = false;
 
-  /** Gets the casted builder */
+  /**
+   * Gets the casted builder
+   */
   @SuppressWarnings("unchecked")
   private T self() {
     return (T) this;
   }
 
-
   /* Tool */
-
   /**
    * Sets the list of tools this modifier can be applied to
    * @param tools    Modifier tools list
@@ -75,8 +71,8 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
   protected static Ingredient tagIngredient(TagKey<Item> tag) {
     return slimeknights.tconstruct.library.recipe.ingredient.LegacyIngredientType.ofTag(tag);
   }
-  /* Boolean */
 
+  /* Boolean */
   /**
    * Allows using modifier crystals to apply this modifier
    * @return  Builder instance
@@ -104,10 +100,10 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
     return self();
   }
 
-
   /* Requirements */
-
-  /** Base logic for adding a level */
+  /**
+   * Base logic for adding a level
+   */
   private T addLevelRange(@Nullable SlotCount slots, int minLevel, int maxLevel) {
     if (minLevel > maxLevel) {
       throw new JsonSyntaxException("minLevel must be less than or equal to maxLevel");
@@ -119,40 +115,52 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
     return self();
   }
 
-  /** Adds a level range for the given type and count */
+  /**
+   * Adds a level range for the given type and count
+   */
   public T addLevelRange(SlotType slot, int slotCount, int minLevel, int maxLevel) {
     return addLevelRange(new SlotCount(slot, slotCount), minLevel, maxLevel);
   }
 
-  /** Adds a level for the given type and count */
+  /**
+   * Adds a level for the given type and count
+   */
   public T addLevel(SlotType slot, int slotCount, int level) {
     return addLevelRange(slot, slotCount, level, level);
   }
 
-  /** Adds a level for the given type and count */
+  /**
+   * Adds a level for the given type and count
+   */
   public T addMinLevel(SlotType slot, int slotCount, int level) {
     return addLevelRange(slot, slotCount, level, Short.MAX_VALUE);
   }
 
-  /** Adds slotless at the given level range */
+  /**
+   * Adds slotless at the given level range
+   */
   public T addLevelRange(int minLevel, int maxLevel) {
     return addLevelRange(null, minLevel, maxLevel);
   }
 
-  /** Adds slotless at the given level */
+  /**
+   * Adds slotless at the given level
+   */
   public T addLevel(int level) {
     return addLevelRange(level, level);
   }
 
-  /** Adds slotless at the given level */
+  /**
+   * Adds slotless at the given level
+   */
   public T addMinLevel(int level) {
     return addLevelRange(level, Short.MAX_VALUE);
   }
 
-
   /* Saving */
-
-  /** Saves all salvage recipes for this recipe */
+  /**
+   * Saves all salvage recipes for this recipe
+   */
   public T saveSalvage(RecipeOutput consumer, Identifier id) {
     if (levels.isEmpty()) {
       throw new IllegalStateException("Must have at least 1 level");
@@ -169,5 +177,9 @@ public abstract class AbstractMultilevelModifierRecipeBuilder<T extends Abstract
   @Override
   public void save(RecipeOutput consumer) {
     save(consumer, result.getId());
+  }
+
+  protected AbstractMultilevelModifierRecipeBuilder(final ModifierId result) {
+    this.result = result;
   }
 }

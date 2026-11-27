@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.tools.context;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -13,32 +11,42 @@ import slimeknights.tconstruct.library.tools.context.EquipmentIterator.Equipment
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-
 import static slimeknights.tconstruct.common.TinkerTags.Items.MODIFIABLE;
 
-/** Context for a modifier hook that runs on multiple equipment slots */
-@RequiredArgsConstructor
+/**
+ * Context for a modifier hook that runs on multiple equipment slots
+ */
 public class EquipmentContext {
-  /** Entity who changed equipment */
-  @Getter
+  /**
+   * Entity who changed equipment
+   */
   private final LivingEntity entity;
-  /** Determines if the tool in the given slot was fetched */
+  /**
+   * Determines if the tool in the given slot was fetched
+   */
   protected final boolean[] fetchedTool = new boolean[6];
-  /** Array of tools currently on the entity */
+  /**
+   * Array of tools currently on the entity
+   */
   protected final IToolStackView[] toolsInSlots = new IToolStackView[6];
-  /** Cached tinker data capability, saves capability lookup times slightly */
+  /**
+   * Cached tinker data capability, saves capability lookup times slightly
+   */
   @Nullable
   private Holder tinkerData = null;
-  /** If true, {@link #tinkerData} was already fetched. */
+  /**
+   * If true, {@link #tinkerData} was already fetched.
+   */
   private boolean fetchedData = false;
 
-  /** Maps vanilla equipment slots to the legacy six-slot modifier index. */
+  /**
+   * Maps vanilla equipment slots to the legacy six-slot modifier index.
+   */
   public static int slotIndex(EquipmentSlot slot) {
     return switch (slot) {
       case MAINHAND -> 0;
@@ -51,7 +59,9 @@ public class EquipmentContext {
     };
   }
 
-  /** Creates a context with an existing tool instance */
+  /**
+   * Creates a context with an existing tool instance
+   */
   public static EquipmentContext withTool(LivingEntity living, IToolStackView tool, EquipmentSlot slot) {
     EquipmentContext context = new EquipmentContext(living);
     int index = slimeknights.tconstruct.library.tools.context.EquipmentContext.slotIndex(slot);
@@ -60,7 +70,9 @@ public class EquipmentContext {
     return context;
   }
 
-  /** Gets a tool stack if the stack is modifiable, null otherwise */
+  /**
+   * Gets a tool stack if the stack is modifiable, null otherwise
+   */
   @Nullable
   protected static IToolStackView getToolStackIfModifiable(ItemStack stack) {
     if (!stack.isEmpty() && stack.is(MODIFIABLE)) {
@@ -69,7 +81,9 @@ public class EquipmentContext {
     return null;
   }
 
-  /** Gets the level for this context */
+  /**
+   * Gets the level for this context
+   */
   public Level getLevel() {
     return entity.level();
   }
@@ -89,13 +103,17 @@ public class EquipmentContext {
     return toolsInSlots[index];
   }
 
-  /** Same as {@link #getToolInSlot(EquipmentSlot)}, but validates that the tool can be used in this slot */
+  /**
+   * Same as {@link #getToolInSlot(EquipmentSlot)}, but validates that the tool can be used in this slot
+   */
   @Nullable
   public IToolStackView getValidTool(EquipmentSlot slotType) {
     return ModifierUtil.validArmorSlot(entity, slotType) ? getToolInSlot(slotType) : null;
   }
 
-  /** Checks if any of the armor items are modifiable, limiting to the passed slots. Filters out holding armor to get its effects. */
+  /**
+   * Checks if any of the armor items are modifiable, limiting to the passed slots. Filters out holding armor to get its effects.
+   */
   public boolean hasModifiableArmor(EquipmentSlot... slots) {
     for (EquipmentSlot slotType : slots) {
       if (getValidTool(slotType) != null) {
@@ -105,17 +123,23 @@ public class EquipmentContext {
     return false;
   }
 
-  /** Checks if any of the armor items are modifiable. Filters out holding armor to get its effects. */
+  /**
+   * Checks if any of the armor items are modifiable. Filters out holding armor to get its effects.
+   */
   public boolean hasModifiableArmor() {
     return hasModifiableArmor(EquipmentSlot.values());
   }
 
-  /** Gets the tinker data capability */
+  /**
+   * Gets the tinker data capability
+   */
   public Optional<Holder> getTinkerData() {
     return Optional.ofNullable(getDataHolder());
   }
 
-  /** Gets the tinker data capability, or null if absent */
+  /**
+   * Gets the tinker data capability, or null if absent
+   */
   @Nullable
   public Holder getDataHolder() {
     if (!fetchedData) {
@@ -126,10 +150,14 @@ public class EquipmentContext {
   }
 
   /* Iteration */
-  private Iterable<EquipmentEntry> toolIterable, armorIterable, wornArmorIterable;
+  private Iterable<EquipmentEntry> toolIterable;
+  private Iterable<EquipmentEntry> armorIterable;
+  private Iterable<EquipmentEntry> wornArmorIterable;
 
-  /** Gets all tools from the given function */
-  public Iterable<EquipmentEntry> makeIterable(Function<EquipmentSlot,IToolStackView> getter) {
+  /**
+   * Gets all tools from the given function
+   */
+  public Iterable<EquipmentEntry> makeIterable(Function<EquipmentSlot, IToolStackView> getter) {
     List<IToolStackView> tools = new ArrayList<>(6);
     List<EquipmentSlot> slots = new ArrayList<>(6);
     for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -142,7 +170,9 @@ public class EquipmentContext {
     return EquipmentIterator.iterable(tools, slots);
   }
 
-  /** Iterates all non-broken tools that are in a valid slot in this context. */
+  /**
+   * Iterates all non-broken tools that are in a valid slot in this context.
+   */
   public Iterable<EquipmentEntry> iterateTools() {
     if (toolIterable == null) {
       toolIterable = makeIterable(this::getValidTool);
@@ -150,7 +180,9 @@ public class EquipmentContext {
     return toolIterable;
   }
 
-  /** Iterates all non-broken armor in a valid slot in this context. */
+  /**
+   * Iterates all non-broken armor in a valid slot in this context.
+   */
   public Iterable<EquipmentEntry> iterateArmor() {
     if (armorIterable == null) {
       armorIterable = makeIterable(slot -> entity.getItemBySlot(slot).is(TinkerTags.Items.ARMOR) ? getValidTool(slot) : null);
@@ -158,11 +190,29 @@ public class EquipmentContext {
     return armorIterable;
   }
 
-  /** Iterates all non-broken armor in a valid slot in this context. */
+  /**
+   * Iterates all non-broken armor in a valid slot in this context.
+   */
   public Iterable<EquipmentEntry> iterateWornArmor() {
     if (wornArmorIterable == null) {
       wornArmorIterable = makeIterable(slot -> slot.isArmor() ? getToolInSlot(slot) : null);
     }
     return wornArmorIterable;
+  }
+
+  /**
+   * Creates a new {@code EquipmentContext} instance.
+   *
+   * @param entity Entity who changed equipment
+   */
+  public EquipmentContext(final LivingEntity entity) {
+    this.entity = entity;
+  }
+
+  /**
+   * Entity who changed equipment
+   */
+  public LivingEntity getEntity() {
+    return this.entity;
   }
 }

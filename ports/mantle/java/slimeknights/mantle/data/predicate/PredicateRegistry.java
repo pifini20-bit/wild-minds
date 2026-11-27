@@ -1,8 +1,5 @@
 package slimeknights.mantle.data.predicate;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -10,19 +7,28 @@ import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.Conditional
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.registry.DefaultingLoaderRegistry;
 import slimeknights.mantle.util.DataLoadedConditionContext;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Extension of generic loader registry providing default implementations for common predicates */
+/**
+ * Extension of generic loader registry providing default implementations for common predicates
+ */
 public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicate<T>> {
-  /** Loader for inverted predicates */
+  /**
+   * Loader for inverted predicates
+   */
   private final RecordLoadable<InvertedJsonPredicate> invertedLoader;
-  /** Loader for and predicates */
+  /**
+   * Loader for and predicates
+   */
   private final RecordLoadable<AndJsonPredicate> andLoader;
-  /** Loader for or predicates */
+  /**
+   * Loader for or predicates
+   */
   private final RecordLoadable<OrJsonPredicate> orLoader;
-  /** None instance for the conditional predicate */
+  /**
+   * None instance for the conditional predicate
+   */
   @Nullable
   private final IJsonPredicate<T> noneInstance;
 
@@ -50,7 +56,9 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
     this.register(Mantle.getResource("or"), orLoader);
   }
 
-  /** @deprecated use {@link #PredicateRegistry(String, IJsonPredicate, IJsonPredicate)} */
+  /**
+   * @deprecated use {@link #PredicateRegistry(String, IJsonPredicate, IJsonPredicate)}
+   */
   @Deprecated(forRemoval = true)
   public PredicateRegistry(String name, IJsonPredicate<T> anyInstance) {
     this(name, anyInstance, null);
@@ -94,13 +102,14 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
     return new ConditionalPredicate(conditions, ifTrue, ifFalse);
   }
 
+  // API
   /**
    * Predicate that based on a load condition will use change the predicate loaded.
    * @param ifTrue     Predicate to use if the condition is true.
    * @param conditions List of conditions that must match. to use {@code ifTrue}
    * @return  Predicate for datagen.
    */
-  @SuppressWarnings("unused") // API
+  @SuppressWarnings("unused")
   public IJsonPredicate<T> conditional(IJsonPredicate<T> ifTrue, ICondition... conditions) {
     if (noneInstance == null) {
       throw new UnsupportedOperationException(getName() + " does not support unset ifFalse");
@@ -109,8 +118,9 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
   }
 
 
-  /** Predicate that inverts the condition. */
-  @RequiredArgsConstructor
+  /**
+   * Predicate that inverts the condition.
+   */
   public class InvertedJsonPredicate implements IJsonPredicate<T> {
     private final IJsonPredicate<T> predicate;
 
@@ -128,10 +138,16 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
     public IJsonPredicate<T> inverted() {
       return predicate;
     }
+
+    public InvertedJsonPredicate(final IJsonPredicate<T> predicate) {
+      this.predicate = predicate;
+    }
   }
 
-  /** Predicate that requires all children to match */
-  @RequiredArgsConstructor
+
+  /**
+   * Predicate that requires all children to match
+   */
   public class AndJsonPredicate implements IJsonPredicate<T> {
     private final List<IJsonPredicate<T>> children;
 
@@ -154,10 +170,16 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
     public RecordLoadable<? extends IJsonPredicate<T>> getLoader() {
       return andLoader;
     }
+
+    public AndJsonPredicate(final List<IJsonPredicate<T>> children) {
+      this.children = children;
+    }
   }
 
-  /** Predicate that requires any child to match */
-  @RequiredArgsConstructor
+
+  /**
+   * Predicate that requires any child to match
+   */
   public class OrJsonPredicate implements IJsonPredicate<T> {
     private final List<IJsonPredicate<T>> children;
 
@@ -180,12 +202,16 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
     public RecordLoadable<? extends IJsonPredicate<T>> getLoader() {
       return orLoader;
     }
+
+    public OrJsonPredicate(final List<IJsonPredicate<T>> children) {
+      this.children = children;
+    }
   }
 
-  /** Predicate that runs a load condition, should be used only in datagen. */
-  @Accessors(fluent = true)
-  @Getter
-  @RequiredArgsConstructor
+
+  /**
+   * Predicate that runs a load condition, should be used only in datagen.
+   */
   public class ConditionalPredicate implements IJsonPredicate<T>, ConditionalObject<IJsonPredicate<T>> {
     private final ICondition[] conditions;
     private final IJsonPredicate<T> ifTrue;
@@ -210,6 +236,24 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
     @Override
     public RecordLoadable<? extends IJsonPredicate<T>> getLoader() {
       return getConditionalLoader();
+    }
+
+    public ICondition[] conditions() {
+      return this.conditions;
+    }
+
+    public IJsonPredicate<T> ifTrue() {
+      return this.ifTrue;
+    }
+
+    public IJsonPredicate<T> ifFalse() {
+      return this.ifFalse;
+    }
+
+    public ConditionalPredicate(final ICondition[] conditions, final IJsonPredicate<T> ifTrue, final IJsonPredicate<T> ifFalse) {
+      this.conditions = conditions;
+      this.ifTrue = ifTrue;
+      this.ifFalse = ifFalse;
     }
   }
 }

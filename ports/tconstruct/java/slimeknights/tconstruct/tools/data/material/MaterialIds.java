@@ -1,14 +1,10 @@
 package slimeknights.tconstruct.tools.data.material;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
-
 import static slimeknights.tconstruct.library.materials.definition.MaterialVariantId.create;
 
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MaterialIds {
   // tier 1
   public static final MaterialId wood = id("wood");
@@ -104,14 +100,17 @@ public final class MaterialIds {
   public static final MaterialId enderslime = id("enderslime");
   public static final MaterialId dragonScale = id("dragon_scale");
   public static final MaterialId endRod = id("end_rod");
-
   // tier 2 (mod integration)
   public static final MaterialId treatedWood = id("treated_wood");
   public static final MaterialId osmium = id("osmium");
-  /** @deprecated removing material, use alternative or recreate in your addon */
+  /**
+   * @deprecated removing material, use alternative or recreate in your addon
+   */
   @Deprecated(forRemoval = true)
   public static final MaterialId tungsten = id("tungsten");
-  /** @deprecated removing material, use alternative or recreate in your addon */
+  /**
+   * @deprecated removing material, use alternative or recreate in your addon
+   */
   @Deprecated(forRemoval = true)
   public static final MaterialId platinum = id("platinum");
   public static final MaterialId silver = id("silver");
@@ -151,11 +150,12 @@ public final class MaterialIds {
   public static final MaterialId ironwood = id("ironwood");
   public static final MaterialId steeleaf = id("steeleaf");
   public static final MaterialId fiery = id("fiery");
-
   // plate
   public static final MaterialId gold = id("gold");
   public static final MaterialId obsidian = id("obsidian");
-  /** @deprecated use {@link #leather} */
+  /**
+   * @deprecated use {@link #leather}
+   */
   @Deprecated(forRemoval = true)
   public static final MaterialId rottenFlesh = id("rotten_flesh");
   // slimesuit
@@ -165,73 +165,90 @@ public final class MaterialIds {
   public static final MaterialId honey = id("honey");
   public static final MaterialId horn = id("horn");
   public static final MaterialId cheese = id("cheese");
-
-  /** List of custom trim materials we support */
-  public static final MaterialId[] TRIM_MATERIALS = {
-    slimesteel, amethystBronze, pigIron, roseGold,
-    steel, cobalt, manyullyn, hepatizon, cinderslime, queensSlime,
-    knightmetal, knightslime,
-    earthslime, skyslime, ichor, enderslime
-  };
-
+  /**
+   * List of custom trim materials we support
+   */
+  public static final MaterialId[] TRIM_MATERIALS = {slimesteel, amethystBronze, pigIron, roseGold, steel, cobalt, manyullyn, hepatizon, cinderslime, queensSlime, knightmetal, knightslime, earthslime, skyslime, ichor, enderslime};
   /*
    * Variants
    */
   // wood
-  /** @deprecated use {@link #wood} */
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
-  public static final MaterialVariantId oak      = create(wood, "oak");
-  /** @deprecated use {@link #wood} */
+  public static final MaterialVariantId oak = create(wood, "oak");
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
-  public static final MaterialVariantId spruce   = create(wood, "spruce");
-  /** @deprecated use {@link #wood} */
+  public static final MaterialVariantId spruce = create(wood, "spruce");
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
-  public static final MaterialVariantId birch    = create(wood, "birch");
-  /** @deprecated use {@link #wood} */
+  public static final MaterialVariantId birch = create(wood, "birch");
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
-  public static final MaterialVariantId jungle   = create(wood, "jungle");
-  /** @deprecated use {@link #wood} */
+  public static final MaterialVariantId jungle = create(wood, "jungle");
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
-  public static final MaterialVariantId acacia   = create(wood, "acacia");
-  /** @deprecated use {@link #wood} */
+  public static final MaterialVariantId acacia = create(wood, "acacia");
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
-  public static final MaterialVariantId darkOak  = create(wood, "dark_oak");
-  /** @deprecated use {@link #wood} */
+  public static final MaterialVariantId darkOak = create(wood, "dark_oak");
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
   public static final MaterialVariantId mangrove = create(wood, "mangrove");
-  /** @deprecated use {@link #wood} */
+  /**
+   * @deprecated use {@link #wood}
+   */
   @Deprecated(forRemoval = true)
-  public static final MaterialVariantId cherry   = create(wood, "cherry");
-  public static final MaterialVariantId crimson  = create(wood, "crimson");
-  public static final MaterialVariantId warped   = create(wood, "warped");
+  public static final MaterialVariantId cherry = create(wood, "cherry");
+  public static final MaterialVariantId crimson = create(wood, "crimson");
+  public static final MaterialVariantId warped = create(wood, "warped");
   // stone
-  public static final MaterialVariantId stone      = create(rock, "stone");
-  public static final MaterialVariantId andesite   = create(rock, "andesite");
-  public static final MaterialVariantId diorite    = create(rock, "diorite");
-  public static final MaterialVariantId granite    = create(rock, "granite");
-  public static final MaterialVariantId calcite    = create(rock, "calcite");
+  public static final MaterialVariantId stone = create(rock, "stone");
+  public static final MaterialVariantId andesite = create(rock, "andesite");
+  public static final MaterialVariantId diorite = create(rock, "diorite");
+  public static final MaterialVariantId granite = create(rock, "granite");
+  public static final MaterialVariantId calcite = create(rock, "calcite");
   public static final MaterialVariantId blackstone = create(rock, "blackstone");
   // flint
-  public static final MaterialVariantId basalt    = create(flint, "basalt");
+  public static final MaterialVariantId basalt = create(flint, "basalt");
   public static final MaterialVariantId deepslate = create(flint, "deepslate");
   // whitestone
-  public static final MaterialVariantId endstone            = create(whitestone, "end");
+  public static final MaterialVariantId endstone = create(whitestone, "end");
   public static final MaterialVariantId whitestoneComposite = create(whitestone, "composite");
-  /** @deprecated use {@link #whitestoneComposite} */
+  /**
+   * @deprecated use {@link #whitestoneComposite}
+   */
   @Deprecated
-  public static final MaterialVariantId whitestoneAluminum  = create(whitestone, "aluminum");
-  /** @deprecated use {@link #whitestoneComposite} */
+  public static final MaterialVariantId whitestoneAluminum = create(whitestone, "aluminum");
+  /**
+   * @deprecated use {@link #whitestoneComposite}
+   */
   @Deprecated
-  public static final MaterialVariantId whitestoneTin       = create(whitestone, "tin");
-  /** @deprecated use {@link #whitestoneComposite} */
+  public static final MaterialVariantId whitestoneTin = create(whitestone, "tin");
+  /**
+   * @deprecated use {@link #whitestoneComposite}
+   */
   @Deprecated
-  public static final MaterialVariantId whitestoneZinc      = create(whitestone, "zinc");
+  public static final MaterialVariantId whitestoneZinc = create(whitestone, "zinc");
   // slimewood
   public static final MaterialVariantId slimewoodComposite = create(slimewood, "composite");
-  public static final MaterialVariantId greenheart         = create(slimewood, "greenheart");
-  public static final MaterialVariantId skyroot            = create(slimewood, "skyroot");
-  public static final MaterialVariantId bloodshroom        = create(slimewood, "bloodshroom");
-  public static final MaterialVariantId enderbark          = create(slimewood, "enderbark");
+  public static final MaterialVariantId greenheart = create(slimewood, "greenheart");
+  public static final MaterialVariantId skyroot = create(slimewood, "skyroot");
+  public static final MaterialVariantId bloodshroom = create(slimewood, "bloodshroom");
+  public static final MaterialVariantId enderbark = create(slimewood, "enderbark");
   // slime vines
   public static final MaterialVariantId skySlimeskin = create(skyslimeVine, "slimeskin");
   public static final MaterialVariantId enderSlimeskin = create(enderslimeVine, "slimeskin");
@@ -246,5 +263,8 @@ public final class MaterialIds {
    */
   private static MaterialId id(String name) {
     return new MaterialId(TConstruct.MOD_ID, name);
+  }
+
+  private MaterialIds() {
   }
 }

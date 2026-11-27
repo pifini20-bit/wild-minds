@@ -3,8 +3,6 @@ package slimeknights.mantle.recipe.helper;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Holder;
@@ -28,7 +26,6 @@ import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import javax.annotation.Nullable;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -40,12 +37,14 @@ import java.util.function.Supplier;
  */
 public abstract class ItemOutput implements Supplier<ItemStack> {
   /* Codecs - just adding these as needed */
-  /** Codec for an output that may not be empty with any size */
+  /**
+   * Codec for an output that may not be empty with any size
+   */
   public static Codec<ItemOutput> REQUIRED_STACK_CODEC = new LoadableCodec<>(Loadable.REQUIRED_STACK);
-
-  /** Empty instance */
+  /**
+   * Empty instance
+   */
   public static final ItemOutput EMPTY = new OfStack(ItemStack.EMPTY);
-
 
   /**
    * Gets the item output of this recipe
@@ -62,7 +61,9 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
     return copyForOutput(get());
   }
 
-  /** Copies stacks loaded before registry components bind back onto their real registry holder. */
+  /**
+   * Copies stacks loaded before registry components bind back onto their real registry holder.
+   */
   private static ItemStack copyForOutput(ItemStack stack) {
     if (stack.isEmpty()) {
       return ItemStack.EMPTY;
@@ -75,15 +76,21 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
     return copy;
   }
 
-  /** Gets the size of the output without resolving the stack */
+  /**
+   * Gets the size of the output without resolving the stack
+   */
   public abstract int getCount();
 
-  /** Checks if the contents are empty without resolving the stack */
+  /**
+   * Checks if the contents are empty without resolving the stack
+   */
   public boolean isEmpty() {
     return getCount() <= 0;
   }
 
-  /** Gets the tag for this output. Will be {@code null} if this is not a tag output. */
+  /**
+   * Gets the tag for this output. Will be {@code null} if this is not a tag output.
+   */
   @Nullable
   public TagKey<Item> getTag() {
     return null;
@@ -108,7 +115,6 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
     return new OfStack(stack);
   }
 
-  
   /**
    * Creates a new output from an item stack template. This avoids constructing live ItemStacks during datagen.
    * @param template  Stack template
@@ -118,7 +124,7 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
     return new OfTemplate(template);
   }
 
-/**
+  /**
    * Creates a new output for the given item
    * @param item  Item
    * @param count Stack count
@@ -191,11 +197,12 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
     throw new IllegalArgumentException("ItemOutput network decoding requires RegistryFriendlyByteBuf");
   }
 
-  /** Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set */
-  @RequiredArgsConstructor
+
+  /**
+   * Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set
+   */
   private static class OfItem extends ItemOutput {
     private final Item item;
-    @Getter
     private final int count;
     private ItemStack cachedStack;
 
@@ -220,10 +227,21 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
         return item;
       }
     }
+
+    public OfItem(final Item item, final int count) {
+      this.item = item;
+      this.count = count;
+    }
+
+    public int getCount() {
+      return this.count;
+    }
   }
 
-  /** Class for an output backed by a stack template */
-  @RequiredArgsConstructor
+
+  /**
+   * Class for an output backed by a stack template
+   */
   private static class OfTemplate extends ItemOutput {
     private final ItemStackTemplate template;
     private ItemStack cachedStack;
@@ -249,9 +267,16 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
       }
       return element;
     }
+
+    public OfTemplate(final ItemStackTemplate template) {
+      this.template = template;
+    }
   }
-  /** Class for an output that is just a stack */
-  @RequiredArgsConstructor
+
+
+  /**
+   * Class for an output that is just a stack
+   */
   private static class OfStack extends ItemOutput {
     private final ItemStack stack;
 
@@ -272,14 +297,18 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
       }
       return ItemStackLoadable.OPTIONAL_ITEM_NBT.serialize(stack);
     }
+
+    public OfStack(final ItemStack stack) {
+      this.stack = stack;
+    }
   }
 
-  /** Class for an output from a tag preference */
-  @RequiredArgsConstructor
+
+  /**
+   * Class for an output from a tag preference
+   */
   private static class OfTagPreference extends ItemOutput {
-    @Getter
     private final TagKey<Item> tag;
-    @Getter
     private final int count;
     @Nullable
     private final CompoundTag nbt;
@@ -319,22 +348,44 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
       }
       return json;
     }
+
+    public OfTagPreference(final TagKey<Item> tag, final int count, @Nullable final CompoundTag nbt) {
+      this.tag = tag;
+      this.count = count;
+      this.nbt = nbt;
+    }
+
+    public TagKey<Item> getTag() {
+      return this.tag;
+    }
+
+    public int getCount() {
+      return this.count;
+    }
   }
 
-  /** Loadable logic for an ItemOutput */
-  public enum Loadable implements RecordLoadable<ItemOutput> {
-    /** Loadable for an output that may be empty with a fixed size of 1 */
-    OPTIONAL_ITEM(false, false),
-    /** Loadable for an output that may be empty with any size */
-    OPTIONAL_STACK(false, true),
-    /** Loadable for an output that may not empty with a fixed size of 1 */
-    REQUIRED_ITEM(true, false),
-    /** Loadable for an output that may not be empty with any size */
-    REQUIRED_STACK(true, true);
 
+  /**
+   * Loadable logic for an ItemOutput
+   */
+  public enum Loadable implements RecordLoadable<ItemOutput> {
+    /**
+     * Loadable for an output that may be empty with a fixed size of 1
+     */
+    OPTIONAL_ITEM(false, false), /**
+     * Loadable for an output that may be empty with any size
+     */
+    OPTIONAL_STACK(false, true), /**
+     * Loadable for an output that may not empty with a fixed size of 1
+     */
+    REQUIRED_ITEM(true, false), /**
+     * Loadable for an output that may not be empty with any size
+     */
+    REQUIRED_STACK(true, true);
     private final boolean nonEmpty;
     private final boolean readCount;
     private final RecordLoadable<ItemStack> stack;
+
     Loadable(boolean nonEmpty, boolean readCount) {
       this.nonEmpty = nonEmpty;
       this.readCount = readCount;
@@ -375,7 +426,7 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
     public void serialize(ItemOutput object, JsonObject json) {
       JsonElement element = serialize(object);
       if (element.isJsonObject()) {
-        for (Entry<String,JsonElement> entry : element.getAsJsonObject().entrySet()) {
+        for (Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
           json.add(entry.getKey(), entry.getValue());
         }
       } else {
@@ -402,21 +453,25 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
       object.write(buffer);
     }
 
-
     /* Defaulting behavior */
-
-    /** Gets the output, defaulting to empty. Note this will not stop you from getting empty with a non-empty loadable, thats on you for weirdly calling. */
+    /**
+     * Gets the output, defaulting to empty. Note this will not stop you from getting empty with a non-empty loadable, thats on you for weirdly calling.
+     */
     public ItemOutput getOrEmpty(JsonObject parent, String key) {
       return getOrDefault(parent, key, ItemOutput.EMPTY);
     }
 
-    /** Creates a field defaulting to empty */
-    public <P> LoadableField<ItemOutput,P> emptyField(String key, boolean serializeDefault, Function<P,ItemOutput> getter) {
+    /**
+     * Creates a field defaulting to empty
+     */
+    public <P> LoadableField<ItemOutput, P> emptyField(String key, boolean serializeDefault, Function<P, ItemOutput> getter) {
       return defaultField(key, ItemOutput.EMPTY, serializeDefault, getter);
     }
 
-    /** Creates a field defaulting to empty that does not serialize if empty */
-    public <P> LoadableField<ItemOutput,P> emptyField(String key, Function<P,ItemOutput> getter) {
+    /**
+     * Creates a field defaulting to empty that does not serialize if empty
+     */
+    public <P> LoadableField<ItemOutput, P> emptyField(String key, Function<P, ItemOutput> getter) {
       return emptyField(key, false, getter);
     }
   }

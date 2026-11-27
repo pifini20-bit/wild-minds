@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
-
-import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -21,7 +19,6 @@ import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingContainer.OreRateType;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.stream.Stream;
@@ -36,20 +33,18 @@ public class MeltingRecipe implements IMeltingRecipe {
   protected static final LoadableField<Integer, MeltingRecipe> TEMPERATURE = IntLoadable.FROM_ZERO.requiredField("temperature", MeltingRecipe::getTemperature);
   protected static final LoadableField<Integer, MeltingRecipe> TIME = IntLoadable.FROM_ONE.requiredField("time", MeltingRecipe::getTime);
   protected static final LoadableField<List<FluidOutput>, MeltingRecipe> BYPRODUCTS = FluidOutput.Loadable.REQUIRED.list(0).defaultField("byproducts", List.of(), r -> r.byproducts);
-  /** Loader instance */
+  /**
+   * Loader instance
+   */
   public static final RecordLoadable<MeltingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, INPUT, OUTPUT, TEMPERATURE, TIME, BYPRODUCTS, MeltingRecipe::new);
-
-  @Getter
   private final Identifier id;
-  @Getter
   protected final String group;
-  @Getter
   protected final Ingredient input;
   protected final FluidOutput output;
-  @Getter
   protected final int temperature;
-  /** Number of "steps" needed to melt this, by default lava increases steps by 1 every 4 ticks (5 a second) */
-  @Getter
+  /**
+   * Number of "steps" needed to melt this, by default lava increases steps by 1 every 4 ticks (5 a second)
+   */
   protected final int time;
   protected final List<FluidOutput> byproducts;
   protected List<List<FluidStack>> outputWithByproducts;
@@ -58,7 +53,9 @@ public class MeltingRecipe implements IMeltingRecipe {
     this(id, group, input, output, temperature, time, byproducts, true);
   }
 
-  /** Constructor that allows canceling the lookup addition, for generated recipes in JEI */
+  /**
+   * Constructor that allows canceling the lookup addition, for generated recipes in JEI
+   */
   public MeltingRecipe(Identifier id, String group, Ingredient input, FluidOutput output, int temperature, int time, List<FluidOutput> byproducts, boolean addLookup) {
     this.id = id;
     this.group = group;
@@ -87,7 +84,9 @@ public class MeltingRecipe implements IMeltingRecipe {
     return time;
   }
 
-  /** Gets the output of this recipe */
+  /**
+   * Gets the output of this recipe
+   */
   public FluidStack getOutput() {
     return output.get();
   }
@@ -106,7 +105,9 @@ public class MeltingRecipe implements IMeltingRecipe {
     return TinkerSmeltery.meltingSerializer.get();
   }
 
-  /** If nonnull, recipe is boosted by this ore type */
+  /**
+   * If nonnull, recipe is boosted by this ore type
+   */
   @Nullable
   public OreRateType getOreType() {
     return null;
@@ -120,7 +121,9 @@ public class MeltingRecipe implements IMeltingRecipe {
     }
   }
 
-  /** Scales the output for display in the foundry tab */
+  /**
+   * Scales the output for display in the foundry tab
+   */
   private Stream<FluidStack> scaleOutput() {
     return Stream.of(output).map(output -> {
       // boost for foundry rate, this method is used for the foundry only
@@ -132,11 +135,36 @@ public class MeltingRecipe implements IMeltingRecipe {
     });
   }
 
-  /** Gets the recipe output for foundry display in JEI */
+  /**
+   * Gets the recipe output for foundry display in JEI
+   */
   public List<List<FluidStack>> getOutputWithByproducts() {
     if (outputWithByproducts == null) {
       outputWithByproducts = Stream.concat(Stream.of(output), byproducts.stream()).map(fluid -> List.of(fluid.get())).toList();
     }
     return outputWithByproducts;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public String getGroup() {
+    return this.group;
+  }
+
+  public Ingredient getInput() {
+    return this.input;
+  }
+
+  public int getTemperature() {
+    return this.temperature;
+  }
+
+  /**
+   * Number of "steps" needed to melt this, by default lava increases steps by 1 every 4 ticks (5 a second)
+   */
+  public int getTime() {
+    return this.time;
   }
 }

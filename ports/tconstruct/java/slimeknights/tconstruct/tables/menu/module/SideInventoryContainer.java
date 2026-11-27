@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.menu.module;
 
-import lombok.Getter;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,15 +19,11 @@ import slimeknights.mantle.inventory.BaseContainerMenu;
 import slimeknights.mantle.inventory.SmartItemHandlerSlot;
 import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 import slimeknights.tconstruct.tables.block.entity.chest.AbstractChestBlockEntity;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContainerMenu<TILE> {
-
-  @Getter
   private final int columns;
-  @Getter
   private final int slotCount;
   protected final IItemHandler itemHandler;
 
@@ -38,7 +33,6 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
 
   public SideInventoryContainer(MenuType<?> containerType, int windowId, Inventory inv, @Nullable TILE tile, @Nullable Direction inventoryDirection, int x, int y, int columns) {
     super(containerType, windowId, inv, tile);
-
     // must have a TE
     if (tile == null) {
       this.itemHandler = EmptyItemHandler.INSTANCE;
@@ -50,7 +44,6 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
       var resourceHandler = tile.getLevel() == null ? null : tile.getLevel().getCapability(Capabilities.Item.BLOCK, tile.getBlockPos(), inventoryDirection);
       this.itemHandler = resourceHandler == null ? EmptyItemHandler.INSTANCE : new TransferItemHandler(resourceHandler);
     }
-
     // slot properties
     IItemHandler handler = itemHandler;
     this.slotCount = handler.getSlots();
@@ -59,7 +52,6 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
     if (this.slotCount % this.columns != 0) {
       rows++;
     }
-
     // add slots
     int index = 0;
     for (int r = 0; r < rows; r++) {
@@ -67,7 +59,6 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
         if (index >= this.slotCount) {
           break;
         }
-
         this.addSlot(this.createSlot(handler, index, x + c * 18, y + r * 18));
         index++;
       }
@@ -85,12 +76,13 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
   protected Slot createSlot(IItemHandler itemHandler, int index, int x, int y) {
     // Transfer views return detached stacks. Menu refill code mutates getItem() then
     // calls setChanged(), so those slots need NeoForge's copy-aware writeback.
-    return itemHandler instanceof TransferItemHandler transfer
-      ? new TransferItemHandlerSlot(transfer, index, x, y)
-      : new SmartItemHandlerSlot(itemHandler, index, x, y);
+    return itemHandler instanceof TransferItemHandler transfer ? new TransferItemHandlerSlot(transfer, index, x, y) : new SmartItemHandlerSlot(itemHandler, index, x, y);
   }
 
-  /** Keeps legacy menu operations within the transfer handler's actual accepted amounts. */
+
+  /**
+   * Keeps legacy menu operations within the transfer handler's actual accepted amounts.
+   */
   private static class TransferItemHandlerSlot extends ItemHandlerCopySlot {
     private final TransferItemHandler handler;
     private final int handlerSlot;
@@ -131,7 +123,11 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
       return extracted;
     }
   }
-  /** Modifiable bridge for NeoForge transfer handlers, needed because SlotItemHandler#set requires IItemHandlerModifiable. */
+
+
+  /**
+   * Modifiable bridge for NeoForge transfer handlers, needed because SlotItemHandler#set requires IItemHandlerModifiable.
+   */
   private static class TransferItemHandler implements IItemHandlerModifiable {
     private final ResourceHandler<ItemResource> handler;
     private final IItemHandler view;
@@ -171,7 +167,9 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
       return view.isItemValid(slot, stack);
     }
 
-    /** Simulates the largest resulting stack, including removal for an ordinary item swap. */
+    /**
+     * Simulates the largest resulting stack, including removal for an ordinary item swap.
+     */
     private int getInsertLimit(int slot, ItemStack stack) {
       if (stack.isEmpty()) {
         return 0;
@@ -192,8 +190,7 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
         }
         // Menu swaps replace the old item. Test extraction and insertion in one aborted
         // transaction so ordinary chest swaps work without assuming either will succeed.
-        if (!current.isEmpty() && currentAmount > 0
-          && handler.extract(slot, current, currentAmount, transaction) != currentAmount) {
+        if (!current.isEmpty() && currentAmount > 0 && handler.extract(slot, current, currentAmount, transaction) != currentAmount) {
           return 0;
         }
         return capacity <= 0 ? 0 : handler.insert(slot, incoming, capacity, transaction);
@@ -232,5 +229,13 @@ public class SideInventoryContainer<TILE extends BlockEntity> extends BaseContai
         transaction.commit();
       }
     }
+  }
+
+  public int getColumns() {
+    return this.columns;
+  }
+
+  public int getSlotCount() {
+    return this.slotCount;
   }
 }

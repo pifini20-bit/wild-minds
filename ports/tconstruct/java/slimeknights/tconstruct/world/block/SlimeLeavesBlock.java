@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.world.block;
 
 import com.mojang.serialization.MapCodec;
-
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -17,15 +15,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.common.TinkerTags;
 
 public class SlimeLeavesBlock extends LeavesBlock {
-  @Getter
   private final FoliageType foliageType;
+
   @Override
   public MapCodec<? extends SlimeLeavesBlock> codec() {
     return simpleCodec(properties -> new SlimeLeavesBlock(properties, this.foliageType));
   }
 
   public SlimeLeavesBlock(Properties properties, FoliageType foliageType) {
-    super(0.01f, properties);
+    super(0.01F, properties);
     this.foliageType = foliageType;
   }
 
@@ -35,7 +33,6 @@ public class SlimeLeavesBlock extends LeavesBlock {
     if (i != 1 || stateIn.getValue(DISTANCE) != i) {
       ticks.scheduleTick(currentPos, this, 1);
     }
-
     return stateIn;
   }
 
@@ -46,7 +43,6 @@ public class SlimeLeavesBlock extends LeavesBlock {
 
   private static BlockState updateDistance(BlockState state, LevelAccessor world, BlockPos pos) {
     int i = 7;
-
     for (Direction direction : Direction.values()) {
       BlockPos mutableBlockPos = pos.relative(direction);
       i = Math.min(i, getDistance(world.getBlockState(mutableBlockPos)) + 1);
@@ -54,7 +50,6 @@ public class SlimeLeavesBlock extends LeavesBlock {
         break;
       }
     }
-
     return state.setValue(DISTANCE, i);
   }
 
@@ -67,13 +62,17 @@ public class SlimeLeavesBlock extends LeavesBlock {
   }
 
   @Override
-  protected void spawnFallingLeavesParticle(Level level, BlockPos pos, RandomSource random) {}
+  protected void spawnFallingLeavesParticle(Level level, BlockPos pos, RandomSource random) {
+  }
 
   @Override
   public BlockState getStateForPlacement(BlockPlaceContext context) {
     return updateDistance(this.defaultBlockState().setValue(PERSISTENT, Boolean.TRUE), context.getLevel(), context.getClickedPos());
   }
 
+  public FoliageType getFoliageType() {
+    return this.foliageType;
+  }
 // TODO: needed?
 //  @Override
 //  public boolean canBeReplacedByLeaves(BlockState state, LevelReader world, BlockPos pos) {

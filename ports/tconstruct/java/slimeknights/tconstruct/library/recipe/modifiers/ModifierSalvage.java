@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.modifiers;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -28,29 +27,30 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
  * Shared logic for main types of salvage recipes
  */
 public class ModifierSalvage implements ICustomOutputRecipe<IEmptyContainer> {
-  public static final RecordLoadable<ModifierSalvage> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("tools", r -> r.toolIngredient),
-    IntLoadable.FROM_ONE.defaultField("max_tool_size", ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE, r -> r.maxToolSize), // TODO 1.20: max tool size is unused, remove it
-    ModifierId.PARSER.requiredField("modifier", r -> r.modifier),
-    ModifierEntry.VALID_LEVEL.defaultField("level", r -> r.level),
-    SlotCount.LOADABLE.requiredField("slots", r -> r.slots),
-    // TODO: should this have check_trait_level?
-    ModifierSalvage::new);
-
-  @Getter
+  public static final RecordLoadable<ModifierSalvage> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), IngredientLoadable.DISALLOW_EMPTY.requiredField("tools", r -> r.toolIngredient), IntLoadable.FROM_ONE.defaultField("max_tool_size", ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE, r -> r.maxToolSize),  // TODO 1.20: max tool size is unused, remove it
+  ModifierId.PARSER.requiredField("modifier", r -> r.modifier), ModifierEntry.VALID_LEVEL.defaultField("level", r -> r.level), SlotCount.LOADABLE.requiredField("slots", r -> r.slots), 
+  // TODO: should this have check_trait_level?
+  ModifierSalvage::new);
   protected final Identifier id;
-  /** Ingredient determining tools matched by this */
+  /**
+   * Ingredient determining tools matched by this
+   */
   protected final Ingredient toolIngredient;
-  /** Max size of the tool for this modifier. If the tool size is smaller, the salvage bonus will be reduced */
-  @Getter
+  /**
+   * Max size of the tool for this modifier. If the tool size is smaller, the salvage bonus will be reduced
+   */
   protected final int maxToolSize;
-  /** Modifier represented by this recipe */
-  @Getter
+  /**
+   * Modifier represented by this recipe
+   */
   protected final ModifierId modifier;
-  /** Level for this to be applicable */
+  /**
+   * Level for this to be applicable
+   */
   protected final IntRange level;
-  /** Slots restored by this recipe, if null no slots are restored */
+  /**
+   * Slots restored by this recipe, if null no slots are restored
+   */
   protected final SlotCount slots;
 
   public ModifierSalvage(Identifier id, Ingredient toolIngredient, int maxToolSize, ModifierId modifier, IntRange level, SlotCount slots) {
@@ -86,10 +86,12 @@ public class ModifierSalvage implements ICustomOutputRecipe<IEmptyContainer> {
   @Override
   @SuppressWarnings("unchecked")
   public RecipeType<? extends Recipe<IEmptyContainer>> getType() {
-    return (RecipeType<? extends Recipe<IEmptyContainer>>)(RecipeType<?>)TinkerRecipeTypes.DATA.get();
+    return (RecipeType<? extends Recipe<IEmptyContainer>>) (RecipeType<?>) TinkerRecipeTypes.DATA.get();
   }
 
-  /** @deprecated Use {@link #matches(ItemStack, IToolStackView, int)} */
+  /**
+   * @deprecated Use {@link #matches(ItemStack, IToolStackView, int)}
+   */
   @Deprecated
   @Override
   public boolean matches(IEmptyContainer inv, Level level) {
@@ -99,5 +101,23 @@ public class ModifierSalvage implements ICustomOutputRecipe<IEmptyContainer> {
   @Override
   public RecipeSerializer<? extends Recipe<IEmptyContainer>> getSerializer() {
     return TinkerModifiers.modifierSalvageSerializer.get();
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  /**
+   * Max size of the tool for this modifier. If the tool size is smaller, the salvage bonus will be reduced
+   */
+  public int getMaxToolSize() {
+    return this.maxToolSize;
+  }
+
+  /**
+   * Modifier represented by this recipe
+   */
+  public ModifierId getModifier() {
+    return this.modifier;
   }
 }

@@ -1,9 +1,6 @@
 package slimeknights.tconstruct.smeltery;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -30,7 +27,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
 import com.wildminds.port.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import com.wildminds.port.neoforged.neoforge.data.event.GatherDataEvent;
 import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import com.wildminds.port.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -129,8 +125,6 @@ import slimeknights.tconstruct.smeltery.block.entity.controller.AlloyerBlockEnti
 import slimeknights.tconstruct.smeltery.block.entity.controller.FoundryBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.SmelteryBlockEntity;
-import slimeknights.tconstruct.smeltery.data.FluidContainerTransferProvider;
-import slimeknights.tconstruct.smeltery.data.SmelteryRecipeProvider;
 import slimeknights.tconstruct.smeltery.item.CopperCanItem;
 import slimeknights.tconstruct.smeltery.item.DummyMaterialItem;
 import slimeknights.tconstruct.smeltery.item.TankItem;
@@ -503,15 +497,6 @@ public final class TinkerSmeltery extends TinkerModule {
       FluidContainerTransferManager.TRANSFER_LOADERS.registerDeserializer(EmptyPotionTransfer.ID, EmptyPotionTransfer.DESERIALIZER);
       FluidContainerTransferManager.TRANSFER_LOADERS.registerDeserializer(FillPotionBucketTransfer.ID, FillPotionBucketTransfer.DESERIALIZER);
     }
-  }
-
-  @SubscribeEvent
-  void gatherData(final GatherDataEvent.Server event) {
-    boolean server = true;
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    generator.addProvider(server, new SmelteryRecipeProvider.Runner(packOutput, event.getLookupProvider()));
-    generator.addProvider(server, new FluidContainerTransferProvider(packOutput));
   }
 
   /** Adds all relevant items to the creative tab */

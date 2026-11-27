@@ -1,14 +1,11 @@
 package slimeknights.mantle.util.sync;
 
-import lombok.AllArgsConstructor;
 import net.minecraft.world.inventory.ContainerData;
-
 import java.util.function.Supplier;
 
 /**
  * Int array that wraps an integer array supplier
  */
-@AllArgsConstructor
 public class IntArrayWrapper implements ContainerData {
   private final Supplier<int[]> sup;
 
@@ -32,5 +29,9 @@ public class IntArrayWrapper implements ContainerData {
   @Override
   public int getCount() {
     return sup.get().length;
+  }
+
+  public IntArrayWrapper(final Supplier<int[]> sup) {
+    this.sup = sup;
   }
 }

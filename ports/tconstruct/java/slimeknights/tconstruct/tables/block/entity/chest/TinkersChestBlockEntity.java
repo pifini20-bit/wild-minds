@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.tables.block.entity.chest;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.BlockPos;
@@ -20,31 +17,37 @@ import slimeknights.mantle.util.RetexturedHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.block.entity.inventory.IChestItemHandler;
-
 import javax.annotation.Nullable;
 
 /**
  * Chest holding 64 slots of 16 items each
  */
 public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
-  /** NBT tag for colors of the chest */
+  /**
+   * NBT tag for colors of the chest
+   */
   public static final String TAG_CHEST_COLOR = "color";
-  /** Default color for a chest */
-  public static final int DEFAULT_COLOR = 0x407686;
+  /**
+   * Default color for a chest
+   */
+  public static final int DEFAULT_COLOR = 4224646;
   public static final Component NAME = TConstruct.makeTranslation("gui", "tinkers_chest");
-
-  /** Current display color for the chest */
-  @Getter
+  /**
+   * Current display color for the chest
+   */
   private int color = DEFAULT_COLOR;
-  /** If true, a custom color was set */
-  @Getter @Accessors(fluent = true)
+  /**
+   * If true, a custom color was set
+   */
   private boolean hasColor = false;
 
   public TinkersChestBlockEntity(BlockPos pos, BlockState state) {
     super(TinkerTables.tinkersChestTile.get(), pos, state, NAME, new TinkersChestItemHandler());
   }
 
-    /** Sets the color of the chest */
+  /**
+   * Sets the color of the chest
+   */
   public void setColor(int color) {
     this.color = color;
     this.hasColor = true;
@@ -92,10 +95,13 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
   }
 
 
-  /** Item handler for tinkers chests */
+  /**
+   * Item handler for tinkers chests
+   */
   public static class TinkersChestItemHandler extends ItemStackHandler implements IChestItemHandler {
-    @Setter @Nullable
+    @Nullable
     private MantleBlockEntity parent;
+
     public TinkersChestItemHandler() {
       super(64);
     }
@@ -116,5 +122,23 @@ public class TinkersChestBlockEntity extends AbstractChestBlockEntity {
         parent.setChangedFast();
       }
     }
+
+    public void setParent(@Nullable final MantleBlockEntity parent) {
+      this.parent = parent;
+    }
+  }
+
+  /**
+   * Current display color for the chest
+   */
+  public int getColor() {
+    return this.color;
+  }
+
+  /**
+   * If true, a custom color was set
+   */
+  public boolean hasColor() {
+    return this.hasColor;
   }
 }

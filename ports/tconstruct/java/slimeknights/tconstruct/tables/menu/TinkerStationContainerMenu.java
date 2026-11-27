@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.menu;
 
-import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,14 +17,12 @@ import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntit
 import slimeknights.tconstruct.tables.menu.slot.ArmorSlot;
 import slimeknights.tconstruct.tables.menu.slot.LazyResultSlot;
 import slimeknights.tconstruct.tables.menu.slot.TinkerStationSlot;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStationBlockEntity> {
-  @Getter
   private final List<Slot> inputSlots;
   private final LazyResultSlot resultSlot;
 
@@ -38,37 +35,30 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
   @SuppressWarnings("deprecation")
   public TinkerStationContainerMenu(int id, Inventory inv, @Nullable TinkerStationBlockEntity tile) {
     super(TinkerTables.tinkerStationContainer.get(), id, inv, tile);
-
     // unfortunately, nothing works with no tile
     if (tile != null) {
       tile.setItemName("");
       // send the player the current recipe, as we only sync to open containers
       tile.syncRecipe(inv.player);
-
       inputSlots = new ArrayList<>();
       this.addSlot(new TinkerStationSlot(tile, TinkerStationBlockEntity.TINKER_SLOT, 0, 0));
-
       for (int index = 0; index < tile.getContainerSize() - 1; index++) {
         inputSlots.add(this.addSlot(new TinkerStationSlot(tile, index + TinkerStationBlockEntity.INPUT_SLOT, 0, 0)));
       }
-
       // add result slot, will fetch result cache
       this.addSlot(this.resultSlot = new LazyResultSlot(tile.getCraftingResult(), 114, 38));
       // set initial slot filters and activations
       setToolSelection(StationSlotLayoutLoader.getInstance().get(BuiltInRegistries.BLOCK.getKey(tile.getBlockState().getBlock())));
-    }
-    else {
+    } else {
       // requirement for final variable
       this.resultSlot = null;
       this.inputSlots = Collections.emptyList();
     }
-
     // add armor and offhand slots, for convenience
     for (ArmorType slotType : ModifiableArmorMaterial.ARMOR_TYPES) {
       this.addSlot(new ArmorSlot(inv, slotType.getSlot(), 152, 20 + slotType.ordinal() * 18));
     }
     this.addSlot(new Slot(inv, 40, 132, 74).setBackground(InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
-
     this.addInventorySlots();
   }
 
@@ -106,8 +96,7 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
         LayoutSlot layoutSlot = layout.getSlot(i);
         if (layoutSlot.isHidden()) {
           slotToolPart.deactivate();
-        }
-        else {
+        } else {
           slotToolPart.activate(layoutSlot);
         }
       }
@@ -127,7 +116,8 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
         // take the result before we put it in containers; lets events modify the stack
         tile.onCraft(player, result, result.getCount());
         boolean nothingDone = true;
-        if (!subContainers.isEmpty()) { // the sub container check does not do well with 0 sub containers
+        if (!subContainers.isEmpty()) {
+          // the sub container check does not do well with 0 sub containers
           nothingDone = this.refillAnyContainer(result, this.subContainers);
         }
         nothingDone &= this.moveToPlayerInventory(result);
@@ -147,5 +137,9 @@ public class TinkerStationContainerMenu extends TabbedContainerMenu<TinkerStatio
     } else {
       return super.quickMoveStack(player, index);
     }
+  }
+
+  public List<Slot> getInputSlots() {
+    return this.inputSlots;
   }
 }

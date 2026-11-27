@@ -7,7 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -27,12 +26,13 @@ import slimeknights.tconstruct.shared.command.HeldModifiableItemIterator;
 import slimeknights.tconstruct.shared.command.argument.ToolStatArgument;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.modifiers.slotless.StatOverrideModifier;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BiPredicate;
 
-/** Command to modify a tool's stats */
+/**
+ * Command to modify a tool's stats
+ */
 public class StatsCommand {
   private static final String SUCCESS_KEY_PREFIX = TConstruct.makeTranslationKey("command", "stats.success.");
   private static final String RESET_ALL_SINGLE = TConstruct.makeTranslationKey("command", "stats.success.reset.all.single");
@@ -42,52 +42,30 @@ public class StatsCommand {
   private static final SimpleCommandExceptionType INVALID_ADD = new SimpleCommandExceptionType(TConstruct.makeTranslation("command", "stats.failure.invalid_add"));
   private static final SimpleCommandExceptionType INVALID_MULTIPLY = new SimpleCommandExceptionType(TConstruct.makeTranslation("command", "stats.failure.invalid_multiply"));
   private static final Dynamic2CommandExceptionType FAILED_TO_PARSE = new Dynamic2CommandExceptionType((stat, tag) -> TConstruct.makeTranslation("command", "stats.success.bonus.set.parse_fail", stat, tag));
-  private static final DynamicCommandExceptionType MODIFIER_ERROR = new DynamicCommandExceptionType(error -> (Component)error);
+  private static final DynamicCommandExceptionType MODIFIER_ERROR = new DynamicCommandExceptionType(error -> (Component) error);
 
   /**
    * Registers this sub command with the root command
    * @param subCommand  Command builder
    */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_GAME_COMMANDS))
-              .then(Commands.argument("targets", EntityArgument.entities())
-                            // stats <target> bonus add|set <stat_type> <value>
-                            .then(Commands.literal("bonus")
-                                          .then(Commands.literal("add")
-                                                        // TODO: is there a way we can use this to set max stats? would require a way to parse the stat (we have)
-                                                        .then(Commands.argument("stat_type", ToolStatArgument.stat(INumericToolStat.class))
-                                                                      .then(Commands.argument("value", FloatArgumentType.floatArg())
-                                                                                    .executes(context -> update(context, Type.BONUS, Operation.MODIFY)))))
-                                          .then(Commands.literal("set")
-                                                        .then(Commands.argument("stat_type", ToolStatArgument.stat())
-                                                                      .then(Commands.argument("value", NbtTagArgument.nbtTag())
-                                                                                    .executes(context -> update(context, Type.BONUS, Operation.SET))))))
-                            // stats <target> multiplier multiply|set <float_stat> <value>
-                            .then(Commands.literal("multiplier")
-                                          .then(Commands.literal("multiply")
-                                                        .then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class))
-                                                                      .then(Commands.argument("value", FloatArgumentType.floatArg(0))
-                                                                                    .executes(context -> update(context, Type.MULTIPLY, Operation.MODIFY)))))
-                                          .then(Commands.literal("set")
-                                                        .then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class))
-                                                                      .then(Commands.argument("value", FloatArgumentType.floatArg(0))
-                                                                                    .executes(context -> update(context, Type.MULTIPLY, Operation.SET))))))
-                            // stats <target> reset [<stat_type>]
-                            .then(Commands.literal("reset")
-                                          .executes(StatsCommand::resetAll)
-                                          .then(Commands.argument("stat_type", ToolStatArgument.stat())
-                                                        .executes(StatsCommand::resetStat))));
+    subCommand.requires(sender -> MantleCommand.hasPermission(sender, MantleCommand.PERMISSION_GAME_COMMANDS)).then(
+    // stats <target> bonus add|set <stat_type> <value>
+    // TODO: is there a way we can use this to set max stats? would require a way to parse the stat (we have)
+    // stats <target> multiplier multiply|set <float_stat> <value>
+    // stats <target> reset [<stat_type>]
+    Commands.argument("targets", EntityArgument.entities()).then(Commands.literal("bonus").then(Commands.literal("add").then(Commands.argument("stat_type", ToolStatArgument.stat(INumericToolStat.class)).then(Commands.argument("value", FloatArgumentType.floatArg()).executes(context -> update(context, Type.BONUS, Operation.MODIFY))))).then(Commands.literal("set").then(Commands.argument("stat_type", ToolStatArgument.stat()).then(Commands.argument("value", NbtTagArgument.nbtTag()).executes(context -> update(context, Type.BONUS, Operation.SET)))))).then(Commands.literal("multiplier").then(Commands.literal("multiply").then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class)).then(Commands.argument("value", FloatArgumentType.floatArg(0)).executes(context -> update(context, Type.MULTIPLY, Operation.MODIFY))))).then(Commands.literal("set").then(Commands.argument("float_stat", ToolStatArgument.stat(INumericToolStat.class)).then(Commands.argument("value", FloatArgumentType.floatArg(0)).executes(context -> update(context, Type.MULTIPLY, Operation.SET)))))).then(Commands.literal("reset").executes(StatsCommand::resetAll).then(Commands.argument("stat_type", ToolStatArgument.stat()).executes(StatsCommand::resetStat))));
   }
 
-  /** Updates entities using the given operation */
-  private static List<LivingEntity> updateEntities(CommandContext<CommandSourceStack> context, BiPredicate<IToolStackView,StatOverrideModifier> updateAction) throws CommandSyntaxException {
+  /**
+   * Updates entities using the given operation
+   */
+  private static List<LivingEntity> updateEntities(CommandContext<CommandSourceStack> context, BiPredicate<IToolStackView, StatOverrideModifier> updateAction) throws CommandSyntaxException {
     return HeldModifiableItemIterator.apply(context, (living, stack) -> {
       ToolStack tool = ToolStack.copyFrom(stack);
-
       // apply the proper operation
       StatOverrideModifier stats = TinkerModifiers.statOverride.get();
       boolean needsModifier = updateAction.test(tool, stats);
-
       // ensure the modifier is present if needed/not present if not needed
       int level = tool.getUpgrades().getLevel(stats.getId());
       boolean hasModifier = level > 0;
@@ -98,20 +76,20 @@ public class StatsCommand {
       } else {
         tool.rebuildStats();
       }
-
       // ensure the tool is still valid
       Component validated = tool.tryValidate();
       if (validated != null) {
         throw MODIFIER_ERROR.create(validated);
       }
-
       // if successful, update held item
       living.setItemInHand(InteractionHand.MAIN_HAND, tool.copyStack(stack));
       return true;
     });
   }
 
-  /** Sets the given stat using NBT */
+  /**
+   * Sets the given stat using NBT
+   */
   private static <T> List<LivingEntity> setStat(CommandContext<CommandSourceStack> context, IToolStat<T> stat, Tag tag) throws CommandSyntaxException {
     T value = stat.read(tag);
     if (value == null) {
@@ -120,7 +98,9 @@ public class StatsCommand {
     return updateEntities(context, (tool, stats) -> stats.set(tool, stat, value));
   }
 
-  /** Modifies a tool stat with the given operation */
+  /**
+   * Modifies a tool stat with the given operation
+   */
   private static int update(CommandContext<CommandSourceStack> context, Type type, Operation op) throws CommandSyntaxException {
     // simplifies later operations if we skip operations that do nothing
     List<LivingEntity> successes;
@@ -140,7 +120,7 @@ public class StatsCommand {
           throw INVALID_MULTIPLY.create();
         }
       }
-      INumericToolStat<?> numeric = (INumericToolStat<?>)stat;
+      INumericToolStat<?> numeric = (INumericToolStat<?>) stat;
       if (type == Type.BONUS) {
         successes = updateEntities(context, (tool, stats) -> stats.addBonus(tool, numeric, value));
       } else if (op == Operation.SET) {
@@ -150,7 +130,6 @@ public class StatsCommand {
       }
       display = value;
     }
-
     // success message
     CommandSourceStack source = context.getSource();
     int size = successes.size();
@@ -163,7 +142,9 @@ public class StatsCommand {
     return size;
   }
 
-  /** Resets all stats to default */
+  /**
+   * Resets all stats to default
+   */
   private static int resetStat(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     IToolStat<?> stat = ToolStatArgument.getStat(context, "stat_type");
     List<LivingEntity> successes = updateEntities(context, (tool, stats) -> {
@@ -172,7 +153,6 @@ public class StatsCommand {
       }
       return stats.remove(tool, stat);
     });
-
     // success message
     CommandSourceStack source = context.getSource();
     int size = successes.size();
@@ -184,7 +164,9 @@ public class StatsCommand {
     return size;
   }
 
-  /** Resets all stats to default */
+  /**
+   * Resets all stats to default
+   */
   private static int resetAll(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     List<LivingEntity> successes = HeldModifiableItemIterator.apply(context, (living, stack) -> {
       // remove modifier
@@ -194,7 +176,6 @@ public class StatsCommand {
       if (level > 0) {
         tool = tool.copy();
         tool.removeModifier(stats.getId(), level);
-
         // ensure the tool is still valid
         Component error = tool.tryValidate();
         if (error != null) {
@@ -204,13 +185,11 @@ public class StatsCommand {
         if (error != null) {
           throw MODIFIER_ERROR.create(error);
         }
-
         // if successful, update held item
         living.setItemInHand(InteractionHand.MAIN_HAND, tool.copyStack(stack));
       }
       return true;
     });
-
     // success message
     CommandSourceStack source = context.getSource();
     int size = successes.size();
@@ -222,13 +201,18 @@ public class StatsCommand {
     return size;
   }
 
-  @RequiredArgsConstructor
+
   private enum Type {
-    BONUS("stat_type"),
-    MULTIPLY("float_stat");
+    BONUS("stat_type"), MULTIPLY("float_stat");
     private final String key = name().toLowerCase(Locale.US);
     private final String stat;
+
+    private Type(final String stat) {
+      this.stat = stat;
+    }
   }
+
+
   private enum Operation {
     MODIFY, SET;
     private final String key = name().toLowerCase(Locale.US);

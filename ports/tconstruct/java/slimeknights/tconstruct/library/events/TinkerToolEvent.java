@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.events;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -16,13 +14,14 @@ import com.wildminds.port.neoforged.bus.api.Event;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.InteractionSource;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-
 import javax.annotation.Nullable;
 
-@AllArgsConstructor
-@Getter
 public abstract class TinkerToolEvent extends Event {
-  public enum Result { DENY, DEFAULT, ALLOW }
+
+  public enum Result {
+    DENY, DEFAULT, ALLOW;
+  }
+
   private Result result = Result.DEFAULT;
 
   public Result getResult() {
@@ -35,6 +34,7 @@ public abstract class TinkerToolEvent extends Event {
 
   private final ItemStack stack;
   private final IToolStackView tool;
+
   public TinkerToolEvent(ItemStack stack) {
     this(stack, ToolStack.from(stack));
   }
@@ -44,12 +44,14 @@ public abstract class TinkerToolEvent extends Event {
     this.tool = tool;
   }
 
+
   /**
    * Event fired when a kama tries to harvest a crop. Set result to {@link Result#ALLOW} if you handled the harvest yourself. Set the result to {@link Result#DENY} if the block cannot be harvested.
    */
-  @Getter
   public static class ToolHarvestEvent extends TinkerToolEvent {
-    /** Item context, note this is the original context, so some information (such as position) may not be accurate */
+    /**
+     * Item context, note this is the original context, so some information (such as position) may not be accurate
+     */
     private final UseOnContext context;
     private final ServerLevel world;
     private final BlockState state;
@@ -65,7 +67,9 @@ public abstract class TinkerToolEvent extends Event {
       this.source = source;
     }
 
-    /** Gets the item for the event */
+    /**
+     * Gets the item for the event
+     */
     private static ItemStack getItem(UseOnContext context, InteractionSource source) {
       Player player = context.getPlayer();
       if (player != null) {
@@ -74,7 +78,9 @@ public abstract class TinkerToolEvent extends Event {
       return context.getItemInHand();
     }
 
-    /** Gets the item for the event */
+    /**
+     * Gets the item for the event
+     */
     private static ItemStack getItem(UseOnContext context, EquipmentSlot slotType) {
       Player player = context.getPlayer();
       if (player != null) {
@@ -88,22 +94,48 @@ public abstract class TinkerToolEvent extends Event {
       return context.getPlayer();
     }
 
-    /** Fires this event and posts the result */
+    /**
+     * Fires this event and posts the result
+     */
     public Result fire() {
       NeoForge.EVENT_BUS.post(this);
       return getResult();
     }
+
+    /**
+     * Item context, note this is the original context, so some information (such as position) may not be accurate
+     */
+    public UseOnContext getContext() {
+      return this.context;
+    }
+
+    public ServerLevel getWorld() {
+      return this.world;
+    }
+
+    public BlockState getState() {
+      return this.state;
+    }
+
+    public BlockPos getPos() {
+      return this.pos;
+    }
+
+    public InteractionSource getSource() {
+      return this.source;
+    }
   }
+
 
   /**
    * Event fired when a kama or scythe tries to shear an entity
    */
-  @Getter
   public static class ToolShearEvent extends TinkerToolEvent {
     private final Level world;
     private final Player player;
     private final Entity target;
     private final int fortune;
+
     public ToolShearEvent(ItemStack stack, IToolStackView tool, Level world, Player player, Entity target, int fortune) {
       super(stack, tool);
       this.world = world;
@@ -112,10 +144,42 @@ public abstract class TinkerToolEvent extends Event {
       this.fortune = fortune;
     }
 
-    /** Fires this event and posts the result */
+    /**
+     * Fires this event and posts the result
+     */
     public Result fire() {
       NeoForge.EVENT_BUS.post(this);
       return getResult();
     }
+
+    public Level getWorld() {
+      return this.world;
+    }
+
+    public Player getPlayer() {
+      return this.player;
+    }
+
+    public Entity getTarget() {
+      return this.target;
+    }
+
+    public int getFortune() {
+      return this.fortune;
+    }
+  }
+
+  public TinkerToolEvent(final Result result, final ItemStack stack, final IToolStackView tool) {
+    this.result = result;
+    this.stack = stack;
+    this.tool = tool;
+  }
+
+  public ItemStack getStack() {
+    return this.stack;
+  }
+
+  public IToolStackView getTool() {
+    return this.tool;
   }
 }

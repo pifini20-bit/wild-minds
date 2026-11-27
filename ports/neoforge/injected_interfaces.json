@@ -53,9 +53,6 @@
   "net/minecraft/network/FriendlyByteBuf": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/IFriendlyByteBufExtension"
   ],
-  "net/minecraft/network/PacketProcessor$ListenerAndPacket": [
-    "com/wildminds/port/neoforged/neoforge/network/handling/QueuedPacket"
-  ],
   "net/minecraft/world/Container": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/ContainerExtension"
   ],
@@ -158,5 +155,11 @@
   ],
   "net/minecraft/world/inventory/Slot": [
     "com/wildminds/port/neoforged/neoforge/common/extensions/SlotExtension"
+  ],
+  "net/minecraft/world/level/storage/loot/LootTable": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/LootTableExtension"
+  ],
+  "net/minecraft/world/level/storage/loot/LootPool": [
+    "com/wildminds/port/neoforged/neoforge/common/extensions/LootPoolExtension"
   ]
 }

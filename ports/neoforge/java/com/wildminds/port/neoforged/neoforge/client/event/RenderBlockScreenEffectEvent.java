@@ -6,7 +6,7 @@
 package com.wildminds.port.neoforged.neoforge.client.event;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.port.neoforged.compat.client.MultiBufferSource;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;

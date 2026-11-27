@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.menu;
 
-import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,21 +12,16 @@ import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tables.block.entity.inventory.LazyResultContainer;
 import slimeknights.tconstruct.tables.block.entity.table.PartBuilderBlockEntity;
 import slimeknights.tconstruct.tables.menu.slot.LazyResultSlot;
-
 import javax.annotation.Nullable;
 
 public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlockEntity> {
   // slots
-  @Getter
   private final Slot patternSlot;
-  @Getter
   private final Slot inputSlot;
-  @Getter
   private final LazyResultSlot outputSlot;
 
   public PartBuilderContainerMenu(int windowIdIn, Inventory playerInventoryIn, @Nullable PartBuilderBlockEntity partBuilderTileEntity) {
     super(TinkerTables.partBuilderContainer.get(), windowIdIn, playerInventoryIn, partBuilderTileEntity);
-
     // unfortunately, nothing works with no tile
     if (tile != null) {
       // slots
@@ -35,11 +29,9 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
       // inputs
       this.addSlot(this.patternSlot = new PatternSlot(tile, 8, 43));
       this.addSlot(this.inputSlot = new MaterialSlot(tile, PartBuilderBlockEntity.MATERIAL_SLOT, 29, 43));
-
       // other inventories
       this.addChestSideInventory();
       this.addInventorySlots();
-
       // listen for the button to change in the tile
       this.addDataSlot(new LambdaDataSlot(-1, tile::getSelectedIndex, i -> {
         tile.selectRecipe(i);
@@ -65,7 +57,8 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
   }
 
   @Override
-  public void slotsChanged(Container inventoryIn) {}
+  public void slotsChanged(Container inventoryIn) {
+  }
 
   /**
    * Called when a pattern button is pressed
@@ -119,18 +112,15 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
     if (player.level().isClientSide()) {
       return ItemStack.EMPTY;
     }
-
     for (int guard = 0; guard < 64 && this.outputSlot.hasItem(); guard++) {
       ItemStack result = this.outputSlot.getItem().copy();
       ItemStack materialBefore = this.tile.getItem(PartBuilderBlockEntity.MATERIAL_SLOT).copy();
       ItemStack patternBefore = this.tile.getItem(PartBuilderBlockEntity.PATTERN_SLOT).copy();
       this.tile.onCraft(player, result, result.getCount());
-      boolean consumed = !ItemStack.matches(materialBefore, this.tile.getItem(PartBuilderBlockEntity.MATERIAL_SLOT))
-                         || !ItemStack.matches(patternBefore, this.tile.getItem(PartBuilderBlockEntity.PATTERN_SLOT));
+      boolean consumed = !ItemStack.matches(materialBefore, this.tile.getItem(PartBuilderBlockEntity.MATERIAL_SLOT)) || !ItemStack.matches(patternBefore, this.tile.getItem(PartBuilderBlockEntity.PATTERN_SLOT));
       if (!consumed) {
         break;
       }
-
       int countBeforeMove = result.getCount();
       if (!this.subContainers.isEmpty()) {
         this.refillAnyContainer(result, this.subContainers);
@@ -152,9 +142,13 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
     return ItemStack.EMPTY;
   }
 
-  /** Slot to update recipe on change */
+
+  /**
+   * Slot to update recipe on change
+   */
   private static class PartBuilderSlot extends Slot {
     private final LazyResultContainer craftResult;
+
     public PartBuilderSlot(PartBuilderBlockEntity tile, int index, int xPosition, int yPosition) {
       super(tile, index, xPosition, yPosition);
       craftResult = tile.getCraftingResult();
@@ -167,7 +161,10 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
     }
   }
 
-  /** Slot for the material, which wants to force a screen update */
+
+  /**
+   * Slot for the material, which wants to force a screen update
+   */
   private class MaterialSlot extends PartBuilderSlot {
     public MaterialSlot(PartBuilderBlockEntity tile, int index, int xPosition, int yPosition) {
       super(tile, index, xPosition, yPosition);
@@ -179,6 +176,7 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
       updateScreen(); // no other good way to detect stack size decreasing, e.g. on right click
     }
   }
+
 
   /**
    * Slot for the pattern, updates buttons on change
@@ -192,5 +190,17 @@ public class PartBuilderContainerMenu extends TabbedContainerMenu<PartBuilderBlo
     public boolean mayPlace(ItemStack stack) {
       return stack.is(TinkerTags.Items.PATTERNS);
     }
+  }
+
+  public Slot getPatternSlot() {
+    return this.patternSlot;
+  }
+
+  public Slot getInputSlot() {
+    return this.inputSlot;
+  }
+
+  public LazyResultSlot getOutputSlot() {
+    return this.outputSlot;
   }
 }

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.alloying;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -12,15 +11,14 @@ import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe.AlloyIngredient;
-
 import java.util.ArrayList;
 import java.util.List;
-
 import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getTemperature;
 
-/** Builder for alloy recipes */
+/**
+ * Builder for alloy recipes
+ */
 @SuppressWarnings("unused")
-@RequiredArgsConstructor(staticName = "alloy")
 public class AlloyRecipeBuilder extends AbstractRecipeBuilder<AlloyRecipeBuilder> {
   private final FluidOutput output;
   private final int temperature;
@@ -55,9 +53,7 @@ public class AlloyRecipeBuilder extends AbstractRecipeBuilder<AlloyRecipeBuilder
     return alloy(FluidOutput.fromFluid(fluid, amount), getTemperature(fluid));
   }
 
-
   /* Inputs */
-
   /**
    * Adds an input
    * @param input  Input ingredient
@@ -107,9 +103,7 @@ public class AlloyRecipeBuilder extends AbstractRecipeBuilder<AlloyRecipeBuilder
     return addInput(FluidIngredient.of(tag, amount));
   }
 
-
   /* Building */
-
   @Override
   public void save(RecipeOutput consumer) {
     save(consumer, BuiltInRegistries.FLUID.getKey(output.get().getFluid()));
@@ -122,5 +116,14 @@ public class AlloyRecipeBuilder extends AbstractRecipeBuilder<AlloyRecipeBuilder
     }
     var key = recipeKey(id);
     consumer.accept(key, new AlloyRecipe(id, inputs, output, temperature), this.buildOptionalAdvancement(key, "alloys"));
+  }
+
+  private AlloyRecipeBuilder(final FluidOutput output, final int temperature) {
+    this.output = output;
+    this.temperature = temperature;
+  }
+
+  public static AlloyRecipeBuilder alloy(final FluidOutput output, final int temperature) {
+    return new AlloyRecipeBuilder(output, temperature);
   }
 }

@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -22,7 +19,6 @@ import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,8 +26,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 @SuppressWarnings({"unused", "WeakerAccess"})
-@Accessors(chain = true)
-@RequiredArgsConstructor(staticName = "castingRecipe")
 public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<MaterialCastingRecipeBuilder> {
   @Nullable
   private final IMaterialItem result;
@@ -39,15 +33,17 @@ public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<Material
   private final IModifiable resultTool;
   private final TypeAwareRecipeSerializer<? extends AbstractMaterialCastingRecipe> recipeSerializer;
   private Ingredient cast = AbstractCastingRecipe.EMPTY_INGREDIENT;
-  @Setter
   private int itemCost = 0;
   private CastPurpose castPurpose = CastPurpose.CATALYST;
   private boolean switchSlots = false;
-  /** If false, a tool casting recipe does not also act as a fluid part swap, official 3.12.1 {@code fluid_swapping} */
+  /**
+   * If false, a tool casting recipe does not also act as a fluid part swap, official 3.12.1 {@code fluid_swapping}
+   */
   private boolean fluidSwapping = true;
-  @Setter
   private IJsonPredicate<MaterialVariantId> allowedMaterials = MaterialPredicate.ANY;
-  /** Extra materials for tool casting. Has no impact on part casting. */
+  /**
+   * Extra materials for tool casting. Has no impact on part casting.
+   */
   private final List<MaterialVariantId> extraMaterials = new ArrayList<>();
 
   /**
@@ -153,7 +149,9 @@ public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<Material
    * Set output of recipe to be put into the input slot.
    * Mostly used for cast creation
    */
-  /** Sets whether a tool casting recipe also swaps the fluid material on an existing tool (official 3.12.1) */
+  /**
+   * Sets whether a tool casting recipe also swaps the fluid material on an existing tool (official 3.12.1)
+   */
   public MaterialCastingRecipeBuilder setFluidSwapping(boolean fluidSwapping) {
     this.fluidSwapping = fluidSwapping;
     return this;
@@ -164,7 +162,9 @@ public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<Material
     return this;
   }
 
-  /** Adds a material to set after the end of the parts list */
+  /**
+   * Adds a material to set after the end of the parts list
+   */
   public MaterialCastingRecipeBuilder addExtraMaterial(MaterialVariantId material) {
     extraMaterials.add(material);
     return this;
@@ -189,5 +189,31 @@ public class MaterialCastingRecipeBuilder extends AbstractRecipeBuilder<Material
     } else {
       throw new IllegalArgumentException("Must have either result or result tool");
     }
+  }
+
+  private MaterialCastingRecipeBuilder(@Nullable final IMaterialItem result, @Nullable final IModifiable resultTool, final TypeAwareRecipeSerializer<? extends AbstractMaterialCastingRecipe> recipeSerializer) {
+    this.result = result;
+    this.resultTool = resultTool;
+    this.recipeSerializer = recipeSerializer;
+  }
+
+  public static MaterialCastingRecipeBuilder castingRecipe(@Nullable final IMaterialItem result, @Nullable final IModifiable resultTool, final TypeAwareRecipeSerializer<? extends AbstractMaterialCastingRecipe> recipeSerializer) {
+    return new MaterialCastingRecipeBuilder(result, resultTool, recipeSerializer);
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public MaterialCastingRecipeBuilder setItemCost(final int itemCost) {
+    this.itemCost = itemCost;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public MaterialCastingRecipeBuilder setAllowedMaterials(final IJsonPredicate<MaterialVariantId> allowedMaterials) {
+    this.allowedMaterials = allowedMaterials;
+    return this;
   }
 }

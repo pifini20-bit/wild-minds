@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.tools.recipe;
 
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -10,10 +7,9 @@ import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.library.recipe.worktable.AbstractSizedIngredientRecipeBuilder;
 import slimeknights.tconstruct.library.recipe.worktable.AbstractWorktableRecipe;
 
-/** Builder for {@link ToggleInteractionWorktableRecipe} */
-@Accessors(fluent = true)
-@Setter
-@NoArgsConstructor(staticName = "builder")
+/**
+ * Builder for {@link ToggleInteractionWorktableRecipe}
+ */
 public class ToggleInteractionWorktableRecipeBuilder extends AbstractSizedIngredientRecipeBuilder<ToggleInteractionWorktableRecipeBuilder> {
   private Ingredient tools = AbstractWorktableRecipe.DEFAULT_TOOLS;
 
@@ -29,5 +25,20 @@ public class ToggleInteractionWorktableRecipeBuilder extends AbstractSizedIngred
     }
     var key = recipeKey(id);
     consumer.accept(key, new ToggleInteractionWorktableRecipe(id, tools, inputs), buildOptionalAdvancement(key, "modifiers"));
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public ToggleInteractionWorktableRecipeBuilder tools(final Ingredient tools) {
+    this.tools = tools;
+    return this;
+  }
+
+  private ToggleInteractionWorktableRecipeBuilder() {
+  }
+
+  public static ToggleInteractionWorktableRecipeBuilder builder() {
+    return new ToggleInteractionWorktableRecipeBuilder();
   }
 }

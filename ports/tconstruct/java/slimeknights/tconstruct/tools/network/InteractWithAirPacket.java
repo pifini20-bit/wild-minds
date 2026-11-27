@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.tools.network;
 
 import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,29 +15,34 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
 
-/** Packet sent client to server when an empty hand interaction */
-@RequiredArgsConstructor
+/**
+ * Packet sent client to server when an empty hand interaction
+ */
 public enum InteractWithAirPacket implements IThreadsafePacket, CustomPacketPayload {
-  /** Right click with an empty main hand and a chestplate */
-  MAINHAND(InteractionHand.MAIN_HAND),
-  /** Right click with an empty off hand and a chestplate */
-  OFFHAND(InteractionHand.OFF_HAND),
-  /** Left click with a supported tool */
+  /**
+   * Right click with an empty main hand and a chestplate
+   */
+  MAINHAND(InteractionHand.MAIN_HAND), /**
+   * Right click with an empty off hand and a chestplate
+   */
+  OFFHAND(InteractionHand.OFF_HAND), /**
+   * Left click with a supported tool
+   */
   LEFT_CLICK(InteractionHand.MAIN_HAND);
-
   public static final Type<InteractWithAirPacket> TYPE = new Type<>(TConstruct.getResource("interact_with_air"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, InteractWithAirPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    InteractWithAirPacket::read);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, InteractWithAirPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), InteractWithAirPacket::read);
   private final InteractionHand hand;
 
-  /** Gets the packet for the given hand */
+  /**
+   * Gets the packet for the given hand
+   */
   public static InteractWithAirPacket fromChestplate(InteractionHand hand) {
     return hand == InteractionHand.OFF_HAND ? OFFHAND : MAINHAND;
   }
 
-  /** Gets the packet from the packet buffer */
+  /**
+   * Gets the packet from the packet buffer
+   */
   public static InteractWithAirPacket read(RegistryFriendlyByteBuf buffer) {
     return buffer.readEnum(InteractWithAirPacket.class);
   }
@@ -75,5 +79,9 @@ public enum InteractWithAirPacket implements IThreadsafePacket, CustomPacketPayl
         }
       }
     }
+  }
+
+  private InteractWithAirPacket(final InteractionHand hand) {
+    this.hand = hand;
   }
 }

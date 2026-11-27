@@ -2,7 +2,6 @@ package slimeknights.mantle.client.book.data.content;
 
 import java.util.ArrayList;
 import javax.annotation.Nullable;
-import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
@@ -43,21 +42,16 @@ import static slimeknights.mantle.client.screen.book.Textures.TEX_CRAFTING;
 
 public class ContentCrafting extends PageContent {
   public static final Identifier ID = Mantle.getResource("crafting");
-
   public static final int TEX_SIZE = 256;
   public static final ImageData IMG_CRAFTING_LARGE = new ImageData(TEX_CRAFTING, 0, 0, 183, 114, TEX_SIZE, TEX_SIZE);
   public static final ImageData IMG_CRAFTING_SMALL = new ImageData(TEX_CRAFTING, 0, 114, 155, 78, TEX_SIZE, TEX_SIZE);
-
   public static final int X_RESULT_SMALL = 118;
   public static final int Y_RESULT_SMALL = 23;
   public static final int X_RESULT_LARGE = 146;
   public static final int Y_RESULT_LARGE = 41;
-
   public static final float ITEM_SCALE = 2.0F;
   public static final int SLOT_MARGIN = 5;
   public static final int SLOT_PADDING = 4;
-
-  @Getter
   public String title = "Crafting";
   public String grid_size = "auto";
   public IngredientData[][] grid;
@@ -73,17 +67,14 @@ public class ContentCrafting extends PageContent {
     int height = 100;
     int resultX = 100;
     int resultY = 50;
-
     if (this.title == null || this.title.isEmpty()) {
       y = 0;
     } else {
       this.addTitle(list, this.title);
       y = getTitleHeight();
     }
-
     // Fallback for if grid size is not specified in a manual recipe
     String size = this.grid_size.equalsIgnoreCase("auto") ? "large" : this.grid_size;
-
     if (size.equalsIgnoreCase("small")) {
       x = BookScreen.PAGE_WIDTH / 2 - IMG_CRAFTING_SMALL.width / 2;
       height = y + IMG_CRAFTING_SMALL.height;
@@ -97,7 +88,6 @@ public class ContentCrafting extends PageContent {
       resultX = x + X_RESULT_LARGE;
       resultY = y + Y_RESULT_LARGE;
     }
-
     if (this.grid != null) {
       for (int i = 0; i < this.grid.length; i++) {
         for (int j = 0; j < this.grid[i].length; j++) {
@@ -108,11 +98,9 @@ public class ContentCrafting extends PageContent {
         }
       }
     }
-
     if (this.result != null) {
       list.add(new ItemElement(resultX, resultY, ITEM_SCALE, this.result.getItems(), this.result.action));
     }
-
     if (this.description != null && this.description.length > 0) {
       list.add(new TextElement(0, height + 5, BookScreen.PAGE_WIDTH, BookScreen.PAGE_HEIGHT - height - 5, this.description));
     }
@@ -121,10 +109,9 @@ public class ContentCrafting extends PageContent {
   @Override
   public void load() {
     super.load();
-
     if (this.recipe != null && !this.recipe.isEmpty() && Identifier.tryParse(this.recipe) != null) {
-      int w = 0, h = 0;
-
+      int w = 0;
+      int h = 0;
       Minecraft minecraft = Minecraft.getInstance();
       Level level = minecraft.level;
       assert level != null;
@@ -137,27 +124,23 @@ public class ContentCrafting extends PageContent {
         RecipeDisplay display = recipe.display().isEmpty() ? null : recipe.display().get(0);
         ContextMap displayContext = SlotDisplayContext.fromLevel(level);
         boolean canFit2x2 = canFit(recipe, display, 2, 2);
-        if(grid_size.equalsIgnoreCase("auto")) {
-          if(canFit2x2) {
+        if (grid_size.equalsIgnoreCase("auto")) {
+          if (canFit2x2) {
             grid_size = "small";
           } else {
             grid_size = "large";
           }
         }
-
         switch (grid_size.toLowerCase()) {
           case "large" -> w = h = 3;
           case "small" -> w = h = 2;
         }
-
         boolean canFitWH = canFit(recipe, display, w, h);
         if (!canFitWH) {
           throw new BookLoadException("Recipe " + this.recipe + " cannot fit in a " + w + "x" + h + " crafting grid");
         }
-
-        ItemStack resultStack = getRecipeResult((CraftingRecipe)recipe, display, displayContext);
+        ItemStack resultStack = getRecipeResult((CraftingRecipe) recipe, display, displayContext);
         result = IngredientData.getItemStackData(resultStack);
-
         if (display instanceof ShapedCraftingRecipeDisplay shapedDisplay) {
           grid = new IngredientData[shapedDisplay.height()][shapedDisplay.width()];
           java.util.List<SlotDisplay> ingredients = shapedDisplay.ingredients();
@@ -169,7 +152,6 @@ public class ContentCrafting extends PageContent {
           }
           return;
         }
-
         if (display instanceof ShapelessCraftingRecipeDisplay shapelessDisplay) {
           grid = new IngredientData[h][w];
           java.util.List<SlotDisplay> ingredients = shapelessDisplay.ingredients();
@@ -178,12 +160,9 @@ public class ContentCrafting extends PageContent {
           }
           return;
         }
-
         java.util.List<Ingredient> ingredients = recipe.placementInfo().ingredients();
-
         if (recipe instanceof ShapedRecipe shaped) {
           grid = new IngredientData[shaped.getHeight()][shaped.getWidth()];
-
           for (int y = 0; y < grid.length; y++) {
             for (int x = 0; x < grid[y].length; x++) {
               int idx = x + y * grid[y].length;
@@ -194,10 +173,8 @@ public class ContentCrafting extends PageContent {
               grid[y][x] = stackList.isEmpty() ? null : IngredientData.getItemStackData(stackList);
             }
           }
-
           return;
         }
-
         grid = new IngredientData[h][w];
         for (int i = 0; i < ingredients.size(); i++) {
           NonNullList<ItemStack> stackList = NonNullList.create();
@@ -208,7 +185,9 @@ public class ContentCrafting extends PageContent {
     }
   }
 
-  /** Checks if the recipe display fits a target grid, falling back to placement info for older recipe implementations. */
+  /**
+   * Checks if the recipe display fits a target grid, falling back to placement info for older recipe implementations.
+   */
   private static boolean canFit(Recipe<?> recipe, @Nullable RecipeDisplay display, int width, int height) {
     if (display instanceof ShapedCraftingRecipeDisplay shapedDisplay) {
       return shapedDisplay.width() <= width && shapedDisplay.height() <= height;
@@ -219,7 +198,9 @@ public class ContentCrafting extends PageContent {
     return (recipe instanceof ShapedRecipe shaped) ? (shaped.getWidth() <= width && shaped.getHeight() <= height) : (recipe.placementInfo().ingredients().size() <= width * height);
   }
 
-  /** Resolves a recipe display slot into book data; empty recipe slots stay empty instead of showing the missing-item barrier. */
+  /**
+   * Resolves a recipe display slot into book data; empty recipe slots stay empty instead of showing the missing-item barrier.
+   */
   @Nullable
   private static IngredientData getDisplayIngredient(@Nullable SlotDisplay display, ContextMap displayContext) {
     NonNullList<ItemStack> stacks = NonNullList.create();
@@ -235,7 +216,9 @@ public class ContentCrafting extends PageContent {
     return IngredientData.getItemStackData(stacks);
   }
 
-  /** Gets a stable result stack for book display, falling back when recipe displays cannot resolve without context. */
+  /**
+   * Gets a stable result stack for book display, falling back when recipe displays cannot resolve without context.
+   */
   private static ItemStack getRecipeResult(CraftingRecipe recipe, @Nullable RecipeDisplay display, ContextMap displayContext) {
     ItemStack resultStack = ItemStack.EMPTY;
     if (display != null) {
@@ -250,7 +233,9 @@ public class ContentCrafting extends PageContent {
     return resultStack;
   }
 
-  /** Resolves vanilla ingredients for old recipe paths without letting tag placeholders break the book. */
+  /**
+   * Resolves vanilla ingredients for old recipe paths without letting tag placeholders break the book.
+   */
   private static NonNullList<ItemStack> resolveIngredientStacks(Ingredient ingredient, ContextMap displayContext) {
     NonNullList<ItemStack> stackList = NonNullList.create();
     try {
@@ -282,11 +267,10 @@ public class ContentCrafting extends PageContent {
 
   @Override
   public HtmlSerializable toHTML(BookData book) {
-    return HtmlGroup.indent().add(
-      makeTitleHTML(),
-      HtmlElement.div()
-        .classes(grid_size.equalsIgnoreCase("small") ? "spacing" : "spacing-lg")
-        .add(TextData.toHtml(description, book))
-    );
+    return HtmlGroup.indent().add(makeTitleHTML(), HtmlElement.div().classes(grid_size.equalsIgnoreCase("small") ? "spacing" : "spacing-lg").add(TextData.toHtml(description, book)));
+  }
+
+  public String getTitle() {
+    return this.title;
   }
 }

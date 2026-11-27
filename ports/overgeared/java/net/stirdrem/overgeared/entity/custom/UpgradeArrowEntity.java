@@ -87,7 +87,7 @@ public class UpgradeArrowEntity extends AbstractArrow {
     }
 
     @Override
-    protected void doPostHurtEffects(LivingEntity target) {
+    public void doPostHurtEffects(LivingEntity target) {
         super.doPostHurtEffects(target);
         Entity owner = this.getOwner();
         if (owner == null) {
@@ -160,7 +160,7 @@ public class UpgradeArrowEntity extends AbstractArrow {
 
 
     @Override
-    protected ItemStack getPickupItem() {
+    public ItemStack getPickupItem() {
         return switch (getArrowTier()) {
             case FLINT -> new ItemStack(Items.ARROW);
             case IRON -> new ItemStack(ModItems.IRON_UPGRADE_ARROW.get());

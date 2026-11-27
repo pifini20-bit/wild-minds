@@ -2,7 +2,6 @@ package slimeknights.mantle.client.render;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.Getter;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.FriendlyByteBuf;
@@ -16,7 +15,6 @@ import slimeknights.mantle.data.datamap.BlockStateDataMapLoader;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Map;
@@ -29,18 +27,21 @@ import java.util.stream.Collectors;
  * @param isContinued If true, the fluid continues into the next block.
  */
 public record FaucetFluid(List<FluidCuboid> side, List<FluidCuboid> center, boolean isContinued) {
-  /** Instance with no fluids */
+  /**
+   * Instance with no fluids
+   */
   public static final FaucetFluid EMPTY = new FaucetFluid(List.of(), List.of(), false);
-  /** Loader instance */
-  public static final RecordLoadable<FaucetFluid> LOADABLE = RecordLoadable.create(
-    FluidCuboid.LIST_LOADABLE.requiredField("side", FaucetFluid::side),
-    FluidCuboid.LIST_LOADABLE.requiredField("center", FaucetFluid::center),
-    BooleanLoadable.INSTANCE.defaultField("continue", false, FaucetFluid::isContinued),
-    FaucetFluid::new);
-  /** Loader registry for faucet fluids */
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<FaucetFluid> LOADABLE = RecordLoadable.create(FluidCuboid.LIST_LOADABLE.requiredField("side", FaucetFluid::side), FluidCuboid.LIST_LOADABLE.requiredField("center", FaucetFluid::center), BooleanLoadable.INSTANCE.defaultField("continue", false, FaucetFluid::isContinued), FaucetFluid::new);
+  /**
+   * Loader registry for faucet fluids
+   */
   public static final Loader REGISTRY = new Loader();
-
-  /** Used to prevent being initialized multiple times */
+  /**
+   * Used to prevent being initialized multiple times
+   */
   private static boolean initialized = false;
 
   /**
@@ -90,8 +91,9 @@ public record FaucetFluid(List<FluidCuboid> side, List<FluidCuboid> center, bool
     JsonElement element;
     if (json.has(tag)) {
       element = json.get(tag);
-      // bottom is a keyword that can sub for primitive for both types
-    } else if (json.has("bottom") && json.get("bottom").isJsonPrimitive()) {
+    } else 
+    // bottom is a keyword that can sub for primitive for both types
+    if (json.has("bottom") && json.get("bottom").isJsonPrimitive()) {
       element = json.get("bottom");
     } else {
       return def;
@@ -109,19 +111,24 @@ public record FaucetFluid(List<FluidCuboid> side, List<FluidCuboid> center, bool
     }
   }
 
-  /** Loader implementation */
+
+  /**
+   * Loader implementation
+   */
   public static class Loader extends BlockStateDataMapLoader<FaucetFluid> {
-    /** Name of the default fluid model, shared between Ceramics and Tinkers Construct */
+    /**
+     * Name of the default fluid model, shared between Ceramics and Tinkers Construct
+     */
     private static final Identifier DEFAULT_NAME = Mantle.getResource("_default");
-    @Getter
     private FaucetFluid defaultInstance = FaucetFluid.EMPTY;
     private final DefaultingFaucetFluidLoader dataLoader = new DefaultingFaucetFluidLoader();
+
     public Loader() {
       super("Faucet Fluids", "mantle/model/faucet_fluid", LOADABLE);
     }
 
     @Override
-    protected RecordLoadable<FaucetFluid> prepareLoader(Map<Identifier,JsonElement> jsons) {
+    protected RecordLoadable<FaucetFluid> prepareLoader(Map<Identifier, JsonElement> jsons) {
       JsonElement json = jsons.get(DEFAULT_NAME);
       defaultInstance = EMPTY;
       if (json == null) {
@@ -142,7 +149,10 @@ public record FaucetFluid(List<FluidCuboid> side, List<FluidCuboid> center, bool
       return get(state, defaultInstance);
     }
 
-    /** Nested loadable to allow us to swap out the default instance for the deserializer */
+
+    /**
+     * Nested loadable to allow us to swap out the default instance for the deserializer
+     */
     private class DefaultingFaucetFluidLoader implements RecordLoadable<FaucetFluid> {
       @Override
       public FaucetFluid deserialize(JsonObject json, TypedMap context) {
@@ -163,6 +173,10 @@ public record FaucetFluid(List<FluidCuboid> side, List<FluidCuboid> center, bool
       public void encode(FriendlyByteBuf buffer, FaucetFluid value) {
         LOADABLE.encode(buffer, value);
       }
+    }
+
+    public FaucetFluid getDefaultInstance() {
+      return this.defaultInstance;
     }
   }
 }

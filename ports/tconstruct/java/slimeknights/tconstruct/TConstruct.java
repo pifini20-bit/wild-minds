@@ -1,19 +1,10 @@
 package slimeknights.tconstruct;
 
-import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import com.wildminds.port.neoforged.api.distmarker.Dist;
 import com.wildminds.port.neoforged.neoforge.common.NeoForge;
-import com.wildminds.port.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
-import com.wildminds.port.neoforged.neoforge.data.event.GatherDataEvent;
 import com.wildminds.port.neoforged.bus.api.IEventBus;
 import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
 import com.wildminds.port.neoforged.fml.ModList;
@@ -23,28 +14,10 @@ import com.wildminds.port.neoforged.fml.common.EventBusSubscriber;
 import com.wildminds.port.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import slimeknights.mantle.registration.RegistrationHelper;
 import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.common.TinkerModule;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.config.Config;
-import slimeknights.tconstruct.common.data.AdvancementsProvider;
-import slimeknights.tconstruct.common.data.advancement.FunctionProvider;
-import slimeknights.tconstruct.common.data.ConfigurationDataProvider;
-import slimeknights.tconstruct.common.data.DamageTypeProvider;
-import slimeknights.tconstruct.common.data.loot.GlobalLootModifiersProvider;
-import slimeknights.tconstruct.common.data.loot.LootTableInjectionProvider;
-import slimeknights.tconstruct.common.data.loot.TConstructLootTableProvider;
-import slimeknights.tconstruct.common.data.tags.BiomeTagProvider;
-import slimeknights.tconstruct.common.data.tags.BlockEntityTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.BlockTagProvider;
-import slimeknights.tconstruct.common.data.tags.DamageTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.EnchantmentTagProvider;
-import slimeknights.tconstruct.common.data.tags.EntityTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.FluidTagProvider;
-import slimeknights.tconstruct.common.data.tags.ItemTagProvider;
-import slimeknights.tconstruct.common.data.tags.MenuTypeTagProvider;
-import slimeknights.tconstruct.common.data.tags.PotionTagProvider;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
@@ -63,23 +36,16 @@ import slimeknights.tconstruct.shared.TinkerMaterials;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.tables.TinkerTables;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-import slimeknights.tconstruct.tools.TinkerToolParts;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
 import slimeknights.tconstruct.tools.logic.ToolEvents;
 import slimeknights.tconstruct.tools.logic.ModifierEvents;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
-import slimeknights.tconstruct.tools.data.material.TrimMaterialProvider;
 import slimeknights.tconstruct.world.TinkerStructures;
 import slimeknights.tconstruct.world.TinkerWorld;
-import slimeknights.tconstruct.world.data.WorldgenProvider;
-import slimeknights.tconstruct.plugin.craftingtweaks.CraftingTweaksPlugin;
-import slimeknights.tconstruct.plugin.jsonthings.JsonThingsPlugin;
 
 import java.util.Locale;
 import java.util.Random;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
@@ -144,12 +110,7 @@ public class TConstruct {
       TinkerClient.onConstruct();
     }
 
-    if (ModList.get().isLoaded("craftingtweaks")) {
-      CraftingTweaksPlugin.onConstruct();
-    }
-    if (ModList.get().isLoaded("jsonthings")) {
-      JsonThingsPlugin.onConstruct();
-    }
+    // Wild Minds: the Crafting Tweaks and JSON Things plugins (NeoForge mods) are not ported
 
   }
 
@@ -157,46 +118,6 @@ public class TConstruct {
   static void commonSetup(final FMLCommonSetupEvent event) {
     ToolDefinitionLoader.init();
     StationSlotLayoutLoader.init();
-  }
-
-  @SubscribeEvent
-  static void gatherData(final GatherDataEvent.Server event) {
-    DataGenerator generator = event.getGenerator();
-    PackOutput packOutput = generator.getPackOutput();
-    CompletableFuture<Provider> lookupProvider = event.getLookupProvider();
-    boolean server = true;
-
-    // its sometimes cleaner to splitup different registry sets to their own classes, combine them here into a single provider
-    RegistrySetBuilder registrySetBuilder = new RegistrySetBuilder();
-    DamageTypeProvider.register(registrySetBuilder);
-    WorldgenProvider.register(registrySetBuilder);
-    TrimMaterialProvider.register(registrySetBuilder);
-    DatapackBuiltinEntriesProvider datapackRegistryProvider = new DatapackBuiltinEntriesProvider(packOutput, lookupProvider, registrySetBuilder, Set.of(MOD_ID));
-    generator.addProvider(server, datapackRegistryProvider);
-
-    // tags
-    BlockTagProvider blockTags = new BlockTagProvider(packOutput, lookupProvider);
-    generator.addProvider(server, blockTags);
-    generator.addProvider(server, new ItemTagProvider(packOutput, lookupProvider, blockTags.contentsGetter()));
-    generator.addProvider(server, new FluidTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new EntityTypeTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new BlockEntityTypeTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new BiomeTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new EnchantmentTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new MenuTypeTagProvider(packOutput, lookupProvider));
-    // parity/rei: official creative tab tag for recipe viewers
-    generator.addProvider(server, new slimeknights.tconstruct.common.data.tags.CreativeTabTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new PotionTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new slimeknights.tconstruct.common.data.tags.InstrumentTagProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new DamageTypeTagProvider(packOutput, datapackRegistryProvider.getRegistryProvider()));
-
-    // other datagen
-    generator.addProvider(server, new TConstructLootTableProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new AdvancementsProvider(packOutput));
-    generator.addProvider(server, new FunctionProvider(packOutput));
-    generator.addProvider(server, new GlobalLootModifiersProvider(packOutput, lookupProvider));
-    generator.addProvider(server, new LootTableInjectionProvider(packOutput));
-    generator.addProvider(server, new ConfigurationDataProvider(packOutput));
   }
 
   /* Utils */

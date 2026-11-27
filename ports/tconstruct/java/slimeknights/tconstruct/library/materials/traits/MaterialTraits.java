@@ -2,15 +2,11 @@ package slimeknights.tconstruct.library.materials.traits;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import slimeknights.tconstruct.library.materials.json.MaterialTraitsJson;
 import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
-
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashMap;
@@ -21,12 +17,9 @@ import java.util.Map.Entry;
 /**
  * Data object holding a list of traits and a map of stat type to trait
  */
-@AllArgsConstructor
 public class MaterialTraits {
-  @Getter
   private final List<ModifierEntry> defaultTraits;
-  @Getter(AccessLevel.PROTECTED)
-  private final Map<MaterialStatsId,List<ModifierEntry>> traitsPerStats;
+  private final Map<MaterialStatsId, List<ModifierEntry>> traitsPerStats;
 
   /**
    * Checks if the stats ID has unique traits
@@ -54,7 +47,7 @@ public class MaterialTraits {
     writeTraitList(buffer, defaultTraits);
     // write map of traits
     buffer.writeVarInt(traitsPerStats.size());
-    for (Entry<MaterialStatsId,List<ModifierEntry>> entry : traitsPerStats.entrySet()) {
+    for (Entry<MaterialStatsId, List<ModifierEntry>> entry : traitsPerStats.entrySet()) {
       buffer.writeIdentifier(entry.getKey().getId());
       writeTraitList(buffer, entry.getValue());
     }
@@ -68,7 +61,7 @@ public class MaterialTraits {
   public static MaterialTraits read(RegistryFriendlyByteBuf buffer) {
     List<ModifierEntry> defaultTraits = readTraitList(buffer);
     int statTypeCount = buffer.readVarInt();
-    Map<MaterialStatsId,List<ModifierEntry>> statsTraits = new HashMap<>(statTypeCount);
+    Map<MaterialStatsId, List<ModifierEntry>> statsTraits = new HashMap<>(statTypeCount);
     for (int i = 0; i < statTypeCount; i++) {
       MaterialStatsId statsId = new MaterialStatsId(buffer.readIdentifier());
       List<ModifierEntry> traitsList = readTraitList(buffer);
@@ -103,12 +96,13 @@ public class MaterialTraits {
     }
   }
 
-  /** Builder for use in deserializing and datagen */
+
+  /**
+   * Builder for use in deserializing and datagen
+   */
   public static class Builder {
-    @Getter
     private List<ModifierEntry> defaultTraits = null;
-    @Getter(AccessLevel.PROTECTED)
-    private final Map<MaterialStatsId,List<ModifierEntry>> traitsPerStats = new HashMap<>();
+    private final Map<MaterialStatsId, List<ModifierEntry>> traitsPerStats = new HashMap<>();
 
     /**
      * Sets the default traits
@@ -134,15 +128,17 @@ public class MaterialTraits {
       }
     }
 
-    /** @deprecated use {@link slimeknights.tconstruct.library.data.material.AbstractMaterialTraitDataProvider.MaterialTraitsBuilder} */
+    /**
+     * @deprecated use {@link slimeknights.tconstruct.library.data.material.AbstractMaterialTraitDataProvider.MaterialTraitsBuilder}
+     */
     @Deprecated(forRemoval = true)
     public MaterialTraitsJson serialize() {
       // need to adjust the map to the right generics
       // also suppress the map if no stat types were defined
-      Map<Identifier,List<ModifierEntry>> newMap = null;
+      Map<Identifier, List<ModifierEntry>> newMap = null;
       if (!traitsPerStats.isEmpty()) {
         newMap = new HashMap<>(traitsPerStats.size());
-        for (Entry<MaterialStatsId,List<ModifierEntry>> entry : traitsPerStats.entrySet()) {
+        for (Entry<MaterialStatsId, List<ModifierEntry>> entry : traitsPerStats.entrySet()) {
           newMap.put(entry.getKey().getId(), entry.getValue());
         }
       }
@@ -154,19 +150,19 @@ public class MaterialTraits {
      * @param  fallbacks Map of stat type fallbacks
      * @return  Material traits
      */
-    public MaterialTraits build(Map<MaterialStatsId,MaterialStatsId> fallbacks) {
+    public MaterialTraits build(Map<MaterialStatsId, MaterialStatsId> fallbacks) {
       List<ModifierEntry> defaultTraits = this.defaultTraits;
       if (defaultTraits == null || defaultTraits.isEmpty()) {
         defaultTraits = Collections.emptyList();
       }
-      Map<MaterialStatsId,List<ModifierEntry>> traitsPerStats;
+      Map<MaterialStatsId, List<ModifierEntry>> traitsPerStats;
       if (this.traitsPerStats.isEmpty()) {
         traitsPerStats = Collections.emptyMap();
       } else {
         // add in fallbacks now so no hit to lookup times
-        ImmutableMap.Builder<MaterialStatsId,List<ModifierEntry>> builder = ImmutableMap.builder();
+        ImmutableMap.Builder<MaterialStatsId, List<ModifierEntry>> builder = ImmutableMap.builder();
         builder.putAll(this.traitsPerStats);
-        for (Entry<MaterialStatsId,MaterialStatsId> fallback : fallbacks.entrySet()) {
+        for (Entry<MaterialStatsId, MaterialStatsId> fallback : fallbacks.entrySet()) {
           MaterialStatsId statType = fallback.getKey();
           if (!this.traitsPerStats.containsKey(statType)) {
             List<ModifierEntry> fallbackTraits = this.traitsPerStats.get(fallback.getValue());
@@ -179,5 +175,26 @@ public class MaterialTraits {
       }
       return new MaterialTraits(defaultTraits, traitsPerStats);
     }
+
+    public List<ModifierEntry> getDefaultTraits() {
+      return this.defaultTraits;
+    }
+
+    protected Map<MaterialStatsId, List<ModifierEntry>> getTraitsPerStats() {
+      return this.traitsPerStats;
+    }
+  }
+
+  public MaterialTraits(final List<ModifierEntry> defaultTraits, final Map<MaterialStatsId, List<ModifierEntry>> traitsPerStats) {
+    this.defaultTraits = defaultTraits;
+    this.traitsPerStats = traitsPerStats;
+  }
+
+  public List<ModifierEntry> getDefaultTraits() {
+    return this.defaultTraits;
+  }
+
+  protected Map<MaterialStatsId, List<ModifierEntry>> getTraitsPerStats() {
+    return this.traitsPerStats;
   }
 }

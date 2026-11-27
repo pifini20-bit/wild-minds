@@ -1,6 +1,5 @@
 package slimeknights.mantle.block.entity;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
@@ -12,9 +11,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import com.wildminds.port.neoforged.neoforge.model.data.ModelData;
 import slimeknights.mantle.block.RetexturedBlock;
 import slimeknights.mantle.util.RetexturedHelper;
-
 import javax.annotation.Nonnull;
-
 import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
 
 /**
@@ -22,8 +19,8 @@ import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
  */
 public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements IRetexturedBlockEntity {
   @Nonnull
-  @Getter
   private Block texture = Blocks.AIR;
+
   public DefaultRetexturedBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
     super(type, pos, state);
   }
@@ -78,5 +75,10 @@ public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements I
     if (texture != Blocks.AIR) {
       output.putString(TAG_TEXTURE, getTextureName());
     }
+  }
+
+  @Nonnull
+  public Block getTexture() {
+    return this.texture;
   }
 }

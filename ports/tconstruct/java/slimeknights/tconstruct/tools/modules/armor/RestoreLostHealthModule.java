@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.modules.armor;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -34,7 +32,6 @@ import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -50,15 +47,7 @@ import java.util.List;
  */
 public record RestoreLostHealthModule(LevelingValue percent, LevelingInt effectLevel, LevelingInt durabilityUsage, LevelingValue chance, IJsonPredicate<LivingEntity> attacker, IJsonPredicate<LivingEntity> defender, ModifierCondition<IToolStackView> condition) implements ModifierModule, ModifyDamageModifierHook, TooltipModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<RestoreLostHealthModule>defaultHooks(ModifierHooks.MODIFY_DAMAGE, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<RestoreLostHealthModule> LOADER = RecordLoadable.create(
-    LevelingValue.LOADABLE.requiredField("percentage", RestoreLostHealthModule::percent),
-    LevelingInt.LOADABLE.requiredField("effect_level", RestoreLostHealthModule::effectLevel),
-    LevelingInt.LOADABLE.requiredField("durability_usage", RestoreLostHealthModule::durabilityUsage),
-    LevelingValue.LOADABLE.requiredField("chance", RestoreLostHealthModule::chance),
-    LivingEntityPredicate.LOADER.defaultField("attacker", RestoreLostHealthModule::attacker),
-    LivingEntityPredicate.LOADER.defaultField("defender", RestoreLostHealthModule::defender),
-    ModifierCondition.TOOL_FIELD,
-    RestoreLostHealthModule::new);
+  public static final RecordLoadable<RestoreLostHealthModule> LOADER = RecordLoadable.create(LevelingValue.LOADABLE.requiredField("percentage", RestoreLostHealthModule::percent), LevelingInt.LOADABLE.requiredField("effect_level", RestoreLostHealthModule::effectLevel), LevelingInt.LOADABLE.requiredField("durability_usage", RestoreLostHealthModule::durabilityUsage), LevelingValue.LOADABLE.requiredField("chance", RestoreLostHealthModule::chance), LivingEntityPredicate.LOADER.defaultField("attacker", RestoreLostHealthModule::attacker), LivingEntityPredicate.LOADER.defaultField("defender", RestoreLostHealthModule::defender), ModifierCondition.TOOL_FIELD, RestoreLostHealthModule::new);
 
   @Override
   public RecordLoadable<? extends ModifierModule> getLoader() {
@@ -85,12 +74,11 @@ public record RestoreLostHealthModule(LevelingValue percent, LevelingInt effectL
       int effectLevel = this.effectLevel.compute(level);
       if (effectLevel > 0 && defender.getRandom().nextFloat() < this.chance.compute(level)) {
         // heals slowly over time
-        int heal = (int)(this.percent.compute(level) * amount);
+        int heal = (int) (this.percent.compute(level) * amount);
         if (heal > 0) {
           // regen restores 1 health every 50 ticks at level 1, restores faster at higher levels
           defender.addEffect(new MobEffectInstance(MobEffects.REGENERATION, heal * (50 >> (effectLevel - 1))));
-          defender.level().playSound(null, defender.getX(), defender.getY(), defender.getZ(), Sounds.NECROTIC_HEAL.getSound(), SoundSource.PLAYERS, 1.0f, 1.0f);
-
+          defender.level().playSound(null, defender.getX(), defender.getY(), defender.getZ(), Sounds.NECROTIC_HEAL.getSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
           // extra damage for running based on level
           int durabilityUsage = this.durabilityUsage.compute(level);
           if (durabilityUsage > 0) {
@@ -113,27 +101,65 @@ public record RestoreLostHealthModule(LevelingValue percent, LevelingInt effectL
     }
   }
 
-
   /* Builder */
-
   public static Builder builder() {
     return new Builder();
   }
 
-  @Setter
-  @Accessors(fluent = true)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<RestoreLostHealthModule> {
     private LevelingInt durabilityUsage = LevelingInt.eachLevel(1);
-    private LevelingValue chance = LevelingValue.flat(0.15f);
+    private LevelingValue chance = LevelingValue.flat(0.15F);
     private LevelingInt effectLevel = LevelingInt.flat(1);
     private IJsonPredicate<LivingEntity> attacker = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> defender = LivingEntityPredicate.ANY;
 
-    private Builder() {}
+    private Builder() {
+    }
 
     @Override
     public RestoreLostHealthModule amount(float flat, float eachLevel) {
       return new RestoreLostHealthModule(new LevelingValue(flat, eachLevel), effectLevel, durabilityUsage, chance, attacker, defender, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public RestoreLostHealthModule.Builder durabilityUsage(final LevelingInt durabilityUsage) {
+      this.durabilityUsage = durabilityUsage;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public RestoreLostHealthModule.Builder chance(final LevelingValue chance) {
+      this.chance = chance;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public RestoreLostHealthModule.Builder effectLevel(final LevelingInt effectLevel) {
+      this.effectLevel = effectLevel;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public RestoreLostHealthModule.Builder attacker(final IJsonPredicate<LivingEntity> attacker) {
+      this.attacker = attacker;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public RestoreLostHealthModule.Builder defender(final IJsonPredicate<LivingEntity> defender) {
+      this.defender = defender;
+      return this;
     }
   }
 }

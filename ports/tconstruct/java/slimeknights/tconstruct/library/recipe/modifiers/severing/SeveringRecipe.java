@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.recipe.modifiers.severing;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -24,30 +22,26 @@ import slimeknights.tconstruct.tools.TinkerModifiers;
 /**
  * Recipe to convert an entity into a head or other item for the severing modifier
  */
-@RequiredArgsConstructor
 public class SeveringRecipe implements ICustomOutputRecipe<IEmptyContainer> {
-  protected static LoadableField<EntityIngredient,SeveringRecipe> ENTITY_FIELD = EntityIngredient.LOADABLE.requiredField("entity", r -> r.ingredient);
-  protected static LoadableField<Float,SeveringRecipe> BASE_CHANCE_FIELD = FloatLoadable.PERCENT.defaultField("per_level_chance", 0.05f, true, r -> r.baseChance);
-  protected static LoadableField<Float,SeveringRecipe> LOOTING_BONUS_FIELD = FloatLoadable.PERCENT.defaultField("looting_bonus", 0.01f, true, r -> r.lootingBonus);
-  /** Loader instance */
-  public static final RecordLoadable<SeveringRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(), ENTITY_FIELD,
-    ItemOutput.Loadable.REQUIRED_STACK.requiredField("result", r -> r.output),
-    BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD,
-    SeveringRecipe::new);
-
-  @Getter
+  protected static LoadableField<EntityIngredient, SeveringRecipe> ENTITY_FIELD = EntityIngredient.LOADABLE.requiredField("entity", r -> r.ingredient);
+  protected static LoadableField<Float, SeveringRecipe> BASE_CHANCE_FIELD = FloatLoadable.PERCENT.defaultField("per_level_chance", 0.05F, true, r -> r.baseChance);
+  protected static LoadableField<Float, SeveringRecipe> LOOTING_BONUS_FIELD = FloatLoadable.PERCENT.defaultField("looting_bonus", 0.01F, true, r -> r.lootingBonus);
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<SeveringRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), ENTITY_FIELD, ItemOutput.Loadable.REQUIRED_STACK.requiredField("result", r -> r.output), BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, SeveringRecipe::new);
   private final Identifier id;
-  @Getter
   protected final EntityIngredient ingredient;
   protected final ItemOutput output;
   protected final float baseChance;
   protected final float lootingBonus;
 
-  /** @deprecated use {@link #SeveringRecipe(Identifier, EntityIngredient, ItemOutput, float, float)} */
+  /**
+   * @deprecated use {@link #SeveringRecipe(Identifier, EntityIngredient, ItemOutput, float, float)}
+   */
   @Deprecated(forRemoval = true)
   public SeveringRecipe(Identifier id, EntityIngredient ingredient, ItemOutput output) {
-    this(id, ingredient, output, 0.05f, 0.01f);
+    this(id, ingredient, output, 0.05F, 0.01F);
   }
 
   /**
@@ -59,7 +53,9 @@ public class SeveringRecipe implements ICustomOutputRecipe<IEmptyContainer> {
     return ingredient.test(type);
   }
 
-  /** Gets the chance of this recipe. */
+  /**
+   * Gets the chance of this recipe.
+   */
   public float getChance(float level, float looting) {
     return level * (baseChance + lootingBonus * looting);
   }
@@ -91,10 +87,28 @@ public class SeveringRecipe implements ICustomOutputRecipe<IEmptyContainer> {
     return TinkerRecipeTypes.SEVERING.get();
   }
 
-  /** @deprecated use {@link #matches(EntityType)}*/
+  /**
+   * @deprecated use {@link #matches(EntityType)}
+   */
   @Deprecated
   @Override
   public boolean matches(IEmptyContainer inv, Level worldIn) {
     return false;
+  }
+
+  public SeveringRecipe(final Identifier id, final EntityIngredient ingredient, final ItemOutput output, final float baseChance, final float lootingBonus) {
+    this.id = id;
+    this.ingredient = ingredient;
+    this.output = output;
+    this.baseChance = baseChance;
+    this.lootingBonus = lootingBonus;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public EntityIngredient getIngredient() {
+    return this.ingredient;
   }
 }

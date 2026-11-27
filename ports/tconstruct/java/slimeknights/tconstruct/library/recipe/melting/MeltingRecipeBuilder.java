@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -12,19 +10,16 @@ import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.tconstruct.library.recipe.melting.IMeltingContainer.OreRateType;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
-
 import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getTemperature;
 
 /**
  * Builder for a recipe that melts an ingredient into a fuel
  */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class MeltingRecipeBuilder extends AbstractRecipeBuilder<MeltingRecipeBuilder> {
   private final Ingredient input;
   private final FluidOutput output;
@@ -207,5 +202,12 @@ public class MeltingRecipeBuilder extends AbstractRecipeBuilder<MeltingRecipeBui
     } else {
       consumer.accept(key, new MeltingRecipe(id, group, input, output, temperature, time, byproducts), advancement);
     }
+  }
+
+  private MeltingRecipeBuilder(final Ingredient input, final FluidOutput output, final int temperature, final int time) {
+    this.input = input;
+    this.output = output;
+    this.temperature = temperature;
+    this.time = time;
   }
 }

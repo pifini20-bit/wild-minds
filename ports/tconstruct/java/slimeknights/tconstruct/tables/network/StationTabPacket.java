@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.network;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -18,13 +17,9 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.tables.block.ITabbedBlock;
 
-@RequiredArgsConstructor
 public class StationTabPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<StationTabPacket> TYPE = new Type<>(TConstruct.getResource("station_tab"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, StationTabPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    StationTabPacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, StationTabPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), StationTabPacket::new);
   private final BlockPos pos;
 
   public StationTabPacket(RegistryFriendlyByteBuf buffer) {
@@ -49,7 +44,6 @@ public class StationTabPacket implements IThreadsafePacket, CustomPacketPayload 
       if (!heldStack.isEmpty()) {
         sender.containerMenu.setCarried(ItemStack.EMPTY);
       }
-
       Level world = sender.level();
       if (!world.hasChunkAt(pos)) {
         return;
@@ -63,11 +57,14 @@ public class StationTabPacket implements IThreadsafePacket, CustomPacketPayload 
           sender.openMenu(provider, pos);
         }
       }
-
       if (!heldStack.isEmpty()) {
         sender.containerMenu.setCarried(heldStack);
         TinkerNetwork.getInstance().sendVanillaPacket(sender, new ClientboundContainerSetSlotPacket(-1, -1, -1, heldStack));
       }
     }
+  }
+
+  public StationTabPacket(final BlockPos pos) {
+    this.pos = pos;
   }
 }

@@ -98,10 +98,15 @@ public enum LootTableInjector implements IEarlyReloadListener {
     Map<Identifier,LootTableInjection.Builder> builders = new HashMap<>();
     AtomicInteger loaded = new AtomicInteger();
     String folder = "/" + FOLDER + "/";
-    ModList.get().forEachModFile(modFile -> modFile.getContents().visitContent("data", (path, resource) -> {
-      String normalized = path.replace('\\', '/');
+    // Wild Minds: the ported mods' data is in the Wild Minds jar (Fabric mod container roots), not NeoForge mod files
+    for (java.nio.file.Path root : net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("wildminds").orElseThrow().getRootPaths()) {
+     java.nio.file.Path data = root.resolve("data");
+     if (!java.nio.file.Files.isDirectory(data)) continue;
+     try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(data)) {
+      for (java.nio.file.Path file : (Iterable<java.nio.file.Path>) files::iterator) {
+      String normalized = root.relativize(file).toString().replace('\\', '/');
       if (normalized.endsWith(".json") && normalized.contains(folder)) {
-        try (Reader reader = new InputStreamReader(modFile.getContents().openFile(path), StandardCharsets.UTF_8)) {
+        try (Reader reader = java.nio.file.Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
           JsonObject json = GsonHelper.fromJson(JsonHelper.DEFAULT_GSON, reader, JsonObject.class);
           if (json != null && !json.keySet().isEmpty() && conditionsMatched(json)) {
             LootTableInjection injection = LootTableInjection.LOADABLE.deserialize(json);
@@ -115,7 +120,11 @@ public enum LootTableInjector implements IEarlyReloadListener {
           Mantle.logger.error("Couldn't parse bundled loot injection from {}", normalized, ex);
         }
       }
-    }));
+      }
+     } catch (IOException ex) {
+      Mantle.logger.error("Couldn't scan {} for bundled loot injections", data, ex);
+     }
+    }
 
     if (!builders.isEmpty()) {
       injections = builders.entrySet().stream().map(entry -> entry.getValue().build(entry.getKey()))

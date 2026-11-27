@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.recipe;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -11,11 +10,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
 
-
-/** Builder for tinker station damaging recipes */
-@RequiredArgsConstructor(staticName = "damage")
+/**
+ * Builder for tinker station damaging recipes
+ */
 public class TinkerStationDamagingRecipeBuilder extends AbstractRecipeBuilder<TinkerStationDamagingRecipeBuilder> {
-
   private final Ingredient ingredient;
   private final int damageAmount;
 
@@ -40,5 +38,14 @@ public class TinkerStationDamagingRecipeBuilder extends AbstractRecipeBuilder<Ti
   @Override
   public void save(RecipeOutput consumer, ResourceKey<Recipe<?>> key) {
     save(consumer, key.identifier());
+  }
+
+  private TinkerStationDamagingRecipeBuilder(final Ingredient ingredient, final int damageAmount) {
+    this.ingredient = ingredient;
+    this.damageAmount = damageAmount;
+  }
+
+  public static TinkerStationDamagingRecipeBuilder damage(final Ingredient ingredient, final int damageAmount) {
+    return new TinkerStationDamagingRecipeBuilder(ingredient, damageAmount);
   }
 }

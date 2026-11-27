@@ -2,61 +2,84 @@ package slimeknights.tconstruct.library.modifiers.util;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.primitive.EnumLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** Contexts for showing a modifier in tooltips */
-@Getter
-@RequiredArgsConstructor
+/**
+ * Contexts for showing a modifier in tooltips
+ */
 public enum ModifierTooltip {
-  /** Shows in tooltips on tool items. */
-  TOOL(false),
-  /** Shows in advanced details on a tool in the tinker station or modifier worktable. */
-  TINKER_STATION(false),
-  /** Shows in tooltips on tool part items. */
-  TOOL_PART(true),
-  /** Shows in advanced details for the material in the part builder. */
-  PART_BUILDER(true),
-  /** Shows on book pages covering tool materials. */
+  /**
+   * Shows in tooltips on tool items.
+   */
+  TOOL(false), /**
+   * Shows in advanced details on a tool in the tinker station or modifier worktable.
+   */
+  TINKER_STATION(false), /**
+   * Shows in tooltips on tool part items.
+   */
+  TOOL_PART(true), /**
+   * Shows in advanced details for the material in the part builder.
+   */
+  PART_BUILDER(true), /**
+   * Shows on book pages covering tool materials.
+   */
   BOOK(true);
-
-  /** Loadable instance for JSON contexts */
+  /**
+   * Loadable instance for JSON contexts
+   */
   public static final EnumLoadable<ModifierTooltip> LOADABLE = new EnumLoadable<>(ModifierTooltip.class);
-
-  /** If true, this is a new flag type that did not exist with the old hook. */
+  /**
+   * If true, this is a new flag type that did not exist with the old hook.
+   */
   private final boolean isNew;
 
-  /** Predicate testing for a modifier tooltip. */
-  public record ShowInTooltips(Set<ModifierTooltip> tooltips) implements Predicate<ModifierTooltip> {
-    /** Matches any tooltip context */
-    public static final ShowInTooltips ALWAYS = new ShowInTooltips(EnumSet.allOf(ModifierTooltip.class));
-    /** Never shows in any tooltip context */
-    public static final ShowInTooltips NEVER = new ShowInTooltips(EnumSet.noneOf(ModifierTooltip.class));
 
-    /** Common set for "modifier bundles", which show everywhere that is not on a tool. */
+  /**
+   * Predicate testing for a modifier tooltip.
+   */
+  public record ShowInTooltips(Set<ModifierTooltip> tooltips) implements Predicate<ModifierTooltip> {
+    /**
+     * Matches any tooltip context
+     */
+    public static final ShowInTooltips ALWAYS = new ShowInTooltips(EnumSet.allOf(ModifierTooltip.class));
+    /**
+     * Never shows in any tooltip context
+     */
+    public static final ShowInTooltips NEVER = new ShowInTooltips(EnumSet.noneOf(ModifierTooltip.class));
+    /**
+     * Common set for "modifier bundles", which show everywhere that is not on a tool.
+     */
     public static final ShowInTooltips PARTS_ONLY = match(TOOL_PART, PART_BUILDER, BOOK);
-    /** Common set for modifiers adding slots, shows everywhere except tools. */
+    /**
+     * Common set for modifiers adding slots, shows everywhere except tools.
+     */
     public static final ShowInTooltips BONUS_SLOT = match(TINKER_STATION, TOOL_PART, PART_BUILDER, BOOK);
-    /** Shows on tables and books, but not on items. */
+    /**
+     * Shows on tables and books, but not on items.
+     */
     public static final ShowInTooltips ADVANCED = match(TINKER_STATION, PART_BUILDER, BOOK);
-    
-    /** Loader instance. See {@link TooltipsLoadable} for the proper field. */
+    /**
+     * Loader instance. See {@link TooltipsLoadable} for the proper field.
+     */
     private static final Loadable<ShowInTooltips> LOADABLE = ModifierTooltip.LOADABLE.set(0).flatXmap(ShowInTooltips::match, ShowInTooltips::tooltips);
 
-    /** @apiNote use {@link #match(Set)} */
+    /**
+     * @apiNote use {@link #match(Set)}
+     */
     @Internal
-    public ShowInTooltips {}
+    public ShowInTooltips {
+    }
 
-    /** Creates an instance from the given options */
+    /**
+     * Creates an instance from the given options
+     */
     public static ShowInTooltips match(Set<ModifierTooltip> tooltips) {
       if (tooltips.isEmpty()) {
         return NEVER;
@@ -67,17 +90,23 @@ public enum ModifierTooltip {
       return new ShowInTooltips(tooltips);
     }
 
-    /** Creates an instance from the given options */
+    /**
+     * Creates an instance from the given options
+     */
     public static ShowInTooltips match(ModifierTooltip... tooltips) {
       return match(Set.of(tooltips));
     }
 
-    /** Checks if this always matches */
+    /**
+     * Checks if this always matches
+     */
     public boolean isAlways() {
       return this.tooltips.size() == ALWAYS.tooltips.size();
     }
 
-    /** Checks if this never matches */
+    /**
+     * Checks if this never matches
+     */
     public boolean isNever() {
       return this.tooltips.isEmpty();
     }
@@ -87,19 +116,26 @@ public enum ModifierTooltip {
       return tooltips.contains(tooltip);
     }
 
-    /** Checks if the two instances match the same values */
+    /**
+     * Checks if the two instances match the same values
+     */
     private boolean matches(ShowInTooltips other) {
       return this.tooltips.equals(other.tooltips);
     }
   }
 
-  /** Loadable for {@link ShowInTooltips}, supporting both arbitrary sets and a number of presets. */
+
+  /**
+   * Loadable for {@link ShowInTooltips}, supporting both arbitrary sets and a number of presets.
+   */
   public enum TooltipsLoadable implements Loadable<ShowInTooltips> {
     INSTANCE;
 
-    /** Replaces the object instance with one of many common instances */
+    /**
+     * Replaces the object instance with one of many common instances
+     */
     private static ShowInTooltips deduplicate(ShowInTooltips tooltip) {
-      if (ShowInTooltips.ADVANCED.equals(tooltip))   return ShowInTooltips.ADVANCED;
+      if (ShowInTooltips.ADVANCED.equals(tooltip)) return ShowInTooltips.ADVANCED;
       if (ShowInTooltips.BONUS_SLOT.equals(tooltip)) return ShowInTooltips.BONUS_SLOT;
       if (ShowInTooltips.PARTS_ONLY.equals(tooltip)) return ShowInTooltips.PARTS_ONLY;
       return tooltip;
@@ -110,12 +146,18 @@ public enum ModifierTooltip {
       if (element.isJsonPrimitive()) {
         String value = element.getAsString();
         switch (value) {
-          case "always":     return ShowInTooltips.ALWAYS;
-          case "never":      return ShowInTooltips.NEVER;
-          case "advanced":   return ShowInTooltips.ADVANCED;
-          case "bonus_slot": return ShowInTooltips.BONUS_SLOT;
-          case "parts_only": return ShowInTooltips.PARTS_ONLY;
-        };
+        case "always": 
+          return ShowInTooltips.ALWAYS;
+        case "never": 
+          return ShowInTooltips.NEVER;
+        case "advanced": 
+          return ShowInTooltips.ADVANCED;
+        case "bonus_slot": 
+          return ShowInTooltips.BONUS_SLOT;
+        case "parts_only": 
+          return ShowInTooltips.PARTS_ONLY;
+        }
+        ;
       }
       return deduplicate(ShowInTooltips.LOADABLE.convert(element, key, context));
     }
@@ -140,5 +182,21 @@ public enum ModifierTooltip {
     public void encode(FriendlyByteBuf buffer, ShowInTooltips value) {
       ShowInTooltips.LOADABLE.encode(buffer, value);
     }
+  }
+
+  /**
+   * If true, this is a new flag type that did not exist with the old hook.
+   */
+  public boolean isNew() {
+    return this.isNew;
+  }
+
+  /**
+   * Creates a new {@code ModifierTooltip} instance.
+   *
+   * @param isNew If true, this is a new flag type that did not exist with the old hook.
+   */
+  private ModifierTooltip(final boolean isNew) {
+    this.isNew = isNew;
   }
 }

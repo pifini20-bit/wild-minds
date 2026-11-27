@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -25,7 +23,6 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.stat.FloatToolStat;
 import slimeknights.tconstruct.library.tools.stat.INumericToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -38,16 +35,14 @@ import java.util.List;
  */
 public record ConditionalStatModule(INumericToolStat<?> stat, IJsonPredicate<LivingEntity> holder, ConditionalStatFormula formula, ModifierCondition<IToolStackView> condition) implements ModifierModule, ConditionalStatModifierHook, ConditionalStatTooltip, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ConditionalStatModule>defaultHooks(ModifierHooks.CONDITIONAL_STAT, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<ConditionalStatModule> LOADER = RecordLoadable.create(
-    ToolStats.NUMERIC_LOADER.requiredField("stat", ConditionalStatModule::stat),
-    LivingEntityPredicate.LOADER.defaultField("entity", ConditionalStatModule::holder),
-    ConditionalStatFormula.LOADER.directField(ConditionalStatModule::formula),
-    ModifierCondition.TOOL_FIELD,
-    ConditionalStatModule::new);
+  public static final RecordLoadable<ConditionalStatModule> LOADER = RecordLoadable.create(ToolStats.NUMERIC_LOADER.requiredField("stat", ConditionalStatModule::stat), LivingEntityPredicate.LOADER.defaultField("entity", ConditionalStatModule::holder), ConditionalStatFormula.LOADER.directField(ConditionalStatModule::formula), ModifierCondition.TOOL_FIELD, ConditionalStatModule::new);
 
-  /** @apiNote Internal constructor, use {@link #stat(INumericToolStat)} */
+  /**
+   * @apiNote Internal constructor, use {@link #stat(INumericToolStat)}
+   */
   @Internal
-  public ConditionalStatModule {}
+  public ConditionalStatModule {
+  }
 
   @Override
   public boolean percent() {
@@ -84,19 +79,20 @@ public record ConditionalStatModule(INumericToolStat<?> stat, IJsonPredicate<Liv
     return LOADER;
   }
 
-
   /* Builder */
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder stat(INumericToolStat<?> stat) {
     return new Builder(stat);
   }
 
-  /** Builder class */
-  public static class Builder extends VariableFormula.Builder<Builder,ConditionalStatModule,ConditionalStatVariable> {
+
+  /**
+   * Builder class
+   */
+  public static class Builder extends VariableFormula.Builder<Builder, ConditionalStatModule, ConditionalStatVariable> {
     private final INumericToolStat<?> stat;
-    @Setter
-    @Accessors(fluent = true)
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
 
     private Builder(INumericToolStat<?> stat) {
@@ -107,6 +103,14 @@ public record ConditionalStatModule(INumericToolStat<?> stat, IJsonPredicate<Liv
     @Override
     protected ConditionalStatModule build(ModifierFormula formula) {
       return new ConditionalStatModule(stat, holder, new ConditionalStatFormula(formula, variables, percent), condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ConditionalStatModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
     }
   }
 }

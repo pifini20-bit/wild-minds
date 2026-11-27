@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -19,9 +15,7 @@ import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
-
 import javax.annotation.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +23,6 @@ import java.util.List;
  * Builder for a potion bottle filling recipe. Takes a fluid and optional cast to create an item that copies the fluid NBT
  */
 @SuppressWarnings({"WeakerAccess", "unused", "UnusedReturnValue"})
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCastingRecipeBuilder> {
   private final Item result;
   @Nullable
@@ -37,12 +30,12 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
   private final TypeAwareRecipeSerializer<? extends PotionCastingRecipe> recipeSerializer;
   private Ingredient bottle = AbstractCastingRecipe.EMPTY_INGREDIENT;
   private FluidIngredient fluid = FluidIngredient.EMPTY;
-  @Setter @Accessors(chain = true)
   private int coolingTime = 5;
 
   /* Bottle filling */
-
-  /** Creates a new casting recipe for a bottle */
+  /**
+   * Creates a new casting recipe for a bottle
+   */
   public static PotionCastingRecipeBuilder castingRecipe(ItemLike result, TypeAwareRecipeSerializer<PotionCastingRecipe> serializer) {
     return new PotionCastingRecipeBuilder(result.asItem(), null, serializer);
   }
@@ -65,10 +58,10 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
     return castingRecipe(result, TinkerSmeltery.typeAware(TinkerRecipeTypes.CASTING_TABLE, TinkerSmeltery.tablePotionRecipeSerializer));
   }
 
-
   /* Modifier casting */
-
-  /** Creates a new casting recipe for a bottle */
+  /**
+   * Creates a new casting recipe for a bottle
+   */
   public static PotionCastingRecipeBuilder tippingRecipe(ModifierId modifier, TypeAwareRecipeSerializer<? extends PotionCastingRecipe> serializer) {
     return new PotionCastingRecipeBuilder(Items.AIR, modifier, serializer);
   }
@@ -109,9 +102,7 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
     return tippingRecipe(modifier, TinkerSmeltery.typeAware(TinkerRecipeTypes.CASTING_TABLE, TinkerSmeltery.tableTipClearingRecipeSerializer));
   }
 
-
   /* Fluids */
-
   /**
    * Sets the fluid for this recipe
    * @param tagIn   Tag<Fluid> instance
@@ -135,8 +126,8 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
   private static Ingredient tagIngredient(TagKey<Item> tag) {
     return slimeknights.tconstruct.library.recipe.ingredient.LegacyIngredientType.ofTag(tag);
   }
-  /* Cast */
 
+  /* Cast */
   /**
    * Sets the cast from a tag, bottles are always consumed
    * @param tagIn     Cast tag
@@ -193,5 +184,19 @@ public class PotionCastingRecipeBuilder extends AbstractRecipeBuilder<PotionCast
     } else {
       consumer.accept(key, new PotionCastingRecipe(recipeSerializer, id, group, bottle, fluid, result, coolingTime), advancement);
     }
+  }
+
+  private PotionCastingRecipeBuilder(final Item result, @Nullable final ModifierId modifier, final TypeAwareRecipeSerializer<? extends PotionCastingRecipe> recipeSerializer) {
+    this.result = result;
+    this.modifier = modifier;
+    this.recipeSerializer = recipeSerializer;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public PotionCastingRecipeBuilder setCoolingTime(final int coolingTime) {
+    this.coolingTime = coolingTime;
+    return this;
   }
 }

@@ -3,11 +3,7 @@ package slimeknights.tconstruct.library.client.modifiers;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -20,10 +16,8 @@ import slimeknights.mantle.util.JsonHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.config.Config;
 import slimeknights.tconstruct.library.client.model.DynamicTextureLoader;
-
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.client.modifiers.model.ModifierModel;
-
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.Collections;
@@ -39,23 +33,29 @@ import java.util.function.Predicate;
  * Class handling the loading of modifier models.
  * @deprecated use {@link ModifierModelMapManager}
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
-@Log4j2
 @Deprecated
 public class ModifierModelManager implements IEarlySafeManagerReloadListener {
-  /** Modifier file to load, has merging behavior but forge prevents multiple mods from loading the same file */
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(ModifierModelManager.class);
+  /**
+   * Modifier file to load, has merging behavior but forge prevents multiple mods from loading the same file
+   */
   private static final String VISIBLE_MODIFIERS = "tinkering/modifiers.json";
-  /** Instance of this manager */
+  /**
+   * Instance of this manager
+   */
   public static final ModifierModelManager INSTANCE = new ModifierModelManager();
-
-  /** If true, the registration event has been fired */
+  /**
+   * If true, the registration event has been fired
+   */
   private static boolean eventFired = false;
-
-  /** Model overrides, if not in this map the default is used */
-  private static final Map<Identifier,IUnbakedModifierModel> MODIFIER_MODEL_OPTIONS = new HashMap<>();
-
-  /** Map of models for each modifier */
-  private static Map<ModifierId,IUnbakedModifierModel> modifierModels = Collections.emptyMap();
+  /**
+   * Model overrides, if not in this map the default is used
+   */
+  private static final Map<Identifier, IUnbakedModifierModel> MODIFIER_MODEL_OPTIONS = new HashMap<>();
+  /**
+   * Map of models for each modifier
+   */
+  private static Map<ModifierId, IUnbakedModifierModel> modifierModels = Collections.emptyMap();
 
   /**
    * Initializes this manager, registering it with the resource manager
@@ -96,17 +96,15 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
       TConstruct.MOD_EVENT_BUS.post(new ModifierModelRegistrationEvent());
       eventFired = true;
     }
-
     // start building the model map
-    Map<ModifierId,IUnbakedModifierModel> models = new HashMap<>();
-
+    Map<ModifierId, IUnbakedModifierModel> models = new HashMap<>();
     // get a list of files from all namespaces
     List<JsonObject> jsonFiles = JsonHelper.getFileInAllDomainsAndPacks(manager, VISIBLE_MODIFIERS, null);
     // first object is bottom most pack, so upper resource packs will replace it
     for (int i = jsonFiles.size() - 1; i >= 0; i--) {
       JsonObject json = jsonFiles.get(i);
       // right now just do simply key value pairs
-      for (Entry<String,JsonElement> entry : json.entrySet()) {
+      for (Entry<String, JsonElement> entry : json.entrySet()) {
         // get a valid name
         String key = entry.getKey();
         ModifierId name = ModifierId.tryParse(key);
@@ -119,16 +117,18 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
             JsonElement element = entry.getValue();
             if (element.isJsonNull()) {
               models.remove(name);
-              // object means we configure the unbaked model
-            } else if (element.isJsonObject()) {
+            } else 
+            // object means we configure the unbaked model
+            if (element.isJsonObject()) {
               JsonObject object = element.getAsJsonObject();
               IUnbakedModifierModel model = getLoader(key, GsonHelper.getAsString(object, "type"));
               // configure the model with the given JSON data
               if (model != null) {
                 models.put(name, model.configure(object));
               }
-              // primitive means a string loader name
-            } else if (element.isJsonPrimitive()) {
+            } else 
+            // primitive means a string loader name
+            if (element.isJsonPrimitive()) {
               IUnbakedModifierModel model = getLoader(key, element.getAsString());
               if (model != null) {
                 models.put(name, model);
@@ -168,7 +168,6 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
     if (modifierModels.isEmpty()) {
       return null;
     }
-
     // try the non-logging ones first
     for (Identifier root : modifierRoots) {
       Material texture = getModifierTexture(root, modifier, suffix);
@@ -187,7 +186,7 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
    * @param largeModifierRoots  List of modifier roots for large tools, null if the tool is not large
    * @return  Map of models
    */
-  public static Map<ModifierId,IBakedModifierModel> getModelsForTool(Function<Material,TextureAtlasSprite> spriteGetter, List<Identifier> smallModifierRoots, List<Identifier> largeModifierRoots) {
+  public static Map<ModifierId, IBakedModifierModel> getModelsForTool(Function<Material, TextureAtlasSprite> spriteGetter, List<Identifier> smallModifierRoots, List<Identifier> largeModifierRoots) {
     return getModelsForTool(spriteGetter, smallModifierRoots, largeModifierRoots, Set.of(), Set.of());
   }
 
@@ -200,37 +199,34 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
    * @param blacklist          Models in this blacklist are skipped when parsing. Used to suppress problematic models in legacy parsing.
    * @return Map of models
    */
-  public static Map<ModifierId,IBakedModifierModel> getModelsForTool(Function<Material,TextureAtlasSprite> spriteGetter, List<Identifier> smallModifierRoots, List<Identifier> largeModifierRoots, Collection<ModifierId> skip, Set<IUnbakedModifierModel> blacklist) {
+  public static Map<ModifierId, IBakedModifierModel> getModelsForTool(Function<Material, TextureAtlasSprite> spriteGetter, List<Identifier> smallModifierRoots, List<Identifier> largeModifierRoots, Collection<ModifierId> skip, Set<IUnbakedModifierModel> blacklist) {
     // if we have no modifier models, or both lists of modifier roots are empty, nothing to do
     if (modifierModels.isEmpty() || (smallModifierRoots.isEmpty() && largeModifierRoots.isEmpty())) {
       return Collections.emptyMap();
     }
-
     // start building the map
-    ImmutableMap.Builder<ModifierId,IBakedModifierModel> modelMap = ImmutableMap.builder();
-
+    ImmutableMap.Builder<ModifierId, IBakedModifierModel> modelMap = ImmutableMap.builder();
     // create two texture adders, so we only log on the final option if missing
     Predicate<Material> validator = DynamicTextureLoader.getTextureValidator(spriteGetter, Config.CLIENT.logMissingModifierTextures.get());
-
     // load each modifier
     for (Entry<ModifierId, IUnbakedModifierModel> entry : modifierModels.entrySet()) {
       ModifierId id = entry.getKey();
       IUnbakedModifierModel model = entry.getValue();
       if (!skip.contains(id) && !blacklist.contains(model)) {
-        IBakedModifierModel toolModel = model.forTool(
-          name -> getTexture(smallModifierRoots, validator, id.getId(), name),
-          name -> getTexture(largeModifierRoots, validator, id.getId(), name));
+        IBakedModifierModel toolModel = model.forTool(name -> getTexture(smallModifierRoots, validator, id.getId(), name), name -> getTexture(largeModifierRoots, validator, id.getId(), name));
         if (toolModel != null) {
           modelMap.put(id, toolModel);
         }
       }
     }
-
     // finished loading
     return modelMap.build();
   }
 
-  /** Event fired when its time to register models */
+
+  /**
+   * Event fired when its time to register models
+   */
   public static class ModifierModelRegistrationEvent extends Event implements IModBusEvent {
     /**
      * Register a unbaked model that modifiers can use
@@ -241,5 +237,7 @@ public class ModifierModelManager implements IEarlySafeManagerReloadListener {
       MODIFIER_MODEL_OPTIONS.put(name, model);
     }
   }
-}
 
+  private ModifierModelManager() {
+  }
+}

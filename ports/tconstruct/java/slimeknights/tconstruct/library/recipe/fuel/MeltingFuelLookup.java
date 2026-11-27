@@ -1,14 +1,11 @@
 package slimeknights.tconstruct.library.recipe.fuel;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator.DuelSidedListener;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,23 +16,32 @@ import java.util.function.Function;
 /**
  * Class handling a recipe cache for fuel recipes, since any given entity type has one recipe
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MeltingFuelLookup {
   /**
    * Every JSON fuel is constructed with this id. {@link net.minecraft.world.item.crafting.RecipeManager}
    * no longer passes the recipe key into the codec, so the id cannot tell blaze apart from lava or solid fuel.
    */
   private static final Identifier FALLBACK_ID = Identifier.fromNamespaceAndPath("mantle", "loadable_recipe");
-  /** Dummy fuel instance sine caches don't support caching null */
+  /**
+   * Dummy fuel instance sine caches don't support caching null
+   */
   private static final MeltingFuel EMPTY = new MeltingFuel(Identifier.parse("missingno"), FluidIngredient.EMPTY, 0, 0, 0);
-  /** Temperature for solid fuels in the heater */
+  /**
+   * Temperature for solid fuels in the heater
+   */
   private static MeltingFuel SOLID = EMPTY;
-  /** List of all recipes */
+  /**
+   * List of all recipes
+   */
   private static final List<MeltingFuel> RECIPES = new ArrayList<>();
-  /** Mapping from fluid to fuel */
-  private static final Map<Fluid,MeltingFuel> CACHE = new HashMap<>();
-  /** Logic to fill the cache */
-  private static final Function<Fluid,MeltingFuel> LOOKUP = fluid -> {
+  /**
+   * Mapping from fluid to fuel
+   */
+  private static final Map<Fluid, MeltingFuel> CACHE = new HashMap<>();
+  /**
+   * Logic to fill the cache
+   */
+  private static final Function<Fluid, MeltingFuel> LOOKUP = fluid -> {
     for (MeltingFuel recipe : RECIPES) {
       if (recipe.matches(fluid)) {
         return recipe;
@@ -43,7 +49,9 @@ public class MeltingFuelLookup {
     }
     return EMPTY;
   };
-  /** Listener to check when recipes reload */
+  /**
+   * Listener to check when recipes reload
+   */
   private static final DuelSidedListener LISTENER = RecipeCacheInvalidator.addDuelSidedListener(() -> {
     SOLID = EMPTY;
     RECIPES.clear();
@@ -98,17 +106,23 @@ public class MeltingFuelLookup {
     }
   }
 
-  /** Liquid fuels currently registered. Solid fuel is not included. */
+  /**
+   * Liquid fuels currently registered. Solid fuel is not included.
+   */
   public static List<MeltingFuel> getAll() {
     return List.copyOf(RECIPES);
   }
 
-  /** Checks if the given fluid is a fuel */
+  /**
+   * Checks if the given fluid is a fuel
+   */
   public static boolean isFuel(Fluid fluid) {
     return CACHE.computeIfAbsent(fluid, LOOKUP) != EMPTY;
   }
 
-  /** Gets the properties for solid fuel */
+  /**
+   * Gets the properties for solid fuel
+   */
   public static MeltingFuel getSolid() {
     return SOLID;
   }
@@ -125,5 +139,8 @@ public class MeltingFuelLookup {
       return null;
     }
     return recipe;
+  }
+
+  private MeltingFuelLookup() {
   }
 }

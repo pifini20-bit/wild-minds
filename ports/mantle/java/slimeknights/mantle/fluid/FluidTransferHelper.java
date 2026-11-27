@@ -1,7 +1,5 @@
 package slimeknights.mantle.fluid;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -43,21 +41,20 @@ import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirection;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
-
 import javax.annotation.Nullable;
-
 import static slimeknights.mantle.util.TranslationHelper.COMMA_FORMAT;
 
 /**
  * Alternative to {@link com.wildminds.port.neoforged.neoforge.fluids.FluidUtil} since no one has time to make the forge util not a buggy mess
  */
 @SuppressWarnings("unused")
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class FluidTransferHelper {
   private static final String KEY_FILLED = Mantle.makeDescriptionId("block", "tank.filled");
   private static final String KEY_DRAINED = Mantle.makeDescriptionId("block", "tank.drained");
 
-  /** Gets the given sound from the fluid */
+  /**
+   * Gets the given sound from the fluid
+   */
   public static SoundEvent getSound(FluidStack fluid, SoundAction action, SoundEvent fallback) {
     SoundEvent event = fluid.getFluid().getFluidType().getSound(fluid, action);
     if (event == null) {
@@ -66,12 +63,16 @@ public class FluidTransferHelper {
     return event;
   }
 
-  /** Gets the empty sound for a fluid */
+  /**
+   * Gets the empty sound for a fluid
+   */
   public static SoundEvent getEmptySound(FluidStack fluid) {
     return getSound(fluid, SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
   }
 
-  /** Gets the fill sound for a fluid */
+  /**
+   * Gets the fill sound for a fluid
+   */
   public static SoundEvent getFillSound(FluidStack fluid) {
     return getSound(fluid, SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL);
   }
@@ -125,7 +126,10 @@ public class FluidTransferHelper {
     return FluidStack.EMPTY;
   }
 
-  /** Adapts NeoForge 26 transfer handlers to Mantle's legacy fluid helper API. */
+
+  /**
+   * Adapts NeoForge 26 transfer handlers to Mantle's legacy fluid helper API.
+   */
   private record ResourceFluidHandler(ResourceHandler<FluidResource> handler) implements IFluidHandler {
     @Override
     public int getTanks() {
@@ -208,7 +212,9 @@ public class FluidTransferHelper {
     return handler == null ? null : new FluidResourceHandlerItemAdapter(handler, access);
   }
 
-  /** Gets how much fluid can be drained from an item fluid handler. */
+  /**
+   * Gets how much fluid can be drained from an item fluid handler.
+   */
   private static int getDrainableAmount(IFluidHandlerItem handler) {
     int amount = 0;
     for (int i = 0; i < handler.getTanks(); i++) {
@@ -217,7 +223,9 @@ public class FluidTransferHelper {
     return amount;
   }
 
-  /** Gets how much of the given fluid can fit in an item fluid handler. */
+  /**
+   * Gets how much of the given fluid can fit in an item fluid handler.
+   */
   private static int getFillableAmount(IFluidHandlerItem handler, FluidStack fluid) {
     if (fluid.isEmpty()) {
       return 0;
@@ -234,7 +242,9 @@ public class FluidTransferHelper {
     return amount;
   }
 
-  /** Transfers fluid from a tank into an item, capped to the item's free space. */
+  /**
+   * Transfers fluid from a tank into an item, capped to the item's free space.
+   */
   private static FluidStack tryFillItem(IFluidHandler teHandler, IFluidHandlerItem itemHandler) {
     FluidStack available = teHandler.drain(Integer.MAX_VALUE, FluidAction.SIMULATE);
     int fillable = getFillableAmount(itemHandler, available);
@@ -244,7 +254,9 @@ public class FluidTransferHelper {
     return tryTransfer(teHandler, itemHandler, available.copyWithAmount(Math.min(available.getAmount(), fillable)));
   }
 
-  /** Transfers fluid from an item into a tank, capped to the fluid actually stored in the item. */
+  /**
+   * Transfers fluid from an item into a tank, capped to the fluid actually stored in the item.
+   */
   private static FluidStack tryEmptyItem(IFluidHandlerItem itemHandler, IFluidHandler teHandler) {
     int drainable = getDrainableAmount(itemHandler);
     if (drainable <= 0) {
@@ -252,29 +264,44 @@ public class FluidTransferHelper {
     }
     return tryTransfer(itemHandler, teHandler, drainable);
   }
-  /** Return options for interaction methods */
+
+
+  /**
+   * Return options for interaction methods
+   */
   public enum FluidInteractionResult {
-    /** Indicates fluid filled the item stack, draining the block entity */
-    FILLED_STACK,
-    /** Indicates fluid drained the stack, filling the block entity */
-    DRAINED_STACK,
-    /** Indicates there was a fluid container, but no fluid was transferred. Note that client side will never attempt transfer */
-    CONTAINER,
-    /** Indicates there was no block entity or the player was not holding a fluid container */
+    /**
+     * Indicates fluid filled the item stack, draining the block entity
+     */
+    FILLED_STACK, /**
+     * Indicates fluid drained the stack, filling the block entity
+     */
+    DRAINED_STACK, /**
+     * Indicates there was a fluid container, but no fluid was transferred. Note that client side will never attempt transfer
+     */
+    CONTAINER, /**
+     * Indicates there was no block entity or the player was not holding a fluid container
+     */
     MISSING;
 
-    /** Returns true if fluid did move */
+    /**
+     * Returns true if fluid did move
+     */
     public boolean didTransfer() {
       return this == FILLED_STACK || this == DRAINED_STACK;
     }
 
-    /** Returns true if a container is present */
+    /**
+     * Returns true if a container is present
+     */
     public boolean hasContainer() {
       return this != MISSING;
     }
   }
 
-  /** @deprecated use {@link #interactWithFilledBucket(Level, BlockPos, IFluidHandler, Player, InteractionHand, Direction)} or {@link #interactWithTank(Level, BlockPos, Player, InteractionHand, Direction, Direction)} */
+  /**
+   * @deprecated use {@link #interactWithFilledBucket(Level, BlockPos, IFluidHandler, Player, InteractionHand, Direction)} or {@link #interactWithTank(Level, BlockPos, Player, InteractionHand, Direction, Direction)}
+   */
   @Deprecated(forRemoval = true)
   public static boolean interactWithBucket(Level world, BlockPos pos, Player player, InteractionHand hand, Direction hit, Direction offset) {
     if (player.getItemInHand(hand).getItem() instanceof BucketItem) {
@@ -347,7 +374,9 @@ public class FluidTransferHelper {
     return FluidInteractionResult.MISSING;
   }
 
-  /** Sends an action-bar style status message when possible. */
+  /**
+   * Sends an action-bar style status message when possible.
+   */
   private static void sendStatusMessage(Player player, Component message) {
     if (player instanceof ServerPlayer serverPlayer) {
       serverPlayer.sendSystemMessage(message, true);
@@ -355,19 +384,26 @@ public class FluidTransferHelper {
       player.sendSystemMessage(message);
     }
   }
-  /** Plays the sound from filling a TE */
+
+  /**
+   * Plays the sound from filling a TE
+   */
   public static void playEmptySound(Level world, BlockPos pos, Player player, FluidStack transferred) {
     world.playSound(null, pos, getEmptySound(transferred), SoundSource.BLOCKS, 1.0F, 1.0F);
     sendStatusMessage(player, Component.translatable(KEY_FILLED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getHoverName()));
   }
 
-  /** Plays the sound from draining a TE */
+  /**
+   * Plays the sound from draining a TE
+   */
   public static void playFillSound(Level world, BlockPos pos, Player player, FluidStack transferred) {
     world.playSound(null, pos, getFillSound(transferred), SoundSource.BLOCKS, 1.0F, 1.0F);
     sendStatusMessage(player, Component.translatable(KEY_DRAINED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getHoverName()));
   }
 
-  /** @deprecated use {@link #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult)} */
+  /**
+   * @deprecated use {@link #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult)}
+   */
   @Deprecated(forRemoval = true)
   public static boolean interactWithFluidItem(Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     return interactWithContainer(world, pos, player, hand, hit).hasContainer();
@@ -430,7 +466,6 @@ public class FluidTransferHelper {
       }
       return FluidInteractionResult.CONTAINER;
     }
-
     // if the item has a capability, do a direct transfer
     ItemStack copy = stack.copyWithCount(1);
     IFluidHandlerItem itemHandler = getFluidItemHandler(copy);
@@ -469,7 +504,7 @@ public class FluidTransferHelper {
    * @param hit     Hit position
    * @return  True if interacted
    * @see #interactWithTank(Level, BlockPos, Player, InteractionHand, Direction, Direction) 
-   * @see #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult) 
+   * @see #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult)
    */
   public static boolean interactWithTank(Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     Direction direction = hit.getDirection();
@@ -543,7 +578,6 @@ public class FluidTransferHelper {
           }
         }
       }
-
       // if the item has a capability, do a direct transfer
       ItemStack copy = stack.copyWithCount(1);
       IFluidHandlerItem itemHandler = getFluidItemHandler(copy);
@@ -612,7 +646,6 @@ public class FluidTransferHelper {
           }
         }
       }
-
       // if the item has a capability, do a direct transfer
       ItemStack copy = stack.copyWithCount(1);
       IFluidHandlerItem itemHandler = getFluidItemHandler(copy);
@@ -628,7 +661,7 @@ public class FluidTransferHelper {
     }
     return null;
   }
-  
+
   /**
    * Same as {@link net.minecraft.world.item.ItemUtils#createFilledResult(ItemStack, Player, ItemStack)} but doesn't shrink results or check creative.
    * Useful in UIs along {@link #interactWithTankSlot(IFluidHandler, ItemStack, TransferDirection)} or {@link #fillFromTankSlot(IFluidHandler, ItemStack, FluidStack)}
@@ -644,7 +677,9 @@ public class FluidTransferHelper {
     return emptyStack;
   }
 
-  /** Plays sound only to the targeted player. Works by sending a targeted packet to server players, or a local packet to client. */
+  /**
+   * Plays sound only to the targeted player. Works by sending a targeted packet to server players, or a local packet to client.
+   */
   @SuppressWarnings("deprecation")
   public static void playUISound(Player player, SoundEvent sound) {
     if (player.level().isClientSide()) {
@@ -664,5 +699,8 @@ public class FluidTransferHelper {
     }
     playUISound(player, result.getSound());
     return getOrTransferFilled(player, emptyStack, result.stack());
+  }
+
+  private FluidTransferHelper() {
   }
 }

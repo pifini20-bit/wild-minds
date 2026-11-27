@@ -1,7 +1,5 @@
 package slimeknights.mantle.client.book.data.element;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import slimeknights.mantle.client.book.HTMLUtils;
 import slimeknights.mantle.client.book.IHTML;
@@ -10,26 +8,25 @@ import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlGroup;
 import slimeknights.mantle.util.html.HtmlSerializable;
-
 import javax.annotation.Nullable;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-@Accessors(fluent = true)
-@Setter
 public class TextData implements IHTML {
-  /** @deprecated use {@link #linebreak} */
+  /**
+   * @deprecated use {@link #linebreak}
+   */
   @Deprecated(forRemoval = true)
   public static final TextData LINEBREAK = new TextData().linebreak(true);
-  private static final Pattern LIST_REGEX = Pattern.compile("^\n?(?:\\u2022|Ã¢â‚¬Â¢)[ \u00a0]");
-  /** Constant to use in mods wishing to implement bulleted lists that are compatible with the book lists. Will also need to use {@link #linebreak(boolean)} */
-  public static final String LIST_PREFIX = "\u2022\u00a0";
-
+  private static final Pattern LIST_REGEX = Pattern.compile("^\n?(?:\\u2022|Ã¢â‚¬Â¢)[  ]");
+  /**
+   * Constant to use in mods wishing to implement bulleted lists that are compatible with the book lists. Will also need to use {@link #linebreak(boolean)}
+   */
+  public static final String LIST_PREFIX = "• ";
   // TODO 1.21: make no longer nullable
   @Nullable
   public String text = "";
   public String color = "black";
-
   public int rgbColor = 0;
   public boolean useOldColor = true;
   public boolean bold = false;
@@ -37,9 +34,13 @@ public class TextData implements IHTML {
   public boolean underlined = false;
   public boolean strikethrough = false;
   public boolean obfuscated = false;
-  /** Adds 2 linebreaks before the text */
+  /**
+   * Adds 2 linebreaks before the text
+   */
   public boolean paragraph = false;
-  /** If true, adds a line break after the text */
+  /**
+   * If true, adds a line break after the text
+   */
   public boolean linebreak = false;
   public boolean dropshadow = false;
   public float scale = 1;
@@ -55,7 +56,9 @@ public class TextData implements IHTML {
     this("");
   }
 
-  /** Null safe method to get text, as its possible its null due to book parsing. */
+  /**
+   * Null safe method to get text, as its possible its null due to book parsing.
+   */
   public String getText() {
     return text == null ? "" : text;
   }
@@ -63,7 +66,6 @@ public class TextData implements IHTML {
   private HtmlSerializable toHTML(BookData book, String rawText) {
     // contains the text, but may be wrapped once or twice
     HtmlSerializable text = HTMLUtils.parse(rawText);
-
     // apply link
     HtmlElement element = null;
     if (!action.isEmpty()) {
@@ -73,9 +75,8 @@ public class TextData implements IHTML {
       element.href("../page-" + book.findPageNumber(location) / 2 + "/#" + location);
       text = element;
     }
-
     // apply styles
-    boolean hasColor = (rgbColor & 0xFFFFFF) != 0;
+    boolean hasColor = (rgbColor & 16777215) != 0;
     if (hasColor || bold || italic || strikethrough || underlined || dropshadow) {
       if (element == null) {
         // create new element for the style if no link or list item
@@ -83,7 +84,6 @@ public class TextData implements IHTML {
         element.add(text);
         text = element;
       }
-
       // apply styles to the found element
       if (underlined) element.classes("underline");
       if (dropshadow) element.classes("shadow");
@@ -92,7 +92,6 @@ public class TextData implements IHTML {
       if (italic) element.style("font-style", "italic");
       if (strikethrough) element.style("text-decoration", "line-through");
     }
-
     return text;
   }
 
@@ -117,13 +116,11 @@ public class TextData implements IHTML {
   public static HtmlGroup toHtml(@Nullable TextData[] array, BookData book) {
     HtmlGroup group = HtmlGroup.indent();
     if (array == null) return group;
-
     boolean prevBreak = false;
     @Nullable
     HtmlElement ul = null;
     @Nullable
     HtmlElement p = null;
-
     for (TextData data : array) {
       String text = data.getText();
       Matcher match = LIST_REGEX.matcher(text);
@@ -135,11 +132,8 @@ public class TextData implements IHTML {
           ul = HtmlElement.ul().classes("prop-list");
           group.add(ul);
         }
-
         // removes the bullet point character
-        ul.add(HtmlElement.li().add(HtmlElement.p().add(
-          data.toHTML(book, match.replaceFirst("")))
-        ));
+        ul.add(HtmlElement.li().add(HtmlElement.p().add(data.toHTML(book, match.replaceFirst("")))));
       } else {
         if (ul != null) {
           // merges <li> separated by \n
@@ -149,7 +143,7 @@ public class TextData implements IHTML {
         if (p != null) {
           if (data.paragraph) {
             // add an extra p as an extra line
-            if (prevBreak)  group.add(HtmlElement.p());
+            if (prevBreak) group.add(HtmlElement.p());
             p = HtmlElement.p();
             group.add(p);
           }
@@ -167,5 +161,127 @@ public class TextData implements IHTML {
       }
     }
     return group;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData text(@Nullable final String text) {
+    this.text = text;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData color(final String color) {
+    this.color = color;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData rgbColor(final int rgbColor) {
+    this.rgbColor = rgbColor;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData useOldColor(final boolean useOldColor) {
+    this.useOldColor = useOldColor;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData bold(final boolean bold) {
+    this.bold = bold;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData italic(final boolean italic) {
+    this.italic = italic;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData underlined(final boolean underlined) {
+    this.underlined = underlined;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData strikethrough(final boolean strikethrough) {
+    this.strikethrough = strikethrough;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData obfuscated(final boolean obfuscated) {
+    this.obfuscated = obfuscated;
+    return this;
+  }
+
+  /**
+   * Adds 2 linebreaks before the text
+   * @return {@code this}.
+   */
+  public TextData paragraph(final boolean paragraph) {
+    this.paragraph = paragraph;
+    return this;
+  }
+
+  /**
+   * If true, adds a line break after the text
+   * @return {@code this}.
+   */
+  public TextData linebreak(final boolean linebreak) {
+    this.linebreak = linebreak;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData dropshadow(final boolean dropshadow) {
+    this.dropshadow = dropshadow;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData scale(final float scale) {
+    this.scale = scale;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData action(final String action) {
+    this.action = action;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public TextData tooltip(@Nullable final Component[] tooltip) {
+    this.tooltip = tooltip;
+    return this;
   }
 }

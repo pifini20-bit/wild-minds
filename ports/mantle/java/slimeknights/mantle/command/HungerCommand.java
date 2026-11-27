@@ -5,7 +5,6 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -14,11 +13,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
-
 import java.util.Collection;
 import java.util.Locale;
 
-/** Command to set a player's hunger to another value, as all creative mode methods of changing hunger are slow. */
+/**
+ * Command to set a player's hunger to another value, as all creative mode methods of changing hunger are slow.
+ */
 public class HungerCommand {
   /**
    * Registers this sub command with the root command
@@ -31,8 +31,10 @@ public class HungerCommand {
     }
   }
 
-  /** List of each operation to run */
-  @RequiredArgsConstructor
+
+  /**
+   * List of each operation to run
+   */
   private enum Operation {
     SET(20) {
       @Override
@@ -54,34 +56,34 @@ public class HungerCommand {
         food.setSaturation(Mth.clamp(food.getSaturationLevel() - hunger * saturation * 2, 0, food.getFoodLevel()));
       }
     };
-
     private final String name = this.name().toLowerCase(Locale.ROOT);
-    /** Saturation used if its unset */
+    /**
+     * Saturation used if its unset
+     */
     private final float defaultSaturation;
 
-    /** Registers this argument with the builder */
+    /**
+     * Registers this argument with the builder
+     */
     public void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
-      subCommand.then(Commands.literal(name)
-        .then(Commands.argument("targets", EntityArgument.players())
-          .then(Commands.argument("hunger", IntegerArgumentType.integer(0, 20))
-            .executes(context -> run(context, defaultSaturation))
-            .then(Commands.argument("saturation", FloatArgumentType.floatArg(0))
-              .executes(context -> run(context, FloatArgumentType.getFloat(context, "saturation")))))));
+      subCommand.then(Commands.literal(name).then(Commands.argument("targets", EntityArgument.players()).then(Commands.argument("hunger", IntegerArgumentType.integer(0, 20)).executes(context -> run(context, defaultSaturation)).then(Commands.argument("saturation", FloatArgumentType.floatArg(0)).executes(context -> run(context, FloatArgumentType.getFloat(context, "saturation")))))));
     }
 
-    /** Applies the arguments to the food stats */
+    /**
+     * Applies the arguments to the food stats
+     */
     public abstract void apply(FoodData food, int hunger, float saturation);
 
-    /** Applies this to the given context */
+    /**
+     * Applies this to the given context
+     */
     public int run(CommandContext<CommandSourceStack> context, float saturation) throws CommandSyntaxException {
       Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "targets");
       int hunger = IntegerArgumentType.getInteger(context, "hunger");
-
       // apply to each player
       for (Player player : players) {
         apply(player.getFoodData(), hunger, saturation);
       }
-
       // log success
       if (players.size() == 1) {
         Player player = players.iterator().next();
@@ -90,6 +92,15 @@ public class HungerCommand {
         context.getSource().sendSuccess(() -> Component.translatable("command.mantle.hunger." + name + ".multiple", players.size(), hunger), true);
       }
       return players.size();
+    }
+
+    /**
+     * Creates a new {@code Operation} instance.
+     *
+     * @param defaultSaturation Saturation used if its unset
+     */
+    private Operation(final float defaultSaturation) {
+      this.defaultSaturation = defaultSaturation;
     }
   }
 }

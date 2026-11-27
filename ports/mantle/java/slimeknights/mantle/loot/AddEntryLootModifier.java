@@ -3,8 +3,6 @@ package slimeknights.mantle.loot;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
@@ -15,20 +13,17 @@ import com.wildminds.port.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import com.wildminds.port.neoforged.neoforge.common.loot.LootModifier;
 import slimeknights.mantle.data.MantleCodecs;
 import slimeknights.mantle.loot.condition.ILootModifierCondition;
-
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
-/** Loot modifier to inject an additional loot entry into an existing table. */
+/**
+ * Loot modifier to inject an additional loot entry into an existing table.
+ */
 public class AddEntryLootModifier extends LootModifier {
-  public static final MapCodec<AddEntryLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).and(inst.group(
-    ILootModifierCondition.CODEC.listOf().fieldOf("post_conditions").forGetter(m -> m.modifierConditions),
-    MantleCodecs.LOOT_ENTRY.fieldOf("entry").forGetter(m -> m.entry),
-    MantleCodecs.LOOT_FUNCTIONS.fieldOf("functions").forGetter(m -> m.functions))).apply(inst, AddEntryLootModifier::new));
-
+  public static final MapCodec<AddEntryLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).and(inst.group(ILootModifierCondition.CODEC.listOf().fieldOf("post_conditions").forGetter(m -> m.modifierConditions), MantleCodecs.LOOT_ENTRY.fieldOf("entry").forGetter(m -> m.entry), MantleCodecs.LOOT_FUNCTIONS.fieldOf("functions").forGetter(m -> m.functions))).apply(inst, AddEntryLootModifier::new));
   private final List<ILootModifierCondition> modifierConditions;
   private final LootPoolEntryContainer entry;
   private final LootItemFunction[] functions;
@@ -68,7 +63,7 @@ public class AddEntryLootModifier extends LootModifier {
     return CODEC;
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends AbstractLootModifierBuilder<Builder> {
     private final List<ILootModifierCondition> modifierConditions = new ArrayList<>();
     private final LootPoolEntryContainer entry;
@@ -86,6 +81,10 @@ public class AddEntryLootModifier extends LootModifier {
 
     public AddEntryLootModifier build() {
       return new AddEntryLootModifier(getConditions(), IGlobalLootModifier.DEFAULT_PRIORITY, modifierConditions, entry, functions.toArray(new LootItemFunction[0]));
+    }
+
+    private Builder(final LootPoolEntryContainer entry) {
+      this.entry = entry;
     }
   }
 }

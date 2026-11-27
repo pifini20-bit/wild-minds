@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.capacity;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -23,24 +19,23 @@ import slimeknights.tconstruct.library.modifiers.modules.util.ModifierCondition.
 import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.Iterator;
 import java.util.List;
 
-/** Module that restores capacity by consuming items from loot, used for stoneshield. */
+/**
+ * Module that restores capacity by consuming items from loot, used for stoneshield.
+ */
 public record LootToCapacityModule(Ingredient consume, int amount, LevelingValue chance, @Nullable ModifierId owner, ModifierCondition<IToolStackView> condition) implements ModifierModule, ProcessLootModifierHook, CapacitySourceModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<LootToCapacityModule>defaultHooks(ModifierHooks.PROCESS_LOOT);
-  public static final RecordLoadable<LootToCapacityModule> LOADER = RecordLoadable.create(
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("consume", LootToCapacityModule::consume),
-    IntLoadable.FROM_ONE.requiredField("amount", LootToCapacityModule::amount),
-    LevelingValue.LOADABLE.requiredField("chance", LootToCapacityModule::chance),
-    OWNER_FIELD, ModifierCondition.TOOL_FIELD,
-    LootToCapacityModule::new);
+  public static final RecordLoadable<LootToCapacityModule> LOADER = RecordLoadable.create(IngredientLoadable.DISALLOW_EMPTY.requiredField("consume", LootToCapacityModule::consume), IntLoadable.FROM_ONE.requiredField("amount", LootToCapacityModule::amount), LevelingValue.LOADABLE.requiredField("chance", LootToCapacityModule::chance), OWNER_FIELD, ModifierCondition.TOOL_FIELD, LootToCapacityModule::new);
 
-  /** @apiNote use {@link #consume(Ingredient)} */
+  /**
+   * @apiNote use {@link #consume(Ingredient)}
+   */
   @Internal
-  public LootToCapacityModule {}
+  public LootToCapacityModule {
+  }
 
   @Override
   public RecordLoadable<LootToCapacityModule> getLoader() {
@@ -66,7 +61,7 @@ public record LootToCapacityModule(Ingredient consume, int amount, LevelingValue
       // if the item is a stone, num time
       if (consume.test(stack)) {
         // 100% chance? just add the full count
-        if (chance >= 1.0f) {
+        if (chance >= 1.0F) {
           addedShield += stack.getCount();
           iterator.remove();
         } else {
@@ -87,7 +82,6 @@ public record LootToCapacityModule(Ingredient consume, int amount, LevelingValue
         }
       }
     }
-
     // if we found any stone, add shield
     if (addedShield > 0) {
       ModifierEntry barModifier = barModifier(tool, modifier);
@@ -95,24 +89,34 @@ public record LootToCapacityModule(Ingredient consume, int amount, LevelingValue
     }
   }
 
-
   /* Builder */
-
-  /** Creates a builder for the given ingredient */
+  /**
+   * Creates a builder for the given ingredient
+   */
   public static Builder consume(Ingredient consume) {
     return new Builder(consume);
   }
 
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingValue.Builder<LootToCapacityModule>  {
+
+  public static class Builder extends CapacitySourceModule.Builder<Builder> implements LevelingValue.Builder<LootToCapacityModule> {
     private final Ingredient consume;
-    @Setter
     private int amount;
 
     @Override
     public LootToCapacityModule amount(float flat, float eachLevel) {
       return new LootToCapacityModule(consume, amount, new LevelingValue(flat, eachLevel), owner, condition);
+    }
+
+    private Builder(final Ingredient consume) {
+      this.consume = consume;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LootToCapacityModule.Builder amount(final int amount) {
+      this.amount = amount;
+      return this;
     }
   }
 }

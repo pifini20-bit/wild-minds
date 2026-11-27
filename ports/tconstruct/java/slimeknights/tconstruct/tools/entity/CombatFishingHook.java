@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.entity;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -45,31 +43,41 @@ import slimeknights.tconstruct.library.tools.helper.ToolAttackUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerTools;
-
 import java.util.Objects;
 
-/** Fishing hook that deals damage and can be used as a grappling hook */
+/**
+ * Fishing hook that deals damage and can be used as a grappling hook
+ */
 public class CombatFishingHook extends FishingHook implements ProjectileWithKnockback, ProjectileWithPower {
   private static final float PI = (float) Math.PI;
-  /** Force to apply for grapple. Will be divided by the square root of the desired distance. */
-  private static final float GRAPPLE_STRENGTH = 0.58f;
+  /**
+   * Force to apply for grapple. Will be divided by the square root of the desired distance.
+   */
+  private static final float GRAPPLE_STRENGTH = 0.58F;
   private static final EntityDataAccessor<Byte> GRAPPLE = SynchedEntityData.defineId(CombatFishingHook.class, EntityDataSerializers.BYTE);
   private static final EntityDataAccessor<Boolean> COLLECTING = SynchedEntityData.defineId(CombatFishingHook.class, EntityDataSerializers.BOOLEAN);
   private static final EntityDataAccessor<MaterialVariantId> MATERIAL = SynchedEntityData.defineId(CombatFishingHook.class, MaterialVariantId.DATA_ACCESSOR);
-
-  /** Damage dealt by the fishing hook */
-  @Getter @Setter
+  /**
+   * Damage dealt by the fishing hook
+   */
   private float power = 0;
-  /** Extra power for pulling entities towards ourself */
+  /**
+   * Extra power for pulling entities towards ourself
+   */
   private float knockback = 0;
-  /** Velocity at the time the projectile hit the entity, used for damage calculations */
+  /**
+   * Velocity at the time the projectile hit the entity, used for damage calculations
+   */
   private double impactVelocity = 1;
-  /** Last block state hit by the bobber, used for grapling to freeze the projectile in the block */
+  /**
+   * Last block state hit by the bobber, used for grapling to freeze the projectile in the block
+   */
   private BlockState wallState = null;
-  /** Age while stuck in a wall. Replaces the vanilla private life field for grapple expiry. */
+  /**
+   * Age while stuck in a wall. Replaces the vanilla private life field for grapple expiry.
+   */
   private int wallLife = 0;
 
   public CombatFishingHook(EntityType<? extends FishingHook> pEntityType, Level pLevel) {
@@ -82,29 +90,23 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     this.setOwner(player);
     float xRot = player.getXRot();
     float yRot = player.getYRot();
-    float yAngle = (-yRot * PI / 180f) - PI;
+    float yAngle = (-yRot * PI / 180.0F) - PI;
     float dz = Mth.cos(yAngle);
     float dx = Mth.sin(yAngle);
     // position
-    this.setPos(
-      player.getX() - dx * 0.3,
-      player.getEyeY(),
-      player.getZ() - dz * 0.3);
+    this.setPos(player.getX() - dx * 0.3, player.getEyeY(), player.getZ() - dz * 0.3);
     this.setRot(yRot, xRot);
     // speed
-    float xAngle = -xRot * (PI / 180F);
+    float xAngle = -xRot * (PI / 180.0F);
     float yCos = -Mth.cos(xAngle);
     float ySin = Mth.sin(xAngle);
-    Vec3 deltaMovement = new Vec3(-dx, Mth.clamp(-ySin / yCos, -5f, 5f), -dz);
+    Vec3 deltaMovement = new Vec3(-dx, Mth.clamp(-ySin / yCos, -5.0F, 5.0F), -dz);
     double length = deltaMovement.length();
     double maxRandom = 0.03 * inaccuracy * inaccuracy;
-    deltaMovement = deltaMovement.multiply(
-      velocity / length + this.getRandom().triangle(0.5, maxRandom),
-      velocity / length + this.getRandom().triangle(0.5, maxRandom),
-      velocity / length + this.getRandom().triangle(0.5, maxRandom));
+    deltaMovement = deltaMovement.multiply(velocity / length + this.getRandom().triangle(0.5, maxRandom), velocity / length + this.getRandom().triangle(0.5, maxRandom), velocity / length + this.getRandom().triangle(0.5, maxRandom));
     this.setDeltaMovement(deltaMovement);
-    this.setYRot((float)(Mth.atan2(deltaMovement.x, deltaMovement.z) * (180 / PI)));
-    this.setXRot((float)(Mth.atan2(deltaMovement.y, deltaMovement.horizontalDistance()) * (180 / PI)));
+    this.setYRot((float) (Mth.atan2(deltaMovement.x, deltaMovement.z) * (180 / PI)));
+    this.setXRot((float) (Mth.atan2(deltaMovement.y, deltaMovement.horizontalDistance()) * (180 / PI)));
     this.yRotO = this.getYRot();
     this.xRotO = this.getXRot();
   }
@@ -117,12 +119,16 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     builder.define(MATERIAL, IMaterial.UNKNOWN_ID);
   }
 
-  /** Gets the currently displayed material */
+  /**
+   * Gets the currently displayed material
+   */
   public MaterialVariantId getMaterial() {
     return this.entityData.get(MATERIAL);
   }
 
-  /** Gets the currently displayed material */
+  /**
+   * Gets the currently displayed material
+   */
   public void setMaterial(MaterialVariantId material) {
     this.entityData.set(MATERIAL, material);
   }
@@ -132,27 +138,37 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     this.knockback += amount;
   }
 
-  /** Enables grapple functionality */
+  /**
+   * Enables grapple functionality
+   */
   public void setGrapple(GrappleType type) {
-    this.entityData.set(GRAPPLE, (byte)type.ordinal());
+    this.entityData.set(GRAPPLE, (byte) type.ordinal());
   }
 
-  /** Enables collecting functionality */
+  /**
+   * Enables collecting functionality
+   */
   public void setCollecting() {
     this.entityData.set(COLLECTING, true);
   }
 
-  /** Checks whether grapple is active */
+  /**
+   * Checks whether grapple is active
+   */
   private boolean isGrapple() {
     return entityData.get(GRAPPLE) != GrappleType.NONE.ordinal();
   }
 
-  /** Checks if drill is active */
+  /**
+   * Checks if drill is active
+   */
   private boolean isDrill() {
     return entityData.get(GRAPPLE) == GrappleType.DRILL.ordinal();
   }
 
-  /** Checks if collecting is active */
+  /**
+   * Checks if collecting is active
+   */
   private boolean isCollecting() {
     return entityData.get(COLLECTING);
   }
@@ -167,13 +183,13 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     }
     // round to the nearest 0.1
     // we start by multiplying by 15 to make the damage approximately 1/2 of a bow (as bows multiply velocity by 3)
-    return Mth.ceil(Mth.clamp(velocity * this.power * 15, 0, Integer.MAX_VALUE)) / 10f;
+    return Mth.ceil(Mth.clamp(velocity * this.power * 15, 0, Integer.MAX_VALUE)) / 10.0F;
   }
 
-
   /* Damage and knockback */
-
-  /** Damages the rod if locatable */
+  /**
+   * Damages the rod if locatable
+   */
   private void damageRod() {
     // we damage on both cast and release to prevent some cheese with some modifiers and swapping items post cast
     if (!level().isClientSide() && getOwner() instanceof LivingEntity living) {
@@ -220,14 +236,14 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
           // if removed, we are done here
           if (target.isRemoved()) {
             return;
-            // if not removed but it's on the list to discard on failed pickup, discard and als be done
-          } else if (target.getType().builtInRegistryHolder().is(TinkerTags.EntityTypes.DISCARDABLE_COLLECTABLES)) {
+          } else 
+          // if not removed but it's on the list to discard on failed pickup, discard and als be done
+          if (target.getType().builtInRegistryHolder().is(TinkerTags.EntityTypes.DISCARDABLE_COLLECTABLES)) {
             target.discard();
             return;
           }
         }
       }
-
       // don't damage anything thats a collectable, mainly affects items
       if (power > 0 && !collectable) {
         // mark target hurt
@@ -273,13 +289,12 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
       }
       // pull the target, bonus pulling if we have punch
       Vec3 knockback = new Vec3(owner.getX() - this.getX(), owner.getY() - this.getY(), owner.getZ() - this.getZ());
-      float scale = 0.1f;
+      float scale = 0.1F;
       if (this.knockback > 0) {
         // use the normalized distance for the punch bonus, keep the original 0.1 as scale of total for vanilla consistency
-        scale += this.knockback * 0.25f * Mth.invSqrt(knockback.lengthSqr());
+        scale += this.knockback * 0.25F * Mth.invSqrt(knockback.lengthSqr());
       }
       target.setDeltaMovement(target.getDeltaMovement().add(knockback.scale(scale)));
-
       // if still alive and drill attack, we shoot towards them
       if (isDrill()) {
         pullGrapple(owner);
@@ -287,18 +302,18 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     }
   }
 
-
   /* Grappling */
-
-  /** Pulls in the given entity using grapple force */
+  /**
+   * Pulls in the given entity using grapple force
+   */
   private void pullGrapple(Entity owner) {
     // pull the owner, bonus pulling if we have knockback
     Vec3 knockback = new Vec3(this.getX() - owner.getX(), this.getY() - owner.getY(), this.getZ() - owner.getZ());
     // goal is dividing the scale by the square root of the length, computed as the negative 4th root of the length squared to reduce sqrt calls.
-    knockback = knockback.scale(GRAPPLE_STRENGTH * Math.pow(knockback.lengthSqr(), -0.25f));
+    knockback = knockback.scale(GRAPPLE_STRENGTH * Math.pow(knockback.lengthSqr(), -0.25F));
     owner.push(knockback.x, knockback.y, knockback.z);
     if (isDrill() && owner instanceof Player player) {
-      player.startAutoSpinAttack(20, 1.0f, player.getMainHandItem());
+      player.startAutoSpinAttack(20, 1.0F, player.getMainHandItem());
     }
     if (owner instanceof ServerPlayer player) {
       player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), player.getDeltaMovement()));
@@ -323,9 +338,8 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
       // do at least 2 damage, but not more than 3, practically this should always be 2
       return Mth.clamp(super.retrieve(stack), 2, 3);
     }
-        // deal 3 damage for mob hooking instead of 5
+    // deal 3 damage for mob hooking instead of 5
     return Math.min(super.retrieve(stack), 3);
-
   }
 
   @Override
@@ -342,12 +356,16 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     }
   }
 
-  /** Checks if we should start falling */
+  /**
+   * Checks if we should start falling
+   */
   private boolean shouldFall() {
-    return wallState != null && level().noCollision((new AABB(position(), position())).inflate(0.06D));
+    return wallState != null && level().noCollision((new AABB(position(), position())).inflate(0.06));
   }
 
-  /** Makes us fall out of the connected block */
+  /**
+   * Makes us fall out of the connected block
+   */
   private void startFalling() {
     this.wallState = null;
     this.wallLife = 0;
@@ -385,9 +403,13 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     }
   }
 
-  /** Grappling behavior options */
-  public enum GrappleType { NONE, DASH, DRILL }
 
+  /**
+   * Grappling behavior options
+   */
+  public enum GrappleType {
+    NONE, DASH, DRILL;
+  }
 
   /* NBT */
   private static final String TAG_MATERIAL = "material";
@@ -405,5 +427,19 @@ public class CombatFishingHook extends FishingHook implements ProjectileWithKnoc
     if (!materialString.isEmpty()) {
       setMaterial(Objects.requireNonNullElse(MaterialVariantId.tryParse(materialString), IMaterial.UNKNOWN_ID));
     }
+  }
+
+  /**
+   * Damage dealt by the fishing hook
+   */
+  public float getPower() {
+    return this.power;
+  }
+
+  /**
+   * Damage dealt by the fishing hook
+   */
+  public void setPower(final float power) {
+    this.power = power;
   }
 }

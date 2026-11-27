@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -30,7 +29,6 @@ import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.gson.TagKeySerializer;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.util.JsonHelper;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -41,45 +39,54 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
-/** Handles fluid units displaying in tooltips */
+/**
+ * Handles fluid units displaying in tooltips
+ */
 @SuppressWarnings("unused")
-@Log4j2
 public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonElement> {
-  /** Tooltip when not holding shift mentioning that is possible */
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(FluidTooltipHandler.class);
+  /**
+   * Tooltip when not holding shift mentioning that is possible
+   */
   public static final Component HOLD_SHIFT = Mantle.makeComponent("gui", "fluid.hold_shift").withStyle(ChatFormatting.GRAY);
-  /** Folder for saving the logic */
+  /**
+   * Folder for saving the logic
+   */
   public static final String FOLDER = "mantle/fluid_tooltips";
-  /** GSON instance */
   // TODO: do we even need GSON here? I feel a classical serializer is sufficient as this class is pretty simple
-  public static final Gson GSON = (new GsonBuilder())
-    .registerTypeAdapter(Identifier.class, slimeknights.mantle.data.gson.IdentifierSerializer.resourceLocation(slimeknights.mantle.Mantle.modId))
-    .registerTypeAdapter(FluidIngredient.class, FluidIngredient.LOADABLE)
-    .registerTypeAdapter(TagKey.class, new TagKeySerializer<>(Registries.FLUID))
-    .setPrettyPrinting()
-    .disableHtmlEscaping()
-    .create();
-
-  /** ID of the default fallback */
+  /**
+   * GSON instance
+   */
+  public static final Gson GSON = (new GsonBuilder()).registerTypeAdapter(Identifier.class, slimeknights.mantle.data.gson.IdentifierSerializer.resourceLocation(slimeknights.mantle.Mantle.modId)).registerTypeAdapter(FluidIngredient.class, FluidIngredient.LOADABLE).registerTypeAdapter(TagKey.class, new TagKeySerializer<>(Registries.FLUID)).setPrettyPrinting().disableHtmlEscaping().create();
+  /**
+   * ID of the default fallback
+   */
   public static final Identifier DEFAULT_ID = Mantle.getResource("fallback");
-
   /* Base units */
   private static final FluidUnit BUCKET = new FluidUnit(Mantle.makeDescriptionId("gui", "fluid.bucket"), 1000);
   private static final FluidUnit MILLIBUCKET = new FluidUnit(Mantle.makeDescriptionId("gui", "fluid.millibucket"), 1);
-  /** Default fallback in case resource pack has none */
+  /**
+   * Default fallback in case resource pack has none
+   */
   private static final FluidUnitList DEFAULT_LIST = new FluidUnitList(null, Collections.singletonList(BUCKET));
-
-  /** Formatter as a biconsumer, shows up in a few places */
-  public static final BiConsumer<Integer,List<Component>> BUCKET_FORMATTER = FluidTooltipHandler::appendBuckets;
-
+  /**
+   * Formatter as a biconsumer, shows up in a few places
+   */
+  public static final BiConsumer<Integer, List<Component>> BUCKET_FORMATTER = FluidTooltipHandler::appendBuckets;
   /* Instance data */
   public static final FluidTooltipHandler INSTANCE = new FluidTooltipHandler();
-
-  /** Fallback to use when no list matches */
+  /**
+   * Fallback to use when no list matches
+   */
   private FluidUnitList fallback = DEFAULT_LIST;
-  /** List of tooltip options */
-  private Map<Identifier,FluidUnitList> unitLists = Collections.emptyMap();
-  /** Cache of fluid to entry */
-  private final Map<Fluid,FluidUnitList> listCache = new HashMap<>();
+  /**
+   * List of tooltip options
+   */
+  private Map<Identifier, FluidUnitList> unitLists = Collections.emptyMap();
+  /**
+   * Cache of fluid to entry
+   */
+  private final Map<Fluid, FluidUnitList> listCache = new HashMap<>();
 
   /**
    * Initializes this manager, registering it with the resource manager
@@ -95,7 +102,9 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
     super(JsonHelper.JSON_ELEMENT_CODEC, FileToIdConverter.json(FOLDER));
   }
 
-  /** Loads from JSON */
+  /**
+   * Loads from JSON
+   */
   @Nullable
   private static FluidUnitList loadList(Identifier key, JsonElement json) {
     try {
@@ -107,14 +116,13 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
   }
 
   @Override
-  protected void apply(Map<Identifier,JsonElement> splashList, ResourceManager manager, ProfilerFiller profiler) {
+  protected void apply(Map<Identifier, JsonElement> splashList, ResourceManager manager, ProfilerFiller profiler) {
     long time = System.nanoTime();
-    Map<Identifier,FluidUnitList> builder = new HashMap<>();
-    Map<Identifier,Identifier> redirects = new HashMap<>();
-    for (Entry<Identifier,JsonElement> entry : splashList.entrySet()) {
+    Map<Identifier, FluidUnitList> builder = new HashMap<>();
+    Map<Identifier, Identifier> redirects = new HashMap<>();
+    for (Entry<Identifier, JsonElement> entry : splashList.entrySet()) {
       Identifier key = entry.getKey();
       JsonElement element = entry.getValue();
-
       // if a redirect, store in the map for later
       if (element.isJsonObject()) {
         JsonObject object = element.getAsJsonObject();
@@ -131,8 +139,8 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
       }
     }
     // process redirects
-    Map<Identifier,FluidUnitList> mapBeforeRedirects = Map.copyOf(builder);
-    for (Entry<Identifier,Identifier> entry : redirects.entrySet()) {
+    Map<Identifier, FluidUnitList> mapBeforeRedirects = Map.copyOf(builder);
+    for (Entry<Identifier, Identifier> entry : redirects.entrySet()) {
       Identifier from = entry.getKey();
       Identifier to = entry.getValue();
       FluidUnitList list = mapBeforeRedirects.get(to);
@@ -146,10 +154,12 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
     unitLists = Map.copyOf(builder);
     fallback = this.unitLists.getOrDefault(DEFAULT_ID, DEFAULT_LIST);
     listCache.clear();
-    log.info("Loaded {} fluid unit lists in {} ms", unitLists.size(), (System.nanoTime() - time) / 1000000f);
+    log.info("Loaded {} fluid unit lists in {} ms", unitLists.size(), (System.nanoTime() - time) / 1000000.0F);
   }
 
-  /** Gets the unit list for the given fluid */
+  /**
+   * Gets the unit list for the given fluid
+   */
   public FluidUnitList getUnitList(Fluid fluid) {
     FluidUnitList cached = listCache.get(fluid);
     if (cached != null) {
@@ -165,14 +175,14 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
     return fallback;
   }
 
-  /** Gets the unit list for the given ID */
+  /**
+   * Gets the unit list for the given ID
+   */
   private FluidUnitList getUnitList(Identifier id) {
     return unitLists.getOrDefault(id, fallback);
   }
 
-
   /* External utilities */
-
   /**
    * Gets the tooltip for a fluid stack
    * @param fluid  Fluid stack instance
@@ -182,14 +192,18 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
     return getFluidTooltip(fluid, fluid.getAmount());
   }
 
-  /** Appends the ID in advanced tooltips */
+  /**
+   * Appends the ID in advanced tooltips
+   */
   public static void appendAdvanced(Identifier id, List<Component> tooltip) {
     if (SafeClientAccess.isAdvancedTooltip()) {
       tooltip.add(Component.literal(id.toString()).withStyle(ChatFormatting.DARK_GRAY));
     }
   }
 
-  /** Gets the mod name for display in the tooltip */
+  /**
+   * Gets the mod name for display in the tooltip
+   */
   public static <T> Component formatModName(Identifier key) {
     String name = key.getNamespace();
     Optional<? extends ModContainer> mod = ModList.get().getModContainerById(name);
@@ -279,7 +293,7 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
    * @param tooltip  Tooltip to append information
    */
   public static void appendShift(List<Component> tooltip) {
-    if(!SafeClientAccess.getTooltipKey().isShiftOrUnknown()) {
+    if (!SafeClientAccess.getTooltipKey().isShiftOrUnknown()) {
       tooltip.add(Component.empty());
       tooltip.add(HOLD_SHIFT);
     }
@@ -305,5 +319,4 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener<JsonEl
     amount = INSTANCE.fallback.getText(tooltip, amount);
     MILLIBUCKET.getText(tooltip, amount);
   }
-
 }

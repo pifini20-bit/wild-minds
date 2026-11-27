@@ -1,7 +1,5 @@
 package slimeknights.mantle.fluid;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
@@ -18,18 +16,21 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.registration.FluidBuilder;
-
 import java.util.function.Supplier;
 
-/** Fluid with a bucket form, but no block form (hence no flowing) */
-@AllArgsConstructor
+/**
+ * Fluid with a bucket form, but no block form (hence no flowing)
+ */
 public class UnplaceableFluid extends Fluid {
-  /** Forge fluid attributes builder */
+  /**
+   * Forge fluid attributes builder
+   */
   private final Supplier<? extends FluidType> type;
-  /** Bucket form of the liquid, use a supplier to air if no bucket form */
+  /**
+   * Bucket form of the liquid, use a supplier to air if no bucket form
+   */
   @Nullable
   private final Supplier<? extends Item> bucket;
-  @Getter
   private final float explosionResistance;
   private final int tickRate;
 
@@ -40,10 +41,12 @@ public class UnplaceableFluid extends Fluid {
     tickRate = builder.getTickRate();
   }
 
-  @SuppressWarnings("unused")  // API
+  // API
+  @SuppressWarnings("unused")
   public UnplaceableFluid(Supplier<? extends FluidType> type, @Nullable Supplier<? extends Item> bucket) {
     this(type, bucket, 100, 5);
   }
+
   public FluidType getFluidType() {
     return type.get();
   }
@@ -71,9 +74,7 @@ public class UnplaceableFluid extends Fluid {
     return Blocks.AIR.defaultBlockState();
   }
 
-
   /* Required methods */
-
   @Override
   protected Vec3 getFlow(BlockGetter world, BlockPos pos, FluidState state) {
     return Vec3.ZERO;
@@ -102,5 +103,24 @@ public class UnplaceableFluid extends Fluid {
   @Override
   public VoxelShape getShape(FluidState state, BlockGetter world, BlockPos pos) {
     return Shapes.block();
+  }
+
+  /**
+   * Creates a new {@code UnplaceableFluid} instance.
+   *
+   * @param type Forge fluid attributes builder
+   * @param bucket Bucket form of the liquid, use a supplier to air if no bucket form
+   * @param explosionResistance
+   * @param tickRate
+   */
+  public UnplaceableFluid(final Supplier<? extends FluidType> type, @Nullable final Supplier<? extends Item> bucket, final float explosionResistance, final int tickRate) {
+    this.type = type;
+    this.bucket = bucket;
+    this.explosionResistance = explosionResistance;
+    this.tickRate = tickRate;
+  }
+
+  public float getExplosionResistance() {
+    return this.explosionResistance;
   }
 }

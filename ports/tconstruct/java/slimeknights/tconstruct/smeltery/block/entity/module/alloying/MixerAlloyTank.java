@@ -2,10 +2,6 @@ package slimeknights.tconstruct.smeltery.block.entity.module.alloying;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
 import static slimeknights.tconstruct.library.fluid.FluidActions.SIMULATE;
-
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -16,7 +12,6 @@ import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.recipe.alloying.IMutableAlloyTank;
-
 import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
@@ -24,30 +19,38 @@ import java.util.Map;
 /**
  * Alloy tank that takes inputs from neighboring blocks
  */
-@RequiredArgsConstructor
 public class MixerAlloyTank implements IMutableAlloyTank {
   // parameters
-  /** Handler parent */
+  /**
+   * Handler parent
+   */
   private final MantleBlockEntity parent;
-  /** Tank for outputs */
+  /**
+   * Tank for outputs
+   */
   private final IFluidHandler outputTank;
-
-  /** Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature */
-  @Getter
-  @Setter
+  /**
+   * Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature
+   */
   private int temperature = 0;
-
   // side tank cache
-  /** Cache of tanks for each of the sides */
-  private final Map<Direction,IFluidHandler> inputs = new EnumMap<>(Direction.class);
-  /** Map of tank index to tank on the side */
+  /**
+   * Cache of tanks for each of the sides
+   */
+  private final Map<Direction, IFluidHandler> inputs = new EnumMap<>(Direction.class);
+  /**
+   * Map of tank index to tank on the side
+   */
   @Nullable
   private IFluidHandler[] indexedList = null;
-
   // state
-  /** If true, tanks are marked for refresh later */
+  /**
+   * If true, tanks are marked for refresh later
+   */
   private boolean needsRefresh = true;
-  /** Number of currently held tanks */
+  /**
+   * Number of currently held tanks
+   */
   private int currentTanks = 0;
 
   @Override
@@ -56,7 +59,9 @@ public class MixerAlloyTank implements IMutableAlloyTank {
     return currentTanks;
   }
 
-  /** Gets the map of index to direction */
+  /**
+   * Gets the map of index to direction
+   */
   private IFluidHandler[] indexTanks() {
     // convert map into indexed list of fluid handlers, will be cleared next time a side updates
     if (indexedList == null) {
@@ -77,7 +82,9 @@ public class MixerAlloyTank implements IMutableAlloyTank {
     return indexedList;
   }
 
-  /** Gets the fluid handler for the given tank index */
+  /**
+   * Gets the fluid handler for the given tank index
+   */
   public IFluidHandler getFluidHandler(int tank) {
     checkTanks();
     // invalid index, nothing
@@ -154,7 +161,7 @@ public class MixerAlloyTank implements IMutableAlloyTank {
    * Called on block update or when a capability invalidates to mark that a direction needs updates
    * @param direction  Side updating
    * @param checkInput If true, validates that the side contains an input before reducing tank count. False when invalidated through the capability
-   * */
+   */
   public void refresh(Direction direction, boolean checkInput) {
     if (direction == Direction.DOWN) {
       return;
@@ -165,5 +172,30 @@ public class MixerAlloyTank implements IMutableAlloyTank {
     inputs.remove(direction);
     needsRefresh = true;
     indexedList = null;
+  }
+
+  /**
+   * Creates a new {@code MixerAlloyTank} instance.
+   *
+   * @param parent Handler parent
+   * @param outputTank Tank for outputs
+   */
+  public MixerAlloyTank(final MantleBlockEntity parent, final IFluidHandler outputTank) {
+    this.parent = parent;
+    this.outputTank = outputTank;
+  }
+
+  /**
+   * Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature
+   */
+  public int getTemperature() {
+    return this.temperature;
+  }
+
+  /**
+   * Current temperature. Provided as a getter and setter as there are a few contexts with different source for temperature
+   */
+  public void setTemperature(final int temperature) {
+    this.temperature = temperature;
   }
 }

@@ -2,32 +2,39 @@ package slimeknights.mantle.data.loadable.mapping;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import slimeknights.mantle.data.loadable.ErrorFactory;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.array.ArrayLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-
-/** Shared base class for a loadable of a collection of elements */
-@SuppressWarnings("unused") // API
-@RequiredArgsConstructor
-public abstract class CollectionLoadable<T,C extends Collection<T>> implements ArrayLoadable<C> {
-  /** Loadable for an object */
+// API
+/**
+ * Shared base class for a loadable of a collection of elements
+ */
+@SuppressWarnings("unused")
+public abstract class CollectionLoadable<T, C extends Collection<T>> implements ArrayLoadable<C> {
+  /**
+   * Loadable for an object
+   */
   protected final Loadable<T> base;
-  /** Minimum list size allowed */
+  /**
+   * Minimum list size allowed
+   */
   private final int minSize;
 
-  /** Creates a new builder instance for the given expected size */
+  /**
+   * Creates a new builder instance for the given expected size
+   */
   protected Collection<T> createBuilder(int size) {
     return new ArrayList<>(size);
   }
 
-  /** Builds the final collection, given the passed mutable collection. */
+  /**
+   * Builds the final collection, given the passed mutable collection.
+   */
   protected abstract C build(Collection<T> builder);
 
   @Override
@@ -93,5 +100,16 @@ public abstract class CollectionLoadable<T,C extends Collection<T>> implements A
     for (T element : collection) {
       base.encode(buffer, element);
     }
+  }
+
+  /**
+   * Creates a new {@code CollectionLoadable} instance.
+   *
+   * @param base Loadable for an object
+   * @param minSize Minimum list size allowed
+   */
+  public CollectionLoadable(final Loadable<T> base, final int minSize) {
+    this.base = base;
+    this.minSize = minSize;
   }
 }

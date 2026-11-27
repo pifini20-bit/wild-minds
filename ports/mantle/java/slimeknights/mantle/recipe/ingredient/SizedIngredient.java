@@ -1,8 +1,6 @@
 package slimeknights.mantle.recipe.ingredient;
 
 import com.google.gson.JsonObject;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -16,7 +14,6 @@ import slimeknights.mantle.data.loadable.common.IngredientLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.helper.IngredientHelper;
-
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,26 +22,27 @@ import java.util.function.Predicate;
 /**
  * Extension of the vanilla ingredient to make stack size checks
  */
-@RequiredArgsConstructor(staticName = "of")
 public class SizedIngredient implements Predicate<ItemStack> {
-  /** Empty sized ingredient wrapper. Matches only the empty stack of size 0 */
+  /**
+   * Empty sized ingredient wrapper. Matches only the empty stack of size 0
+   */
   public static final SizedIngredient EMPTY = of(EmptyIngredient.VANILLA, 0);
-
-  public static final RecordLoadable<SizedIngredient> LOADABLE = RecordLoadable.create(
-    IngredientLoadable.DISALLOW_EMPTY.tryDirectField("ingredient", SizedIngredient::getIngredient, "amount_needed"),
-    IntLoadable.FROM_ONE.defaultField("amount_needed", 1, SizedIngredient::getAmountNeeded),
-    SizedIngredient::new);
-
-  /** Ingredient to use in recipe match */
-  @Getter
+  public static final RecordLoadable<SizedIngredient> LOADABLE = RecordLoadable.create(IngredientLoadable.DISALLOW_EMPTY.tryDirectField("ingredient", SizedIngredient::getIngredient, "amount_needed"), IntLoadable.FROM_ONE.defaultField("amount_needed", 1, SizedIngredient::getAmountNeeded), SizedIngredient::new);
+  /**
+   * Ingredient to use in recipe match
+   */
   private final Ingredient ingredient;
-  /** Amount of this ingredient needed */
-  @Getter
+  /**
+   * Amount of this ingredient needed
+   */
   private final int amountNeeded;
-
-  /** Last list of matching stacks from the ingredient */
+  /**
+   * Last list of matching stacks from the ingredient
+   */
   private WeakReference<List<ItemStack>> lastIngredientMatch;
-  /** Cached matching stacks from last time it was requested */
+  /**
+   * Cached matching stacks from last time it was requested
+   */
   private List<ItemStack> matchingStacks;
 
   /**
@@ -125,8 +123,8 @@ public class SizedIngredient implements Predicate<ItemStack> {
             stacks.add(new ItemStack(holder.value(), amountNeeded));
           }
         } catch (UnsupportedOperationException | IllegalStateException ignored) {
-          // Tags are not ready yet; caller can decide how to display an empty ingredient.
         }
+        // Tags are not ready yet; caller can decide how to display an empty ingredient.
         ingredientMatch = List.copyOf(stacks);
       } else {
         ingredientMatch = List.of();
@@ -139,13 +137,18 @@ public class SizedIngredient implements Predicate<ItemStack> {
     }
     return matchingStacks;
   }
-  /** use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#encode(FriendlyByteBuf, Object)} */
+
+  /**
+   * use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#encode(FriendlyByteBuf, Object)}
+   */
   @Deprecated(forRemoval = true)
   public void write(FriendlyByteBuf buffer) {
     LOADABLE.encode(buffer, this);
   }
 
-  /** @deprecated use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#serialize(Object)} or {@link RecordLoadable#serialize(Object, JsonObject)} */
+  /**
+   * @deprecated use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#serialize(Object)} or {@link RecordLoadable#serialize(Object, JsonObject)}
+   */
   @Deprecated(forRemoval = true)
   public JsonObject serialize() {
     JsonObject json = new JsonObject();
@@ -153,15 +156,54 @@ public class SizedIngredient implements Predicate<ItemStack> {
     return json;
   }
 
-  /** @deprecated use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#decode(FriendlyByteBuf)}  */
+  /**
+   * @deprecated use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#decode(FriendlyByteBuf)}
+   */
   @Deprecated(forRemoval = true)
   public static SizedIngredient read(FriendlyByteBuf buffer) {
     return LOADABLE.decode(buffer);
   }
 
-  /** @deprecated use {@link #LOADABLE} with {@link RecordLoadable#deserialize(JsonObject)} */
+  /**
+   * @deprecated use {@link #LOADABLE} with {@link RecordLoadable#deserialize(JsonObject)}
+   */
   @Deprecated(forRemoval = true)
   public static SizedIngredient deserialize(JsonObject json) {
     return LOADABLE.deserialize(json);
+  }
+
+  /**
+   * Creates a new {@code SizedIngredient} instance.
+   *
+   * @param ingredient Ingredient to use in recipe match
+   * @param amountNeeded Amount of this ingredient needed
+   */
+  private SizedIngredient(final Ingredient ingredient, final int amountNeeded) {
+    this.ingredient = ingredient;
+    this.amountNeeded = amountNeeded;
+  }
+
+  /**
+   * Creates a new {@code SizedIngredient} instance.
+   *
+   * @param ingredient Ingredient to use in recipe match
+   * @param amountNeeded Amount of this ingredient needed
+   */
+  public static SizedIngredient of(final Ingredient ingredient, final int amountNeeded) {
+    return new SizedIngredient(ingredient, amountNeeded);
+  }
+
+  /**
+   * Ingredient to use in recipe match
+   */
+  public Ingredient getIngredient() {
+    return this.ingredient;
+  }
+
+  /**
+   * Amount of this ingredient needed
+   */
+  public int getAmountNeeded() {
+    return this.amountNeeded;
   }
 }

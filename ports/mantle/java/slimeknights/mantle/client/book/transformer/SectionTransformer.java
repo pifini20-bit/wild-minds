@@ -1,16 +1,18 @@
 package slimeknights.mantle.client.book.transformer;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.PageData;
 import slimeknights.mantle.client.book.data.SectionData;
 import slimeknights.mantle.client.book.data.content.PageContent;
 
-/** Transformer that locates a specific section to transform */
-@RequiredArgsConstructor
+/**
+ * Transformer that locates a specific section to transform
+ */
 public abstract class SectionTransformer extends BookTransformer {
-  /** Name of the section to transform */
+  /**
+   * Name of the section to transform
+   */
   protected final String sectionName;
 
   @Override
@@ -22,16 +24,19 @@ public abstract class SectionTransformer extends BookTransformer {
         break;
       }
     }
-
     if (data != null) {
       transform(book, data);
     }
   }
 
-  /** Called when the section is found to apply the transformer */
+  /**
+   * Called when the section is found to apply the transformer
+   */
   public abstract void transform(BookData book, SectionData section);
 
-  /** Helper to add a page to the section */
+  /**
+   * Helper to add a page to the section
+   */
   protected PageData addPage(SectionData data, String name, Identifier type, PageContent content) {
     PageData page = new PageData(true);
     page.source = data.source;
@@ -40,9 +45,16 @@ public abstract class SectionTransformer extends BookTransformer {
     page.type = type;
     page.content = content;
     page.load();
-
     data.pages.add(page);
-
     return page;
+  }
+
+  /**
+   * Creates a new {@code SectionTransformer} instance.
+   *
+   * @param sectionName Name of the section to transform
+   */
+  public SectionTransformer(final String sectionName) {
+    this.sectionName = sectionName;
   }
 }

@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -19,22 +16,18 @@ import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
-
 import java.util.function.Consumer;
-
 import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getTemperature;
 
 /**
  * Builder for an item casting recipe. Takes a fluid and optional cast to create an item
  */
 @SuppressWarnings({"WeakerAccess", "unused", "UnusedReturnValue"})
-@RequiredArgsConstructor(staticName = "castingRecipe")
 public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingRecipeBuilder> {
   private final ItemOutput result;
   private final TypeAwareRecipeSerializer<? extends ItemCastingRecipe> recipeSerializer;
   private Ingredient cast = AbstractCastingRecipe.EMPTY_INGREDIENT;
   private FluidIngredient fluid = FluidIngredient.EMPTY;
-  @Setter @Accessors(chain = true)
   private int coolingTime = -1;
   private boolean consumed = false;
   private boolean switchSlots = false;
@@ -127,9 +120,7 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
     return castingRecipe(ItemOutput.EMPTY, TinkerSmeltery.typeAware(TinkerRecipeTypes.CASTING_TABLE, TinkerSmeltery.tableDuplicationRecipeSerializer));
   }
 
-
   /* Fluids */
-
   /**
    * Sets the fluid for this recipe
    * @param fluid   Fluid instance
@@ -203,7 +194,6 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
   }
 
   /* Cast */
-
   /**
    * Sets the cast from a tag
    * @param tagIn     Cast tag
@@ -276,5 +266,22 @@ public class ItemCastingRecipeBuilder extends AbstractRecipeBuilder<ItemCastingR
       // you can use this for your custom recipe extensions too if you don't change the JSON :)
       consumer.accept(key, new ItemCastingRecipe(recipeSerializer, id, group, cast, fluid, result, coolingTime, consumed && cast != slimeknights.mantle.recipe.ingredient.EmptyIngredient.VANILLA, switchSlots), advancement);
     }
+  }
+
+  private ItemCastingRecipeBuilder(final ItemOutput result, final TypeAwareRecipeSerializer<? extends ItemCastingRecipe> recipeSerializer) {
+    this.result = result;
+    this.recipeSerializer = recipeSerializer;
+  }
+
+  public static ItemCastingRecipeBuilder castingRecipe(final ItemOutput result, final TypeAwareRecipeSerializer<? extends ItemCastingRecipe> recipeSerializer) {
+    return new ItemCastingRecipeBuilder(result, recipeSerializer);
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public ItemCastingRecipeBuilder setCoolingTime(final int coolingTime) {
+    this.coolingTime = coolingTime;
+    return this;
   }
 }

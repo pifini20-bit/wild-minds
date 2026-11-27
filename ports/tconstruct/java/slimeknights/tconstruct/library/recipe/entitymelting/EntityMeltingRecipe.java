@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.recipe.entitymelting;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,27 +18,16 @@ import slimeknights.mantle.recipe.ingredient.EntityIngredient;
 import slimeknights.tconstruct.fluids.fluids.PotionFluidType;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import java.util.Collection;
 
 /**
  * Recipe to melt an entity into a fluid
  */
-@RequiredArgsConstructor
 public class EntityMeltingRecipe implements ICustomOutputRecipe<IEmptyContainer> {
-  public static final RecordLoadable<EntityMeltingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    EntityIngredient.LOADABLE.requiredField("entity", r -> r.ingredient),
-    FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output),
-    IntLoadable.FROM_ONE.defaultField("damage", 2, true, r -> r.damage),
-    EntityMeltingRecipe::new);
-
-  @Getter
+  public static final RecordLoadable<EntityMeltingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), EntityIngredient.LOADABLE.requiredField("entity", r -> r.ingredient), FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output), IntLoadable.FROM_ONE.defaultField("damage", 2, true, r -> r.damage), EntityMeltingRecipe::new);
   private final Identifier id;
-  @Getter
   private final EntityIngredient ingredient;
   private final FluidOutput output;
-  @Getter
   private final int damage;
 
   /**
@@ -52,7 +39,9 @@ public class EntityMeltingRecipe implements ICustomOutputRecipe<IEmptyContainer>
     return ingredient.test(type);
   }
 
-  /** Gets the non-entity sensitive recipe result */
+  /**
+   * Gets the non-entity sensitive recipe result
+   */
   public FluidStack getOutput() {
     return resolvePotionOutput(output.get());
   }
@@ -91,10 +80,31 @@ public class EntityMeltingRecipe implements ICustomOutputRecipe<IEmptyContainer>
     return TinkerRecipeTypes.ENTITY_MELTING.get();
   }
 
-  /** @deprecated use {@link #matches(EntityType)}*/
+  /**
+   * @deprecated use {@link #matches(EntityType)}
+   */
   @Deprecated
   @Override
   public boolean matches(IEmptyContainer inv, Level worldIn) {
     return false;
+  }
+
+  public EntityMeltingRecipe(final Identifier id, final EntityIngredient ingredient, final FluidOutput output, final int damage) {
+    this.id = id;
+    this.ingredient = ingredient;
+    this.output = output;
+    this.damage = damage;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public EntityIngredient getIngredient() {
+    return this.ingredient;
+  }
+
+  public int getDamage() {
+    return this.damage;
   }
 }

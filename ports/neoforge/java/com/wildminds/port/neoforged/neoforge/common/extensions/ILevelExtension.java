@@ -33,7 +33,9 @@ public interface ILevelExtension {
      * The maximum radius to scan for entities when trying to check bounding boxes. Vanilla's default is
      * 2.0D But mods that add larger entities may increase this.
      */
-    public double getMaxEntityRadius();
+    default public double getMaxEntityRadius() {
+        return 2.0D; // NeoForge's default; raised only by mods with huge entities
+    }
 
     /**
      * Increases the max entity radius, this is safe to call with any value.
@@ -42,7 +44,9 @@ public interface ILevelExtension {
      * @param value New max radius to set.
      * @return The new max radius
      */
-    public double increaseMaxEntityRadius(double value);
+    default public double increaseMaxEntityRadius(double value) {
+        return Math.max(value, getMaxEntityRadius());
+    }
 
     /**
      * Retrieve a block capability.

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.component;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -12,14 +11,12 @@ import slimeknights.tconstruct.library.client.model.ModelProperties;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.component.SmelteryInputOutputBlockEntity.SmelteryFluidIO;
 import slimeknights.tconstruct.smeltery.block.entity.tank.IDisplayFluidListener;
-
 import javax.annotation.Nonnull;
 
 /**
  * Fluid IO extension to display controller fluid
  */
 public class DrainBlockEntity extends SmelteryFluidIO implements IDisplayFluidListener {
-  @Getter
   private FluidStack displayFluid = FluidStack.EMPTY;
 
   public DrainBlockEntity(BlockPos pos, BlockState state) {
@@ -48,11 +45,13 @@ public class DrainBlockEntity extends SmelteryFluidIO implements IDisplayFluidLi
     }
   }
 
-
   /* Updating */
-
   @Override
   protected boolean shouldSyncOnUpdate() {
     return true;
+  }
+
+  public FluidStack getDisplayFluid() {
+    return this.displayFluid;
   }
 }

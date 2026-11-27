@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.hook.mining;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -17,51 +14,66 @@ import com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerEvent.Bre
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 
-/** Context for {@link BreakSpeedModifierHook} */
+/**
+ * Context for {@link BreakSpeedModifierHook}
+ */
 public sealed interface BreakSpeedContext {
-  /** Player breaking the block. */
+  /**
+   * Player breaking the block.
+   */
   Player player();
 
-  /** State being broken. May be {@link net.minecraft.world.level.block.Blocks#AIR} when querying block insensitive break speed. */
+  /**
+   * State being broken. May be {@link net.minecraft.world.level.block.Blocks#AIR} when querying block insensitive break speed.
+   */
   BlockState state();
 
-  /** Block position that was hit, will be null when querying speed without a specific position. */
+  /**
+   * Block position that was hit, will be null when querying speed without a specific position.
+   */
   @Nullable
   BlockPos pos();
 
-  /** Side of the block that was hit. Value is undefined if {@link #pos()} is {@code null}. */
+  /**
+   * Side of the block that was hit. Value is undefined if {@link #pos()} is {@code null}.
+   */
   Direction sideHit();
 
-  /** If true, the tool is effective against this block type */
+  /**
+   * If true, the tool is effective against this block type
+   */
   boolean isEffective();
 
-  /** Original mining speed before modifiers applied. Includes modifiers from other listeners to {@link com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed}. */
+  /**
+   * Original mining speed before modifiers applied. Includes modifiers from other listeners to {@link com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed}.
+   */
   float originalSpeed();
 
-  /** Calculated modifier from potion effects such as haste and environment such as water, use for additive bonuses to ensure consistency with the mining speed stat. */
+  /**
+   * Calculated modifier from potion effects such as haste and environment such as water, use for additive bonuses to ensure consistency with the mining speed stat.
+   */
   float miningSpeedMultiplier();
 
-  /** Gets the event instance for calling the deprecated hook. No need to use directly, returning in {@link BreakSpeedModifierHook#modifyBreakSpeed(IToolStackView, ModifierEntry, BreakSpeedContext, float)} is how you update the speed now. */
+  /**
+   * Gets the event instance for calling the deprecated hook. No need to use directly, returning in {@link BreakSpeedModifierHook#modifyBreakSpeed(IToolStackView, ModifierEntry, BreakSpeedContext, float)} is how you update the speed now.
+   */
   @Internal
   @Deprecated
   BreakSpeed event();
 
-
   /* Helpers */
-
   /**
    * Gets the mining speed modifier for the current conditions, notably potions and armor enchants.
    * @param entity  Entity to check
    * @return  Mining speed modifier
    */
   static float getMiningModifier(LivingEntity entity) {
-    float modifier = 1.0f;
+    float modifier = 1.0F;
     // haste effect
     if (MobEffectUtil.hasDigSpeed(entity)) {
-      modifier *= 1.0F + (MobEffectUtil.getDigSpeedAmplification(entity) + 1) * 0.2f;
+      modifier *= 1.0F + (MobEffectUtil.getDigSpeedAmplification(entity) + 1) * 0.2F;
     }
     // mining fatigue
     MobEffectInstance miningFatigue = entity.getEffect(MobEffects.MINING_FATIGUE);
@@ -83,10 +95,10 @@ public sealed interface BreakSpeedContext {
     return modifier;
   }
 
-
   /* Impl */
-
-  /** Break speed context for {@link BreakSpeed} */
+  /**
+   * Break speed context for {@link BreakSpeed}
+   */
   record Event(BreakSpeed event, Direction sideHit, boolean isEffective, float miningSpeedMultiplier) implements BreakSpeedContext {
     @Override
     public Player player() {
@@ -110,14 +122,15 @@ public sealed interface BreakSpeedContext {
     }
   }
 
-  /** Implementation for non-event usages of the hook, such as {@link slimeknights.tconstruct.tools.entity.ThrownTool} */
-  @Getter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor
+
+  /**
+   * Implementation for non-event usages of the hook, such as {@link slimeknights.tconstruct.tools.entity.ThrownTool}
+   */
   final class Direct implements BreakSpeedContext {
     private final Player player;
     private final BlockState state;
-    private final @Nullable BlockPos pos;
+    @Nullable
+    private final BlockPos pos;
     private final Direction sideHit;
     private final boolean isEffective;
     private final float originalSpeed;
@@ -131,6 +144,45 @@ public sealed interface BreakSpeedContext {
         event = new BreakSpeed(player, state, originalSpeed, pos);
       }
       return event;
+    }
+
+    public Player player() {
+      return this.player;
+    }
+
+    public BlockState state() {
+      return this.state;
+    }
+
+    @Nullable
+    public BlockPos pos() {
+      return this.pos;
+    }
+
+    public Direction sideHit() {
+      return this.sideHit;
+    }
+
+    public boolean isEffective() {
+      return this.isEffective;
+    }
+
+    public float originalSpeed() {
+      return this.originalSpeed;
+    }
+
+    public float miningSpeedMultiplier() {
+      return this.miningSpeedMultiplier;
+    }
+
+    public Direct(final Player player, final BlockState state, @Nullable final BlockPos pos, final Direction sideHit, final boolean isEffective, final float originalSpeed, final float miningSpeedMultiplier) {
+      this.player = player;
+      this.state = state;
+      this.pos = pos;
+      this.sideHit = sideHit;
+      this.isEffective = isEffective;
+      this.originalSpeed = originalSpeed;
+      this.miningSpeedMultiplier = miningSpeedMultiplier;
     }
   }
 }

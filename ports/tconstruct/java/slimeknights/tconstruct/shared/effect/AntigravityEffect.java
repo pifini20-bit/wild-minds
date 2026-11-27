@@ -2,7 +2,6 @@ package slimeknights.tconstruct.shared.effect;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import lombok.ToString;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,18 +18,23 @@ import com.wildminds.port.neoforged.neoforge.event.entity.living.LivingEvent.Liv
 import slimeknights.tconstruct.common.TinkerEffect;
 import slimeknights.tconstruct.shared.TinkerAttributes;
 import slimeknights.tconstruct.shared.TinkerEffects;
-
 import java.util.function.IntFunction;
 
-/** Logic for handling the antigravity effect */
+/**
+ * Logic for handling the antigravity effect
+ */
 public class AntigravityEffect extends TinkerEffect {
-  /** Map of previous tick velocities for affected entities. Working under the assumption there are not many anti-gravity entities */
+  /**
+   * Map of previous tick velocities for affected entities. Working under the assumption there are not many anti-gravity entities
+   */
   private final Int2ObjectMap<LastVelocity> LAST_VELOCITY = new Int2ObjectArrayMap<>();
-  /** Cached constructor as we call this every tick */
+  /**
+   * Cached constructor as we call this every tick
+   */
   private final IntFunction<LastVelocity> CONSTRUCTOR = i -> new LastVelocity();
 
   public AntigravityEffect() {
-    super(MobEffectCategory.HARMFUL, 0xff970d, true);
+    super(MobEffectCategory.HARMFUL, 16750349, true);
     this.addAttributeModifier(Attributes.GRAVITY, slimeknights.tconstruct.TConstruct.getResource("antigravity"), -2, Operation.ADD_MULTIPLIED_TOTAL);
     NeoForge.EVENT_BUS.addListener(this::onLivingJump);
   }
@@ -40,20 +44,31 @@ public class AntigravityEffect extends TinkerEffect {
     return true;
   }
 
-  /** Tracks the last velocity for the entity */
-  @ToString
+
+  /**
+   * Tracks the last velocity for the entity
+   */
   private static class LastVelocity {
     private double lastTick = 0;
     private double twoTicks = 0;
 
-    /** Updates the last velocity */
+    /**
+     * Updates the last velocity
+     */
     void update(double current) {
       twoTicks = lastTick;
       lastTick = current;
     }
+
+    @Override
+    public String toString() {
+      return "AntigravityEffect.LastVelocity(lastTick=" + this.lastTick + ", twoTicks=" + this.twoTicks + ")";
+    }
   }
 
-  /** Handles movement while under anti-gravity */
+  /**
+   * Handles movement while under anti-gravity
+   */
   @Override
   public void applyEffectTick(LivingEntity living, int amplifier) {
     // ensure we are actually under the effects of antigrav, might have a double negative
@@ -66,15 +81,14 @@ public class AntigravityEffect extends TinkerEffect {
           living.hurt(level.damageSources().fellOutOfWorld(), 4.0F);
         }
       }
-
       LastVelocity lastVelocity = LAST_VELOCITY.computeIfAbsent(living.getId(), CONSTRUCTOR);
       if (living.verticalCollision && !living.onGround()) {
-        if (lastVelocity.twoTicks > 0.1f) {
+        if (lastVelocity.twoTicks > 0.1F) {
           Vec3 velocity = living.getDeltaMovement();
           living.setDeltaMovement(velocity.x, lastVelocity.twoTicks, velocity.z);
           BlockPos above = BlockPos.containing(living.getX(), living.getBoundingBox().maxY + 0.1, living.getZ());
           BlockState hit = level.getBlockState(above);
-          float height = (float)(lastVelocity.twoTicks * 10 - 3 - living.getAttributeValue(TinkerAttributes.SAFE_FALL_DISTANCE) - jumpLevel(living));
+          float height = (float) (lastVelocity.twoTicks * 10 - 3 - living.getAttributeValue(TinkerAttributes.SAFE_FALL_DISTANCE) - jumpLevel(living));
           if (height > 0.0F) {
             hit.getBlock().fallOn(level, hit, above, living, height);
           }
@@ -83,7 +97,6 @@ public class AntigravityEffect extends TinkerEffect {
       } else {
         lastVelocity.update(living.getDeltaMovement().y);
       }
-
       // handle falling up ladders
       Vec3 velocity = living.getDeltaMovement();
       double y = velocity.y;
@@ -91,17 +104,18 @@ public class AntigravityEffect extends TinkerEffect {
         // moving forwards or jumping means climb
         if (living.horizontalCollision) {
           y = -0.2;
-        }
+        } else 
         // shift means stop moving
-        else if (y > 0 && living.isSuppressingSlidingDownLadder() && living instanceof Player) {
+        if (y > 0 && living.isSuppressingSlidingDownLadder() && living instanceof Player) {
           y = 0;
-          // otherwise slow descent
-        } else if (y > 0.15f) {
-          y = 0.15f;
+        } else 
+        // otherwise slow descent
+        if (y > 0.15F) {
+          y = 0.15F;
         }
       }
       // handle friction
-      float friction = 1f;
+      float friction = 1.0F;
       if (living.verticalCollision && !living.onGround() && !living.shouldDiscardFriction()) {
         BlockPos above = BlockPos.containing(living.getX(), living.getBoundingBox().maxY + 0.1, living.getZ());
         friction = level.getBlockState(above).getFriction(level, above, living);
@@ -111,7 +125,9 @@ public class AntigravityEffect extends TinkerEffect {
     }
   }
 
-  /** Handles making the player jump down instead of up */
+  /**
+   * Handles making the player jump down instead of up
+   */
   private void onLivingJump(LivingJumpEvent event) {
     // handles jumping down instead of up
     if (!(event.getEntity() instanceof LivingEntity entity)) {
@@ -128,12 +144,13 @@ public class AntigravityEffect extends TinkerEffect {
     return jump == null ? 0 : jump.getAmplifier() + 1;
   }
 
-  /** Called by controls to jump when the player is affected by negative gravity */
+  /**
+   * Called by controls to jump when the player is affected by negative gravity
+   */
   public boolean antigravityJump(Player player) {
     // must be on the ground, not swimming, not on a ladder, and have antigravity to jump
     // jump reversal is handled in ModifierEvents to ensure ordering between that and the attribute boost
-    if (player.verticalCollision && !player.onGround() && !player.isInWater()
-      && player.hasEffect(TinkerEffects.holder(TinkerEffects.antigravity)) && player.getAttributeValue(Attributes.GRAVITY) < 0 && !player.onClimbable()) {
+    if (player.verticalCollision && !player.onGround() && !player.isInWater() && player.hasEffect(TinkerEffects.holder(TinkerEffects.antigravity)) && player.getAttributeValue(Attributes.GRAVITY) < 0 && !player.onClimbable()) {
       player.jumpFromGround();
       return true;
     }

@@ -1,6 +1,5 @@
 package slimeknights.mantle.client.book.data.content;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.book.data.BookData;
@@ -13,13 +12,10 @@ import slimeknights.mantle.client.screen.book.element.TextElement;
 import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlGroup;
 import slimeknights.mantle.util.html.HtmlSerializable;
-
 import java.util.ArrayList;
 
 public class ContentImageText extends PageContent {
   public static final Identifier ID = Mantle.getResource("image_text");
-
-  @Getter
   public String title = null;
   public ImageData image;
   public TextData[] text;
@@ -28,13 +24,11 @@ public class ContentImageText extends PageContent {
   @Override
   public void build(BookData book, ArrayList<BookElement> list, boolean rightSide) {
     int y = getTitleHeight();
-
     if (this.title == null || this.title.isEmpty()) {
       y = 0;
     } else {
       this.addTitle(list, this.title);
     }
-
     if (this.image != null && this.image.location != null) {
       int x = 0;
       int width = BookScreen.PAGE_WIDTH;
@@ -49,7 +43,6 @@ public class ContentImageText extends PageContent {
       list.add(new ImageElement(0, y, 32, 32, ImageData.MISSING));
       y += 37;
     }
-
     if (this.text != null && this.text.length > 0) {
       list.add(new TextElement(0, y, BookScreen.PAGE_WIDTH, BookScreen.PAGE_HEIGHT - y, this.text));
     }
@@ -58,10 +51,10 @@ public class ContentImageText extends PageContent {
   @Override
   public HtmlSerializable toHTML(BookData book) {
     int h = image.height > 0 ? image.height : 100;
-    return HtmlGroup.indent().add(
-      makeTitleHTML(),
-      HtmlElement.div().classes("column").style("padding-top", h * 2 + 14)
-        .add(TextData.toHtml(text, book))
-    );
+    return HtmlGroup.indent().add(makeTitleHTML(), HtmlElement.div().classes("column").style("padding-top", h * 2 + 14).add(TextData.toHtml(text, book)));
+  }
+
+  public String getTitle() {
+    return this.title;
   }
 }

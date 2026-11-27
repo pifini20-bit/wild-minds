@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import lombok.Getter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import slimeknights.mantle.client.book.data.BookData;
@@ -25,16 +24,12 @@ import slimeknights.mantle.util.html.HtmlSerializable;
  * Generally created in a custom {@link slimeknights.mantle.client.book.transformer.BookTransformer}.
  */
 public class ContentPageIconList extends PageContent {
-
   protected final int width;
   protected final int height;
-
-  @Getter
   public String title;
   public String subText;
-  public float maxScale = 2.5f;
+  public float maxScale = 2.5F;
   public static final int xOff = 15;
-
   protected List<PageIconLinkElement> elements = Lists.newArrayList();
 
   public ContentPageIconList() {
@@ -87,33 +82,25 @@ public class ContentPageIconList extends PageContent {
       this.addTitle(list, this.title, false);
       yOff = getTitleHeight();
     }
-
-    if(this.subText != null) {
+    if (this.subText != null) {
       int height = this.addText(list, this.subText, false, 0, yOff);
       yOff = height + 16;
     }
-
     int x = xOff;
     int y = yOff;
-
     float scale = getScale(yOff);
     int scaledWidth = (int) (this.width * scale);
     int scaledHeight = (int) (this.height * scale);
-
     for (PageIconLinkElement element : this.elements) {
       element.x = x;
       element.y = y;
       element.displayElement.x = x + (int) (scale * (this.width - element.displayElement.width) / 2);
       element.displayElement.y = y + (int) (scale * (this.height - element.displayElement.height) / 2);
-
       element.width = scaledWidth;
       element.height = scaledHeight;
       element.displayElement.scale(scale);
-
       list.add(element);
-
       x += scaledWidth;
-
       if (x > BookScreen.PAGE_WIDTH - xOff - scaledWidth) {
         x = xOff;
         y += scaledHeight;
@@ -125,7 +112,9 @@ public class ContentPageIconList extends PageContent {
     }
   }
 
-  /** Generates the list of indexes for the given count. */
+  /**
+   * Generates the list of indexes for the given count.
+   */
   public static List<ContentPageIconList> getPagesNeededForItemCount(int count, SectionData data, String title, String subText) {
     List<ContentPageIconList> listPages = new ArrayList<>();
     List<PageData> newPages = new ArrayList<>();
@@ -136,23 +125,17 @@ public class ContentPageIconList extends PageContent {
       page.parent = data;
       page.content = overview;
       page.load();
-
       // wait to add to the page list until after we added the padding page
       newPages.add(page);
-
       overview.title = title;
       overview.subText = subText;
-
       listPages.add(overview);
-
       count -= overview.getMaxIconCount();
     }
-
     // ensure same size for all
     if (listPages.size() > 1) {
-      listPages.forEach(page -> page.maxScale = 1f);
+      listPages.forEach(page -> page.maxScale = 1.0F);
     }
-
     // add a padding page if we have an even number of index pages, so you see both together
     if (listPages.size() % 2 == 0) {
       PageData padding = new PageData(true);
@@ -168,15 +151,17 @@ public class ContentPageIconList extends PageContent {
         newPages.add(0, padding);
       }
     }
-
     // padding done, can add new pages at the start of the section
     data.pages.addAll(0, newPages);
-
     return listPages;
   }
 
-  /** Record to help with icon list building */
-  public record PageWithIcon(SizedBookElement icon, PageData page) {}
+
+  /**
+   * Record to help with icon list building
+   */
+  public record PageWithIcon(SizedBookElement icon, PageData page) {
+  }
 
   /**
    * Adds the list of pages with icons to the indexes and the book
@@ -213,15 +198,16 @@ public class ContentPageIconList extends PageContent {
     addPages(data, indexList, pages, indexList.size());
   }
 
-  /** Calculates the largest possible icon scale that will fit all the contents on the page */
+  /**
+   * Calculates the largest possible icon scale that will fit all the contents on the page
+   */
   protected float getScale(int yOff) {
     int pageW = BookScreen.PAGE_WIDTH - 2 * xOff;
     int pageH = BookScreen.PAGE_HEIGHT - yOff;
-
     float scale = this.maxScale;
     boolean fits = false;
-    while (!fits && scale > 1f) {
-      scale -= 0.25f;
+    while (!fits && scale > 1.0F) {
+      scale -= 0.25F;
       int rows = pageW / (int) (this.width * scale);
       int cols = pageH / (int) (this.height * scale);
       fits = rows * cols >= this.elements.size();
@@ -234,14 +220,10 @@ public class ContentPageIconList extends PageContent {
     int yOff = 0;
     if (this.title != null) yOff = getTitleHeight();
     if (this.subText != null) yOff = book.fontRenderer.wordWrapHeight(FormattedText.of(this.subText), 182) * 12 / 9 + 16;
+    return HtmlGroup.indent().add(makeTitleHTML(), HtmlElement.p().add(subText).style("padding-left", 10), HtmlElement.div().classes("grid-icon-list", "grid-icon-list-" + (BookScreen.PAGE_WIDTH - 2 * xOff) / (int) (this.width * getScale(yOff))).style("top", yOff * 2).add(elements.stream().map(e -> e.toHTML(book)).toArray(HtmlSerializable[]::new)));
+  }
 
-    return HtmlGroup.indent().add(
-      makeTitleHTML(),
-      HtmlElement.p().add(subText).style("padding-left", 10),
-      HtmlElement.div()
-        .classes("grid-icon-list", "grid-icon-list-" + (BookScreen.PAGE_WIDTH - 2 * xOff) / (int) (this.width * getScale(yOff)))
-        .style("top", yOff * 2)
-        .add(elements.stream().map(e -> e.toHTML(book)).toArray(HtmlSerializable[]::new))
-    );
+  public String getTitle() {
+    return this.title;
   }
 }

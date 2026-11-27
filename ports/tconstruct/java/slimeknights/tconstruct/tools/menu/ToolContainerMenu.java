@@ -2,8 +2,6 @@ package slimeknights.tconstruct.tools.menu;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
 import static slimeknights.tconstruct.library.fluid.FluidActions.SIMULATE;
-
-import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
@@ -49,56 +47,69 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tools.TinkerTools;
 import slimeknights.tconstruct.tools.network.ToolContainerFluidUpdatePacket;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-/** Container for a tool inventory */
+/**
+ * Container for a tool inventory
+ */
 public class ToolContainerMenu extends AbstractContainerMenu {
-  /** Size of a single slot */
+  /**
+   * Size of a single slot
+   */
   public static final int SLOT_SIZE = 18;
-  /** Y start of the repeat slots background */
+  /**
+   * Y start of the repeat slots background
+   */
   public static final int TITLE_SIZE = 13;
-  /** Y start of the repeat slots background */
+  /**
+   * Y start of the repeat slots background
+   */
   public static final int UI_START = 4;
-  /** Max number of rows in the repeat slots background */
+  /**
+   * Max number of rows in the repeat slots background
+   */
   public static final int REPEAT_BACKGROUND_START = UI_START + TITLE_SIZE;
-
-  /** Stack containing the tool being rendered */
-  @Getter
+  /**
+   * Stack containing the tool being rendered
+   */
   private final ItemStack stack;
-  /** Tool hosting this tank */
-  @Getter
+  /**
+   * Tool hosting this tank
+   */
   private final IToolStackView tool;
-  /** Item handler being rendered */
-  @Getter
+  /**
+   * Item handler being rendered
+   */
   private final IItemHandler itemHandler;
-  /** Tank in the tool */
-  @Getter
+  /**
+   * Tank in the tool
+   */
   private final SimpleFluidTank tank;
-  @Getter
   private final Player player;
-  @Getter
   private final int slotIndex;
-  @Getter
   private final boolean showOffhand;
   @Nullable
   private final CraftingContainer craftingContainer;
   @Nullable
   private final ResultContainer resultContainer;
-  /** Start index of the tool slots */
-  @Getter
+  /**
+   * Start index of the tool slots
+   */
   private final int toolInventoryStart;
-  /** Index of the first player inventory slot */
-  @Getter
+  /**
+   * Index of the first player inventory slot
+   */
   private final int playerInventoryStart;
 
   public ToolContainerMenu(int id, Inventory playerInventory, ItemStack stack, IItemHandler itemHandler, int slotIndex) {
     this(TinkerTools.toolContainer.get(), id, playerInventory, stack, itemHandler, slotIndex);
   }
 
-  /** Creates a minimal client-side tool container from the currently selected stack. */
+  /**
+   * Creates a minimal client-side tool container from the currently selected stack.
+   */
   public static ToolContainerMenu forClient(int id, Inventory inventory) {
     int slot = inventory.getSelectedSlot();
     ItemStack stack = inventory.getItem(slot);
@@ -107,7 +118,9 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     return new ToolContainerMenu(TinkerTools.toolContainer.get(), id, inventory, stack, handler, slot);
   }
 
-  /** Creates a new instance of this container on the client side. */
+  /**
+   * Creates a new instance of this container on the client side.
+   */
   public static ToolContainerMenu forClient(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) {
     int slotIndex = buffer.readVarInt();
     ToolSyncType syncType = buffer.readEnum(ToolSyncType.class);
@@ -118,7 +131,6 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     } else {
       stack = inventory.getItem(slotIndex);
     }
-
     CraftingType craftingType;
     boolean includeOffhand;
     int size;
@@ -131,7 +143,6 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       craftingType = CraftingType.fromStack(stack);
       includeOffhand = ModifierUtil.checkVolatileFlag(stack, ToolInventoryCapability.INCLUDE_OFFHAND);
     }
-
     IItemHandler handler = new ItemStackHandler(size);
     return new ToolContainerMenu(TinkerTools.toolContainer.get(), id, inventory, stack, handler, slotIndex, craftingType, includeOffhand);
   }
@@ -150,7 +161,6 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     this.player = playerInventory.player;
     this.tank = new ToolFluidHandler(stack, tool, player.level().isClientSide() ? null : player);
     this.slotIndex = slotIndex;
-
     // if requested, add 3x3 crafting area
     int slots = itemHandler.getSlots();
     int craftingOffset = (slots == 0 ? REPEAT_BACKGROUND_START : UI_START) + 1;
@@ -163,13 +173,14 @@ public class ToolContainerMenu extends AbstractContainerMenu {
           this.addSlot(new Slot(this.craftingContainer, c + r * 3, 30 + c * 18, craftingOffset + r * 18));
         }
       }
-      // if no 3x3, check if 2x2 was requested
-    } else if (craftingType == CraftingType.INVENTORY) {
+    } else 
+    // if no 3x3, check if 2x2 was requested
+    if (craftingType == CraftingType.INVENTORY) {
       this.craftingContainer = new TransientCraftingContainer(this, 2, 2);
       this.resultContainer = new ResultContainer();
       this.addSlot(new ResultSlot(this.player, this.craftingContainer, resultContainer, 0, 108, craftingOffset + 10));
-      for(int r = 0; r < 2; ++r) {
-        for(int c = 0; c < 2; ++c) {
+      for (int r = 0; r < 2; ++r) {
+        for (int c = 0; c < 2; ++c) {
           this.addSlot(new Slot(this.craftingContainer, c + r * 2, 52 + c * 18, craftingOffset + r * 18));
         }
       }
@@ -178,7 +189,6 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       this.resultContainer = null;
     }
     this.toolInventoryStart = this.slots.size();
-
     // add tool slots
     int yOffset = REPEAT_BACKGROUND_START + getCraftingHeight() * SLOT_SIZE + 1;
     for (int i = 0; i < slots; i++) {
@@ -196,35 +206,35 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       }
       slots++;
     }
-
     this.playerInventoryStart = this.slots.size();
-
     // add player slots
     yOffset += TITLE_SIZE + ((slots + 8) / 9) * SLOT_SIZE;
     if (tank.getCapacity() > 0) {
       yOffset += 14;
     }
-    for(int r = 0; r < 3; ++r) {
-      for(int c = 0; c < 9; ++c) {
+    for (int r = 0; r < 3; ++r) {
+      for (int c = 0; c < 9; ++c) {
         int index = c + r * 9 + 9;
         if (index == slotIndex) {
           this.addSlot(new ReadOnlySlot(playerInventory, index, 8 + c * 18, yOffset + r * 18));
         } else {
-          this.addSlot(new Slot(        playerInventory, index, 8 + c * 18, yOffset + r * 18));
+          this.addSlot(new Slot(playerInventory, index, 8 + c * 18, yOffset + r * 18));
         }
       }
     }
     yOffset += 58; // 3 slots + 4 pixel divider
-    for(int c = 0; c < 9; ++c) {
+    for (int c = 0; c < 9; ++c) {
       if (c == slotIndex) {
         this.addSlot(new ReadOnlySlot(playerInventory, c, 8 + c * 18, yOffset));
       } else {
-        this.addSlot(new Slot(        playerInventory, c, 8 + c * 18, yOffset));
+        this.addSlot(new Slot(playerInventory, c, 8 + c * 18, yOffset));
       }
     }
   }
 
-  /** Gets the height of the crafting area in slots */
+  /**
+   * Gets the height of the crafting area in slots
+   */
   public int getCraftingHeight() {
     return craftingContainer != null ? craftingContainer.getHeight() : 0;
   }
@@ -251,13 +261,15 @@ public class ToolContainerMenu extends AbstractContainerMenu {
         if (index == 0) {
           slot.onQuickCraft(slotStack, result);
         }
-        // if its in the tool inventory, move to player inventory
-      } else if (index < playerInventoryStart) {
+      } else 
+      // if its in the tool inventory, move to player inventory
+      if (index < playerInventoryStart) {
         if (!this.moveItemStackTo(slotStack, playerInventoryStart, end, true)) {
           return ItemStack.EMPTY;
         }
-        // if its in the player inventory, move to the tool inventory
-      } else if (!this.moveItemStackTo(slotStack, toolInventoryStart, playerInventoryStart, false)) {
+      } else 
+      // if its in the player inventory, move to the tool inventory
+      if (!this.moveItemStackTo(slotStack, toolInventoryStart, playerInventoryStart, false)) {
         return ItemStack.EMPTY;
       }
       // if we moved the whole stack, clear the slot
@@ -275,7 +287,6 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       if (toolInventoryStart > 0 && index == 0) {
         player.drop(slotStack, false);
       }
-
     }
     return result;
   }
@@ -329,16 +340,18 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     return false;
   }
 
-  /** Fallback for vanilla buckets in NeoForge transfer gaps. */
+  /**
+   * Fallback for vanilla buckets in NeoForge transfer gaps.
+   */
   private ItemStack interactWithBucket(Player player, ItemStack held, int id) {
     if (held.getItem() instanceof BucketItem bucketItem) {
       if (id == 1 && bucketItem.getContent() != Fluids.EMPTY) {
         FluidStack fluid = new FluidStack(bucketItem.getContent(), FluidType.BUCKET_VOLUME);
-          if (tank.fill(fluid, SIMULATE) == FluidType.BUCKET_VOLUME) {
-            tank.fill(fluid, EXECUTE);
-            syncTankToClient(player);
-            return ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET));
-          }
+        if (tank.fill(fluid, SIMULATE) == FluidType.BUCKET_VOLUME) {
+          tank.fill(fluid, EXECUTE);
+          syncTankToClient(player);
+          return ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET));
+        }
       }
       if (id == 0 && bucketItem.getContent() == Fluids.EMPTY) {
         FluidStack contained = tank.getFluid().copyWithAmount(FluidType.BUCKET_VOLUME);
@@ -360,6 +373,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
       TinkerNetwork.getInstance().sendTo(new ToolContainerFluidUpdatePacket(tank.getFluid()), serverPlayer);
     }
   }
+
 
   private static class ToolContainerSlot extends SmartItemHandlerSlot {
     private final int index;
@@ -387,7 +401,10 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     }
   }
 
-  /** Logic handling the fluid tank in the UI */
+
+  /**
+   * Logic handling the fluid tank in the UI
+   */
   private record ToolFluidHandler(ItemStack stack, IToolStackView tool, @Nullable Player player) implements SimpleFluidTank {
     @Nonnull
     @Override
@@ -417,5 +434,59 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     public int getCapacity() {
       return ToolTankHelper.TANK_HELPER.getCapacity(tool);
     }
+  }
+
+  /**
+   * Stack containing the tool being rendered
+   */
+  public ItemStack getStack() {
+    return this.stack;
+  }
+
+  /**
+   * Tool hosting this tank
+   */
+  public IToolStackView getTool() {
+    return this.tool;
+  }
+
+  /**
+   * Item handler being rendered
+   */
+  public IItemHandler getItemHandler() {
+    return this.itemHandler;
+  }
+
+  /**
+   * Tank in the tool
+   */
+  public SimpleFluidTank getTank() {
+    return this.tank;
+  }
+
+  public Player getPlayer() {
+    return this.player;
+  }
+
+  public int getSlotIndex() {
+    return this.slotIndex;
+  }
+
+  public boolean isShowOffhand() {
+    return this.showOffhand;
+  }
+
+  /**
+   * Start index of the tool slots
+   */
+  public int getToolInventoryStart() {
+    return this.toolInventoryStart;
+  }
+
+  /**
+   * Index of the first player inventory slot
+   */
+  public int getPlayerInventoryStart() {
+    return this.playerInventoryStart;
   }
 }

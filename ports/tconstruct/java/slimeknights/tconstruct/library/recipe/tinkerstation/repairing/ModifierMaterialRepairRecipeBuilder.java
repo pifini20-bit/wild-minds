@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.repairing;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
@@ -9,10 +8,10 @@ import slimeknights.tconstruct.library.materials.stats.MaterialStatsId;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.util.LazyModifier;
 
-
-/** @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.behavior.MaterialRepairModule} */
+/**
+ * @deprecated use {@link slimeknights.tconstruct.library.modifiers.modules.behavior.MaterialRepairModule}
+ */
 @Deprecated(forRemoval = true)
-@RequiredArgsConstructor(staticName = "repair")
 public class ModifierMaterialRepairRecipeBuilder extends AbstractRecipeBuilder<ModifierMaterialRepairRecipeBuilder> {
   private final ModifierId modifier;
   private final MaterialId material;
@@ -27,7 +26,9 @@ public class ModifierMaterialRepairRecipeBuilder extends AbstractRecipeBuilder<M
     save(consumer, modifier.getId());
   }
 
-  /** Builds the recipe for the crafting table using a repair kit */
+  /**
+   * Builds the recipe for the crafting table using a repair kit
+   */
   @SuppressWarnings("removal")
   public ModifierMaterialRepairRecipeBuilder saveCraftingTable(RecipeOutput consumer, Identifier id) {
     var key = recipeKey(id);
@@ -40,5 +41,15 @@ public class ModifierMaterialRepairRecipeBuilder extends AbstractRecipeBuilder<M
   public void save(RecipeOutput consumer, Identifier id) {
     var key = recipeKey(id);
     consumer.accept(key, new ModifierMaterialRepairRecipe(id, modifier, material, statType), buildOptionalAdvancement(key, "tinker_station"));
+  }
+
+  private ModifierMaterialRepairRecipeBuilder(final ModifierId modifier, final MaterialId material, final MaterialStatsId statType) {
+    this.modifier = modifier;
+    this.material = material;
+    this.statType = statType;
+  }
+
+  public static ModifierMaterialRepairRecipeBuilder repair(final ModifierId modifier, final MaterialId material, final MaterialStatsId statType) {
+    return new ModifierMaterialRepairRecipeBuilder(modifier, material, statType);
   }
 }

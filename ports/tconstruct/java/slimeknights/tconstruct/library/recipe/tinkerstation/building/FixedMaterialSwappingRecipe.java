@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
-import lombok.Getter;
 import net.minecraft.network.chat.Component;
 import slimeknights.mantle.recipe.IMultiRecipe;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
@@ -34,28 +33,29 @@ import slimeknights.tconstruct.library.tools.definition.module.material.ToolMate
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.BitSet;
 import java.util.List;
 
-/** Recipe for swapping a single material on a tool given a specific input ingredient. */
+/**
+ * Recipe for swapping a single material on a tool given a specific input ingredient.
+ */
 public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implements IMultiRecipe<IDisplayToolTinkering> {
-  public static final RecordLoadable<FixedMaterialSwappingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(), TOOLS_FIELD, STACK_SIZE_FIELD,
-    SizedIngredient.LOADABLE.requiredField("ingredient", r -> r.ingredient),
-    MaterialVariantId.LOADABLE.requiredField("material", r -> r.material),
-    new IntArrayLoadable(IntLoadable.FROM_ZERO, ArrayLoadable.COMPACT, 10).requiredField("index", r -> r.indices),
-    IntLoadable.FROM_ZERO.defaultField("repair_value", 0, false, r -> r.repairValue),
-    EXTRA_REQUIREMENTS_FIELD,
-    FixedMaterialSwappingRecipe::new);
-
-  /** Ingredient matching the input item */
+  public static final RecordLoadable<FixedMaterialSwappingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), TOOLS_FIELD, STACK_SIZE_FIELD, SizedIngredient.LOADABLE.requiredField("ingredient", r -> r.ingredient), MaterialVariantId.LOADABLE.requiredField("material", r -> r.material), new IntArrayLoadable(IntLoadable.FROM_ZERO, ArrayLoadable.COMPACT, 10).requiredField("index", r -> r.indices), IntLoadable.FROM_ZERO.defaultField("repair_value", 0, false, r -> r.repairValue), EXTRA_REQUIREMENTS_FIELD, FixedMaterialSwappingRecipe::new);
+  /**
+   * Ingredient matching the input item
+   */
   private final SizedIngredient ingredient;
-  /** Material to set on the tool */
+  /**
+   * Material to set on the tool
+   */
   private final MaterialVariantId material;
-  /** Options of indexes to set the material */
+  /**
+   * Options of indexes to set the material
+   */
   private final int[] indices;
-  /** Amount this swapping repairs the tool */
+  /**
+   * Amount this swapping repairs the tool
+   */
   private final int repairValue;
 
   protected FixedMaterialSwappingRecipe(Identifier id, Ingredient tools, int maxStackSize, SizedIngredient ingredient, MaterialVariantId material, int[] indices, int repairValue, List<SizedIngredient> extraRequirements) {
@@ -95,12 +95,10 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
   public RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, RegistryAccess access) {
     // copy the tool NBT to ensure the original tool is intact
     List<MaterialStatsId> materials = ToolMaterialHook.stats(inv.getTinkerable().getDefinition());
-
     // prevent part swapping on large tools in small tables
     if (materials.size() > inv.getInputCount()) {
       return TOO_MANY_PARTS;
     }
-
     // find the index to swap
     // actual part swap logic
     for (int i = 0; i < inv.getInputCount(); i++) {
@@ -115,16 +113,13 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
             break;
           }
         }
-
         // ensure this material is valid for the tool. If its not its really the recipes fault, but better a valid tool
         if (MaterialRegistry.getInstance().getMaterialStats(material.getMaterialId(), materials.get(index)).isEmpty()) {
           return INVALID_MATERIAL;
         }
-
         return swapMaterial(inv, material, index, repairValue);
       }
     }
-
     // no item found, should never happen
     return RecipeResult.pass();
   }
@@ -144,8 +139,6 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
   }
 
   /* JEI */
-
-
   @Override
   public List<IDisplayToolTinkering> getRecipes(RegistryAccess access) {
     if (!hasDisplayInputs()) return List.of();
@@ -160,18 +153,19 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
         return index < stats.size() && stats.get(index).canUseMaterial(this.material.getMaterialId());
       }).toList();
       if (!validTools.isEmpty()) {
-        displays.add(new DisplayRecipe(variantText, index, inputs,
-          validTools.stream().map(stack -> withMaterial(stack.copy(), index, MaterialVariant.of(ToolBuildHandler.getRenderMaterial(index)))).toList(),
-          validTools.stream().map(stack -> withMaterial(stack.copy(), index, material)).toList()));
+        displays.add(new DisplayRecipe(variantText, index, inputs, validTools.stream().map(stack -> withMaterial(stack.copy(), index, MaterialVariant.of(ToolBuildHandler.getRenderMaterial(index)))).toList(), validTools.stream().map(stack -> withMaterial(stack.copy(), index, material)).toList()));
       }
     }
     return List.copyOf(displays);
   }
 
-  /** Overrides the title and variant for the display recipe */
+
+  /**
+   * Overrides the title and variant for the display recipe
+   */
   protected class DisplayRecipe extends MaterialSwappingRecipe.DisplayRecipe {
-    @Getter
     private final Component variant;
+
     public DisplayRecipe(Component variant, int index, List<ItemStack> input, List<ItemStack> toolWithoutModifier, List<ItemStack> toolWithModifier) {
       super(index, input, toolWithoutModifier, toolWithModifier);
       this.variant = variant;
@@ -234,6 +228,10 @@ public class FixedMaterialSwappingRecipe extends MaterialSwappingRecipe implemen
     @Override
     public boolean isVisibleFromItem(ItemStack focus, boolean output) {
       return output == MaterialIdNBT.from(focus).getMaterial(index).getId().equals(material.getId());
+    }
+
+    public Component getVariant() {
+      return this.variant;
     }
   }
 }

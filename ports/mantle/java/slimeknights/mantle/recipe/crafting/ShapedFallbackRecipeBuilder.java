@@ -1,6 +1,5 @@
 package slimeknights.mantle.recipe.crafting;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.Registries;
@@ -11,14 +10,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/** Builder for a shaped recipe with fallbacks. */
+/**
+ * Builder for a shaped recipe with fallbacks.
+ */
 @SuppressWarnings("unused")
-@RequiredArgsConstructor(staticName = "fallback")
 public class ShapedFallbackRecipeBuilder {
   private final ShapedRecipeBuilder base;
   private final List<Identifier> alternatives = new ArrayList<>();
@@ -43,12 +42,10 @@ public class ShapedFallbackRecipeBuilder {
           consumer.accept(key, recipe, advancement, conditions);
         }
       }
-
       @Override
       public Advancement.Builder advancement() {
         return consumer.advancement();
       }
-
       @Override
       public void includeRootAdvancement() {
         consumer.includeRootAdvancement();
@@ -66,5 +63,13 @@ public class ShapedFallbackRecipeBuilder {
 
   public void build(RecipeOutput consumer, ResourceKey<Recipe<?>> id) {
     base.save(wrap(consumer), id);
+  }
+
+  private ShapedFallbackRecipeBuilder(final ShapedRecipeBuilder base) {
+    this.base = base;
+  }
+
+  public static ShapedFallbackRecipeBuilder fallback(final ShapedRecipeBuilder base) {
+    return new ShapedFallbackRecipeBuilder(base);
   }
 }

@@ -1,38 +1,41 @@
 package slimeknights.tconstruct.library.tools.layout;
 
 import com.google.common.annotations.VisibleForTesting;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
-
 import javax.annotation.Nullable;
 import java.util.Objects;
 
-/** A single slot in a slot layout */
-@RequiredArgsConstructor
+/**
+ * A single slot in a slot layout
+ */
 public class LayoutSlot {
   public static final LayoutSlot EMPTY = new LayoutSlot(null, "", -1, -1, null);
-
-  /** Icon to display when the slot is empty */
-  @Nullable @Getter
+  /**
+   * Icon to display when the slot is empty
+   */
+  @Nullable
   private final Pattern icon;
-  /** Name to display in the sidebar for the slot's "needs" */
+  /**
+   * Name to display in the sidebar for the slot's "needs"
+   */
   @Nullable
   private final String translation_key;
-  @Getter
   private final int x;
-  @Getter
   private final int y;
-  /** Filter to only allow certain items in the slot under this layout */
-  @Nullable @Getter(AccessLevel.PROTECTED) @VisibleForTesting
+  /**
+   * Filter to only allow certain items in the slot under this layout
+   */
+  @Nullable
+  @VisibleForTesting
   private final Ingredient filter;
 
-  /** If true, this is an empty slot */
+  /**
+   * If true, this is an empty slot
+   */
   public boolean isEmpty() {
     return getTranslationKey().isEmpty();
   }
@@ -41,20 +44,24 @@ public class LayoutSlot {
     return x == -1 && y == -1;
   }
 
-  /** Gets the translation key of this slot */
+  /**
+   * Gets the translation key of this slot
+   */
   public String getTranslationKey() {
     return Objects.requireNonNullElse(translation_key, "");
   }
 
-  /** Checks if the given stack is valid for this slot */
+  /**
+   * Checks if the given stack is valid for this slot
+   */
   public boolean isValid(ItemStack stack) {
     return !stack.isEmpty() && (filter == null || filter.test(stack));
   }
 
-
   /* Buffers */
-
-  /** Reads a slot from the packet buffer */
+  /**
+   * Reads a slot from the packet buffer
+   */
   public static LayoutSlot read(RegistryFriendlyByteBuf buffer) {
     Pattern pattern = null;
     if (buffer.readBoolean()) {
@@ -65,12 +72,14 @@ public class LayoutSlot {
     int y = buffer.readVarInt();
     Ingredient ingredient = null;
     if (buffer.readBoolean()) {
-      ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode((RegistryFriendlyByteBuf)buffer);
+      ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode((RegistryFriendlyByteBuf) buffer);
     }
     return new LayoutSlot(pattern, name, x, y, ingredient);
   }
 
-  /** Writes a slot to the packet buffer */
+  /**
+   * Writes a slot to the packet buffer
+   */
   public void write(RegistryFriendlyByteBuf buffer) {
     if (icon != null) {
       buffer.writeBoolean(true);
@@ -83,9 +92,50 @@ public class LayoutSlot {
     buffer.writeVarInt(y);
     if (filter != null) {
       buffer.writeBoolean(true);
-      Ingredient.CONTENTS_STREAM_CODEC.encode((RegistryFriendlyByteBuf)buffer, filter);
+      Ingredient.CONTENTS_STREAM_CODEC.encode((RegistryFriendlyByteBuf) buffer, filter);
     } else {
       buffer.writeBoolean(false);
     }
+  }
+
+  /**
+   * Creates a new {@code LayoutSlot} instance.
+   *
+   * @param icon Icon to display when the slot is empty
+   * @param translation_key Name to display in the sidebar for the slot's "needs"
+   * @param x
+   * @param y
+   * @param filter Filter to only allow certain items in the slot under this layout
+   */
+  public LayoutSlot(@Nullable final Pattern icon, @Nullable final String translation_key, final int x, final int y, @Nullable final Ingredient filter) {
+    this.icon = icon;
+    this.translation_key = translation_key;
+    this.x = x;
+    this.y = y;
+    this.filter = filter;
+  }
+
+  /**
+   * Icon to display when the slot is empty
+   */
+  @Nullable
+  public Pattern getIcon() {
+    return this.icon;
+  }
+
+  public int getX() {
+    return this.x;
+  }
+
+  public int getY() {
+    return this.y;
+  }
+
+  /**
+   * Filter to only allow certain items in the slot under this layout
+   */
+  @Nullable
+  protected Ingredient getFilter() {
+    return this.filter;
   }
 }

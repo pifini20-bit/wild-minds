@@ -3,7 +3,6 @@ package slimeknights.mantle.data.datamap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import lombok.Getter;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -18,7 +17,6 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,27 +25,27 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 
-/** Simple loader mapping from a registry object to a piece of data parsed from JSON. Supports parenting to reuse data from another file */
-public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener<JsonElement> {
-  /** Merges data from the parent JSON into the passed JSOn */
-  public static final BiConsumer<JsonObject,JsonObject> COPY_PARENT_DATA = (json, parentJson) -> {
-    for (Entry<String,JsonElement> entry : parentJson.entrySet()) {
+/**
+ * Simple loader mapping from a registry object to a piece of data parsed from JSON. Supports parenting to reuse data from another file
+ */
+public class RegistryDataMapLoader<R, D> extends SimpleJsonResourceReloadListener<JsonElement> {
+  /**
+   * Merges data from the parent JSON into the passed JSOn
+   */
+  public static final BiConsumer<JsonObject, JsonObject> COPY_PARENT_DATA = (json, parentJson) -> {
+    for (Entry<String, JsonElement> entry : parentJson.entrySet()) {
       String key = entry.getKey();
       if (!json.has(key)) {
         json.add(key, entry.getValue());
       }
     }
   };
-
   private final String name;
-  @Getter
   private final String folder;
-  @Getter
   private final Registry<R> registry;
-  @Getter
   private final RecordLoadable<D> dataLoader;
-  private final BiConsumer<JsonObject,JsonObject> merger;
-  private Map<R,D> dataMap = Map.of();
+  private final BiConsumer<JsonObject, JsonObject> merger;
+  private Map<R, D> dataMap = Map.of();
 
   /**
    * Creates a new data loader instance
@@ -68,7 +66,7 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
    * @param folder      Folder to load data from
    * @param merger      Logic to copy data from the parent into the target element
    */
-  public RegistryDataMapLoader(String name, String folder, Registry<R> registry, RecordLoadable<D> dataLoader, BiConsumer<JsonObject,JsonObject> merger) {
+  public RegistryDataMapLoader(String name, String folder, Registry<R> registry, RecordLoadable<D> dataLoader, BiConsumer<JsonObject, JsonObject> merger) {
     super(JsonHelper.JSON_ELEMENT_CODEC, FileToIdConverter.json(folder));
     this.name = name;
     this.registry = registry;
@@ -78,16 +76,15 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
   }
 
   @Override
-  protected void apply(Map<Identifier,JsonElement> jsons, ResourceManager resourceManager, ProfilerFiller profiler) {
+  protected void apply(Map<Identifier, JsonElement> jsons, ResourceManager resourceManager, ProfilerFiller profiler) {
     long time = System.nanoTime();
     // the final data map being built
-    Map<R,D> dataMap = new HashMap<>();
+    Map<R, D> dataMap = new HashMap<>();
     // map of location to data to prevent needing to parse the same element twice, saves memory
-    Map<Identifier,D> locationMap = new HashMap<>();
-
+    Map<Identifier, D> locationMap = new HashMap<>();
     // we only care about registry entry JSONs, so load by iterating the registry and seeing which ones have a JSON in the list
     // any in the list that are not in the registry may be used in parenting but won't be used directly.
-    for (Entry<ResourceKey<R>,R> entry : registry.entrySet()) {
+    for (Entry<ResourceKey<R>, R> entry : registry.entrySet()) {
       Identifier location = entry.getKey().identifier();
       JsonElement element = jsons.get(location);
       if (element != null) {
@@ -107,23 +104,31 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
     }
     // update the datamap
     this.dataMap = dataMap;
-    Mantle.logger.info("Finished loading {} {} in {} ms", dataMap.size(), name, (System.nanoTime() - time) / 1000000f);
+    Mantle.logger.info("Finished loading {} {} in {} ms", dataMap.size(), name, (System.nanoTime() - time) / 1000000.0F);
   }
 
-  /** Record paring a location to a return JSON object */
-  private record JsonFile(Identifier location, JsonObject json) {}
 
-  /** Parses the given entry into the relevant structures */
-  @SuppressWarnings("unused")  // API
-  public static <D> D parseData(String name, Map<Identifier,JsonElement> jsons, Identifier location, JsonObject json, @Nullable Map<Identifier,D> locationMap, RecordLoadable<D> dataLoader, TypedMap context) {
+  /**
+   * Record paring a location to a return JSON object
+   */
+  private record JsonFile(Identifier location, JsonObject json) {
+  }
+
+  // API
+  /**
+   * Parses the given entry into the relevant structures
+   */
+  @SuppressWarnings("unused")
+  public static <D> D parseData(String name, Map<Identifier, JsonElement> jsons, Identifier location, JsonObject json, @Nullable Map<Identifier, D> locationMap, RecordLoadable<D> dataLoader, TypedMap context) {
     return parseData(name, jsons, location, json, locationMap, dataLoader, context, COPY_PARENT_DATA);
   }
 
-  /** Parses the given entry into the relevant structures, allows overriding how the JSON merges */
-  public static <D> D parseData(String name, Map<Identifier,JsonElement> jsons, Identifier location, JsonObject json, @Nullable Map<Identifier,D> locationMap, RecordLoadable<D> dataLoader, TypedMap context, BiConsumer<JsonObject,JsonObject> merger) {
+  /**
+   * Parses the given entry into the relevant structures, allows overriding how the JSON merges
+   */
+  public static <D> D parseData(String name, Map<Identifier, JsonElement> jsons, Identifier location, JsonObject json, @Nullable Map<Identifier, D> locationMap, RecordLoadable<D> dataLoader, TypedMap context, BiConsumer<JsonObject, JsonObject> merger) {
     // process any parents to get the final JSON to parse
     JsonFile resolved = processParents(name, jsons, new ArrayList<>(), location, json, merger);
-
     D parsed;
     if (locationMap != null) {
       // if we already parsed this element, use it. Otherwise parse and cache it
@@ -140,8 +145,10 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
     return parsed;
   }
 
-  /** Fetchs the parent from the JSON map for the given location */
-  public static JsonObject fetchParent(String name, Map<Identifier,JsonElement> jsons, Identifier parentLocation, Identifier location, @Nullable List<Identifier> loadingStack) {
+  /**
+   * Fetchs the parent from the JSON map for the given location
+   */
+  public static JsonObject fetchParent(String name, Map<Identifier, JsonElement> jsons, Identifier parentLocation, Identifier location, @Nullable List<Identifier> loadingStack) {
     // first, ensure no circular dependency
     if (loadingStack != null) {
       loadingStack.add(location);
@@ -166,12 +173,11 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
    * @param json          JSON object being parsed. May be modified to include data from the parent.
    * @return Pair of the location of the resolved parent and its JSON data.
    */
-  private static JsonFile processParents(String name, Map<Identifier,JsonElement> jsons, List<Identifier> loadingStack, Identifier location, JsonObject json, BiConsumer<JsonObject,JsonObject> merger) {
+  private static JsonFile processParents(String name, Map<Identifier, JsonElement> jsons, List<Identifier> loadingStack, Identifier location, JsonObject json, BiConsumer<JsonObject, JsonObject> merger) {
     // process the parent until we no longer have one
     while (json.has("parent")) {
       Identifier parentLocation = JsonHelper.getIdentifier(json, "parent");
       JsonObject parentJson = fetchParent(name, jsons, parentLocation, location, loadingStack);
-
       // if the parent is the only key, treat this as a redirect, don't mutate the JSON, may have to resolve the parent again
       if (json.keySet().size() == 1) {
         json = parentJson;
@@ -179,7 +185,6 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
       } else {
         // we have a parent but more than 1 key, means it's not an exact copy of the parent. Copy all data from the parent to the current element after resolving it
         parentJson = processParents(name, jsons, loadingStack, parentLocation, parentJson, merger).json;
-
         // copy all keys from the parent to the current element
         merger.accept(json, parentJson);
         // remove parent key so next time this model is encountered we don't process the parent again
@@ -191,14 +196,30 @@ public class RegistryDataMapLoader<R,D> extends SimpleJsonResourceReloadListener
     return new JsonFile(location, json);
   }
 
-  /** Fetches a value from the registry, returning null if missing */
+  /**
+   * Fetches a value from the registry, returning null if missing
+   */
   @Nullable
   public D get(R object) {
     return dataMap.get(object);
   }
 
-  /** Fetches a value from the registry, returning the default value if missing */
+  /**
+   * Fetches a value from the registry, returning the default value if missing
+   */
   public D get(R object, D defaultValue) {
     return dataMap.getOrDefault(object, defaultValue);
+  }
+
+  public String getFolder() {
+    return this.folder;
+  }
+
+  public Registry<R> getRegistry() {
+    return this.registry;
+  }
+
+  public RecordLoadable<D> getDataLoader() {
+    return this.dataLoader;
   }
 }

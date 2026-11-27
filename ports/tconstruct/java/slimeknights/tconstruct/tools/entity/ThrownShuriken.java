@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.entity;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -49,23 +48,28 @@ import slimeknights.tconstruct.library.utils.Schedule;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.TinkerToolActions;
 import slimeknights.tconstruct.tools.TinkerTools;
-
 import javax.annotation.Nullable;
 
-/** Modifiable shuriken entity */
+/**
+ * Modifiable shuriken entity
+ */
 public class ThrownShuriken extends Projectile implements ToolProjectile, ProjectileWithPower, ProjectileWithKnockback, ReusableProjectile {
-  /** Key to sync the stack to the client */
+  /**
+   * Key to sync the stack to the client
+   */
   protected static final EntityDataAccessor<ItemStack> STACK = SynchedEntityData.defineId(ThrownShuriken.class, EntityDataSerializers.ITEM_STACK);
-  /** Movement speed in water */
+  /**
+   * Movement speed in water
+   */
   protected static final EntityDataAccessor<Float> WATER_INERTIA = SynchedEntityData.defineId(ThrownShuriken.class, EntityDataSerializers.FLOAT);
-
   private ItemStack stack = ItemStack.EMPTY;
   private IToolStackView tool = null;
   private boolean reclaim = false;
-  @Getter
   private float power = 4;
   private float knockback = 0;
-  /** Tasks queued by modifiers */
+  /**
+   * Tasks queued by modifiers
+   */
   private Schedule tasks = Schedule.EMPTY;
 
   public ThrownShuriken(EntityType<? extends ThrownShuriken> type, Level level) {
@@ -87,9 +91,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     return reclaim;
   }
 
-
   /* Stack */
-
   /**
    * Updates the stack on the arrow
    */
@@ -124,7 +126,9 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     return tool;
   }
 
-  /** @see ModifiableArrow#shoot(double, double, double, float, float)  */
+  /**
+   * @see ModifiableArrow#shoot(double, double, double, float, float)
+   */
   @Override
   public void shoot(double pX, double pY, double pZ, float velocity, float inaccuracy) {
     if (!stack.isEmpty()) {
@@ -132,16 +136,13 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
       LivingEntity shooter = ModifierUtil.asLiving(getOwner());
       // apply accuracy, no need to compute this earlier nor store it
       inaccuracy *= ModifierUtil.getInaccuracy(tool, shooter);
-
       // shoot with new information
       super.shoot(pX, pY, pZ, velocity, inaccuracy);
-
       // run modifier hooks from the arrow's perspective
       ModDataNBT arrowData = PersistentDataCapability.getOrWarn(this);
       for (ModifierEntry entry : tool.getModifiers()) {
         entry.getHook(ModifierHooks.PROJECTILE_SHOT).onProjectileShoot(tool, entry, shooter, stack, this, null, arrowData, true);
       }
-
       // schedule tasks
       this.tasks = ScheduledProjectileTaskModifierHook.createSchedule(tool, stack, this, null, arrowData);
     } else {
@@ -149,18 +150,17 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     }
   }
 
-
   /* Physics */
-
-  /** Based on {@link net.minecraft.world.entity.projectile.ThrowableProjectile}, copied instead of extends to change water behavior. */
+  /**
+   * Based on {@link net.minecraft.world.entity.projectile.ThrowableProjectile}, copied instead of extends to change water behavior.
+   */
   @Override
   public void tick() {
     super.tick();
-
     HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
     boolean teleported = false;
     if (hit.getType() == HitResult.Type.BLOCK) {
-      BlockPos pos = ((BlockHitResult)hit).getBlockPos();
+      BlockPos pos = ((BlockHitResult) hit).getBlockPos();
       BlockState state = this.level().getBlockState(pos);
       if (state.is(Blocks.NETHER_PORTAL)) {
         if (state.getBlock() instanceof net.minecraft.world.level.block.Portal portal) {
@@ -178,17 +178,15 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
         teleported = true;
       }
     }
-
     HitResult.Type type = hit.getType();
     if (type != HitResult.Type.MISS && !teleported) {
       if (!stack.isEmpty() && type == HitResult.Type.ENTITY && ModifierUtil.canPerformAction(getTool(), TinkerToolActions.SHIELD_DISABLE)) {
-        ModifierUtil.disableShield(((EntityHitResult)hit).getEntity());
+        ModifierUtil.disableShield(((EntityHitResult) hit).getEntity());
       }
       if (!EventHooks.onProjectileImpact(this, hit)) {
         this.onHit(hit);
       }
     }
-
     // update position
     Vec3 movement = this.getDeltaMovement();
     double x = this.getX() + movement.x;
@@ -196,7 +194,6 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     double z = this.getZ() + movement.z;
     this.applyEffectsFromBlocks(this.position(), new Vec3(x, y, z));
     this.updateRotation();
-
     // apply water
     float speedReduction;
     if (this.isInWater()) {
@@ -208,15 +205,12 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
       speedReduction = 0.99F;
     }
     this.setDeltaMovement(movement.scale(speedReduction));
-
     // apply gravity
     if (!this.isNoGravity()) {
       Vec3 vec31 = this.getDeltaMovement();
-      this.setDeltaMovement(vec31.x, vec31.y - 0.03f, vec31.z);
+      this.setDeltaMovement(vec31.x, vec31.y - 0.03F, vec31.z);
     }
-
     this.setPos(x, y, z);
-
     // check if any tasks are ready
     if (!tasks.isEmpty() && !stack.isEmpty()) {
       ScheduledProjectileTaskModifierHook.checkSchedule(getTool(), stack, this, null, tasks);
@@ -234,16 +228,14 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
       source = damageSources().thrown(this, this.getOwner());
     }
     boolean hit = target.hurtOrSimulate(source, power);
-
     if (hit && knockback > 0 && target instanceof LivingEntity living) {
       // knockback logic based on arrows
       double resistance = Math.max(0, 1 - living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
       Vec3 motion = this.getDeltaMovement().multiply(1, 0, 1).normalize().scale(knockback * 0.6 * resistance);
       if (motion.lengthSqr() > 0) {
-        target.push(motion.x, 0.1f, motion.z);
+        target.push(motion.x, 0.1F, motion.z);
       }
     }
-
     Level level = level();
     if (level instanceof ServerLevel serverLevel) {
       if ((!hit || reclaim) && !this.isRemoved()) {
@@ -258,7 +250,6 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   @Override
   protected void onHitBlock(BlockHitResult result) {
     super.onHitBlock(result);
-
     // TODO: can we stick in the block like an arrow instead?
     if (!this.isRemoved() && level() instanceof ServerLevel serverLevel) {
       this.spawnAtLocation(serverLevel, stack.copy());
@@ -266,9 +257,7 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     }
   }
 
-
   /* Stats */
-
   @Override
   public void setPower(float power) {
     this.power = power;
@@ -279,14 +268,13 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     this.knockback += amount;
   }
 
-
   /* Client */
-
   @Override
   protected void defineSynchedData(SynchedEntityData.Builder builder) {
     builder.define(STACK, ItemStack.EMPTY);
-    builder.define(WATER_INERTIA, 0.8f);
+    builder.define(WATER_INERTIA, 0.8F);
   }
+
   @Override
   public ItemStack getDisplayTool() {
     return this.entityData.get(STACK);
@@ -299,15 +287,13 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
 
   @Override
   public boolean shouldRenderAtSqrDistance(double pDistance) {
-    double d0 = this.getBoundingBox().getSize() * 4.0D;
+    double d0 = this.getBoundingBox().getSize() * 4.0;
     if (Double.isNaN(d0)) {
-      d0 = 4.0D;
+      d0 = 4.0;
     }
-
-    d0 *= 64.0D;
+    d0 *= 64.0;
     return pDistance < d0 * d0;
   }
-
 
   /* NBT */
   private static final String KEY_STACK = "stack";
@@ -330,7 +316,11 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   protected void readAdditionalSaveData(ValueInput input) {
     super.readAdditionalSaveData(input);
     input.read(KEY_STACK, ItemStack.CODEC).ifPresent(this::setStack);
-    this.entityData.set(WATER_INERTIA, input.getFloatOr(KEY_WATER_INERTIA, 0.8f));
+    this.entityData.set(WATER_INERTIA, input.getFloatOr(KEY_WATER_INERTIA, 0.8F));
     input.read(KEY_TASKS, CompoundTag.CODEC).map(tag -> tag.getListOrEmpty(KEY_TASKS)).ifPresent(list -> this.tasks = Schedule.deserialize(list));
+  }
+
+  public float getPower() {
+    return this.power;
   }
 }

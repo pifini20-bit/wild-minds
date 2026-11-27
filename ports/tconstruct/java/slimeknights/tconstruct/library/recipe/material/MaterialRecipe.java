@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.material;
 
-import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -24,46 +23,41 @@ import slimeknights.tconstruct.library.materials.definition.MaterialVariant;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.List;
 
 /**
  * Recipe to get the material from an ingredient
  */
 public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer>, IMaterialValue {
-  /** Empty material instance for the cache */
+  /**
+   * Empty material instance for the cache
+   */
   @SuppressWarnings("removal")
   private static final Ingredient EMPTY_INGREDIENT = slimeknights.mantle.recipe.ingredient.EmptyIngredient.VANILLA;
   public static final MaterialRecipe EMPTY = new MaterialRecipe(Identifier.parse("missingno"), "", EMPTY_INGREDIENT, 0, 0, IMaterial.UNKNOWN_ID, ItemOutput.EMPTY);
-  public static final RecordLoadable<MaterialRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    LoadableRecipeSerializer.RECIPE_GROUP,
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", MaterialRecipe::getIngredient),
-    IMaterialValue.VALUE_FIELD,
-    IMaterialValue.NEEDED_FIELD,
-    MaterialVariantId.LOADABLE.requiredField("material", r -> r.getMaterial().getVariant()),
-    ItemOutput.Loadable.OPTIONAL_STACK.emptyField("leftover", r -> r.leftover),
-    MaterialRecipe::new);
-
-  /** Vanilla requires 4 ingots for full repair, we drop it down to 3 to mesh better with nuggets and blocks and to fit small head costs better */
-  public static final float INGOTS_PER_REPAIR = 3f;
-
-  @Getter
+  public static final RecordLoadable<MaterialRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", MaterialRecipe::getIngredient), IMaterialValue.VALUE_FIELD, IMaterialValue.NEEDED_FIELD, MaterialVariantId.LOADABLE.requiredField("material", r -> r.getMaterial().getVariant()), ItemOutput.Loadable.OPTIONAL_STACK.emptyField("leftover", r -> r.leftover), MaterialRecipe::new);
+  /**
+   * Vanilla requires 4 ingots for full repair, we drop it down to 3 to mesh better with nuggets and blocks and to fit small head costs better
+   */
+  public static final float INGOTS_PER_REPAIR = 3.0F;
   protected final Identifier id;
-  @Getter
   protected final String group;
-  @Getter
   protected final Ingredient ingredient;
-  /** Amount of material this recipe returns */
-  @Getter
+  /**
+   * Amount of material this recipe returns
+   */
   protected final int value;
-  /** Amount of input items needed to craft this material */
-  @Getter
+  /**
+   * Amount of input items needed to craft this material
+   */
   protected final int needed;
-  /** Material ID for the recipe return */
-  @Getter
+  /**
+   * Material ID for the recipe return
+   */
   protected final MaterialVariant material;
-  /** Leftover stack of value 1, used if the value is more than 1 */
+  /**
+   * Leftover stack of value 1, used if the value is more than 1
+   */
   protected final ItemOutput leftover;
 
   /**
@@ -79,13 +73,11 @@ public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer
     this.material = MaterialVariant.of(materialId);
     // ignore leftover if the value is 1, its useless to us
     this.leftover = value > 1 ? leftover : ItemOutput.EMPTY;
-
     // save recipe into the cache
     MaterialRecipeCache.registerRecipe(this);
   }
 
   /* Basic */
-
   @Override
   public String group() {
     return group;
@@ -131,7 +123,6 @@ public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer
   }
 
   /* Material methods */
-
   @Override
   public boolean matches(ISingleStackContainer inv, Level worldIn) {
     return !material.isUnknown() && this.ingredient.test(inv.getStack());
@@ -141,24 +132,25 @@ public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer
     return NonNullList.of(EMPTY_INGREDIENT, ingredient);
   }
 
-  /** Cache of the display items list */
+  /**
+   * Cache of the display items list
+   */
   private List<ItemStack> displayItems = null;
   private long displayRevision = -1;
 
-  /** Gets a list of stacks for display in the recipe */
+  /**
+   * Gets a list of stacks for display in the recipe
+   */
   public List<ItemStack> getDisplayItems() {
     if (displayRevision != MaterialRecipeCache.getDisplayRevision()) {
       displayRevision = MaterialRecipeCache.getDisplayRevision();
       displayItems = null;
     }
     if (displayItems == null) {
-      displayItems = MaterialRecipeCache.getDisplayItems(ingredient).stream()
-        .map(stack -> needed > 1 ? stack.copyWithCount(needed) : stack)
-        .toList();
+      displayItems = MaterialRecipeCache.getDisplayItems(ingredient).stream().map(stack -> needed > 1 ? stack.copyWithCount(needed) : stack).toList();
     }
     return displayItems;
   }
-
 
   /**
    * Gets the amount to repair per item for tool repair
@@ -168,5 +160,38 @@ public class MaterialRecipe implements ICustomOutputRecipe<ISingleStackContainer
   public float scaleRepair(float amount) {
     // not cached as it may vary per stat type
     return this.getValue() * amount / INGOTS_PER_REPAIR / this.getNeeded();
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public String getGroup() {
+    return this.group;
+  }
+
+  public Ingredient getIngredient() {
+    return this.ingredient;
+  }
+
+  /**
+   * Amount of material this recipe returns
+   */
+  public int getValue() {
+    return this.value;
+  }
+
+  /**
+   * Amount of input items needed to craft this material
+   */
+  public int getNeeded() {
+    return this.needed;
+  }
+
+  /**
+   * Material ID for the recipe return
+   */
+  public MaterialVariant getMaterial() {
+    return this.material;
   }
 }

@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.tools.recipe.severing;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -10,28 +7,30 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
 import slimeknights.tconstruct.library.recipe.modifiers.severing.SeveringRecipe;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import java.util.Objects;
 import java.util.function.Supplier;
 
-/** Builder for severing recipes that have only the base chance and looting bonus as fields */
-@Setter
-@Accessors(chain = true)
-@RequiredArgsConstructor(staticName = "serializer")
+/**
+ * Builder for severing recipes that have only the base chance and looting bonus as fields
+ */
 public class SpecialSeveringRecipeBuilder extends AbstractRecipeBuilder<SpecialSeveringRecipeBuilder> {
   private final RecipeSerializer<? extends SeveringRecipe> serializer;
-  private float baseChance = 0.05f;
-  private float lootingBonus = 0.01f;
+  private float baseChance = 0.05F;
+  private float lootingBonus = 0.01F;
 
-  /** Creates a new builder for the given serializer. */
+  /**
+   * Creates a new builder for the given serializer.
+   */
   public static SpecialSeveringRecipeBuilder serializer(Supplier<? extends RecipeSerializer<? extends SeveringRecipe>> supplier) {
     return serializer(supplier.get());
   }
 
-  /** Doubles the drop chances for this rare mob */
+  /**
+   * Doubles the drop chances for this rare mob
+   */
   public SpecialSeveringRecipeBuilder rareMob() {
-    baseChance = 0.1f;
-    lootingBonus = 0.02f;
+    baseChance = 0.1F;
+    lootingBonus = 0.02F;
     return this;
   }
 
@@ -57,5 +56,29 @@ public class SpecialSeveringRecipeBuilder extends AbstractRecipeBuilder<SpecialS
     }
     var key = recipeKey(id);
     consumer.accept(key, recipe, buildOptionalAdvancement(key, "severing"));
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public SpecialSeveringRecipeBuilder setBaseChance(final float baseChance) {
+    this.baseChance = baseChance;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public SpecialSeveringRecipeBuilder setLootingBonus(final float lootingBonus) {
+    this.lootingBonus = lootingBonus;
+    return this;
+  }
+
+  private SpecialSeveringRecipeBuilder(final RecipeSerializer<? extends SeveringRecipe> serializer) {
+    this.serializer = serializer;
+  }
+
+  public static SpecialSeveringRecipeBuilder serializer(final RecipeSerializer<? extends SeveringRecipe> serializer) {
+    return new SpecialSeveringRecipeBuilder(serializer);
   }
 }

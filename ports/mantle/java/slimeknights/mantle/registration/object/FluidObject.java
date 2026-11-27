@@ -1,6 +1,5 @@
 package slimeknights.mantle.registration.object;
 
-import lombok.Getter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -12,8 +11,6 @@ import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
-
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
@@ -26,17 +23,22 @@ import java.util.function.Supplier;
  */
 @SuppressWarnings("WeakerAccess")
 public class FluidObject<F extends Fluid> implements Supplier<F>, ItemLike, IdAwareObject {
-  /** Fluid name, used for tag creation */
-  @Getter @Nonnull
+  /**
+   * Fluid name, used for tag creation
+   */
+  @Nonnull
   protected final Identifier id;
-
-  /** Tag in the forge namespace, crafting equivalence */
-  @Getter @Nullable
+  /**
+   * Tag in the forge namespace, crafting equivalence
+   */
+  @Nullable
   protected final TagKey<Fluid> commonTag;
   private final Supplier<? extends FluidType> type;
   private final Supplier<? extends F> still;
 
-  /** Main constructor */
+  /**
+   * Main constructor
+   */
   public FluidObject(Identifier id, @Nullable String tagName, Supplier<? extends FluidType> type, Supplier<? extends F> still) {
     this.id = id;
     this.commonTag = tagName == null ? null : TagKey.create(Registries.FLUID, Mantle.commonResource(tagName));
@@ -44,7 +46,9 @@ public class FluidObject<F extends Fluid> implements Supplier<F>, ItemLike, IdAw
     this.still = still;
   }
 
-  /** Gets the fluid type for this object */
+  /**
+   * Gets the fluid type for this object
+   */
   public FluidType getType() {
     return type.get();
   }
@@ -63,15 +67,20 @@ public class FluidObject<F extends Fluid> implements Supplier<F>, ItemLike, IdAw
    * @return  Bucket form, or null if no bucket
    * @see #asItem()
    */
-  /** Gets an output matching this fluid object for data generation. */
+  /**
+   * Gets an output matching this fluid object for data generation.
+   */
   public FluidOutput result(int amount) {
     return commonTag != null ? FluidOutput.fromTag(commonTag, amount) : FluidOutput.fromFluid(get(), amount);
   }
 
-  /** Gets an ingredient matching this fluid object for data generation. */
+  /**
+   * Gets an ingredient matching this fluid object for data generation.
+   */
   public FluidIngredient ingredient(int amount) {
     return commonTag != null ? FluidIngredient.of(commonTag, amount) : FluidIngredient.of(get(), amount);
   }
+
   @Nullable
   public Item getBucket() {
     Item bucket = still.get().getBucket();
@@ -89,5 +98,21 @@ public class FluidObject<F extends Fluid> implements Supplier<F>, ItemLike, IdAw
   @Override
   public Item asItem() {
     return still.get().getBucket();
+  }
+
+  /**
+   * Fluid name, used for tag creation
+   */
+  @Nonnull
+  public Identifier getId() {
+    return this.id;
+  }
+
+  /**
+   * Tag in the forge namespace, crafting equivalence
+   */
+  @Nullable
+  public TagKey<Fluid> getCommonTag() {
+    return this.commonTag;
   }
 }

@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -25,7 +23,6 @@ import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -35,14 +32,14 @@ import java.util.List;
  */
 public record BlockDamageSourceModule(IJsonPredicate<DamageSource> source, ModifierCondition<IToolStackView> condition) implements DamageBlockModifierHook, TooltipModifierHook, ModifierModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = List.of(ModifierHooks.DAMAGE_BLOCK, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<BlockDamageSourceModule> LOADER = RecordLoadable.create(
-    DamageSourcePredicate.LOADER.defaultField("damage_source", BlockDamageSourceModule::source),
-    ModifierCondition.TOOL_FIELD,
-    BlockDamageSourceModule::new);
+  public static final RecordLoadable<BlockDamageSourceModule> LOADER = RecordLoadable.create(DamageSourcePredicate.LOADER.defaultField("damage_source", BlockDamageSourceModule::source), ModifierCondition.TOOL_FIELD, BlockDamageSourceModule::new);
 
-  /** @apiNote Internal constructor, use {@link #source(IJsonPredicate)} */
+  /**
+   * @apiNote Internal constructor, use {@link #source(IJsonPredicate)}
+   */
   @Internal
-  public BlockDamageSourceModule {}
+  public BlockDamageSourceModule {
+  }
 
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
@@ -66,20 +63,22 @@ public record BlockDamageSourceModule(IJsonPredicate<DamageSource> source, Modif
   public RecordLoadable<BlockDamageSourceModule> getLoader() {
     return LOADER;
   }
-  
 
   /* Builder */
-
   public static Builder source(IJsonPredicate<DamageSource> source) {
     return new Builder(source);
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> {
     private final IJsonPredicate<DamageSource> source;
 
     public BlockDamageSourceModule build() {
       return new BlockDamageSourceModule(source, condition);
+    }
+
+    private Builder(final IJsonPredicate<DamageSource> source) {
+      this.source = source;
     }
   }
 }

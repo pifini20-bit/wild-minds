@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -33,7 +31,6 @@ import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tools.data.ModifierIds;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -46,17 +43,15 @@ import java.util.List;
  */
 public record ProtectionModule(IJsonPredicate<DamageSource> source, IJsonPredicate<LivingEntity> entity, IJsonPredicate<LivingEntity> attacker, ProtectionFormula formula, ModifierCondition<IToolStackView> condition) implements ProtectionModifierHook, TooltipModifierHook, ModifierModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ProtectionModule>defaultHooks(ModifierHooks.PROTECTION, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<ProtectionModule> LOADER = RecordLoadable.create(
-    DamageSourcePredicate.LOADER.defaultField("damage_source", ProtectionModule::source),
-    LivingEntityPredicate.LOADER.defaultField("wearing_entity", ProtectionModule::entity),
-    LivingEntityPredicate.LOADER.defaultField("attacker", ProtectionModule::attacker), // TODO 1.21: remove as this is redundant to damage source predicate
-    ProtectionFormula.LOADER.directField(ProtectionModule::formula),
-    ModifierCondition.TOOL_FIELD,
-    ProtectionModule::new);
+  public static final RecordLoadable<ProtectionModule> LOADER = RecordLoadable.create(DamageSourcePredicate.LOADER.defaultField("damage_source", ProtectionModule::source), LivingEntityPredicate.LOADER.defaultField("wearing_entity", ProtectionModule::entity), LivingEntityPredicate.LOADER.defaultField("attacker", ProtectionModule::attacker),  // TODO 1.21: remove as this is redundant to damage source predicate
+  ProtectionFormula.LOADER.directField(ProtectionModule::formula), ModifierCondition.TOOL_FIELD, ProtectionModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder()} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder()}
+   */
   @Internal
-  public ProtectionModule {}
+  public ProtectionModule {
+  }
 
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
@@ -72,24 +67,24 @@ public record ProtectionModule(IJsonPredicate<DamageSource> source, IJsonPredica
     return modifierValue;
   }
 
-  /** Adds the tooltip for the module */
+  /**
+   * Adds the tooltip for the module
+   */
   public static void addResistanceTooltip(IToolStackView tool, Modifier modifier, float amount, @Nullable Player player, List<Component> tooltip) {
     double cap;
     if (player != null) {
       cap = ProtectionModifierHook.getProtectionCap(player);
     } else {
-      cap = Math.min(20f + tool.getModifierLevel(ModifierIds.boundless) * 2.5f, 20 * 0.95f);
+      cap = Math.min(20.0F + tool.getModifierLevel(ModifierIds.boundless) * 2.5F, 20 * 0.95F);
     }
-    tooltip.add(modifier.applyStyle(
-      Component.literal(Util.PERCENT_BOOST_FORMAT.format(Math.min(amount, cap) / 25f))
-        .append(" ").append(Component.translatable(modifier.getTranslationKey() + ".resistance"))));
+    tooltip.add(modifier.applyStyle(Component.literal(Util.PERCENT_BOOST_FORMAT.format(Math.min(amount, cap) / 25.0F)).append(" ").append(Component.translatable(modifier.getTranslationKey() + ".resistance"))));
   }
 
   @Override
   public void addTooltip(IToolStackView tool, ModifierEntry modifier, @Nullable Player player, List<Component> tooltip, TooltipKey tooltipKey, TooltipFlag tooltipFlag) {
     if (condition.matches(tool, modifier) && TinkerPredicate.matchesInTooltip(this.entity, player, tooltipKey)) {
       float value = formula.apply(tool, modifier, null, tooltipKey == TooltipKey.SHIFT ? player : null, null, null, 0);
-      if (Math.abs(value) > 0.25f) {
+      if (Math.abs(value) > 0.25F) {
         addResistanceTooltip(tool, modifier.getModifier(), value, player, tooltip);
       }
     }
@@ -100,17 +95,14 @@ public record ProtectionModule(IJsonPredicate<DamageSource> source, IJsonPredica
     return LOADER;
   }
 
-
   /* Builder */
-
   /* Creates a new builder instance */
   public static Builder builder() {
     return new Builder();
   }
 
-  @Setter
-  @Accessors(fluent = true)
-  public static class Builder extends VariableFormula.Builder<Builder,ProtectionModule,ProtectionVariable> {
+
+  public static class Builder extends VariableFormula.Builder<Builder, ProtectionModule, ProtectionVariable> {
     private IJsonPredicate<DamageSource> source = DamageSourcePredicate.CAN_PROTECT;
     private IJsonPredicate<LivingEntity> entity = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> attacker = LivingEntityPredicate.ANY;
@@ -119,13 +111,17 @@ public record ProtectionModule(IJsonPredicate<DamageSource> source, IJsonPredica
       super(ProtectionFormula.VARIABLES);
     }
 
-    /** Sets the source to the given sources anded together */
+    /**
+     * Sets the source to the given sources anded together
+     */
     @SafeVarargs
     public final Builder sources(IJsonPredicate<DamageSource>... sources) {
       return source(DamageSourcePredicate.and(sources));
     }
 
-    /** @deprecated Serves no function for protection modules, they are always percentage */
+    /**
+     * @deprecated Serves no function for protection modules, they are always percentage
+     */
     @Deprecated(forRemoval = true)
     @Override
     public Builder percent() {
@@ -135,6 +131,30 @@ public record ProtectionModule(IJsonPredicate<DamageSource> source, IJsonPredica
     @Override
     protected ProtectionModule build(ModifierFormula formula) {
       return new ProtectionModule(source, entity, attacker, new ProtectionFormula(formula, variables), condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ProtectionModule.Builder source(final IJsonPredicate<DamageSource> source) {
+      this.source = source;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ProtectionModule.Builder entity(final IJsonPredicate<LivingEntity> entity) {
+      this.entity = entity;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public ProtectionModule.Builder attacker(final IJsonPredicate<LivingEntity> attacker) {
+      this.attacker = attacker;
+      return this;
     }
   }
 }

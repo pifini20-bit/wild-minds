@@ -1,20 +1,19 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.modifiers.util.LazyModifier;
 import slimeknights.tconstruct.library.recipe.modifiers.adding.SwappableModifierRecipe.VariantFormatter;
-
 import java.util.function.Consumer;
 
-/** Builder for a modifier with a swappable string key */
+/**
+ * Builder for a modifier with a swappable string key
+ */
 public class SwappableModifierRecipeBuilder extends ModifierRecipeBuilder {
   private final String value;
-  @Setter @Accessors(fluent = true)
   private VariantFormatter variantFormatter = VariantFormatter.DEFAULT;
+
   protected SwappableModifierRecipeBuilder(ModifierId modifier, String value) {
     super(modifier);
     this.value = value;
@@ -22,12 +21,16 @@ public class SwappableModifierRecipeBuilder extends ModifierRecipeBuilder {
     this.allowCrystal = false;
   }
 
-  /** Creates a new builder */
+  /**
+   * Creates a new builder
+   */
   public static SwappableModifierRecipeBuilder modifier(ModifierId modifier, String value) {
     return new SwappableModifierRecipeBuilder(modifier, value);
   }
 
-  /** Creates a new builder */
+  /**
+   * Creates a new builder
+   */
   public static SwappableModifierRecipeBuilder modifier(LazyModifier modifier, String value) {
     return modifier(modifier.getId(), value);
   }
@@ -45,7 +48,6 @@ public class SwappableModifierRecipeBuilder extends ModifierRecipeBuilder {
   }
 
   /* Building */
-
   @Override
   public void save(RecipeOutput consumer, Identifier id) {
     if (inputs.isEmpty()) {
@@ -53,5 +55,13 @@ public class SwappableModifierRecipeBuilder extends ModifierRecipeBuilder {
     }
     var key = recipeKey(id);
     consumer.accept(key, new SwappableModifierRecipe(id, inputs, tools, maxToolSize, result, value, variantFormatter, slots, allowCrystal), buildOptionalAdvancement(key, "modifiers"));
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public SwappableModifierRecipeBuilder variantFormatter(final VariantFormatter variantFormatter) {
+    this.variantFormatter = variantFormatter;
+    return this;
   }
 }

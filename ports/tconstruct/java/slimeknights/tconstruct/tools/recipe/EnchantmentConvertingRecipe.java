@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.tools.recipe;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,7 +15,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-
 import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
@@ -42,7 +40,6 @@ import slimeknights.tconstruct.library.recipe.worktable.AbstractWorktableRecipe;
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 import slimeknights.tconstruct.tools.item.ModifierCrystalItem;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
@@ -50,35 +47,38 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/** Recipe for converting enchanted books into modifier crystals */
+/**
+ * Recipe for converting enchanted books into modifier crystals
+ */
 public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
   private static final Component DESCRIPTION_LOST = TConstruct.makeTranslation("recipe", "enchantment_converting.description.lost");
   private static final Component DESCRIPTION_KEEP = TConstruct.makeTranslation("recipe", "enchantment_converting.description.keep");
   private static final Component NO_ENCHANTMENT = TConstruct.makeTranslation("recipe", "enchantment_converting.no_enchantments");
   private static final RecipeResult<LazyToolStack> TOO_FEW = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "enchantment_converting.too_few"));
-  /** Loader instance */
-  public static final RecordLoadable<EnchantmentConvertingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    StringLoadable.DEFAULT.requiredField("name", r -> r.name),
-    INPUTS_FIELD,
-    BooleanLoadable.INSTANCE.requiredField("match_book", r -> r.matchBook),
-    BooleanLoadable.INSTANCE.requiredField("return_unenchanted", r -> r.returnInput),
-    ModifierPredicate.LOADER.defaultField("modifier_predicate", false, r -> r.modifierPredicate),
-    EnchantmentConvertingRecipe::new);
-
-  /** Name of recipe, used for title */
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<EnchantmentConvertingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), StringLoadable.DEFAULT.requiredField("name", r -> r.name), INPUTS_FIELD, BooleanLoadable.INSTANCE.requiredField("match_book", r -> r.matchBook), BooleanLoadable.INSTANCE.requiredField("return_unenchanted", r -> r.returnInput), ModifierPredicate.LOADER.defaultField("modifier_predicate", false, r -> r.modifierPredicate), EnchantmentConvertingRecipe::new);
+  /**
+   * Name of recipe, used for title
+   */
   private final String name;
-  /** Cached title component */
-  @Getter
+  /**
+   * Cached title component
+   */
   private final Component title;
-  /** If true, matches enchanted books. If false, matches tools */
+  /**
+   * If true, matches enchanted books. If false, matches tools
+   */
   private final boolean matchBook;
-  /** If true, the input book/tool is returned, disenchanted */
+  /**
+   * If true, the input book/tool is returned, disenchanted
+   */
   private final boolean returnInput;
-
-  /** Modifiers valid for this recipe */
+  /**
+   * Modifiers valid for this recipe
+   */
   private final IJsonPredicate<ModifierId> modifierPredicate;
-
   private List<ModifierEntry> displayModifiers;
 
   public EnchantmentConvertingRecipe(Identifier id, String name, List<SizedIngredient> inputs, boolean matchBook, boolean returnInput, IJsonPredicate<ModifierId> modifierPredicate) {
@@ -90,14 +90,14 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
     this.modifierPredicate = modifierPredicate;
   }
 
-  /** Gets the enchantment map from the given stack */
+  /**
+   * Gets the enchantment map from the given stack
+   */
   private ItemEnchantments getEnchantments(ItemStack stack) {
     return EnchantmentHelper.getEnchantmentsForCrafting(stack);
   }
 
-
   /* Text */
-
   @Override
   public Component getDescription(@Nullable ITinkerableContainer inv) {
     // ensure we have at least one supported enchantment
@@ -110,9 +110,7 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
     return returnInput ? DESCRIPTION_KEEP : DESCRIPTION_LOST;
   }
 
-
   /* Logic */
-
   @Override
   public boolean matches(ITinkerableContainer inv, Level world) {
     ItemStack tool = inv.getTinkerableStack();
@@ -120,19 +118,20 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
       if (!tool.is(Items.ENCHANTED_BOOK)) {
         return false;
       }
-      // call the method directly on item as the method on itemstack conisiders if its current enchanted
-      // we want to match even unenchanted items, better error
-    } else if (!tool.isEnchantable()) {
+    } else 
+    // call the method directly on item as the method on itemstack conisiders if its current enchanted
+    // we want to match even unenchanted items, better error
+    if (!tool.isEnchantable()) {
       return false;
     }
     return ModifierRecipe.checkMatch(inv, inputs);
   }
 
-  /** Gets a list of all modifiers that match this recipe, set to level 1 for display */
+  /**
+   * Gets a list of all modifiers that match this recipe, set to level 1 for display
+   */
   private List<ModifierEntry> getMatchingModifiers() {
-    return ModifierRecipeLookup.getAllRecipeModifiers()
-      .filter(modifier -> modifierPredicate.matches(modifier.getId()) && ModifierManager.INSTANCE.hasEnchantment(modifier))
-      .map(mod -> new ModifierEntry(mod, 1)).toList();
+    return ModifierRecipeLookup.getAllRecipeModifiers().filter(modifier -> modifierPredicate.matches(modifier.getId()) && ModifierManager.INSTANCE.hasEnchantment(modifier)).map(mod -> new ModifierEntry(mod, 1)).toList();
   }
 
   @Override
@@ -151,10 +150,7 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
       if (matchBook) {
         Set<ModifierId> modifiers = getMatchingModifiers().stream().map(ModifierEntry::getId).collect(Collectors.toSet());
         Modifier defaultModifier = ModifierManager.INSTANCE.getDefaultValue();
-        displayModifiers = ModifierManager.INSTANCE.getEquivalentEnchantments(modifiers::contains)
-          .flatMap(enchantment -> IntStream.rangeClosed(1, enchantment.value().getMaxLevel())
-            .mapToObj(level -> new ModifierEntry(Objects.requireNonNullElse(ModifierManager.INSTANCE.get(enchantment), defaultModifier), level)))
-          .toList();
+        displayModifiers = ModifierManager.INSTANCE.getEquivalentEnchantments(modifiers::contains).flatMap(enchantment -> IntStream.rangeClosed(1, enchantment.value().getMaxLevel()).mapToObj(level -> new ModifierEntry(Objects.requireNonNullElse(ModifierManager.INSTANCE.get(enchantment), defaultModifier), level))).toList();
       } else {
         displayModifiers = getMatchingModifiers();
       }
@@ -219,7 +215,6 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
         }
       }
       ItemEnchantments newEnchantments = mutableEnchantments.toImmutable();
-
       ItemStack unenchanted;
       if (matchBook && newEnchantments.isEmpty()) {
         unenchanted = new ItemStack(Items.BOOK);
@@ -244,9 +239,7 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
     return TinkerModifiers.enchantmentConvertingSerializer.get();
   }
 
-
   /* Display */
-
   @Override
   public boolean isToolInput() {
     return true;
@@ -272,22 +265,22 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
     if (tools == null) {
       // don't use the cached value from getModifierOptions as that is going to contain some redundant listings
       Set<ModifierId> modifiers = getMatchingModifiers().stream().map(ModifierEntry::getId).collect(Collectors.toSet());
-      tools = ModifierManager.INSTANCE.getEquivalentEnchantments(modifiers::contains)
-        .flatMap(enchantment -> IntStream.rangeClosed(1, enchantment.value().getMaxLevel())
-          // the registry holder matters here, a direct holder produces a book that will not serialise or match
-          .mapToObj(level -> EnchantmentHelper.createBook(new EnchantmentInstance(enchantment, level))))
-        .toList();
+      tools = 
+      // the registry holder matters here, a direct holder produces a book that will not serialise or match
+      ModifierManager.INSTANCE.getEquivalentEnchantments(modifiers::contains).flatMap(enchantment -> IntStream.rangeClosed(1, enchantment.value().getMaxLevel()).mapToObj(level -> EnchantmentHelper.createBook(new EnchantmentInstance(enchantment, level)))).toList();
     }
     return tools;
   }
 
-
   /* Helpers */
-
-  /** Cached list of all enchantable tools, since its item instance controlled only needs to be computed once per launch */
+  /**
+   * Cached list of all enchantable tools, since its item instance controlled only needs to be computed once per launch
+   */
   private static List<ItemStack> ALL_ENCHANTABLE_TOOLS;
 
-  /** Gets a list of all enchantable tools. This is expensive, but only needs to be done once fortunately. */
+  /**
+   * Gets a list of all enchantable tools. This is expensive, but only needs to be done once fortunately.
+   */
   private static List<ItemStack> getAllEnchantableTools() {
     if (ALL_ENCHANTABLE_TOOLS == null) {
       ALL_ENCHANTABLE_TOOLS = BuiltInRegistries.ITEM.stream().map(item -> {
@@ -301,5 +294,12 @@ public class EnchantmentConvertingRecipe extends AbstractWorktableRecipe {
       }).filter(stack -> !stack.isEmpty()).toList();
     }
     return ALL_ENCHANTABLE_TOOLS;
+  }
+
+  /**
+   * Cached title component
+   */
+  public Component getTitle() {
+    return this.title;
   }
 }

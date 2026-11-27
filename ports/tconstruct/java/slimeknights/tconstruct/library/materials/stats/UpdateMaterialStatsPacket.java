@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.materials.stats;
 
 import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,23 +14,16 @@ import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
 import slimeknights.tconstruct.library.utils.Util;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Getter
-@AllArgsConstructor
 public class UpdateMaterialStatsPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<UpdateMaterialStatsPacket> TYPE = new Type<>(TConstruct.getResource("update_material_stats"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateMaterialStatsPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    UpdateMaterialStatsPacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateMaterialStatsPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), UpdateMaterialStatsPacket::new);
   private static final Logger log = Util.getLogger("NetworkSync");
-
   protected final Map<MaterialId, Collection<IMaterialStats>> materialToStats;
 
   public UpdateMaterialStatsPacket(RegistryFriendlyByteBuf buffer) {
@@ -99,5 +90,13 @@ public class UpdateMaterialStatsPacket implements IThreadsafePacket, CustomPacke
   @Override
   public void handleThreadsafe(IPayloadContext context) {
     MaterialRegistry.updateMaterialStatsFromServer(this);
+  }
+
+  public Map<MaterialId, Collection<IMaterialStats>> getMaterialToStats() {
+    return this.materialToStats;
+  }
+
+  public UpdateMaterialStatsPacket(final Map<MaterialId, Collection<IMaterialStats>> materialToStats) {
+    this.materialToStats = materialToStats;
   }
 }

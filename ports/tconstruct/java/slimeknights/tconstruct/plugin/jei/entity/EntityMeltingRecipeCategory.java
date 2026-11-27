@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei.entity;
 
-import lombok.Getter;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -30,7 +29,6 @@ import slimeknights.tconstruct.library.recipe.entitymelting.EntityMeltingRecipe;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.plugin.jei.melting.MeltingFuelHandler;
 import slimeknights.tconstruct.plugin.jei.util.FluidTooltipCallback;
-
 import java.awt.Color;
 import java.util.List;
 
@@ -42,13 +40,11 @@ public class EntityMeltingRecipeCategory implements IRecipeCategory<EntityMeltin
   private static final Component TITLE = TConstruct.makeTranslation("jei", "entity_melting.title");
   private static final String KEY_PER_HEARTS = TConstruct.makeTranslationKey("jei", "entity_melting.per_hearts");
   private static final Component TOOLTIP_PER_HEART = Component.translatable(TConstruct.makeTranslationKey("jei", "entity_melting.per_heart")).withStyle(ChatFormatting.GRAY);
-
-  /** Renderer instance to use in this category */
+  /**
+   * Renderer instance to use in this category
+   */
   private final EntityIngredientRenderer entityRenderer = new EntityIngredientRenderer(32);
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
   private final IDrawable arrow;
   private final IDrawable tank;
@@ -69,17 +65,22 @@ public class EntityMeltingRecipeCategory implements IRecipeCategory<EntityMeltin
   public Component getTitle() {
     return TITLE;
   }
+
   @Override
-  public int getWidth() { return 150; }
+  public int getWidth() {
+    return 150;
+  }
+
   @Override
-  public int getHeight() { return 62; }
+  public int getHeight() {
+    return 62;
+  }
 
   @Override
   public void draw(EntityMeltingRecipe recipe, IRecipeSlotsView slot, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     arrow.draw(graphics, 71, 21);
-
     // draw damage string next to the heart icon
-    String damage = Float.toString(recipe.getDamage() / 2f);
+    String damage = Float.toString(recipe.getDamage() / 2.0F);
     Font fontRenderer = Minecraft.getInstance().font;
     int x = 84 - fontRenderer.width(damage);
     graphics.text(fontRenderer, damage, x, 8, Color.RED.getRGB(), false);
@@ -89,24 +90,14 @@ public class EntityMeltingRecipeCategory implements IRecipeCategory<EntityMeltin
   public void setRecipe(IRecipeLayoutBuilder builder, EntityMeltingRecipe recipe, IFocusGroup focuses) {
     // inputs, filtered by spawn egg item
     EntityIngredient input = recipe.getIngredient();
-    builder.addSlot(RecipeIngredientRole.INPUT, 19, 11)
-           .setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, entityRenderer)
-           .addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
+    builder.addSlot(RecipeIngredientRole.INPUT, 19, 11).setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, entityRenderer).addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
     // add spawn eggs as hidden inputs
     builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStacks(input.getEggs());
-
     // output
-    builder.addSlot(RecipeIngredientRole.OUTPUT, 115, 11)
-           .setFluidRenderer(FluidValues.INGOT * 2, false, 16, 32)
-           .addRichTooltipCallback(new FluidTooltip(recipe.getDamage())) // object is cheap, no need to cache
-           .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
-
+    // object is cheap, no need to cache
+    builder.addSlot(RecipeIngredientRole.OUTPUT, 115, 11).setFluidRenderer(FluidValues.INGOT * 2, false, 16, 32).addRichTooltipCallback(new FluidTooltip(recipe.getDamage())).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
     // show fuels that are valid for this recipe
-    builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 75, 43)
-           .setFluidRenderer(1, false, 16, 16)
-           .setOverlay(tank, 0, 0)
-           .addRichTooltipCallback(FluidTooltipCallback.NO_AMOUNT)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(1));
+    builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 75, 43).setFluidRenderer(1, false, 16, 16).setOverlay(tank, 0, 0).addRichTooltipCallback(FluidTooltipCallback.NO_AMOUNT).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(1));
   }
 
   @Override
@@ -114,7 +105,10 @@ public class EntityMeltingRecipeCategory implements IRecipeCategory<EntityMeltin
     return recipe.getId();
   }
 
-  /** Tooltip for relevant damage on the fluid */
+
+  /**
+   * Tooltip for relevant damage on the fluid
+   */
   private record FluidTooltip(int damage) implements FluidTooltipCallback {
     @Override
     public void onFluidTooltip(FluidStack fluid, IRecipeSlotView recipeSlotView, List<Component> list) {
@@ -124,8 +118,16 @@ public class EntityMeltingRecipeCategory implements IRecipeCategory<EntityMeltin
       if (damage == 2) {
         list.add(TOOLTIP_PER_HEART);
       } else {
-        list.add(Component.translatable(KEY_PER_HEARTS, damage / 2f).withStyle(ChatFormatting.GRAY));
+        list.add(Component.translatable(KEY_PER_HEARTS, damage / 2.0F).withStyle(ChatFormatting.GRAY));
       }
     }
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

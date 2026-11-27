@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.modules;
 
-import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -24,7 +23,6 @@ import slimeknights.tconstruct.library.recipe.fuel.MeltingFuelLookup;
 import slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -34,10 +32,7 @@ import java.util.List;
  */
 public enum OverburnModule implements ModifierModule, InventoryTickModifierHook, ModifierRemovalHook {
   INSTANCE;
-
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<OverburnModule>defaultHooks(ModifierHooks.INVENTORY_TICK, ModifierHooks.REMOVE);
-
-  @Getter
   private final SingletonLoader<OverburnModule> loader = new SingletonLoader<>(this);
 
   @Override
@@ -52,6 +47,7 @@ public enum OverburnModule implements ModifierModule, InventoryTickModifierHook,
     return null;
   }
 
+
   /**
    * Keeps track of fuel consumed on the tool
    * @param expiration  Tick when this fuel info is discarded
@@ -61,7 +57,9 @@ public enum OverburnModule implements ModifierModule, InventoryTickModifierHook,
     private static final String EXPIRATION = "expiration";
     private static final String RATE = "rate";
 
-    /** Reads the info from the tool */
+    /**
+     * Reads the info from the tool
+     */
     @Nullable
     public static FuelInfo read(IToolStackView tool, Identifier location) {
       ModDataNBT persistentData = tool.getPersistentData();
@@ -72,7 +70,9 @@ public enum OverburnModule implements ModifierModule, InventoryTickModifierHook,
       return null;
     }
 
-    /** Writes the info to the tool */
+    /**
+     * Writes the info to the tool
+     */
     public void write(IToolStackView tool, Identifier location) {
       CompoundTag tag = new CompoundTag();
       tag.putLong(EXPIRATION, expiration);
@@ -88,7 +88,6 @@ public enum OverburnModule implements ModifierModule, InventoryTickModifierHook,
     // we support max level 6, as that leaves us working with integers
     int level = Math.min(modifier.getLevel(), 6);
     int updateInterval = 5 << (6 - level);
-
     // don't run if drawing back a bow, prevents losing animation
     // does mean you may end up wasting some fuel, could be as much as 19 lost. So, don't hold your bows for 20 updates?
     if (!world.isClientSide() && holder.tickCount % updateInterval == 0 && holder.getUseItem() != stack) {
@@ -97,7 +96,6 @@ public enum OverburnModule implements ModifierModule, InventoryTickModifierHook,
         // find current fuel info
         Identifier key = modifier.getId().getId();
         FuelInfo info = FuelInfo.read(tool, key);
-
         // if we have no fuel, try and find some
         boolean neededFuel = info == null;
         // since we will write this to NBT, use game time as that is global
@@ -148,5 +146,9 @@ public enum OverburnModule implements ModifierModule, InventoryTickModifierHook,
         }
       }
     }
+  }
+
+  public SingletonLoader<OverburnModule> getLoader() {
+    return this.loader;
   }
 }

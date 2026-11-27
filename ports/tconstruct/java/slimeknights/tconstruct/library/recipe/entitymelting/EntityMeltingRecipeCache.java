@@ -1,13 +1,10 @@
 package slimeknights.tconstruct.library.recipe.entitymelting;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.crafting.RecipeManager;
 import slimeknights.mantle.recipe.helper.RecipeHelper;
 import slimeknights.tconstruct.common.recipe.RecipeCacheInvalidator;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
-
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,9 +12,8 @@ import java.util.Map;
 /**
  * Class handling a recipe cache for entity melting recipes, since any given entity type has one recipe
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class EntityMeltingRecipeCache {
-  private static final Map<EntityType<?>,EntityMeltingRecipe> CACHE = new HashMap<>();
+  private static final Map<EntityType<?>, EntityMeltingRecipe> CACHE = new HashMap<>();
 
   static {
     RecipeCacheInvalidator.addReloadListener(client -> CACHE.clear());
@@ -34,7 +30,6 @@ public class EntityMeltingRecipeCache {
     if (CACHE.containsKey(type)) {
       return CACHE.get(type);
     }
-
     // find a recipe if none exist
     for (EntityMeltingRecipe recipe : RecipeHelper.getRecipes(manager, TinkerRecipeTypes.ENTITY_MELTING.get(), EntityMeltingRecipe.class)) {
       if (recipe.matches(type)) {
@@ -42,9 +37,11 @@ public class EntityMeltingRecipeCache {
         return recipe;
       }
     }
-
     // cache nothing was found
     CACHE.put(type, null);
     return null;
+  }
+
+  private EntityMeltingRecipeCache() {
   }
 }

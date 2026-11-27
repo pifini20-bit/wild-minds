@@ -1,8 +1,6 @@
 package slimeknights.mantle.recipe.helper;
 
 import com.google.gson.JsonObject;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.component.DataComponentMap;
@@ -20,7 +18,6 @@ import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.function.Function;
@@ -30,9 +27,10 @@ import java.util.function.Supplier;
  * Class representing a fluid stack output. Supports both direct stacks and tag output, behaving like {@link slimeknights.mantle.recipe.ingredient.FluidIngredient} used for output
  */
 public abstract class FluidOutput implements Supplier<FluidStack> {
-  /** Empty instance */
+  /**
+   * Empty instance
+   */
   public static final FluidOutput EMPTY = new OfStack(FluidStack.EMPTY);
-
 
   /**
    * Gets the fluid output of this recipe. This should not be modified
@@ -54,12 +52,16 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
    */
   public abstract int getAmount();
 
-  /** Checks if the contents are empty without resolving the stack */
+  /**
+   * Checks if the contents are empty without resolving the stack
+   */
   public boolean isEmpty() {
     return getAmount() <= 0;
   }
 
-  /** Gets the tag for this output. Will be {@code null} if this is not a tag output. */
+  /**
+   * Gets the tag for this output. Will be {@code null} if this is not a tag output.
+   */
   @Nullable
   public TagKey<Fluid> getTag() {
     return null;
@@ -76,7 +78,9 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
     return json;
   }
 
-  /** Writes this output to JSON */
+  /**
+   * Writes this output to JSON
+   */
   public abstract void serialize(JsonObject json);
 
   /**
@@ -146,11 +150,12 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
     throw new IllegalArgumentException("FluidOutput network decoding requires RegistryFriendlyByteBuf");
   }
 
-  /** Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set */
-  @RequiredArgsConstructor
+
+  /**
+   * Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set
+   */
   private static class OfFluid extends FluidOutput {
     private final Fluid fluid;
-    @Getter
     private final int amount;
     private FluidStack cachedStack;
 
@@ -174,10 +179,21 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
       }
       json.addProperty("amount", amount);
     }
+
+    public OfFluid(final Fluid fluid, final int amount) {
+      this.fluid = fluid;
+      this.amount = amount;
+    }
+
+    public int getAmount() {
+      return this.amount;
+    }
   }
 
-  /** Class for an output that is just a stack */
-  @RequiredArgsConstructor
+
+  /**
+   * Class for an output that is just a stack
+   */
   private static class OfStack extends FluidOutput {
     private final FluidStack stack;
     private FluidStack registeredStack;
@@ -205,14 +221,18 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
     public void serialize(JsonObject json) {
       FluidStackLoadable.OPTIONAL_STACK_NBT.serialize(get(), json);
     }
+
+    public OfStack(final FluidStack stack) {
+      this.stack = stack;
+    }
   }
 
-  /** Class for an output from a tag preference */
-  @RequiredArgsConstructor
+
+  /**
+   * Class for an output from a tag preference
+   */
   private static class OfTagPreference extends FluidOutput {
-    @Getter
     private final TagKey<Fluid> tag;
-    @Getter
     private final int amount;
     @Nullable
     private final CompoundTag nbt;
@@ -254,18 +274,38 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
         json.add("nbt", NBTLoadable.ALLOW_STRING.serialize(nbt));
       }
     }
+
+    public OfTagPreference(final TagKey<Fluid> tag, final int amount, @Nullable final CompoundTag nbt) {
+      this.tag = tag;
+      this.amount = amount;
+      this.nbt = nbt;
+    }
+
+    public TagKey<Fluid> getTag() {
+      return this.tag;
+    }
+
+    public int getAmount() {
+      return this.amount;
+    }
   }
 
-  /** Loadable logic for an FluidOutput */
-  public enum Loadable implements RecordLoadable<FluidOutput> {
-    /** Loadable for an output that may be empty with any size */
-    OPTIONAL(false),
-    /** Loadable for an output that may not be empty with any size */
-    REQUIRED(true);
 
+  /**
+   * Loadable logic for an FluidOutput
+   */
+  public enum Loadable implements RecordLoadable<FluidOutput> {
+    /**
+     * Loadable for an output that may be empty with any size
+     */
+    OPTIONAL(false), /**
+     * Loadable for an output that may not be empty with any size
+     */
+    REQUIRED(true);
     private final boolean nonEmpty;
     private final RecordLoadable<FluidStack> stack;
     private final RecordLoadable<FluidStack> networkStack;
+
     Loadable(boolean nonEmpty) {
       this.nonEmpty = nonEmpty;
       // figure out the stack serializer to use based on the two parameters
@@ -284,10 +324,7 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
     @Override
     public FluidOutput deserialize(JsonObject json, TypedMap context) {
       if (json.has("tag")) {
-        return fromTag(
-          Loadables.FLUID_TAG.getIfPresent(json, "tag", context),
-          IntLoadable.FROM_ONE.getIfPresent(json, "amount", context),
-          NBTLoadable.ALLOW_STRING.getOrDefault(json, "nbt", null));
+        return fromTag(Loadables.FLUID_TAG.getIfPresent(json, "tag", context), IntLoadable.FROM_ONE.getIfPresent(json, "amount", context), NBTLoadable.ALLOW_STRING.getOrDefault(json, "nbt", null));
       }
       return fromStack(stack.deserialize(json, context));
     }
@@ -310,21 +347,25 @@ public abstract class FluidOutput implements Supplier<FluidStack> {
       networkStack.encode(buffer, object.get());
     }
 
-
     /* Defaulting behavior */
-
-    /** Gets the output, defaulting to empty. Note this will not stop you from getting empty with a non-empty loadable, thats on you for weirdly calling. */
+    /**
+     * Gets the output, defaulting to empty. Note this will not stop you from getting empty with a non-empty loadable, thats on you for weirdly calling.
+     */
     public FluidOutput getOrEmpty(JsonObject parent, String key) {
       return getOrDefault(parent, key, FluidOutput.EMPTY);
     }
 
-    /** Creates a field defaulting to empty */
-    public <P> LoadableField<FluidOutput,P> emptyField(String key, boolean serializeDefault, Function<P,FluidOutput> getter) {
+    /**
+     * Creates a field defaulting to empty
+     */
+    public <P> LoadableField<FluidOutput, P> emptyField(String key, boolean serializeDefault, Function<P, FluidOutput> getter) {
       return defaultField(key, FluidOutput.EMPTY, serializeDefault, getter);
     }
 
-    /** Creates a field defaulting to empty that does not serialize if empty */
-    public <P> LoadableField<FluidOutput,P> emptyField(String key, Function<P,FluidOutput> getter) {
+    /**
+     * Creates a field defaulting to empty that does not serialize if empty
+     */
+    public <P> LoadableField<FluidOutput, P> emptyField(String key, Function<P, FluidOutput> getter) {
       return emptyField(key, false, getter);
     }
   }

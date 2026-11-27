@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tables.recipe;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -27,17 +25,18 @@ import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.IRepairKitItem;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.function.IntConsumer;
 
-/** Recipe for repairing tools */
-@RequiredArgsConstructor
+/**
+ * Recipe for repairing tools
+ */
 public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
   protected static final RecipeResult<LazyToolStack> FULLY_REPAIRED = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "tool_repair.fully_repaired"));
-  /** No action int consumer for recipe result */
-  private static final IntConsumer NO_ACTION = i -> {};
-
-  @Getter
+  /**
+   * No action int consumer for recipe result
+   */
+  private static final IntConsumer NO_ACTION = i -> {
+  };
   private final Identifier id;
 
   /**
@@ -60,12 +59,16 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
     return IMaterial.UNKNOWN_ID;
   }
 
-  /** Gets the amount to repair given the passed tool */
+  /**
+   * Gets the amount to repair given the passed tool
+   */
   protected float getRepairAmount(IToolStackView tool, MaterialId repairMaterial) {
     return MaterialRepairToolHook.repairAmount(tool, repairMaterial);
   }
 
-  /** Gets the amount to repair per item */
+  /**
+   * Gets the amount to repair per item
+   */
   protected float getRepairPerItem(ToolStack tool, ITinkerStationContainer inv, int slot, MaterialId repairMaterial) {
     // repair stat may be null in the modifier repair recipe
     float amount = getRepairAmount(tool, repairMaterial);
@@ -95,7 +98,6 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
     if (tinkerable.isEmpty() || !tinkerable.is(TinkerTags.Items.DURABILITY)) {
       return false;
     }
-
     // validate materials
     MaterialId material = null;
     ToolStack tool = inv.getTinkerable();
@@ -105,13 +107,11 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
       if (stack.isEmpty()) {
         continue;
       }
-
       // ensure we have a material
       MaterialId inputMaterial = getMaterialFrom(inv, i);
       if (inputMaterial.equals(IMaterial.UNKNOWN_ID)) {
         return false;
       }
-
       // on first match, store and validate the material. For later matches, just ensure material matches
       if (material == null) {
         material = inputMaterial;
@@ -122,7 +122,6 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
         return false;
       }
     }
-
     // must have a material (will only be null if all slots were empty at this point)
     return material != null;
   }
@@ -142,25 +141,20 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
     if (!tool.isBroken() && tool.getDamage() == 0) {
       return FULLY_REPAIRED;
     }
-
     // first, determine how much we can repair
     int repairNeeded = tool.getDamage();
     int repairRemaining = repairNeeded;
-
     // iterate stacks, adding up amount we can repair, assumes the material is correct per #matches()
     for (int i = 0; i < inv.getInputCount() && repairRemaining > 0; i++) {
       repairRemaining -= repairFromSlot(tool, inv, repairRemaining, i, NO_ACTION);
     }
-
     // did we actually repair something?
     if (repairRemaining < repairNeeded) {
       tool = tool.copy();
       ToolDamageUtil.repair(tool, repairNeeded - repairRemaining);
-
       // repair remaining can be negative
       return LazyToolStack.successCopy(tool, 1, inv.getTinkerableStack());
     }
-
     // for some odd reason, did not repair anything
     return RecipeResult.pass();
   }
@@ -168,14 +162,12 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
   @Override
   public void updateInputs(LazyToolStack result, IMutableTinkerStationContainer inv, boolean isServer) {
     ToolStack inputTool = ToolStack.from(inv.getTinkerableStack());
-
     // iterate stacks, removing items as we repair
     int repairRemaining = inputTool.getDamage() - result.getTool().getDamage();
     for (int i = 0; i < inv.getInputCount() && repairRemaining > 0; i++) {
       final int slot = i;
       repairRemaining -= repairFromSlot(inputTool, inv, repairRemaining, i, count -> inv.shrinkInput(slot, count));
     }
-
     if (repairRemaining > 0) {
       TConstruct.LOG.error("Recipe repair on {} consumed too few items. {} durability unaccounted for", result, repairRemaining);
     }
@@ -206,20 +198,26 @@ public class TinkerStationRepairRecipe implements ITinkerStationRecipe {
               return 0;
             }
           }
-
           // apply this recipe as many times as we need (if stack has more than enough to repair) or can (if stack will not fully repair)
-          int applied = Math.min(stack.getCount(), (int)Math.ceil(repairNeeded / durabilityPerItem));
+          int applied = Math.min(stack.getCount(), (int) Math.ceil(repairNeeded / durabilityPerItem));
           amountConsumer.accept(applied);
-          return (int)(applied * durabilityPerItem);
+          return (int) (applied * durabilityPerItem);
         }
       }
     }
-
     return 0;
   }
 
   @Override
   public RecipeSerializer<? extends Recipe<ITinkerStationContainer>> getSerializer() {
     return TinkerTables.tinkerStationRepairSerializer.get();
+  }
+
+  public TinkerStationRepairRecipe(final Identifier id) {
+    this.id = id;
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

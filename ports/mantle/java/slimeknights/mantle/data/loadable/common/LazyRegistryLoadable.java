@@ -1,15 +1,12 @@
 package slimeknights.mantle.data.loadable.common;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.util.RegistryHelper;
-
 import javax.annotation.Nullable;
 
-@RequiredArgsConstructor
 public class LazyRegistryLoadable<T> implements BaseRegistryLoadable<T> {
   private final ResourceKey<? extends Registry<T>> registryKey;
   @Nullable
@@ -31,5 +28,8 @@ public class LazyRegistryLoadable<T> implements BaseRegistryLoadable<T> {
   public Identifier registryId() {
     return registryKey.identifier();
   }
-}
 
+  public LazyRegistryLoadable(final ResourceKey<? extends Registry<T>> registryKey) {
+    this.registryKey = registryKey;
+  }
+}

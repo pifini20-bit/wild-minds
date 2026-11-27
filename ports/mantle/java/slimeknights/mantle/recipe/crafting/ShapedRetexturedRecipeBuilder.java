@@ -1,6 +1,5 @@
 package slimeknights.mantle.recipe.crafting;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderSet;
@@ -18,16 +17,15 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition;
 
 @SuppressWarnings("unused")
-@RequiredArgsConstructor(staticName = "fromShaped")
 public class ShapedRetexturedRecipeBuilder {
   private final ShapedRecipeBuilder parent;
   private Ingredient texture = null;
-  private char textureKey = '\0';
+  private char textureKey = '\000';
   private boolean matchAll = false;
 
   public ShapedRetexturedRecipeBuilder setSource(Ingredient texture) {
     this.texture = texture;
-    this.textureKey = '\0';
+    this.textureKey = '\000';
     return this;
   }
 
@@ -35,7 +33,9 @@ public class ShapedRetexturedRecipeBuilder {
     return setSource(Ingredient.of(HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag)));
   }
 
-  /** Sets the texture source to a key from the texture map. */
+  /**
+   * Sets the texture source to a key from the texture map.
+   */
   public ShapedRetexturedRecipeBuilder setSource(char textureKey) {
     this.textureKey = textureKey;
     this.texture = null;
@@ -53,7 +53,7 @@ public class ShapedRetexturedRecipeBuilder {
       public void accept(ResourceKey<Recipe<?>> key, Recipe<?> recipe, AdvancementHolder advancement, ICondition... conditions) {
         if (recipe instanceof ShapedRecipe shaped) {
           Ingredient tex = texture;
-          if (textureKey != '\0') {
+          if (textureKey != '\000') {
             tex = ShapedRetexturedRecipe.emptyIngredient();
           }
           consumer.accept(key, new ShapedRetexturedRecipe(shaped, tex, matchAll), advancement, conditions);
@@ -61,12 +61,10 @@ public class ShapedRetexturedRecipeBuilder {
           consumer.accept(key, recipe, advancement, conditions);
         }
       }
-
       @Override
       public Advancement.Builder advancement() {
         return consumer.advancement();
       }
-
       @Override
       public void includeRootAdvancement() {
         consumer.includeRootAdvancement();
@@ -90,8 +88,16 @@ public class ShapedRetexturedRecipeBuilder {
   }
 
   private void validate() {
-    if (texture == null && textureKey == '\0') {
+    if (texture == null && textureKey == '\000') {
       throw new IllegalStateException("No texture defined for texture recipe");
     }
+  }
+
+  private ShapedRetexturedRecipeBuilder(final ShapedRecipeBuilder parent) {
+    this.parent = parent;
+  }
+
+  public static ShapedRetexturedRecipeBuilder fromShaped(final ShapedRecipeBuilder parent) {
+    return new ShapedRetexturedRecipeBuilder(parent);
   }
 }

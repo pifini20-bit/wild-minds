@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.module;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.registration.object.IdAwareObject;
 

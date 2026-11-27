@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tools.recipe;
 
-import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.Tag;
@@ -29,16 +28,16 @@ import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Recipe to dye travelers gear */
+/**
+ * Recipe to dye travelers gear
+ */
 public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDisplayModifierRecipe> {
-  @Getter
   private final Identifier id;
 
   public ArmorDyeingRecipe(Identifier id) {
@@ -69,27 +68,26 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
   @Override
   public RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, RegistryAccess access) {
     ToolStack tool = inv.getTinkerable().copy();
-
     ModDataNBT persistentData = tool.getPersistentData();
     ModifierId key = TinkerModifiers.dyed.getId();
     Identifier keyId = key.getId();
-    int nr = 0, nb = 0, ng = 0;
+    int nr = 0;
+    int nb = 0;
+    int ng = 0;
     int brightness = 0;
     int count = 0;
-
     // copy existing color
     if (persistentData.contains(keyId, Tag.TAG_INT)) {
       int color = persistentData.getInt(keyId);
       int r = color >> 16 & 255;
-      int g = color >>  8 & 255;
-      int b = color       & 255;
+      int g = color >> 8 & 255;
+      int b = color & 255;
       brightness = Math.max(r, Math.max(g, b));
       nr = r;
       nb = b;
       ng = g;
       count++;
     }
-
     // copy color from each dye
     for (int i = 0; i < inv.getInputCount(); i++) {
       ItemStack stack = inv.getInput(i);
@@ -108,24 +106,21 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
         }
       }
     }
-
     // should never happen, but lets not crash
     if (count == 0) {
       return RecipeResult.pass();
     }
-
     // build the final color
     nr /= count;
     ng /= count;
     nb /= count;
-    float scaledBrightness = (float)brightness / (float)count;
+    float scaledBrightness = (float) brightness / (float) count;
     brightness = Math.max(nr, Math.max(ng, nb));
-    nr = (int)((float)nr * scaledBrightness / brightness);
-    ng = (int)((float)ng * scaledBrightness / brightness);
-    nb = (int)((float)nb * scaledBrightness / brightness);
+    nr = (int) ((float) nr * scaledBrightness / brightness);
+    ng = (int) ((float) ng * scaledBrightness / brightness);
+    nb = (int) ((float) nb * scaledBrightness / brightness);
     int finalColor = (nr << 16) | (ng << 8) | nb;
     persistentData.putInt(keyId, finalColor);
-
     // add the modifier if missing
     if (tool.getModifierLevel(key) == 0) {
       tool.addModifier(key, 1);
@@ -138,23 +133,20 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
     return TinkerModifiers.armorDyeingSerializer.get();
   }
 
-
   /* JEI */
-
   @Nullable
   private List<IDisplayModifierRecipe> displayRecipes;
 
   @Override
   public List<IDisplayModifierRecipe> getRecipes(RegistryAccess access) {
     if (displayRecipes == null) {
-      List<ItemStack> toolInputs = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.DYEABLE)
-        .map(item -> {
-          ItemStack stack = IModifiableDisplay.getDisplayStack(item);
-          if (stack.getMaxStackSize() > 1) {
-            stack = stack.copyWithCount(Math.min(stack.getMaxStackSize(), DEFAULT_TOOL_STACK_SIZE));
-          }
-          return stack;
-        }).toList();
+      List<ItemStack> toolInputs = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.DYEABLE).map(item -> {
+        ItemStack stack = IModifiableDisplay.getDisplayStack(item);
+        if (stack.getMaxStackSize() > 1) {
+          stack = stack.copyWithCount(Math.min(stack.getMaxStackSize(), DEFAULT_TOOL_STACK_SIZE));
+        }
+        return stack;
+      }).toList();
       if (!toolInputs.isEmpty()) {
         Identifier id = getId();
         displayRecipes = Arrays.stream(DyeColor.values()).map(dye -> new DisplayRecipe(id, toolInputs, dye)).collect(Collectors.toList());
@@ -165,25 +157,21 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
     return displayRecipes;
   }
 
+
   private static class DisplayRecipe implements IDisplayModifierRecipe {
     private static final IntRange LEVELS = new IntRange(1, 1);
     private final ModifierEntry RESULT = new ModifierEntry(TinkerModifiers.dyed, 1);
-
-    @Getter
     private final Identifier recipeId;
     private final List<ItemStack> dyes;
-    @Getter
     private final List<ItemStack> toolWithoutModifier;
-    @Getter
     private final List<ItemStack> toolWithModifier;
-    @Getter
     private final Component variant;
+
     public DisplayRecipe(Identifier recipeId, List<ItemStack> tools, DyeColor color) {
       this.recipeId = recipeId;
       this.toolWithoutModifier = tools;
       this.dyes = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, color.getTag()).map(ItemStack::new).toList();
       this.variant = Component.translatable("color.minecraft." + color.getSerializedName());
-
       Identifier modID = RESULT.getId().getId();
       int tintColor = Util.getColor(color);
       List<ModifierEntry> results = List.of(RESULT);
@@ -212,5 +200,25 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
     public IntRange getLevel() {
       return LEVELS;
     }
+
+    public Identifier getRecipeId() {
+      return this.recipeId;
+    }
+
+    public List<ItemStack> getToolWithoutModifier() {
+      return this.toolWithoutModifier;
+    }
+
+    public List<ItemStack> getToolWithModifier() {
+      return this.toolWithModifier;
+    }
+
+    public Component getVariant() {
+      return this.variant;
+    }
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

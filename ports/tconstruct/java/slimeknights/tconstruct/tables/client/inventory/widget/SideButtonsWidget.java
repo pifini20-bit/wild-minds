@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.client.inventory.widget;
 
-import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
@@ -9,33 +8,24 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import org.apache.commons.compress.utils.Lists;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
-
 import java.util.List;
 
 public class SideButtonsWidget<T extends Button> implements Renderable, GuiEventListener {
-
   private static final int SPACING = 4;
-
   protected final MultiModuleScreen<?> parent;
-
-  @Getter
   private final int leftPos;
   private final int topPos;
-  @Getter
   private final int imageWidth;
   private final int imageHeight;
-
   private final int columns;
   protected final List<T> buttons = Lists.newArrayList();
   private Button clickedButton;
 
   public SideButtonsWidget(MultiModuleScreen<?> parent, int leftPos, int topPos, int columns, int rows, int buttonWidth, int buttonHeight) {
     this.parent = parent;
-
     this.leftPos = leftPos;
     this.topPos = topPos;
     this.columns = columns;
-
     this.imageWidth = size(columns, buttonWidth);
     this.imageHeight = size(rows, buttonHeight);
   }
@@ -76,7 +66,6 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
         }
       }
     }
-
     return false;
   }
 
@@ -86,7 +75,6 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
       clickedButton = null;
       return true;
     }
-
     return false;
   }
 
@@ -113,10 +101,19 @@ public class SideButtonsWidget<T extends Button> implements Renderable, GuiEvent
 
   // TODO: do I need to use these?
   @Override
-  public void setFocused(boolean pFocused) {}
+  public void setFocused(boolean pFocused) {
+  }
 
   @Override
   public boolean isFocused() {
     return false;
+  }
+
+  public int getLeftPos() {
+    return this.leftPos;
+  }
+
+  public int getImageWidth() {
+    return this.imageWidth;
   }
 }

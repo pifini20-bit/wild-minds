@@ -1,8 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.modules.combat;
 
 import com.google.common.collect.ImmutableSet;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,7 +27,6 @@ import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.context.LootingContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import java.util.List;
 import java.util.Set;
 
@@ -39,46 +36,64 @@ import java.util.Set;
  */
 public interface LootingModule extends ModifierModule, LevelingIntModule, ConditionalModule<IToolStackView> {
   /* Common fields */
-  LoadableField<IJsonPredicate<LivingEntity>,LootingModule> HOLDER = LivingEntityPredicate.LOADER.defaultField("holder", LootingModule::holder);
-  LoadableField<IJsonPredicate<LivingEntity>,LootingModule> TARGET = LivingEntityPredicate.LOADER.defaultField("target", LootingModule::target);
-  LoadableField<IJsonPredicate<DamageSource>,LootingModule> DAMAGE_SOURCE = DamageSourcePredicate.LOADER.defaultField("damage_source", LootingModule::damageSource);
+  LoadableField<IJsonPredicate<LivingEntity>, LootingModule> HOLDER = LivingEntityPredicate.LOADER.defaultField("holder", LootingModule::holder);
+  LoadableField<IJsonPredicate<LivingEntity>, LootingModule> TARGET = LivingEntityPredicate.LOADER.defaultField("target", LootingModule::target);
+  LoadableField<IJsonPredicate<DamageSource>, LootingModule> DAMAGE_SOURCE = DamageSourcePredicate.LOADER.defaultField("damage_source", LootingModule::damageSource);
 
-  /** Condition on the entity attacking */
+  /**
+   * Condition on the entity attacking
+   */
   IJsonPredicate<LivingEntity> holder();
-  /** Condition on the target */
+
+  /**
+   * Condition on the target
+   */
   IJsonPredicate<LivingEntity> target();
-  /** Condition on the damage source used */
+
+  /**
+   * Condition on the damage source used
+   */
   IJsonPredicate<DamageSource> damageSource();
 
-  /** Checks if the conditions match the given context */
+  /**
+   * Checks if the conditions match the given context
+   */
   default boolean matchesConditions(IToolStackView tool, ModifierEntry modifier, LootingContext context) {
     return condition().matches(tool, modifier) && holder().matches(context.getHolder()) && TinkerPredicate.matches(target(), context.getLivingTarget()) && TinkerPredicate.matches(damageSource(), context.getDamageSource());
   }
 
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   static Builder builder() {
     return new Builder();
   }
 
-  /** Shared builder instance */
-  @SuppressWarnings("unused") // API
-  @Setter
-  @Accessors(fluent = true)
+  // API
+  /**
+   * Shared builder instance
+   */
+  @SuppressWarnings("unused")
   class Builder extends ModuleBuilder.Stack<Builder> {
     private LevelingInt lootingLevel = LevelingInt.LEVEL;
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> target = LivingEntityPredicate.ANY;
     private IJsonPredicate<DamageSource> damageSource = DamageSourcePredicate.ANY;
 
-    private Builder() {}
+    private Builder() {
+    }
 
-    /** @deprecated use {@link #lootingLevel(LevelingInt)} */
+    /**
+     * @deprecated use {@link #lootingLevel(LevelingInt)}
+     */
     @Deprecated(forRemoval = true)
     public Builder level(int level) {
       return lootingLevel(LevelingInt.eachLevel(level));
     }
 
-    /** Builds a module for weapon looting */
+    /**
+     * Builds a module for weapon looting
+     */
     public Weapon weapon() {
       return new Weapon(lootingLevel, holder, target, damageSource, condition);
     }
@@ -96,20 +111,60 @@ public interface LootingModule extends ModifierModule, LevelingIntModule, Condit
       return new Armor(lootingLevel, holder, target, damageSource, condition, ImmutableSet.copyOf(slots));
     }
 
-    /** Creates a new armor harvest module with the default slots */
+    /**
+     * Creates a new armor harvest module with the default slots
+     */
     public Armor armor() {
       return armor(EquipmentSlot.values());
     }
+
+    /**
+     * @return {@code this}.
+     */
+    public LootingModule.Builder lootingLevel(final LevelingInt lootingLevel) {
+      this.lootingLevel = lootingLevel;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LootingModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LootingModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LootingModule.Builder damageSource(final IJsonPredicate<DamageSource> damageSource) {
+      this.damageSource = damageSource;
+      return this;
+    }
   }
 
-  /** Implementation for weapon looting */
+
+  /**
+   * Implementation for weapon looting
+   */
   record Weapon(LevelingInt level, IJsonPredicate<LivingEntity> holder, IJsonPredicate<LivingEntity> target, IJsonPredicate<DamageSource> damageSource, ModifierCondition<IToolStackView> condition) implements LootingModule, LootingModifierHook {
     private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<Weapon>defaultHooks(ModifierHooks.WEAPON_LOOTING);
     public static final RecordLoadable<Weapon> LOADER = RecordLoadable.create(LevelingIntModule.FIELD, HOLDER, TARGET, DAMAGE_SOURCE, ModifierCondition.TOOL_FIELD, Weapon::new);
 
-    /** @apiNote Internal constructor, use {@link Builder#weapon()} */
+    /**
+     * @apiNote Internal constructor, use {@link Builder#weapon()}
+     */
     @Internal
-    public Weapon {}
+    public Weapon {
+    }
 
     @Override
     public int updateLooting(IToolStackView tool, ModifierEntry modifier, LootingContext context, int looting) {
@@ -130,14 +185,20 @@ public interface LootingModule extends ModifierModule, LevelingIntModule, Condit
     }
   }
 
-  /** Implementation for armor looting */
+
+  /**
+   * Implementation for armor looting
+   */
   record Armor(LevelingInt level, IJsonPredicate<LivingEntity> holder, IJsonPredicate<LivingEntity> target, IJsonPredicate<DamageSource> damageSource, ModifierCondition<IToolStackView> condition, Set<EquipmentSlot> slots) implements LootingModule, ArmorLootingModifierHook {
     private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<Armor>defaultHooks(ModifierHooks.ARMOR_LOOTING);
     public static final RecordLoadable<Armor> LOADER = RecordLoadable.create(LevelingIntModule.FIELD, HOLDER, TARGET, DAMAGE_SOURCE, ModifierCondition.TOOL_FIELD, TinkerLoadables.EQUIPMENT_SLOT_SET.requiredField("slots", Armor::slots), Armor::new);
 
-    /** @apiNote Internal constructor, use {@link Builder#armor(EquipmentSlot...)} or {@link Builder#armor()} */
+    /**
+     * @apiNote Internal constructor, use {@link Builder#armor(EquipmentSlot...)} or {@link Builder#armor()}
+     */
     @Internal
-    public Armor {}
+    public Armor {
+    }
 
     @Override
     public int updateArmorLooting(IToolStackView tool, ModifierEntry modifier, LootingContext context, EquipmentContext equipment, EquipmentSlot slot, int looting) {
@@ -158,4 +219,3 @@ public interface LootingModule extends ModifierModule, LevelingIntModule, Condit
     }
   }
 }
-

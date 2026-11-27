@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.client.screen.module;
 
-import lombok.AllArgsConstructor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -12,17 +11,14 @@ import slimeknights.mantle.client.screen.ScalableElementScreen;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.client.GuiUtil;
 import slimeknights.tconstruct.smeltery.block.entity.module.MeltingModuleInventory;
-
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
-@AllArgsConstructor
 public class GuiMeltingModule {
   // progress bar tooltips
   private static final Component TOOLTIP_NO_HEAT = Component.translatable(TConstruct.makeTranslationKey("gui", "melting.no_heat"));
   private static final Component TOOLTIP_NO_SPACE = Component.translatable(TConstruct.makeTranslationKey("gui", "melting.no_space"));
   private static final Component TOOLTIP_UNMELTABLE = Component.translatable(TConstruct.makeTranslationKey("gui", "melting.no_recipe"));
-
   private final AbstractContainerScreen<?> screen;
   private final MeltingModuleInventory inventory;
   private final int indexOffset;
@@ -45,28 +41,24 @@ public class GuiMeltingModule {
       if (slot.hasItem() && slotPredicate.test(slot)) {
         // determine the bar to draw and the progress
         ScalableElementScreen bar = progressBars.progress;
-
         int index = slot.getSlotIndex(); // note this is the inventory index, not the index in the slots list
         int currentTemp = inventory.getCurrentTime(index);
         int requiredTime = inventory.getRequiredTime(index);
-
         // no required time means unmeltable
-        float progress = 1f;
+        float progress = 1.0F;
         if (requiredTime == 0) {
           bar = progressBars.unmeltable;
-        }
-        else if (inventory.getRequiredTemp(index) > temperature) {
+        } else if (inventory.getRequiredTemp(index) > temperature) {
           bar = progressBars.noHeat;
-        }
+        } else 
         // -1 error state if no space
-        else if (currentTemp < 0) {
+        if (currentTemp < 0) {
           bar = progressBars.noSpace;
-        }
+        } else 
         // scale back normal progress if too large
-        else if (currentTemp <= requiredTime) {
+        if (currentTemp <= requiredTime) {
           progress = currentTemp / (float) requiredTime;
         }
-
         // draw the bar
         GuiUtil.drawProgressUp(graphics, bar, slot.x - 4, slot.y, progress);
       }
@@ -91,24 +83,21 @@ public class GuiMeltingModule {
         if (GuiUtil.isHovered(checkX, checkY, slot.x - 5, slot.y - 1, progressBars.width() + 1, progressBars.height() + 2)) {
           int index = slot.getSlotIndex(); // note this is the inventory index, not the index in the slots list
           Component tooltip = null;
-
           // NaN means 0 progress for 0 need, unmeltable
           if (inventory.getRequiredTime(index) == 0) {
             tooltip = TOOLTIP_UNMELTABLE;
-          }
+          } else 
           // -1 error state if temperature is too low
-          else if (inventory.getRequiredTemp(slot.getSlotIndex()) > temperature) {
+          if (inventory.getRequiredTemp(slot.getSlotIndex()) > temperature) {
             tooltip = TOOLTIP_NO_HEAT;
-          }
+          } else 
           // 2x error state if no space
-          else if (inventory.getCurrentTime(index) < 0) {
+          if (inventory.getCurrentTime(index) < 0) {
             tooltip = TOOLTIP_NO_SPACE;
           }
-
           // draw tooltip if relevant
           if (tooltip != null) {
           }
-
           // cannot hover two slots, so done
           break;
         }
@@ -116,7 +105,10 @@ public class GuiMeltingModule {
     }
   }
 
-  /** Contains all common progress bars */
+
+  /**
+   * Contains all common progress bars
+   */
   public record ProgressBars(ScalableElementScreen progress, ScalableElementScreen noHeat, ScalableElementScreen noSpace, ScalableElementScreen unmeltable) {
     public ProgressBars {
       assert sameSize(progress, noHeat);
@@ -124,29 +116,41 @@ public class GuiMeltingModule {
       assert sameSize(progress, unmeltable);
     }
 
-    /** Checks that two elements are the same size */
+    /**
+     * Checks that two elements are the same size
+     */
     private static boolean sameSize(ElementScreen left, ElementScreen right) {
       return left.w == right.w && left.h == right.h && left.texW == right.texW && left.texH == right.texH;
     }
 
-    /** Gets the progress bar width */
+    /**
+     * Gets the progress bar width
+     */
     public int width() {
       return progress.w;
     }
 
-    /** Gets the progress bar height */
+    /**
+     * Gets the progress bar height
+     */
     public int height() {
       return progress.h;
     }
   }
 
-  /** Creates all 4 progress bars at the common location */
+  /**
+   * Creates all 4 progress bars at the common location
+   */
   public static ProgressBars makeProgressBars(Identifier background) {
-    return new ProgressBars(
-      new ScalableElementScreen(background, 176, 150, 3, 16, 256, 256),
-      new ScalableElementScreen(background, 179, 150, 3, 16, 256, 256),
-      new ScalableElementScreen(background, 182, 150, 3, 16, 256, 256),
-      new ScalableElementScreen(background, 185, 150, 3, 16, 256, 256)
-    );
+    return new ProgressBars(new ScalableElementScreen(background, 176, 150, 3, 16, 256, 256), new ScalableElementScreen(background, 179, 150, 3, 16, 256, 256), new ScalableElementScreen(background, 182, 150, 3, 16, 256, 256), new ScalableElementScreen(background, 185, 150, 3, 16, 256, 256));
+  }
+
+  public GuiMeltingModule(final AbstractContainerScreen<?> screen, final MeltingModuleInventory inventory, final int indexOffset, final IntSupplier temperature, final Predicate<Slot> slotPredicate, final ProgressBars progressBars) {
+    this.screen = screen;
+    this.inventory = inventory;
+    this.indexOffset = indexOffset;
+    this.temperature = temperature;
+    this.slotPredicate = slotPredicate;
+    this.progressBars = progressBars;
   }
 }

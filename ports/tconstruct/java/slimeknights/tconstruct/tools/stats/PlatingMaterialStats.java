@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.stats;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.equipment.ArmorType;
 import slimeknights.mantle.data.loadable.field.LoadableField;
@@ -16,39 +14,28 @@ import slimeknights.tconstruct.library.tools.stat.ModifierStatsBuilder;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.tools.modules.ArmorModuleBuilder;
 import slimeknights.tconstruct.tools.modules.ArmorModuleBuilder.ArmorShieldModuleBuilder;
-
 import java.util.List;
 
-/** Material stat class handling armor plating and shields. */
+/**
+ * Material stat class handling armor plating and shields.
+ */
 public record PlatingMaterialStats(MaterialStatType<?> getType, int durability, float armor, float toughness, float knockbackResistance) implements IRepairableMaterialStats.ScaledTooltip {
-  private static final LoadableField<Float,PlatingMaterialStats> TOUGHNESS = FloatLoadable.FROM_ZERO.defaultField("toughness", 0f, PlatingMaterialStats::toughness);
-  private static final LoadableField<Float,PlatingMaterialStats> KNOCKBACK_RESISTANCE = FloatLoadable.FROM_ZERO.defaultField("knockback_resistance", 0f, PlatingMaterialStats::knockbackResistance);
-  private static final RecordLoadable<PlatingMaterialStats> LOADABLE = RecordLoadable.create(
-    MaterialStatType.CONTEXT_KEY.requiredField(),
-    IRepairableMaterialStats.DURABILITY_FIELD,
-    FloatLoadable.FROM_ZERO.defaultField("armor", 0f, true, PlatingMaterialStats::armor),
-    TOUGHNESS,
-    KNOCKBACK_RESISTANCE,
-    PlatingMaterialStats::new);
-  private static final List<Component> DESCRIPTION = List.of(
-    ToolStats.DURABILITY.getDescription(),
-    ToolStats.ARMOR.getDescription(),
-    ToolStats.ARMOR_TOUGHNESS.getDescription(),
-    ToolStats.KNOCKBACK_RESISTANCE.getDescription());
-  private static final List<Component> SHIELD_DESCRIPTION = List.of(
-    ToolStats.DURABILITY.getDescription(),
-    ToolStats.ARMOR_TOUGHNESS.getDescription(),
-    ToolStats.KNOCKBACK_RESISTANCE.getDescription());
-
+  private static final LoadableField<Float, PlatingMaterialStats> TOUGHNESS = FloatLoadable.FROM_ZERO.defaultField("toughness", 0.0F, PlatingMaterialStats::toughness);
+  private static final LoadableField<Float, PlatingMaterialStats> KNOCKBACK_RESISTANCE = FloatLoadable.FROM_ZERO.defaultField("knockback_resistance", 0.0F, PlatingMaterialStats::knockbackResistance);
+  private static final RecordLoadable<PlatingMaterialStats> LOADABLE = RecordLoadable.create(MaterialStatType.CONTEXT_KEY.requiredField(), IRepairableMaterialStats.DURABILITY_FIELD, FloatLoadable.FROM_ZERO.defaultField("armor", 0.0F, true, PlatingMaterialStats::armor), TOUGHNESS, KNOCKBACK_RESISTANCE, PlatingMaterialStats::new);
+  private static final List<Component> DESCRIPTION = List.of(ToolStats.DURABILITY.getDescription(), ToolStats.ARMOR.getDescription(), ToolStats.ARMOR_TOUGHNESS.getDescription(), ToolStats.KNOCKBACK_RESISTANCE.getDescription());
+  private static final List<Component> SHIELD_DESCRIPTION = List.of(ToolStats.DURABILITY.getDescription(), ToolStats.ARMOR_TOUGHNESS.getDescription(), ToolStats.KNOCKBACK_RESISTANCE.getDescription());
   public static final MaterialStatType<PlatingMaterialStats> HELMET = makeType("plating_helmet");
   public static final MaterialStatType<PlatingMaterialStats> CHESTPLATE = makeType("plating_chestplate");
   public static final MaterialStatType<PlatingMaterialStats> LEGGINGS = makeType("plating_leggings");
   public static final MaterialStatType<PlatingMaterialStats> BOOTS = makeType("plating_boots");
-  /** Shield loadable does not support armor. */
-  public static final MaterialStatType<PlatingMaterialStats> SHIELD = new MaterialStatType<>(new MaterialStatsId(TConstruct.MOD_ID, "plating_shield"), (java.util.function.Function<MaterialStatType<PlatingMaterialStats>, PlatingMaterialStats>) type -> new PlatingMaterialStats(type, 1, 0, 0, 0), RecordLoadable.create(
-    MaterialStatType.CONTEXT_KEY.requiredField(), IRepairableMaterialStats.DURABILITY_FIELD, TOUGHNESS, KNOCKBACK_RESISTANCE,
-    (type, durability, toughness, knockbackResistance) -> new PlatingMaterialStats(type, durability, 0, toughness, knockbackResistance)));
-  /** All armor plating types in ArmorType ordinal order, plus shield last. */
+  /**
+   * Shield loadable does not support armor.
+   */
+  public static final MaterialStatType<PlatingMaterialStats> SHIELD = new MaterialStatType<>(new MaterialStatsId(TConstruct.MOD_ID, "plating_shield"), (java.util.function.Function<MaterialStatType<PlatingMaterialStats>, PlatingMaterialStats>) type -> new PlatingMaterialStats(type, 1, 0, 0, 0), RecordLoadable.create(MaterialStatType.CONTEXT_KEY.requiredField(), IRepairableMaterialStats.DURABILITY_FIELD, TOUGHNESS, KNOCKBACK_RESISTANCE, (type, durability, toughness, knockbackResistance) -> new PlatingMaterialStats(type, durability, 0, toughness, knockbackResistance)));
+  /**
+   * All armor plating types in ArmorType ordinal order, plus shield last.
+   */
   public static final List<MaterialStatType<PlatingMaterialStats>> TYPES = List.of(HELMET, CHESTPLATE, LEGGINGS, BOOTS, SHIELD);
 
   @Override
@@ -83,9 +70,10 @@ public record PlatingMaterialStats(MaterialStatType<?> getType, int durability, 
     return new Builder();
   }
 
-  /** Builder to create plating material stats for all armor pieces and shields. */
-  @Setter
-  @Accessors(fluent = true)
+
+  /**
+   * Builder to create plating material stats for all armor pieces and shields.
+   */
   public static class Builder implements ArmorShieldModuleBuilder<PlatingMaterialStats> {
     private final int[] durability = new int[4];
     private int shieldDurability = 0;
@@ -93,24 +81,29 @@ public record PlatingMaterialStats(MaterialStatType<?> getType, int durability, 
     private float toughness = 0;
     private float knockbackResistance = 0;
 
-    private Builder() {}
+    private Builder() {
+    }
 
-    /** Sets the durability for each armor piece based on the given factor. */
+    /**
+     * Sets the durability for each armor piece based on the given factor.
+     */
     public Builder durabilityFactor(float maxDamageFactor) {
       for (ArmorType slotType : ModifiableArmorMaterial.ARMOR_TYPES) {
         if (slotType.ordinal() < durability.length) {
           int index = slotType.ordinal();
-          durability[index] = (int)(ArmorModuleBuilder.MAX_DAMAGE_ARRAY[index] * maxDamageFactor);
+          durability[index] = (int) (ArmorModuleBuilder.MAX_DAMAGE_ARRAY[index] * maxDamageFactor);
         }
       }
       if (shieldDurability == 0) {
         // balance: official v3.12.1 uses factor x 18 for plating shields; Continuum used ArmorModuleBuilder.SHIELD_DAMAGE (22)
-        shieldDurability = (int)(maxDamageFactor * 18);
+        shieldDurability = (int) (maxDamageFactor * 18);
       }
       return this;
     }
 
-    /** Sets the armor value for each piece in boots, leggings, chestplate, helmet order. */
+    /**
+     * Sets the armor value for each piece in boots, leggings, chestplate, helmet order.
+     */
     public Builder armor(float boots, float leggings, float chestplate, float helmet) {
       armor[ArmorType.BOOTS.ordinal()] = boots;
       armor[ArmorType.LEGGINGS.ordinal()] = leggings;
@@ -128,6 +121,30 @@ public record PlatingMaterialStats(MaterialStatType<?> getType, int durability, 
     @Override
     public PlatingMaterialStats buildShield() {
       return new PlatingMaterialStats(PlatingMaterialStats.SHIELD, shieldDurability, 0, toughness, knockbackResistance);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public PlatingMaterialStats.Builder shieldDurability(final int shieldDurability) {
+      this.shieldDurability = shieldDurability;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public PlatingMaterialStats.Builder toughness(final float toughness) {
+      this.toughness = toughness;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public PlatingMaterialStats.Builder knockbackResistance(final float knockbackResistance) {
+      this.knockbackResistance = knockbackResistance;
+      return this;
     }
   }
 }

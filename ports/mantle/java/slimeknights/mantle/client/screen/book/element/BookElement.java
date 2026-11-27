@@ -1,6 +1,5 @@
 package slimeknights.mantle.client.screen.book.element;
 
-import lombok.Setter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,20 +15,18 @@ import com.wildminds.port.neoforged.neoforge.client.extensions.common.IClientIte
 import com.wildminds.port.neoforged.neoforge.client.extensions.common.IClientItemExtensions.FontContext;
 import org.joml.Vector2i;
 import slimeknights.mantle.client.screen.book.BookScreen;
-
 import java.util.List;
 import java.util.stream.Stream;
 
 public abstract class BookElement {
-
-  /** TODO 1.21: make this field protected instead of public to ensure setter is used. */
-  @Setter
+  /**
+   * TODO 1.21: make this field protected instead of public to ensure setter is used.
+   */
   public BookScreen parent;
-
   protected Minecraft mc = Minecraft.getInstance();
   protected TextureManager renderEngine = this.mc.getTextureManager();
-
-  public int x, y;
+  public int x;
+  public int y;
 
   public BookElement(int x, int y) {
     this.x = x;
@@ -42,28 +39,22 @@ public abstract class BookElement {
   }
 
   public void mouseClicked(double mouseX, double mouseY, int mouseButton) {
-
   }
 
   public void mouseReleased(double mouseX, double mouseY, int clickedMouseButton) {
-
   }
 
   public void mouseDragged(double clickX, double clickY, double mx, double my, double lastX, double lastY, int button) {
-
   }
 
   public void renderToolTip(GuiGraphicsExtractor graphics, Font fontRenderer, ItemStack stack, int x, int y) {
     List<Component> list = stack.getTooltipLines(Item.TooltipContext.of(this.mc.level, this.mc.player), this.mc.player, this.mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
-
     Font font = IClientItemExtensions.of(stack).getFont(stack, FontContext.TOOLTIP);
     if (font == null) {
       font = fontRenderer;
     }
-
     this.drawTooltip(graphics, list, x, y, font);
   }
-
 
   private static Stream<ClientTooltipComponent> splitLine(FormattedText text, Font font, int maxWidth) {
     if (text instanceof Component component) {
@@ -74,7 +65,9 @@ public abstract class BookElement {
     return font.split(text, maxWidth).stream().map(ClientTooltipComponent::create);
   }
 
-  /** Tooltip positioner to keep the tooltip within the page for the relative mouse positions */
+  /**
+   * Tooltip positioner to keep the tooltip within the page for the relative mouse positions
+   */
   private static final ClientTooltipPositioner POSITIONER = (screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight) -> {
     Vector2i pos = (new Vector2i(mouseX, mouseY)).add(12, -12);
     if (pos.x + tooltipWidth > BookScreen.PAGE_WIDTH) {
@@ -87,12 +80,13 @@ public abstract class BookElement {
     return pos;
   };
 
+  // this is a javadoc my dude
   /**
    * Renders a tooltip in a book.
    * Based on {@link com.wildminds.port.neoforged.neoforge.client.ForgeHooksClient#gatherTooltipComponents(ItemStack, List, int, int, int, Font)}, but with three notable changes:
    * Uses the book page size (since mouseX and mouseY tend to be page relative), actually uses the updated tooltipX position, and drops the unused non-text component code.
    */
-  @SuppressWarnings("UnstableApiUsage")  // this is a javadoc my dude
+  @SuppressWarnings("UnstableApiUsage")
   public void drawTooltip(GuiGraphicsExtractor graphics, List<Component> textLines, int mouseX, int mouseY, Font font) {
     // find max width of the tooltip
     int tooltipTextWidth = textLines.stream().mapToInt(font::width).max().orElse(0);
@@ -108,17 +102,12 @@ public abstract class BookElement {
         } else {
           tooltipTextWidth = BookScreen.PAGE_WIDTH - 16 - mouseX;
         }
-
         needsWrap = true;
       }
     }
-
     // map to client tooltips, wrapping if needed
     int tooltipTextWidthF = tooltipTextWidth;
-    List<ClientTooltipComponent> components = needsWrap
-      ? textLines.stream().flatMap(text -> splitLine(text, font, tooltipTextWidthF)).toList()
-      : textLines.stream().map(text -> ClientTooltipComponent.create(text.getVisualOrderText())).toList();
-
+    List<ClientTooltipComponent> components = needsWrap ? textLines.stream().flatMap(text -> splitLine(text, font, tooltipTextWidthF)).toList() : textLines.stream().map(text -> ClientTooltipComponent.create(text.getVisualOrderText())).toList();
     // render the tooltip
     graphics.tooltip(font, components, mouseX, mouseY, POSITIONER, null, ItemStack.EMPTY);
   }
@@ -129,5 +118,12 @@ public abstract class BookElement {
    */
   public boolean isText() {
     return false;
+  }
+
+  /**
+   * TODO 1.21: make this field protected instead of public to ensure setter is used.
+   */
+  public void setParent(final BookScreen parent) {
+    this.parent = parent;
   }
 }

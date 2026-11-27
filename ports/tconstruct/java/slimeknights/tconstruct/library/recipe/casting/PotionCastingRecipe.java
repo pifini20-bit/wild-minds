@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
-import lombok.Getter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -30,7 +29,6 @@ import slimeknights.mantle.recipe.IMultiRecipe;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
-
 import javax.annotation.Nullable;
 import slimeknights.tconstruct.fluids.fluids.PotionFluidType;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
@@ -42,26 +40,25 @@ import java.util.List;
 public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<DisplayCastingRecipe> {
   protected static final LoadableField<FluidIngredient, PotionCastingRecipe> FLUID_FIELD = FluidIngredient.LOADABLE.requiredField("fluid", r -> r.fluid);
   protected static final LoadableField<Integer, PotionCastingRecipe> COOLING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooling_time", 5, r -> r.coolingTime);
-  public static final RecordLoadable<PotionCastingRecipe> LOADER = RecordLoadable.create(
-    LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP,
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("bottle", r -> r.bottle),
-    FLUID_FIELD,
-    Loadables.ITEM.requiredField("result", r -> r.result),
-    COOLING_TIME_FIELD,
-    PotionCastingRecipe::new);
-
+  public static final RecordLoadable<PotionCastingRecipe> LOADER = RecordLoadable.create(LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, IngredientLoadable.DISALLOW_EMPTY.requiredField("bottle", r -> r.bottle), FLUID_FIELD, Loadables.ITEM.requiredField("result", r -> r.result), COOLING_TIME_FIELD, PotionCastingRecipe::new);
   protected final TypeAwareRecipeSerializer<?> serializer;
-  @Getter
   protected final Identifier id;
-  @Getter
   protected final String group;
-  /** Input on the casting table, always consumed */
+  /**
+   * Input on the casting table, always consumed
+   */
   protected final Ingredient bottle;
-  /** Potion ingredient, typically just the potion tag */
+  /**
+   * Potion ingredient, typically just the potion tag
+   */
   protected final FluidIngredient fluid;
-  /** Potion item result, will be given the proper potion component */
+  /**
+   * Potion item result, will be given the proper potion component
+   */
   protected final Item result;
-  /** Cooling time for this recipe, used for tipped arrows */
+  /**
+   * Cooling time for this recipe, used for tipped arrows
+   */
   protected final int coolingTime;
 
   public PotionCastingRecipe(TypeAwareRecipeSerializer<?> serializer, Identifier id, String group, Ingredient bottle, FluidIngredient fluid, Item result, int coolingTime) {
@@ -78,13 +75,13 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<Display
   @Override
   @SuppressWarnings("unchecked")
   public RecipeType<? extends Recipe<ICastingContainer>> getType() {
-    return (RecipeType<? extends Recipe<ICastingContainer>>)serializer.getType();
+    return (RecipeType<? extends Recipe<ICastingContainer>>) serializer.getType();
   }
 
   @Override
   @SuppressWarnings("unchecked")
   public RecipeSerializer<? extends Recipe<ICastingContainer>> getSerializer() {
-    return (RecipeSerializer<? extends Recipe<ICastingContainer>>)serializer.getSerializer();
+    return (RecipeSerializer<? extends Recipe<ICastingContainer>>) serializer.getSerializer();
   }
 
   @Override
@@ -121,7 +118,9 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<Display
     return result;
   }
 
-  /** Reads current component storage, retaining support for older casting containers. */
+  /**
+   * Reads current component storage, retaining support for older casting containers.
+   */
   protected static PotionContents getPotionContents(ICastingContainer inv) {
     PotionContents contents = PotionFluidType.getPotionContents(inv.getFluidStack());
     if (contents == PotionContents.EMPTY) {
@@ -152,12 +151,13 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<Display
     return stack;
   }
 
-
   /* JEI */
   protected List<DisplayCastingRecipe> displayRecipes = null;
   private long displayRevision = -1;
 
-  /** Materials and recipes can change without replacing this recipe object. */
+  /**
+   * Materials and recipes can change without replacing this recipe object.
+   */
   protected void refreshDisplayCache() {
     long revision = slimeknights.tconstruct.library.client.recipe.ClientRecipeCache.getSnapshot().revision();
     if (displayRevision != revision) {
@@ -172,31 +172,34 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<Display
     if (displayRecipes == null) {
       // create a subrecipe for every potion variant
       List<ItemStack> bottles = MaterialRecipeCache.getDisplayItems(bottle);
-      displayRecipes = BuiltInRegistries.POTION.stream()
-        .filter(potion -> potion != Potions.WATER.value())
-        .map(potion -> {
-          PotionContents contents = potionContents(potion);
-          ItemStack result = new ItemStack(this.result);
-          result.set(DataComponents.POTION_CONTENTS, contents);
-          return new DisplayCastingRecipe(getId(), getType(), bottles, fluid.getFluids().stream()
-                                                              .map(fluid -> withPotion(fluid, contents))
-                                                              .toList(),
-                                          result, coolingTime, true);
-        }).toList();
+      displayRecipes = BuiltInRegistries.POTION.stream().filter(potion -> potion != Potions.WATER.value()).map(potion -> {
+        PotionContents contents = potionContents(potion);
+        ItemStack result = new ItemStack(this.result);
+        result.set(DataComponents.POTION_CONTENTS, contents);
+        return new DisplayCastingRecipe(getId(), getType(), bottles, fluid.getFluids().stream().map(fluid -> withPotion(fluid, contents)).toList(), result, coolingTime, true);
+      }).toList();
     }
     return displayRecipes;
   }
 
-
   /* Recipe interface methods */
-
   public NonNullList<Ingredient> getIngredients() {
     return NonNullList.of(AbstractCastingRecipe.EMPTY_INGREDIENT, bottle);
   }
 
-  /** @deprecated use {@link #assemble(Container, RegistryAccess)} */
+  /**
+   * @deprecated use {@link #assemble(Container, RegistryAccess)}
+   */
   @Deprecated
   public ItemStack getResultItem(RegistryAccess access) {
     return new ItemStack(this.result);
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public String getGroup() {
+    return this.group;
   }
 }

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -18,7 +17,6 @@ import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.material.IMaterialValue;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -27,28 +25,16 @@ import java.util.List;
  * Recipe to craft an ordinary item using the part builder
  */
 public class ItemPartRecipe implements IDisplayPartBuilderRecipe {
-  public static final RecordLoadable<ItemPartRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    MaterialVariantId.LOADABLE.defaultField("material", IMaterial.UNKNOWN_ID, r -> r.material.getVariant()),
-    Pattern.PARSER.requiredField("pattern", ItemPartRecipe::getPattern),
-    IngredientLoadable.DISALLOW_EMPTY.defaultField("pattern_item", DEFAULT_PATTERNS, r -> r.patternItem),
-    IntLoadable.FROM_ZERO.defaultField("cost", 0, ItemPartRecipe::getCost),
-    ItemOutput.Loadable.REQUIRED_STACK.requiredField("result", r -> r.result),
-    ItemPartRecipe::new).validate((recipe, error) -> {
-      if (recipe.cost == 0 && !recipe.material.isEmpty()) {
-        throw error.create("Cost must be greater than zero if material is defined");
-      }
-      return recipe;
-    });
-
-  @Getter
+  public static final RecordLoadable<ItemPartRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), MaterialVariantId.LOADABLE.defaultField("material", IMaterial.UNKNOWN_ID, r -> r.material.getVariant()), Pattern.PARSER.requiredField("pattern", ItemPartRecipe::getPattern), IngredientLoadable.DISALLOW_EMPTY.defaultField("pattern_item", DEFAULT_PATTERNS, r -> r.patternItem), IntLoadable.FROM_ZERO.defaultField("cost", 0, ItemPartRecipe::getCost), ItemOutput.Loadable.REQUIRED_STACK.requiredField("result", r -> r.result), ItemPartRecipe::new).validate((recipe, error) -> {
+    if (recipe.cost == 0 && !recipe.material.isEmpty()) {
+      throw error.create("Cost must be greater than zero if material is defined");
+    }
+    return recipe;
+  });
   private final Identifier id;
-  @Getter
   private final MaterialVariant material;
-  @Getter
   private final Pattern pattern;
   private final Ingredient patternItem;
-  @Getter
   private final int cost;
   private final ItemOutput result;
 
@@ -92,8 +78,7 @@ public class ItemPartRecipe implements IDisplayPartBuilderRecipe {
       return inv.getStack().isEmpty();
     }
     IMaterialValue materialRecipe = inv.getMaterial();
-    return materialRecipe != null && material.matchesVariant(materialRecipe.getMaterial())
-           && inv.getStack().getCount() >= materialRecipe.getItemsUsed(cost);
+    return materialRecipe != null && material.matchesVariant(materialRecipe.getMaterial()) && inv.getStack().getCount() >= materialRecipe.getItemsUsed(cost);
   }
 
   @Override
@@ -127,9 +112,7 @@ public class ItemPartRecipe implements IDisplayPartBuilderRecipe {
     return TinkerTables.itemPartBuilderSerializer.get();
   }
 
-
   /* JEI */
-
   private List<ItemStack> materialItems;
   private long displayRevision = -1;
 
@@ -169,5 +152,21 @@ public class ItemPartRecipe implements IDisplayPartBuilderRecipe {
   @Override
   public List<ItemStack> getResultItems() {
     return List.of(result.get());
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public MaterialVariant getMaterial() {
+    return this.material;
+  }
+
+  public Pattern getPattern() {
+    return this.pattern;
+  }
+
+  public int getCost() {
+    return this.cost;
   }
 }

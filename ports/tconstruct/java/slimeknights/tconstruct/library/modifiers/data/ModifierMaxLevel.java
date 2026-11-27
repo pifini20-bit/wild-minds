@@ -1,25 +1,32 @@
 package slimeknights.tconstruct.library.modifiers.data;
 
-import lombok.Getter;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
-
 import javax.annotation.Nullable;
 
-/** Helper class to keep track the max modifier level in a modifier, floats, keeps track of max slot, and tracks all 6 slots */
+/**
+ * Helper class to keep track the max modifier level in a modifier, floats, keeps track of max slot, and tracks all 6 slots
+ */
 public class ModifierMaxLevel {
-  /** Level for each slot */
+  /**
+   * Level for each slot
+   */
   private final float[] levels = new float[6];
-  /** Max level across all slots */
-  @Getter
+  /**
+   * Max level across all slots
+   */
   private float max = 0;
-  /** Slot containing the max level */
-  @Getter @Nullable
+  /**
+   * Slot containing the max level
+   */
+  @Nullable
   private EquipmentSlot maxSlot;
 
-  /** Sets the given value in the structure */
+  /**
+   * Sets the given value in the structure
+   */
   public void set(EquipmentSlot slot, float level) {
     float oldLevel = levels[slimeknights.tconstruct.library.tools.context.EquipmentContext.slotIndex(slot)];
     if (level != oldLevel) {
@@ -43,7 +50,9 @@ public class ModifierMaxLevel {
     }
   }
 
-  /** Fetches the max stat level from the given living entity */
+  /**
+   * Fetches the max stat level from the given living entity
+   */
   public static float getStat(LivingEntity living, TinkerDataCapability.ComputableDataKey<ModifierMaxLevel> key) {
     TinkerDataCapability.Holder data = TinkerDataCapability.getData(living);
     if (data != null) {
@@ -53,5 +62,20 @@ public class ModifierMaxLevel {
       }
     }
     return 0;
+  }
+
+  /**
+   * Max level across all slots
+   */
+  public float getMax() {
+    return this.max;
+  }
+
+  /**
+   * Slot containing the max level
+   */
+  @Nullable
+  public EquipmentSlot getMaxSlot() {
+    return this.maxSlot;
   }
 }

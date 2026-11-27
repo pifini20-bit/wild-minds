@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation.building;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +28,6 @@ import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-
 import net.minecraft.world.level.ItemLike;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.materials.definition.MaterialId;
@@ -46,12 +42,12 @@ import java.util.ArrayList;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
-
 import java.util.BitSet;
 import java.util.List;
 
-/** Common logic for different implementations of material swapping. */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+/**
+ * Common logic for different implementations of material swapping.
+ */
 public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
   protected static final RecordField<Ingredient, MaterialSwappingRecipe> TOOLS_FIELD = IngredientLoadable.DISALLOW_EMPTY.requiredField("tools", r -> r.tools);
   protected static final RecordField<Integer, MaterialSwappingRecipe> STACK_SIZE_FIELD = IntLoadable.FROM_ONE.defaultField("max_stack_size", ITinkerStationRecipe.DEFAULT_TOOL_STACK_SIZE, true, r -> r.maxStackSize);
@@ -60,14 +56,18 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
   protected static final RecipeResult<LazyToolStack> TOO_FEW_PARTS = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "part_swapping.too_few_parts"));
   protected static final RecipeResult<LazyToolStack> TOO_MANY_PARTS = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "part_swapping.too_many_parts"));
   protected static final RecipeResult<LazyToolStack> INVALID_MATERIAL = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "part_swapping.invalid_material"));
-
-  @Getter
   protected final Identifier id;
-  /** Tools that may use this recipe */
+  /**
+   * Tools that may use this recipe
+   */
   protected final Ingredient tools;
-  /** Max stack size that can be swapped at once */
+  /**
+   * Max stack size that can be swapped at once
+   */
   protected final int maxStackSize;
-  /** Additional ingredients that must be present to perform this part swap. */
+  /**
+   * Additional ingredients that must be present to perform this part swap.
+   */
   protected final List<SizedIngredient> extraRequirements;
 
   @Override
@@ -75,7 +75,9 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     return maxStackSize;
   }
 
-  /** Gets the max stack size for the given tool, calling the modifier hook */
+  /**
+   * Gets the max stack size for the given tool, calling the modifier hook
+   */
   protected static int maxStackSize(IToolStackView tool, float count) {
     for (ModifierEntry entry : tool.getModifiers()) {
       count = entry.getHook(ModifierHooks.CRAFT_COUNT).modifyCraftCount(tool, entry, count);
@@ -86,7 +88,9 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     return (int) count;
   }
 
-  /** Gets the max stack size for the given tool, calling the modifier hook */
+  /**
+   * Gets the max stack size for the given tool, calling the modifier hook
+   */
   protected int maxStackSize(IToolStackView tool) {
     return maxStackSize(tool, maxStackSize);
   }
@@ -99,12 +103,16 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     return maxStackSize(inv.getTinkerable(), result.getSize() * maxStackSize / (float) outputMax);
   }
 
-  /** Logic to actually swap the material */
+  /**
+   * Logic to actually swap the material
+   */
   protected RecipeResult<LazyToolStack> swapMaterial(ITinkerableContainer inv, MaterialVariantId material, int index, int partValue) {
     return swapMaterial(inv, material, index, partValue, false);
   }
 
-  /** Logic to actually swap the material, with an override to force swap on damaged tools (intended for manual repair logic) */
+  /**
+   * Logic to actually swap the material, with an override to force swap on damaged tools (intended for manual repair logic)
+   */
   protected RecipeResult<LazyToolStack> swapMaterial(ITinkerableContainer inv, MaterialVariantId material, int index, int partValue, boolean mayRepair) {
     // ensure we have enough items to get a result
     ToolStack original = inv.getTinkerable();
@@ -112,13 +120,11 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     if (shrink <= 0) {
       return TOO_FEW_INPUTS;
     }
-
     // this should never happen, means bad recipe, but give a nice error at least
     List<MaterialStatsId> statTypes = ToolMaterialHook.stats(original.getDefinition());
     if (index >= statTypes.size()) {
       return TOO_FEW_PARTS;
     }
-
     // ensure there is a change in the part or we are repairing the tool, note we compare variants so you could swap oak head for birch head
     MaterialVariant toolMaterial = original.getMaterial(index);
     boolean didChange = !toolMaterial.sameVariant(material);
@@ -130,16 +136,13 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     if (!didChange && (original.getDamage() == 0 || !mayRepair)) {
       return RecipeResult.pass();
     }
-
     // actual update
     ToolStack copy = original.copy();
-
     // determine which modifiers are going to be removed
     if (didChange) {
       // do the actual part replacement
       copy.replaceMaterial(index, material);
     }
-
     // if swapping in a new head, repair the tool (assuming the give stats type can repair)
     // ideally we would validate before repairing, but don't want to create the stack before repairing
     if (repairDurability > 0) {
@@ -154,10 +157,9 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
         }
       }
       if (repairDurability > 0) {
-        ToolDamageUtil.repair(copy, (int)repairDurability);
+        ToolDamageUtil.repair(copy, (int) repairDurability);
       }
     }
-
     // ensure no modifier problems after removing
     // modifier validation, handles modifier requirements
     Component error = copy.tryValidate();
@@ -170,7 +172,6 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
         return RecipeResult.failure(error);
       }
     }
-
     // need to scale our result based on the stack size differential, e.g. if the input max is 8 and the output 4, result should be halved
     ItemStack originalStack = inv.getTinkerableStack();
     int outputMax = maxStackSize(copy);
@@ -178,12 +179,13 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     if (resultSize <= 0) {
       return TOO_FEW_INPUTS;
     }
-
     // everything worked, so good to go
     return LazyToolStack.successCopy(copy, resultSize, originalStack);
   }
 
-  /** Shrinks the part, returning false if no match */
+  /**
+   * Shrinks the part, returning false if no match
+   */
   protected abstract boolean shrinkPart(IMutableTinkerStationContainer inv, int index, ItemStack stack);
 
   @Override
@@ -201,18 +203,23 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     ModifierRecipe.updateInputs(inv, extraRequirements, used);
   }
 
-  /** Sized display alternatives must preserve the ingredient's components. */
+  /**
+   * Sized display alternatives must preserve the ingredient's components.
+   */
   protected static List<ItemStack> displayItems(SizedIngredient ingredient) {
-    return MaterialRecipeCache.getDisplayItems(ingredient.getIngredient()).stream()
-      .map(stack -> stack.copyWithCount(ingredient.getAmountNeeded())).toList();
+    return MaterialRecipeCache.getDisplayItems(ingredient.getIngredient()).stream().map(stack -> stack.copyWithCount(ingredient.getAmountNeeded())).toList();
   }
 
-  /** Empty required tags must not become free ingredients; indexed holes are handled separately. */
+  /**
+   * Empty required tags must not become free ingredients; indexed holes are handled separately.
+   */
   protected boolean hasDisplayInputs() {
     return extraRequirements.size() < MAX_SLOTS && extraRequirements.stream().allMatch(input -> !displayItems(input).isEmpty());
   }
 
-  /** Apply the recipe's craft count while respecting the actual displayed item's stack limit. */
+  /**
+   * Apply the recipe's craft count while respecting the actual displayed item's stack limit.
+   */
   protected int displayStackSize(IToolStackView tool) {
     return Math.min(maxStackSize(tool), new ItemStack(tool.getItem()).getMaxStackSize());
   }
@@ -225,23 +232,33 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
   }
 
   /* Viewer-neutral display helpers */
-  /** Maximum slot index supported by JEI */
+  /**
+   * Maximum slot index supported by JEI
+   */
   protected static final int MAX_SLOTS = 5;
-  /** Int stream filter to validate the slot index */
+  /**
+   * Int stream filter to validate the slot index
+   */
   protected static IntPredicate VALID_SLOT = i -> i < MAX_SLOTS;
 
-  /** Creates a new item stack with the given material. Will modify {@code tool}. */
+  /**
+   * Creates a new item stack with the given material. Will modify {@code tool}.
+   */
   public ItemStack withMaterial(ItemStack tool, int index, MaterialVariant material) {
     return withMaterial(ToolStack.from(tool), index, material);
   }
 
-  /** Creates a new item stack with the given material. Will modify {@code tool}. */
+  /**
+   * Creates a new item stack with the given material. Will modify {@code tool}.
+   */
   public ItemStack withMaterial(ToolStack tool, int index, MaterialVariant material) {
     setMaterials(tool, index, material);
     return tool.createStack(displayStackSize(tool));
   }
 
-  /** Sets the materials on the given tool using the passed material */
+  /**
+   * Sets the materials on the given tool using the passed material
+   */
   public static void setMaterials(ToolStack tool, int index, MaterialVariant material) {
     if (tool.getMaterials().isEmpty()) {
       MaterialNBT.Builder builder = MaterialNBT.builder();
@@ -260,7 +277,9 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     }
   }
 
-  /** Creates a stack with the max size from the given materials and focus, running the material stack size hook as needed. */
+  /**
+   * Creates a stack with the max size from the given materials and focus, running the material stack size hook as needed.
+   */
   protected ItemStack copyMaterials(MaterialIdNBT materials, ItemLike focus) {
     ItemStack stack = materials.updateStack(new ItemStack(focus));
     ToolStack tool = ToolStack.from(stack);
@@ -268,24 +287,27 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     return tool.updateStack(stack.copyWithCount(displayStackSize(tool)));
   }
 
-  /** Creates a stack with the item from the given tool and the passed materials. */
+  /**
+   * Creates a stack with the item from the given tool and the passed materials.
+   */
   protected ItemStack copyMaterials(IToolStackView tool, MaterialNBT materials) {
     ToolStack copy = ToolStack.createTool(tool.getItem(), tool.getDefinition(), materials);
     return copy.createStack(displayStackSize(copy));
   }
 
-  /** Recipe mapping a single ingredient to a part */
-  @RequiredArgsConstructor
+
+  /**
+   * Recipe mapping a single ingredient to a part
+   */
   protected class DisplayRecipe implements IDisplayToolTinkering {
     public static final Component TITLE = TConstruct.makeTranslation("recipe", "part_swapping");
     public static final Component TOOLTIP = TConstruct.makeTranslation("recipe", "part_swapping.tooltip");
     public static final Component MATERIAL_TITLE = TConstruct.makeTranslation("recipe", "material_swapping");
     public static final Component MATERIAL_TOOLTIP = TConstruct.makeTranslation("recipe", "material_swapping.tooltip");
-
     protected final int index;
     protected final List<ItemStack> input;
-    @Getter
-    protected final List<ItemStack> toolWithoutModifier, toolWithModifier;
+    protected final List<ItemStack> toolWithoutModifier;
+    protected final List<ItemStack> toolWithModifier;
 
     @Override
     public Component getTitle() {
@@ -340,7 +362,9 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
       return List.of();
     }
 
-    /** Mirrors the container path used by ITinkerableContainer.Mutable.shrinkInput. */
+    /**
+     * Mirrors the container path used by ITinkerableContainer.Mutable.shrinkInput.
+     */
     private ItemStack containerFor(ItemStack input) {
       var template = input.getItem().getCraftingRemainder();
       ItemStack container = template == null ? ItemStack.EMPTY : template.create();
@@ -360,32 +384,59 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
       return getDisplayItems(slot, focus, output).stream().map(this::containerFor).toList();
     }
 
-    /** Replaces the given material on the stack before creating a stack. */
+    /**
+     * Replaces the given material on the stack before creating a stack.
+     */
     protected ItemStack replaceMaterial(MaterialIdNBT materials, MaterialVariantId replacement, ItemStack focus) {
       return copyMaterials(replaceMaterialIds(materials, index, replacement), focus.getItem());
     }
 
-    /** Helper to create a stack with replaced material. Will modify the tool stack instance. */
+    /**
+     * Helper to create a stack with replaced material. Will modify the tool stack instance.
+     */
     protected ItemStack replaceMaterial(ToolStack tool, MaterialVariant replacement, ItemStack focus) {
       tool.replaceMaterial(index, replacement);
       return tool.updateStack(focus.copyWithCount(displayStackSize(tool)), true);
     }
 
-    /** Creates an input for the given materials list */
+    /**
+     * Creates an input for the given materials list
+     */
     protected List<ItemStack> createDisplayStack(MaterialIdNBT materials, ItemStack focus) {
       return List.of(replaceMaterial(materials, ToolBuildHandler.getRenderMaterial(0), focus));
     }
 
-    /** Creates the list for the focus as an input */
+    /**
+     * Creates the list for the focus as an input
+     */
     protected List<ItemStack> focusInput(ItemStack focus) {
       return List.of(focus.copyWithCount(getMaxToolSize(focus)));
     }
+
+    public DisplayRecipe(final int index, final List<ItemStack> input, final List<ItemStack> toolWithoutModifier, final List<ItemStack> toolWithModifier) {
+      this.index = index;
+      this.input = input;
+      this.toolWithoutModifier = toolWithoutModifier;
+      this.toolWithModifier = toolWithModifier;
+    }
+
+    public List<ItemStack> getToolWithoutModifier() {
+      return this.toolWithoutModifier;
+    }
+
+    public List<ItemStack> getToolWithModifier() {
+      return this.toolWithModifier;
+    }
   }
 
-  /** Display recipe linking the input to the output slot */
+
+  /**
+   * Display recipe linking the input to the output slot
+   */
   protected class LinkedDisplayRecipe extends DisplayRecipe {
     private final int[] outputLinks;
     protected final List<MaterialVariant> materials;
+
     public LinkedDisplayRecipe(int index, List<ItemStack> input, List<ItemStack> toolWithoutModifier, List<ItemStack> toolWithModifier, List<MaterialVariant> materials) {
       super(index, input, toolWithoutModifier, toolWithModifier);
       if (input.size() != toolWithModifier.size() || input.size() != materials.size()) {
@@ -400,10 +451,10 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
       return outputLinks;
     }
 
-
     /* Dynamic focus */
-
-    /** Gets a stream of animation indices without the given material */
+    /**
+     * Gets a stream of animation indices without the given material
+     */
     protected IntStream indicesWithout(MaterialVariantId material) {
       return IntStream.range(0, materials.size()).filter(i -> !materials.get(i).sameVariant(material));
     }
@@ -426,7 +477,9 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
       return toolWithoutModifier;
     }
 
-    /** Gets the stacks for the output focus with the modifier, copying materials but discarding stack data. */
+    /**
+     * Gets the stacks for the output focus with the modifier, copying materials but discarding stack data.
+     */
     protected List<ItemStack> getOutputFocusWithModifier(Predicate<MaterialId> materialUser, ItemStack focus) {
       // if the focus is the output, duplicate just the materials so it's the simplest version of the recipe
       MaterialIdNBT materials = MaterialIdNBT.from(focus);
@@ -438,19 +491,20 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
       }
     }
 
-    /** Common code for handling an input focus tool with the given modifier. */
+    /**
+     * Common code for handling an input focus tool with the given modifier.
+     */
     protected List<ItemStack> getInputFocusWithModifier(ItemStack focus) {
       ToolStack tool = ToolStack.copyFrom(focus);
       return getInputFocusWithModifier(tool, tool.getMaterial(index).getVariant(), focus);
     }
 
-    /** Common code for handling an input focus tool with the given modifier, replacing the material but copying over stack data. */
+    /**
+     * Common code for handling an input focus tool with the given modifier, replacing the material but copying over stack data.
+     */
     protected List<ItemStack> getInputFocusWithModifier(ToolStack tool, MaterialVariantId material, ItemStack focus) {
       // if focusing on an input tool, output is the input with the new material. need to filter our list of options to just new ones
-      List<ItemStack> results = materials.stream()
-        .filter(newMaterial -> !newMaterial.sameVariant(material))
-        .map(newMaterial -> replaceMaterial(tool, newMaterial, focus))
-        .toList();
+      List<ItemStack> results = materials.stream().filter(newMaterial -> !newMaterial.sameVariant(material)).map(newMaterial -> replaceMaterial(tool, newMaterial, focus)).toList();
       if (!results.isEmpty()) {
         return results;
       } else {
@@ -460,17 +514,19 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
     }
   }
 
-  /** Display recipe with a tool part. Used to implement dynamic focus */
+
+  /**
+   * Display recipe with a tool part. Used to implement dynamic focus
+   */
   protected class PartDisplayRecipe extends LinkedDisplayRecipe {
     protected final IMaterialItem part;
+
     public PartDisplayRecipe(int index, List<ItemStack> input, List<ItemStack> toolWithoutModifier, List<ItemStack> toolWithModifier, List<MaterialVariant> materials, IMaterialItem part) {
       super(index, input, toolWithoutModifier, toolWithModifier, materials);
       this.part = part;
     }
 
-
     /* Dynamic focus */
-
     @Override
     public List<ItemStack> getDisplayItems(int slot, ItemStack focus, boolean focusOutput) {
       if (slot == index && !focus.isEmpty() && (focusOutput || isTool(focus))) {
@@ -480,7 +536,7 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
           if (part.canUseMaterial(material.getMaterialId())) {
             return List.of(part.withMaterialForDisplay(material));
           }
-        } else  {
+        } else {
           // if focusing on the input, and focus is a tool, display all parts that are not the original material
           // if focus is a part, no work to do (focus link takes care of that)
           List<ItemStack> parts = indicesWithout(material).mapToObj(input::get).toList();
@@ -502,5 +558,24 @@ public abstract class MaterialSwappingRecipe implements ITinkerStationRecipe {
       }
       return toolWithModifier;
     }
+  }
+
+  /**
+   * Creates a new {@code MaterialSwappingRecipe} instance.
+   *
+   * @param id
+   * @param tools Tools that may use this recipe
+   * @param maxStackSize Max stack size that can be swapped at once
+   * @param extraRequirements Additional ingredients that must be present to perform this part swap.
+   */
+  protected MaterialSwappingRecipe(final Identifier id, final Ingredient tools, final int maxStackSize, final List<SizedIngredient> extraRequirements) {
+    this.id = id;
+    this.tools = tools;
+    this.maxStackSize = maxStackSize;
+    this.extraRequirements = extraRequirements;
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

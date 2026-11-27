@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.recipe.material;
 
 import com.mojang.serialization.MapCodec;
-import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,7 +22,6 @@ import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,10 +43,8 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
   }
 
   private final Identifier id;
-  @Getter
   private final List<Ingredient> parts;
   private final boolean checkRepeats;
-  @Getter
   private final List<MaterialVariantId> extraMaterials;
   private final ItemStackTemplate result;
 
@@ -61,7 +57,9 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
     this.result = template(result);
   }
 
-  /** Creates the runtime material recipe from a decoded vanilla shaped recipe. */
+  /**
+   * Creates the runtime material recipe from a decoded vanilla shaped recipe.
+   */
   ShapedMaterialsRecipe(ShapedRecipe recipe, ItemStackTemplate result, List<Ingredient> parts, List<MaterialVariantId> extraMaterials) {
     super(new Recipe.CommonInfo(recipe.showNotification()), new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()), recipe.pattern, result);
     this.id = TConstruct.getResource("decoded_shaped_materials");
@@ -173,11 +171,11 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
 
   @Override
   public RecipeSerializer<ShapedRecipe> getSerializer() {
-    return (RecipeSerializer<ShapedRecipe>)(RecipeSerializer<?>)TinkerTables.shapedMaterialsRecipeSerializer.get();
+    return (RecipeSerializer<ShapedRecipe>) (RecipeSerializer<?>) TinkerTables.shapedMaterialsRecipeSerializer.get();
   }
 
   public static RecipeSerializer<ShapedMaterialsRecipe> serializer() {
-    return new RecipeSerializer<>((MapCodec<ShapedMaterialsRecipe>)(MapCodec<?>)MaterialRecipeMapCodecs.SHAPED_MATERIALS, StreamCodec.of(ShapedMaterialsRecipe::encodeNetwork, ShapedMaterialsRecipe::decodeNetwork));
+    return new RecipeSerializer<>((MapCodec<ShapedMaterialsRecipe>) (MapCodec<?>) MaterialRecipeMapCodecs.SHAPED_MATERIALS, StreamCodec.of(ShapedMaterialsRecipe::encodeNetwork, ShapedMaterialsRecipe::decodeNetwork));
   }
 
   private static void encodeNetwork(RegistryFriendlyByteBuf buffer, ShapedMaterialsRecipe recipe) {
@@ -209,5 +207,13 @@ public class ShapedMaterialsRecipe extends ShapedRecipe implements MaterialsCraf
       extraMaterials.add(MaterialVariantId.parse(buffer.readUtf()));
     }
     return new ShapedMaterialsRecipe(recipe, result, parts, extraMaterials);
+  }
+
+  public List<Ingredient> getParts() {
+    return this.parts;
+  }
+
+  public List<MaterialVariantId> getExtraMaterials() {
+    return this.extraMaterials;
   }
 }

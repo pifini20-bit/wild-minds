@@ -1,6 +1,5 @@
 package slimeknights.mantle.fluid.texture;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -11,11 +10,11 @@ import net.minecraft.util.ARGB;
 import com.wildminds.port.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import org.joml.Vector4f;
-
 import javax.annotation.Nullable;
 
-/** Implementation of {@link IClientFluidTypeExtensions} using {@link FluidTexture} */
-@RequiredArgsConstructor
+/**
+ * Implementation of {@link IClientFluidTypeExtensions} using {@link FluidTexture}
+ */
 public class ClientTextureFluidType implements IClientFluidTypeExtensions {
   protected final FluidType type;
   private Vector4f fogColor;
@@ -47,7 +46,7 @@ public class ClientTextureFluidType implements IClientFluidTypeExtensions {
     int fluidColor = FluidTextureManager.getData(type).fogColor();
     if (fluidColor != -1) {
       if (fogColor == null) {
-        fogColor = new Vector4f(ARGB.red(fluidColor) / 255f, ARGB.green(fluidColor) / 255f, ARGB.blue(fluidColor) / 255f, 1);
+        fogColor = new Vector4f(ARGB.red(fluidColor) / 255.0F, ARGB.green(fluidColor) / 255.0F, ARGB.blue(fluidColor) / 255.0F, 1);
       }
       fluidFogColor.x *= fogColor.x;
       fluidFogColor.y *= fogColor.y;
@@ -64,5 +63,9 @@ public class ClientTextureFluidType implements IClientFluidTypeExtensions {
     if (data.fogEnd() < fogData.environmentalEnd) {
       fogData.environmentalEnd = data.fogEnd();
     }
+  }
+
+  public ClientTextureFluidType(final FluidType type) {
+    this.type = type;
   }
 }

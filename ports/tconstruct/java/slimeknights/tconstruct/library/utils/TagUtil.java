@@ -1,19 +1,16 @@
 package slimeknights.tconstruct.library.utils;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-
 import javax.annotation.Nullable;
 
-/** Helpers related to Tag */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+/**
+ * Helpers related to Tag
+ */
 public final class TagUtil {
   /* Helper functions */
-
   /**
    * Reads a block position from Tag
    * @param parent  Parent tag
@@ -42,5 +39,8 @@ public final class TagUtil {
   public static boolean isNumeric(Tag tag) {
     byte type = tag.getId();
     return type == Tag.TAG_BYTE || type == Tag.TAG_SHORT || type == Tag.TAG_INT || type == Tag.TAG_LONG || type == Tag.TAG_FLOAT || type == Tag.TAG_DOUBLE;
+  }
+
+  private TagUtil() {
   }
 }

@@ -3,8 +3,6 @@ package slimeknights.mantle.client.model.util;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -13,7 +11,6 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.Block;
 import org.joml.Vector3f;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -21,10 +18,11 @@ import java.util.function.Function;
 /**
  * Utilities to help in custom models
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ModelHelper {
-  private static final Map<Block,Identifier> TEXTURE_NAME_CACHE = new ConcurrentHashMap<>();
-  /** Listener instance to clear cache */
+  private static final Map<Block, Identifier> TEXTURE_NAME_CACHE = new ConcurrentHashMap<>();
+  /**
+   * Listener instance to clear cache
+   */
   public static final ResourceManagerReloadListener LISTENER = manager -> TEXTURE_NAME_CACHE.clear();
 
   /**
@@ -52,7 +50,6 @@ public class ModelHelper {
   }
 
   /* JSON */
-
   /**
    * Converts a JSON float array to the specified object
    * @param json    JSON object
@@ -71,7 +68,7 @@ public class ModelHelper {
       throw new JsonParseException("Expected " + size + " " + name + " values, found: " + array.size());
     }
     float[] vec = new float[size];
-    for(int i = 0; i < size; ++i) {
+    for (int i = 0; i < size; ++i) {
       vec[i] = GsonHelper.convertToFloat(array.get(i), name + "[" + i + "]");
     }
     return mapper.apply(vec);
@@ -90,7 +87,9 @@ public class ModelHelper {
     return arrayToObject(json, name, 3, arr -> new Vector3f(arr[0], arr[1], arr[2]));
   }
 
-  /** @deprecated use {@link slimeknights.mantle.data.loadable.common.Vector3fLoadable} */
+  /**
+   * @deprecated use {@link slimeknights.mantle.data.loadable.common.Vector3fLoadable}
+   */
   @Deprecated(forRemoval = true)
   public static JsonArray vectorToJson(Vector3f vector) {
     JsonArray array = new JsonArray();
@@ -100,7 +99,9 @@ public class ModelHelper {
     return array;
   }
 
-  /** Validates the given rotation is in 90 degree increments */
+  /**
+   * Validates the given rotation is in 90 degree increments
+   */
   public static boolean checkRotation(float rotation) {
     return rotation >= 0 && rotation % 90 == 0 && rotation <= 270;
   }
@@ -115,41 +116,24 @@ public class ModelHelper {
     if (checkRotation(i)) {
       return i;
     } else {
-      throw new JsonParseException("Invalid '" + key + "' " + i + " found, only 0/90/180/270 allowed");
+      throw new JsonParseException("Invalid \'" + key + "\' " + i + " found, only 0/90/180/270 allowed");
     }
   }
 
   /**
    * Bakes elements with per-element color data and luminosity support.
    */
-  public static void bakeElements(
-      net.minecraft.client.resources.model.ModelBaker baker,
-      net.minecraft.client.resources.model.geometry.QuadCollection.Builder builder,
-      java.util.List<net.minecraft.client.resources.model.cuboid.CuboidModelElement> elements,
-      java.util.List<slimeknights.mantle.client.model.builder.ColorData> colorData,
-      Function<String, net.minecraft.client.resources.model.sprite.Material.Baked> materialGetter,
-      net.minecraft.client.renderer.block.dispatch.ModelState modelState) {
+  public static void bakeElements(net.minecraft.client.resources.model.ModelBaker baker, net.minecraft.client.resources.model.geometry.QuadCollection.Builder builder, java.util.List<net.minecraft.client.resources.model.cuboid.CuboidModelElement> elements, java.util.List<slimeknights.mantle.client.model.builder.ColorData> colorData, Function<String, net.minecraft.client.resources.model.sprite.Material.Baked> materialGetter, net.minecraft.client.renderer.block.dispatch.ModelState modelState) {
     for (int i = 0; i < elements.size(); i++) {
       net.minecraft.client.resources.model.cuboid.CuboidModelElement element = elements.get(i);
       slimeknights.mantle.client.model.builder.ColorData data = colorData.size() == 1 ? colorData.get(0) : slimeknights.mantle.util.LogicHelper.getOrDefault(colorData, i, slimeknights.mantle.client.model.builder.ColorData.DEFAULT);
       int color = data.color();
       int luminosity = data.luminosity();
-
       element.faces().forEach((side, face) -> {
         net.minecraft.client.resources.model.sprite.Material.Baked material = materialGetter.apply(face.texture());
         if (material == null) return;
         int lightEmission = luminosity >= 0 ? luminosity : element.lightEmission();
-        net.minecraft.client.resources.model.geometry.BakedQuad quad = net.minecraft.client.resources.model.cuboid.FaceBakery.bakeQuad(
-            baker,
-            element.from(),
-            element.to(),
-            face,
-            material,
-            side,
-            modelState,
-            element.rotation(),
-            element.shade(),
-            lightEmission);
+        net.minecraft.client.resources.model.geometry.BakedQuad quad = net.minecraft.client.resources.model.cuboid.FaceBakery.bakeQuad(baker, element.from(), element.to(), face, material, side, modelState, element.rotation(), element.shade(), lightEmission);
         if (color != -1) {
           quad = withColor(quad, color, baker);
         }
@@ -170,18 +154,9 @@ public class ModelHelper {
     if (baker != null && baker.interner() != null) {
       bakedColors = baker.interner().colors(bakedColors);
     }
-    return new net.minecraft.client.resources.model.geometry.BakedQuad(
-        quad.position0(),
-        quad.position1(),
-        quad.position2(),
-        quad.position3(),
-        quad.packedUV0(),
-        quad.packedUV1(),
-        quad.packedUV2(),
-        quad.packedUV3(),
-        quad.direction(),
-        quad.materialInfo(),
-        quad.bakedNormals(),
-        bakedColors);
+    return new net.minecraft.client.resources.model.geometry.BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(), quad.direction(), quad.materialInfo(), quad.bakedNormals(), bakedColors);
+  }
+
+  private ModelHelper() {
   }
 }

@@ -3,8 +3,6 @@ package slimeknights.tconstruct.library.data;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Multimap;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
@@ -13,15 +11,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.tconstruct.TConstruct;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -30,28 +24,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-
+// I wish IDEA let you declare a deprecation in a source is wrong globally
 /**
  * Replaces blocks in a structure palette with another set of blocks
  */
-@SuppressWarnings("deprecation")  // I wish IDEA let you declare a deprecation in a source is wrong globally
+@SuppressWarnings("deprecation")
 public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
-  private final Multimap<Identifier,RepaletteTask> structures = HashMultimap.create();
-
+  private final Multimap<Identifier, RepaletteTask> structures = HashMultimap.create();
   private final ResourceManager resourceManager;
-
   private final String modId;
-      public AbstractStructureRepalleter(PackOutput packOutput, ResourceManager resourceManager, String modId) {
+
+  public AbstractStructureRepalleter(PackOutput packOutput, ResourceManager resourceManager, String modId) {
     super(packOutput, Target.DATA_PACK, "structure");
     this.resourceManager = resourceManager;
     this.modId = modId;
-
   }
 
-  /** Use {@link #repalette(Identifier, String, boolean, Replacement...)} to add structures to process here */
+  /**
+   * Use {@link #repalette(Identifier, String, boolean, Replacement...)} to add structures to process here
+   */
   public abstract void addStructures();
 
-  private ListTag repaletteNBT(ListTag palette, Map<String,String> repalette) {
+  private ListTag repaletteNBT(ListTag palette, Map<String, String> repalette) {
     // simply iterate the palette list and make adjustments
     for (int i = 0; i < palette.size(); i++) {
       CompoundTag block = palette.getCompound(i).orElseGet(CompoundTag::new);
@@ -67,17 +61,14 @@ public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
   public CompletableFuture<?> run(CachedOutput cache) {
     addStructures();
     List<CompletableFuture<?>> tasks = new ArrayList<>();
-    for (Entry<Identifier,Collection<RepaletteTask>> entry : structures.asMap().entrySet()) {
+    for (Entry<Identifier, Collection<RepaletteTask>> entry : structures.asMap().entrySet()) {
       Identifier original = entry.getKey();
-
       try (InputStream io = resourceManager.getResource(Identifier.fromNamespaceAndPath(original.getNamespace(), "structure/" + original.getPath() + ".nbt")).orElseThrow(() -> new java.io.FileNotFoundException("Structure " + original + " not found")).open()) {
-
         CompoundTag inputNBT = NbtIo.readCompressed(io, NbtAccounter.unlimitedHeap());
         for (RepaletteTask task : entry.getValue()) {
           // start by fetching the palette, we assume its not randomized
           CompoundTag newStructure = inputNBT.copy();
           ListTag palette = newStructure.getList("palette").orElseGet(ListTag::new);
-
           // if we have a single palette, modify directly
           if (task.replacements.length == 1) {
             repaletteNBT(palette, task.replacements[0].build());
@@ -94,15 +85,16 @@ public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
           // TODO: restore structure-template reprocessing once a datagen RegistryAccess is threaded here.
           tasks.add(saveNBT(cache, Identifier.fromNamespaceAndPath(modId, task.location), newStructure));
         }
-      }
-      catch (IOException e) {
-        TConstruct.LOG.error("Couldn't read NBT for {}", original, e);
+      } catch (IOException e) {
+        TConstruct.LOG.error("Couldn\'t read NBT for {}", original, e);
       }
     }
     return GenericDataProvider.allOf(tasks);
   }
 
-  /** Starts a builder for repaletting the given structure into the given output. Note calling multple times with an output not give the same builder. */
+  /**
+   * Starts a builder for repaletting the given structure into the given output. Note calling multple times with an output not give the same builder.
+   */
   protected Replacement replacement() {
     return new Replacement();
   }
@@ -121,40 +113,57 @@ public abstract class AbstractStructureRepalleter extends GenericNBTProvider {
     structures.put(original, new RepaletteTask(target, reprocess, replacements));
   }
 
-  /** Record of a location replacement pair */
-  private record RepaletteTask(String location, boolean reprocess, Replacement[] replacements) {}
 
-  /** Builder for a palette replacement */
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+  /**
+   * Record of a location replacement pair
+   */
+  private record RepaletteTask(String location, boolean reprocess, Replacement[] replacements) {
+  }
+
+
+  /**
+   * Builder for a palette replacement
+   */
   public static class Replacement {
     private final ImmutableMap.Builder<String, String> builder = ImmutableMap.builder();
-    private Map<String,String> built;
+    private Map<String, String> built;
 
-    /** Adds a mapping replacing from with to */
+    /**
+     * Adds a mapping replacing from with to
+     */
     public Replacement addMapping(Identifier from, Identifier to) {
       built = null;
       builder.put(from.toString(), to.toString());
       return this;
     }
 
-    /** Adds a mapping replacing from with to */
+    /**
+     * Adds a mapping replacing from with to
+     */
     public Replacement addMapping(Block from, Block to) {
       return addMapping(BuiltInRegistries.BLOCK.getKey(from), BuiltInRegistries.BLOCK.getKey(to));
     }
 
-    /** Builds this replacement */
-    private Map<String,String> build() {
+    /**
+     * Builds this replacement
+     */
+    private Map<String, String> build() {
       if (built == null) {
         built = builder.build();
       }
       return built;
     }
 
-    /** Creates a copy of this replacement, so you can start multiple palettes from the same root */
+    /**
+     * Creates a copy of this replacement, so you can start multiple palettes from the same root
+     */
     public Replacement copy() {
       Replacement replacement = new Replacement();
       replacement.builder.putAll(build());
       return replacement;
+    }
+
+    private Replacement() {
     }
   }
 }

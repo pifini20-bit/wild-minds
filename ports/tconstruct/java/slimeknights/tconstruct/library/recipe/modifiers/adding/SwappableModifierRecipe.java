@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
-import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -31,12 +30,10 @@ import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.utils.Util;
 import slimeknights.tconstruct.tools.TinkerModifiers;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-
 import static slimeknights.tconstruct.TConstruct.getResource;
 import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe.modifiersForResult;
 import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe.withModifiers;
@@ -45,23 +42,19 @@ import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayMo
  * Standard recipe to add a modifier
  */
 public class SwappableModifierRecipe extends ModifierRecipe {
-
   private static final String ALREADY_PRESENT = TConstruct.makeTranslationKey("recipe", "swappable.already_present");
-  public static final RecordLoadable<SwappableModifierRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    INPUTS_FIELD, TOOLS_FIELD, MAX_TOOL_SIZE_FIELD,
-    new MergingField<>(ModifierId.PARSER.requiredField("name", r -> r.result.getId()), "result", MissingMode.DISALLOWED),
-    new MergingField<>(StringLoadable.DEFAULT.requiredField("value", r -> r.value), "result", MissingMode.DISALLOWED),
-    VariantFormatter.LOADER.defaultField("variant_formatter", VariantFormatter.DEFAULT, r -> r.variantFormatter),
-    SLOTS_FIELD, ALLOW_CRYSTAL_FIELD,
-    SwappableModifierRecipe::new);
-
-  /** Value of the modifier being swapped, distinguishing this recipe from others for the same modifier */
+  public static final RecordLoadable<SwappableModifierRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), INPUTS_FIELD, TOOLS_FIELD, MAX_TOOL_SIZE_FIELD, new MergingField<>(ModifierId.PARSER.requiredField("name", r -> r.result.getId()), "result", MissingMode.DISALLOWED), new MergingField<>(StringLoadable.DEFAULT.requiredField("value", r -> r.value), "result", MissingMode.DISALLOWED), VariantFormatter.LOADER.defaultField("variant_formatter", VariantFormatter.DEFAULT, r -> r.variantFormatter), SLOTS_FIELD, ALLOW_CRYSTAL_FIELD, SwappableModifierRecipe::new);
+  /**
+   * Value of the modifier being swapped, distinguishing this recipe from others for the same modifier
+   */
   private final String value;
-  /** Logic to format the variant, needed for syncing */
+  /**
+   * Logic to format the variant, needed for syncing
+   */
   private final VariantFormatter variantFormatter;
-  /** Display component for the variant string */
-  @Getter
+  /**
+   * Display component for the variant string
+   */
   private final Component variant;
 
   public SwappableModifierRecipe(Identifier id, List<SizedIngredient> inputs, Ingredient toolRequirement, int maxToolSize, ModifierId result, String value, VariantFormatter variantFormatter, @Nullable SlotCount slots, boolean allowCrystal) {
@@ -74,10 +67,8 @@ public class SwappableModifierRecipe extends ModifierRecipe {
   @Override
   public RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, RegistryAccess access) {
     ToolStack tool = inv.getTinkerable();
-
     // if the tool has the modifier already, can skip most requirements
     ModifierId modifier = result.getId();
-
     boolean needsModifier;
     int level = tool.getUpgrades().getLevel(modifier);
     if (level == 0) {
@@ -89,12 +80,10 @@ public class SwappableModifierRecipe extends ModifierRecipe {
     } else {
       needsModifier = false;
     }
-
     // do not allow adding the modifier if this variant is already present
     if (level > 0 && tool.getPersistentData().getString(modifier.getId()).equals(value)) {
       return RecipeResult.failure(ALREADY_PRESENT, result.get().getDisplayName(), variant);
     }
-
     // consume slots
     tool = tool.copy();
     ToolDataNBT persistentData = tool.getPersistentData();
@@ -104,17 +93,14 @@ public class SwappableModifierRecipe extends ModifierRecipe {
         persistentData.addSlots(slots.type(), -slots.count());
       }
     }
-
     // set the new value to the modifier
     persistentData.putString(modifier.getId(), value);
-
     // add modifier if needed
     if (needsModifier) {
       tool.addModifier(result.getId(), 1);
     } else {
       tool.rebuildStats();
     }
-
     // ensure no modifier problems
     Component toolValidation = tool.tryValidate();
     if (toolValidation != null) {
@@ -128,9 +114,7 @@ public class SwappableModifierRecipe extends ModifierRecipe {
     return TinkerModifiers.swappableModifierSerializer.get();
   }
 
-
   /* Display */
-
   @Override
   public List<ItemStack> getToolWithModifier() {
     if (toolWithModifier == null) {
@@ -158,21 +142,30 @@ public class SwappableModifierRecipe extends ModifierRecipe {
   }
 
 
-  /** Methods of formatting the variant string */
+  /**
+   * Methods of formatting the variant string
+   */
   @FunctionalInterface
   public interface VariantFormatter {
     NamedComponentRegistry<VariantFormatter> LOADER = new NamedComponentRegistry<>("Unknown variant formatter");
 
-    /** Foroats the variant given the modifier */
+    /**
+     * Foroats the variant given the modifier
+     */
     Component format(ModifierId modifier, String variant);
 
-
     /* Formatters */
-    /** Foroats using the modifier ID as a base translation key */
+    /**
+     * Foroats using the modifier ID as a base translation key
+     */
     VariantFormatter DEFAULT = LOADER.register(getResource("default"), (modifier, variant) -> Component.translatable(Util.makeTranslationKey("modifier", modifier.getId()) + "." + variant));
-    /** Foroats using the material translation key */
+    /**
+     * Foroats using the material translation key
+     */
     VariantFormatter MATERIAL = LOADER.register(getResource("material"), (modifier, variant) -> MaterialTooltipCache.getDisplayName(Objects.requireNonNullElse(MaterialVariantId.tryParse(variant), IMaterial.UNKNOWN_ID)));
-    /** Foroats using the modifier ID as the base with the variant as a paraoeter */
+    /**
+     * Foroats using the modifier ID as the base with the variant as a paraoeter
+     */
     VariantFormatter PARAMETER = LOADER.register(getResource("paraoeter"), (modifier, variant) -> Component.translatable(Util.makeTranslationKey("modifier", modifier.getId()) + ".variant", variant));
     /**
      * Same formatter as {@link #PARAMETER} under the official TConstruct ID {@code tconstruct:parameter}.
@@ -180,5 +173,12 @@ public class SwappableModifierRecipe extends ModifierRecipe {
      * Added by parity/modifiers so official format JSON (headlight modifier and recipes) loads unchanged.
      */
     VariantFormatter PARAMETER_OFFICIAL = LOADER.register(getResource("parameter"), (modifier, variant) -> PARAMETER.format(modifier, variant));
+  }
+
+  /**
+   * Display component for the variant string
+   */
+  public Component getVariant() {
+    return this.variant;
   }
 }

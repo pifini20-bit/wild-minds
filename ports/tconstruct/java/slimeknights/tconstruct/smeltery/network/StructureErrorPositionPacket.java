@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.network;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,19 +11,14 @@ import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.mantle.util.BlockEntityHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
-
 import javax.annotation.Nullable;
 
 /**
  * Packet to tell a multiblock to render a specific position as the cause of the error
  */
-@RequiredArgsConstructor
 public class StructureErrorPositionPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<StructureErrorPositionPacket> TYPE = new Type<>(TConstruct.getResource("structure_error_position"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, StructureErrorPositionPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    StructureErrorPositionPacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, StructureErrorPositionPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), StructureErrorPositionPacket::new);
   private final BlockPos controllerPos;
   @Nullable
   private final BlockPos errorPos;
@@ -59,10 +53,15 @@ public class StructureErrorPositionPacket implements IThreadsafePacket, CustomPa
     HandleClient.handle(this);
   }
 
+
   private static class HandleClient {
     private static void handle(StructureErrorPositionPacket packet) {
-      BlockEntityHelper.get(HeatingStructureBlockEntity.class, Minecraft.getInstance().level, packet.controllerPos)
-                       .ifPresent(te -> te.setErrorPos(packet.errorPos));
+      BlockEntityHelper.get(HeatingStructureBlockEntity.class, Minecraft.getInstance().level, packet.controllerPos).ifPresent(te -> te.setErrorPos(packet.errorPos));
     }
+  }
+
+  public StructureErrorPositionPacket(final BlockPos controllerPos, @Nullable final BlockPos errorPos) {
+    this.controllerPos = controllerPos;
+    this.errorPos = errorPos;
   }
 }

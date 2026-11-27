@@ -3,7 +3,6 @@ package slimeknights.mantle.data.datamap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -18,7 +17,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.util.JsonHelper;
-
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.List;
@@ -31,12 +29,12 @@ import java.util.Map.Entry;
  */
 public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener<JsonElement> {
   private final String name;
-  @Getter
   private final String folder;
-  @Getter
   private final Loadable<T> dataLoader;
-  /** Map of data */
-  private Map<BlockState,T> dataMap = Map.of();
+  /**
+   * Map of data
+   */
+  private Map<BlockState, T> dataMap = Map.of();
 
   public BlockStateDataMapLoader(String name, String folder, Loadable<T> dataLoader) {
     super(JsonHelper.JSON_ELEMENT_CODEC, FileToIdConverter.json(folder));
@@ -45,27 +43,27 @@ public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener
     this.dataLoader = dataLoader;
   }
 
-  /** Creates the parsing context for this loader */
-  protected Loadable<T> prepareLoader(Map<Identifier,JsonElement> jsons) {
+  /**
+   * Creates the parsing context for this loader
+   */
+  protected Loadable<T> prepareLoader(Map<Identifier, JsonElement> jsons) {
     return dataLoader;
   }
 
-
-  @SuppressWarnings("deprecation")  // no its not
+  // no its not
+  @SuppressWarnings("deprecation")
   @Override
-  protected void apply(Map<Identifier,JsonElement> jsons, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
+  protected void apply(Map<Identifier, JsonElement> jsons, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
     long time = System.nanoTime();
     // final map being parsed
-    Map<BlockState,T> dataMap = new HashMap<>();
+    Map<BlockState, T> dataMap = new HashMap<>();
     // temporary map to ensure we don't store partial value list
-    Map<BlockState,T> localMap = new HashMap<>();
+    Map<BlockState, T> localMap = new HashMap<>();
     // map of parsed data from entries fetching other data
-    Map<Identifier,T> locationMap = new HashMap<>();
-
+    Map<Identifier, T> locationMap = new HashMap<>();
     Loadable<T> dataLoader = prepareLoader(jsons);
-
     // parse through block registry, don't care about non-block entries
-    for (Entry<ResourceKey<Block>,Block> entry : BuiltInRegistries.BLOCK.entrySet()) {
+    for (Entry<ResourceKey<Block>, Block> entry : BuiltInRegistries.BLOCK.entrySet()) {
       Identifier location = entry.getKey().identifier();
       JsonElement element = jsons.get(location);
       if (element != null) {
@@ -76,9 +74,8 @@ public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener
             continue;
           }
           JsonObject variants = GsonHelper.getAsJsonObject(json, "variants");
-          StateDefinition<Block,BlockState> container = entry.getValue().getStateDefinition();
+          StateDefinition<Block, BlockState> container = entry.getValue().getStateDefinition();
           List<BlockState> validStates = container.getPossibleStates();
-
           // for each variant, add in data values to the map
           for (Entry<String, JsonElement> variant : variants.entrySet()) {
             JsonElement variantElement = variant.getValue();
@@ -102,9 +99,7 @@ public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener
             }
             // upload the value into the map
             T effectivelyFinal = data;
-            validStates.stream()
-                       .filter(StateVariantStringBuilder.predicate(container, variant.getKey()))
-                       .forEach(state -> localMap.put(state, effectivelyFinal));
+            validStates.stream().filter(StateVariantStringBuilder.predicate(container, variant.getKey())).forEach(state -> localMap.put(state, effectivelyFinal));
           }
           // add all entries to the final map
           dataMap.putAll(localMap);
@@ -116,17 +111,29 @@ public class BlockStateDataMapLoader<T> extends SimpleJsonResourceReloadListener
     }
     // update the datamap
     this.dataMap = dataMap;
-    Mantle.logger.info("Finished loading {} {} in {} ms", dataMap.size(), name, (System.nanoTime() - time) / 1000000f);
+    Mantle.logger.info("Finished loading {} {} in {} ms", dataMap.size(), name, (System.nanoTime() - time) / 1000000.0F);
   }
 
-  /** Gets data from the given map, returning null if its missing */
+  /**
+   * Gets data from the given map, returning null if its missing
+   */
   @Nullable
   public T get(BlockState state) {
     return dataMap.get(state);
   }
 
-  /** Gets data from the given map, returning the default if its missing */
+  /**
+   * Gets data from the given map, returning the default if its missing
+   */
   public T get(BlockState state, T defaultValue) {
     return dataMap.getOrDefault(state, defaultValue);
+  }
+
+  public String getFolder() {
+    return this.folder;
+  }
+
+  public Loadable<T> getDataLoader() {
+    return this.dataLoader;
   }
 }

@@ -1,8 +1,6 @@
 package slimeknights.mantle.recipe.helper;
 
 import com.mojang.serialization.MapCodec;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -16,7 +14,6 @@ import slimeknights.mantle.data.loadable.primitive.StringLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.mantle.util.typed.TypedMapBuilder;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.function.Supplier;
@@ -24,29 +21,39 @@ import java.util.function.Supplier;
 /**
  * Recipe serializer instance using loadables.
  */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class LoadableRecipeSerializer {
-  /** Fallback ID for network-only recipe decode when no legacy ID is available. */
+  /**
+   * Fallback ID for network-only recipe decode when no legacy ID is available.
+   */
   private static final Identifier FALLBACK_ID = Identifier.fromNamespaceAndPath("mantle", "loadable_recipe");
-  /** Context key to use if you want the recipe serializer passed into your recipe */
+  /**
+   * Context key to use if you want the recipe serializer passed into your recipe
+   */
   public static final ContextKey<RecipeSerializer<?>> SERIALIZER = new ContextKey<>("serializer");
-  /** Context key to use if you want a type aware serializer in the recipe, requires {@link #of(RecordLoadable, Supplier)} for your serializer. */
+  /**
+   * Context key to use if you want a type aware serializer in the recipe, requires {@link #of(RecordLoadable, Supplier)} for your serializer.
+   */
   public static final ContextKey<TypeAwareRecipeSerializer<?>> TYPED_SERIALIZER = new ContextKey<>("typed_serializer");
-  /** Context key to use if you want the recipe type passed into your recipe, requires {@link #of(RecordLoadable, Supplier)} for your serializer. */
+  /**
+   * Context key to use if you want the recipe type passed into your recipe, requires {@link #of(RecordLoadable, Supplier)} for your serializer.
+   */
   public static final ContextKey<RecipeType<?>> TYPE = new ContextKey<>("type");
-  /** Field for a group key in a recipe (common requirement) */
-  public static final LoadableField<String,Recipe<?>> RECIPE_GROUP = StringLoadable.DEFAULT.defaultField("group", "", Recipe::group);
+  /**
+   * Field for a group key in a recipe (common requirement)
+   */
+  public static final LoadableField<String, Recipe<?>> RECIPE_GROUP = StringLoadable.DEFAULT.defaultField("group", "", Recipe::group);
 
-  /** Creates a standard serializer from a loadable */
+  /**
+   * Creates a standard serializer from a loadable
+   */
   public static <T extends Recipe<?>> RecipeSerializer<T> of(RecordLoadable<T> loadable) {
     TypedMap context = fallbackIdContext(TypedMap.EMPTY);
-    return new RecipeSerializer<>(
-      MapCodec.assumeMapUnsafe(new LoadableCodec<>(loadable, context)),
-      StreamCodec.of((buf, recipe) -> encodeNetwork(buf, loadable, recipe), buf -> decodeNetwork(buf, loadable, TypedMap.EMPTY))
-    );
+    return new RecipeSerializer<>(MapCodec.assumeMapUnsafe(new LoadableCodec<>(loadable, context)), StreamCodec.of((buf, recipe) -> encodeNetwork(buf, loadable, recipe), buf -> decodeNetwork(buf, loadable, TypedMap.EMPTY)));
   }
 
-  /** Creates a type aware serializer from a loadable */
+  /**
+   * Creates a type aware serializer from a loadable
+   */
   @SuppressWarnings("unchecked")
   public static <T extends R, R extends Recipe<?>> RecipeSerializer<T> of(RecordLoadable<T> loadable, Supplier<? extends RecipeType<R>> type) {
     RecipeSerializer<T>[] serializer = new RecipeSerializer[1];
@@ -55,17 +62,13 @@ public class LoadableRecipeSerializer {
       public RecipeType<?> getType() {
         return type.get();
       }
-
       @Override
       public RecipeSerializer<T> getSerializer() {
         return serializer[0];
       }
     };
     TypedMap context = fallbackIdContext(TypedMapBuilder.builder().put(TYPE, type.get()).put(TYPED_SERIALIZER, typeAware).build());
-    serializer[0] = new RecipeSerializer<>(
-      MapCodec.assumeMapUnsafe(new LoadableCodec<>(loadable, context)),
-      StreamCodec.of((buf, recipe) -> encodeNetwork(buf, loadable, recipe), buf -> decodeNetwork(buf, loadable, context))
-    );
+    serializer[0] = new RecipeSerializer<>(MapCodec.assumeMapUnsafe(new LoadableCodec<>(loadable, context)), StreamCodec.of((buf, recipe) -> encodeNetwork(buf, loadable, recipe), buf -> decodeNetwork(buf, loadable, context)));
     return serializer[0];
   }
 
@@ -95,7 +98,9 @@ public class LoadableRecipeSerializer {
     }
   }
 
-  /** Attempts to fetch an ID from legacy Mantle/TCon recipe objects. */
+  /**
+   * Attempts to fetch an ID from legacy Mantle/TCon recipe objects.
+   */
   private static Identifier getId(Object object) {
     try {
       Method method = object.getClass().getMethod("getId");
@@ -103,8 +108,8 @@ public class LoadableRecipeSerializer {
       if (value instanceof Identifier id) {
         return id;
       }
-    } catch (ReflectiveOperationException ignored) {}
-
+    } catch (ReflectiveOperationException ignored) {
+    }
     try {
       Field field = object.getClass().getDeclaredField("id");
       field.setAccessible(true);
@@ -112,8 +117,11 @@ public class LoadableRecipeSerializer {
       if (value instanceof Identifier id) {
         return id;
       }
-    } catch (ReflectiveOperationException ignored) {}
-
+    } catch (ReflectiveOperationException ignored) {
+    }
     return FALLBACK_ID;
+  }
+
+  protected LoadableRecipeSerializer() {
   }
 }

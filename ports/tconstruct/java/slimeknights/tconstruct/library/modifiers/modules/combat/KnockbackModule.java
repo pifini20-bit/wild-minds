@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.combat;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -22,30 +20,30 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import java.util.List;
-
+// TODO 1.21: support formulas, maybe with melee variable?
 /**
  * Module to add knockback to a melee attack
  * @param entity     Filter on entities to receive knockback
  * @param formula    Formula to compute the knockback amount
  */
-// TODO 1.21: support formulas, maybe with melee variable?
 public record KnockbackModule(IJsonPredicate<LivingEntity> entity, ModifierFormula formula, ProjectilePredicate projectile, ModifierCondition<IToolStackView> condition) implements MeleeHitModifierHook, ModifierModule, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<KnockbackModule>defaultHooks(ModifierHooks.MELEE_HIT);
-  /** Setup for the formula */
+  /**
+   * Setup for the formula
+   */
   private static final FormulaLoadable FORMULA = new FormulaLoadable(FallbackFormula.ADD, "level", "knockback");
-  /** Loader instance */
-  public static final RecordLoadable<KnockbackModule> LOADER = RecordLoadable.create(
-    LivingEntityPredicate.LOADER.defaultField("entity", KnockbackModule::entity),
-    FORMULA.directField(KnockbackModule::formula),
-    ProjectilePredicate.LOADABLE.defaultField("allow", ProjectilePredicate.ALWAYS, KnockbackModule::projectile),
-    ModifierCondition.TOOL_FIELD,
-    KnockbackModule::new);
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<KnockbackModule> LOADER = RecordLoadable.create(LivingEntityPredicate.LOADER.defaultField("entity", KnockbackModule::entity), FORMULA.directField(KnockbackModule::formula), ProjectilePredicate.LOADABLE.defaultField("allow", ProjectilePredicate.ALWAYS, KnockbackModule::projectile), ModifierCondition.TOOL_FIELD, KnockbackModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder()} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder()}
+   */
   @Internal
-  public KnockbackModule {}
+  public KnockbackModule {
+  }
 
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
@@ -61,24 +59,24 @@ public record KnockbackModule(IJsonPredicate<LivingEntity> entity, ModifierFormu
     return knockback;
   }
 
-
   @Override
   public RecordLoadable<KnockbackModule> getLoader() {
     return LOADER;
   }
 
-
   /* Builder */
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Builder class */
-  @Setter
-  @Accessors(fluent = true)
-  public static class Builder extends ModifierFormula.Builder<Builder,KnockbackModule> {
+
+  /**
+   * Builder class
+   */
+  public static class Builder extends ModifierFormula.Builder<Builder, KnockbackModule> {
     private IJsonPredicate<LivingEntity> entity = LivingEntityPredicate.ANY;
     private ProjectilePredicate projectile = ProjectilePredicate.ALWAYS;
 
@@ -89,6 +87,22 @@ public record KnockbackModule(IJsonPredicate<LivingEntity> entity, ModifierFormu
     @Override
     protected KnockbackModule build(ModifierFormula formula) {
       return new KnockbackModule(entity, formula, projectile, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public KnockbackModule.Builder entity(final IJsonPredicate<LivingEntity> entity) {
+      this.entity = entity;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public KnockbackModule.Builder projectile(final ProjectilePredicate projectile) {
+      this.projectile = projectile;
+      return this;
     }
   }
 }

@@ -8,18 +8,12 @@ import com.wildminds.port.neoforged.bus.api.IEventBus;
 import com.wildminds.port.neoforged.fml.ModContainer;
 import com.wildminds.port.neoforged.fml.common.Mod;
 import com.wildminds.port.neoforged.fml.config.ModConfig.Type;
-import com.wildminds.port.neoforged.neoforge.data.event.GatherDataEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import slimeknights.mantle.config.Config;
-import slimeknights.mantle.datagen.MantleBlockTagProvider;
-import slimeknights.mantle.datagen.MantleFluidTagProvider;
-import slimeknights.mantle.datagen.MantleFluidTooltipProvider;
-import slimeknights.mantle.datagen.MantleFluidTransferProvider;
 import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
 import slimeknights.mantle.loot.LootTableInjector;
 import slimeknights.mantle.loot.MantleLoot;
-import slimeknights.mantle.datagen.MantleMenuTagProvider;
 import slimeknights.mantle.network.MantleNetwork;
 import slimeknights.mantle.recipe.MantleRecipes;
 
@@ -38,21 +32,10 @@ public class Mantle {
     modContainer.registerConfig(Type.CLIENT, Config.CLIENT_SPEC);
     modContainer.registerConfig(Type.SERVER, Config.SERVER_SPEC);
     modEventBus.addListener(MantleNetwork::registerPackets);
-    modEventBus.addListener(this::gatherClientData);
     MantleRecipes.init(modEventBus);
     modEventBus.addListener(MantleLoot::registerGlobalLootModifiers);
     LootTableInjector.init();
     FluidContainerTransferManager.INSTANCE.init();
-  }
-
-
-  /** Registers generated resources. NeoForge recommends registering all Mantle providers on clientData. */
-  private void gatherClientData(GatherDataEvent.Client event) {
-    event.createProvider(MantleFluidTooltipProvider::new);
-    event.createProvider(MantleBlockTagProvider::new);
-    event.createProvider(MantleFluidTagProvider::new);
-    event.createProvider(MantleMenuTagProvider::new);
-    event.createProvider(MantleFluidTransferProvider::new);
   }
   /** Gets a resource location for Mantle. */
   public static Identifier getResource(String name) {

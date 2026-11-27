@@ -1,30 +1,7 @@
 /*
 package slimeknights.tconstruct.common.data;
 
-import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.DataFixerUpper;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.PackOutput.Target;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.MultiPackResourceManager;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.util.datafix.DataFixers;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import com.wildminds.port.neoforged.neoforge.common.data.ExistingFileHelper;
-import slimeknights.mantle.data.GenericDataProvider;
-import slimeknights.tconstruct.TConstruct;
-import slimeknights.tconstruct.library.data.GenericNBTProvider;
 
-import javax.annotation.Nullable;
-import java.io.IOException;
-import java.lang.reflect.Field;
-import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 
 /
  * Data provider to update structures to a newer data fixer upper version

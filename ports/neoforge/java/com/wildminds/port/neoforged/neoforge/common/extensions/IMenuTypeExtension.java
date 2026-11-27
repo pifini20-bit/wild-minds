@@ -24,5 +24,12 @@ public interface IMenuTypeExtension<T> {
         return new MenuType<>(factory, FeatureFlags.DEFAULT_FLAGS);
     }
 
-    T create(int windowId, Inventory playerInv, RegistryFriendlyByteBuf extraData);
+    @SuppressWarnings("unchecked")
+    default T create(int windowId, Inventory playerInv, RegistryFriendlyByteBuf extraData) {
+
+        net.minecraft.world.inventory.MenuType<T> type = (net.minecraft.world.inventory.MenuType<T>) this;
+        return type.constructor instanceof com.wildminds.port.neoforged.neoforge.network.IContainerFactory<?> factory
+                ? (T) factory.create(windowId, playerInv, extraData) : type.create(windowId, playerInv);
+
+    }
 }

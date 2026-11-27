@@ -4,13 +4,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import io.netty.handler.codec.DecoderException;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.items.ItemHandlerHelper;
 import slimeknights.mantle.recipe.helper.ItemOutput;
-
 import java.util.Random;
 
 /**
@@ -52,7 +50,7 @@ public abstract class RandomItem {
    * @return  Random item
    */
   public static RandomItem constant(ItemOutput result) {
-    return chance(result, 1.0f);
+    return chance(result, 1.0F);
   }
 
   /**
@@ -62,10 +60,14 @@ public abstract class RandomItem {
    */
   public abstract ItemStack get(Random random);
 
-  /** Serializes this object to JSON */
+  /**
+   * Serializes this object to JSON
+   */
   public abstract JsonElement serialize();
 
-  /** Writes this object to the packet buffer */
+  /**
+   * Writes this object to the packet buffer
+   */
   public abstract void write(RegistryFriendlyByteBuf buffer);
 
   /**
@@ -82,7 +84,6 @@ public abstract class RandomItem {
         object.remove("max");
       }
     }
-
     ItemOutput result = ItemOutput.Loadable.REQUIRED_STACK.convert(element, name);
     // primitive is just an item name, so constant
     if (element.isJsonPrimitive()) {
@@ -90,7 +91,7 @@ public abstract class RandomItem {
     }
     // can't handle null or array
     if (!element.isJsonObject()) {
-      throw new JsonSyntaxException("Invalid RandomItem at '" + name + "', must be a string or an object");
+      throw new JsonSyntaxException("Invalid RandomItem at \'" + name + "\', must be a string or an object");
     }
     JsonObject object = element.getAsJsonObject();
     // min and max count
@@ -105,7 +106,9 @@ public abstract class RandomItem {
     return constant(result);
   }
 
-  /** Reads the object from the packet buffer */
+  /**
+   * Reads the object from the packet buffer
+   */
   public static RandomItem read(RegistryFriendlyByteBuf buffer) {
     ItemOutput result = ItemOutput.read(buffer);
     RandomType type = buffer.readEnum(RandomType.class);
@@ -122,12 +125,18 @@ public abstract class RandomItem {
     throw new DecoderException("Invalid random type " + type + " for RandomItem");
   }
 
-  /** Item that outputs with a uniform range */
-  @RequiredArgsConstructor
+
+  /**
+   * Item that outputs with a uniform range
+   */
   private static class Range extends RandomItem {
-    /** Item result, max count will be up to the the result stack size */
+    /**
+     * Item result, max count will be up to the the result stack size
+     */
     private final ItemOutput result;
-    /** Minimum count of the item */
+    /**
+     * Minimum count of the item
+     */
     private final int minCount;
 
     @Override
@@ -167,19 +176,36 @@ public abstract class RandomItem {
       buffer.writeEnum(RandomType.RANGE);
       buffer.writeVarInt(minCount);
     }
+
+    /**
+     * Creates a new {@code Range} instance.
+     *
+     * @param result Item result, max count will be up to the the result stack size
+     * @param minCount Minimum count of the item
+     */
+    public Range(final ItemOutput result, final int minCount) {
+      this.result = result;
+      this.minCount = minCount;
+    }
   }
 
-  /** Item that outputs with a percent chance */
-  @RequiredArgsConstructor
+
+  /**
+   * Item that outputs with a percent chance
+   */
   private static class Chance extends RandomItem {
-    /** Item result */
+    /**
+     * Item result
+     */
     private final ItemOutput result;
-    /** Percent chance of the result, from 0 to 1 */
+    /**
+     * Percent chance of the result, from 0 to 1
+     */
     private final float chance;
 
     @Override
     public ItemStack get(Random random) {
-      if (chance >= 1.0f || random.nextFloat() < chance) {
+      if (chance >= 1.0F || random.nextFloat() < chance) {
         return result.get().copy();
       }
       return ItemStack.EMPTY;
@@ -189,7 +215,7 @@ public abstract class RandomItem {
     public JsonElement serialize() {
       JsonElement resultElement = this.result.serialize(true);
       // no chance means raw item object is enough
-      if (chance >= 1.0f) {
+      if (chance >= 1.0F) {
         return resultElement;
       }
       JsonObject object;
@@ -210,8 +236,24 @@ public abstract class RandomItem {
       buffer.writeEnum(RandomType.CHANCE);
       buffer.writeFloat(chance);
     }
+
+    /**
+     * Creates a new {@code Chance} instance.
+     *
+     * @param result Item result
+     * @param chance Percent chance of the result, from 0 to 1
+     */
+    public Chance(final ItemOutput result, final float chance) {
+      this.result = result;
+      this.chance = chance;
+    }
   }
 
-  /** Enum of types for packet writing */
-  private enum RandomType { RANGE, CHANCE }
+
+  /**
+   * Enum of types for packet writing
+   */
+  private enum RandomType {
+    RANGE, CHANCE;
+  }
 }

@@ -3,7 +3,6 @@ package slimeknights.mantle.client.book.data.content;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
-import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Util;
@@ -21,18 +20,23 @@ import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlGroup;
 import slimeknights.mantle.util.html.HtmlSerializable;
 
-/** Page content for building an index, instantiate either through {@link ContentIndex} or {@link ContentListingSectionTransformer} */
+/**
+ * Page content for building an index, instantiate either through {@link ContentIndex} or {@link ContentListingSectionTransformer}
+ */
 public class ContentListing extends PageContent {
   public static final int LINE_HEIGHT = 10;
-
-  /** Title to display in the listing */
-  @Getter
+  /**
+   * Title to display in the listing
+   */
   public String title = null;
-  /** Text to display below the title and before the index */
+  /**
+   * Text to display below the title and before the index
+   */
   public String subText = null;
-
-  /** Outer list represents all columns, inner list represents entries in a column */
-  private transient final List<List<TextData>> entries = Util.make(() -> {
+  /**
+   * Outer list represents all columns, inner list represents entries in a column
+   */
+  private final transient List<List<TextData>> entries = Util.make(() -> {
     List<List<TextData>> lists = new ArrayList<>(1);
     lists.add(new ArrayList<>());
     return lists;
@@ -62,7 +66,9 @@ public class ContentListing extends PageContent {
     addEntry(text, link, false);
   }
 
-  /** Forces a column break */
+  /**
+   * Forces a column break
+   */
   public void addColumnBreak() {
     if (!this.entries.get(this.entries.size() - 1).isEmpty()) {
       if (this.entries.size() == 3) {
@@ -72,12 +78,16 @@ public class ContentListing extends PageContent {
     }
   }
 
-  /** If true, there are entries in this listing */
+  /**
+   * If true, there are entries in this listing
+   */
   public boolean hasEntries() {
     return !this.entries.get(0).isEmpty();
   }
 
-  /** Gets the height for a column in pixels */
+  /**
+   * Gets the height for a column in pixels
+   */
   private static int getColumnHeight(int yOff) {
     int columnHeight = BookScreen.PAGE_HEIGHT - yOff - 16;
     if (columnHeight % LINE_HEIGHT != 0) {
@@ -86,7 +96,9 @@ public class ContentListing extends PageContent {
     return columnHeight;
   }
 
-  /** Gets the number of elements that fits in a column, inefficient so suggest not calling this frequently */
+  /**
+   * Gets the number of elements that fits in a column, inefficient so suggest not calling this frequently
+   */
   public int getEntriesInColumn(SectionData sectionData) {
     int yOff = 0;
     if (this.title != null) {
@@ -109,10 +121,8 @@ public class ContentListing extends PageContent {
       int height = this.addText(list, this.subText, false, 0, yOff);
       yOff += height;
     }
-
     // 16 gives space for the bottom and ensures a round number, yOff ensures the top is not counted
     int columnHeight = getColumnHeight(yOff);
-
     // determine how wide we can make each column, support up to 3
     int width = BookScreen.PAGE_WIDTH;
     int finalColumns = this.entries.size();
@@ -133,7 +143,6 @@ public class ContentListing extends PageContent {
       finalColumns = 3;
     }
     width /= finalColumns;
-
     int x = 0;
     int y = 0;
     for (List<TextData> column : this.entries) {
@@ -174,16 +183,13 @@ public class ContentListing extends PageContent {
     if (subText != null) {
       group.add(HtmlElement.p().add(subText).style("padding-left", 10));
     }
-
     if (!entries.isEmpty()) {
       HtmlElement columns = HtmlElement.div().classes("content-list-links");
       group.add(columns);
-
       int yOff = 0;
       if (this.title != null) yOff = 16;
       if (this.subText != null) yOff += book.fontRenderer.wordWrapHeight(FormattedText.of(subText), BookScreen.PAGE_WIDTH) * 12 / 9;
       int rows = getColumnHeight(yOff) / LINE_HEIGHT;
-
       for (List<TextData> entry : entries) {
         HtmlElement column = HtmlElement.div();
         columns.add(column);
@@ -202,11 +208,18 @@ public class ContentListing extends PageContent {
             list = HtmlElement.ul().classes("link-list");
             column.add(list);
           }
-
           list.add(HtmlElement.li().add(entry.get(i).toHTML(book)));
         }
-      };
+      }
+      ;
     }
     return group;
+  }
+
+  /**
+   * Title to display in the listing
+   */
+  public String getTitle() {
+    return this.title;
   }
 }

@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting.material;
 
 import com.google.common.collect.Streams;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -36,31 +35,28 @@ import slimeknights.tconstruct.library.tools.helper.TooltipUtil;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-/** Recipe for casting a tool using molten metal on either a tool part or a non-tool part (2 materials or 1) */
+/**
+ * Recipe for casting a tool using molten metal on either a tool part or a non-tool part (2 materials or 1)
+ */
 public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRecipe<IDisplayableCastingRecipe> {
-  public static final RecordLoadable<ToolCastingRecipe> LOADER = RecordLoadable.create(
-    LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(),
-    ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, CAST_FIELD, ITEM_COST_FIELD,
-    new EnumLoadable<>(CastPurpose.class).defaultField("cast_purpose", CastPurpose.MAYBE_MATERIAL, true, r -> r.castPurpose),
-    TinkerLoadables.MODIFIABLE_ITEM.requiredField("result", r -> r.result),
-    MATERIALS_FIELD,
-    MaterialVariantId.LOADABLE.list(0).defaultField("extra_materials", List.of(), false, r -> r.extraMaterials),
-    // parity (oracle): official 3.12.1 field; slime skulls set it false so each skull recipe is not also a helmet slime swap
-    BooleanLoadable.INSTANCE.defaultField("fluid_swapping", true, false, r -> r.fluidSwapping),
-    ToolCastingRecipe::new);
-
+  public static final RecordLoadable<ToolCastingRecipe> LOADER = RecordLoadable.create(LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, CAST_FIELD, ITEM_COST_FIELD, new EnumLoadable<>(CastPurpose.class).defaultField("cast_purpose", CastPurpose.MAYBE_MATERIAL, true, r -> r.castPurpose), TinkerLoadables.MODIFIABLE_ITEM.requiredField("result", r -> r.result), MATERIALS_FIELD, MaterialVariantId.LOADABLE.list(0).defaultField("extra_materials", List.of(), false, r -> r.extraMaterials), 
+  // parity (oracle): official 3.12.1 field; slime skulls set it false so each skull recipe is not also a helmet slime swap
+  BooleanLoadable.INSTANCE.defaultField("fluid_swapping", true, false, r -> r.fluidSwapping), ToolCastingRecipe::new);
   private final IModifiable result;
   private final CastPurpose castPurpose;
-  /** List of materials to add after the cast and fluid */
+  /**
+   * List of materials to add after the cast and fluid
+   */
   private final List<MaterialVariantId> extraMaterials;
-  /** If true, this recipe's information will be used to also add a fluid part swapping recipe. Disabled for recipes with many copies, like slimeskulls */
+  /**
+   * If true, this recipe's information will be used to also add a fluid part swapping recipe. Disabled for recipes with many copies, like slimeskulls
+   */
   private final boolean fluidSwapping;
 
   protected ToolCastingRecipe(TypeAwareRecipeSerializer<?> serializer, Identifier id, String group, Ingredient cast, int itemCost, CastPurpose castPurpose, IModifiable result, IJsonPredicate<MaterialVariantId> allowedMaterials, List<MaterialVariantId> extraMaterials) {
@@ -81,12 +77,16 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
     this.fluidSwapping = fluidSwapping;
   }
 
-  /** Rebuilds side caches after client recipe sync clears them. */
+  /**
+   * Rebuilds side caches after client recipe sync clears them.
+   */
   public void rebuildLookup() {
     CastingRecipeLookup.registerCastable(result);
   }
 
-  /** @deprecated use {@link #ToolCastingRecipe(TypeAwareRecipeSerializer, Identifier, String, Ingredient, int, CastPurpose, IModifiable, IJsonPredicate, List)} */
+  /**
+   * @deprecated use {@link #ToolCastingRecipe(TypeAwareRecipeSerializer, Identifier, String, Ingredient, int, CastPurpose, IModifiable, IJsonPredicate, List)}
+   */
   @Deprecated(forRemoval = true)
   public ToolCastingRecipe(TypeAwareRecipeSerializer<?> serializer, Identifier id, String group, Ingredient cast, int itemCost, IModifiable result) {
     this(serializer, id, group, cast, itemCost, CastPurpose.MAYBE_MATERIAL, result, MaterialPredicate.ANY, List.of());
@@ -139,14 +139,12 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
       if (offset) {
         materials.add(extraMaterials.get(0));
       }
-
       // if the cast material goes second, need our material now
       if (castPurpose == CastPurpose.SECOND_MATERIAL) {
         materials.add(fluidMaterial);
       }
       // add cast material if relevant
-      if (castPurpose == CastPurpose.FIRST_MATERIAL || castPurpose == CastPurpose.SECOND_MATERIAL
-        || castPurpose == CastPurpose.MAYBE_MATERIAL && ToolMaterialHook.stats(result.getToolDefinition()).size() > 1) {
+      if (castPurpose == CastPurpose.FIRST_MATERIAL || castPurpose == CastPurpose.SECOND_MATERIAL || castPurpose == CastPurpose.MAYBE_MATERIAL && ToolMaterialHook.stats(result.getToolDefinition()).size() > 1) {
         materials.add(IMaterialItem.getMaterialFromStack(cast));
       }
       // add fluid material
@@ -171,9 +169,7 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
     return castPurpose != CastPurpose.CATALYST || inv.getStack().getItem() == result.asItem();
   }
 
-
   /* JEI display */
-
   @Override
   public List<IDisplayableCastingRecipe> getRecipes(RegistryAccess access) {
     checkDisplayCache();
@@ -184,37 +180,37 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
       } else {
         MaterialVariant dummyRequirement = MaterialVariant.of(ToolBuildHandler.getRenderMaterial(0));
         // if we have two item requirements, fill in the part in display
-        BiFunction<MaterialVariant,List<ItemStack>,List<ItemStack>> materials;
+        BiFunction<MaterialVariant, List<ItemStack>, List<ItemStack>> materials;
         MaterialNBT.Builder partSwapMaterials = new MaterialNBT.Builder();
-
         // legacy support: determine the function of the cast when set to maybe
         CastPurpose castPurpose = this.castPurpose;
         MaterialStatsId requirement;
         if (castPurpose == CastPurpose.MAYBE_MATERIAL) {
           castPurpose = requirements.size() > 1 ? CastPurpose.FIRST_MATERIAL : CastPurpose.CONSUMED;
           requirement = requirements.get(requirements.size() - 1);
-          // if the cast is the first material, use index 1 for the output requirement, though skip if invalid tool definition
-        } else if ((castPurpose == CastPurpose.FIRST_MATERIAL || castPurpose == CastPurpose.CONSUMED_OFFSET) && requirements.size() > 1) {
+        } else 
+        // if the cast is the first material, use index 1 for the output requirement, though skip if invalid tool definition
+        if ((castPurpose == CastPurpose.FIRST_MATERIAL || castPurpose == CastPurpose.CONSUMED_OFFSET) && requirements.size() > 1) {
           requirement = requirements.get(1);
         } else {
           requirement = requirements.get(0);
         }
-
         // if we have a cast material, add it to display stacks
         boolean first = castPurpose == CastPurpose.FIRST_MATERIAL;
         boolean offset = castPurpose == CastPurpose.CONSUMED_OFFSET && !extraMaterials.isEmpty();
         if (first || castPurpose == CastPurpose.SECOND_MATERIAL) {
           MaterialVariant castMaterial = MaterialVariant.of(MaterialRegistry.firstWithStatType(requirements.get(1 - castPurpose.swapIndex)));
-          materials = (mat, casts) -> casts.stream().map(cast -> {
+          materials = (mat, casts) -> 
+          // if the cast is second, add the fluid material first
+          // if the material is unknown, just use the first; deals with the fact the tool is an extra cast for showing part swapping
+          // if the cast is first, add the fluid material second
+          casts.stream().map(cast -> {
             MaterialNBT.Builder builder = MaterialNBT.builder();
-            // if the cast is second, add the fluid material first
             if (!first) {
               builder.add(mat);
             }
-            // if the material is unknown, just use the first; deals with the fact the tool is an extra cast for showing part swapping
             MaterialVariantId id = IMaterialItem.getMaterialFromStack(cast);
             builder.add(id == IMaterial.UNKNOWN_ID ? castMaterial : MaterialVariant.of(id));
-            // if the cast is first, add the fluid material second
             if (first) {
               builder.add(mat);
             }
@@ -251,14 +247,12 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
         // build part swap tool, mark as display so tooltip does not show useless stats
         ItemStack partSwapDisplay = ToolBuildHandler.buildItemFromMaterials(result, partSwapMaterials.build());
         TooltipUtil.setDisplay(partSwapDisplay);
-
         List<ItemStack> casts = MaterialRecipeCache.getDisplayItems(getCast());
         // if the cast is consumed, add the tool to the list of cast items to show that part swapping is an option
         boolean consumed = castPurpose != CastPurpose.CATALYST;
         // without fluid swapping the tool is not a valid cast, so leave it out of every display (official 3.12.1)
         List<ItemStack> castsWithTool = consumed && fluidSwapping ? Streams.concat(casts.stream(), Stream.of(partSwapDisplay)).toList() : casts;
         List<ItemStack> partSwapList = consumed || !fluidSwapping ? List.of() : List.of(partSwapDisplay);
-
         // start building recipes
         List<IDisplayableCastingRecipe> recipes = new ArrayList<>();
         Predicate<MaterialFluidRecipe> validRecipe = recipe -> {
@@ -266,59 +260,68 @@ public class ToolCastingRecipe extends PartSwapCastingRecipe implements IMultiRe
           MaterialVariant input = recipe.getInput();
           return recipe.isVisible() && requirement.canUseMaterial(output.getId()) && (input == null || requirement.canUseMaterial(input.getId())) && this.materials.matches(output.getVariant());
         };
-
         // show recipes for creating the tool from all castable fluids
         List<MaterialFluidRecipe> validCasting = MaterialCastingLookup.getAllCastingFluids().stream().filter(validRecipe).toList();
         for (MaterialFluidRecipe recipe : validCasting) {
           List<FluidStack> fluids = resizeFluids(recipe.getFluids());
           int amount = getFluidAmount(fluids);
           if (!castsWithTool.isEmpty() || matchesCast(ItemStack.EMPTY)) {
-            recipes.add(new DisplayCastingRecipe(getId(), getType(), castsWithTool, fluids, materials.apply(recipe.getOutput(), castsWithTool),
-              ICastingRecipe.calcCoolingTime(recipe.getTemperature(), amount), consumed));
+            recipes.add(new DisplayCastingRecipe(getId(), getType(), castsWithTool, fluids, materials.apply(recipe.getOutput(), castsWithTool), ICastingRecipe.calcCoolingTime(recipe.getTemperature(), amount), consumed));
           }
-
           // if the cast is not consumed, then part swapping will have to be done separately for the proper consumed flag
           if (!consumed && fluidSwapping) {
-            recipes.add(new DisplayCastingRecipe(getId(), getType(), partSwapList, fluids, materials.apply(recipe.getOutput(), partSwapList),
-              ICastingRecipe.calcCoolingTime(recipe.getTemperature(), amount), true));
+            recipes.add(new DisplayCastingRecipe(getId(), getType(), partSwapList, fluids, materials.apply(recipe.getOutput(), partSwapList), ICastingRecipe.calcCoolingTime(recipe.getTemperature(), amount), true));
           }
         }
-
         // all composite fluids become special composite swapping recipes, only when this recipe swaps fluids
-        (fluidSwapping ? MaterialCastingLookup.getAllCompositeFluids().stream() : Stream.<MaterialFluidRecipe>empty())
-          .filter(validRecipe)
-          .map(recipe -> {
-            List<FluidStack> fluids = resizeFluids(recipe.getFluids());
-            return new DisplayCastingRecipe(getId(), getType(), materials.apply(recipe.getInput(), casts), fluids, materials.apply(recipe.getOutput(), casts),
-              ICastingRecipe.calcCoolingTime(recipe.getTemperature(), getFluidAmount(fluids)), true);
-          }).forEach(recipes::add);
+        (fluidSwapping ? MaterialCastingLookup.getAllCompositeFluids().stream() : Stream.<MaterialFluidRecipe>empty()).filter(validRecipe).map(recipe -> {
+          List<FluidStack> fluids = resizeFluids(recipe.getFluids());
+          return new DisplayCastingRecipe(getId(), getType(), materials.apply(recipe.getInput(), casts), fluids, materials.apply(recipe.getOutput(), casts), ICastingRecipe.calcCoolingTime(recipe.getTemperature(), getFluidAmount(fluids)), true);
+        }).forEach(recipes::add);
         multiRecipes = List.copyOf(recipes);
       }
     }
     return multiRecipes;
   }
 
-  /** Enum describing the function of the cast in this recipe */
-  @RequiredArgsConstructor
+
+  /**
+   * Enum describing the function of the cast in this recipe
+   */
   public enum CastPurpose {
     /**
      * Based on the material definition stat count, cast is either the first material or has no material purpose.
      * @deprecated use {@link #CONSUMED} or {@link #FIRST_MATERIAL}.
      */
     @Deprecated
-    MAYBE_MATERIAL(-1),
-    /** Cast is not consumed by the recipe */
-    CATALYST(0),
-    /** Cast is consumed, but has no material purpose */
-    CONSUMED(0),
-    /** Cast is consumed, but has no material purpose. However, an extra material will set material 1 on the tool */
-    CONSUMED_OFFSET(1),
-    /** Cast is consumed, and becomes the first material with the fluid the second. */
-    FIRST_MATERIAL(1),
-    /** Cast is consumed, and becomes the second material with the fluid the first. */
+    MAYBE_MATERIAL(-1), /**
+     * Cast is not consumed by the recipe
+     */
+    CATALYST(0), /**
+     * Cast is consumed, but has no material purpose
+     */
+    CONSUMED(0), /**
+     * Cast is consumed, but has no material purpose. However, an extra material will set material 1 on the tool
+     */
+    CONSUMED_OFFSET(1), /**
+     * Cast is consumed, and becomes the first material with the fluid the second.
+     */
+    FIRST_MATERIAL(1), /**
+     * Cast is consumed, and becomes the second material with the fluid the first.
+     */
     SECOND_MATERIAL(0);
-
-    /** Index for part swapping */
+    /**
+     * Index for part swapping
+     */
     private final int swapIndex;
+
+    /**
+     * Creates a new {@code CastPurpose} instance.
+     *
+     * @param swapIndex Index for part swapping
+     */
+    private CastPurpose(final int swapIndex) {
+      this.swapIndex = swapIndex;
+    }
   }
 }

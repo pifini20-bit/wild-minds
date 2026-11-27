@@ -1,19 +1,16 @@
 package slimeknights.mantle.fluid.tooltip;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import slimeknights.mantle.util.RegistryHelper;
-
 import javax.annotation.Nullable;
 import java.util.List;
-
+// needed in GSON
 /**
  * Represents a list of tooltip unit types for a fluid
  */
-@SuppressWarnings("ClassCanBeRecord") // needed in GSON
-@RequiredArgsConstructor
+@SuppressWarnings("ClassCanBeRecord")
 public class FluidUnitList {
   // TODO: switch to fluid ingredient
   @Nullable
@@ -37,5 +34,10 @@ public class FluidUnitList {
       }
     }
     return amount;
+  }
+
+  public FluidUnitList(@Nullable final TagKey<Fluid> tag, final List<FluidUnit> units) {
+    this.tag = tag;
+    this.units = units;
   }
 }

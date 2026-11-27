@@ -2,8 +2,6 @@ package slimeknights.tconstruct.library.tools.stat;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
@@ -16,16 +14,13 @@ import net.minecraft.world.item.Item;
 import slimeknights.mantle.util.RegistryHelper;
 import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.function.IntFunction;
 
 /**
  * Tool stat that keeps the largest integer value given
  */
-@AllArgsConstructor
 public class MaxToolStat implements IToolStat<Integer> {
-  @Getter
   private final ToolStatId name;
   private final int defaultValue;
   private final IntFunction<Component> displayName;
@@ -68,14 +63,14 @@ public class MaxToolStat implements IToolStat<Integer> {
 
   @Override
   public Integer build(ModifierStatsBuilder parent, Object builder) {
-    return ((TierBuilder)builder).tier;
+    return ((TierBuilder) builder).tier;
   }
 
   @Nullable
   @Override
   public Integer read(Tag tag) {
     if (TagUtil.isNumeric(tag)) {
-      return ((NumericTag)tag).asInt().orElse(0);
+      return ((NumericTag) tag).asInt().orElse(0);
     }
     return null;
   }
@@ -116,8 +111,22 @@ public class MaxToolStat implements IToolStat<Integer> {
     return "TierToolStat{" + name + '}';
   }
 
-  /** Internal int storage, basically just a int wrapper */
+
+  /**
+   * Internal int storage, basically just a int wrapper
+   */
   protected static class TierBuilder {
     private int tier = 0;
+  }
+
+  public MaxToolStat(final ToolStatId name, final int defaultValue, final IntFunction<Component> displayName, @Nullable final TagKey<Item> tag) {
+    this.name = name;
+    this.defaultValue = defaultValue;
+    this.displayName = displayName;
+    this.tag = tag;
+  }
+
+  public ToolStatId getName() {
+    return this.name;
   }
 }

@@ -2,12 +2,10 @@ package slimeknights.tconstruct.library.client.data.util;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
-import lombok.extern.log4j.Log4j2;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
-
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -15,8 +13,8 @@ import java.io.IOException;
 /**
  * Logic to read sprites from existing images and return native images which can later be modified
  */
-@Log4j2
 public class DataGenSpriteReader extends AbstractSpriteReader {
+  private static final org.apache.logging.log4j.Logger log = org.apache.logging.log4j.LogManager.getLogger(DataGenSpriteReader.class);
   private final ResourceManager manager;
   private final String folder;
 
@@ -25,12 +23,16 @@ public class DataGenSpriteReader extends AbstractSpriteReader {
     this.folder = folder;
   }
 
-  /** Gets a location with the given extension */
+  /**
+   * Gets a location with the given extension
+   */
   private Identifier getLocation(Identifier base, String extension) {
     return Identifier.fromNamespaceAndPath(base.getNamespace(), folder + "/" + base.getPath() + extension);
   }
 
-  /** Gets a location for .png */
+  /**
+   * Gets a location for .png
+   */
   private Identifier getLocation(Identifier base) {
     return getLocation(base, ".png");
   }

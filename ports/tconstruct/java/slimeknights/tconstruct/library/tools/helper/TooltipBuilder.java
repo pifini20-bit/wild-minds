@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.tools.helper;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
@@ -24,28 +22,28 @@ import slimeknights.tconstruct.library.tools.stat.INumericToolStat;
 import slimeknights.tconstruct.library.tools.stat.IToolStat;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
-
 import static java.awt.Color.HSBtoRGB;
 
-/** Builder for tool stats */
+/**
+ * Builder for tool stats
+ */
 @SuppressWarnings("UnusedReturnValue")
-@RequiredArgsConstructor
 public class TooltipBuilder {
   private static final TextColor MAX = valueToColor(1, 1);
   private static final UnaryOperator<Style> APPLY_MAX = style -> style.withColor(MAX);
-
-  /** Formatted broken string */
+  /**
+   * Formatted broken string
+   */
   private static final Component TOOLTIP_BROKEN = TConstruct.makeTranslation("tooltip", "tool.broken").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_RED);
-  /** Prefixed broken string */
+  /**
+   * Prefixed broken string
+   */
   private static final Component TOOLTIP_BROKEN_PREFIXED = ToolStats.DURABILITY.getPrefix().append(TOOLTIP_BROKEN);
-
   private final IToolStackView tool;
-  @Getter
   private final List<Component> tooltips;
 
   public TooltipBuilder(IToolStackView tool) {
@@ -61,11 +59,12 @@ public class TooltipBuilder {
    */
   public TooltipBuilder add(Component textComponent) {
     this.tooltips.add(textComponent);
-
     return this;
   }
 
-  /** Formats the stat value */
+  /**
+   * Formats the stat value
+   */
   private <T> Component formatValue(IToolStat<T> stat) {
     return stat.formatValue(tool.getStats().get(stat));
   }
@@ -98,7 +97,7 @@ public class TooltipBuilder {
    * @return the tooltip builder
    */
   public TooltipBuilder addOptional(INumericToolStat<?> stat) {
-    return addOptional(stat, 1.0f);
+    return addOptional(stat, 1.0F);
   }
 
   /**
@@ -116,7 +115,9 @@ public class TooltipBuilder {
     return this;
   }
 
-  /** Applies formatting for durability with a reference durability */
+  /**
+   * Applies formatting for durability with a reference durability
+   */
   public static Component formatDurability(int durability, int ref, boolean textIfBroken) {
     if (textIfBroken && durability == 0) {
       return TOOLTIP_BROKEN_PREFIXED;
@@ -133,8 +134,8 @@ public class TooltipBuilder {
     // 0.0 -> 0 = red
     // 1.0 -> 1/3 = green
     // 1.5 -> 1/2 = aqua
-    float hue = Mth.clamp(((value / max) / 3), 0.01f, 0.5f);
-    return TextColor.fromRgb(HSBtoRGB(hue, 0.65f, 0.8f));
+    float hue = Mth.clamp(((value / max) / 3), 0.01F, 0.5F);
+    return TextColor.fromRgb(HSBtoRGB(hue, 0.65F, 0.8F));
   }
 
   /**
@@ -144,10 +145,7 @@ public class TooltipBuilder {
    * @return  Formatted amount
    */
   public static Component formatPartialAmount(int value, int max) {
-    return Component.literal(Util.COMMA_FORMAT.format(value))
-      .withStyle(style -> style.withColor(valueToColor(value, max)))
-      .append(Component.literal(" / ").withStyle(ChatFormatting.GRAY))
-      .append(Component.literal(Util.COMMA_FORMAT.format(max)).withStyle(APPLY_MAX));
+    return Component.literal(Util.COMMA_FORMAT.format(value)).withStyle(style -> style.withColor(valueToColor(value, max))).append(Component.literal(" / ").withStyle(ChatFormatting.GRAY)).append(Component.literal(Util.COMMA_FORMAT.format(max)).withStyle(APPLY_MAX));
   }
 
   /**
@@ -204,7 +202,9 @@ public class TooltipBuilder {
     return this;
   }
 
-  /** @deprecated use {@link #addModifierInfo(ModifierTooltip, RegistryAccess)} */
+  /**
+   * @deprecated use {@link #addModifierInfo(ModifierTooltip, RegistryAccess)}
+   */
   @Deprecated(forRemoval = true)
   public TooltipBuilder addModifierInfo(boolean advanced, @Nullable RegistryAccess access) {
     for (ModifierEntry entry : tool.getModifierList()) {
@@ -215,7 +215,9 @@ public class TooltipBuilder {
     return this;
   }
 
-  /** Adds modifier names visible in the requested tooltip context. */
+  /**
+   * Adds modifier names visible in the requested tooltip context.
+   */
   public TooltipBuilder addModifierInfo(ModifierTooltip context, @Nullable RegistryAccess access) {
     for (ModifierEntry entry : tool.getModifierList()) {
       if (entry.getModifier().shouldDisplay(context)) {
@@ -223,5 +225,14 @@ public class TooltipBuilder {
       }
     }
     return this;
+  }
+
+  public TooltipBuilder(final IToolStackView tool, final List<Component> tooltips) {
+    this.tool = tool;
+    this.tooltips = tooltips;
+  }
+
+  public List<Component> getTooltips() {
+    return this.tooltips;
   }
 }

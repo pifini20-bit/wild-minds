@@ -3,7 +3,6 @@ package slimeknights.mantle.recipe.crafting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.Getter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -28,41 +27,27 @@ import net.minecraft.world.level.block.Blocks;
 import slimeknights.mantle.recipe.MantleRecipes;
 import java.lang.reflect.Field;
 import slimeknights.mantle.util.RetexturedHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-/** Recipe which sets the texture for a {@link slimeknights.mantle.block.RetexturedBlock} based on an ingredient input. */
 // TODO NeoForge 26.1: restore legacy texture-key JSON shorthand if still needed; current port serializes explicit texture ingredient.
+/**
+ * Recipe which sets the texture for a {@link slimeknights.mantle.block.RetexturedBlock} based on an ingredient input.
+ */
 @SuppressWarnings("WeakerAccess")
 public class ShapedRetexturedRecipe extends ShapedRecipe {
-  public static final MapCodec<ShapedRetexturedRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-    Recipe.CommonInfo.MAP_CODEC.forGetter(recipe -> recipe.commonInfo),
-    CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(recipe -> recipe.bookInfo),
-    ShapedRecipePattern.MAP_CODEC.forGetter(recipe -> recipe.pattern),
-    ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
-    Ingredient.CODEC.fieldOf("texture").forGetter(recipe -> recipe.texture),
-    Codec.BOOL.optionalFieldOf("match_all", false).forGetter(recipe -> recipe.matchAll)
-  ).apply(instance, ShapedRetexturedRecipe::new));
-
-  public static final StreamCodec<RegistryFriendlyByteBuf, ShapedRetexturedRecipe> STREAM_CODEC = StreamCodec.composite(
-    Recipe.CommonInfo.STREAM_CODEC, recipe -> recipe.commonInfo,
-    CraftingRecipe.CraftingBookInfo.STREAM_CODEC, recipe -> recipe.bookInfo,
-    ShapedRecipePattern.STREAM_CODEC, recipe -> recipe.pattern,
-    ItemStackTemplate.STREAM_CODEC, recipe -> recipe.result,
-    Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.texture,
-    ByteBufCodecs.BOOL, recipe -> recipe.matchAll,
-    ShapedRetexturedRecipe::new
-  );
-
-  /** Ingredient used to determine the texture on the output */
-  @Getter
+  public static final MapCodec<ShapedRetexturedRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Recipe.CommonInfo.MAP_CODEC.forGetter(recipe -> recipe.commonInfo), CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(recipe -> recipe.bookInfo), ShapedRecipePattern.MAP_CODEC.forGetter(recipe -> recipe.pattern), ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result), Ingredient.CODEC.fieldOf("texture").forGetter(recipe -> recipe.texture), Codec.BOOL.optionalFieldOf("match_all", false).forGetter(recipe -> recipe.matchAll)).apply(instance, ShapedRetexturedRecipe::new));
+  public static final StreamCodec<RegistryFriendlyByteBuf, ShapedRetexturedRecipe> STREAM_CODEC = StreamCodec.composite(Recipe.CommonInfo.STREAM_CODEC, recipe -> recipe.commonInfo, CraftingRecipe.CraftingBookInfo.STREAM_CODEC, recipe -> recipe.bookInfo, ShapedRecipePattern.STREAM_CODEC, recipe -> recipe.pattern, ItemStackTemplate.STREAM_CODEC, recipe -> recipe.result, Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.texture, ByteBufCodecs.BOOL, recipe -> recipe.matchAll, ShapedRetexturedRecipe::new);
+  /**
+   * Ingredient used to determine the texture on the output
+   */
   private final Ingredient texture;
   private final boolean matchAll;
   private final ItemStackTemplate result;
 
-  /** Creates a new recipe using the passed parameters */
+  /**
+   * Creates a new recipe using the passed parameters
+   */
   protected ShapedRetexturedRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, ShapedRecipePattern pattern, ItemStackTemplate result, Ingredient texture, boolean matchAll) {
     super(commonInfo, bookInfo, pattern, result);
     this.texture = texture;
@@ -90,7 +75,9 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
     }
   }
 
-  /** Placeholder ingredient used by the builder for legacy texture-key mode. */
+  /**
+   * Placeholder ingredient used by the builder for legacy texture-key mode.
+   */
   public static Ingredient emptyIngredient() {
     return Ingredient.of(Items.AIR);
   }
@@ -126,7 +113,6 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
         if (block == Blocks.AIR) {
           continue;
         }
-
         // if we have not found a texture yet, store the found block
         if (currentTexture == null) {
           currentTexture = block;
@@ -134,15 +120,14 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
           if (!matchAll) {
             break;
           }
-
-          // if we found a texture before, must match or we do no texture
-        } else if (currentTexture != block) {
+        } else 
+        // if we found a texture before, must match or we do no texture
+        if (currentTexture != block) {
           currentTexture = null;
           break;
         }
       }
     }
-
     // set the texture if found. No texture will use the fallback
     if (currentTexture != null) {
       return RetexturedHelper.setTexture(result, currentTexture);
@@ -172,18 +157,19 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   }
 
   private RecipeDisplay display(ItemStack result, List<SlotDisplay> ingredients) {
-    return new ShapedCraftingRecipeDisplay(
-      this.pattern.width(),
-      this.pattern.height(),
-      ingredients,
-      new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(result)),
-      new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
-    );
+    return new ShapedCraftingRecipeDisplay(this.pattern.width(), this.pattern.height(), ingredients, new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(result)), new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE));
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
   public RecipeSerializer<ShapedRecipe> getSerializer() {
     return (RecipeSerializer) MantleRecipes.CRAFTING_SHAPED_RETEXTURED.get();
+  }
+
+  /**
+   * Ingredient used to determine the texture on the output
+   */
+  public Ingredient getTexture() {
+    return this.texture;
   }
 }

@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.modifiers.ability.interaction;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -19,15 +17,14 @@ import slimeknights.tconstruct.library.modifiers.modules.behavior.ShowOffhandMod
 import slimeknights.tconstruct.library.module.ModuleHookMap.Builder;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.tools.modules.interaction.ShearsModule;
-
 import javax.annotation.Nullable;
 
-/** @deprecated use {@link ShearsModule} */
+/**
+ * @deprecated use {@link ShearsModule}
+ */
 @Deprecated(forRemoval = true)
-@RequiredArgsConstructor
 public class ShearsAbilityModifier extends NoLevelsModifier implements EntityInteractionModifierHook, ToolActionModifierHook {
   private final ShearsModule shears;
-  @Getter
   private final int priority;
 
   public ShearsAbilityModifier(int range, int priority) {
@@ -50,7 +47,7 @@ public class ShearsAbilityModifier extends NoLevelsModifier implements EntityInt
   public boolean shouldDisplay(boolean advanced) {
     return priority > Short.MIN_VALUE;
   }
-  
+
   /**
    * Swings the given's player hand
    *
@@ -83,5 +80,14 @@ public class ShearsAbilityModifier extends NoLevelsModifier implements EntityInt
       return shears.beforeEntityUse(tool, modifier, player, target, hand, source);
     }
     return InteractionResult.PASS;
+  }
+
+  public ShearsAbilityModifier(final ShearsModule shears, final int priority) {
+    this.shears = shears;
+    this.priority = priority;
+  }
+
+  public int getPriority() {
+    return this.priority;
   }
 }

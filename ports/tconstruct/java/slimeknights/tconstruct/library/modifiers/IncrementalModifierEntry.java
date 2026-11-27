@@ -1,11 +1,9 @@
 package slimeknights.tconstruct.library.modifiers;
 
 import com.google.common.math.IntMath;
-import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import slimeknights.tconstruct.library.modifiers.util.LazyModifier;
-
 import javax.annotation.Nullable;
 
 /**
@@ -13,9 +11,7 @@ import javax.annotation.Nullable;
  */
 public class IncrementalModifierEntry extends ModifierEntry {
   private final int amount;
-  @Getter
   private final int needed;
-  @Getter
   private final float effectiveLevel;
 
   protected IncrementalModifierEntry(LazyModifier modifier, int level, int amount, int needed) {
@@ -73,9 +69,7 @@ public class IncrementalModifierEntry extends ModifierEntry {
     return of(new LazyModifier(modifier), level, amount, needed);
   }
 
-
   /* Amount logic */
-
   @Override
   public int getAmount(int fallback) {
     return amount;
@@ -95,9 +89,7 @@ public class IncrementalModifierEntry extends ModifierEntry {
     return name;
   }
 
-
   /* Withers */
-
   @Override
   public ModifierEntry addAmount(int amount, int needed) {
     // if they gave us no input, no need to create a new instance
@@ -139,9 +131,7 @@ public class IncrementalModifierEntry extends ModifierEntry {
     return withLevel(level + other.intEffectiveLevel()).addAmount(other.getAmount(0), other.getNeeded());
   }
 
-
   /* Serialization */
-
   @Override
   public CompoundTag serializeToNBT() {
     CompoundTag tag = super.serializeToNBT();
@@ -151,13 +141,14 @@ public class IncrementalModifierEntry extends ModifierEntry {
     return tag;
   }
 
-  /** Object */
-
+  /**
+   * Object
+   */
   @Override
   public boolean equals(@Nullable Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
-    IncrementalModifierEntry entry = (IncrementalModifierEntry)o;
+    IncrementalModifierEntry entry = (IncrementalModifierEntry) o;
     return this.matches(entry.getId()) && level == entry.level && this.amount == entry.amount && this.needed == entry.needed;
   }
 
@@ -171,21 +162,31 @@ public class IncrementalModifierEntry extends ModifierEntry {
     return "IncrementalModifierEntry{" + modifier.getId() + ",level=" + level + ",amount=" + amount + '/' + needed + '}';
   }
 
-
   /* Helpers */
-
-  /** Scales the level based on the given amount and needed amount per level */
+  /**
+   * Scales the level based on the given amount and needed amount per level
+   */
   public static float scaleLevel(float level, int amount, int neededPerLevel) {
     // if amount == needed per level, returns level
     if (amount < neededPerLevel) {
       // if amount == 0, returns level - 1, otherwise returns some fractional amount
-      return level + (amount - neededPerLevel) / (float)neededPerLevel;
+      return level + (amount - neededPerLevel) / (float) neededPerLevel;
     }
     return level;
   }
 
-  /** Gets the display name for an incremental modifier */
+  /**
+   * Gets the display name for an incremental modifier
+   */
   public static Component addAmountToName(Component name, int amount, int neededPerLevel) {
     return name.copy().append(": " + amount + " / " + neededPerLevel);
+  }
+
+  public int getNeeded() {
+    return this.needed;
+  }
+
+  public float getEffectiveLevel() {
+    return this.effectiveLevel;
   }
 }

@@ -2,8 +2,6 @@ package slimeknights.tconstruct.library.materials.definition;
 
 import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
 import com.google.common.collect.ImmutableMap;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -13,30 +11,22 @@ import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.MaterialRegistry;
 import slimeknights.tconstruct.library.utils.GenericTagUtil;
-
 import net.minecraft.world.item.Rarity;
-
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Getter
-@AllArgsConstructor
 public class UpdateMaterialsPacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<UpdateMaterialsPacket> TYPE = new Type<>(TConstruct.getResource("update_materials"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateMaterialsPacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    UpdateMaterialsPacket::new);
-
-  private final Map<MaterialId,IMaterial> materials;
-  private final Map<MaterialId,MaterialId> redirects;
-  private final Map<TagKey<IMaterial>,List<IMaterial>> tags;
+  public static final StreamCodec<RegistryFriendlyByteBuf, UpdateMaterialsPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), UpdateMaterialsPacket::new);
+  private final Map<MaterialId, IMaterial> materials;
+  private final Map<MaterialId, MaterialId> redirects;
+  private final Map<TagKey<IMaterial>, List<IMaterial>> tags;
 
   public UpdateMaterialsPacket(RegistryFriendlyByteBuf buffer) {
     int materialCount = buffer.readInt();
-    ImmutableMap.Builder<MaterialId,IMaterial> materials = ImmutableMap.builder();
-
+    ImmutableMap.Builder<MaterialId, IMaterial> materials = ImmutableMap.builder();
     for (int i = 0; i < materialCount; i++) {
       MaterialId id = new MaterialId(buffer.readIdentifier());
       int tier = buffer.readVarInt();
@@ -87,5 +77,23 @@ public class UpdateMaterialsPacket implements IThreadsafePacket, CustomPacketPay
   @Override
   public void handleThreadsafe(IPayloadContext context) {
     MaterialRegistry.updateMaterialsFromServer(this);
+  }
+
+  public Map<MaterialId, IMaterial> getMaterials() {
+    return this.materials;
+  }
+
+  public Map<MaterialId, MaterialId> getRedirects() {
+    return this.redirects;
+  }
+
+  public Map<TagKey<IMaterial>, List<IMaterial>> getTags() {
+    return this.tags;
+  }
+
+  public UpdateMaterialsPacket(final Map<MaterialId, IMaterial> materials, final Map<MaterialId, MaterialId> redirects, final Map<TagKey<IMaterial>, List<IMaterial>> tags) {
+    this.materials = materials;
+    this.redirects = redirects;
+    this.tags = tags;
   }
 }

@@ -1,13 +1,11 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
 import com.google.common.base.Preconditions;
-import lombok.Getter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,10 +15,9 @@ import java.util.List;
  */
 public class CraftingContainerWrapper implements CraftingContainer {
   private final Container crafter;
-  @Getter
   private final int width;
-  @Getter
   private final int height;
+
   public CraftingContainerWrapper(Container crafter, int width, int height) {
     Preconditions.checkArgument(crafter.getContainerSize() == width * height, "Invalid width and height for inventroy size");
     this.crafter = crafter;
@@ -28,8 +25,9 @@ public class CraftingContainerWrapper implements CraftingContainer {
     this.height = height;
   }
 
-  /** Inventory redirection */
-
+  /**
+   * Inventory redirection
+   */
   @Override
   public ItemStack getItem(int index) {
     return crafter.getItem(index);
@@ -90,5 +88,13 @@ public class CraftingContainerWrapper implements CraftingContainer {
       stacks.add(getItem(i));
     }
     return stacks;
+  }
+
+  public int getWidth() {
+    return this.width;
+  }
+
+  public int getHeight() {
+    return this.height;
   }
 }

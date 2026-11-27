@@ -24,7 +24,6 @@ import slimeknights.tconstruct.shared.TinkerCommons;
 import slimeknights.tconstruct.shared.block.SlimeType;
 import slimeknights.tconstruct.world.TinkerWorld;
 
-import java.util.function.Consumer;
 
 public class WorldRecipeProvider extends BaseRecipeProvider implements ICommonRecipeHelper {
   public WorldRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {

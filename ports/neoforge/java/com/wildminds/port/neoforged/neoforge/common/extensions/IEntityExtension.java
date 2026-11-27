@@ -31,9 +31,17 @@ public interface IEntityExtension {
     }
 
     @Nullable
-    Collection<ItemEntity> captureDrops();
+    default Collection<ItemEntity> captureDrops() {
 
-    Collection<ItemEntity> captureDrops(@Nullable Collection<ItemEntity> captureDrops);
+        throw new IllegalStateException("EntityMixin not applied");
+
+    }
+
+    default Collection<ItemEntity> captureDrops(@Nullable Collection<ItemEntity> captureDrops) {
+
+        throw new IllegalStateException("EntityMixin not applied");
+
+    }
 
     /**
      * Returns a NBTTagCompound that can be used to store custom data for this entity.
@@ -41,7 +49,9 @@ public interface IEntityExtension {
      *
      * @return A NBTTagCompound
      */
-    CompoundTag getPersistentData();
+    default CompoundTag getPersistentData() {
+        throw new IllegalStateException("EntityMixin not applied");
+    }
 
     /**
      * Used in model rendering to determine if the entity riding this entity should be in the 'sitting' position.
@@ -81,7 +91,12 @@ public interface IEntityExtension {
      * @param fallDistance The fall distance
      * @return {@code true} if this entity can trample, {@code false} otherwise
      */
-    boolean canTrample(ServerLevel level, BlockState state, BlockPos pos, double fallDistance);
+    default boolean canTrample(ServerLevel level, BlockState state, BlockPos pos, double fallDistance) {
+        Entity self = self();
+        return level.getRandom().nextFloat() < fallDistance - 0.5F && self instanceof net.minecraft.world.entity.LivingEntity
+                && (self instanceof net.minecraft.world.entity.player.Player || com.wildminds.port.neoforged.neoforge.event.EventHooks.canEntityGrief(level, self))
+                && self.getBbWidth() * self.getBbWidth() * self.getBbHeight() > 0.512F;
+    }
 
     /**
      * Returns The classification of this entity
@@ -100,24 +115,32 @@ public interface IEntityExtension {
      *
      * @return True if this entity is being tracked by a world
      */
-    boolean isAddedToLevel();
+    default boolean isAddedToLevel() {
+        throw new IllegalStateException("EntityMixin not applied");
+    }
 
     /**
      * Called after the entity has been added to the world's ticking list.
      */
-    void onAddedToLevel();
+    default void onAddedToLevel() {
+        throw new IllegalStateException("EntityMixin not applied");
+    }
 
     /**
      * Called after the entity has been removed to the world's ticking list.
      */
-    void onRemovedFromLevel();
+    default void onRemovedFromLevel() {
+        throw new IllegalStateException("EntityMixin not applied");
+    }
 
     /**
      * Revives an entity that has been removed from a world.
      * Used as replacement for entity.removed = true. Having it as a function allows
      * the entity to react to being revived.
      */
-    void revive();
+    default void revive() {
+        ((com.wildminds.port.neoforged.mixin.EntityAccess) self()).neoport$unsetRemoved();
+    }
 
     /**
      * This is used to specify that your entity has multiple individual parts, such as the Vanilla Ender Dragon.

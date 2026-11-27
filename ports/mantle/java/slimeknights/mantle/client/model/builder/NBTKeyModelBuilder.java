@@ -1,15 +1,13 @@
 package slimeknights.mantle.client.model.builder;
 
 import com.google.gson.JsonObject;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.neoforge.client.model.generators.template.CustomLoaderBuilder;
 import slimeknights.mantle.Mantle;
 
-/** Loader for {@link slimeknights.mantle.client.model.NBTKeyModel} */
-@Setter
-@Accessors(fluent = true)
+/**
+ * Loader for {@link slimeknights.mantle.client.model.NBTKeyModel}
+ */
 public class NBTKeyModelBuilder extends CustomLoaderBuilder {
   private String key = null;
   private Identifier extraTexturesKey = null;
@@ -41,5 +39,21 @@ public class NBTKeyModelBuilder extends CustomLoaderBuilder {
       json.addProperty("extra_textures_key", extraTexturesKey.toString());
     }
     return json;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public NBTKeyModelBuilder key(final String key) {
+    this.key = key;
+    return this;
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public NBTKeyModelBuilder extraTexturesKey(final Identifier extraTexturesKey) {
+    this.extraTexturesKey = extraTexturesKey;
+    return this;
   }
 }

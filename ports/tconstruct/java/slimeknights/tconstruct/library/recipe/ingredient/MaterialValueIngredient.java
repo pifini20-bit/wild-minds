@@ -2,8 +2,6 @@ package slimeknights.tconstruct.library.recipe.ingredient;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -22,19 +20,17 @@ import slimeknights.tconstruct.library.json.predicate.material.MaterialPredicate
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipe;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
-/** Ingredient matching material items with the given value. Typically, matches ingots or blocks */
-@Getter
-@RequiredArgsConstructor
+/**
+ * Ingredient matching material items with the given value. Typically, matches ingots or blocks
+ */
 public class MaterialValueIngredient implements ICustomIngredient {
   public static final Identifier ID = TConstruct.getResource("material_value");
   public static final IngredientType<MaterialValueIngredient> TYPE = LegacyIngredientType.of(MaterialValueIngredient::parseCustom, MaterialValueIngredient::toJson);
   private static final LoadableField<IJsonPredicate<MaterialVariantId>, MaterialValueIngredient> MATERIAL_FIELD = new MaterialPredicateField<>("material", i -> i.material);
-
   private final IJsonPredicate<MaterialVariantId> material;
   private final float minValue;
   private final float maxValue;
@@ -49,7 +45,8 @@ public class MaterialValueIngredient implements ICustomIngredient {
   }
 
   private static MaterialValueIngredient parseCustom(JsonObject json) {
-    float minValue, maxValue;
+    float minValue;
+    float maxValue;
     JsonElement value = json.get("value");
     if (value.isJsonPrimitive()) {
       minValue = maxValue = value.getAsJsonPrimitive().getAsFloat();
@@ -77,10 +74,7 @@ public class MaterialValueIngredient implements ICustomIngredient {
 
   public ItemStack[] getItems() {
     if (items == null) {
-      items = MaterialRecipeCache.getAllRecipes().stream()
-        .filter(this::test)
-        .flatMap(material -> BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(material.getIngredient()::test))
-        .toArray(ItemStack[]::new);
+      items = MaterialRecipeCache.getAllRecipes().stream().filter(this::test).flatMap(material -> BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(material.getIngredient()::test)).toArray(ItemStack[]::new);
     }
     return items;
   }
@@ -92,10 +86,7 @@ public class MaterialValueIngredient implements ICustomIngredient {
 
   @Override
   public SlotDisplay display() {
-    return new SlotDisplay.Composite(Arrays.stream(getItems())
-      .filter(stack -> !stack.isEmpty())
-      .map(stack -> (SlotDisplay)new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(stack)))
-      .toList());
+    return new SlotDisplay.Composite(Arrays.stream(getItems()).filter(stack -> !stack.isEmpty()).map(stack -> (SlotDisplay) new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(stack))).toList());
   }
 
   protected void invalidate() {
@@ -157,11 +148,31 @@ public class MaterialValueIngredient implements ICustomIngredient {
     return TYPE;
   }
 
+
   public enum Serializer {
     INSTANCE;
     public static final Identifier ID = MaterialValueIngredient.ID;
+
     public net.minecraft.world.item.crafting.Ingredient parse(JsonObject json) {
       return MaterialValueIngredient.parseCustom(json).toVanilla();
     }
+  }
+
+  public IJsonPredicate<MaterialVariantId> getMaterial() {
+    return this.material;
+  }
+
+  public float getMinValue() {
+    return this.minValue;
+  }
+
+  public float getMaxValue() {
+    return this.maxValue;
+  }
+
+  public MaterialValueIngredient(final IJsonPredicate<MaterialVariantId> material, final float minValue, final float maxValue) {
+    this.material = material;
+    this.minValue = minValue;
+    this.maxValue = maxValue;
   }
 }

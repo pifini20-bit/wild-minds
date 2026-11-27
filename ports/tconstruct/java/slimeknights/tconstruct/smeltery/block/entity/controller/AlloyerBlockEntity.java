@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.smeltery.block.entity.controller;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -34,39 +32,45 @@ import slimeknights.tconstruct.smeltery.block.entity.module.SolidFuelModule;
 import slimeknights.tconstruct.smeltery.block.entity.module.alloying.MixerAlloyTank;
 import slimeknights.tconstruct.smeltery.block.entity.module.alloying.SingleAlloyingModule;
 import slimeknights.tconstruct.smeltery.menu.AlloyerContainerMenu;
-
 import javax.annotation.Nullable;
 
 /**
  * Dedicated alloying block
  */
 public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBlockEntity {
-  /** Max capacity for the tank */
+  /**
+   * Max capacity for the tank
+   */
   private static final int TANK_CAPACITY = TankType.INGOT_TANK.getCapacity();
-  /** Name of the container */
+  /**
+   * Name of the container
+   */
   private static final Component NAME = TConstruct.makeTranslation("gui", "alloyer");
-
   public static final BlockEntityTicker<AlloyerBlockEntity> SERVER_TICKER = (level, pos, state, self) -> self.tick(level, pos, state);
-
-  /** Tank for this mixer */
-  @Getter
+  /**
+   * Tank for this mixer
+   */
   protected final FluidTankAnimated tank = new FluidTankAnimated(TANK_CAPACITY, this);
-
   // modules
-  /** Logic for a mixer alloying */
-  @Getter
+  /**
+   * Logic for a mixer alloying
+   */
   private final MixerAlloyTank alloyTank = new MixerAlloyTank(this, tank);
-  /** Base alloy logic */
+  /**
+   * Base alloy logic
+   */
   private final SingleAlloyingModule alloyingModule = new SingleAlloyingModule(this, alloyTank);
-  /** Fuel handling logic */
-  @Getter
+  /**
+   * Fuel handling logic
+   */
   private final SolidFuelModule fuelModule;
-
-  /** Last comparator strength to reduce block updates */
-  @Getter @Setter
+  /**
+   * Last comparator strength to reduce block updates
+   */
   private int lastStrength = -1;
-
-  /** Internal tick counter */
+  /**
+   * Internal tick counter
+   */
   private int tick;
 
   public AlloyerBlockEntity(BlockPos pos, BlockState state) {
@@ -84,23 +88,23 @@ public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBloc
 
   @Override
   public ModelData getModelData() {
-    return ModelData.builder()
-      .with(ModelProperties.FLUID_STACK, tank.getFluid().copy())
-      .with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
+    return ModelData.builder().with(ModelProperties.FLUID_STACK, tank.getFluid().copy()).with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
   }
-
 
   /*
    * Alloying
    */
-
-  /** Checks if the tile entity is active */
+  /**
+   * Checks if the tile entity is active
+   */
   private boolean isFormed() {
     BlockState state = this.getBlockState();
     return state.hasProperty(MelterBlock.IN_STRUCTURE) && state.getValue(MelterBlock.IN_STRUCTURE);
   }
 
-  /** Handles server tick */
+  /**
+   * Handles server tick
+   */
   private void tick(Level level, BlockPos pos, BlockState state) {
     if (isFormed()) {
       switch (tick) {
@@ -114,7 +118,6 @@ public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBloc
         // tick 2: alloy alloys and consume fuel
         case 2 -> {
           boolean hasFuel = fuelModule.hasFuel();
-
           // update state for new fuel state
           if (state.getValue(ControllerBlock.ACTIVE) != hasFuel) {
             level.setBlockAndUpdate(pos, state.setValue(ControllerBlock.ACTIVE, hasFuel));
@@ -125,7 +128,6 @@ public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBloc
               level.setBlockAndUpdate(down, downState.setValue(ControllerBlock.ACTIVE, hasFuel));
             }
           }
-
           // actual alloying
           if (hasFuel) {
             alloyTank.setTemperature(fuelModule.getTemperature());
@@ -134,8 +136,9 @@ public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBloc
           }
         }
       }
+    } else 
     // if no tank, drain the excess leftover fuel from the last operation
-    } else if (tick == 2 && fuelModule.hasFuel()) {
+    if (tick == 2 && fuelModule.hasFuel()) {
       fuelModule.decreaseFuel(1);
     }
     tick = (tick + 1) % 4;
@@ -152,18 +155,15 @@ public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBloc
   /*
    * Display
    */
-
   @Nullable
   @Override
   public AbstractContainerMenu createMenu(int id, Inventory inv, Player playerEntity) {
     return new AlloyerContainerMenu(id, inv, this);
   }
 
-
   /*
    * NBT
    */
-
   @Override
   protected boolean shouldSyncOnUpdate() {
     return true;
@@ -197,4 +197,40 @@ public class AlloyerBlockEntity extends NameableBlockEntity implements ITankBloc
     fuel.putInt("temperature", input.getIntOr("temperature", 0));
     fuel.putInt("rate", input.getIntOr("rate", 0));
     fuelModule.readFromTag(fuel);
-  }}
+  }
+
+  /**
+   * Tank for this mixer
+   */
+  public FluidTankAnimated getTank() {
+    return this.tank;
+  }
+
+  /**
+   * Logic for a mixer alloying
+   */
+  public MixerAlloyTank getAlloyTank() {
+    return this.alloyTank;
+  }
+
+  /**
+   * Fuel handling logic
+   */
+  public SolidFuelModule getFuelModule() {
+    return this.fuelModule;
+  }
+
+  /**
+   * Last comparator strength to reduce block updates
+   */
+  public int getLastStrength() {
+    return this.lastStrength;
+  }
+
+  /**
+   * Last comparator strength to reduce block updates
+   */
+  public void setLastStrength(final int lastStrength) {
+    this.lastStrength = lastStrength;
+  }
+}

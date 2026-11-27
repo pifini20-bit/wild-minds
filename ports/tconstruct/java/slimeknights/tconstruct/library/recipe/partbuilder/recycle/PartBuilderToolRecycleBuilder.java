@@ -1,8 +1,5 @@
 package slimeknights.tconstruct.library.recipe.partbuilder.recycle;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -14,7 +11,6 @@ import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.tables.recipe.PartBuilderToolRecycle;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -24,26 +20,29 @@ import java.util.function.Supplier;
  * Builder for custom part builder tool recycling recipes.
  * Note we automatically add recycling for all tools in {@link TinkerTags.Items#MULTIPART_TOOL} unless they are also in {@link TinkerTags.Items#UNRECYCLABLE}; latter notably includes {@link TinkerTags.Items#ANCIENT_TOOLS}
  */
-@RequiredArgsConstructor(staticName = "tools")
-@Accessors(fluent = true)
 public class PartBuilderToolRecycleBuilder extends AbstractRecipeBuilder<PartBuilderToolRecycleBuilder> {
   private final SizedIngredient tools;
-  @Setter
   private Ingredient pattern = Ingredient.of(TinkerFluids.venomBottle);
   private final List<IMaterialItem> parts = new ArrayList<>();
 
-  /** Creates a builder for the given tool */
+  /**
+   * Creates a builder for the given tool
+   */
   public static PartBuilderToolRecycleBuilder tool(ItemLike tool) {
     return tools(SizedIngredient.fromItems(tool));
   }
 
-  /** Adds a part override to the builder. Order matches up to material indices */
+  /**
+   * Adds a part override to the builder. Order matches up to material indices
+   */
   public PartBuilderToolRecycleBuilder part(IMaterialItem part) {
     parts.add(part);
     return this;
   }
 
-  /** Adds a part override to the builder */
+  /**
+   * Adds a part override to the builder
+   */
   public PartBuilderToolRecycleBuilder part(Supplier<? extends IMaterialItem> part) {
     return part(part.get());
   }
@@ -59,5 +58,21 @@ public class PartBuilderToolRecycleBuilder extends AbstractRecipeBuilder<PartBui
     var key = recipeKey(id);
     var advancement = buildOptionalAdvancement(key, "parts");
     consumer.accept(key, new PartBuilderToolRecycle(id, tools, pattern, parts), advancement);
+  }
+
+  private PartBuilderToolRecycleBuilder(final SizedIngredient tools) {
+    this.tools = tools;
+  }
+
+  public static PartBuilderToolRecycleBuilder tools(final SizedIngredient tools) {
+    return new PartBuilderToolRecycleBuilder(tools);
+  }
+
+  /**
+   * @return {@code this}.
+   */
+  public PartBuilderToolRecycleBuilder pattern(final Ingredient pattern) {
+    this.pattern = pattern;
+    return this;
   }
 }

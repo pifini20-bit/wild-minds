@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei;
 
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -30,7 +29,6 @@ import slimeknights.tconstruct.library.recipe.fuel.MeltingFuelLookup;
 import slimeknights.tconstruct.plugin.jei.melting.MeltingFuelHandler;
 import slimeknights.tconstruct.plugin.jei.util.FluidTooltipCallback;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
-
 import java.awt.Color;
 import java.util.List;
 import java.util.function.Function;
@@ -43,24 +41,23 @@ public class AlloyRecipeCategory implements IRecipeCategory<AlloyRecipe> {
   private static final Component TITLE = TConstruct.makeTranslation("jei", "alloy.title");
   private static final Component CATALYST = TConstruct.makeTranslation("jei", "alloy.catalyst").withStyle(ChatFormatting.ITALIC);
   private static final String KEY_TEMPERATURE = TConstruct.makeTranslationKey("jei", "temperature");
-
-  /** Tooltip for fluid inputs */
+  /**
+   * Tooltip for fluid inputs
+   */
   private static final FluidTooltipCallback CATALYST_TOOLTIP = (fluid, slot, tooltip) -> {
     tooltip.add(CATALYST);
     FluidTooltipHandler.appendMaterial(fluid, tooltip);
   };
-
-  /** Tooltip for fuel display */
+  /**
+   * Tooltip for fuel display
+   */
   public static final FluidTooltipCallback FUEL_TOOLTIP = (fluid, slot, tooltip) -> {
     MeltingFuel fuel = MeltingFuelLookup.findFuel(fluid.getFluid());
     if (fuel != null) {
       tooltip.add(Component.translatable(KEY_TEMPERATURE, fuel.getTemperature()).withStyle(ChatFormatting.GRAY));
     }
   };
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
   private final IDrawable arrow;
   private final IDrawable tank;
@@ -81,10 +78,16 @@ public class AlloyRecipeCategory implements IRecipeCategory<AlloyRecipe> {
   public Component getTitle() {
     return TITLE;
   }
+
   @Override
-  public int getWidth() { return 172; }
+  public int getWidth() {
+    return 172;
+  }
+
   @Override
-  public int getHeight() { return 62; }
+  public int getHeight() {
+    return 62;
+  }
 
   @Override
   public void draw(AlloyRecipe recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
@@ -111,13 +114,13 @@ public class AlloyRecipeCategory implements IRecipeCategory<AlloyRecipe> {
    * @param <T> Object type
    * @return Max amount based on fluids
    */
-  public static <T> int drawVariableFluids(IRecipeLayoutBuilder builder, RecipeIngredientRole role, int x, int y, int totalWidth, int height, List<T> fluids, int minAmount, Function<T,List<FluidStack>> mapper, Function<T,IRecipeSlotRichTooltipCallback> tooltip) {
+  public static <T> int drawVariableFluids(IRecipeLayoutBuilder builder, RecipeIngredientRole role, int x, int y, int totalWidth, int height, List<T> fluids, int minAmount, Function<T, List<FluidStack>> mapper, Function<T, IRecipeSlotRichTooltipCallback> tooltip) {
     int count = fluids.size();
     int maxAmount = minAmount;
     if (count > 0) {
       // first, find maximum used amount in the recipe so relations are correct
-      for(T ingredient : fluids) {
-        for(FluidStack input : mapper.apply(ingredient)) {
+      for (T ingredient : fluids) {
+        for (FluidStack input : mapper.apply(ingredient)) {
           if (input.getAmount() > maxAmount) {
             maxAmount = input.getAmount();
           }
@@ -129,18 +132,12 @@ public class AlloyRecipeCategory implements IRecipeCategory<AlloyRecipe> {
       for (int i = 0; i < max; i++) {
         int fluidX = x + i * w;
         T ingredient = fluids.get(i);
-        builder.addSlot(role, fluidX, y)
-               .addRichTooltipCallback(tooltip.apply(ingredient))
-               .setFluidRenderer(maxAmount, false, w, height)
-               .addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient));
+        builder.addSlot(role, fluidX, y).addRichTooltipCallback(tooltip.apply(ingredient)).setFluidRenderer(maxAmount, false, w, height).addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient));
       }
       // for the last, the width is the full remaining width
       int fluidX = x + max * w;
       T ingredient = fluids.get(max);
-      builder.addSlot(role, fluidX, y)
-             .addRichTooltipCallback(tooltip.apply(ingredient))
-             .setFluidRenderer(maxAmount, false, totalWidth - (w * max), height)
-             .addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient));
+      builder.addSlot(role, fluidX, y).addRichTooltipCallback(tooltip.apply(ingredient)).setFluidRenderer(maxAmount, false, totalWidth - (w * max), height).addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient));
     }
     return maxAmount;
   }
@@ -148,26 +145,23 @@ public class AlloyRecipeCategory implements IRecipeCategory<AlloyRecipe> {
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, AlloyRecipe recipe, IFocusGroup focuses) {
     // inputs
-    int maxAmount = drawVariableFluids(builder, RecipeIngredientRole.INPUT, 19, 11, 48, 32, recipe.getInputs(),recipe.getOutput().getAmount(),
-                                       ingredient -> ingredient.fluid().getFluids(),
-                                       ingredient -> ingredient.catalyst() ? CATALYST_TOOLTIP : FluidTooltipCallback.UNITS);
-
+    int maxAmount = drawVariableFluids(builder, RecipeIngredientRole.INPUT, 19, 11, 48, 32, recipe.getInputs(), recipe.getOutput().getAmount(), ingredient -> ingredient.fluid().getFluids(), ingredient -> ingredient.catalyst() ? CATALYST_TOOLTIP : FluidTooltipCallback.UNITS);
     // output
-    builder.addSlot(RecipeIngredientRole.OUTPUT, 137, 11)
-           .addRichTooltipCallback(FluidTooltipCallback.UNITS)
-           .setFluidRenderer(maxAmount, false, 16, 32)
-           .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
-
+    builder.addSlot(RecipeIngredientRole.OUTPUT, 137, 11).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(maxAmount, false, 16, 32).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
     // fuel
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 94, 43)
-           .addRichTooltipCallback(FUEL_TOOLTIP)
-           .setFluidRenderer(1, false, 16, 16)
-           .setOverlay(tank, 0, 0)
-           .addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 94, 43).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(1, false, 16, 16).setOverlay(tank, 0, 0).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
   }
 
   @Override
   public Identifier getIdentifier(AlloyRecipe recipe) {
     return recipe.getId();
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
   }
 }

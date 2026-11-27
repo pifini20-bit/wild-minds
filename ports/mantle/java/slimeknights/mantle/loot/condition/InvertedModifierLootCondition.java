@@ -4,22 +4,22 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.resources.Identifier;
 import slimeknights.mantle.Mantle;
-
 import java.lang.reflect.Type;
 import java.util.List;
 
-/** Loot modifier condition that inverts the base condition */
-@RequiredArgsConstructor
+/**
+ * Loot modifier condition that inverts the base condition
+ */
 public class InvertedModifierLootCondition implements ILootModifierCondition {
   public static final Identifier ID = Mantle.getResource("inverted");
-
-  /** Condition to invert */
+  /**
+   * Condition to invert
+   */
   private final ILootModifierCondition base;
 
   @Override
@@ -40,10 +40,21 @@ public class InvertedModifierLootCondition implements ILootModifierCondition {
     return json;
   }
 
-  /** Deserializes this condition from JSON */
+  /**
+   * Deserializes this condition from JSON
+   */
   public static InvertedModifierLootCondition deserialize(JsonElement object, Type typeOfT, JsonDeserializationContext context) {
     JsonObject json = GsonHelper.convertToJsonObject(object, "condition");
     ILootModifierCondition condition = ILootModifierCondition.MODIFIER_CONDITIONS.deserialize(GsonHelper.getAsJsonObject(json, "condition"), ILootModifierCondition.class, context);
     return new InvertedModifierLootCondition(condition);
+  }
+
+  /**
+   * Creates a new {@code InvertedModifierLootCondition} instance.
+   *
+   * @param base Condition to invert
+   */
+  public InvertedModifierLootCondition(final ILootModifierCondition base) {
+    this.base = base;
   }
 }

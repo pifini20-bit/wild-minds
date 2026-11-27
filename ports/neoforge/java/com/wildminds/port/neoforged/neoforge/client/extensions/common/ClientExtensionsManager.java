@@ -13,7 +13,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import com.wildminds.port.neoforged.fml.ModLoader;
-import com.wildminds.port.neoforged.neoforge.data.loading.DatagenModLoader;
 import com.wildminds.port.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -49,14 +48,11 @@ public final class ClientExtensionsManager {
     }
 
     public static void init() {
-        // Minecraft instance isn't available in datagen, so don't initialize client extensions in datagen
-        if (DatagenModLoader.isRunningDataGen()) return;
-
         if (initialized) {
             throw new IllegalStateException("Duplicate initialization of ClientExtensionsManager");
         }
 
         initialized = true;
-        ModLoader.postEvent(new RegisterClientExtensionsEvent());
+        ModLoader.postModEvent(c -> new RegisterClientExtensionsEvent());
     }
 }

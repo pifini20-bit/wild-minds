@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.menu;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -25,18 +24,15 @@ import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.controller.AlloyerBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.module.alloying.MixerAlloyTank;
-
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 public class AlloyerContainerMenu extends TriggeringBaseContainerMenu<AlloyerBlockEntity> {
   public static final Identifier TOOLTIP_FORMAT = TConstruct.getResource("alloyer");
-
-  @Getter
   private boolean hasFuelSlot = false;
+
   public AlloyerContainerMenu(int id, @Nullable Inventory inv, @Nullable AlloyerBlockEntity alloyer) {
     super(TinkerSmeltery.alloyerContainer.get(), id, inv, alloyer);
-
     // create slots
     if (alloyer != null) {
       // refresh cache of neighboring tanks
@@ -49,7 +45,6 @@ public class AlloyerContainerMenu extends TriggeringBaseContainerMenu<AlloyerBlo
           }
         }
       }
-
       // add fuel slot if present
       BlockPos down = alloyer.getBlockPos().below();
       if (world != null && world.getBlockState(down).is(TinkerTags.Blocks.FUEL_TANKS)) {
@@ -59,9 +54,7 @@ public class AlloyerContainerMenu extends TriggeringBaseContainerMenu<AlloyerBlo
           hasFuelSlot = true;
         }
       }
-
       this.addInventorySlots();
-
       // syncing
       Consumer<DataSlot> referenceConsumer = this::addDataSlot;
       ValidZeroDataSlot.trackIntArray(referenceConsumer, alloyer.getFuelModule());
@@ -98,5 +91,9 @@ public class AlloyerContainerMenu extends TriggeringBaseContainerMenu<AlloyerBlo
       return true;
     }
     return false;
+  }
+
+  public boolean isHasFuelSlot() {
+    return this.hasFuelSlot;
   }
 }

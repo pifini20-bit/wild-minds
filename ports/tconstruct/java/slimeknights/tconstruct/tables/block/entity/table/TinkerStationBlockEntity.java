@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -46,45 +45,58 @@ import slimeknights.tconstruct.tables.block.entity.inventory.LazyResultContainer
 import slimeknights.tconstruct.tables.block.entity.inventory.TinkerStationContainerWrapper;
 import slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu;
 import slimeknights.tconstruct.tables.network.UpdateTinkerStationRecipePacket;
-
 import javax.annotation.Nullable;
 import java.util.Objects;
-
 import static slimeknights.tconstruct.library.tools.part.IMaterialItem.MATERIAL_TAG;
 
 public class TinkerStationBlockEntity extends RetexturedTableBlockEntity implements ILazyCrafter {
-  /** Slot index of the tool slot */
+  /**
+   * Slot index of the tool slot
+   */
   public static final int TINKER_SLOT = 0;
-  /** Slot index of the first input slot */
+  /**
+   * Slot index of the first input slot
+   */
   public static final int INPUT_SLOT = 1;
-  /** Name of the TE */
+  /**
+   * Name of the TE
+   */
   private static final Component NAME = TConstruct.makeTranslation("gui", "tinker_station");
-
-  /** Last crafted crafting recipe */
-  @Nullable @Getter
+  /**
+   * Last crafted crafting recipe
+   */
+  @Nullable
   private ITinkerStationRecipe lastRecipe;
-  /** ID of the last recipe, used for syncing */
+  /**
+   * ID of the last recipe, used for syncing
+   */
   @Nullable
   private ResourceKey<Recipe<?>> lastRecipeId;
-  /** Result inventory, lazy loads results */
-  @Getter
+  /**
+   * Result inventory, lazy loads results
+   */
   private final LazyResultContainer craftingResult;
-  /** Crafting inventory for the recipe calls */
+  /**
+   * Crafting inventory for the recipe calls
+   */
   private final TinkerStationContainerWrapper inventoryWrapper;
-
-  /** Current result, may be modified again later */
+  /**
+   * Current result, may be modified again later
+   */
   @Nullable
   private LazyToolStack result = null;
-  /** Error from the last recipe */
+  /**
+   * Error from the last recipe
+   */
   @Nullable
-  @Getter
   private Component currentError = null;
-  /** Current text in the text field */
-  @Getter
+  /**
+   * Current text in the text field
+   */
   private String itemName = "";
-
-  /** Material variant texture, alterantive to {@link #getTexture()} in the model. */
-  @Getter
+  /**
+   * Material variant texture, alterantive to {@link #getTexture()} in the model.
+   */
   private MaterialVariantId material = IMaterial.UNKNOWN_ID;
 
   public TinkerStationBlockEntity(BlockPos pos, BlockState state) {
@@ -94,7 +106,8 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
 
   public TinkerStationBlockEntity(BlockPos pos, BlockState state, int slots) {
     super(TinkerTables.tinkerStationTile.get(), pos, state, NAME, slots);
-    this.itemHandler = new ConfigurableInvWrapperCapability(this, false, false);    this.inventoryWrapper = new TinkerStationContainerWrapper(this);
+    this.itemHandler = new ConfigurableInvWrapperCapability(this, false, false);
+    this.inventoryWrapper = new TinkerStationContainerWrapper(this);
     this.craftingResult = new LazyResultContainer(this);
   }
 
@@ -114,12 +127,16 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     return getContainerSize() - 1;
   }
 
-  /** Gets the tool contained in this block entity */
+  /**
+   * Gets the tool contained in this block entity
+   */
   public LazyToolStack getTool() {
     return inventoryWrapper.getTool();
   }
 
-  /** Gets the recipe result */
+  /**
+   * Gets the recipe result
+   */
   @Nullable
   public LazyToolStack getResult() {
     // ensure the result has been resolved else we may be returning null when we shouldn't
@@ -128,7 +145,9 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     return result;
   }
 
-  /** @deprecated use {@link #getResult()} */
+  /**
+   * @deprecated use {@link #getResult()}
+   */
   @SuppressWarnings("unused")
   @Deprecated(forRemoval = true)
   @Nullable
@@ -149,20 +168,16 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
   }
 
   /* Crafting */
-
   @Override
   public ItemStack calcResult(@Nullable Player player) {
     if (this.level == null) {
       return ItemStack.EMPTY;
     }
-
     // assume empty unless we learn otherwise
     result = null;
     this.currentError = null;
-
     if (!this.level.isClientSide() && this.level.getServer() != null) {
       RecipeManager manager = this.level.getServer().getRecipeManager();
-
       // first, try the cached recipe
       ITinkerStationRecipe recipe = lastRecipe;
       // if it does not match, find a new recipe
@@ -173,11 +188,9 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
           this.lastRecipeId = holder.get().id();
         }
       }
-
       // if we have a recipe, fetch its result
       if (recipe != null) {
         this.lastRecipe = recipe;
-
         // try for UI errors
         RecipeResult<LazyToolStack> validatedResult = recipe.getValidatedResult(this.inventoryWrapper, level.registryAccess());
         if (validatedResult.isSuccess()) {
@@ -189,13 +202,12 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
         this.lastRecipe = null;
         this.lastRecipeId = null;
       }
-
       // MC 26.1 no longer exposes the full custom recipe manager on the client, so sync the result stack too.
       syncToRelevantPlayers(this::syncRecipe);
       syncScreenToRelevantPlayers();
-    }
+    } else 
     // client side only needs to update result, server syncs message elsewhere
-    else if (this.lastRecipe != null && this.lastRecipe.matches(this.inventoryWrapper, level)) {
+    if (this.lastRecipe != null && this.lastRecipe.matches(this.inventoryWrapper, level)) {
       RecipeResult<LazyToolStack> validatedResult = this.lastRecipe.getValidatedResult(this.inventoryWrapper, level.registryAccess());
       if (validatedResult.isSuccess()) {
         result = validatedResult.getResult();
@@ -203,13 +215,11 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
         this.currentError = validatedResult.getMessage();
       }
     }
-
     if (result != null) {
       // set name if we have one
       if (!itemName.isEmpty()) {
         TooltipUtil.setDisplayName(result.getStack(), itemName);
       }
-
       return result.getStack();
     } else {
       return ItemStack.EMPTY;
@@ -219,26 +229,22 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
   @Override
   public void onCraft(Player player, ItemStack resultItem, int amount) {
     // the recipe should match if we got this far, but being null is a problem
-    LazyToolStack result = this.result;  // result is going to get cleared as we update things
+    LazyToolStack result = this.result; // result is going to get cleared as we update things
     if (amount == 0 || this.level == null || this.lastRecipe == null || result == null) {
       return;
     }
-
     // fire crafting events
     resultItem.onCraftedBy(player, amount);
     EventHooks.firePlayerCraftingEvent(player, resultItem, this.inventoryWrapper);
     this.playCraftSound(player);
-
     // fetch this before updating inputs so they can do input sensitive shrinking
     ItemStack tinkerable = this.getItem(TINKER_SLOT);
     int shrinkToolSlot = tinkerable.isEmpty() ? 0 : lastRecipe.shrinkToolSlotBy(result, inventoryWrapper);
-
     // run the recipe, will shrink inputs
     // run both sides for the sake of shift clicking
     this.inventoryWrapper.setPlayer(player);
     this.lastRecipe.updateInputs(result, inventoryWrapper, !level.isClientSide());
     this.inventoryWrapper.setPlayer(null);
-
     // remove the center slot item, just clear it entirely (if you want shrinking you should use the outer slots or ask nicely for a shrink amount hook)
     if (shrinkToolSlot > 0) {
       if (tinkerable.getCount() <= shrinkToolSlot) {
@@ -257,22 +263,22 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     this.craftingResult.clearContent();
     this.inventoryWrapper.refreshInput(slot);
   }
-  
+
   @Override
   protected void playCraftSound(Player player) {
     if (isSoundReady(player)) {
       if (this.getInputCount() > 4) {
-        SoundUtils.playSoundForAll(player, SoundEvents.ANVIL_USE, 0.4f, 0.9f + 0.1f * player.getRandom().nextFloat());
+        SoundUtils.playSoundForAll(player, SoundEvents.ANVIL_USE, 0.4F, 0.9F + 0.1F * player.getRandom().nextFloat());
       } else {
-        SoundUtils.playSoundForAll(player, Sounds.SAW.getSound(), 0.8f, 0.8f + 0.4f * player.getRandom().nextFloat());
+        SoundUtils.playSoundForAll(player, Sounds.SAW.getSound(), 0.8F, 0.8F + 0.4F * player.getRandom().nextFloat());
       }
     }
   }
 
-
   /* Item name */
-
-  /** Sets the name of the item */
+  /**
+   * Sets the name of the item
+   */
   public void setItemName(String name) {
     this.itemName = name;
     ItemStack result = craftingResult.getResult();
@@ -292,9 +298,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     }
   }
 
-
   /* Syncing */
-
   /**
    * Sends the current recipe to the given player
    * @param player  Player to send an update to
@@ -327,9 +331,7 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     this.craftingResult.setSyncedResult(stack);
   }
 
-
   /* Texture */
-
   @Override
   public ModelData getModelData() {
     // include material and texture, practically only one of the two should do anything
@@ -345,7 +347,9 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     super.updateTexture(name);
   }
 
-  /** Called to update the material on the block. */
+  /**
+   * Called to update the material on the block.
+   */
   public void setMaterial(MaterialVariantId material) {
     MaterialVariantId oldMaterial = this.material;
     // TODO: resolve redirects?
@@ -396,5 +400,40 @@ public class TinkerStationBlockEntity extends RetexturedTableBlockEntity impleme
     return stack.copyWithCount(size);
   }
 
+  /**
+   * Last crafted crafting recipe
+   */
+  @Nullable
+  public ITinkerStationRecipe getLastRecipe() {
+    return this.lastRecipe;
+  }
 
+  /**
+   * Result inventory, lazy loads results
+   */
+  public LazyResultContainer getCraftingResult() {
+    return this.craftingResult;
+  }
+
+  /**
+   * Error from the last recipe
+   */
+  @Nullable
+  public Component getCurrentError() {
+    return this.currentError;
+  }
+
+  /**
+   * Current text in the text field
+   */
+  public String getItemName() {
+    return this.itemName;
+  }
+
+  /**
+   * Material variant texture, alterantive to {@link #getTexture()} in the model.
+   */
+  public MaterialVariantId getMaterial() {
+    return this.material;
+  }
 }

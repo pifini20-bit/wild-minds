@@ -53,7 +53,12 @@ public interface IFluidExtension {
      *
      * @return the type of this fluid
      */
-    FluidType getFluidType();
+    default FluidType getFluidType() {
+        net.minecraft.world.level.material.Fluid fluid = (net.minecraft.world.level.material.Fluid) this;
+        if (fluid.isSame(net.minecraft.world.level.material.Fluids.WATER)) return com.wildminds.port.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        if (fluid.isSame(net.minecraft.world.level.material.Fluids.LAVA)) return com.wildminds.port.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value();
+        return com.wildminds.port.neoforged.neoforge.common.NeoForgeMod.EMPTY_TYPE.value();
+    }
 
     /**
      * Performs how an entity moves when within the fluid. If using custom

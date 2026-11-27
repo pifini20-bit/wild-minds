@@ -1,6 +1,5 @@
 package slimeknights.mantle.recipe.cooking;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -20,14 +19,9 @@ import slimeknights.mantle.recipe.MantleRecipes;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 
-@Getter
 public class BlastingResultRecipe extends AbstractResultCookingRecipe {
   public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 100, true, AbstractCookingRecipe::cookingTime);
-  public static final RecordLoadable<BlastingResultRecipe> LOADABLE = RecordLoadable.create(
-    ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", AbstractCookingRecipe::input),
-    RESULT_FIELD, EXPERIENCE_FIELD, COOKING_TIME_FIELD,
-    BlastingResultRecipe::new);
+  public static final RecordLoadable<BlastingResultRecipe> LOADABLE = RecordLoadable.create(ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD, IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", AbstractCookingRecipe::input), RESULT_FIELD, EXPERIENCE_FIELD, COOKING_TIME_FIELD, BlastingResultRecipe::new);
 
   public BlastingResultRecipe(Identifier id, String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
     super(group, category, ingredient, result, experience, cookingTime);

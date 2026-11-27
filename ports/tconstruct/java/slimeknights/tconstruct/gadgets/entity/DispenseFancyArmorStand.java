@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.gadgets.entity;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
@@ -12,8 +11,9 @@ import net.minecraft.world.level.block.DispenserBlock;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.gadgets.entity.FancyArmorStandEntity.StandType;
 
-/** Dispenser behavior for fancy armor stand. Based on vanilla armor stand dispenser behavior */
-@RequiredArgsConstructor
+/**
+ * Dispenser behavior for fancy armor stand. Based on vanilla armor stand dispenser behavior
+ */
 public class DispenseFancyArmorStand extends DefaultDispenseItemBehavior {
   private final StandType type;
 
@@ -29,5 +29,9 @@ public class DispenseFancyArmorStand extends DefaultDispenseItemBehavior {
       type.onPlace(stand);
     }
     return stack;
+  }
+
+  public DispenseFancyArmorStand(final StandType type) {
+    this.type = type;
   }
 }

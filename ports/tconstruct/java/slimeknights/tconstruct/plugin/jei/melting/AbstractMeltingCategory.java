@@ -3,8 +3,6 @@ package slimeknights.tconstruct.plugin.jei.melting;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
@@ -29,35 +27,37 @@ import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuelLookup;
 import slimeknights.tconstruct.library.recipe.melting.MeltingRecipe;
 import slimeknights.tconstruct.plugin.jei.util.FluidTooltipCallback;
-
 import java.awt.Color;
 import java.util.Collections;
 import java.util.List;
 
-/** Shared logic between melting and foundry */
+/**
+ * Shared logic between melting and foundry
+ */
 public abstract class AbstractMeltingCategory implements IRecipeCategory<MeltingRecipe> {
   protected static final Identifier BACKGROUND_LOC = TConstruct.getResource("textures/gui/jei/melting.png");
   protected static final String KEY_COOLING_TIME = TConstruct.makeTranslationKey("jei", "melting.time");
   protected static final String KEY_TEMPERATURE = TConstruct.makeTranslationKey("jei", "temperature");
   protected static final String KEY_MULTIPLIER = TConstruct.makeTranslationKey("jei", "melting.multiplier");
   protected static final Component TOOLTIP_ORE = Component.translatable(TConstruct.makeTranslationKey("jei", "melting.ore"));
-
-  /** Tooltip for fuel display */
+  /**
+   * Tooltip for fuel display
+   */
   public static final FluidTooltipCallback FUEL_TOOLTIP = (fluid, slot, tooltip) -> {
     MeltingFuel fuel = MeltingFuelLookup.findFuel(fluid.getFluid());
     if (fuel != null) {
       tooltip.add(Component.translatable(KEY_TEMPERATURE, fuel.getTemperature()).withStyle(ChatFormatting.GRAY));
-      tooltip.add(Component.translatable(KEY_MULTIPLIER, fuel.getRate() / 10f).withStyle(ChatFormatting.GRAY));
+      tooltip.add(Component.translatable(KEY_MULTIPLIER, fuel.getRate() / 10.0F).withStyle(ChatFormatting.GRAY));
     }
   };
-
-  @Getter
   private final IDrawable background;
   protected final IDrawableStatic tankOverlay;
   protected final IDrawableStatic plus;
-  /** Static outline/frame; animated drawable only reveals the filled portion. */
+  /**
+   * Static outline/frame; animated drawable only reveals the filled portion.
+   */
   protected final IDrawableStatic arrowFrame;
-  protected final LoadingCache<Integer,IDrawableAnimated> cachedArrows;
+  protected final LoadingCache<Integer, IDrawableAnimated> cachedArrows;
 
   public AbstractMeltingCategory(IGuiHelper helper) {
     this.background = helper.createDrawable(BACKGROUND_LOC, 0, 0, 132, 40);
@@ -73,10 +73,16 @@ public abstract class AbstractMeltingCategory implements IRecipeCategory<Melting
   }
 
   @Override
-  public int getWidth() { return 132; }
+  public int getWidth() {
+    return 132;
+  }
+
   @Override
-  public int getHeight() { return 40; }
-@Override
+  public int getHeight() {
+    return 40;
+  }
+
+  @Override
   public void draw(MeltingRecipe recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
     // Draw fixed outline first; animated drawable clips the unfilled part.
     arrowFrame.draw(graphics, 56, 18);
@@ -84,7 +90,6 @@ public abstract class AbstractMeltingCategory implements IRecipeCategory<Melting
     if (recipe.getOreType() != null) {
       plus.draw(graphics, 87, 31);
     }
-
     // temperature
     int temperature = recipe.getTemperature();
     Font fontRenderer = Minecraft.getInstance().font;
@@ -95,8 +100,8 @@ public abstract class AbstractMeltingCategory implements IRecipeCategory<Melting
 
   @Override
   public void getTooltip(ITooltipBuilder tooltip, MeltingRecipe recipe, IRecipeSlotsView slots, double mouseXD, double mouseYD) {
-    int mouseX = (int)mouseXD;
-    int mouseY = (int)mouseYD;
+    int mouseX = (int) mouseXD;
+    int mouseY = (int) mouseYD;
     if (recipe.getOreType() != null && GuiUtil.isHovered(mouseX, mouseY, 87, 31, 16, 16)) {
       tooltip.add(TOOLTIP_ORE);
     } else if (GuiUtil.isHovered(mouseX, mouseY, 56, 18, 24, 17)) {
@@ -104,8 +109,10 @@ public abstract class AbstractMeltingCategory implements IRecipeCategory<Melting
     }
   }
 
-  /** Adds amounts to outputs and temperatures to fuels */
-  @RequiredArgsConstructor
+
+  /**
+   * Adds amounts to outputs and temperatures to fuels
+   */
   public static class MeltingFluidCallback implements FluidTooltipCallback {
     public static final MeltingFluidCallback INSTANCE = new MeltingFluidCallback();
 
@@ -126,10 +133,17 @@ public abstract class AbstractMeltingCategory implements IRecipeCategory<Melting
         FluidTooltipHandler.appendShift(tooltip);
       }
     }
+
+    public MeltingFluidCallback() {
+    }
   }
 
   @Override
   public Identifier getIdentifier(MeltingRecipe recipe) {
     return recipe.getId();
+  }
+
+  public IDrawable getBackground() {
+    return this.background;
   }
 }

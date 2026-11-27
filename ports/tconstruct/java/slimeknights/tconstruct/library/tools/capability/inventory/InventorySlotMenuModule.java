@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.tools.capability.inventory;
 
-import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +16,6 @@ import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
 import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import java.util.List;
 
 /**
@@ -27,10 +25,7 @@ import java.util.List;
  */
 public enum InventorySlotMenuModule implements ModifierModule, SlotStackModifierHook {
   INSTANCE;
-
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<InventorySlotMenuModule>defaultHooks(ModifierHooks.SLOT_STACK);
-
-  @Getter
   private final SingletonLoader<InventorySlotMenuModule> loader = new SingletonLoader<>(this);
 
   @Override
@@ -56,7 +51,9 @@ public enum InventorySlotMenuModule implements ModifierModule, SlotStackModifier
     return false;
   }
 
-  /** Checks if the given menu supports opening the menu */
+  /**
+   * Checks if the given menu supports opening the menu
+   */
   public static boolean isValidContainer(AbstractContainerMenu menu) {
     // player inventory has a null type, which throws when used through the getter
     if (menu.getType() == null) {
@@ -66,9 +63,12 @@ public enum InventorySlotMenuModule implements ModifierModule, SlotStackModifier
     // the try here is basically free
     try {
       return RegistryHelper.contains(BuiltInRegistries.MENU, TinkerTags.MenuTypes.TOOL_INVENTORY_REPLACEMENTS, menu.getType());
-    }
-    catch (UnsupportedOperationException e) {
+    } catch (UnsupportedOperationException e) {
       return false;
     }
+  }
+
+  public SingletonLoader<InventorySlotMenuModule> getLoader() {
+    return this.loader;
   }
 }

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.fluid.entity;
 
-import lombok.Getter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -16,11 +15,11 @@ import slimeknights.tconstruct.library.modifiers.fluid.EffectLevel;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffect;
 import slimeknights.tconstruct.library.modifiers.fluid.FluidEffectContext;
 
-/** Fluid effect causing a ranged block interaction */
-@Getter
+/**
+ * Fluid effect causing a ranged block interaction
+ */
 public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.Entity> {
   INSTANCE;
-
   private final SingletonLoader<EntityInteractFluidEffect> loader = new SingletonLoader<>(this);
 
   @Override
@@ -64,5 +63,9 @@ public enum EntityInteractFluidEffect implements FluidEffect<FluidEffectContext.
   @Override
   public Component getDescription(RegistryAccess registryAccess) {
     return Component.translatable(FluidEffect.getTranslationKey(getLoader()) + ".entity");
+  }
+
+  public SingletonLoader<EntityInteractFluidEffect> getLoader() {
+    return this.loader;
   }
 }

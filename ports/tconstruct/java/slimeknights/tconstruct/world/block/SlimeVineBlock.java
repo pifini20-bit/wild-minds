@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.world.block;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.shared.block.SlimeType;
-
 import javax.annotation.Nullable;
 import java.util.Locale;
 
@@ -30,9 +28,8 @@ import java.util.Locale;
  */
 public class SlimeVineBlock extends VineBlock {
   public static final EnumProperty<VineStage> STAGE = EnumProperty.create("stage", VineStage.class);
-
-  @Getter
   private final SlimeType foliage;
+
   public SlimeVineBlock(Properties properties, SlimeType foliage) {
     super(properties);
     this.registerDefaultState(this.defaultBlockState().setValue(STAGE, VineStage.START));
@@ -50,7 +47,6 @@ public class SlimeVineBlock extends VineBlock {
     if (worldIn.isClientSide()) {
       return;
     }
-
     // if its only the top piece, start growing down a side
     if (hasNoHorizontalSides(state)) {
       // randomly choose sides to add
@@ -66,8 +62,9 @@ public class SlimeVineBlock extends VineBlock {
       if (newState != state) {
         worldIn.setBlock(pos, newState, 3);
       }
-      // normal side growth
-    } else if (random.nextInt(4) == 0) {
+    } else 
+    // normal side growth
+    if (random.nextInt(4) == 0) {
       grow(worldIn, random, pos, state);
     }
   }
@@ -84,7 +81,6 @@ public class SlimeVineBlock extends VineBlock {
     if (hasNoHorizontalSides(state) || state.getValue(STAGE) == VineStage.END) {
       return;
     }
-
     // start growing down if we have existing sides
     BlockPos below = pos.below();
     if (worldIn.isEmptyBlock(below)) {
@@ -136,7 +132,6 @@ public class SlimeVineBlock extends VineBlock {
     BlockState currState = world.getBlockState(pos);
     boolean isVine = currState.is(this);
     BlockState vineState = isVine ? currState : this.defaultBlockState();
-
     // try each direction, see if we can place on that side
     for (Direction direction : context.getNearestLookingDirections()) {
       if (direction != Direction.DOWN) {
@@ -154,7 +149,6 @@ public class SlimeVineBlock extends VineBlock {
   /*
    * Helpers
    */
-
   /**
    * Checks if the given vines have at least one face
    * @param state  State to check
@@ -218,7 +212,6 @@ public class SlimeVineBlock extends VineBlock {
         state = state.setValue(prop, hasAttachment(world, pos, direction));
       }
     }
-
     return state;
   }
 
@@ -248,15 +241,20 @@ public class SlimeVineBlock extends VineBlock {
     return side != Direction.UP && (upState.is(this) && upState.getValue(PROPERTY_BY_DIRECTION.get(side)) && upState.getValue(STAGE) != VineStage.END);
   }
 
-  /** Stages of the vine, cycles through them as it grows */
+
+  /**
+   * Stages of the vine, cycles through them as it grows
+   */
   public enum VineStage implements StringRepresentable {
-    START,
-    MIDDLE,
-    END;
+    START, MIDDLE, END;
 
     @Override
     public String getSerializedName() {
       return this.toString().toLowerCase(Locale.US);
     }
+  }
+
+  public SlimeType getFoliage() {
+    return this.foliage;
   }
 }

@@ -2,7 +2,6 @@ package slimeknights.tconstruct.tools.modules;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.Item;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -25,33 +24,30 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.recipe.SingleItemContainer;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
-/** Module implementing autosmelt */
-@RequiredArgsConstructor
+/**
+ * Module implementing autosmelt
+ */
 public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<AutosmeltModule>defaultHooks(ModifierHooks.PROCESS_LOOT);
-  @SuppressWarnings("unchecked") // no way to check, its generics with no concrete value
-  public static final RecordLoadable<AutosmeltModule> LOADER = RecordLoadable.create(
-    Loadables.RECIPE_TYPE.<RecipeType<? extends AbstractCookingRecipe>>flatXmap(type -> (RecipeType<? extends AbstractCookingRecipe>)type, type -> type)
-      .list(ArrayLoadable.COMPACT).requiredField("recipe_types", m -> m.recipeTypes),
-    FloatLoadable.PERCENT.requiredField("extra_drop_chance", m -> m.extraDropChance),
-    AutosmeltModule::new);
-  /** Inventory instance to use for recipe search */
+  // no way to check, its generics with no concrete value
+  @SuppressWarnings("unchecked")
+  public static final RecordLoadable<AutosmeltModule> LOADER = RecordLoadable.create(Loadables.RECIPE_TYPE.<RecipeType<? extends AbstractCookingRecipe>>flatXmap(type -> (RecipeType<? extends AbstractCookingRecipe>) type, type -> type).list(ArrayLoadable.COMPACT).requiredField("recipe_types", m -> m.recipeTypes), FloatLoadable.PERCENT.requiredField("extra_drop_chance", m -> m.extraDropChance), AutosmeltModule::new);
+  /**
+   * Inventory instance to use for recipe search
+   */
   private static final SingleItemContainer INVENTORY = new SingleItemContainer();
-
   private final List<RecipeType<? extends AbstractCookingRecipe>> recipeTypes;
   private final float extraDropChance;
-  /** Cache of relevant smelting recipes */
-  private final Cache<Item, Optional<? extends AbstractCookingRecipe>> recipeCache = CacheBuilder
-    .newBuilder()
-    .maximumSize(64)
-    .build();
+  /**
+   * Cache of relevant smelting recipes
+   */
+  private final Cache<Item, Optional<? extends AbstractCookingRecipe>> recipeCache = CacheBuilder.newBuilder().maximumSize(64).build();
 
   @SafeVarargs
   public AutosmeltModule(float extraDropChance, RecipeType<? extends AbstractCookingRecipe>... types) {
@@ -156,7 +152,6 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
         ItemStack smelted = smeltItem(stack, world);
         if (stack != smelted) {
           int level = modifier.intEffectiveLevel();
-
           // at higher levels of autosmelt, randomly boost the drops assuming chance is above 0
           if (level > 1 && extraDropChance > 0 && !smelted.is(TinkerTags.Items.AUTOSMELT_PLUS_BLACKLIST)) {
             // will add at most this number of items
@@ -178,5 +173,10 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
         }
       }
     }
+  }
+
+  public AutosmeltModule(final List<RecipeType<? extends AbstractCookingRecipe>> recipeTypes, final float extraDropChance) {
+    this.recipeTypes = recipeTypes;
+    this.extraDropChance = extraDropChance;
   }
 }

@@ -6,7 +6,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -23,20 +22,21 @@ import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.util.JsonHelper;
 import slimeknights.mantle.util.typed.TypedMap;
-
 import java.lang.reflect.Type;
 import java.util.function.Consumer;
 
-/** Fluid transfer info that empties a fluid from an item */
-@RequiredArgsConstructor
+/**
+ * Fluid transfer info that empties a fluid from an item
+ */
 public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.WithDirection {
   public static final Identifier ID = Mantle.getResource("empty_item");
-
   protected final Ingredient input;
   protected final ItemOutput result;
   protected final FluidOutput fluid;
 
-  /** @deprecated use {@link #EmptyFluidContainerTransfer(Ingredient, ItemOutput, FluidOutput)} */
+  /**
+   * @deprecated use {@link #EmptyFluidContainerTransfer(Ingredient, ItemOutput, FluidOutput)}
+   */
   @Deprecated(forRemoval = true)
   public EmptyFluidContainerTransfer(Ingredient input, ItemOutput result, FluidStack fluid) {
     this(input, result, FluidOutput.fromStack(fluid));
@@ -47,16 +47,19 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.With
     try {
       input.items().forEach(holder -> consumer.accept(holder.value()));
     } catch (UnsupportedOperationException ignored) {
-      // NeoForge may leave tag ingredients unresolved while constructing the sync payload.
-      // Skip those representatives instead of preventing players from joining the world.
     }
+    // NeoForge may leave tag ingredients unresolved while constructing the sync payload.
+    // Skip those representatives instead of preventing players from joining the world.
   }
+
   @Override
   public boolean matches(ItemStack stack, FluidStack fluid) {
     return input.test(stack);
   }
 
-  /** Gets the contained fluid in the given stack */
+  /**
+   * Gets the contained fluid in the given stack
+   */
   protected FluidStack getFluid(ItemStack stack) {
     return fluid.get();
   }
@@ -93,23 +96,28 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.With
     return json;
   }
 
-  /** Unique loader instance */
+  /**
+   * Unique loader instance
+   */
   public static final JsonDeserializer<EmptyFluidContainerTransfer> DESERIALIZER = new Deserializer<>(EmptyFluidContainerTransfer::new);
 
-  /** Gets the result for the fluid transfer. */
+  /**
+   * Gets the result for the fluid transfer.
+   */
   static ItemOutput getResult(JsonObject json) {
     String key = "result";
     if (!json.has(key) && json.has("filled")) {
-      Mantle.logger.warn("Using deprecated field 'filled' for fluid container transfer, use 'result' instead.");
+      Mantle.logger.warn("Using deprecated field \'filled\' for fluid container transfer, use \'result\' instead.");
       key = "filled";
     }
     return ItemOutput.Loadable.OPTIONAL_ITEM.getOrEmpty(json, key);
   }
 
+
   /**
    * Generic deserializer
    */
-  public record Deserializer<T extends EmptyFluidContainerTransfer>(TriFunction<Ingredient,ItemOutput,FluidOutput,T> factory) implements JsonDeserializer<T> {
+  public record Deserializer<T extends EmptyFluidContainerTransfer>(TriFunction<Ingredient, ItemOutput, FluidOutput, T> factory) implements JsonDeserializer<T> {
     @Override
     public T deserialize(JsonElement element, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
       JsonObject json = element.getAsJsonObject();
@@ -118,5 +126,11 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.With
       FluidOutput fluid = FluidOutput.Loadable.REQUIRED.getIfPresent(json, "fluid");
       return factory.apply(input, result, fluid);
     }
+  }
+
+  public EmptyFluidContainerTransfer(final Ingredient input, final ItemOutput result, final FluidOutput fluid) {
+    this.input = input;
+    this.result = result;
+    this.fluid = fluid;
   }
 }

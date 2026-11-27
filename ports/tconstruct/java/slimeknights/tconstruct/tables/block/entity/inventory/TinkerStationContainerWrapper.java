@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.block.entity.inventory;
 
-import lombok.Setter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -13,26 +12,28 @@ import slimeknights.tconstruct.library.recipe.tinkerstation.IMutableTinkerStatio
 import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity;
-
 import javax.annotation.Nullable;
 import java.util.Optional;
-
 import static slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity.INPUT_SLOT;
 import static slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity.TINKER_SLOT;
 
 public class TinkerStationContainerWrapper implements IMutableTinkerStationContainer {
   private final TinkerStationBlockEntity station;
-  /** Cache of the material recipes found in each slot */
+  /**
+   * Cache of the material recipes found in each slot
+   */
   private MaterialRecipe[] materials;
-  /** Cache of whether each slot has been searched for a material */
+  /**
+   * Cache of whether each slot has been searched for a material
+   */
   private boolean[] searchedMaterial;
-
-  /** Cached tool instance to save lookup effort */
+  /**
+   * Cached tool instance to save lookup effort
+   */
   @Nullable
   private LazyToolStack tool;
-
   private MaterialRecipe lastMaterialRecipe;
-  @Nullable @Setter
+  @Nullable
   private Player player;
 
   /**
@@ -87,7 +88,9 @@ public class TinkerStationContainerWrapper implements IMutableTinkerStationConta
     }
   }
 
-  /** Refreshes the size of this based on the size of the tinker station */
+  /**
+   * Refreshes the size of this based on the size of the tinker station
+   */
   public void resize() {
     int count = station.getInputCount();
     if (count != materials.length) {
@@ -102,7 +105,9 @@ public class TinkerStationContainerWrapper implements IMutableTinkerStationConta
   }
 
   // TODO: consider replacing getTinkerable and getTinkerableStack with this
-  /** Gets the contents of the tool slot */
+  /**
+   * Gets the contents of the tool slot
+   */
   public LazyToolStack getTool() {
     if (tool == null) {
       tool = LazyToolStack.from(getTinkerableStack());
@@ -154,5 +159,8 @@ public class TinkerStationContainerWrapper implements IMutableTinkerStationConta
       player.getInventory().placeItemBackInInventory(stack);
     }
   }
-}
 
+  public void setPlayer(@Nullable final Player player) {
+    this.player = player;
+  }
+}

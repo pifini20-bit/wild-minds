@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.fluid;
 
-import lombok.Getter;
-import lombok.Setter;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 
 public class FluidTankAnimated extends FluidTankBase<MantleBlockEntity> {

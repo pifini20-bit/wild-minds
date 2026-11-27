@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.plugin.jei.partbuilder;
 
-import lombok.Getter;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -26,7 +25,6 @@ import slimeknights.tconstruct.library.recipe.partbuilder.IDisplayPartBuilderRec
 import slimeknights.tconstruct.library.tools.layout.Patterns;
 import slimeknights.tconstruct.plugin.jei.TConstructJEIConstants;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.awt.Color;
 import java.util.List;
 
@@ -34,11 +32,9 @@ public class PartBuilderCategory implements IRecipeCategory<IDisplayPartBuilderR
   private static final Identifier BACKGROUND_LOC = TConstruct.getResource("textures/gui/jei/tinker_station.png");
   private static final Component TITLE = TConstruct.makeTranslation("jei", "part_builder.title");
   private static final String KEY_COST = TConstruct.makeTranslationKey("jei", "part_builder.cost");
-
-  @Getter
   private final IDrawable background;
-  @Getter
   private final IDrawable icon;
+
   public PartBuilderCategory(IGuiHelper helper) {
     this.background = helper.createDrawable(BACKGROUND_LOC, 0, 117, 121, 46);
     this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(TinkerTables.partBuilder));
@@ -55,10 +51,14 @@ public class PartBuilderCategory implements IRecipeCategory<IDisplayPartBuilderR
   }
 
   @Override
-  public int getWidth() { return 121; }
+  public int getWidth() {
+    return 121;
+  }
 
   @Override
-  public int getHeight() { return 46; }
+  public int getHeight() {
+    return 46;
+  }
 
   @Override
   public void draw(IDisplayPartBuilderRecipe recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
@@ -79,19 +79,24 @@ public class PartBuilderCategory implements IRecipeCategory<IDisplayPartBuilderR
     // items
     List<ItemStack> materialItems = recipe.getMaterialItems();
     IRecipeSlotBuilder materialSlot = builder.addSlot(RecipeIngredientRole.INPUT, 25, 16).addItemStacks(materialItems);
-    builder.addSlot(RecipeIngredientRole.INPUT,  4, 16).addItemStacks(recipe.getPatternItems());
+    builder.addSlot(RecipeIngredientRole.INPUT, 4, 16).addItemStacks(recipe.getPatternItems());
     // patterns
     builder.addSlot(RecipeIngredientRole.INPUT, 46, 16).addIngredient(TConstructJEIConstants.PATTERN_TYPE, recipe.getPattern());
     // TODO: material ingredient input?
-
     // output
     List<ItemStack> resultItems = recipe.getResultItems();
     IRecipeSlotBuilder resultSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 96, 15).addItemStacks(resultItems);
-
     // add focus link between materials and result; practically we only the size for result to be >1 for focus link; but better to be safe
     if (resultItems.size() == materialItems.size()) {
       builder.createFocusLink(materialSlot, resultSlot);
     }
   }
 
+  public IDrawable getBackground() {
+    return this.background;
+  }
+
+  public IDrawable getIcon() {
+    return this.icon;
+  }
 }

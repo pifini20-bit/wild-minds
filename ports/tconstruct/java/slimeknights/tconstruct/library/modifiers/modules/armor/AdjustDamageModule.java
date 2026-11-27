@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -31,7 +29,6 @@ import slimeknights.tconstruct.library.modifiers.modules.util.ModifierCondition.
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.context.EquipmentContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -45,17 +42,14 @@ import java.util.List;
  * @param condition    Condition on the tool and modifier entry.
  */
 public record AdjustDamageModule(ProtectionFormula formula, IJsonPredicate<LivingEntity> holder, IJsonPredicate<DamageSource> damageSource, float tooltipValue, ModifierCondition<IToolStackView> condition) implements ModifierModule, ModifyDamageModifierHook, TooltipModifierHook, ConditionalModule<IToolStackView> {
-  public static final RecordLoadable<AdjustDamageModule> LOADER = RecordLoadable.create(
-    ProtectionFormula.DAMAGE_LOADER.directField(AdjustDamageModule::formula),
-    LivingEntityPredicate.LOADER.defaultField("holder", AdjustDamageModule::holder),
-    DamageSourcePredicate.LOADER.defaultField("damage_source", AdjustDamageModule::damageSource),
-    FloatLoadable.ANY.defaultField("tooltip_value", 1f, true, AdjustDamageModule::tooltipValue),
-    ModifierCondition.TOOL_FIELD,
-    AdjustDamageModule::new);
+  public static final RecordLoadable<AdjustDamageModule> LOADER = RecordLoadable.create(ProtectionFormula.DAMAGE_LOADER.directField(AdjustDamageModule::formula), LivingEntityPredicate.LOADER.defaultField("holder", AdjustDamageModule::holder), DamageSourcePredicate.LOADER.defaultField("damage_source", AdjustDamageModule::damageSource), FloatLoadable.ANY.defaultField("tooltip_value", 1.0F, true, AdjustDamageModule::tooltipValue), ModifierCondition.TOOL_FIELD, AdjustDamageModule::new);
 
-  /** @apiNote use {@link #builder()} */
+  /**
+   * @apiNote use {@link #builder()}
+   */
   @Internal
-  public AdjustDamageModule {}
+  public AdjustDamageModule {
+  }
 
   @Override
   public RecordLoadable<? extends ModifierModule> getLoader() {
@@ -92,16 +86,15 @@ public record AdjustDamageModule(ProtectionFormula formula, IJsonPredicate<Livin
     }
   }
 
-
   /* Builder */
-
-  /** Creates a new builder instance */
+  /**
+   * Creates a new builder instance
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  @Setter
-  @Accessors(fluent = true)
+
   public static class Builder extends VariableFormula.Builder<Builder, AdjustDamageModule, ProtectionVariable> {
     private IJsonPredicate<LivingEntity> holder = LivingEntityPredicate.ANY;
     private IJsonPredicate<DamageSource> source = DamageSourcePredicate.CAN_PROTECT;
@@ -111,7 +104,9 @@ public record AdjustDamageModule(ProtectionFormula formula, IJsonPredicate<Livin
       super(ProtectionFormula.VARIABLES);
     }
 
-    /** Sets the source to the given sources anded together */
+    /**
+     * Sets the source to the given sources anded together
+     */
     @SafeVarargs
     public final Builder sources(IJsonPredicate<DamageSource>... sources) {
       return source(DamageSourcePredicate.and(sources));
@@ -120,6 +115,30 @@ public record AdjustDamageModule(ProtectionFormula formula, IJsonPredicate<Livin
     @Override
     protected AdjustDamageModule build(ModifierFormula formula) {
       return new AdjustDamageModule(new ProtectionFormula(formula, variables, percent), holder, source, tooltipValue, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public AdjustDamageModule.Builder holder(final IJsonPredicate<LivingEntity> holder) {
+      this.holder = holder;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public AdjustDamageModule.Builder source(final IJsonPredicate<DamageSource> source) {
+      this.source = source;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public AdjustDamageModule.Builder tooltipValue(final float tooltipValue) {
+      this.tooltipValue = tooltipValue;
+      return this;
     }
   }
 }

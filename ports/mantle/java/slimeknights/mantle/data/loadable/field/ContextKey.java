@@ -1,12 +1,10 @@
 package slimeknights.mantle.data.loadable.field;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import com.wildminds.port.neoforged.neoforge.common.conditions.ICondition.IContext;
 import slimeknights.mantle.data.loadable.ErrorFactory;
 import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.mantle.util.typed.TypedMap.Key;
-
 import javax.annotation.Nullable;
 import java.util.function.BiFunction;
 
@@ -15,62 +13,75 @@ import java.util.function.BiFunction;
  * @param <T>  Field type
  */
 public class ContextKey<T> implements Key<T> {
-  /** Context field representing the object's ID */
+  /**
+   * Context field representing the object's ID
+   */
   public static final ContextKey<Identifier> ID = new ContextKey<>("id");
-  /** Key for adding debug info to log messages. Generally not useful as a field */
+  /**
+   * Key for adding debug info to log messages. Generally not useful as a field
+   */
   public static final ContextKey<String> DEBUG = new ContextKey<>("debug info");
-  /** Key for adding condition context, used in {@link slimeknights.mantle.data.loadable.mapping.ConditionalLoadable} */
+  /**
+   * Key for adding condition context, used in {@link slimeknights.mantle.data.loadable.mapping.ConditionalLoadable}
+   */
   public static final ContextKey<IContext> CONDITION_CONTEXT = new ContextKey<>("condition context");
-
-  /** Name of the field, used primarily for debug */
-  @Getter
+  /**
+   * Name of the field, used primarily for debug
+   */
   private final String name;
 
   public ContextKey(String name) {
     this.name = name;
   }
 
-
-
   @Override
   public String toString() {
-    return "ContextKey('" + name + "')'";
+    return "ContextKey(\'" + name + "\')\'";
   }
 
-
   /* Fields */
-  private RecordField<T,Object> requiredField;
-  private RecordField<T,Object> nullableField;
+  private RecordField<T, Object> requiredField;
+  private RecordField<T, Object> nullableField;
 
-  /** Gets a field requiring this context parameter */
-  public RecordField<T,Object> requiredField() {
+  /**
+   * Gets a field requiring this context parameter
+   */
+  public RecordField<T, Object> requiredField() {
     if (requiredField == null) {
-      requiredField = new Required<>(this, (t,e) -> t);
+      requiredField = new Required<>(this, (t, e) -> t);
     }
     return requiredField;
   }
 
-  /** Gets a field requiring this context parameter, but mapped using the passed function */
-  public <M> RecordField<M,Object> mappedField(BiFunction<T,ErrorFactory,M> mapper) {
+  /**
+   * Gets a field requiring this context parameter, but mapped using the passed function
+   */
+  public <M> RecordField<M, Object> mappedField(BiFunction<T, ErrorFactory, M> mapper) {
     return new Required<>(this, mapper);
   }
 
-  /** Field using null in place of this parameter if missing */
-  public RecordField<T,Object> nullableField() {
+  /**
+   * Field using null in place of this parameter if missing
+   */
+  public RecordField<T, Object> nullableField() {
     if (nullableField == null) {
       nullableField = new Defaulting<>(this, null);
     }
     return nullableField;
   }
 
-  /** Creates a defaulting field for this key */
-  public RecordField<T,Object> defaultField(T defaultValue) {
+  /**
+   * Creates a defaulting field for this key
+   */
+  public RecordField<T, Object> defaultField(T defaultValue) {
     return new Defaulting<>(this, defaultValue);
   }
 
 
-  /** Field instance for making the key required */
-  private record Required<T,M>(ContextKey<T> key, BiFunction<T,ErrorFactory,M> mapper) implements ContextField<M> {
+  /**
+   * Field instance for making the key required
+   */
+  private record Required<T, M>(ContextKey<T> key, BiFunction<T, ErrorFactory, M> mapper) implements ContextField<M> {
     @Override
     public M get(TypedMap context, ErrorFactory error) {
       T value = context.get(key);
@@ -81,7 +92,10 @@ public class ContextKey<T> implements Key<T> {
     }
   }
 
-  /** Field instance that defaults to a given value */
+
+  /**
+   * Field instance that defaults to a given value
+   */
   private record Defaulting<T>(ContextKey<T> key, @Nullable T defaultValue) implements ContextField<T> {
     @Override
     public T get(TypedMap context, ErrorFactory error) {
@@ -91,5 +105,12 @@ public class ContextKey<T> implements Key<T> {
       }
       return context.getOrDefault(key, defaultValue);
     }
+  }
+
+  /**
+   * Name of the field, used primarily for debug
+   */
+  public String getName() {
+    return this.name;
   }
 }

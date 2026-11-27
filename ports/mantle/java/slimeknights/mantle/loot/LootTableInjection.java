@@ -68,7 +68,7 @@ public record LootTableInjection(Identifier name, List<LootPoolInjection> pools)
 
     private static LootPool createPool(List<LootPoolEntryContainer> entries, List<LootItemCondition> conditions, List<LootItemFunction> functions, NumberProvider rolls, NumberProvider bonusRolls, String name) {
       try {
-        return POOL_CONSTRUCTOR.newInstance(entries, conditions, functions, rolls, bonusRolls, Optional.ofNullable(name));
+        return POOL_CONSTRUCTOR.newInstance(entries, conditions, functions, rolls, bonusRolls); // 26.2 pools have no name
       } catch (ReflectiveOperationException ex) {
         throw new IllegalStateException("Failed to rebuild loot pool " + name, ex);
       }
@@ -76,7 +76,7 @@ public record LootTableInjection(Identifier name, List<LootPoolInjection> pools)
 
     private static Constructor<LootPool> findPoolConstructor() {
       try {
-        Constructor<LootPool> constructor = LootPool.class.getDeclaredConstructor(List.class, List.class, List.class, NumberProvider.class, NumberProvider.class, Optional.class);
+        Constructor<LootPool> constructor = LootPool.class.getDeclaredConstructor(List.class, List.class, List.class, NumberProvider.class, NumberProvider.class);
         constructor.setAccessible(true);
         return constructor;
       } catch (ReflectiveOperationException ex) {

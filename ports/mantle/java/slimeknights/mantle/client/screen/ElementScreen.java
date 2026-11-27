@@ -1,7 +1,6 @@
 package slimeknights.mantle.client.screen;
 
 import net.minecraft.client.renderer.RenderPipelines;
-import lombok.AllArgsConstructor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -11,7 +10,6 @@ import net.minecraft.resources.Identifier;
  * Represents a GUI element INSIDE the graphics file.
  * The coordinates all refer to the coordinates inside the graphics!
  */
-@AllArgsConstructor
 public class ElementScreen {
   // TODO: can this be final?
   public Identifier texture;
@@ -19,16 +17,19 @@ public class ElementScreen {
   public final int y;
   public final int w;
   public final int h;
-
   public final int texW;
   public final int texH;
 
-  /** Creates a new element from this texture with the X, Y, width, and height */
+  /**
+   * Creates a new element from this texture with the X, Y, width, and height
+   */
   public ElementScreen move(int x, int y, int width, int height) {
     return new ElementScreen(this.texture, x, y, width, height, this.texW, this.texH);
   }
 
-  /** Creates a new element by offsetting this element by the given amount */
+  /**
+   * Creates a new element by offsetting this element by the given amount
+   */
   public ElementScreen shift(int xd, int yd) {
     return move(x + xd, y + yd, this.w, this.h);
   }
@@ -52,7 +53,7 @@ public class ElementScreen {
    */
   public void draw(GuiGraphicsExtractor graphics, int xPos, int yPos, float alpha) {
     int a = Math.clamp((int) (alpha * 255.0F), 0, 255);
-    this.drawWithColor(graphics, xPos, yPos, (a << 24) | 0x00FFFFFF);
+    this.drawWithColor(graphics, xPos, yPos, (a << 24) | 16777215);
   }
 
   /**
@@ -72,5 +73,15 @@ public class ElementScreen {
   @Deprecated
   public void draw(GuiGraphicsExtractor graphics, int xPos, int yPos, int blitOffset) {
     this.draw(graphics, xPos, yPos);
+  }
+
+  public ElementScreen(final Identifier texture, final int x, final int y, final int w, final int h, final int texW, final int texH) {
+    this.texture = texture;
+    this.x = x;
+    this.y = y;
+    this.w = w;
+    this.h = h;
+    this.texW = texW;
+    this.texH = texH;
   }
 }

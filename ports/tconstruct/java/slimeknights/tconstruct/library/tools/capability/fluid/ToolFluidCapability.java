@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.tools.capability.fluid;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import com.wildminds.port.neoforged.neoforge.capabilities.Capabilities;
@@ -20,7 +18,6 @@ import slimeknights.tconstruct.library.tools.nbt.IModDataView;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -31,45 +28,40 @@ import java.util.function.Supplier;
 /**
  * Logic to make a tool a fluid handler
  */
-@RequiredArgsConstructor
 public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry> implements IFluidHandlerItem {
-  /** Boolean key to set in volatile mod data to enable the fluid capability */
+  /**
+   * Boolean key to set in volatile mod data to enable the fluid capability
+   */
   public static final Identifier TOTAL_TANKS = TConstruct.getResource("total_tanks");
-
-  /** Modifier hook instance to make an inventory modifier */
+  /**
+   * Modifier hook instance to make an inventory modifier
+   */
   public static final ModuleHook<FluidModifierHook> HOOK = ModifierHooks.register(TConstruct.getResource("fluid"), FluidModifierHook.class, FluidModifierHookMerger::new, new FluidModifierHook() {
     @Override
     public int getTanks(IModDataView volatileData, ModifierEntry modifier) {
       return 0;
     }
-
     @Override
     public boolean isFluidValid(IToolStackView tool, ModifierEntry modifier, int tank, FluidStack fluid) {
       return false;
     }
-
     @Override
     public int fill(IToolStackView tool, ModifierEntry modifier, FluidStack resource, FluidAction action) {
       return 0;
     }
-
     @Override
     public FluidStack drain(IToolStackView tool, ModifierEntry modifier, FluidStack resource, FluidAction action) {
       return FluidStack.EMPTY;
     }
-
     @Override
     public FluidStack drain(IToolStackView tool, ModifierEntry modifier, int maxDrain, FluidAction action) {
       return FluidStack.EMPTY;
     }
   });
-
-  @Getter
   private final ItemStack container;
   private final Supplier<? extends IToolStackView> tool;
 
   /* Basic inventory */
-
   @Override
   public int getTanks() {
     return tool.get().getVolatileData().getInt(TOTAL_TANKS);
@@ -122,7 +114,9 @@ public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry
     return fill(tool.get(), resource, action);
   }
 
-  /** Scales the result for the given stack size */
+  /**
+   * Scales the result for the given stack size
+   */
   private static FluidStack scaleResult(FluidStack stack, int size) {
     if (size > 1 && !stack.isEmpty()) {
       stack.setAmount(stack.getAmount() * size);
@@ -153,10 +147,13 @@ public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry
     return scaleResult(drain(tool.get(), maxDrain / size, action), size);
   }
 
-  /** Adds the tanks from the fluid modifier to the tool */
+  /**
+   * Adds the tanks from the fluid modifier to the tool
+   */
   public static void addTanks(ModifierEntry modifier, ModDataNBT volatileData, FluidModifierHook hook) {
     volatileData.putInt(TOTAL_TANKS, hook.getTanks(volatileData, modifier) + volatileData.getInt(TOTAL_TANKS));
   }
+
 
   /**
    * Interface for modifiers with fluid capabilities to return.
@@ -243,8 +240,10 @@ public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry
     FluidStack drain(IToolStackView tool, ModifierEntry modifier, int maxDrain, FluidAction action);
   }
 
-  /** Logic to merge multiple fluid hooks */
-  @RequiredArgsConstructor
+
+  /**
+   * Logic to merge multiple fluid hooks
+   */
   private static class FluidModifierHookMerger extends FluidModifierHookIterator<FluidModifierHook> implements FluidModifierHook {
     private final Collection<FluidModifierHook> modules;
 
@@ -258,7 +257,9 @@ public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry
       return entry;
     }
 
-    /** Gets the given hook */
+    /**
+     * Gets the given hook
+     */
     @Nullable
     private FluidModifierHook findHook(IToolStackView tool, ModifierEntry modifier, int tank) {
       indexEntry = modifier;
@@ -318,11 +319,19 @@ public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry
       indexEntry = modifier;
       return drain(tool, maxDrain, action);
     }
+
+    public FluidModifierHookMerger(final Collection<FluidModifierHook> modules) {
+      this.modules = modules;
+    }
   }
 
-  /** Provider instance for a fluid cap */
+
+  /**
+   * Provider instance for a fluid cap
+   */
   public static class Provider implements IToolCapabilityProvider {
     private final IFluidHandlerItem fluidCap;
+
     public Provider(ItemStack stack, Supplier<? extends IToolStackView> toolStack) {
       this.fluidCap = new ToolFluidCapability(stack, toolStack);
     }
@@ -336,7 +345,10 @@ public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry
     }
   }
 
-  /** NeoForge transfer API wrapper for tool tanks. */
+
+  /**
+   * NeoForge transfer API wrapper for tool tanks.
+   */
   public static class ToolItemFluidHandler extends ItemAccessResourceHandler<FluidResource> {
     public ToolItemFluidHandler(ItemAccess itemAccess) {
       super(itemAccess, 1);
@@ -380,5 +392,14 @@ public class ToolFluidCapability extends FluidModifierHookIterator<ModifierEntry
       Objects.checkIndex(index, size());
       return ToolTankHelper.TANK_HELPER.getCapacity(getTool(itemAccess.getResource()));
     }
+  }
+
+  public ToolFluidCapability(final ItemStack container, final Supplier<? extends IToolStackView> tool) {
+    this.container = container;
+    this.tool = tool;
+  }
+
+  public ItemStack getContainer() {
+    return this.container;
   }
 }

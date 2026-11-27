@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,7 +27,6 @@ import slimeknights.tconstruct.tables.block.entity.inventory.PartBuilderContaine
 import slimeknights.tconstruct.tables.menu.PartBuilderContainerMenu;
 import slimeknights.tconstruct.tables.network.UpdatePartBuilderButtonsPacket;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
-
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.Comparator;
@@ -38,36 +36,49 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implements ILazyCrafter {
-  /** First slot containing materials */
+  /**
+   * First slot containing materials
+   */
   public static final int MATERIAL_SLOT = 0;
-  /** Second slot containing the patterns */
+  /**
+   * Second slot containing the patterns
+   */
   public static final int PATTERN_SLOT = 1;
-  /** Title for the GUI */
+  /**
+   * Title for the GUI
+   */
   private static final Component NAME = TConstruct.makeTranslation("gui", "part_builder");
-
-  /** Result inventory, lazy loads results */
-  @Getter
+  /**
+   * Result inventory, lazy loads results
+   */
   private final LazyResultContainer craftingResult;
-  /** Crafting inventory for the recipe calls */
-  @Getter
+  /**
+   * Crafting inventory for the recipe calls
+   */
   private final PartBuilderContainerWrapper inventoryWrapper;
-
   /* Current buttons to display */
   @Nullable
-  private Map<Pattern,IPartBuilderRecipe> recipes = null;
+  private Map<Pattern, IPartBuilderRecipe> recipes = null;
   @Nullable
   private List<Pattern> sortedButtons = null;
-  /** Client-side lightweight recipe data synced from the server, as MC 26.1 clients do not receive full custom recipes. */
-  private Map<Pattern,IPartBuilderRecipe> clientRecipes = Collections.emptyMap();
+  /**
+   * Client-side lightweight recipe data synced from the server, as MC 26.1 clients do not receive full custom recipes.
+   */
+  private Map<Pattern, IPartBuilderRecipe> clientRecipes = Collections.emptyMap();
   private List<Pattern> clientSortedButtons = Collections.emptyList();
-  /** Currently selected recipe index */
+  /**
+   * Currently selected recipe index
+   */
   private Pattern selectedPattern = null;
-  /** Index of the currently selected pattern */
+  /**
+   * Index of the currently selected pattern
+   */
   private int selectedPatternIndex = -2;
 
   public PartBuilderBlockEntity(BlockPos pos, BlockState state) {
     super(TinkerTables.partBuilderTile.get(), pos, state, NAME, 2);
-    this.itemHandler = new ConfigurableInvWrapperCapability(this, false, false);    this.inventoryWrapper = new PartBuilderContainerWrapper(this);
+    this.itemHandler = new ConfigurableInvWrapperCapability(this, false, false);
+    this.inventoryWrapper = new PartBuilderContainerWrapper(this);
     this.craftingResult = new LazyResultContainer(this);
   }
 
@@ -75,7 +86,7 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
    * Gets a map of all recipes for the current inputs
    * @return  List of recipes for the current inputs
    */
-  protected Map<Pattern,IPartBuilderRecipe> getCurrentRecipes() {
+  protected Map<Pattern, IPartBuilderRecipe> getCurrentRecipes() {
     if (level == null) {
       return Collections.emptyMap();
     }
@@ -88,28 +99,25 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
         recipes = Collections.emptyMap();
         sortedButtons = Collections.emptyList();
       } else {
-        record PatternRecipe(Pattern pattern, IPartBuilderRecipe recipe) {}
+
+        record PatternRecipe(Pattern pattern, IPartBuilderRecipe recipe) {
+        }
         // fetch all recipes that can match these inputs, the map ensures the patterns are unique
         // The full recipe scan is server-only; clients use the lightweight entries synced by updateClientButtons().
         if (level.recipeAccess() instanceof RecipeManager manager) {
-          recipes = manager.recipeMap().byType(TinkerRecipeTypes.PART_BUILDER.get()).stream()
-                         .filter(r -> r.value().partialMatch(inventoryWrapper))
-                         .sorted(Comparator.comparing(r -> r.id().identifier()))
-                         .flatMap(r -> r.value().getPatterns(inventoryWrapper).map(p -> new PatternRecipe(p, r.value())))
-                         .collect(Collectors.toMap(PatternRecipe::pattern, PatternRecipe::recipe, (a, b) -> a));
+          recipes = manager.recipeMap().byType(TinkerRecipeTypes.PART_BUILDER.get()).stream().filter(r -> r.value().partialMatch(inventoryWrapper)).sorted(Comparator.comparing(r -> r.id().identifier())).flatMap(r -> r.value().getPatterns(inventoryWrapper).map(p -> new PatternRecipe(p, r.value()))).collect(Collectors.toMap(PatternRecipe::pattern, PatternRecipe::recipe, (a, b) -> a));
         } else {
           recipes = Collections.emptyMap();
         }
-        sortedButtons = recipes.entrySet()
-                               .stream()
-                               .sorted(Comparator.<Entry<Pattern,IPartBuilderRecipe>>comparingInt(ent -> ent.getValue().getCost()).thenComparing((a, b) -> a.getKey().getId().compareTo(b.getKey().getId())))
-                               .map(Entry::getKey).collect(Collectors.toList());
+        sortedButtons = recipes.entrySet().stream().sorted(Comparator.<Entry<Pattern, IPartBuilderRecipe>>comparingInt(ent -> ent.getValue().getCost()).thenComparing((a, b) -> a.getKey().getId().compareTo(b.getKey().getId()))).map(Entry::getKey).collect(Collectors.toList());
       }
     }
     return recipes;
   }
 
-  /** Gets the list of sorted buttons */
+  /**
+   * Gets the list of sorted buttons
+   */
   public List<Pattern> getSortedButtons() {
     if (level == null) {
       return Collections.emptyList();
@@ -123,38 +131,44 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
     return sortedButtons;
   }
 
-  /** Sends lightweight button data to one player. */
+  /**
+   * Sends lightweight button data to one player.
+   */
   public void syncButtons(Player player) {
     if (level != null && !level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-      List<UpdatePartBuilderButtonsPacket.Entry> entries = getSortedButtons().stream()
-        .map(pattern -> {
-          IPartBuilderRecipe recipe = getCurrentRecipes().get(pattern);
-          ItemStack result = ItemStack.EMPTY;
-          if (recipe != null && recipe.matches(inventoryWrapper, level)) {
-            result = recipe.assemble(inventoryWrapper, pattern);
-          }
-          return new UpdatePartBuilderButtonsPacket.Entry(pattern, recipe == null ? 1 : recipe.getCost(), recipe != null && recipe.allowUncraftable(), result);
-        })
-        .toList();
+      List<UpdatePartBuilderButtonsPacket.Entry> entries = getSortedButtons().stream().map(pattern -> {
+        IPartBuilderRecipe recipe = getCurrentRecipes().get(pattern);
+        ItemStack result = ItemStack.EMPTY;
+        if (recipe != null && recipe.matches(inventoryWrapper, level)) {
+          result = recipe.assemble(inventoryWrapper, pattern);
+        }
+        return new UpdatePartBuilderButtonsPacket.Entry(pattern, recipe == null ? 1 : recipe.getCost(), recipe != null && recipe.allowUncraftable(), result);
+      }).toList();
       TinkerNetwork.getInstance().sendTo(new UpdatePartBuilderButtonsPacket(worldPosition, entries), serverPlayer);
     }
   }
 
-  /** Sends lightweight button data to everyone viewing this table. */
+  /**
+   * Sends lightweight button data to everyone viewing this table.
+   */
   private void syncButtonsToRelevantPlayers() {
     syncToRelevantPlayers(this::syncButtons);
   }
 
-  /** Updates client-side button data from the server. */
+  /**
+   * Updates client-side button data from the server.
+   */
   public void updateClientButtons(List<UpdatePartBuilderButtonsPacket.Entry> entries) {
-    Map<Pattern,IPartBuilderRecipe> recipes = entries.stream().collect(Collectors.toMap(UpdatePartBuilderButtonsPacket.Entry::pattern, ClientPartBuilderRecipe::new, (a, b) -> a));
+    Map<Pattern, IPartBuilderRecipe> recipes = entries.stream().collect(Collectors.toMap(UpdatePartBuilderButtonsPacket.Entry::pattern, ClientPartBuilderRecipe::new, (a, b) -> a));
     this.clientRecipes = recipes;
     this.clientSortedButtons = entries.stream().map(UpdatePartBuilderButtonsPacket.Entry::pattern).toList();
     this.selectedPatternIndex = -2;
     this.craftingResult.clearContent();
   }
 
-  /** Gets the index of the selected pattern */
+  /**
+   * Gets the index of the selected pattern
+   */
   public int getSelectedIndex() {
     if (selectedPatternIndex == -2) {
       if (selectedPattern != null) {
@@ -178,7 +192,9 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
     return null;
   }
 
-  /** Gets the first available recipe */
+  /**
+   * Gets the first available recipe
+   */
   @Nullable
   public IPartBuilderRecipe getFirstRecipe() {
     List<Pattern> sortedButtons = getSortedButtons();
@@ -197,7 +213,9 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
     return inventoryWrapper.getMaterial();
   }
 
-  /** If true, hides the uncraftable error message on the screen */
+  /**
+   * If true, hides the uncraftable error message on the screen
+   */
   public boolean allowUncraftable() {
     // if a recipe is selected, its behavior dictates the message
     IPartBuilderRecipe recipe = getPartRecipe();
@@ -272,15 +290,17 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
       if (!ItemStack.isSameItemSameComponents(original, stack)) {
         this.inventoryWrapper.refreshMaterial();
         refresh(true);
-        // if size changed, we are still the same material but might no longer have enough
-        // same stack calling this method typically indicates a size change, stacks being mutable is annoying
-      } else if (original.getCount() != stack.getCount() || original == stack) {
+      } else 
+      // if size changed, we are still the same material but might no longer have enough
+      // same stack calling this method typically indicates a size change, stacks being mutable is annoying
+      if (original.getCount() != stack.getCount() || original == stack) {
         this.craftingResult.clearContent();
         syncButtonsToRelevantPlayers();
         syncScreenToRelevantPlayers();
       }
-      // any other slot, only an item change means update
-    } else if (original.getItem() != stack.getItem()) {
+    } else 
+    // any other slot, only an item change means update
+    if (original.getItem() != stack.getItem()) {
       refresh(true);
     }
   }
@@ -337,12 +357,10 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
     if (recipe == null) {
       return;
     }
-
     // we are definitely crafting at this point
     result.onCraftedBy(player, amount);
     EventHooks.firePlayerCraftingEvent(player, result, this.inventoryWrapper);
     this.playCraftSound(player);
-
     // give the player any leftovers
     if (level != null && !level.isClientSide()) {
       ItemStack leftover = recipe.getLeftover(inventoryWrapper, selectedPattern);
@@ -350,18 +368,19 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
         player.getInventory().placeItemBackInInventory(leftover);
       }
     }
-
     // shrink the inputs
     shrinkSlot(MATERIAL_SLOT, recipe.getItemsUsed(inventoryWrapper), player);
     if (!getItem(PATTERN_SLOT).is(TinkerTags.Items.REUSABLE_PATTERNS)) {
       shrinkSlot(PATTERN_SLOT, 1, player);
     }
-
     // sync display, mainly for the material value
     syncScreenToRelevantPlayers();
   }
 
-  /** Client-only lightweight recipe used for rendering Part Builder buttons and costs. Crafting remains server-authoritative. */
+
+  /**
+   * Client-only lightweight recipe used for rendering Part Builder buttons and costs. Crafting remains server-authoritative.
+   */
   private record ClientPartBuilderRecipe(Pattern pattern, int cost, boolean allowUncraftable, ItemStack result) implements IPartBuilderRecipe {
     private ClientPartBuilderRecipe(UpdatePartBuilderButtonsPacket.Entry entry) {
       this(entry.pattern(), entry.cost(), entry.allowUncraftable(), entry.result().copy());
@@ -406,5 +425,19 @@ public class PartBuilderBlockEntity extends RetexturedTableBlockEntity implement
     public RecipeSerializer<? extends Recipe<slimeknights.tconstruct.library.recipe.partbuilder.IPartBuilderContainer>> getSerializer() {
       return TinkerTables.partRecipeSerializer.get();
     }
+  }
+
+  /**
+   * Result inventory, lazy loads results
+   */
+  public LazyResultContainer getCraftingResult() {
+    return this.craftingResult;
+  }
+
+  /**
+   * Crafting inventory for the recipe calls
+   */
+  public PartBuilderContainerWrapper getInventoryWrapper() {
+    return this.inventoryWrapper;
   }
 }

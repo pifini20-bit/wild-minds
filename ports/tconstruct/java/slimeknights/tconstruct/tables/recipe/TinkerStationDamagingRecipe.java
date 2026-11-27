@@ -12,8 +12,6 @@ import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.CustomData;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -37,19 +35,11 @@ import slimeknights.tconstruct.library.tools.nbt.LazyToolStack;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.tables.TinkerTables;
 
-@RequiredArgsConstructor
 public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDisplayToolTinkering {
-  public static final RecordLoadable<TinkerStationDamagingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r.ingredient),
-    IntLoadable.FROM_ONE.requiredField("damage_amount", r -> r.damageAmount),
-    TinkerStationDamagingRecipe::new);
+  public static final RecordLoadable<TinkerStationDamagingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r.ingredient), IntLoadable.FROM_ONE.requiredField("damage_amount", r -> r.damageAmount), TinkerStationDamagingRecipe::new);
   private static final RecipeResult<LazyToolStack> BROKEN = RecipeResult.failure(TConstruct.makeTranslationKey("recipe", "damaging.broken"));
-
   private static final Component TITLE = TConstruct.makeTranslation("recipe", "tool_damaging");
   private static final Component TOOLTIP = TConstruct.makeTranslation("recipe", "tool_damaging.tooltip");
-
-  @Getter
   private final Identifier id;
   private final Ingredient ingredient;
   private final int damageAmount;
@@ -99,10 +89,9 @@ public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDispl
   }
 
   /* JEI */
-
-  /** Tools for display in JEI */
-
-
+  /**
+   * Tools for display in JEI
+   */
   @Override
   public Identifier getRecipeId() {
     return getId();
@@ -145,34 +134,30 @@ public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDispl
 
   @Override
   public List<ItemStack> getToolWithoutModifier() {
-      // set durability on each tool to 1000, covers most instances
-      CompoundTag stats = StatsNBT.builder().set(ToolStats.DURABILITY, 1000).build().serializeToNBT();
-      List<ItemStack> toolWithoutModifier = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.DURABILITY)
-        .map(item -> {
-          if (item instanceof IModifiableDisplay modifiable) {
-            ItemStack stack = modifiable.getRenderTool().copy();
-            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            tag.put("tic_stats", stats);
-            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            return stack;
-          }
-          return ItemStack.EMPTY;
-        })
-        .filter(stack -> !stack.isEmpty())
-        .toList();
+    // set durability on each tool to 1000, covers most instances
+    CompoundTag stats = StatsNBT.builder().set(ToolStats.DURABILITY, 1000).build().serializeToNBT();
+    List<ItemStack> toolWithoutModifier = RegistryHelper.getTagValueStream(BuiltInRegistries.ITEM, TinkerTags.Items.DURABILITY).map(item -> {
+      if (item instanceof IModifiableDisplay modifiable) {
+        ItemStack stack = modifiable.getRenderTool().copy();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        tag.put("tic_stats", stats);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return stack;
+      }
+      return ItemStack.EMPTY;
+    }).filter(stack -> !stack.isEmpty()).toList();
     return toolWithoutModifier;
   }
 
   @Override
   public List<ItemStack> getToolWithModifier() {
-      List<ItemStack> toolWithModifier = getToolWithoutModifier().stream()
-        .map(stack -> {
-          stack = stack.copy();
-          CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-          tag.putInt("Damage", damageAmount);
-          stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-          return stack;
-        }).toList();
+    List<ItemStack> toolWithModifier = getToolWithoutModifier().stream().map(stack -> {
+      stack = stack.copy();
+      CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+      tag.putInt("Damage", damageAmount);
+      stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+      return stack;
+    }).toList();
     return toolWithModifier;
   }
 
@@ -187,5 +172,15 @@ public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDispl
     // arthur.8: same as getValidatedResult, never let the display damage write back into the caller's focus stack
     ToolDamageUtil.directDamage(tool, damageAmount, null, focus.copy());
     return RecipeResult.success(tool.copyStack(focus));
+  }
+
+  public TinkerStationDamagingRecipe(final Identifier id, final Ingredient ingredient, final int damageAmount) {
+    this.id = id;
+    this.ingredient = ingredient;
+    this.damageAmount = damageAmount;
+  }
+
+  public Identifier getId() {
+    return this.id;
   }
 }

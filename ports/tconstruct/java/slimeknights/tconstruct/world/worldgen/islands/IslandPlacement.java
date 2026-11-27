@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.world.worldgen.islands;
 
 import com.mojang.serialization.Codec;
-import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
@@ -15,12 +14,12 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
-
 import java.util.Locale;
 
-/** Represents island height generation options */
+/**
+ * Represents island height generation options
+ */
 public enum IslandPlacement implements StringRepresentable {
-  /** Island that generates in the air */
   SKY {
     @Override
     int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random, RandomState randomState) {
@@ -44,7 +43,6 @@ public enum IslandPlacement implements StringRepresentable {
           yOffset = 5;
         }
       }
-
       // determine height
       int x = chunkPos.getBlockX(7);
       int z = chunkPos.getBlockZ(7);
@@ -56,7 +54,6 @@ public enum IslandPlacement implements StringRepresentable {
       return Math.min(Math.min(Math.min(minXMinZ, minXMaxZ), Math.min(maxXMinZ, maxXMaxZ)) + 60 + random.nextInt(50), generator.getGenDepth() - 20);
     }
   },
-  /** Island that generates on the ocean surface */
   SEA {
     @Override
     int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random, RandomState randomState) {
@@ -77,22 +74,30 @@ public enum IslandPlacement implements StringRepresentable {
       return false;
     }
   };
-
   public static final Codec<IslandPlacement> CODEC = StringRepresentable.fromEnum(IslandPlacement::values);
 
-  /** Checks if the given position is either empty or a fluid block */
+  /**
+   * Checks if the given position is either empty or a fluid block
+   */
   private static boolean isFluidOrEmpty(WorldGenLevel world, BlockPos pos) {
     return world.isEmptyBlock(pos) || world.getBlockState(pos).getBlock() instanceof LiquidBlock;
   }
 
-  @Getter
   private final String serializedName = this.name().toLowerCase(Locale.ROOT);
 
-  /** Checks if the given position is valid for this island */
+  /**
+   * Checks if the given position is valid for this island
+   */
   public boolean isPositionValid(WorldGenLevel world, BlockPos pos, ChunkGenerator generator) {
     return true;
   }
 
-  /** Gets the height to generate this island */
+  /**
+   * Gets the height to generate this island
+   */
   abstract int getHeight(ChunkPos chunkPos, ChunkGenerator generator, LevelHeightAccessor pLevel, Rotation rotation, RandomSource random, RandomState randomState);
+
+  public String getSerializedName() {
+    return this.serializedName;
+  }
 }

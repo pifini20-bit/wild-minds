@@ -126,7 +126,9 @@ public interface IItemExtension {
      *
      * @return True if repairable by combining
      */
-    boolean isCombineRepairable(ItemStack stack);
+    default boolean isCombineRepairable(ItemStack stack) {
+        return stack.isDamageableItem(); // NeoForge: unless Properties#setNoCombineRepair (not ported)
+    }
 
     /**
      * Determines the amount of durability the mending enchantment

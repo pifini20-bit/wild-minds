@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -38,28 +34,23 @@ import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability.Com
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability.Holder;
 import slimeknights.tconstruct.library.tools.context.EquipmentChangeContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Module that sets an attribute value on the entity based on the largest level equipped. TODO: tooltip value on max piece. */
+/**
+ * Module that sets an attribute value on the entity based on the largest level equipped. TODO: tooltip value on max piece.
+ */
 public record MaxArmorAttributeModule(String unique, Attribute attribute, Operation operation, LevelingValue amount, UUID uuid, ComputableDataKey<ModifierMaxLevel> maxLevel, boolean allowBroken, @Nullable TagKey<Item> heldTag, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) implements EquipmentChangeModifierHook, ModifierModule, MaxArmorLevelModule, TooltipModifierHook {
-  public static final RecordLoadable<MaxArmorAttributeModule> LOADER = RecordLoadable.create(
-    new AttributeUniqueField<>(MaxArmorAttributeModule::unique),
-    Loadables.ATTRIBUTE.requiredField("attribute", MaxArmorAttributeModule::attribute),
-    TinkerLoadables.OPERATION.requiredField("operation", MaxArmorAttributeModule::operation),
-    LevelingValue.LOADABLE.directField(MaxArmorAttributeModule::amount),
-    BooleanLoadable.INSTANCE.defaultField("allow_broken", false, MaxArmorAttributeModule::allowBroken),
-    Loadables.ITEM_TAG.nullableField("held_tag", MaxArmorAttributeModule::heldTag),
-    TooltipStyle.LOADABLE.defaultField("tooltip_style", TooltipStyle.ATTRIBUTE, MaxArmorAttributeModule::tooltipStyle),
-    ModifierCondition.TOOL_FIELD,
-    MaxArmorAttributeModule::new);
+  public static final RecordLoadable<MaxArmorAttributeModule> LOADER = RecordLoadable.create(new AttributeUniqueField<>(MaxArmorAttributeModule::unique), Loadables.ATTRIBUTE.requiredField("attribute", MaxArmorAttributeModule::attribute), TinkerLoadables.OPERATION.requiredField("operation", MaxArmorAttributeModule::operation), LevelingValue.LOADABLE.directField(MaxArmorAttributeModule::amount), BooleanLoadable.INSTANCE.defaultField("allow_broken", false, MaxArmorAttributeModule::allowBroken), Loadables.ITEM_TAG.nullableField("held_tag", MaxArmorAttributeModule::heldTag), TooltipStyle.LOADABLE.defaultField("tooltip_style", TooltipStyle.ATTRIBUTE, MaxArmorAttributeModule::tooltipStyle), ModifierCondition.TOOL_FIELD, MaxArmorAttributeModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder(Attribute, Operation)} */
+  /**
+   * @apiNote Internal constructor, use {@link #builder(Attribute, Operation)}
+   */
   @Internal
-  public MaxArmorAttributeModule {}
+  public MaxArmorAttributeModule {
+  }
 
   private MaxArmorAttributeModule(String unique, Attribute attribute, Operation operation, LevelingValue amount, boolean allowBroken, @Nullable TagKey<Item> heldTag, TooltipStyle tooltipStyle, ModifierCondition<IToolStackView> condition) {
     this(unique, attribute, operation, amount, UUID.nameUUIDFromBytes(unique.getBytes()), MaxArmorLevelModule.createKey(BuiltInRegistries.ATTRIBUTE.getKey(attribute)), allowBroken, heldTag, tooltipStyle, condition);
@@ -97,9 +88,7 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
     }
   }
 
-
   /* Builder */
-  
   public static Builder builder(Attribute attribute, Operation operation) {
     return new Builder(attribute, operation);
   }
@@ -109,9 +98,6 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
   }
 
 
-  @Setter
-  @Accessors(fluent = true)
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<MaxArmorAttributeModule> {
     private final Attribute attribute;
     private final Operation operation;
@@ -136,6 +122,43 @@ public record MaxArmorAttributeModule(String unique, Attribute attribute, Operat
     @Override
     public MaxArmorAttributeModule amount(float flat, float eachLevel) {
       return new MaxArmorAttributeModule(unique, attribute, operation, new LevelingValue(flat, eachLevel), allowBroken, heldTag, tooltipStyle, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaxArmorAttributeModule.Builder unique(final String unique) {
+      this.unique = unique;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaxArmorAttributeModule.Builder allowBroken(final boolean allowBroken) {
+      this.allowBroken = allowBroken;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaxArmorAttributeModule.Builder heldTag(@Nullable final TagKey<Item> heldTag) {
+      this.heldTag = heldTag;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MaxArmorAttributeModule.Builder tooltipStyle(final TooltipStyle tooltipStyle) {
+      this.tooltipStyle = tooltipStyle;
+      return this;
+    }
+
+    private Builder(final Attribute attribute, final Operation operation) {
+      this.attribute = attribute;
+      this.operation = operation;
     }
   }
 }

@@ -1,9 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.behavior;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -28,7 +24,6 @@ import slimeknights.tconstruct.library.module.HookProvider;
 import slimeknights.tconstruct.library.module.ModuleHook;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.Util;
-
 import java.util.List;
 
 /**
@@ -36,13 +31,7 @@ import java.util.List;
  */
 public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, boolean requireGround, int eventId, ModifierCondition<IToolStackView> condition) implements BlockTransformModule, ToolActionModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ToolActionTransformModule>defaultHooks(ModifierHooks.BLOCK_INTERACT, ModifierHooks.TOOL_ACTION, ModifierHooks.AOE_HIGHLIGHT);
-  public static final RecordLoadable<ToolActionTransformModule> LOADER = RecordLoadable.create(
-    Loadables.TOOL_ACTION.requiredField("tool_action", module -> module.action().name()),
-    Loadables.SOUND_EVENT.requiredField("sound", ToolActionTransformModule::sound),
-    BooleanLoadable.INSTANCE.requiredField("require_ground", ToolActionTransformModule::requireGround),
-    IntLoadable.FROM_MINUS_ONE.defaultField("event_id", -1, ToolActionTransformModule::eventId),
-    ModifierCondition.TOOL_FIELD,
-    (action, sound, requireGround, eventId, condition) -> new ToolActionTransformModule(ItemAbility.get(action), sound, requireGround, eventId, condition));
+  public static final RecordLoadable<ToolActionTransformModule> LOADER = RecordLoadable.create(Loadables.TOOL_ACTION.requiredField("tool_action", module -> module.action().name()), Loadables.SOUND_EVENT.requiredField("sound", ToolActionTransformModule::sound), BooleanLoadable.INSTANCE.requiredField("require_ground", ToolActionTransformModule::requireGround), IntLoadable.FROM_MINUS_ONE.defaultField("event_id", -1, ToolActionTransformModule::eventId), ModifierCondition.TOOL_FIELD, (action, sound, requireGround, eventId, condition) -> new ToolActionTransformModule(ItemAbility.get(action), sound, requireGround, eventId, condition));
 
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
@@ -64,7 +53,6 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
     Level level = context.getLevel();
     BlockPos pos = context.getClickedPos();
     BlockPos above = pos.above();
-
     // hoes and shovels: air or plants above
     if (requireGround) {
       // TODO: more planty checks?
@@ -73,7 +61,6 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
         return false;
       }
     }
-
     // normal action transform
     Player player = context.getPlayer();
     BlockState transformed = original.getToolModifiedState(context, action, false);
@@ -101,14 +88,12 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
     return LOADER;
   }
 
-
   /* Builder */
-
   public static Builder builder(ItemAbility action, SoundEvent sound) {
     return new Builder(action, sound);
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> {
     private final ItemAbility action;
     private final SoundEvent sound;
@@ -118,19 +103,37 @@ public record ToolActionTransformModule(ItemAbility action, SoundEvent sound, bo
      * @see Level#levelEvent(int, BlockPos, int)
      * @see net.minecraft.world.level.block.LevelEvent
      */
-    @Setter
-    @Accessors(fluent = true)
     private int eventId = -1;
 
-    /** Sets the module to require the block above to be empty */
+    /**
+     * Sets the module to require the block above to be empty
+     */
     public Builder requireGround() {
       this.requireGround = true;
       return this;
     }
 
-    /** Builds the module */
+    /**
+     * Builds the module
+     */
     public ToolActionTransformModule build() {
       return new ToolActionTransformModule(action, sound, requireGround, eventId, condition);
+    }
+
+    private Builder(final ItemAbility action, final SoundEvent sound) {
+      this.action = action;
+      this.sound = sound;
+    }
+
+    /**
+     * Event ID to play upon success
+     * @see Level#levelEvent(int, BlockPos, int)
+     * @see net.minecraft.world.level.block.LevelEvent
+     * @return {@code this}.
+     */
+    public ToolActionTransformModule.Builder eventId(final int eventId) {
+      this.eventId = eventId;
+      return this;
     }
   }
 }

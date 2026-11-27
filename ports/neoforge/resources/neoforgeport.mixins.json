@@ -5,7 +5,12 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ReloadableServerResourcesMixin",
-    "SlotMixin"
+    "SlotMixin",
+    "EntityAccess",
+    "EntityMixin",
+    "BlockEntityMixin",
+    "LootTableMixin",
+    "LootPoolMixin"
   ],
   "client": [],
   "injectors": {

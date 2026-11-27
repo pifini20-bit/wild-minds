@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.modules;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -38,11 +36,9 @@ import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.smeltery.block.entity.module.EntityMeltingModule;
-
 import javax.annotation.Nullable;
 import java.util.Iterator;
 import java.util.List;
-
 import static slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper.TANK_HELPER;
 
 /**
@@ -54,15 +50,11 @@ import static slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHel
  */
 public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal, LevelingInt shardsPerGem, ModifierCondition<IToolStackView> condition) implements ModifierModule, MeleeHitModifierHook, MonsterMeleeHitModifierHook.RedirectAfter, LauncherHitModifierHook, ProcessLootModifierHook, ConditionalModule<IToolStackView>, IMeltingContainer, IOreRate {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MeltingModule>defaultHooks(ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.LAUNCHER_HIT, ModifierHooks.PROCESS_LOOT);
-  /** Volatile data flag which makes a tool always melt regardless of tank space */
+  /**
+   * Volatile data flag which makes a tool always melt regardless of tank space
+   */
   public static final Identifier FORCE_MELTING = TConstruct.getResource("force_melting");
-
-  public static final RecordLoadable<MeltingModule> LOADER = RecordLoadable.create(
-    LevelingInt.LOADABLE.requiredField("temperature", MeltingModule::temperature),
-    LevelingInt.LOADABLE.requiredField("nuggets_per_metal", MeltingModule::nuggetsPerMetal),
-    LevelingInt.LOADABLE.requiredField("shards_per_gem", MeltingModule::shardsPerGem),
-    ModifierCondition.TOOL_FIELD,
-    MeltingModule::new);
+  public static final RecordLoadable<MeltingModule> LOADER = RecordLoadable.create(LevelingInt.LOADABLE.requiredField("temperature", MeltingModule::temperature), LevelingInt.LOADABLE.requiredField("nuggets_per_metal", MeltingModule::nuggetsPerMetal), LevelingInt.LOADABLE.requiredField("shards_per_gem", MeltingModule::shardsPerGem), ModifierCondition.TOOL_FIELD, MeltingModule::new);
 
   @Override
   public RecordLoadable<MeltingModule> getLoader() {
@@ -74,13 +66,18 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
     return DEFAULT_HOOKS;
   }
 
-
   /* Melting container */
-  /** Last melting recipe used */
+  /**
+   * Last melting recipe used
+   */
   private static IMeltingRecipe lastRecipe = null;
-  /** Current item stack being processed */
+  /**
+   * Current item stack being processed
+   */
   private static ItemStack stack = ItemStack.EMPTY;
-  /** Current modifier level being processed */
+  /**
+   * Current modifier level being processed
+   */
   private static int level = 0;
 
   @Override
@@ -102,9 +99,7 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
     return this;
   }
 
-
   /* Melting logic */
-
   /**
    * Gets the fluid for the given item
    * @param stack  Item
@@ -147,7 +142,6 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
     if (current.getAmount() >= capacity) {
       return;
     }
-
     // allow tools to decide that we *must* melt the drops
     // for harvestable blocsk though, ignore that flag if the block was not effective (so we don't delete
     boolean forceMelt = tool.getVolatileData().getBoolean(FORCE_MELTING);
@@ -155,7 +149,6 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
       BlockState state = context.getParameter(LootContextParams.BLOCK_STATE);
       forceMelt = tool.getHook(ToolHooks.IS_EFFECTIVE).isToolEffective(tool, state);
     }
-
     // try melting each item dropped
     Level world = context.getLevel();
     Iterator<ItemStack> iterator = generatedLoot.iterator();
@@ -166,7 +159,6 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
       // fluid must match tank fluid
       if (!output.isEmpty() && (current.isEmpty() || FluidStack.isSameFluidSameComponents(current, output))) {
         int amount;
-
         // if forced to melt, melt everything regardless, fluid handler will ensure we don't overflow
         if (forceMelt) {
           amount = output.getAmount() * stack.getCount();
@@ -202,7 +194,9 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
     }
   }
 
-  /** Melts the target entity based on the damage dealt */
+  /**
+   * Melts the target entity based on the damage dealt
+   */
   private void meltTarget(IToolStackView tool, ModifierEntry modifier, @Nullable LivingEntity target, float damageDealt) {
     // must have done damage, and must be fully charged
     if (damageDealt > 0 && condition.matches(tool, modifier)) {
@@ -223,11 +217,10 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
           // recipe amount determines how much we get per hit, up to twice the recipe damage
           int fluidAmount;
           if (damageDealt < damagePerOutput * 2) {
-            fluidAmount = (int)(output.getAmount() * damageDealt / damagePerOutput);
+            fluidAmount = (int) (output.getAmount() * damageDealt / damagePerOutput);
           } else {
             fluidAmount = output.getAmount() * 2;
           }
-
           // fluid must match that which is stored in the tank
           if (fluid.isEmpty()) {
             output.setAmount(fluidAmount);
@@ -253,24 +246,49 @@ public record MeltingModule(LevelingInt temperature, LevelingInt nuggetsPerMetal
     meltTarget(tool, modifier, livingTarget, damageDealt);
   }
 
-
   /* Builder */
   public static Builder builder() {
     return new Builder();
   }
 
-  @Accessors(fluent = true)
-  @Setter
+
   public static class Builder extends ModuleBuilder.Stack<Builder> {
     private LevelingInt temperature = LevelingInt.flat(1000);
     private LevelingInt nuggetsPerMetal = LevelingInt.flat(9);
     private LevelingInt shardsPerGem = LevelingInt.flat(4);
 
-    private Builder() {}
+    private Builder() {
+    }
 
-    /** Builds the final module */
+    /**
+     * Builds the final module
+     */
     public MeltingModule build() {
       return new MeltingModule(temperature, nuggetsPerMetal, shardsPerGem, condition);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeltingModule.Builder temperature(final LevelingInt temperature) {
+      this.temperature = temperature;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeltingModule.Builder nuggetsPerMetal(final LevelingInt nuggetsPerMetal) {
+      this.nuggetsPerMetal = nuggetsPerMetal;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public MeltingModule.Builder shardsPerGem(final LevelingInt shardsPerGem) {
+      this.shardsPerGem = shardsPerGem;
+      return this;
     }
   }
 }

@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.library.recipe.fuel;
 
-import lombok.Getter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
@@ -17,28 +16,19 @@ import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.TankType;
-
 import java.util.List;
 
 /**
  * Recipe for a fuel for the melter or smeltery
  */
-@Getter
 public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
-  public static final RecordLoadable<MeltingFuel> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    FluidIngredient.LOADABLE.defaultField("fluid", FluidIngredient.EMPTY, r -> r.input),
-    IntLoadable.FROM_ONE.defaultField("duration", 0, MeltingFuel::getDuration),
-    IntLoadable.FROM_ONE.requiredField("temperature", MeltingFuel::getTemperature),
-    IntLoadable.FROM_ONE.requiredField("rate", MeltingFuel::getRate),
-    MeltingFuel::new).validate((fuel, error) -> {
-      // duration is optional (and ignored) for solid
-      if (fuel.input != FluidIngredient.EMPTY && fuel.duration == 0) {
-        throw error.create("Missing JSON field duration");
-      }
-      return fuel;
-    });
-
+  public static final RecordLoadable<MeltingFuel> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), FluidIngredient.LOADABLE.defaultField("fluid", FluidIngredient.EMPTY, r -> r.input), IntLoadable.FROM_ONE.defaultField("duration", 0, MeltingFuel::getDuration), IntLoadable.FROM_ONE.requiredField("temperature", MeltingFuel::getTemperature), IntLoadable.FROM_ONE.requiredField("rate", MeltingFuel::getRate), MeltingFuel::new).validate((fuel, error) -> {
+    // duration is optional (and ignored) for solid
+    if (fuel.input != FluidIngredient.EMPTY && fuel.duration == 0) {
+      throw error.create("Missing JSON field duration");
+    }
+    return fuel;
+  });
   private final Identifier id;
   private final FluidIngredient input;
   private final int duration;
@@ -56,7 +46,6 @@ public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
   }
 
   /* Recipe methods */
-
   @Override
   public boolean matches(IFluidContainer inv, Level worldIn) {
     return matches(inv.getFluid());
@@ -98,7 +87,6 @@ public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
   }
 
   /* Recipe type methods */
-
   @Override
   public RecipeType<? extends Recipe<IFluidContainer>> getType() {
     return TinkerRecipeTypes.FUEL.get();
@@ -111,5 +99,25 @@ public class MeltingFuel implements ICustomOutputRecipe<IFluidContainer> {
 
   public ItemStack getToastSymbol() {
     return new ItemStack(TinkerSmeltery.searedTank.get(TankType.FUEL_TANK));
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
+
+  public FluidIngredient getInput() {
+    return this.input;
+  }
+
+  public int getDuration() {
+    return this.duration;
+  }
+
+  public int getTemperature() {
+    return this.temperature;
+  }
+
+  public int getRate() {
+    return this.rate;
   }
 }

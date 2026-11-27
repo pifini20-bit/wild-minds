@@ -1,11 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.module;
 
 import static slimeknights.tconstruct.library.fluid.FluidActions.EXECUTE;
-
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -21,7 +16,6 @@ import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
 import slimeknights.tconstruct.library.recipe.fuel.MeltingFuelLookup;
-
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
@@ -29,48 +23,56 @@ import java.util.Objects;
 /**
  * Module handling fuel consumption for the melter and smeltery
  */
-@RequiredArgsConstructor
 public abstract class FuelModule implements ContainerData {
-  /** Parent TE */
+  /**
+   * Parent TE
+   */
   protected final MantleBlockEntity parent;
-
-  /** Last fuel recipe used */
+  /**
+   * Last fuel recipe used
+   */
   @Nullable
   private MeltingFuel lastRecipe;
-  /** Last fluid handler where fluid was extracted */
+  /**
+   * Last fluid handler where fluid was extracted
+   */
   @Nullable
   protected IFluidHandler fluidHandler;
-
-  /** Current amount of fluid in the TE */
-  @Getter
+  /**
+   * Current amount of fluid in the TE
+   */
   protected int fuel = 0;
-  /** Amount of fuel produced by the last source */
-  @Getter
+  /**
+   * Amount of fuel produced by the last source
+   */
   protected int fuelQuality = 0;
-  /** Temperature of the current fuel */
-  @Getter
+  /**
+   * Temperature of the current fuel
+   */
   protected int temperature = 0;
-  /** Amount to progress recipes by per time step */
-  @Getter
+  /**
+   * Amount to progress recipes by per time step
+   */
   protected int rate = 0;
-
 
   /*
    * Helpers
    */
-
-  /** Resets the cached fluid handler. */
+  /**
+   * Resets the cached fluid handler.
+   */
   protected void resetHandler(@Nullable Object source) {
     if (source == null || source == fluidHandler) {
       fluidHandler = null;
     }
   }
 
-  /** Gets a nonnull world instance from the parent */
+  /**
+   * Gets a nonnull world instance from the parent
+   */
   protected Level getLevel() {
     return Objects.requireNonNull(parent.getLevel(), "Parent tile entity has null world");
   }
-
 
   /**
    * Finds a recipe for the given fluid
@@ -116,7 +118,9 @@ public abstract class FuelModule implements ContainerData {
     return best;
   }
 
-  /** Liquid fuel whose cost fits in the tank. Solid fuel has no fluid input and is ignored here. */
+  /**
+   * Liquid fuel whose cost fits in the tank. Solid fuel has no fluid input and is ignored here.
+   */
   private static boolean acceptsFuel(MeltingFuel recipe, Fluid fluid, int available) {
     if (recipe.getInput() == FluidIngredient.EMPTY || !matchesFuel(recipe, fluid)) {
       return false;
@@ -125,7 +129,9 @@ public abstract class FuelModule implements ContainerData {
     return amount > 0 && available >= amount;
   }
 
-  /** Matches a fuel recipe by its ingredient, then by the fluid's registry id. */
+  /**
+   * Matches a fuel recipe by its ingredient, then by the fluid's registry id.
+   */
   private static boolean matchesFuel(MeltingFuel recipe, Fluid fluid) {
     if (recipe.matches(fluid)) {
       return true;
@@ -143,7 +149,6 @@ public abstract class FuelModule implements ContainerData {
   }
 
   /* Fuel attributes */
-
   /**
    * Checks if we have fuel
    * @return  True if we have fuel
@@ -161,9 +166,7 @@ public abstract class FuelModule implements ContainerData {
     parent.setChangedFast();
   }
 
-
   /* Fuel updating */
-
   /**
    * Trys to consume fuel from the given fluid handler
    * @param handler  Handler to consume fuel from
@@ -233,7 +236,6 @@ public abstract class FuelModule implements ContainerData {
     return nbt;
   }
 
-
   /* UI syncing */
   private static final int FUEL = 0;
   private static final int FUEL_QUALITY = 1;
@@ -248,10 +250,10 @@ public abstract class FuelModule implements ContainerData {
   @Override
   public int get(int index) {
     return switch (index) {
-      case FUEL         -> fuel;
+      case FUEL -> fuel;
       case FUEL_QUALITY -> fuelQuality;
-      case TEMPERATURE  -> temperature;
-      case RATE         -> rate;
+      case TEMPERATURE -> temperature;
+      case RATE -> rate;
       default -> 0;
     };
   }
@@ -281,25 +283,29 @@ public abstract class FuelModule implements ContainerData {
       return FuelInfo.EMPTY;
     }
     FluidStack fluid = handler.getFluidInTank(0);
-      int temperature = 0;
-      if (!fluid.isEmpty()) {
-        MeltingFuel fuel = findRecipe(fluid.getFluid());
-        if (fuel != null) {
-          temperature = fuel.getTemperature();
-        }
+    int temperature = 0;
+    if (!fluid.isEmpty()) {
+      MeltingFuel fuel = findRecipe(fluid.getFluid());
+      if (fuel != null) {
+        temperature = fuel.getTemperature();
       }
+    }
     return FuelInfo.of(fluid, handler.getTankCapacity(0), temperature);
   }
 
-  /** Data class to hold information about the current fuel */
-  @Getter
-  @AllArgsConstructor(access = AccessLevel.PRIVATE)
-  public static class FuelInfo {
-    /** Empty fuel instance */
-    public static final FuelInfo EMPTY = new FuelInfo(FluidStack.EMPTY, 0, 0, 0);
-    /** Item fuel instance, doesn't really matter what data we set as it will all be ignored */
-    public static final FuelInfo ITEM = new FuelInfo(FluidStack.EMPTY, 0, 0, 0);
 
+  /**
+   * Data class to hold information about the current fuel
+   */
+  public static class FuelInfo {
+    /**
+     * Empty fuel instance
+     */
+    public static final FuelInfo EMPTY = new FuelInfo(FluidStack.EMPTY, 0, 0, 0);
+    /**
+     * Item fuel instance, doesn't really matter what data we set as it will all be ignored
+     */
+    public static final FuelInfo ITEM = new FuelInfo(FluidStack.EMPTY, 0, 0, 0);
     private final FluidStack fluid;
     private int totalAmount;
     private int capacity;
@@ -336,9 +342,71 @@ public abstract class FuelModule implements ContainerData {
       return this == ITEM;
     }
 
-    /** Checks if this fuel info has no fluid */
+    /**
+     * Checks if this fuel info has no fluid
+     */
     public boolean isEmpty() {
       return fluid.isEmpty() || totalAmount == 0 || capacity == 0;
     }
+
+    public FluidStack getFluid() {
+      return this.fluid;
+    }
+
+    public int getTotalAmount() {
+      return this.totalAmount;
+    }
+
+    public int getCapacity() {
+      return this.capacity;
+    }
+
+    public int getTemperature() {
+      return this.temperature;
+    }
+
+    private FuelInfo(final FluidStack fluid, final int totalAmount, final int capacity, final int temperature) {
+      this.fluid = fluid;
+      this.totalAmount = totalAmount;
+      this.capacity = capacity;
+      this.temperature = temperature;
+    }
+  }
+
+  /**
+   * Creates a new {@code FuelModule} instance.
+   *
+   * @param parent Parent TE
+   */
+  public FuelModule(final MantleBlockEntity parent) {
+    this.parent = parent;
+  }
+
+  /**
+   * Current amount of fluid in the TE
+   */
+  public int getFuel() {
+    return this.fuel;
+  }
+
+  /**
+   * Amount of fuel produced by the last source
+   */
+  public int getFuelQuality() {
+    return this.fuelQuality;
+  }
+
+  /**
+   * Temperature of the current fuel
+   */
+  public int getTemperature() {
+    return this.temperature;
+  }
+
+  /**
+   * Amount to progress recipes by per time step
+   */
+  public int getRate() {
+    return this.rate;
   }
 }

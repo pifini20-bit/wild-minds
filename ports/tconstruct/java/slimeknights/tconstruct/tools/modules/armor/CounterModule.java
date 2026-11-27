@@ -2,9 +2,6 @@ package slimeknights.tconstruct.tools.modules.armor;
 
 import com.mojang.datafixers.util.Function5;
 import com.mojang.datafixers.util.Function7;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -33,10 +30,11 @@ import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.Util;
-
 import java.util.List;
 
-/** Helpers for counterattack modules */
+/**
+ * Helpers for counterattack modules
+ */
 public interface CounterModule extends ModifierModule, OnAttackedModifierHook, ConditionalModule<IToolStackView> {
   List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<CounterModule>defaultHooks(ModifierHooks.ON_ATTACKED);
 
@@ -45,29 +43,43 @@ public interface CounterModule extends ModifierModule, OnAttackedModifierHook, C
     return DEFAULT_HOOKS;
   }
 
-  /** Percentage chance this applies */
+  /**
+   * Percentage chance this applies
+   */
   LevelingValue chance();
 
-  /** Gets the flat amount to apply */
+  /**
+   * Gets the flat amount to apply
+   */
   LevelingValue constant();
 
-  /** Gets the random amount to apply */
+  /**
+   * Gets the random amount to apply
+   */
   LevelingValue random();
 
-  /** Checks how much durability is used by this interaction */
+  /**
+   * Checks how much durability is used by this interaction
+   */
   int durabilityUsage();
 
-  /** Condition on the defending entity */
+  /**
+   * Condition on the defending entity
+   */
   default IJsonPredicate<LivingEntity> defender() {
     return LivingEntityPredicate.ANY;
   }
 
-  /** Condition on the attacking entity */
+  /**
+   * Condition on the attacking entity
+   */
   default IJsonPredicate<LivingEntity> attacker() {
     return LivingEntityPredicate.ANY;
   }
 
-  /** Evaluates the random chance */
+  /**
+   * Evaluates the random chance
+   */
   default boolean checkChance(float level) {
     float chance = chance().compute(level);
     if (chance <= 0) {
@@ -79,7 +91,9 @@ public interface CounterModule extends ModifierModule, OnAttackedModifierHook, C
     return TConstruct.RANDOM.nextFloat() < chance;
   }
 
-  /** Checks if the target can be affected by this effect */
+  /**
+   * Checks if the target can be affected by this effect
+   */
   default boolean canApply(Entity target) {
     return true;
   }
@@ -107,7 +121,6 @@ public interface CounterModule extends ModifierModule, OnAttackedModifierHook, C
         float value = LevelingValue.applyRandom(level, constant(), random());
         if (value > 0) {
           applyEffect(tool, modifier, value, context, attacker, source, damageDealt);
-
           // damage the armor if requested
           int durabilityUsage = durabilityUsage();
           if (durabilityUsage > 0) {
@@ -124,14 +137,14 @@ public interface CounterModule extends ModifierModule, OnAttackedModifierHook, C
    */
   static boolean isBlocking(IToolStackView tool, EquipmentSlot slotType, LivingEntity holder) {
     // holder must be using an item with shield block in the same hand as the slot
-    return slotType.getType() == Type.HAND && holder.isUsingItem()
-      && Util.getSlotType(holder.getUsedItemHand()) == slotType
-      && ModifierUtil.canPerformAction(tool, ItemAbility.get("shield_block"))
-      // not sure whether its a modifier or a bow blocking, so we do end up creating a second tool stack to check use duration; luckily needs no modifier list parse
-      && holder.getItemBySlot(slotType).getUseDuration(holder) - holder.getUseItemRemainingTicks() >= 5;
+    return 
+    // not sure whether its a modifier or a bow blocking, so we do end up creating a second tool stack to check use duration; luckily needs no modifier list parse
+    slotType.getType() == Type.HAND && holder.isUsingItem() && Util.getSlotType(holder.getUsedItemHand()) == slotType && ModifierUtil.canPerformAction(tool, ItemAbility.get("shield_block")) && holder.getItemBySlot(slotType).getUseDuration(holder) - holder.getUseItemRemainingTicks() >= 5;
   }
 
-  /** Gets the scaled level of the modifier, doubling for shields that are blocking */
+  /**
+   * Gets the scaled level of the modifier, doubling for shields that are blocking
+   */
   static float getLevel(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slotType, LivingEntity defender) {
     float level = modifier.getEffectiveLevel();
     // if its a hand slot, we are blocking, and the hand
@@ -141,77 +154,126 @@ public interface CounterModule extends ModifierModule, OnAttackedModifierHook, C
     return level;
   }
 
-
   /* Loadable */
+  LoadableField<LevelingValue, CounterModule> CHANCE_FIELD = LevelingValue.LOADABLE.requiredField("chance", CounterModule::chance);
+  LoadableField<Integer, CounterModule> DURABILITY_FIELD = IntLoadable.FROM_ZERO.requiredField("durability_usage", CounterModule::durabilityUsage);
+  LoadableField<IJsonPredicate<LivingEntity>, CounterModule> DEFENDER_FIELD = LivingEntityPredicate.LOADER.defaultField("defender", CounterModule::defender);
+  LoadableField<IJsonPredicate<LivingEntity>, CounterModule> ATTACKER_FIELD = LivingEntityPredicate.LOADER.defaultField("attacker", CounterModule::attacker);
 
-  LoadableField<LevelingValue,CounterModule> CHANCE_FIELD = LevelingValue.LOADABLE.requiredField("chance", CounterModule::chance);
-  LoadableField<Integer,CounterModule> DURABILITY_FIELD = IntLoadable.FROM_ZERO.requiredField("durability_usage", CounterModule::durabilityUsage);
-  LoadableField<IJsonPredicate<LivingEntity>,CounterModule> DEFENDER_FIELD = LivingEntityPredicate.LOADER.defaultField("defender", CounterModule::defender);
-  LoadableField<IJsonPredicate<LivingEntity>,CounterModule> ATTACKER_FIELD = LivingEntityPredicate.LOADER.defaultField("attacker", CounterModule::attacker);
-
-  /** @deprecated use {@link #makeLoader(String, Function7)} */
+  /**
+   * @deprecated use {@link #makeLoader(String, Function7)}
+   */
   @Deprecated(forRemoval = true)
-  static <T extends CounterModule> RecordLoadable<T> makeLoader(String value, Function5<LevelingValue,LevelingValue,LevelingValue,Integer,ModifierCondition<IToolStackView>,T> constructor) {
-    return RecordLoadable.create(
-      CHANCE_FIELD,
-      LevelingValue.LOADABLE.defaultField("constant_" + value, LevelingValue.ZERO, CounterModule::constant),
-      LevelingValue.LOADABLE.defaultField("random_" + value, LevelingValue.ZERO, CounterModule::random),
-      DURABILITY_FIELD,
-      ModifierCondition.TOOL_FIELD,
-      constructor);
+  static <T extends CounterModule> RecordLoadable<T> makeLoader(String value, Function5<LevelingValue, LevelingValue, LevelingValue, Integer, ModifierCondition<IToolStackView>, T> constructor) {
+    return RecordLoadable.create(CHANCE_FIELD, LevelingValue.LOADABLE.defaultField("constant_" + value, LevelingValue.ZERO, CounterModule::constant), LevelingValue.LOADABLE.defaultField("random_" + value, LevelingValue.ZERO, CounterModule::random), DURABILITY_FIELD, ModifierCondition.TOOL_FIELD, constructor);
   }
 
-  /** Creates a loader with the standard parameter set */
-  static <T extends CounterModule> RecordLoadable<T> makeLoader(String value, Function7<LevelingValue,LevelingValue,LevelingValue,Integer,IJsonPredicate<LivingEntity>,IJsonPredicate<LivingEntity>,ModifierCondition<IToolStackView>,T> constructor) {
-    return RecordLoadable.create(
-      CHANCE_FIELD,
-      LevelingValue.LOADABLE.defaultField("constant_" + value, LevelingValue.ZERO, CounterModule::constant),
-      LevelingValue.LOADABLE.defaultField("random_" + value, LevelingValue.ZERO, CounterModule::random),
-      DURABILITY_FIELD, DEFENDER_FIELD, ATTACKER_FIELD,
-      ModifierCondition.TOOL_FIELD,
-      constructor);
+  /**
+   * Creates a loader with the standard parameter set
+   */
+  static <T extends CounterModule> RecordLoadable<T> makeLoader(String value, Function7<LevelingValue, LevelingValue, LevelingValue, Integer, IJsonPredicate<LivingEntity>, IJsonPredicate<LivingEntity>, ModifierCondition<IToolStackView>, T> constructor) {
+    return RecordLoadable.create(CHANCE_FIELD, LevelingValue.LOADABLE.defaultField("constant_" + value, LevelingValue.ZERO, CounterModule::constant), LevelingValue.LOADABLE.defaultField("random_" + value, LevelingValue.ZERO, CounterModule::random), DURABILITY_FIELD, DEFENDER_FIELD, ATTACKER_FIELD, ModifierCondition.TOOL_FIELD, constructor);
   }
-
 
   /* Builder */
-
-  /** Extendable builder logic */
-  @RequiredArgsConstructor
-  @Setter
-  @Accessors(fluent = true)
+  /**
+   * Extendable builder logic
+   */
   class Builder<T> extends ModuleBuilder.Stack<Builder<T>> {
-    private final Function7<LevelingValue,LevelingValue,LevelingValue,Integer,IJsonPredicate<LivingEntity>,IJsonPredicate<LivingEntity>,ModifierCondition<IToolStackView>,T> constructor;
-    private LevelingValue chance = LevelingValue.eachLevel(0.15f);
+    private final Function7<LevelingValue, LevelingValue, LevelingValue, Integer, IJsonPredicate<LivingEntity>, IJsonPredicate<LivingEntity>, ModifierCondition<IToolStackView>, T> constructor;
+    private LevelingValue chance = LevelingValue.eachLevel(0.15F);
     private LevelingValue constant = LevelingValue.ZERO;
     private LevelingValue random = LevelingValue.ZERO;
     private int durabilityUsage = 1;
     private IJsonPredicate<LivingEntity> defender = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> attacker = LivingEntityPredicate.ANY;
 
-    /** @deprecated use {@link #Builder(Function7)} */
+    /**
+     * @deprecated use {@link #Builder(Function7)}
+     */
     @Deprecated(forRemoval = true)
-    public Builder(Function5<LevelingValue,LevelingValue,LevelingValue,Integer,ModifierCondition<IToolStackView>,T> constructor) {
-      this((chance, constant, random, durability,defender, attacker, condition) -> constructor.apply(chance, constant, random, durability, condition));
+    public Builder(Function5<LevelingValue, LevelingValue, LevelingValue, Integer, ModifierCondition<IToolStackView>, T> constructor) {
+      this((chance, constant, random, durability, defender, attacker, condition) -> constructor.apply(chance, constant, random, durability, condition));
     }
 
-    /** Common case of leveling chance */
+    /**
+     * Common case of leveling chance
+     */
     public Builder<T> chanceLeveling(float value) {
       return chance(LevelingValue.eachLevel(value));
     }
 
-    /** Common case of a flat constant value */
+    /**
+     * Common case of a flat constant value
+     */
     public Builder<T> constantFlat(float value) {
       return constant(LevelingValue.flat(value));
     }
 
-    /** Common case of a flat random value */
+    /**
+     * Common case of a flat random value
+     */
     public Builder<T> randomFlat(float value) {
       return random(LevelingValue.flat(value));
     }
 
-    /** Builds the module */
+    /**
+     * Builds the module
+     */
     public T build() {
       return constructor.apply(chance, constant, random, durabilityUsage, defender, attacker, condition);
+    }
+
+    public Builder(final Function7<LevelingValue, LevelingValue, LevelingValue, Integer, IJsonPredicate<LivingEntity>, IJsonPredicate<LivingEntity>, ModifierCondition<IToolStackView>, T> constructor) {
+      this.constructor = constructor;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public CounterModule.Builder<T> chance(final LevelingValue chance) {
+      this.chance = chance;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public CounterModule.Builder<T> constant(final LevelingValue constant) {
+      this.constant = constant;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public CounterModule.Builder<T> random(final LevelingValue random) {
+      this.random = random;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public CounterModule.Builder<T> durabilityUsage(final int durabilityUsage) {
+      this.durabilityUsage = durabilityUsage;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public CounterModule.Builder<T> defender(final IJsonPredicate<LivingEntity> defender) {
+      this.defender = defender;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public CounterModule.Builder<T> attacker(final IJsonPredicate<LivingEntity> attacker) {
+      this.attacker = attacker;
+      return this;
     }
   }
 }

@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.tools.modules.combat;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -41,7 +39,6 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModDataNBT;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -55,17 +52,14 @@ import java.util.List;
  */
 public record LifestealModule(LevelingValue percent, LevelingInt durabilityUsage, IJsonPredicate<LivingEntity> attacker, IJsonPredicate<LivingEntity> target, IntRange modifierLevel) implements ModifierModule, MeleeHitModifierHook, MonsterMeleeHitModifierHook, ProjectileLaunchModifierHook, ProjectileHitModifierHook, TooltipModifierHook {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<LifestealModule>defaultHooks(ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_HIT, ModifierHooks.TOOLTIP);
-  public static final RecordLoadable<LifestealModule> LOADER = RecordLoadable.create(
-    LevelingValue.LOADABLE.requiredField("percentage", LifestealModule::percent),
-    LevelingInt.LOADABLE.requiredField("durability_usage", LifestealModule::durabilityUsage),
-    LivingEntityPredicate.LOADER.defaultField("attacker", LifestealModule::attacker),
-    LivingEntityPredicate.LOADER.defaultField("target", LifestealModule::target),
-    ModifierEntry.VALID_LEVEL.defaultField("modifier_level", LifestealModule::modifierLevel),
-    LifestealModule::new);
+  public static final RecordLoadable<LifestealModule> LOADER = RecordLoadable.create(LevelingValue.LOADABLE.requiredField("percentage", LifestealModule::percent), LevelingInt.LOADABLE.requiredField("durability_usage", LifestealModule::durabilityUsage), LivingEntityPredicate.LOADER.defaultField("attacker", LifestealModule::attacker), LivingEntityPredicate.LOADER.defaultField("target", LifestealModule::target), ModifierEntry.VALID_LEVEL.defaultField("modifier_level", LifestealModule::modifierLevel), LifestealModule::new);
 
-  /** @apiNote use {@link #builder()} */
+  /**
+   * @apiNote use {@link #builder()}
+   */
   @Internal
-  public LifestealModule {}
+  public LifestealModule {
+  }
 
   @Override
   public RecordLoadable<? extends ModifierModule> getLoader() {
@@ -87,7 +81,7 @@ public record LifestealModule(LevelingValue percent, LevelingInt durabilityUsage
       float percent = this.percent.compute(modifier.getEffectiveLevel());
       if (percent > 0) {
         attacker.heal(percent * damage);
-        attacker.level().playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), Sounds.NECROTIC_HEAL.getSound(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        attacker.level().playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), Sounds.NECROTIC_HEAL.getSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
         // take a bit of extra damage to heal
         int durability = durabilityUsage.compute(level);
         if (durability > 0) {
@@ -125,8 +119,7 @@ public record LifestealModule(LevelingValue percent, LevelingInt durabilityUsage
         float power = ProjectileWithPower.getDamage(projectile);
         if (power > 0) {
           attacker.heal(percent * Math.min(target.getHealth(), power));
-          attacker.level().playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), Sounds.NECROTIC_HEAL.getSound(), SoundSource.PLAYERS, 1.0f, 1.0f);
-
+          attacker.level().playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), Sounds.NECROTIC_HEAL.getSound(), SoundSource.PLAYERS, 1.0F, 1.0F);
           // damage fishing rod
           int durabilityUsage = this.durabilityUsage.compute(level);
           if (durabilityUsage > 0) {
@@ -149,26 +142,56 @@ public record LifestealModule(LevelingValue percent, LevelingInt durabilityUsage
     }
   }
 
-
   /* Builder */
-
   public static Builder builder() {
     return new Builder();
   }
 
-  @Setter
-  @Accessors(fluent = true)
+
   public static class Builder implements LevelingValue.Builder<LifestealModule> {
     private LevelingInt durabilityUsage = LevelingInt.eachLevel(1);
     private IJsonPredicate<LivingEntity> attacker = LivingEntityPredicate.ANY;
     private IJsonPredicate<LivingEntity> target = LivingEntityPredicate.ANY;
     private IntRange modifierLevel = ModifierEntry.VALID_LEVEL;
 
-    private Builder() {}
+    private Builder() {
+    }
 
     @Override
     public LifestealModule amount(float flat, float eachLevel) {
       return new LifestealModule(new LevelingValue(flat, eachLevel), durabilityUsage, attacker, target, modifierLevel);
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LifestealModule.Builder durabilityUsage(final LevelingInt durabilityUsage) {
+      this.durabilityUsage = durabilityUsage;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LifestealModule.Builder attacker(final IJsonPredicate<LivingEntity> attacker) {
+      this.attacker = attacker;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LifestealModule.Builder target(final IJsonPredicate<LivingEntity> target) {
+      this.target = target;
+      return this;
+    }
+
+    /**
+     * @return {@code this}.
+     */
+    public LifestealModule.Builder modifierLevel(final IntRange modifierLevel) {
+      this.modifierLevel = modifierLevel;
+      return this;
     }
   }
 }

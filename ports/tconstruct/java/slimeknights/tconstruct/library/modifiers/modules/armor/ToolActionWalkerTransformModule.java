@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.modifiers.modules.armor;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +31,6 @@ import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.utils.MutableUseOnContext;
 import slimeknights.tconstruct.library.utils.Util;
-
 import java.util.List;
 
 /**
@@ -45,16 +42,14 @@ import java.util.List;
  */
 public record ToolActionWalkerTransformModule(ItemAbility action, SoundEvent sound, LevelingValue radius, ModifierCondition<IToolStackView> condition) implements ModifierModule, ArmorWalkRadiusModule<MutableUseOnContext>, ToolActionModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ToolActionWalkerTransformModule>defaultHooks(ModifierHooks.BOOT_WALK, ModifierHooks.TOOL_ACTION);
-  public static final RecordLoadable<ToolActionWalkerTransformModule> LOADER = RecordLoadable.create(
-    Loadables.TOOL_ACTION.requiredField("tool_action", module -> module.action().name()),
-    Loadables.SOUND_EVENT.requiredField("sound", ToolActionWalkerTransformModule::sound),
-    LevelingValue.LOADABLE.requiredField("radius", ToolActionWalkerTransformModule::radius),
-    ModifierCondition.TOOL_FIELD,
-    (action, sound, radius, condition) -> new ToolActionWalkerTransformModule(ItemAbility.get(action), sound, radius, condition));
-  
-  /** @apiNote Internal constructor, use {@link #builder(ItemAbility, SoundEvent)} */
+  public static final RecordLoadable<ToolActionWalkerTransformModule> LOADER = RecordLoadable.create(Loadables.TOOL_ACTION.requiredField("tool_action", module -> module.action().name()), Loadables.SOUND_EVENT.requiredField("sound", ToolActionWalkerTransformModule::sound), LevelingValue.LOADABLE.requiredField("radius", ToolActionWalkerTransformModule::radius), ModifierCondition.TOOL_FIELD, (action, sound, radius, condition) -> new ToolActionWalkerTransformModule(ItemAbility.get(action), sound, radius, condition));
+
+  /**
+   * @apiNote Internal constructor, use {@link #builder(ItemAbility, SoundEvent)}
+   */
   @Internal
-  public ToolActionWalkerTransformModule {}
+  public ToolActionWalkerTransformModule {
+  }
 
   @Override
   public List<ModuleHook<?>> getDefaultHooks() {
@@ -106,16 +101,16 @@ public record ToolActionWalkerTransformModule(ItemAbility action, SoundEvent sou
   public RecordLoadable<ToolActionWalkerTransformModule> getLoader() {
     return LOADER;
   }
-  
 
   /* Builder */
-
-  /** Creates a builder instance */
+  /**
+   * Creates a builder instance
+   */
   public static Builder builder(ItemAbility action, SoundEvent sound) {
     return new Builder(action, sound);
   }
 
-  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+
   public static class Builder extends ModuleBuilder.Stack<Builder> implements LevelingValue.Builder<ToolActionWalkerTransformModule> {
     private final ItemAbility action;
     private final SoundEvent sound;
@@ -123,6 +118,11 @@ public record ToolActionWalkerTransformModule(ItemAbility action, SoundEvent sou
     @Override
     public ToolActionWalkerTransformModule amount(float flat, float eachLevel) {
       return new ToolActionWalkerTransformModule(action, sound, new LevelingValue(flat, eachLevel), condition);
+    }
+
+    private Builder(final ItemAbility action, final SoundEvent sound) {
+      this.action = action;
+      this.sound = sound;
     }
   }
 }

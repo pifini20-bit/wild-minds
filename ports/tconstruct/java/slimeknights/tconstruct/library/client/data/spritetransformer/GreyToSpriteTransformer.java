@@ -9,9 +9,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.mojang.blaze3d.platform.NativeImage;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
@@ -24,7 +21,6 @@ import slimeknights.tconstruct.library.client.data.util.AbstractSpriteReader;
 import slimeknights.tconstruct.library.client.data.util.DataGenSpriteReader;
 import slimeknights.tconstruct.library.client.data.util.ResourceManagerSpriteReader;
 import slimeknights.tconstruct.library.utils.Util;
-
 import javax.annotation.Nullable;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -37,31 +33,42 @@ import java.util.function.ToIntFunction;
 /**
  * Supports including sprites as "part of the palette"
  */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
   public static final Identifier NAME = TConstruct.getResource("grey_to_sprite");
   public static final Deserializer<GreyToSpriteTransformer> DESERIALIZER = new Deserializer<>((builder, json) -> builder.build());
-
-  /** Base folder for texture backgrounds */
+  /**
+   * Base folder for texture backgrounds
+   */
   private static final String TEXTURE_FOLDER = "textures";
-  /** Sprite reader instance, filled in by events */
+  /**
+   * Sprite reader instance, filled in by events
+   */
   @Nullable
   static AbstractSpriteReader READER = null;
-  /** List of all sprite mappings with cached data that need to be cleared */
+  /**
+   * List of all sprite mappings with cached data that need to be cleared
+   */
   private static final List<SpriteMapping> MAPPINGS_TO_CLEAR = new ArrayList<>();
-
-  /** List of sprites to try */
+  /**
+   * List of sprites to try
+   */
   private final List<SpriteMapping> sprites;
-
-  /** Cache of the sprites to use for each color value */
+  /**
+   * Cache of the sprites to use for each color value
+   */
   private final SpriteRange[] foundSpriteCache = new SpriteRange[256];
-
-  /** Constructor for search */
+  /**
+   * Constructor for search
+   */
   private static final Interpolate<SpriteMapping, SpriteRange> SPRITE_RANGE = (first, second, grey) -> new SpriteRange(first, second);
-  /** Gets the grey value of a color */
+  /**
+   * Gets the grey value of a color
+   */
   private static final ToIntFunction<SpriteMapping> GET_GREY = SpriteMapping::getGrey;
 
-  /** Gets the sprite for the given color */
+  /**
+   * Gets the sprite for the given color
+   */
   protected SpriteRange getSpriteRange(int grey) {
     if (foundSpriteCache[grey] == null) {
       foundSpriteCache[grey] = GreyToColorMapping.getNearestByGrey(sprites, GET_GREY, grey, SPRITE_RANGE);
@@ -74,7 +81,7 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
     // if fully transparent, just return fully transparent
     // we do not do 0 alpha RGB values to save effort
     if ((color >>> 24) == 0) {
-      return 0x00000000;
+      return 0;
     }
     int grey = GreyToColorMapping.getGrey(color);
     int newColor = getSpriteRange(grey).getColor(x, y, grey);
@@ -86,9 +93,7 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
     return getSpriteRange(216).getAverage(216);
   }
 
-
   /* Serializing */
-
   @Override
   public JsonObject serialize(JsonSerializationContext context) {
     JsonObject object = new JsonObject();
@@ -111,7 +116,10 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
     return object;
   }
 
-  /** Serializer for a recolor sprite transformer */
+
+  /**
+   * Serializer for a recolor sprite transformer
+   */
   protected record Deserializer<T extends GreyToSpriteTransformer>(BiFunction<GreyToSpriteTransformer.Builder, JsonObject, T> constructor) implements JsonDeserializer<T> {
     @Override
     public T deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
@@ -119,10 +127,10 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       JsonArray palette = GsonHelper.getAsJsonArray(object, "palette");
       GreyToSpriteTransformer.Builder paletteBuilder = GreyToSpriteTransformer.builder();
       for (int i = 0; i < palette.size(); i++) {
-        JsonObject palettePair = GsonHelper.convertToJsonObject(palette.get(i), "palette["+i+']');
+        JsonObject palettePair = GsonHelper.convertToJsonObject(palette.get(i), "palette[" + i + ']');
         int grey = GsonHelper.getAsInt(palettePair, "grey");
         if (i == 0 && grey != 0) {
-          paletteBuilder.addABGR(0, 0xFF000000);
+          paletteBuilder.addABGR(0, -16777216);
         }
         // get the proper type
         int color = ColorLoadable.ALPHA.getOrWhite(palettePair, "color");
@@ -136,25 +144,32 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
     }
   }
 
-
   /* Builder */
-
-  /** Creates a new grey to color builder */
+  /**
+   * Creates a new grey to color builder
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Creates a new grey to color builder starting with greyscale 0 as white */
+  /**
+   * Creates a new grey to color builder starting with greyscale 0 as white
+   */
   public static Builder builderFromBlack() {
-    return builder().addABGR(0, 0xFF000000);
+    return builder().addABGR(0, -16777216);
   }
 
-  /** Builder to create a palette of this type */
+
+  /**
+   * Builder to create a palette of this type
+   */
   public static class Builder {
     private final ImmutableList.Builder<SpriteMapping> builder = ImmutableList.builder();
     private int lastGrey = -1;
 
-    /** Validates the given grey value */
+    /**
+     * Validates the given grey value
+     */
     private void checkGrey(int grey) {
       if (grey < 0 || grey > 255) {
         throw new IllegalArgumentException("Invalid grey value, must be between 0 and 255, inclusive");
@@ -165,14 +180,18 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       lastGrey = grey;
     }
 
-    /** Adds a color to the palette in ABGR format */
+    /**
+     * Adds a color to the palette in ABGR format
+     */
     public Builder addABGR(int grey, int color) {
       checkGrey(grey);
       builder.add(new SpriteMapping(grey, Util.translateColorBGR(color), null));
       return this;
     }
 
-    /** Adds a color to the palette in ARGB format */
+    /**
+     * Adds a color to the palette in ARGB format
+     */
     @SuppressWarnings("UnusedReturnValue")
     public Builder addARGB(int grey, int color) {
       checkGrey(grey);
@@ -180,19 +199,25 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       return this;
     }
 
-    /** Adds a texture to the palette */
+    /**
+     * Adds a texture to the palette
+     */
     public Builder addTexture(int grey, Identifier texture, int tint) {
       checkGrey(grey);
       builder.add(new SpriteMapping(grey, tint, texture));
       return this;
     }
 
-    /** Adds a texture to the palette */
+    /**
+     * Adds a texture to the palette
+     */
     public Builder addTexture(int grey, Identifier texture) {
       return addTexture(grey, texture, -1);
     }
 
-    /** Builds a color mapping */
+    /**
+     * Builds a color mapping
+     */
     public GreyToSpriteTransformer build() {
       List<SpriteMapping> list = builder.build();
       if (list.size() < 2) {
@@ -201,7 +226,9 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       return new GreyToSpriteTransformer(list);
     }
 
-    /** Builds an animated transformer */
+    /**
+     * Builds an animated transformer
+     */
     public AnimatedGreyToSpriteTransformer animated(Identifier metaPath, int frames) {
       List<SpriteMapping> list = builder.build();
       if (list.size() < 2) {
@@ -211,15 +238,16 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
     }
   }
 
-
   /* Data classes */
-
-  /** Mapping from greyscale to color */
+  /**
+   * Mapping from greyscale to color
+   */
   static class SpriteMapping {
-    @Getter
     private final int grey;
     private final int color;
-    /** Path of the sprite relative to the textures folder */
+    /**
+     * Path of the sprite relative to the textures folder
+     */
     @Nullable
     private final Identifier path;
 
@@ -229,10 +257,14 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       this.path = path;
     }
 
-    /** Loaded image */
+    /**
+     * Loaded image
+     */
     private transient NativeImage image = null;
 
-    /** Gets the image for this mapping */
+    /**
+     * Gets the image for this mapping
+     */
     @Nullable
     private NativeImage getImage() {
       if (path != null && image == null) {
@@ -249,7 +281,9 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       return image;
     }
 
-    /** Gets the color for the given X, Y, and frame */
+    /**
+     * Gets the color for the given X, Y, and frame
+     */
     public int getColor(int x, int y, int frame) {
       if (path != null) {
         NativeImage image = getImage();
@@ -275,7 +309,9 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       return color;
     }
 
-    /** Gets the average color of this sprite in ARGB format, or the base color if no path */
+    /**
+     * Gets the average color of this sprite in ARGB format, or the base color if no path
+     */
     public int getAverage() {
       if (path != null) {
         NativeImage image = getImage();
@@ -287,9 +323,9 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
           for (int x = 0; x < image.getWidth(); x++) {
             for (int y = 0; y < image.getHeight(); y++) {
               int color = image.getPixel(x, y);
-              red   += (color >> 16) & 0xFF;
-              green += (color >> 8) & 0xFF;
-              blue  += color & 0xFF;
+              red += (color >> 16) & 255;
+              green += (color >> 8) & 255;
+              blue += color & 255;
               alpha += (color >>> 24);
             }
           }
@@ -305,13 +341,22 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       return color;
     }
 
-    /** Checks if these two mappings have the same values */
+    /**
+     * Checks if these two mappings have the same values
+     */
     public boolean isSame(SpriteMapping other) {
       return this == other || (this.color == other.color && Objects.equals(this.path, other.path));
     }
+
+    public int getGrey() {
+      return this.grey;
+    }
   }
 
-  /** Result from a sprite search for a given color */
+
+  /**
+   * Result from a sprite search for a given color
+   */
   protected record SpriteRange(@Nullable SpriteMapping before, @Nullable SpriteMapping after) {
     /**
      * Gets the color of this range
@@ -332,13 +377,12 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       if (after == null || before.isSame(after)) {
         return before.getColor(x, y, frame);
       }
-      return GreyToColorMapping.interpolateColors(
-        before.getColor(x, y, frame), before.getGrey(),
-        after.getColor(x, y, frame), after.getGrey(),
-        grey);
+      return GreyToColorMapping.interpolateColors(before.getColor(x, y, frame), before.getGrey(), after.getColor(x, y, frame), after.getGrey(), grey);
     }
 
-    /** Gets the average value for the given grey value */
+    /**
+     * Gets the average value for the given grey value
+     */
     public int getAverage(int grey) {
       if (before == null) {
         assert after != null;
@@ -347,20 +391,19 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
       if (after == null || before.isSame(after)) {
         return before.getAverage();
       }
-      return GreyToColorMapping.interpolateColors(
-        before.getAverage(), before.getGrey(),
-        after.getAverage(), after.getGrey(),
-        grey);
+      return GreyToColorMapping.interpolateColors(before.getAverage(), before.getGrey(), after.getAverage(), after.getGrey(), grey);
     }
   }
 
-
   /* Event listeners */
-
-  /** If true, the event listeners are registered */
+  /**
+   * If true, the event listeners are registered
+   */
   private static boolean init = false;
 
-  /** Registers this transformer where relevant */
+  /**
+   * Registers this transformer where relevant
+   */
   public static void init() {
     if (!init) {
       init = true;
@@ -370,7 +413,9 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
     }
   }
 
-  /** Called before generating to set up the reader */
+  /**
+   * Called before generating to set up the reader
+   */
   private static void textureCallback(@Nullable ResourceManager manager) {
     if (READER != null) {
       MAPPINGS_TO_CLEAR.forEach(mapping -> mapping.image = null);
@@ -381,5 +426,14 @@ public class GreyToSpriteTransformer implements IRecolorSpriteTransformer {
     if (manager != null) {
       READER = new DataGenSpriteReader(manager, TEXTURE_FOLDER);
     }
+  }
+
+  /**
+   * Creates a new {@code GreyToSpriteTransformer} instance.
+   *
+   * @param sprites List of sprites to try
+   */
+  protected GreyToSpriteTransformer(final List<SpriteMapping> sprites) {
+    this.sprites = sprites;
   }
 }

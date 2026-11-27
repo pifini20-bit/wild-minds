@@ -1,12 +1,9 @@
 package slimeknights.tconstruct.tables.recipe;
 
 import net.minecraft.core.RegistryAccess;
-
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -48,7 +45,6 @@ import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.tables.TinkerTables;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -57,38 +53,41 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-
+// Forge is dumb
 /**
  * Recipe to break a tool into tool parts.
  * TODO 1.21: move to {@link slimeknights.tconstruct.library.recipe.partbuilder.recycle}.
  */
-@SuppressWarnings("deprecation")  // Forge is dumb
-@RequiredArgsConstructor
+@SuppressWarnings("deprecation")
 public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<DisplayPartRecipe> {
-  /** Title for the screen */
+  /**
+   * Title for the screen
+   */
   private static final Component TOOL_RECYCLING = TConstruct.makeTranslation("recipe", "tool_recycling");
-  /** General instructions for recycling */
+  /**
+   * General instructions for recycling
+   */
   private static final List<Component> INSTRUCTIONS = Collections.singletonList(TConstruct.makeTranslation("recipe", "tool_recycling.info"));
-  /** Error for trying to recycle a tool that cannot be */
+  /**
+   * Error for trying to recycle a tool that cannot be
+   */
   public static final List<Component> NO_MODIFIERS = Collections.singletonList(TConstruct.makeTranslation("recipe", "tool_recycling.no_modifiers").withStyle(ChatFormatting.RED));
-  /** Default tool field */
+  /**
+   * Default tool field
+   */
   public static final SizedIngredient DEFAULT_TOOLS = SizedIngredient.fromTag(TinkerTags.Items.MULTIPART_TOOL);
-
-  /** Loader instance */
-  public static final RecordLoadable<PartBuilderToolRecycle> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
-    SizedIngredient.LOADABLE.defaultField("tools", DEFAULT_TOOLS, true, r -> r.toolRequirement),
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("pattern", r -> r.pattern),
-    TinkerLoadables.MATERIAL_ITEM.list(0).defaultField("parts", List.of(), r -> r.parts),
-    PartBuilderToolRecycle::new);
-
-  @Getter
+  /**
+   * Loader instance
+   */
+  public static final RecordLoadable<PartBuilderToolRecycle> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), SizedIngredient.LOADABLE.defaultField("tools", DEFAULT_TOOLS, true, r -> r.toolRequirement), IngredientLoadable.DISALLOW_EMPTY.requiredField("pattern", r -> r.pattern), TinkerLoadables.MATERIAL_ITEM.list(0).defaultField("parts", List.of(), r -> r.parts), PartBuilderToolRecycle::new);
   private final Identifier id;
   private final SizedIngredient toolRequirement;
   private final Ingredient pattern;
   private final List<IMaterialItem> parts;
 
-  /** @deprecated use {@link RecipeOutput} */
+  /**
+   * @deprecated use {@link RecipeOutput}
+   */
   @Deprecated(forRemoval = true)
   public PartBuilderToolRecycle(Identifier id, SizedIngredient toolRequirement, Ingredient pattern) {
     this(id, toolRequirement, pattern, List.of());
@@ -106,10 +105,7 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
     if (parts.isEmpty() && inv.getStack().getItem() instanceof IModifiable modifiable) {
       parts = ToolPartsHook.parts(modifiable.getToolDefinition());
     }
-    return parts.stream()
-      .map(part -> BuiltInRegistries.ITEM.getKey(part.asItem()))
-      .distinct()
-      .map(Pattern::new);
+    return parts.stream().map(part -> BuiltInRegistries.ITEM.getKey(part.asItem())).distinct().map(Pattern::new);
   }
 
   @Override
@@ -169,7 +165,6 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
   @Override
   public ItemStack getLeftover(IPartBuilderContainer inv, Pattern pattern) {
     ToolStack tool = ToolStack.from(inv.getStack());
-
     // if the tool is damaged, we only have a chance of a second tool part
     int damage = tool.getDamage();
     if (damage > 0) {
@@ -178,7 +173,6 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
         return ItemStack.EMPTY;
       }
     }
-
     // find our parts list, either set or override
     ToolDefinition definition = tool.getDefinition();
     List<? extends IMaterialItem> requirements = this.parts;
@@ -207,7 +201,9 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
     return parts.get(index).withMaterial(tool.getMaterial(indices.getInt(index)).getVariant());
   }
 
-  /** Enumerates the random extra-part alternatives without consuming gameplay RNG. */
+  /**
+   * Enumerates the random extra-part alternatives without consuming gameplay RNG.
+   */
   public List<ItemStack> getDisplayLeftovers(IPartBuilderContainer inv, Pattern pattern) {
     ToolStack tool = ToolStack.from(inv.getStack());
     List<? extends IMaterialItem> requirements = parts.isEmpty() ? ToolPartsHook.parts(tool.getDefinition()) : parts;
@@ -225,20 +221,20 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
     return results;
   }
 
-  /** Representative, valid tool stacks. Render-only materials cannot be used by real recycling recipes. */
+  /**
+   * Representative, valid tool stacks. Render-only materials cannot be used by real recycling recipes.
+   */
   public List<ItemStack> getDisplayTools() {
     return MaterialRecipeCache.getDisplayItems(toolRequirement.getIngredient()).stream().map(stack -> {
       if (!(stack.getItem() instanceof IModifiable modifiable)) return ItemStack.EMPTY;
       ToolDefinition definition = modifiable.getToolDefinition();
-      List<MaterialVariant> materials = ToolMaterialHook.stats(definition).stream()
-        .map(MaterialRegistry::firstWithStatType).map(MaterialVariant::of).toList();
+      List<MaterialVariant> materials = ToolMaterialHook.stats(definition).stream().map(MaterialRegistry::firstWithStatType).map(MaterialVariant::of).toList();
       if (materials.isEmpty() || materials.stream().anyMatch(material -> material.isUnknown())) return ItemStack.EMPTY;
       ToolStack tool = ToolStack.createTool(stack.getItem(), definition, new MaterialNBT(materials));
       ItemStack result = tool.updateStack(stack.copyWithCount(toolRequirement.getAmountNeeded()));
       return toolRequirement.test(result) ? result : ItemStack.EMPTY;
     }).filter(stack -> !stack.isEmpty()).toList();
   }
-
 
   @Override
   public RecipeSerializer<? extends Recipe<IPartBuilderContainer>> getSerializer() {
@@ -256,14 +252,17 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
     return ModifierUtil.hasUpgrades(inv.getStack()) ? NO_MODIFIERS : INSTRUCTIONS;
   }
 
-
   /* JEI */
   private List<DisplayPartRecipe> displayRecipes;
   private long displayRevision = -1;
 
-  private record PartIndex(IMaterialItem part, int index) {};
 
-  /** Helper handling both cases of making recipes */
+  private record PartIndex(IMaterialItem part, int index) {
+  }
+
+  /**
+   * Helper handling both cases of making recipes
+   */
   private Stream<DisplayPartRecipe> makeRecipes(List<? extends IMaterialItem> parts, List<ItemStack> patternItems, List<ItemStack> tool) {
     Collection<PartIndex> displayParts = IntStream.range(0, parts.size()).mapToObj(i -> new PartIndex(parts.get(i), i)).collect(Collectors.toMap(PartIndex::part, Function.identity(), (a, b) -> a)).values();
     return displayParts.stream().map(pi -> {
@@ -298,4 +297,14 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
     return displayRecipes;
   }
 
+  public PartBuilderToolRecycle(final Identifier id, final SizedIngredient toolRequirement, final Ingredient pattern, final List<IMaterialItem> parts) {
+    this.id = id;
+    this.toolRequirement = toolRequirement;
+    this.pattern = pattern;
+    this.parts = parts;
+  }
+
+  public Identifier getId() {
+    return this.id;
+  }
 }

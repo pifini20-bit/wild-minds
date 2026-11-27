@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.utils;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 import static slimeknights.tconstruct.library.utils.Orientation2D.Orientation1D.END;
 import static slimeknights.tconstruct.library.utils.Orientation2D.Orientation1D.MIDDLE;

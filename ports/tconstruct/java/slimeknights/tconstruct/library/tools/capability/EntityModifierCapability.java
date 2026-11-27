@@ -1,7 +1,5 @@
 package slimeknights.tconstruct.library.tools.capability;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -10,7 +8,6 @@ import com.wildminds.port.neoforged.neoforge.capabilities.EntityCapability;
 import com.wildminds.port.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,20 +15,32 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
-/** Capability to allow an entity to store modifiers, used on projectiles fired from modifiable items. */
+/**
+ * Capability to allow an entity to store modifiers, used on projectiles fired from modifiable items.
+ */
 public class EntityModifierCapability {
   public static final EntityModifiers EMPTY = new EntityModifiers() {
-    @Override public ModifierNBT getModifiers() { return ModifierNBT.EMPTY; }
-    @Override public void setModifiers(ModifierNBT nbt) {}
-    @Override public void addModifiers(ModifierNBT nbt) {}
+    @Override
+    public ModifierNBT getModifiers() {
+      return ModifierNBT.EMPTY;
+    }
+    @Override
+    public void setModifiers(ModifierNBT nbt) {
+    }
+    @Override
+    public void addModifiers(ModifierNBT nbt) {
+    }
   };
 
-  private EntityModifierCapability() {}
+  private EntityModifierCapability() {
+  }
 
   private static final List<Predicate<Entity>> ENTITY_PREDICATES = new ArrayList<>();
   private static final Identifier ID = TConstruct.getResource("modifiers");
   public static final EntityCapability<EntityModifiers, Void> CAPABILITY = EntityCapability.createVoid(ID, EntityModifiers.class);
-  /** NeoForge queries entity capabilities without caching the returned instance. */
+  /**
+   * NeoForge queries entity capabilities without caching the returned instance.
+   */
   private static final Map<Entity, Provider> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
   public static EntityModifiers getCapability(Entity entity) {
@@ -66,13 +75,23 @@ public class EntityModifierCapability {
     }
   }
 
+
   private static class Provider implements EntityModifiers {
-    @Getter @Setter
     private ModifierNBT modifiers = ModifierNBT.EMPTY;
+
+    public ModifierNBT getModifiers() {
+      return this.modifiers;
+    }
+
+    public void setModifiers(final ModifierNBT modifiers) {
+      this.modifiers = modifiers;
+    }
   }
+
 
   public interface EntityModifiers {
     ModifierNBT getModifiers();
+
     void setModifiers(ModifierNBT nbt);
 
     default void addModifiers(ModifierNBT nbt) {

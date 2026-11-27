@@ -1,6 +1,5 @@
 package slimeknights.tconstruct.smeltery.network;
 
-import lombok.AllArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,20 +11,15 @@ import slimeknights.mantle.network.packet.IThreadsafePacket;
 import slimeknights.mantle.util.BlockEntityHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Packet sent when the smeltery or foundry structure changes
  */
-@AllArgsConstructor
 public class StructureUpdatePacket implements IThreadsafePacket, CustomPacketPayload {
   public static final Type<StructureUpdatePacket> TYPE = new Type<>(TConstruct.getResource("structure_update"));
-  public static final StreamCodec<RegistryFriendlyByteBuf, StructureUpdatePacket> STREAM_CODEC = StreamCodec.of(
-    (buffer, packet) -> packet.encode(buffer),
-    StructureUpdatePacket::new);
-
+  public static final StreamCodec<RegistryFriendlyByteBuf, StructureUpdatePacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), StructureUpdatePacket::new);
   private final BlockPos pos;
   private final BlockPos minPos;
   private final BlockPos maxPos;
@@ -63,10 +57,17 @@ public class StructureUpdatePacket implements IThreadsafePacket, CustomPacketPay
     HandleClient.handle(this);
   }
 
+
   private static class HandleClient {
     private static void handle(StructureUpdatePacket packet) {
-      BlockEntityHelper.get(HeatingStructureBlockEntity.class, Minecraft.getInstance().level, packet.pos)
-                       .ifPresent(te -> te.setStructureSize(packet.minPos, packet.maxPos, packet.tanks));
+      BlockEntityHelper.get(HeatingStructureBlockEntity.class, Minecraft.getInstance().level, packet.pos).ifPresent(te -> te.setStructureSize(packet.minPos, packet.maxPos, packet.tanks));
     }
+  }
+
+  public StructureUpdatePacket(final BlockPos pos, final BlockPos minPos, final BlockPos maxPos, final List<BlockPos> tanks) {
+    this.pos = pos;
+    this.minPos = minPos;
+    this.maxPos = maxPos;
+    this.tanks = tanks;
   }
 }
