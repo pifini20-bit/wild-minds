@@ -72,4 +72,23 @@ public class TinkersTests {
       SmithingTests.check(helper, durability != null && durability > 0, "a pickaxe built from materials has durability (" + durability + ")");
       helper.succeed();
    }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 1200)
+   public void aTinkersMelterOverAHeaterMeltsIron(GameTestHelper helper) throws Exception {
+      if (!ported()) {
+         helper.succeed();
+         return;
+      }
+      checks("melterMeltsIron", helper);
+   }
+
+   /** Runs a check from src/gametest-tconstruct (compiled only with the port). */
+   static void checks(String name, GameTestHelper helper) throws Exception {
+      try {
+         Class.forName("com.wildminds.test.tconstruct.TinkersChecks").getMethod(name, GameTestHelper.class).invoke(null, helper);
+      } catch (java.lang.reflect.InvocationTargetException e) {
+         if (e.getCause() instanceof RuntimeException r) throw r;
+         throw e;
+      }
+   }
 }

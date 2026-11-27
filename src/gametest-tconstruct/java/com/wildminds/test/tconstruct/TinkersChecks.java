@@ -1,0 +1,40 @@
+package com.wildminds.test.tconstruct;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import slimeknights.tconstruct.fluids.TinkerFluids;
+import slimeknights.tconstruct.smeltery.TinkerSmeltery;
+import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
+
+/**
+ * Game test checks that use the Tinkers' Construct port's classes directly. Compiled only with -Ptconstruct
+ * (src/gametest-tconstruct), and called from {@code TinkersTests} by reflection so the default build needs none of it.
+ */
+public final class TinkersChecks {
+    /** A melter over a heater burning coal melts an iron ingot into molten iron. */
+    public static void melterMeltsIron(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos heaterPos = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos melterPos = heaterPos.above();
+        level.setBlock(heaterPos, TinkerSmeltery.searedHeater.get().defaultBlockState(), 3);
+        level.setBlock(melterPos, TinkerSmeltery.searedMelter.get().defaultBlockState(), 3);
+        HeaterBlockEntity heater = (HeaterBlockEntity) level.getBlockEntity(heaterPos);
+        MelterBlockEntity melter = (MelterBlockEntity) level.getBlockEntity(melterPos);
+        helper.assertTrue(heater != null && melter != null, "the heater and melter have their block entities");
+        ItemStack leftCoal = heater.getItemCapability().insertItem(0, new ItemStack(Items.COAL, 8), false);
+        helper.assertTrue(leftCoal.isEmpty(), "the heater takes coal");
+        ItemStack leftIron = melter.getItemHandler().insertItem(0, new ItemStack(Items.IRON_INGOT), false);
+        helper.assertTrue(leftIron.isEmpty(), "the melter takes an iron ingot");
+        helper.succeedWhen(() -> {
+            var fluid = melter.getFluidHandler(null).getFluidInTank(0);
+            helper.assertTrue(!fluid.isEmpty() && fluid.getFluid().isSame(TinkerFluids.moltenIron.get()) && fluid.getAmount() > 0,
+                    "the melter holds molten iron (has " + fluid.getAmount() + " " + fluid.getFluid() + ")");
+        });
+    }
+
+    private TinkersChecks() {}
+}

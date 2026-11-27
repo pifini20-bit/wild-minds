@@ -166,6 +166,13 @@ processResources {
 	}
 }
 
+// with -Ptconstruct the game tests also get src/gametest-tconstruct (checks using the Tinkers' port's classes)
+if (project.hasProperty('tconstruct')) {
+	afterEvaluate {
+		sourceSets.gametest.java.srcDir 'src/gametest-tconstruct/java'
+	}
+}
+
 // Some client tests only, by class name: ./gradlew runClientGameTest -Ponly=BubbleClientTest
 if (project.hasProperty("only")) {
 	afterEvaluate {
