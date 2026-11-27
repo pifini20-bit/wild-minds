@@ -160,7 +160,7 @@ Wild Minds 2.1.0 (`release/wildminds-2.1.0.jar`).
   - A house site was found from the world's highest block, so a village under a cliff, an overhang or a big town's upper level found no room. It now looks for the ground near the bell's own height.
   - A house was abandoned forever if its bell was gone; it's now let go.
   - Grown children jumped straight to journeyman, and novices rose instantly beside a master, outside the game's own level-up.
-- **Tests**: 63 server game tests (three new, two reworked) and eight client tests (one new: a baker's rise, the ledger, a house built for newlyweds with helpers, a settlement growing into a town). The full server suite passed eight runs in a row and again in the release build.
+- **Tests**: 63 server game tests (three new, two reworked) and eight client tests (one new: a baker's rise, the ledger, a house built for newlyweds with helpers, a settlement growing into a town). The full server suite passed eight runs in a row; after the last fixes, six of seven more runs passed, as did the release build. The one failure was a timeout in the chat-order test, which now reports what its smith was doing. One further run stalled in the test harness before 23 tests had started, so no test ran or failed.
   - The test world is kept between runs, so it forgets old projects at start.
   - Only bells the growth tests name vote on their own.
   - The growth arenas are walled and placed out of reach of other tests.
