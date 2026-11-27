@@ -128,12 +128,8 @@ public class EventBus implements IEventExceptionHandler, IEventBus {
             ++foundMethods;
         }
 
-        if (foundMethods == 0) {
-            throw new IllegalArgumentException("""
-                    %s has no @SubscribeEvent methods, but register was called anyway.
-                    The event bus only recognizes listener methods that have the @SubscribeEvent annotation.
-                    """.formatted(clazz));
-        }
+        // Wild Minds: no exception for listener classes without @SubscribeEvent methods (the port removed the datagen
+        // listeners some of them only had)
     }
 
     private static void checkSupertypes(Class<?> registeredType, Class<?> type) {

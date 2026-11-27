@@ -62,6 +62,7 @@ import org.jspecify.annotations.Nullable;
  * Class for various common (i.e. client and server-side) hooks.
  */
 public class CommonHooks {
+    private static final Set<Class<?>> checkedComponentClasses = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static final Logger LOGGER = LogManager.getLogger();
 
@@ -270,7 +271,6 @@ public class CommonHooks {
         }
     }
 
-    private static final Set<Class<?>> checkedComponentClasses = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static boolean overridesEqualsAndHashCode(Class<?> clazz) {
         try {

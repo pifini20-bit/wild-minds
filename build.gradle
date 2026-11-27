@@ -79,8 +79,12 @@ sourceSets {
 			// hand-edited copy
 			def modJsonDir = file("${buildDir}/generated/tconstruct-modjson")
 			def modJson = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json'))
+			// written as is (no template expansion: injected class names contain '$')
+			modJson.version = project.version
 			modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
 			modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json']
+			// the ported NeoForge mods load right after Wild Minds' own initializer
+			modJson.entrypoints.main = modJson.entrypoints.main + ['com.wildminds.port.neoforged.Bootstrap']
 			modJsonDir.mkdirs()
 			new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
 			// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
@@ -149,7 +153,9 @@ processResources {
 	inputs.property "version", version
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		if (!project.hasProperty('tconstruct')) {
+			expand "version": version
+		}
 	}
 	// the NeoForge ports' data writes custom ingredients with NeoForge's type key; Fabric's ingredient codec reads
 	// fabric:type (the shim registers each NeoForge ingredient type as a Fabric serializer under the same id)

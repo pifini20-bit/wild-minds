@@ -23,12 +23,12 @@ public abstract class BlockEntityMixin implements IBlockEntityExtension {
         return neoport$persistentData;
     }
 
-    @Inject(method = {"saveWithoutMetadata", "saveCustomOnly"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/BlockEntity;saveAdditional(Lnet/minecraft/world/level/storage/ValueOutput;)V", shift = At.Shift.AFTER))
+    @Inject(method = {"saveWithoutMetadata(Lnet/minecraft/world/level/storage/ValueOutput;)V", "saveCustomOnly(Lnet/minecraft/world/level/storage/ValueOutput;)V"}, at = @At("TAIL"))
     private void neoport$savePersistent(ValueOutput output, CallbackInfo ci) {
         if (neoport$persistentData != null && !neoport$persistentData.isEmpty()) output.store("NeoForgeData", CompoundTag.CODEC, neoport$persistentData);
     }
 
-    @Inject(method = {"loadWithComponents", "loadCustomOnly"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/BlockEntity;loadAdditional(Lnet/minecraft/world/level/storage/ValueInput;)V", shift = At.Shift.AFTER))
+    @Inject(method = {"loadWithComponents(Lnet/minecraft/world/level/storage/ValueInput;)V", "loadCustomOnly(Lnet/minecraft/world/level/storage/ValueInput;)V"}, at = @At("TAIL"))
     private void neoport$loadPersistent(ValueInput input, CallbackInfo ci) {
         input.read("NeoForgeData", CompoundTag.CODEC).ifPresent(tag -> neoport$persistentData = tag);
     }

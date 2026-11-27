@@ -96,9 +96,16 @@ public abstract class DataPackRegistryEvent extends Event implements IModBusEven
             this.registryDataList.add(new DataPackRegistryData<>(new RegistryDataLoader.RegistryData<>(registryKey, codec, RegistryValidator.none()), networkCodec));
         }
 
-        void process() {
-            for (DataPackRegistryData<?> registryData : this.registryDataList) {
-                DataPackRegistriesHooks.addRegistryCodec(registryData);
+        /** Hands the collected registries to Fabric's dynamic registry API (synced when a network codec was given). */
+        @SuppressWarnings({ "unchecked", "rawtypes" })
+        public void process() {
+            for (DataPackRegistryData<?> data : this.registryDataList) {
+                var loader = data.loaderData();
+                if (data.networkCodec() != null) {
+                    net.fabricmc.fabric.api.event.registry.DynamicRegistries.registerSynced((ResourceKey) loader.key(), (com.mojang.serialization.Codec) loader.elementCodec(), (com.mojang.serialization.Codec) data.networkCodec());
+                } else {
+                    net.fabricmc.fabric.api.event.registry.DynamicRegistries.register((ResourceKey) loader.key(), (com.mojang.serialization.Codec) loader.elementCodec());
+                }
             }
         }
     }
