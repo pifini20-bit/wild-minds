@@ -118,6 +118,14 @@ public final class Config {
       public boolean mishaps = true;
       /** A player who crouches and uses the block a villager is working at lends a hand: the work goes quicker and better. */
       public boolean helping = true;
+      /**
+       * Villagers get better at their trade by working at it (each thing made, each haul, each house built), not only by
+       * trading: new work teaches more than the same again, a master beside them more still. They rise the game's own way,
+       * at most a level a day by their own work. Between jobs they now and then work a practice piece.
+       */
+      public boolean practice = true;
+      /** How fast they learn by their own work (1 as made: a novice in a day or so, a master in weeks). */
+      public double learning = 1.0;
    }
 
    /**

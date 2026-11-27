@@ -264,6 +264,7 @@ public final class Smithy {
       String what = new ItemStack(block).getHoverName().getString().toLowerCase(java.util.Locale.ROOT);
       Speech.force(v, Net.SPEECH, Component.literal(Workshop.ChatLines.pick(v.getRandom(), "There! A proper " + what + " at last.",
          "That's better. Now we'll see some real work.", "Done. Every workshop needs " + Products.article(what) + " " + what + ".")), 70, 0);
+      Practice.did(level, v, "station:" + st.name().toLowerCase(java.util.Locale.ROOT), 2.0F, null);
       Steps.forget(v);
       stop(v, w);
       // (anything more it lacks: looked for again straight away)

@@ -43,6 +43,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.net.Net.register();
       com.wildminds.job.Counter.register();
       com.wildminds.job.Apprentices.init();
+      com.wildminds.job.Practice.init();
       com.wildminds.villager.Families.init();
       com.wildminds.village.Realm.init();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -76,6 +77,7 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Workshop::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Counter::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Apprentices::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Practice::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Market::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Families::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Meals::tick);

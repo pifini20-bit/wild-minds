@@ -160,7 +160,7 @@ public final class Requests {
    }
 
    /** How many of what it asks for {@code stack} is, each (a log four wood, a plank one); 0 if it is not that at all. */
-   static int units(Supplies.Supply s, ItemStack stack) {
+   public static int units(Supplies.Supply s, ItemStack stack) {
       return switch (s) {
          case WOOD -> stack.is(ItemTags.LOGS) ? 4 : stack.is(ItemTags.PLANKS) ? 1 : 0;
          case IRON -> stack.is(Items.IRON_INGOT) || stack.is(Items.RAW_IRON) ? 1 : 0;

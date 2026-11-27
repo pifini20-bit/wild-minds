@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wildminds.Config;
 import com.wildminds.fauna.Seeds;
+import com.wildminds.job.Products;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -84,18 +85,144 @@ public final class Realm {
    }
 
    /** A settlement: its id, its bell (the first found), name, kingdom, and the day it was found. */
-   public record Settlement(UUID id, BlockPos bell, String name, String kingdom, long founded) {
+   public record Settlement(UUID id, BlockPos bell, String name, String kingdom, long founded, String rank) {
       static final Codec<Settlement> CODEC = RecordCodecBuilder.create(i -> i.group(
          UUIDUtil.CODEC.fieldOf("id").forGetter(Settlement::id),
          BlockPos.CODEC.fieldOf("bell").forGetter(Settlement::bell),
          Codec.STRING.fieldOf("name").forGetter(Settlement::name),
          Codec.STRING.fieldOf("kingdom").forGetter(Settlement::kingdom),
-         Codec.LONG.optionalFieldOf("founded", 0L).forGetter(Settlement::founded)
+         Codec.LONG.optionalFieldOf("founded", 0L).forGetter(Settlement::founded),
+         Codec.STRING.optionalFieldOf("rank", "").forGetter(Settlement::rank)
       ).apply(i, Settlement::new));
 
       public Kingdom realm() {
          return Kingdom.of(this.kingdom);
       }
+
+      /** How big it is: "hamlet", "village", "town" or "city" (a village, till it has been counted). */
+      public String size() {
+         return this.rank.isEmpty() ? "village" : this.rank;
+      }
+
+      Settlement withRank(String r) {
+         return new Settlement(this.id, this.bell, this.name, this.kingdom, this.founded, r);
+      }
+   }
+
+   /** How big a settlement is, by how many live there (children too): a hamlet, a village (6), a town (15), a city (30). */
+   static final String[] RANKS = {"hamlet", "village", "town", "city"};
+   static final int[] FROM = {0, 6, 15, 30};
+
+   /**
+    * The size of a settlement of {@code people} that was {@code was}: grown as soon as it reaches the next size; shrunk
+    * only once it has two fewer than its own (so a death or a newcomer at the edge does not toss it back and forth).
+    */
+   public static String rankFor(int people, String was) {
+      int now = 0;
+      for (int i = 0; i < FROM.length; i++) {
+         if (people >= FROM[i]) {
+            now = i;
+         }
+      }
+
+      int before = java.util.Arrays.asList(RANKS).indexOf(was);
+      if (before > now && people >= FROM[before] - 2) {
+         return was;
+      }
+
+      return RANKS[now];
+   }
+
+   /** How many live in {@code s}: those who meet at its bells (or, with no meeting place, live about its bell). */
+   public static int people(ServerLevel level, Settlement s) {
+      BlockPos bell = s.bell();
+      int n = 0;
+      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(SAME, 32.0, SAME), Villager::isAlive)) {
+         BlockPos meet = v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).filter(g -> g.dimension() == level.dimension()).map(GlobalPos::pos)
+            .orElse(null);
+         if (meet != null ? at(level, meet) != null && at(level, meet).id().equals(s.id())
+            : Math.abs(v.getX() - bell.getX()) <= 24.0 && Math.abs(v.getZ() - bell.getZ()) <= 24.0 && Math.abs(v.getY() - bell.getY()) <= 4.0) {
+            n++;
+         }
+      }
+
+      return n;
+   }
+
+   /** Each loaded settlement counted: its size now; one grown is told of (the bell rung, its people cheering). */
+   public static void grow(ServerLevel level) {
+      List<Settlement> all = new ArrayList<>(settlements(level));
+      boolean changed = false;
+      for (int i = 0; i < all.size(); i++) {
+         Settlement s = all.get(i);
+         if (!live(level, s.bell())) {
+            continue;
+         }
+
+         String r = rankFor(people(level, s), s.rank());
+         if (r.equals(s.rank())) {
+            continue;
+         }
+
+         boolean grew = !s.rank().isEmpty() && java.util.Arrays.asList(RANKS).indexOf(r) > java.util.Arrays.asList(RANKS).indexOf(s.rank());
+         all.set(i, s.withRank(r));
+         changed = true;
+         if (grew) {
+            grew(level, all.get(i));
+         }
+      }
+
+      if (changed) {
+         save(level, all, saved(level).courts());
+      }
+   }
+
+   /**
+    * Whether the settlement about {@code bell} is all there just now: its villagers loaded and about, not only its blocks
+    * (a player gone some way off leaves the blocks loaded a while after the villagers are put away; counted then, a town
+    * would seem empty).
+    */
+   public static boolean live(ServerLevel level, BlockPos bell) {
+      for (int dx = -1; dx <= 1; dx++) {
+         for (int dz = -1; dz <= 1; dz++) {
+            if (!level.isPositionEntityTicking(bell.offset(dx * 16, 0, dz * 16))) {
+               return false;
+            }
+         }
+      }
+
+      return true;
+   }
+
+   /** Settlements that have grown (tests): by id, into what. */
+   public static final Map<UUID, String> GREW = new HashMap<>();
+
+   /** {@code s} has grown: everyone near is told, the bell rings, and its people cheer. */
+   static void grew(ServerLevel level, Settlement s) {
+      GREW.put(s.id(), s.rank());
+      Component news = Component.literal(s.name() + " has grown into " + Products.article(s.rank()) + " " + s.rank() + "!").withStyle(s.realm().colour);
+      for (ServerPlayer p : level.players()) {
+         if (p.blockPosition().closerThan(s.bell(), 128.0)) {
+            p.sendSystemMessage(news);
+         }
+      }
+
+      level.playSound(null, s.bell(), net.minecraft.sounds.SoundEvents.BELL_BLOCK, net.minecraft.sounds.SoundSource.BLOCKS, 2.0F, 1.0F);
+      level.sendParticles(net.minecraft.core.particles.ParticleTypes.FIREWORK, s.bell().getX() + 0.5, s.bell().getY() + 2.0, s.bell().getZ() + 0.5, 30, 1.0,
+         1.0, 1.0, 0.1);
+      int cheered = 0;
+      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(s.bell()).inflate(16.0, 4.0, 16.0), v -> v.isAlive()
+         && !v.isSleeping())) {
+         com.wildminds.net.Speech.say(v, com.wildminds.net.Net.SPEECH, Component.literal(pick(v.getRandom(), "We're " + Products.article(s.rank()) + " "
+            + s.rank() + " now!", "Who'd have thought it? " + cap(Products.article(s.rank())) + " " + s.rank() + "!", "Hooray for " + s.name() + "!")), 70);
+         if (++cheered >= 3) {
+            break;
+         }
+      }
+   }
+
+   static String cap(String s) {
+      return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
    }
 
    /** As saved with the world: its settlements, and each kingdom's court. */
@@ -185,7 +312,7 @@ public final class Realm {
       }
 
       Kingdom k = kingdom(level, bell);
-      Settlement s = new Settlement(UUID.randomUUID(), bell.immutable(), name(level, k, bell), k.key, level.getOverworldClockTime() / 24000L);
+      Settlement s = new Settlement(UUID.randomUUID(), bell.immutable(), name(level, k, bell), k.key, level.getOverworldClockTime() / 24000L, "");
       List<Settlement> all = new ArrayList<>(settlements(level));
       all.add(s);
       save(level, all, saved(level).courts());
@@ -247,6 +374,8 @@ public final class Realm {
                v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).filter(g -> g.dimension() == level.dimension())
                   .ifPresent(g -> found(level, g.pos()));
             }
+
+            grow(level);
          }
 
          if (t % 20 == 0) {
@@ -281,8 +410,8 @@ public final class Realm {
       String knight = Crown.knighted(level, k, p) ? "Welcome home, Ser " + p.getName().getString() + " · " : "";
       p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 15));
       p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(s.name()).withStyle(k.colour)));
-      p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(knight + (capital ? "Capital of " : "") + k.full()
-         .replaceFirst("^the", capital ? "" : "The").strip()).withStyle(ChatFormatting.GRAY)));
+      p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(knight + (capital ? "Capital of " + k.full()
+         : cap(Products.article(s.size())) + " " + s.size() + " of " + k.full())).withStyle(ChatFormatting.GRAY)));
    }
 
    /** The settlement {@code p} was last seen coming into, or null. */
@@ -309,7 +438,7 @@ public final class Realm {
          }
 
          return pick(r, "This is " + s.name() + ", in " + s.realm().full() + ".", s.name() + "! " + (Crown.isCapital(level, s) ? "The capital of "
-            + s.realm().said + ", no less." : "A village of " + s.realm().said + "."), "You're in " + s.name() + ". Welcome!");
+            + s.realm().said + ", no less." : cap(Products.article(s.size())) + " " + s.size() + " of " + s.realm().said + "."), "You're in " + s.name() + ". Welcome!");
       }
 
       if (has(padded, "which kingdom", "what kingdom", "whose land", "what realm", "which realm", "what country")) {
@@ -326,7 +455,8 @@ public final class Realm {
          return "";
       }
 
-      return "You live in " + s.name() + (Crown.isCapital(level, s) ? ", the capital of " : ", a village of ") + s.realm().full() + ". "
+      return "You live in " + s.name() + (Crown.isCapital(level, s) ? ", the capital of " : ", " + Products.article(s.size()) + " " + s.size() + " of ")
+         + s.realm().full() + ". "
          + Crown.persona(level, s.realm(), v) + "\n";
    }
 
@@ -337,8 +467,8 @@ public final class Realm {
          return "";
       }
 
-      return s.name() + ", " + s.realm().full().replaceFirst("^the ", "") + (Crown.isCapital(level, s) ? " (capital" + Crown.sovereignSaid(level,
-         s.realm()) + ")" : "");
+      return s.name() + ", " + Products.article(s.size()) + " " + s.size() + " of " + s.realm().full().replaceFirst("^the ", "") + (Crown.isCapital(level, s)
+         ? " (capital" + Crown.sovereignSaid(level, s.realm()) + ")" : "");
    }
 
    /** /wildminds kingdoms: each kingdom, its settlements, capital, court and knights. */
@@ -354,7 +484,7 @@ public final class Realm {
          List<String> names = new ArrayList<>();
          for (Settlement s : all) {
             if (s.realm() == k) {
-               names.add(s.name() + (Crown.isCapital(level, s) ? " (capital)" : ""));
+               names.add(s.name() + " (" + (Crown.isCapital(level, s) ? "capital, " : "") + s.size() + ")");
             }
          }
 

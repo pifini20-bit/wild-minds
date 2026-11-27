@@ -129,3 +129,39 @@ Wild Minds 2.0.0 (`release/wildminds-2.0.0.jar`). The two MCA mods are Forge 1.2
   - the lumberjack test: its wood went to a smith in another test.
   Only the crown's own tests may crown anyone in the test world, so another test's bell can't hold a coronation that calls workers away. The full server suite then passed ten runs in a row, and again in the release build.
 - Tests: 60 server game tests (two new) and seven client tests (one new: arriving in a settlement, a coronation, a knighthood asked in real chat, and the kingdoms list).
+
+## 2.1.0
+
+**Asked:** "make the self pr0gression more natural" / "no i mean the villages as well"
+
+Wild Minds 2.1.0 (`release/wildminds-2.1.0.jar`).
+
+- **Villagers learn by doing** (`job/Practice`). All their work teaches them, not only trading with players:
+  - What teaches: things made, hauls, trees, veins, stations and houses.
+  - How much: more for new work and harder work, more for well-made pieces (a little for botched ones), half as much again beside a better hand, and by each villager's own knack.
+  - Pace: slower the higher they go (a novice in a day or so, a master in weeks).
+  - They rise the game's own way (new trades and the glow), at most a level a day by their own work, and say so; a neighbour is glad, and nearby players see it in chat.
+  - Practice pieces between jobs, put aside for any order.
+  - Market sales count as trades.
+  - Learning from a better hand now goes past apprentice. A grown child's head start comes the game's own way: apprentice at once, journeyman the next day if it watched long enough.
+  - The ledger and the language model know how each is getting on. Settings `jobs.practice`, `jobs.learning`.
+- **Villages grow for their own reasons**:
+  - Why they build: newlyweds without a home, work going begging, or someone without a bed. Never while hungry, grieving or raided.
+  - Votes: each voter gives its own reasons.
+  - Materials: real wood and stone, brought by the lumberjack and miner, fetched by the builder, or handed over by a player in chat.
+  - Building: by day only, with neighbours at leisure lending a hand (faster).
+  - A second bed for a couple; the beds are kept for whom the house is for.
+  - Moving in: newlyweds or the bedless move in; for work, a traveller comes from another settlement of the kingdom and takes a bed.
+  - `/wildminds village` says who each house is for.
+- **Settlements grow** from hamlet to village (6), town (15) and city (30), shrinking only two short. Growth is announced with the bell, fireworks and cheering, and shown in the arrival title, chat, the ledger and `/wildminds kingdoms`.
+- **Fixed** (found while testing):
+  - A house could be built over villagers standing in it, suffocating them. Builders and helpers now work from outside the walls, anyone in the way of a block is moved out first, and a player in the way is asked to move.
+  - A settlement (and a capital) was counted while its villagers were unloaded and its blocks still loaded, so a town walked away from seemed empty. Now only live settlements are counted.
+  - A house site was found from the world's highest block, so a village under a cliff, an overhang or a big town's upper level found no room. It now looks for the ground near the bell's own height.
+  - A house was abandoned forever if its bell was gone; it's now let go.
+  - Grown children jumped straight to journeyman, and novices rose instantly beside a master, outside the game's own level-up.
+- **Tests**: 63 server game tests (three new, two reworked) and eight client tests (one new: a baker's rise, the ledger, a house built for newlyweds with helpers, a settlement growing into a town). The full server suite passed eight runs in a row and again in the release build.
+  - The test world is kept between runs, so it forgets old projects at start.
+  - Only bells the growth tests name vote on their own.
+  - The growth arenas are walled and placed out of reach of other tests.
+  - Two chat tests call the villager by name.

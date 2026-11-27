@@ -504,7 +504,7 @@ public final class Products {
       return name + "s";
    }
 
-   static String article(String name) {
+   public static String article(String name) {
       return "aeiou".indexOf(Character.toLowerCase(name.charAt(0))) >= 0 ? "an" : "a";
    }
 

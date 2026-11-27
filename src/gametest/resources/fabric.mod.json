@@ -17,7 +17,8 @@
       "com.wildminds.test.VillageTests",
       "com.wildminds.test.CounterTests",
       "com.wildminds.test.LifeTests",
-      "com.wildminds.test.RealmTests"
+      "com.wildminds.test.RealmTests",
+      "com.wildminds.test.ProgressTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest",
@@ -26,7 +27,8 @@
       "com.wildminds.test.client.CounterClientTest",
       "com.wildminds.test.client.VillageLifeClientTest",
       "com.wildminds.test.client.FamilyClientTest",
-      "com.wildminds.test.client.RealmClientTest"
+      "com.wildminds.test.client.RealmClientTest",
+      "com.wildminds.test.client.ProgressClientTest"
     ],
     "main": [
       "com.wildminds.test.QuietWorld"

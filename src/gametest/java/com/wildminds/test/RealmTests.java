@@ -25,7 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Settlements and the crown: a bell is a settlement, named, of its land's kingdom (other bells of the same town are of
- * it, a far one is another); a player coming into it is shown its name; its villagers say where they live. A capital of
+ * it, a far one is another), a hamlet, village, town or city by how many live there; a player coming into it is shown its
+ * name; its villagers say where they live. A capital of
  * seven crowns its most respected (a master smith) Sovereign at its bell, with a Hand and a Commander; the Sovereign
  * knights a player who stands well with it (a tenth off their prices after), not one who does not; the Sovereign dead,
  * the Hand is crowned; a market day decreed opens the capital's market.
@@ -43,6 +44,10 @@ public class RealmTests {
       level.setBlock(bell, Blocks.BELL.defaultBlockState(), 3);
       Realm.Settlement s = Realm.found(level, bell);
       check(helper, !s.name().isEmpty() && s.realm() != null, "named, of a kingdom: " + s);
+      // its size, by how many live there: grown as soon as it reaches the next, shrunk only once two short of its own
+      check(helper, Realm.rankFor(3, "").equals("hamlet") && Realm.rankFor(7, "hamlet").equals("village") && Realm.rankFor(16, "village").equals("town")
+         && Realm.rankFor(31, "town").equals("city"), "a hamlet grows into a village, a town, a city");
+      check(helper, Realm.rankFor(14, "town").equals("town") && Realm.rankFor(12, "town").equals("village"), "a town a few short is still a town; fewer, a village");
       check(helper, Realm.found(level, bell.offset(30, 0, 10)).id().equals(s.id()), "another bell of the same town is of it");
       check(helper, !Realm.found(level, bell.offset(400, 0, 0)).id().equals(s.id()), "a far one is another settlement");
       check(helper, s.id().equals(Realm.at(level, bell.offset(20, 0, -20)).id()), "about it, one is in it");

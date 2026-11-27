@@ -30,9 +30,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * Apprentices. By day a village's children follow its workers about and watch them at work, asking about it now and
  * then, and are shown how ("Watch: now for quenching the blade."); what they learn of each trade is saved with them.
- * A child grown up who takes up a trade it watched long enough starts the better for it: an apprentice, or (watched a
- * long while) a journeyman, not a novice. And a novice or apprentice working near a master of its own trade (an expert
- * or better) learns from them as they work, so it rises in its trade even without customers.
+ * A child grown up who takes up a trade it watched long enough starts the better for it: it knows what an apprentice
+ * knows, and rises to one straight away (the game's own way); having watched a long while, it knows what a journeyman
+ * knows too, and is one the day after (a level a day: {@link Practice}). And a villager working near a better hand of its
+ * own trade (an expert or a master, above it) learns from them as they work: its work teaches it half as much again, and
+ * it gets a lesson now and then besides.
  */
 public final class Apprentices {
    /** What a child has learned of each trade (ticks of watching, by profession), and who taught it most of each. */
@@ -68,7 +70,7 @@ public final class Apprentices {
       return Config.get.jobs.apprentices && Workshop.on();
    }
 
-   /** Once a second: the children watching, the grown-up taking up what they learned, the novices learning from masters. */
+   /** Once a second: the children watching, the grown-up taking up what they learned, the others learning from better hands. */
    public static void tick(MinecraftServer server) {
       if (!on() || server.getTickCount() % EVERY != 0) {
          return;
@@ -187,12 +189,10 @@ public final class Apprentices {
          return;
       }
 
+      // what it watched, a head start: enough to be an apprentice (it rises straight away, the game's own way), or, having
+      // watched long, as much as a journeyman knows (and it is one tomorrow, a level a day)
       int to = watched >= JOURNEYMAN ? 3 : 2;
-      while (v.getVillagerData().level() < to) {
-         ((VillagerAccessor)v).wildminds$increaseMerchantCareer(level);
-      }
-
-      v.setVillagerXp(Math.max(v.getVillagerXp(), VillagerData.getMinXpPerLevel(to)));
+      Practice.learn(level, v, Math.max(0, VillagerData.getMinXpPerLevel(to) - v.getVillagerXp()));
       String teacher = l.teachers().getOrDefault(trade, "the others");
       Speech.force(v, Net.SPEECH, Component.literal(Workshop.ChatLines.pick(v.getRandom(), "I watched " + teacher + " at this when I was small. I know a thing or two!",
          "All those days watching " + teacher + " at work... I know how it's done.")), 80, 0);
@@ -200,20 +200,24 @@ public final class Apprentices {
          0.0);
    }
 
-   /** A novice or apprentice at work near a master of its own trade, also at work: it learns as it works (experience, then a level). */
+   /**
+    * A villager at work near a better hand of its own trade (an expert or master, above it), also at work: it learns from
+    * them as it works (all it does teaches it half as much again, and a lesson now and then besides).
+    */
    static void fromMaster(ServerLevel level, Villager v) {
       int lvl = v.getVillagerData().level();
-      if (lvl > 2 || !working(v)) {
+      if (lvl >= 5 || !working(v)) {
          MASTER.remove(v);
          return;
       }
 
       String trade = profession(v);
       Villager master = MASTER.get(v);
-      if (master == null || !master.isAlive() || master.distanceTo(v) > 16.0 || !working(master)) {
+      if (master == null || !master.isAlive() || master.distanceTo(v) > 16.0 || !working(master) || master.getVillagerData().level() <= lvl) {
          master = null;
          List<Villager> near = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(16.0, 3.0, 16.0), o -> o != v && !o.isBaby()
-            && Math.abs(o.getY() - v.getY()) <= 3.0 && o.getVillagerData().level() >= 4 && trade != null && trade.equals(profession(o)) && working(o));
+            && Math.abs(o.getY() - v.getY()) <= 3.0 && o.getVillagerData().level() >= 4 && o.getVillagerData().level() > lvl && trade != null
+            && trade.equals(profession(o)) && working(o));
          if (!near.isEmpty()) {
             master = near.getFirst();
          }
@@ -231,12 +235,14 @@ public final class Apprentices {
          return;
       }
 
-      int xp = v.getVillagerXp() + 1;
-      v.setVillagerXp(xp);
-      if (VillagerData.canLevelUp(lvl) && xp >= VillagerData.getMaxXpPerLevel(lvl)) {
-         ((VillagerAccessor)v).wildminds$increaseMerchantCareer(level);
-         Speech.force(master, Net.SPEECH, Component.literal(Workshop.ChatLines.pick(v.getRandom(), "Well done, " + Names.of(v) + ". You've the hang of it now.",
-            "You're learning fast, " + Names.of(v) + ".")), 70, 0);
+      // (a lesson: shown how, by a better hand)
+      int before = v.getVillagerData().level();
+      Practice.did(level, v, null, 0.6F, null);
+      if (v.getVillagerData().level() > before || ((VillagerAccessor)v).wildminds$getRising()) {
+         if (!Speech.spokeWithin(master, 200)) {
+            Speech.say(master, Net.SPEECH, Component.literal(Workshop.ChatLines.pick(v.getRandom(), "Well done, " + Names.of(v)
+               + ". You've the hang of it now.", "You're learning fast, " + Names.of(v) + ".")), 70);
+         }
       } else if (v.getRandom().nextInt(6) == 0 && !Speech.spokeWithin(master, 200)) {
          Speech.say(master, Net.SPEECH, Component.literal(Workshop.ChatLines.pick(v.getRandom(), "Not like that, " + Names.of(v) + ". Like this.",
             "Keep the iron hot, " + Names.of(v) + ".", "Good. Again, slower.", "Watch my hands, " + Names.of(v) + ".")), 60);

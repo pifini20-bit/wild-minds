@@ -91,6 +91,7 @@ public final class Trips {
       sheep.setSheared(true);
       int wool = 1 + v.getRandom().nextInt(3);
       w.carry.merge(Supplies.Supply.WOOL.key(), wool, (a, b) -> Math.min(64, a + b));
+      Practice.did(level, v, "shearing", 0.9F, null);
       w.save();
       if (v.getRandom().nextInt(3) == 0) {
          Speech.say(v, Net.SPEECH, Component.literal(Workshop.ChatLines.pick(v.getRandom(), "There, nice and cool now.", "Good wool, this one.",
@@ -277,6 +278,7 @@ public final class Trips {
          level.destroyBlockProgress(v.getId(), ore, -1);
          level.destroyBlock(ore, false);
          w.carry.merge(vein.supply().key(), got, (a, b) -> Math.min(64, a + b));
+         Practice.did(level, v, "dig:" + vein.supply().key(), 0.8F + vein.supply().level * 0.4F, null);
          w.oreAt++;
          w.chop = 0;
          w.save();

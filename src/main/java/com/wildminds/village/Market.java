@@ -369,7 +369,8 @@ public final class Market {
       }
 
       Workshop.sold(v, ware.key());
-      v.setVillagerXp(v.getVillagerXp() + 2);
+      // (a sale is a trade: it counts towards its next level)
+      com.wildminds.job.Practice.learn(level, v, 2);
       v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
       t.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
       level.playSound(null, v.blockPosition(), net.minecraft.sounds.SoundEvents.VILLAGER_TRADE, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 1.0F);

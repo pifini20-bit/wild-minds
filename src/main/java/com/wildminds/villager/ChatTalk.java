@@ -133,6 +133,11 @@ public final class ChatTalk {
          return;
       }
 
+      if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby() && com.wildminds.village.Growth.handed(v, p, p.getMainHandItem())) {
+         // wood or stone for the house it is building: taken, with thanks
+         return;
+      }
+
       if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby()) {
          // a gift, handed over for real (Gifts): its answer comes when it has it
          var held = p.getMainHandItem();

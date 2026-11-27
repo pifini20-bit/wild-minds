@@ -93,6 +93,14 @@ public class VillageClientTest implements FabricClientGameTest {
                v.setPersistenceRequired();
                level.addFreshEntity(v);
                v.refreshBrain(level);
+               // (wood and stone of their own for it)
+               com.wildminds.job.Work.of(v).supplies().put("wood", 300);
+               com.wildminds.job.Work.of(v).supplies().put("stone", 300);
+               v.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.MEETING_POINT, net.minecraft.core.GlobalPos.of(level.dimension(), at));
+            }
+
+            if (Growth.ONLY != null) {
+               Growth.ONLY.add(at);
             }
 
             return at;

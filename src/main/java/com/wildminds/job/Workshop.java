@@ -195,6 +195,11 @@ public final class Workshop {
                   w.source = Work.Source.STOCK;
                }
 
+               if (w.source == Work.Source.PRACTICE) {
+                  // (a practice piece, from offcuts: nothing to wait for)
+                  return true;
+               }
+
                if (Supplies.check(level, v, p, own) == null) {
                   w.own = own[0];
                   return true;
@@ -295,7 +300,57 @@ public final class Workshop {
          }
       }
 
+      // nothing to make: now and then, between jobs, a practice piece at the edge of its skill (from offcuts, not kept)
+      Products.Product piece = practicePiece(level, v, trade, w, skill);
+      if (piece != null) {
+         begin(w, piece, Work.Source.PRACTICE);
+         w.own = false;
+         if (r.nextInt(2) == 0) {
+            Speech.say(v, Net.SPEECH, Component.literal(ChatLines.pick(r, "Quiet day. I'll try my hand at " + Products.article(piece.name()) + " "
+               + piece.name() + ".", "Nothing on? Then practice.", "Let's see if I can get this " + piece.name() + " right this time.")), 70);
+         }
+
+         return true;
+      }
+
       return false;
+   }
+
+   /** Ticks of having nothing to do at work before a practice piece. */
+   static final long IDLE = 1200L;
+
+   /**
+    * A practice piece for {@code v}, idle at work a good while: the hardest thing its skill allows, the one it has made
+    * least; null if it is a master (nothing more to learn), has not been idle long, or learning by doing is off.
+    */
+   static Products.@Nullable Product practicePiece(ServerLevel level, Villager v, Products.Trade trade, Work w, int skill) {
+      long now = level.getGameTime();
+      if (!Practice.on() || skill >= 5) {
+         return null;
+      }
+
+      if (w.idleSince == Long.MIN_VALUE || w.idleSince > now) {
+         w.idleSince = now;
+         return null;
+      }
+
+      if (now - w.idleSince < IDLE) {
+         return null;
+      }
+
+      Map<String, Integer> made = Practice.of(v).made();
+      Products.Product best = null;
+      for (Products.Product p : trade.products()) {
+         if (p.level() > skill) {
+            continue;
+         }
+
+         if (best == null || p.level() > best.level() || p.level() == best.level() && made.getOrDefault(p.key(), 0) < made.getOrDefault(best.key(), 0)) {
+            best = p;
+         }
+      }
+
+      return best;
    }
 
    /** A vein of {@code s} for a miner at {@code site} to dig (looked for now and then, not every time). */
@@ -326,6 +381,7 @@ public final class Workshop {
    }
 
    private static void begin(Work w, Products.Product p, Work.Source source) {
+      w.idleSince = Long.MIN_VALUE;
       w.making = p.key();
       w.source = source;
       w.progress = 0;
@@ -630,6 +686,12 @@ public final class Workshop {
          }
          case HAUL -> {
          }
+         case PRACTICE -> {
+            // (for the learning of it: back into the offcuts)
+            if (r.nextInt(3) == 0) {
+               said = ChatLines.pick(r, "Just practice. Getting better, though.", "Hm. Next time, a little better.", "There. Now I know how.");
+            }
+         }
          case ORDER -> {
             if (current == null || !current.extras().own()) {
                Supplies.used(v, p);
@@ -672,6 +734,9 @@ public final class Workshop {
          said = ChatLines.pick(r, "Hm. Rough, but it'll do.", "Not my best work.", "Don't tell anyone I made that one.");
       }
 
+      // (and it is the better for having made it: a practice piece, at the edge of its skill, the more)
+      Practice.did(level, v, p.key(), Practice.worth(p) * (w.source == Work.Source.PRACTICE ? 1.25F : 1.0F), Config.get.jobs.quality ? q : null);
+      w.idleSince = Long.MIN_VALUE;
       w.making = null;
       w.progress = 0;
       w.fresh();
@@ -703,6 +768,7 @@ public final class Workshop {
 
       if (w.progress >= ticks(v, s.ticks)) {
          w.carry.merge(s.key(), s.haul, Integer::sum);
+         Practice.did(level, v, "haul:" + s.key(), 0.8F + s.level * 0.4F, null);
          w.making = null;
          w.progress = 0;
          w.save();
@@ -715,10 +781,10 @@ public final class Workshop {
       }
    }
 
-   /** A miner or lumberjack takes what it carries to {@code w.deliverTo}: walks over, and hands it to them. */
    /** How each supplier is getting on towards whom it is taking things to: the nearest it has come, when, and to whom. */
    private static final Map<Villager, double[]> CLOSING = new java.util.WeakHashMap<>();
 
+   /** A miner or lumberjack takes what it carries to {@code w.deliverTo}: walks over, and hands it to them. */
    static void deliver(ServerLevel level, Villager v, Work w) {
       Villager to = w.deliverTo;
       if (to == null || !to.isAlive() || to.level() != level) {
@@ -836,6 +902,7 @@ public final class Workshop {
       }
 
       Lumber.replant(level, t);
+      Practice.did(level, v, "tree", 1.6F, null);
       w.save();
       w.task = Work.Task.CRAFT;
       w.tree = null;
@@ -1192,7 +1259,8 @@ public final class Workshop {
 
       int total = ticks(v, p);
       int percent = Math.min(99, w.progress * 100 / Math.max(1, total));
-      String what = trade.verb() + (trade.verb().contains(" ") ? ": " : " ") + Products.article(p.name()) + " " + p.name();
+      String what = w.source == Work.Source.PRACTICE ? "Practising: " + Products.article(p.name()) + " " + p.name()
+         : trade.verb() + (trade.verb().contains(" ") ? ": " : " ") + Products.article(p.name()) + " " + p.name();
       if (w.source == Work.Source.ORDER) {
          Work.Order o = w.open();
          if (o != null) {

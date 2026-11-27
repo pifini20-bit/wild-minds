@@ -41,6 +41,13 @@ public final class Persona {
          s.append(com.wildminds.village.Realm.persona(level, v));
       }
 
+      if (com.wildminds.job.Practice.on()) {
+         String practice = com.wildminds.job.Practice.persona(v);
+         if (!practice.isEmpty()) {
+            s.append(practice).append("\n");
+         }
+      }
+
       Mood mood = Voice.mood(v);
       String why = ChatTalk.why(v, mood, v.getRandom());
       s.append("Your mood now: ").append(mood.label.toLowerCase(Locale.ROOT)).append(". (").append(why).append(")\n");

@@ -254,7 +254,7 @@ public final class Crown {
       Realm.Settlement biggest = null;
       int capitalPeople = -1;
       for (Realm.Settlement s : ours) {
-         if (!level.isLoaded(s.bell()) || ONLY != null && !ONLY.contains(s.id())) {
+         if (!Realm.live(level, s.bell()) || ONLY != null && !ONLY.contains(s.id())) {
             continue;
          }
 
@@ -275,7 +275,7 @@ public final class Crown {
          put(level, court);
       }
 
-      if (capital == null || !level.isLoaded(capital.bell())) {
+      if (capital == null || !Realm.live(level, capital.bell())) {
          return;
       }
 

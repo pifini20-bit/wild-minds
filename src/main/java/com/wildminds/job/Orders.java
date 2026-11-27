@@ -301,6 +301,13 @@ public final class Orders {
          return new Result(Placed.HANDED, pick(r, "Pleasure doing business! Here you go.", "Here, catch! Enjoy it, " + name + ".", "Done! Take good care of it."));
       }
 
+      if (w.source == Work.Source.PRACTICE && w.making != null) {
+         // (a practice piece is put by for a customer)
+         w.making = null;
+         w.progress = 0;
+         w.fresh();
+      }
+
       w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring, extras, List.copyOf(given)));
       w.save();
       boolean night = v.getBrain().isActive(Activity.REST);

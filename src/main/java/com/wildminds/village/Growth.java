@@ -68,18 +68,34 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jspecify.annotations.Nullable;
 
 /**
- * Villages that grow. When a village has a workstation no one works at, no one free to take it up, and no bed to
- * spare, the villagers gathered at its bell put it to a vote: each says aye or nay (as their mood takes them), and the
- * first of them gives the result. If it carries, a builder (the carpenter if there is one, else the mason, else whoever
- * is handiest) goes to a clear, level spot near the bell and builds a cottage there, a block at a time (its footing
+ * Villages that grow, for their own reasons and by their own work.
+ * <ul>
+ * <li><b>Why.</b> A village builds when it has cause: newlyweds with no home of their own; work going begging (a
+ * workstation nobody works at, nobody free to take it up, and no bed for anyone who would come); or no bed for someone
+ * who lives there (a grown villager sleeping rough, a child growing up). Not while it is hungry, grieving or raided:
+ * it has other things on its mind then. It asks itself at most once a day.</li>
+ * <li><b>The vote.</b> Those gathered at the bell say aye or nay, each for their own reasons: the couple who would live
+ * there, the carpenter who would build it and the lumberjack with timber to spare are for it; the hungry would sooner
+ * be fed first; the rest as their mood takes them. The first of them gives the result.</li>
+ * <li><b>The building.</b> A builder (the carpenter, else the mason, else one who would live there, else whoever is
+ * handiest) builds a cottage on a clear, level spot near the bell, its door toward it, a block at a time (its footing
  * carried down to the ground by Moog's Structure Lib's pillar processor; its blocks read through the library's template
- * accessor), facing the bell. When it is done, a path is laid from its door to the bell (Moog's Paths' path finder and
- * path types), and a newcomer walks in from beyond it, to take up the work. A village that votes no asks again the next
- * day. What is being built, and how far along, is saved with the world.
+ * accessor), by day. Its wood and stone are real: the village's lumberjack and miner bring them, as they bring the
+ * others theirs; with nobody to bring them (or after a long wait), the builder goes and fetches some itself; and a
+ * player may hand it some. Neighbours with nothing else to do lend a hand, and it goes quicker for them.</li>
+ * <li><b>Moving in.</b> A path is laid from the door to the bell (Moog's Paths' path finder and path types). The
+ * newlyweds, or whoever had no bed, move in; for work going begging, a traveller comes from another settlement of the
+ * kingdom to take it up. A house built for the village's own children to grow into leaves its beds for them.</li>
+ * </ul>
+ * What is being built, how far along, and for whom, is saved with the world.
  */
 public final class Growth {
-   /** One village's house: where its bell and the house are, its style and turn, how far along, what stage, who builds. */
-   public record Project(BlockPos bell, BlockPos site, String style, int turns, int placed, String stage, Optional<UUID> builder) {
+   /**
+    * One village's house: where its bell and the house are, its style and turn, how far along, what stage, who builds;
+    * why it is built, for whom, and (for work going begging) the trade wanted.
+    */
+   public record Project(BlockPos bell, BlockPos site, String style, int turns, int placed, String stage, Optional<UUID> builder, String why,
+      List<UUID> movers, String trade) {
       static final Codec<Project> CODEC = RecordCodecBuilder.create(i -> i.group(
          BlockPos.CODEC.fieldOf("bell").forGetter(Project::bell),
          BlockPos.CODEC.fieldOf("site").forGetter(Project::site),
@@ -87,13 +103,34 @@ public final class Growth {
          Codec.INT.fieldOf("turns").forGetter(Project::turns),
          Codec.INT.fieldOf("placed").forGetter(Project::placed),
          Codec.STRING.fieldOf("stage").forGetter(Project::stage),
-         UUIDUtil.CODEC.optionalFieldOf("builder").forGetter(Project::builder)
+         UUIDUtil.CODEC.optionalFieldOf("builder").forGetter(Project::builder),
+         Codec.STRING.optionalFieldOf("why", "work").forGetter(Project::why),
+         UUIDUtil.CODEC.listOf().optionalFieldOf("movers", List.of()).forGetter(Project::movers),
+         Codec.STRING.optionalFieldOf("trade", "").forGetter(Project::trade)
       ).apply(i, Project::new));
 
       Project with(int placed, String stage, Optional<UUID> builder) {
-         return new Project(this.bell, this.site, this.style, this.turns, placed, stage, builder);
+         return new Project(this.bell, this.site, this.style, this.turns, placed, stage, builder, this.why, this.movers, this.trade);
       }
    }
+
+   /** Why a village would build, and for whom (those who would move in), and for work going begging, its workstation's kind. */
+   public record Need(String why, @Nullable Holder<PoiType> site, List<Villager> movers) {
+      /** The trade wanted ("librarian"), for work going begging; "" otherwise. */
+      public String trade() {
+         if (this.site == null) {
+            return "";
+         }
+
+         return BuiltInRegistries.VILLAGER_PROFESSION.listElements().filter(p -> !p.is(VillagerProfession.NONE) && p.value().heldJobSite().test(this.site))
+            .findFirst().map(p -> p.key().identifier().getPath().replace('_', ' ')).orElse("");
+      }
+   }
+
+   /** Why: newlyweds with no home of their own; work going begging; someone without a bed. */
+   public static final String WED = "newlyweds";
+   public static final String WORK = "work";
+   public static final String CROWDED = "crowded";
 
    /** What a world's villages are building, and when each last voted (game day). */
    public record Saved(List<Project> projects, Map<String, Long> voted) {
@@ -118,12 +155,12 @@ public final class Growth {
 
    static final class Vote {
       final List<Villager> voters;
-      final Holder<PoiType> need;
+      final Need need;
       int next;
       int aye;
       long at;
 
-      Vote(List<Villager> voters, Holder<PoiType> need, long at) {
+      Vote(List<Villager> voters, Need need, long at) {
          this.voters = voters;
          this.need = need;
          this.at = at;
@@ -176,12 +213,16 @@ public final class Growth {
       Saved saved = saved(level);
       long day = level.getOverworldClockTime() / 24000L;
       for (BlockPos bell : bells) {
+         if (ONLY != null && !ONLY.contains(bell)) {
+            continue;
+         }
+
          if (VOTES.containsKey(bell) || saved.projects().stream().anyMatch(p -> p.bell().equals(bell))
             || saved.voted().getOrDefault(bell.toShortString(), Long.MIN_VALUE) >= day) {
             continue;
          }
 
-         Holder<PoiType> need = need(level, bell);
+         Need need = need(level, bell);
          if (need == null) {
             continue;
          }
@@ -190,6 +231,11 @@ public final class Growth {
          List<Villager> voters = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(16.0),
             v -> v.isAlive() && !v.isBaby() && !v.isSleeping());
          if (voters.size() < 3) {
+            continue;
+         }
+
+         // (a village hungry, grieving or raided has other things on its mind)
+         if (troubled(level, bell) != null) {
             continue;
          }
 
@@ -202,29 +248,103 @@ public final class Growth {
    }
 
    /**
-    * Whether the village at {@code bell} needs a house: the kind of a workstation no one works at (whose trade is not full)
-    * when no one is free to take it up and no bed is spare; else null.
+    * Why the village at {@code bell} would build a house, if it would: newlyweds with no home of their own (and no two
+    * beds to spare); work going begging (a workstation nobody works at, whose trade is not full, with nobody free to take
+    * it up and no bed for anyone who would come); or someone without a bed, none to spare (a grown villager sleeping
+    * rough, a child growing up). Null if it has no cause.
     */
-   public static @Nullable Holder<PoiType> need(ServerLevel level, BlockPos bell) {
+   public static @Nullable Need need(ServerLevel level, BlockPos bell) {
       PoiManager pois = level.getPoiManager();
       int r = (int)VILLAGE;
       List<Villager> people = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE), Villager::isAlive);
-      for (Villager v : people) {
-         if (!v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE)) {
-            // someone free to take it up
-            return null;
+      long spare = pois.getCountInRange(h -> h.is(PoiTypes.HOME), bell, r, PoiManager.Occupancy.HAS_SPACE);
+      if (spare < 2 && com.wildminds.villager.Families.on()) {
+         for (Villager v : people) {
+            UUID wed = v.isBaby() ? null : com.wildminds.villager.Families.of(v).spouse().orElse(null);
+            if (wed == null || v.getUUID().compareTo(wed) > 0) {
+               continue;
+            }
+
+            Villager spouse = people.stream().filter(o -> o.getUUID().equals(wed)).findFirst().orElse(null);
+            BlockPos a = spouse == null ? null : home(level, v);
+            BlockPos b = spouse == null ? null : home(level, spouse);
+            if (spouse != null && (a == null || b == null || a.distSqr(b) > 36.0)) {
+               // (no home of their own: a bed each in their old homes, or none)
+               return new Need(WED, null, List.of(v, spouse));
+            }
          }
       }
 
-      if (pois.getCountInRange(h -> h.is(PoiTypes.HOME), bell, r, PoiManager.Occupancy.HAS_SPACE) > 0) {
-         // a bed to spare: a newcomer may come by the game's own ways
+      if (spare > 0) {
+         // a bed to spare: someone may come by the game's own ways, or a child grow into it
          return null;
       }
 
-      return pois.findAll(h -> h.is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE), p -> true, bell, r, PoiManager.Occupancy.HAS_SPACE)
-         .map(pos -> pois.getType(pos).orElse(null))
-         .filter(h -> h != null && room(level, bell, h))
-         .findFirst().orElse(null);
+      boolean free = false;
+      for (Villager v : people) {
+         if (!v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE)) {
+            free = true;
+         }
+      }
+
+      if (!free) {
+         Holder<PoiType> site = pois.findAll(h -> h.is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE), p -> true, bell, r, PoiManager.Occupancy.HAS_SPACE)
+            .map(pos -> pois.getType(pos).orElse(null))
+            .filter(h -> h != null && room(level, bell, h))
+            .findFirst().orElse(null);
+         if (site != null) {
+            return new Need(WORK, site, List.of());
+         }
+      }
+
+      Villager rough = null;
+      boolean child = false;
+      for (Villager v : people) {
+         if (home(level, v) != null) {
+            continue;
+         }
+
+         if (v.isBaby()) {
+            child = true;
+         } else if (rough == null) {
+            rough = v;
+         }
+      }
+
+      return rough != null || child ? new Need(CROWDED, null, rough == null ? List.of() : List.of(rough)) : null;
+   }
+
+   /** Where {@code v}'s bed is, if it has one. */
+   static @Nullable BlockPos home(ServerLevel level, Villager v) {
+      return v.getBrain().getMemory(MemoryModuleType.HOME).filter(g -> g.dimension() == level.dimension()).map(GlobalPos::pos).orElse(null);
+   }
+
+   /** What troubles the village at {@code bell}, too much to think of building: "raid", "hungry", "grieving"; null if nothing. */
+   public static @Nullable String troubled(ServerLevel level, BlockPos bell) {
+      if (level.getRaidAt(bell) != null) {
+         return "raid";
+      }
+
+      long now = level.getGameTime();
+      int grown = 0;
+      int hungry = 0;
+      boolean grief = false;
+      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE), Villager::isAlive)) {
+         com.wildminds.villager.Life life = com.wildminds.villager.Life.of(v);
+         grief |= life.within(com.wildminds.villager.Life.FRIEND_DIED, 12000L, now) || life.within(com.wildminds.villager.Life.SPOUSE_DIED, 24000L, now);
+         if (!v.isBaby()) {
+            grown++;
+            if (com.wildminds.villager.Meals.hungry(v)) {
+               hungry++;
+            }
+         }
+      }
+
+      if (grown > 0 && hungry * 3 > grown) {
+         return "hungry";
+      }
+
+      return grief ? "grieving" : null;
    }
 
    /** Whether a trade of {@code site}'s kind has room in the village at {@code bell} (under the job limit). */
@@ -258,7 +378,7 @@ public final class Growth {
 
          vote.at = now + 30L;
          if (vote.next == 0) {
-            say(level, vote.voters.getFirst(), "Everyone! We've work here and no one to do it, and no bed for a newcomer. Shall we build a house?", 120);
+            say(level, vote.voters.getFirst(), opening(vote.need), 120);
             vote.at = now + 70L;
             vote.next = 1;
             continue;
@@ -272,14 +392,18 @@ public final class Growth {
                continue;
             }
 
-            Mood mood = Voice.mood(v);
-            float aye = mood == Mood.CHEERFUL ? 0.9F : mood == Mood.CONTENT ? 0.75F : mood == Mood.CROSS || mood == Mood.GLUM ? 0.35F : 0.55F;
-            boolean yes = RIGGED != null ? RIGGED : v.getRandom().nextFloat() < aye;
+            String[] said = new String[1];
+            boolean yes = votes(v, vote.need, said);
+            if (RIGGED != null) {
+               yes = RIGGED;
+               said[0] = null;
+            }
+
             if (yes) {
                vote.aye++;
             }
 
-            Speech.force(v, Net.SPEECH, Component.literal(yes ? pick(v, "Aye!", "Aye, let's build it.", "Yes! More neighbours!")
+            Speech.force(v, Net.SPEECH, Component.literal(said[0] != null ? said[0] : yes ? pick(v, "Aye!", "Aye, let's build it.", "Yes! More neighbours!")
                : pick(v, "Nay.", "Not this time.", "We've enough to do already.")), 60, 0);
             continue;
          }
@@ -287,6 +411,7 @@ public final class Growth {
          it.remove();
          Villager speaker = vote.voters.getFirst();
          boolean carried = vote.aye * 2 > vote.voters.size();
+         RESULTS.put(bell, vote.aye + " to " + (vote.voters.size() - vote.aye));
          if (!carried) {
             say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ". No house this time, then. We'll talk again tomorrow.", 120);
             continue;
@@ -295,20 +420,77 @@ public final class Growth {
          String style = style(speaker);
          Project p = site(level, bell, style);
          if (p == null) {
+            RESULTS.put(bell, RESULTS.get(bell) + ", no room");
             say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ": we build! ...though where, I can't think. There's no room.", 120);
             continue;
          }
 
-         say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ": it's decided. We build a new house!", 120);
+         say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ": it's decided. We build a new house" + (WED.equals(vote.need.why())
+            && vote.need.movers().size() == 2 ? " for " + Names.of(vote.need.movers().get(0)) + " and " + Names.of(vote.need.movers().get(1)) : "") + "!", 120);
+         p = new Project(p.bell(), p.site(), p.style(), p.turns(), 0, BUILD, Optional.empty(), vote.need.why(),
+            vote.need.movers().stream().map(Villager::getUUID).toList(), vote.need.trade());
          List<Project> projects = new ArrayList<>(saved(level).projects());
          projects.add(p);
          save(level, projects, saved(level).voted());
+         RESULTS.put(bell, RESULTS.get(bell) + ", building at " + p.site().toShortString() + " (" + projects.size() + " in all)");
       }
+   }
+
+   /** What the first of them says, calling the vote. */
+   static String opening(Need need) {
+      List<Villager> m = need.movers();
+      if (WED.equals(need.why()) && m.size() == 2) {
+         return "Neighbours! " + Names.of(m.get(0)) + " and " + Names.of(m.get(1)) + " are wed, and have no home of their own. Shall we build them one?";
+      }
+
+      if (CROWDED.equals(need.why())) {
+         return "We're bursting at the seams" + (m.isEmpty() ? ", and the little ones will want beds of their own" : ": " + Names.of(m.getFirst())
+            + " hasn't even a bed to call their own") + ". Shall we build another house?";
+      }
+
+      String trade = need.trade();
+      return "Everyone! There's work going begging here" + (trade.isEmpty() ? "" : " (we've no " + trade + ")")
+         + ", and no bed for anyone who'd come to do it. Shall we build a house?";
+   }
+
+   /** How {@code v} votes, for its own reasons (and what it says, in {@code said}, if it has a reason to give). */
+   static boolean votes(Villager v, Need need, String[] said) {
+      Mood mood = Voice.mood(v);
+      float aye = mood == Mood.CHEERFUL ? 0.9F : mood == Mood.CONTENT ? 0.75F : mood == Mood.CROSS || mood == Mood.GLUM ? 0.35F : 0.55F;
+      String yes = null;
+      String no = null;
+      String job = v.getVillagerData().profession().unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+      if (need.movers().contains(v)) {
+         aye = 0.97F;
+         yes = WED.equals(need.why()) ? pick(v, "Aye! A home of our own!", "Oh, aye. Please!") : pick(v, "Aye! A bed of my own at last.", "Aye, and gladly!");
+      } else if (com.wildminds.villager.Meals.hungry(v)) {
+         aye -= 0.3F;
+         no = pick(v, "Nay. Feed us first, then build.", "With the shelves bare? Nay.");
+      } else if (job.equals("carpenter") || job.equals("mason")) {
+         aye += 0.15F;
+         yes = pick(v, "Aye. I'll see it built.", "Aye, and I'll build it straight and true.");
+      } else if (com.wildminds.job.Supplies.brings(v, com.wildminds.job.Supplies.Supply.WOOD)) {
+         aye += 0.1F;
+         yes = pick(v, "Aye, there's timber enough.", "Aye! I'll bring the wood.");
+      } else if (com.wildminds.job.Supplies.brings(v, com.wildminds.job.Supplies.Supply.STONE)) {
+         aye += 0.1F;
+         yes = pick(v, "Aye. I'll find the stone.", "Aye, the quarry's not going anywhere.");
+      } else if (CROWDED.equals(need.why()) && !com.wildminds.villager.Families.of(v).children().isEmpty()) {
+         aye += 0.2F;
+         yes = pick(v, "Aye! My little ones need room to grow.", "Aye, for the children.");
+      } else if (WED.equals(need.why()) && !need.movers().isEmpty()) {
+         aye += 0.1F;
+         yes = pick(v, "Aye, for " + Names.of(need.movers().getFirst()) + "!", "Aye! Every couple needs a home.");
+      }
+
+      boolean out = v.getRandom().nextFloat() < Math.min(0.97F, aye);
+      said[0] = out ? yes : no;
+      return out;
    }
 
    /** Starts a vote at {@code bell} now (tests, and /wildminds village vote). */
    public static boolean callVote(ServerLevel level, BlockPos bell) {
-      Holder<PoiType> need = need(level, bell);
+      Need need = need(level, bell);
       List<Villager> voters = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(16.0), v -> v.isAlive() && !v.isBaby());
       if (need == null || voters.size() < 3 || VOTES.containsKey(bell)) {
          return false;
@@ -354,8 +536,8 @@ public final class Growth {
             continue;
          }
 
-         int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()) - 1;
-         if (Math.abs(ground - bell.getY()) > 6 || !clear(level, c.getX(), ground, c.getZ())) {
+         int ground = ground(level, c.getX(), c.getZ(), bell.getY());
+         if (ground == Integer.MIN_VALUE || !clear(level, c.getX(), ground, c.getZ())) {
             continue;
          }
 
@@ -363,10 +545,28 @@ public final class Growth {
          double dx = bell.getX() - c.getX();
          double dz = bell.getZ() - c.getZ();
          int turns = Math.abs(dx) >= Math.abs(dz) ? (dx < 0 ? 0 : 2) : (dz < 0 ? 1 : 3);
-         return new Project(bell, new BlockPos(c.getX(), ground, c.getZ()), style, turns, 0, BUILD, Optional.empty());
+         return new Project(bell, new BlockPos(c.getX(), ground, c.getZ()), style, turns, 0, BUILD, Optional.empty(), WORK, List.of(), "");
       }
 
       return null;
+   }
+
+   /**
+    * The ground at {@code x}, {@code z} near {@code near} (six blocks up or down): the top of the first firm block with room
+    * above it, looking down from above; MIN_VALUE if there is none so near. (Not the world's highest block: under a cliff,
+    * an overhang or another level of a big town, the ground is where the village is.)
+    */
+   static int ground(ServerLevel level, int x, int z, int near) {
+      BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+      for (int y = near + 6; y >= near - 6; y--) {
+         BlockState here = level.getBlockState(m.set(x, y, z));
+         BlockState above = level.getBlockState(m.set(x, y + 1, z));
+         if (here.blocksMotion() && !here.is(BlockTags.LEAVES) && (above.isAir() || above.canBeReplaced() && above.getFluidState().isEmpty())) {
+            return y;
+         }
+      }
+
+      return Integer.MIN_VALUE;
    }
 
    /** Whether the nine by nine about {@code x}, {@code z} is level enough, dry, empty above, and clear of other buildings. */
@@ -374,8 +574,8 @@ public final class Growth {
       BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
       for (int dx = -4; dx <= 4; dx++) {
          for (int dz = -4; dz <= 4; dz++) {
-            int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - 1;
-            if (h < ground - 2 || h > ground + 1) {
+            int h = ground(level, x + dx, z + dz, ground);
+            if (h == Integer.MIN_VALUE || h < ground - 2 || h > ground + 1) {
                return false;
             }
 
@@ -435,8 +635,62 @@ public final class Growth {
             out.add(new StructureTemplate.StructureBlockInfo(b.pos(), b.state().rotate(Rotation.values()[p.turns() & 3]), b.nbt()));
          }
 
+         if (WED.equals(p.why())) {
+            // (for a couple: a second bed, beside the first)
+            out.addAll(secondBed(out));
+         }
+
          return out;
       });
+   }
+
+   /** Whether {@code pos} is under the house's roof (indoors), by its plan. */
+   static boolean roofed(Map<BlockPos, BlockState> at, BlockPos pos) {
+      for (int k = 1; k <= 6; k++) {
+         BlockState s = at.get(pos.above(k));
+         if (s != null && !s.isAir()) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   /** A second bed beside the house's bed (head and foot), indoors, where there is floor and room for it; none if there is not. */
+   static List<StructureTemplate.StructureBlockInfo> secondBed(List<StructureTemplate.StructureBlockInfo> plan) {
+      Map<BlockPos, BlockState> at = new HashMap<>();
+      for (StructureTemplate.StructureBlockInfo b : plan) {
+         at.put(b.pos(), b.state());
+      }
+
+      for (StructureTemplate.StructureBlockInfo b : plan) {
+         BlockState head = b.state();
+         if (!head.is(BlockTags.BEDS) || head.getValue(net.minecraft.world.level.block.BedBlock.PART) != net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
+            continue;
+         }
+
+         net.minecraft.core.Direction facing = head.getValue(net.minecraft.world.level.block.BedBlock.FACING);
+         BlockPos footAt = b.pos().relative(facing.getOpposite());
+         BlockState foot = at.get(footAt);
+         if (foot == null || !foot.is(BlockTags.BEDS)) {
+            continue;
+         }
+
+         for (net.minecraft.core.Direction side : List.of(facing.getClockWise(), facing.getCounterClockWise())) {
+            BlockPos h = b.pos().relative(side);
+            BlockPos f = footAt.relative(side);
+            BlockState hs = at.get(h);
+            BlockState fs = at.get(f);
+            BlockState hu = at.get(h.below());
+            BlockState fu = at.get(f.below());
+            if (hs != null && hs.isAir() && fs != null && fs.isAir() && hu != null && !hu.isAir() && fu != null && !fu.isAir() && roofed(at, h)
+               && roofed(at, f)) {
+               return List.of(new StructureTemplate.StructureBlockInfo(f, foot, null), new StructureTemplate.StructureBlockInfo(h, head, null));
+            }
+         }
+      }
+
+      return List.of();
    }
 
    static void build(ServerLevel level, long now) {
@@ -453,6 +707,16 @@ public final class Growth {
             continue;
          }
 
+         if (!level.getBlockState(p.bell()).is(Blocks.BELL)) {
+            // (its bell gone: the village it was for is no more, or has moved its meeting place; it is let go)
+            finished(p);
+            RESULTS.put(p.bell(), RESULTS.getOrDefault(p.bell(), "") + ", let go (no bell)");
+            projects.remove(i--);
+            PLANS.remove(p.site());
+            changed = true;
+            continue;
+         }
+
          Project q = switch (p.stage()) {
             case BUILD -> step(level, p, now);
             case PATH -> path(level, p);
@@ -462,6 +726,7 @@ public final class Growth {
          if (q != p) {
             changed = true;
             if (q == null) {
+               RESULTS.put(p.bell(), RESULTS.getOrDefault(p.bell(), "") + ", done (" + p.stage() + ")");
                projects.remove(i--);
                PLANS.remove(p.site());
             } else {
@@ -475,7 +740,65 @@ public final class Growth {
       }
    }
 
-   /** The builder places the next block (or, at the start, a run of the air that clears the site). */
+   /** How far towards the next block each house is (not saved), and what its builder is about, said (for its status). */
+   private static final Map<BlockPos, Float> PACE = new HashMap<>();
+   private static final Map<BlockPos, String> ABOUT = new HashMap<>();
+   /** A builder gone to fetch wood or stone itself: which, till when, and where it went. */
+   record Fetch(com.wildminds.job.Supplies.Supply supply, long until, BlockPos to) {
+   }
+
+   private static final Map<BlockPos, Fetch> FETCHING = new HashMap<>();
+   /** Since when each house's builder has waited for its material to be brought, and which. */
+   private static final Map<BlockPos, long[]> WAITING = new HashMap<>();
+   /** Neighbours lending a hand at each house; and the house each helps at. */
+   private static final Map<BlockPos, Set<Villager>> HELPERS = new HashMap<>();
+   private static final Map<Villager, BlockPos> HELPING = new WeakHashMap<>();
+   /** The beds of each house being built, kept for whom it is built for (nobody else takes them meanwhile). */
+   private static final Map<BlockPos, Set<BlockPos>> HELD = new HashMap<>();
+   /** Ticks a block takes one builder at the usual speed; how long it waits for its material before fetching it itself. */
+   static final float TICKS = 40.0F;
+   static final long PATIENCE = 2400L;
+   static final long FETCH = 400L;
+   static final int BATCH = 16;
+
+   /** What {@code state} is built of, of what the village is brought: wood, stone, or neither (the builder's own odds and ends). */
+   public static com.wildminds.job.Supplies.@Nullable Supply material(BlockState state) {
+      if (state.isAir()) {
+         return null;
+      }
+
+      if (state.is(BlockTags.LOGS) || state.is(BlockTags.PLANKS) || state.is(BlockTags.WOODEN_STAIRS) || state.is(BlockTags.WOODEN_SLABS)
+         || state.is(BlockTags.WOODEN_FENCES) || state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.WOODEN_TRAPDOORS) || state.is(BlockTags.FENCE_GATES)) {
+         return com.wildminds.job.Supplies.Supply.WOOD;
+      }
+
+      var sound = state.getSoundType();
+      return sound == net.minecraft.world.level.block.SoundType.STONE || sound == net.minecraft.world.level.block.SoundType.DEEPSLATE
+         || sound == net.minecraft.world.level.block.SoundType.DEEPSLATE_BRICKS || sound == net.minecraft.world.level.block.SoundType.POLISHED_DEEPSLATE
+         || sound == net.minecraft.world.level.block.SoundType.MUD_BRICKS ? com.wildminds.job.Supplies.Supply.STONE : null;
+   }
+
+   /** How much of {@code s} is still to go into {@code p}'s house. */
+   static int left(ServerLevel level, Project p, com.wildminds.job.Supplies.Supply s) {
+      List<StructureTemplate.StructureBlockInfo> plan = plan(level, p);
+      int n = 0;
+      for (int i = p.placed(); i < plan.size(); i++) {
+         if (material(plan.get(i).state()) == s) {
+            n++;
+         }
+      }
+
+      return n;
+   }
+
+   /** Whether {@code b} is free to build just now: by day, awake, not in danger, at a meal, a wedding, the market or a ceremony. */
+   static boolean free(ServerLevel level, Villager b) {
+      long t = level.getOverworldClockTime() % 24000L;
+      return t >= 1000L && t < 11500L && !b.isSleeping() && !b.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC)
+         && !com.wildminds.villager.Families.wedding(b) && !Crown.busy(b) && !Market.selling(b) && com.wildminds.villager.Meals.doing(b) == null;
+   }
+
+   /** The builder places the next block (or, at the start, a run of the air that clears the site), as its materials allow. */
    static Project step(ServerLevel level, Project p, long now) {
       List<StructureTemplate.StructureBlockInfo> plan = plan(level, p);
       if (p.placed() >= plan.size()) {
@@ -485,35 +808,128 @@ public final class Growth {
             done(b);
          }
 
+         finished(p);
          return p.with(p.placed(), PATH, p.builder());
       }
 
       Villager b = builder(level, p);
-      if (b == null) {
+      if (b == null || !free(level, b)) {
          return p;
       }
 
-      if (b.isSleeping()) {
-         return p;
-      }
+      BUILDERS.put(b, p);
+      BlockPos site = p.site();
+      // gone to fetch wood or stone: off it goes, and back with it
+      Fetch f = FETCHING.get(site);
+      if (f != null) {
+         if (now < f.until()) {
+            if (now % 20L == 0L || !b.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+               b.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(f.to(), 0.6F, 2));
+            }
 
-      int every = Math.max(1, (int)Math.round(4.0 / Math.max(0.05, Config.get.villages.buildSpeed)));
-      if ((now / 4L) % every != 0L) {
-         return p;
-      }
-
-      StructureTemplate.StructureBlockInfo next = plan.get(p.placed());
-      // it goes over to where it is working, and works there
-      if (b.distanceToSqr(next.pos().getX() + 0.5, next.pos().getY(), next.pos().getZ() + 0.5) > 36.0) {
-         if (now % 20L == 0L || !b.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
-            b.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(p.site(), 0.6F, 3));
+            b.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(f.supply() == com.wildminds.job.Supplies.Supply.WOOD ? Items.IRON_AXE : Items.IRON_PICKAXE));
+            ABOUT.put(site, "Fetching " + f.supply().said + " for the new house");
+            return p.with(p.placed(), BUILD, Optional.of(b.getUUID()));
          }
 
-         if (b.distanceToSqr(p.site().getX(), p.site().getY(), p.site().getZ()) > 400.0) {
+         FETCHING.remove(site);
+         com.wildminds.job.Supplies.add(b, f.supply(), BATCH);
+         Speech.say(b, Net.SPEECH, Component.literal(pick(b, "Back with the " + f.supply().said + ".", "That'll keep us going a while.",
+            "Heavy work, fetching " + f.supply().said + ".")), 60);
+      }
+
+      helpers(level, p, b, now);
+      StructureTemplate.StructureBlockInfo next = plan.get(p.placed());
+      // what the next block is built of: had, or brought, or fetched
+      com.wildminds.job.Supplies.Supply of = com.wildminds.job.Supplies.on() ? material(next.state()) : null;
+      if (of != null && com.wildminds.job.Supplies.have(b, of) < 1) {
+         com.wildminds.job.Supplies.forHouse(b, of, Math.min(32, left(level, p, of)));
+         long[] w = WAITING.get(site);
+         if (w == null || w[1] != of.ordinal()) {
+            w = new long[] {now, of.ordinal()};
+            WAITING.put(site, w);
+         }
+
+         Villager from = com.wildminds.job.Supplies.bringer(level, b, of);
+         long patience = (long)(PATIENCE / Math.max(0.05, Config.get.villages.buildSpeed));
+         if (from != null && from != b && now - w[0] < patience) {
+            // (its supplier will bring it, with the rest of the village's)
+            ABOUT.put(site, "Waiting for " + of.said + " from " + Names.of(from) + ", for the new house");
+            if (now - w[0] == 20L || b.getRandom().nextInt(900) == 0) {
+               Speech.say(b, Net.SPEECH, Component.literal(pick(b, "Can't go on without " + of.said + ". " + Names.of(from) + "?",
+                  "We're out of " + of.said + ". Waiting on " + Names.of(from) + ".")), 60);
+            }
+
+            return p.with(p.placed(), BUILD, Optional.of(b.getUUID()));
+         }
+
+         // nobody brings it (or it has waited long enough): it goes and fetches some itself
+         WAITING.remove(site);
+         double dx = site.getX() - p.bell().getX();
+         double dz = site.getZ() - p.bell().getZ();
+         double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
+         BlockPos to = site.offset((int)Math.round(dx / len * 14.0), 0, (int)Math.round(dz / len * 14.0));
+         int g = ground(level, to.getX(), to.getZ(), site.getY());
+         to = new BlockPos(to.getX(), g == Integer.MIN_VALUE ? site.getY() : g + 1, to.getZ());
+         FETCHING.put(site, new Fetch(of, now + (long)(FETCH / Math.max(0.05, Config.get.villages.buildSpeed)), to));
+         Speech.say(b, Net.SPEECH, Component.literal(from != null && from != b ? pick(b, "Can't wait on " + Names.of(from) + " forever. I'll fetch it myself.")
+            : pick(b, "Out of " + of.said + ". Back soon!", "I'll go and get some " + of.said + ".")), 60);
+         return p.with(p.placed(), BUILD, Optional.of(b.getUUID()));
+      }
+
+      WAITING.remove(site);
+      // it goes over to the house, and works there from outside it (never stood where a wall goes up)
+      if (b.distanceToSqr(next.pos().getX() + 0.5, next.pos().getY(), next.pos().getZ() + 0.5) > 64.0) {
+         if (now % 20L == 0L || !b.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+            b.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(outside(level, p, 0), 0.6F, 1));
+         }
+
+         if (b.distanceToSqr(site.getX(), site.getY(), site.getZ()) > 400.0) {
+            ABOUT.put(site, "On the way to build the new house");
             return p.with(p.placed(), BUILD, Optional.of(b.getUUID()));
          }
       }
 
+      // its pace: a block every couple of seconds alone, quicker with hands to help
+      int near = 0;
+      for (Villager h : HELPERS.getOrDefault(site, Set.of())) {
+         if (h.distanceToSqr(site.getX() + 0.5, site.getY(), site.getZ() + 0.5) < 144.0) {
+            near++;
+         }
+      }
+
+      float pace = PACE.getOrDefault(site, 0.0F) + 4.0F / TICKS * (float)Config.get.villages.buildSpeed * (1.0F + 0.5F * near);
+      if (pace < 1.0F) {
+         PACE.put(site, pace);
+         ABOUT.put(site, null);
+         return p.with(p.placed(), BUILD, Optional.of(b.getUUID()));
+      }
+
+      // (nobody where the next block goes: a villager or an animal is moved out of the way; a player is asked to move)
+      if (!next.state().isAir()) {
+         for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+            new net.minecraft.world.phys.AABB(next.pos()), net.minecraft.world.entity.LivingEntity::isAlive)) {
+            if (e instanceof ServerPlayer pl) {
+               if (b.getRandom().nextInt(10) == 0 && !Speech.spokeWithin(b, 100)) {
+                  Speech.say(b, Net.SPEECH, Component.literal(pick(b, "Mind out, " + pl.getName().getString() + "! You're where the wall goes.",
+                     "Step aside, would you? I can't build through you.")), 60);
+               }
+
+               PACE.put(site, pace);
+               ABOUT.put(site, null);
+               return p.with(p.placed(), BUILD, Optional.of(b.getUUID()));
+            }
+
+            BlockPos out = outside(level, p, e.getRandom().nextInt(5) - 2);
+            e.teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+            if (e instanceof Villager in && !Speech.spokeWithin(in, 100)) {
+               Speech.say(in, Net.SPEECH, Component.literal(pick(in, "Whoa! Out of the way, then.", "Oops, wrong side of the wall!")), 50);
+            }
+         }
+      }
+
+      PACE.put(site, pace - 1.0F);
+      ABOUT.put(site, null);
       int placed = p.placed();
       int n = next.state().isAir() ? 16 : 1;
       for (int k = 0; k < n && placed < plan.size(); k++) {
@@ -525,46 +941,204 @@ public final class Growth {
 
          level.setBlock(info.pos(), info.state(), 2 | 16);
          if (!info.state().isAir()) {
+            if (of != null) {
+               com.wildminds.job.Supplies.take(b, of, 1);
+            }
+
             b.swing(InteractionHand.MAIN_HAND);
             b.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(info.pos()));
             level.playSound(null, info.pos(), info.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.8F, 0.9F);
+            // (a carpenter or mason the better at its trade for it)
+            String job = b.getVillagerData().profession().unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+            if ((job.equals("carpenter") || job.equals("mason")) && placed % 12 == 0) {
+               com.wildminds.job.Practice.did(level, b, "house", 1.2F, null);
+            }
          }
       }
 
-      BUILDERS.put(b, p);
-      b.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.OAK_PLANKS));
+      hold(level, p);
+      ItemStack held = new ItemStack(next.state().getBlock().asItem());
+      b.setItemSlot(EquipmentSlot.MAINHAND, held.isEmpty() ? new ItemStack(Items.OAK_PLANKS) : held);
       if (b.getRandom().nextInt(120) == 0) {
-         Speech.say(b, Net.SPEECH, Component.literal(pick(b, "Measure twice, cut once.", "Up she goes!", "Mind the scaffolding!",
-            "Hand me that plank, would you?")), 60);
+         Speech.say(b, Net.SPEECH, Component.literal(near > 0 ? pick(b, "Many hands, light work!", "Hold that steady, would you?", "Nearly there, all!")
+            : pick(b, "Measure twice, cut once.", "Up she goes!", "Mind the scaffolding!", "Hand me that plank, would you?")), 60);
       }
 
       return p.with(placed, BUILD, Optional.of(b.getUUID()));
    }
 
-   /** Its builder: the one chosen, if alive and near; else the carpenter, the mason, or whoever is nearest. */
+   /** The heads of the beds in {@code p}'s house (where the village's homes are), in its plan. */
+   static List<BlockPos> bedHeads(ServerLevel level, Project p) {
+      List<BlockPos> out = new ArrayList<>();
+      for (StructureTemplate.StructureBlockInfo b : plan(level, p)) {
+         if (b.state().is(BlockTags.BEDS) && b.state().getValue(net.minecraft.world.level.block.BedBlock.PART)
+            == net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
+            out.add(b.pos());
+         }
+      }
+
+      return out;
+   }
+
+   /** The beds put in so far kept for whom the house is for. */
+   static void hold(ServerLevel level, Project p) {
+      Set<BlockPos> held = HELD.computeIfAbsent(p.site(), k -> new HashSet<>());
+      for (BlockPos bed : bedHeads(level, p)) {
+         if (held.contains(bed) || !level.getBlockState(bed).is(BlockTags.BEDS)) {
+            continue;
+         }
+
+         // (the bed's place in the world's homes comes a moment after it is put in: taken as soon as it is there)
+         if (level.getPoiManager().take(h -> h.is(PoiTypes.HOME), (h, at) -> at.equals(bed), bed, 1).isPresent()) {
+            held.add(bed);
+         }
+      }
+   }
+
+   /** Whether {@code v} is of the village at {@code p}'s bell (it meets there), or is to live in the house. */
+   static boolean ours(ServerLevel level, Project p, Villager v) {
+      return p.movers().contains(v.getUUID()) || v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).filter(g -> g.dimension() == level.dimension())
+         .map(g -> g.pos().equals(p.bell())).orElse(false);
+   }
+
+   /** A spot just outside {@code p}'s house, on the bell's side: where those building it stand (never inside its walls). */
+   static BlockPos outside(ServerLevel level, Project p, int lean) {
+      BlockPos site = p.site();
+      double dx = p.bell().getX() - site.getX();
+      double dz = p.bell().getZ() - site.getZ();
+      double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
+      // (along the front, a little to one side or the other for each of them)
+      int x = site.getX() + (int)Math.round(dx / len * 6.5 - dz / len * lean);
+      int z = site.getZ() + (int)Math.round(dz / len * 6.5 + dx / len * lean);
+      int g = ground(level, x, z, site.getY());
+      return new BlockPos(x, g == Integer.MIN_VALUE ? site.getY() + 1 : g + 1, z);
+   }
+
+   /** Whether {@code v} has the time to lend a hand: at its leisure (not at work, asleep, or busy with something). */
+   static boolean leisure(Villager v) {
+      var act = v.getBrain().getActiveNonCoreActivity().orElse(null);
+      return (act == net.minecraft.world.entity.schedule.Activity.IDLE || act == net.minecraft.world.entity.schedule.Activity.MEET
+         || act == net.minecraft.world.entity.schedule.Activity.PLAY) && !v.isSleeping() && com.wildminds.job.Workshop.doing(v) == null
+         && !com.wildminds.job.Workshop.atBench(v);
+   }
+
+   /** Neighbours at their leisure (and those who will live there) come and lend {@code b} a hand: three at most. */
+   static void helpers(ServerLevel level, Project p, Villager b, long now) {
+      BlockPos site = p.site();
+      Set<Villager> hands = HELPERS.computeIfAbsent(site, k -> new HashSet<>());
+      hands.removeIf(h -> {
+         boolean gone = !h.isAlive() || h.level() != level || h.isSleeping() || h == b || !ours(level, p, h)
+            || !(leisure(h) || p.movers().contains(h.getUUID()) && free(level, h)) || h.distanceToSqr(site.getX(), site.getY(), site.getZ()) > 48.0 * 48.0;
+         if (gone) {
+            letGo(h);
+         }
+
+         return gone;
+      });
+      if (now % 100L == 0L && hands.size() < 3) {
+         for (Villager o : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(site).inflate(32.0, 6.0, 32.0), o -> o != b
+            && o.isAlive() && !o.isBaby() && !hands.contains(o) && !HELPING.containsKey(o) && !BUILDERS.containsKey(o) && ours(level, p, o)
+            && (leisure(o) || p.movers().contains(o.getUUID()) && free(level, o)))) {
+            hands.add(o);
+            HELPING.put(o, site);
+            Speech.say(o, Net.SPEECH, Component.literal(p.movers().contains(o.getUUID()) ? pick(o, "My own house! I'll help!", "Let me help, it's ours!")
+               : pick(o, "I'll lend a hand!", "Need another pair of hands?", "Here, let me help.")), 60);
+            if (hands.size() >= 3) {
+               break;
+            }
+         }
+      }
+
+      int lean = 0;
+      for (Villager h : hands) {
+         // (each at its own place along the front of the house, outside it)
+         BlockPos spot = outside(level, p, (lean++ % 2 == 0 ? 3 : -3) * (1 + lean / 2));
+         if (h.distanceToSqr(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5) > 4.0) {
+            if (now % 20L == 0L || !h.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+               h.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(spot, 0.6F, 0));
+            }
+
+            continue;
+         }
+
+         if (now % 12L == 0L) {
+            h.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(h.getRandom().nextBoolean() ? Items.OAK_PLANKS : Items.COBBLESTONE));
+            h.swing(InteractionHand.MAIN_HAND);
+            h.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(site.above(1 + h.getRandom().nextInt(3))));
+         }
+      }
+   }
+
+   /** {@code h} stops helping (what it held for the work put down). */
+   static void letGo(Villager h) {
+      HELPING.remove(h);
+      if (h.getMainHandItem().is(Items.OAK_PLANKS) || h.getMainHandItem().is(Items.COBBLESTONE)) {
+         h.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+      }
+   }
+
+   /** {@code p}'s house is built: its helpers go back to what they were about, and its builder stops asking for materials. */
+   static void finished(Project p) {
+      for (Villager h : HELPERS.getOrDefault(p.site(), Set.of())) {
+         letGo(h);
+      }
+
+      HELPERS.remove(p.site());
+      PACE.remove(p.site());
+      ABOUT.remove(p.site());
+      FETCHING.remove(p.site());
+      WAITING.remove(p.site());
+      for (Map.Entry<Villager, Project> e : BUILDERS.entrySet()) {
+         if (e.getValue().site().equals(p.site())) {
+            com.wildminds.job.Supplies.forHouse(e.getKey(), com.wildminds.job.Supplies.Supply.WOOD, 0);
+            com.wildminds.job.Supplies.forHouse(e.getKey(), com.wildminds.job.Supplies.Supply.STONE, 0);
+         }
+      }
+   }
+
+   /**
+    * Its builder: the one chosen, if alive and near; else, of the village (those who meet at its bell, and those who will
+    * live there), the carpenter, the mason, one who will live there, or whoever is nearest.
+    */
    static @Nullable Villager builder(ServerLevel level, Project p) {
       if (p.builder().isPresent() && level.getEntity(p.builder().get()) instanceof Villager v && v.isAlive()) {
          return v;
       }
 
       List<Villager> near = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(p.bell()).inflate(VILLAGE),
-         v -> v.isAlive() && !v.isBaby());
+         v -> v.isAlive() && !v.isBaby() && ours(level, p, v));
       return near.stream().min(Comparator.<Villager>comparingInt(v -> v.getVillagerData().profession().unwrapKey()
-            .map(k -> k.identifier().getPath().equals("carpenter") ? 0 : k.identifier().getPath().equals("mason") ? 1 : 2).orElse(2))
+            .map(k -> k.identifier().getPath().equals("carpenter") ? 0 : k.identifier().getPath().equals("mason") ? 1 : p.movers().contains(v.getUUID()) ? 2 : 3)
+            .orElse(p.movers().contains(v.getUUID()) ? 2 : 3))
          .thenComparingDouble(v -> v.distanceToSqr(p.site().getX(), p.site().getY(), p.site().getZ()))).orElse(null);
    }
 
    static void done(Villager b) {
       BUILDERS.remove(b);
-      if (b.getMainHandItem().is(Items.OAK_PLANKS)) {
+      com.wildminds.job.Supplies.forHouse(b, com.wildminds.job.Supplies.Supply.WOOD, 0);
+      com.wildminds.job.Supplies.forHouse(b, com.wildminds.job.Supplies.Supply.STONE, 0);
+      ItemStack held = b.getMainHandItem();
+      if (held.is(Items.OAK_PLANKS) || held.is(Items.IRON_AXE) || held.is(Items.IRON_PICKAXE) || held.getItem() instanceof net.minecraft.world.item.BlockItem) {
          b.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       }
    }
 
-   /** Whether {@code v} is building a house just now, and how far along ("Building a new house (40%)"); null if not. */
+   /**
+    * Whether {@code v} is building a house just now, or helping, and how it goes ("Building a new house (40%), 2 helping",
+    * "Waiting for wood from Saskia, for the new house", "Helping build the new house"); null if neither.
+    */
    public static @Nullable String building(Villager v) {
+      if (!(v.level() instanceof ServerLevel level)) {
+         return null;
+      }
+
+      BlockPos helps = HELPING.get(v);
+      if (helps != null) {
+         return saved(level).projects().stream().anyMatch(q -> q.site().equals(helps) && BUILD.equals(q.stage())) ? "Helping build the new house" : null;
+      }
+
       Project p = BUILDERS.get(v);
-      if (p == null || !(v.level() instanceof ServerLevel level)) {
+      if (p == null) {
          return null;
       }
 
@@ -574,8 +1148,53 @@ public final class Growth {
          return null;
       }
 
+      String about = ABOUT.get(now.site());
+      if (about != null) {
+         return about;
+      }
+
       int of = Math.max(1, plan(level, now).size());
-      return "Building a new house (" + Math.min(99, now.placed() * 100 / of) + "%)";
+      int hands = HELPERS.getOrDefault(now.site(), Set.of()).size();
+      return "Building a new house (" + Math.min(99, now.placed() * 100 / of) + "%)" + (hands > 0 ? ", " + hands + " helping" : "");
+   }
+
+   /**
+    * {@code pl} hands {@code v} what it holds ({@code held}): if {@code v} is building a house that still wants that (logs
+    * or planks, cobblestone or stone), it takes what the house needs of it, with thanks. True if it did.
+    */
+   public static boolean handed(Villager v, ServerPlayer pl, ItemStack held) {
+      Project p = BUILDERS.get(v);
+      if (p == null || !(v.level() instanceof ServerLevel level) || held.isEmpty()) {
+         return false;
+      }
+
+      for (com.wildminds.job.Supplies.Supply s : List.of(com.wildminds.job.Supplies.Supply.WOOD, com.wildminds.job.Supplies.Supply.STONE)) {
+         int each = com.wildminds.job.Requests.units(s, held);
+         if (each == 0) {
+            continue;
+         }
+
+         int wanted = left(level, p, s) - com.wildminds.job.Supplies.have(v, s);
+         if (wanted <= 0) {
+            Speech.force(v, Net.SPEECH, Component.literal("Kind of you, but we've " + s.said + " enough for it now."), 60, 0);
+            return true;
+         }
+
+         int n = Math.min(held.getCount(), (wanted + each - 1) / each);
+         if (!pl.getAbilities().instabuild) {
+            held.shrink(n);
+         }
+
+         com.wildminds.job.Supplies.add(v, s, n * each);
+         WAITING.remove(p.site());
+         v.getGossips().add(pl.getUUID(), net.minecraft.world.entity.ai.gossip.GossipType.MINOR_POSITIVE, 6);
+         v.swing(InteractionHand.MAIN_HAND);
+         Speech.force(v, Net.SPEECH, Component.literal(pick(v, "Just what the house needed! Thank you, " + pl.getName().getString() + ".",
+            "Oh, " + s.said + "! That'll save me a trip. Thank you!")), 70, 0);
+         return true;
+      }
+
+      return false;
    }
 
    // ---- the path
@@ -707,20 +1326,61 @@ public final class Growth {
 
    // ---- the newcomer
 
-   /** A newcomer walks in from beyond the new house, to take up the work. */
-   static Project arrive(ServerLevel level, Project p) {
-      BlockPos away = p.site().offset(p.site().getX() - p.bell().getX() > 0 ? 12 : -12, 0, p.site().getZ() - p.bell().getZ() > 0 ? 12 : -12);
-      if (!level.isLoaded(away)) {
-         away = p.site();
+   /**
+    * The house is lived in: the newlyweds it was built for, or whoever had no bed, move in (each to a bed of it); for work
+    * going begging, a traveller comes from another settlement of the kingdom to take it up, and moves in. A house built
+    * for the village's children to grow into keeps its beds for them.
+    */
+   static @Nullable Project arrive(ServerLevel level, Project p) {
+      // (the beds kept for them, given up to them)
+      hold(level, p);
+      for (BlockPos bed : HELD.getOrDefault(p.site(), Set.of())) {
+         level.getPoiManager().release(bed);
       }
 
-      int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, away.getX(), away.getZ());
+      HELD.remove(p.site());
+      List<BlockPos> beds = beds(level, p);
+      List<Villager> movers = new ArrayList<>();
+      for (UUID id : p.movers()) {
+         if (level.getEntity(id) instanceof Villager v && v.isAlive()) {
+            movers.add(v);
+         }
+      }
+
+      if (!movers.isEmpty()) {
+         List<UUID> moved = new ArrayList<>();
+         for (int i = 0; i < movers.size(); i++) {
+            Villager v = movers.get(i);
+            move(level, v, i < beds.size() ? beds.get(i) : null, door(p));
+            moved.add(v.getUUID());
+         }
+
+         MOVED.put(p.site(), moved);
+         SETTLED.put(p.site(), "moved in");
+         Villager first = movers.getFirst();
+         say(level, first, WED.equals(p.why()) ? pick(first, "Our own home at last!", "A home of our own! Thank you, everyone!")
+            : pick(first, "A bed of my own at last!", "My own place! Thank you, all."), 120);
+         return null;
+      }
+
+      if (CROWDED.equals(p.why())) {
+         SETTLED.put(p.site(), "room to grow");
+         Villager b = builder(level, p);
+         if (b != null) {
+            say(level, b, pick(b, "There! Room now for the little ones to grow.", "That's room for the village to grow into."), 100);
+         }
+
+         return null;
+      }
+
+      // a traveller, from another settlement of the kingdom (or from beyond it), come for the work
+      BlockPos away = arrival(level, p);
       Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
       if (v == null) {
          return null;
       }
 
-      v.snapTo(away.getX() + 0.5, y, away.getZ() + 0.5, 0.0F, 0.0F);
+      v.snapTo(away.getX() + 0.5, away.getY(), away.getZ() + 0.5, 0.0F, 0.0F);
       v.setVillagerData(v.getVillagerData().withType(level.registryAccess(), switch (p.style()) {
          case "desert" -> VillagerType.DESERT;
          case "savanna" -> VillagerType.SAVANNA;
@@ -729,12 +1389,100 @@ public final class Growth {
          default -> VillagerType.PLAINS;
       }));
       level.addFreshEntity(v);
-      v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(door(p), 0.6F, 1));
+      move(level, v, beds.isEmpty() ? null : beds.getFirst(), door(p));
       ARRIVED.put(p.site(), v.getUUID());
-      say(level, v, pick(v, "Hello! I heard there's work here, and a house for me?", "Is this the village that needs a hand? I'm here!",
-         "Good day! I've come to settle. Which way is my new house?"), 120);
+      SETTLED.put(p.site(), "traveller");
+      Realm.Settlement here = Realm.on() ? Realm.at(level, p.bell()) : null;
+      String from = null;
+      if (here != null) {
+         List<Realm.Settlement> others = Realm.saved(level).settlements().stream().filter(o -> o.kingdom().equals(here.kingdom())
+            && !o.id().equals(here.id())).toList();
+         if (!others.isEmpty()) {
+            from = others.get(v.getRandom().nextInt(others.size())).name();
+         }
+      }
+
+      if (from == null) {
+         from = pick(v, "over the hills", "down the river", "the next valley over", "a long way off");
+      }
+
+      String place = here == null ? "this village" : here.name();
+      say(level, v, p.trade().isEmpty() ? pick(v, "Good day! I'm " + Names.of(v) + ", from " + from + ". I heard there's a house going here?")
+         : pick(v, "Good day! I'm " + Names.of(v) + ", from " + from + ". Word reached us " + place + " needs " + com.wildminds.job.Products.article(p.trade()) + " "
+            + p.trade() + ".", "Hello! " + Names.of(v) + ", from " + from + ". Is this where they want " + com.wildminds.job.Products.article(p.trade()) + " "
+            + p.trade() + "?"), 120);
       return null;
    }
+
+   /** The free beds in {@code p}'s house. */
+   static List<BlockPos> beds(ServerLevel level, Project p) {
+      BlockPos c = p.site();
+      return level.getPoiManager().findAll(h -> h.is(PoiTypes.HOME), b -> Math.abs(b.getX() - c.getX()) <= 5 && Math.abs(b.getZ() - c.getZ()) <= 5
+         && b.getY() >= c.getY() - 1 && b.getY() <= c.getY() + 5, c, 8, PoiManager.Occupancy.HAS_SPACE).sorted(Comparator.comparingLong(BlockPos::asLong)).toList();
+   }
+
+   /** {@code v} moves into the new house: its bed there (its old one given up), and it walks to its door. */
+   static void move(ServerLevel level, Villager v, @Nullable BlockPos bed, BlockPos door) {
+      PoiManager pois = level.getPoiManager();
+      if (bed != null) {
+         BlockPos old = home(level, v);
+         if (old != null && !old.equals(bed)) {
+            pois.release(old);
+         }
+
+         pois.take(h -> h.is(PoiTypes.HOME), (h, at) -> at.equals(bed), bed, 1);
+         v.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bed));
+      }
+
+      v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(door, 0.6F, 1));
+   }
+
+   /** Where a traveller comes into sight: out beyond the new house, away from the bell, on firm, dry, loaded ground. */
+   static BlockPos arrival(ServerLevel level, Project p) {
+      BlockPos site = p.site();
+      double dx = site.getX() - p.bell().getX();
+      double dz = site.getZ() - p.bell().getZ();
+      double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
+      for (int d = 32; d >= 12; d -= 4) {
+         int x = site.getX() + (int)Math.round(dx / len * d);
+         int z = site.getZ() + (int)Math.round(dz / len * d);
+         BlockPos c = new BlockPos(x, site.getY(), z);
+         if (!level.isLoaded(c)) {
+            continue;
+         }
+
+         int g = ground(level, x, z, site.getY());
+         BlockPos at = new BlockPos(x, g + 1, z);
+         if (g != Integer.MIN_VALUE && level.getBlockState(at.below()).getFluidState().isEmpty()) {
+            return at;
+         }
+      }
+
+      return site.offset(0, 1, 0);
+   }
+
+   /** How each new house was settled (tests): "traveller", "moved in", or "room to grow". */
+   public static final Map<BlockPos, String> SETTLED = new HashMap<>();
+
+   /** Who moved into each new house built for them (tests). */
+   public static final Map<BlockPos, List<UUID>> MOVED = new HashMap<>();
+
+   /**
+    * Tests only: when set, only these bells hold votes of their own accord (tests call them themselves). The test world's
+    * arenas stand close together, bedless: every bell in it would vote for a house for its homeless, and build it in
+    * another test's way.
+    */
+   public static @Nullable Set<BlockPos> ONLY = null;
+
+   /** Tests: the world's projects and votes forgotten (the test world is kept from one run to the next). */
+   public static void forgetAll(ServerLevel level) {
+      level.setAttached(GROWTH, new Saved(List.of(), Map.of()));
+      VOTES.clear();
+      PLANS.clear();
+   }
+
+   /** How each bell's last vote went (tests). */
+   public static final Map<BlockPos, String> RESULTS = new HashMap<>();
 
    /** Tests: every vote goes this way (null: as the voters' moods take them). */
    public static @Nullable Boolean RIGGED;
@@ -757,6 +1505,31 @@ public final class Growth {
 
    static String pick(Villager v, String... lines) {
       return lines[v.getRandom().nextInt(lines.length)];
+   }
+
+   /** For whom {@code p}'s house is ("for Fenna and Ada, newlyweds", "for a new librarian", "for the children to grow into"). */
+   public static String forWhom(ServerLevel level, Project p) {
+      List<String> names = new ArrayList<>();
+      for (UUID id : p.movers()) {
+         if (level.getEntity(id) instanceof Villager v) {
+            names.add(Names.of(v));
+         }
+      }
+
+      if (WED.equals(p.why())) {
+         return names.size() == 2 ? "for " + names.get(0) + " and " + names.get(1) + ", newlyweds" : "for newlyweds";
+      }
+
+      if (CROWDED.equals(p.why())) {
+         return names.isEmpty() ? "for the children to grow into" : "for " + names.getFirst() + ", who had no bed";
+      }
+
+      return p.trade().isEmpty() ? "for a newcomer" : "for a new " + p.trade();
+   }
+
+   /** How far along {@code p}'s house is (0 to 1). */
+   public static float progress(ServerLevel level, Project p) {
+      return p.placed() / (float)Math.max(1, plan(level, p).size());
    }
 
    /** All projects of a world (tests, the village ledger). */

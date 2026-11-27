@@ -187,7 +187,7 @@ public class JobTests {
             check(helper, atWork[0] > 100 && atWork[1] >= atWork[0] * 9 / 10, "at its bench it held up the iron it worked, then the sword it was making, "
                + "not its wares: " + atWork[1] + " of " + atWork[0] + " ticks");
             String ledger = com.wildminds.job.Ledger.line(helper.getLevel(), smith).getString();
-            check(helper, ledger.startsWith(Names.of(smith)) && ledger.contains("(level 1)"), "the village ledger names it: " + ledger);
+            check(helper, ledger.startsWith(Names.of(smith)) && (ledger.contains("(level 1)") || ledger.contains("(novice")), "the village ledger names it: " + ledger);
             smith.discard();
             a.done();
             helper.succeed();
@@ -228,6 +228,10 @@ public class JobTests {
          var back = Work.Saved.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
          check(helper, back.orders().equals(saved.orders()), "its orders saved: " + back.orders());
       });
+      helper.runAfterDelay(1790, () -> check(helper, false, "timed out: smith " + Workshop.doing(smith) + " / waiting " + Workshop.waiting(smith) + "; site "
+         + smith.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).map(g -> helper.relativePos(g.pos()).toShortString()).orElse("-")
+         + " at " + helper.relativePos(smith.blockPosition()).toShortString() + ", activity " + smith.getBrain().getActiveNonCoreActivity() + "; orders "
+         + Work.of(smith).orders() + "; level " + smith.getVillagerData().level() + " xp " + smith.getVillagerXp() + "; heard " + heard));
       helper.onEachTick(() -> {
          if (helper.getTick() < 170) {
             return;
@@ -554,12 +558,13 @@ public class JobTests {
          // the child: watching someone at work, learning their trade
          seen[0] |= com.wildminds.job.Apprentices.mentor(child) != null
             && com.wildminds.job.Apprentices.watched(child, "minecraft:toolsmith") > 0;
-         // the grown child: a journeyman, not a novice, with a journeyman's trades
-         seen[1] |= grown.getVillagerData().level() == 3 && !grown.hasAttached(com.wildminds.job.Apprentices.LEARNED);
+         // the grown child: an apprentice straight away (the game's own rise), not a novice, with an apprentice's trades, and
+         // knowing as much as a journeyman (one tomorrow: a level a day)
+         seen[1] |= grown.getVillagerData().level() == 2 && grown.getVillagerXp() >= 70 && !grown.hasAttached(com.wildminds.job.Apprentices.LEARNED);
          // the novice: up a level from working by the master
          seen[2] |= novice.getVillagerData().level() == 2;
          if (seen[0] && seen[1] && seen[2]) {
-            check(helper, grown.getOffers().size() > 2, "with a journeyman's trades: " + grown.getOffers().size());
+            check(helper, grown.getOffers().size() > 2, "with an apprentice's trades: " + grown.getOffers().size());
             for (Villager v : List.of(master, novice, child, grown)) {
                v.discard();
             }
@@ -569,7 +574,7 @@ public class JobTests {
          }
       });
       helper.runAfterDelay(2390, () -> check(helper, false, "timed out: child watching " + com.wildminds.job.Apprentices.mentor(child) + " learned "
-         + com.wildminds.job.Apprentices.watched(child, "minecraft:toolsmith") + "; grown " + grown.getVillagerData().level() + " "
+         + com.wildminds.job.Apprentices.watched(child, "minecraft:toolsmith") + "; grown " + grown.getVillagerData().level() + " xp " + grown.getVillagerXp() + " "
          + grown.hasAttached(com.wildminds.job.Apprentices.LEARNED) + "; novice " + novice.getVillagerData().level() + " xp " + novice.getVillagerXp()
          + " at bench " + Workshop.atBench(novice) + "/" + Workshop.atBench(master) + " (" + Workshop.doing(novice) + " / " + Workshop.doing(master) + ")"));
    }
@@ -582,7 +587,8 @@ public class JobTests {
       set(helper, a, 7, -7, Workstations.BREAD_OVEN);
       BlockPos bell = helper.absolutePos(new BlockPos(0, a.y + 1, 0));
       Villager baker = worker(helper, a, Workstations.BAKER, 7, -5);
-      Work.of(baker).stock().put("cake", 3);
+      // (cakes enough that the trader, buying, has not had them all by the time the baker is at its stall)
+      Work.of(baker).stock().put("cake", 8);
       ServerPlayer p = ChatTests.facing(helper, a, baker, -6, 6, "shopper");
       var cake = Products.product(Products.of(baker), "cake");
       int usual = com.wildminds.job.Orders.price(baker, p, cake, 1);
@@ -597,14 +603,15 @@ public class JobTests {
             if (!seen[0]) {
                seen[0] = true;
                int market = com.wildminds.job.Orders.price(baker, p, cake, 1);
-               check(helper, market < usual, "a quarter off on market day: " + market + " (usually " + usual + ")");
+               check(helper, market < usual, "a quarter off on market day: " + market + " (usually " + usual + "); shelf " + Work.of(baker).stock() + ", regard "
+                  + com.wildminds.villager.Greet.regard(baker, p) + ", level " + baker.getVillagerData().level());
                check(helper, com.wildminds.villager.Status.doing(level, baker).startsWith("Selling cakes"), "its status: "
                   + com.wildminds.villager.Status.doing(level, baker));
             }
          }
 
          seen[1] |= com.wildminds.village.Market.bought(trader) > 0;
-         seen[2] |= Work.of(baker).stock().getOrDefault("cake", 0) < 3;
+         seen[2] |= Work.of(baker).stock().getOrDefault("cake", 0) < 8;
          if (seen[0] && seen[1] && seen[2]) {
             com.wildminds.village.Market.FORCED.remove(bell);
             trader.discard();

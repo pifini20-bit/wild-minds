@@ -233,7 +233,7 @@ public final class Supplies {
    }
 
    /** Who brings {@code s} to {@code v}'s village ({@code v} itself, if it does), or null. */
-   static @Nullable Villager bringer(ServerLevel level, Villager v, Supply s) {
+   public static @Nullable Villager bringer(ServerLevel level, Villager v, Supply s) {
       if (brings(v, s)) {
          return v;
       }
@@ -251,6 +251,28 @@ public final class Supplies {
    public static int have(Villager v, Supply s) {
       Work w = Work.of(v);
       return w.supplies.getOrDefault(s.key(), 0) + (brings(v, s) ? w.carry.getOrDefault(s.key(), 0) : 0);
+   }
+
+   /** {@code v}, building a house, would have {@code n} of {@code s} brought for it (0: nothing more). */
+   public static void forHouse(Villager v, Supply s, int n) {
+      Work w = Work.of(v);
+      if (n <= 0) {
+         w.house.remove(s.key());
+      } else {
+         w.house.put(s.key(), n);
+      }
+   }
+
+   /** {@code v} got {@code n} of {@code s} (fetched itself, or handed it by a player). */
+   public static void add(Villager v, Supply s, int n) {
+      Work w = Work.of(v);
+      w.supplies.merge(s.key(), n, Integer::sum);
+      w.save();
+   }
+
+   /** Takes {@code n} of {@code s} from what {@code v} has (as far as it has it). */
+   public static void take(Villager v, Supply s, int n) {
+      use(v, s, n);
    }
 
    /** Takes {@code n} of {@code s} from what {@code v} has (as far as it has it). */
@@ -308,8 +330,8 @@ public final class Supplies {
    /** How much of {@code s} {@code v} would like to have: a store to work from, and what its orders take. */
    static int want(Villager v, Supply s) {
       Work w = Work.of(v);
-      // (what it asked for, for a station it would build)
-      int wish = w.wish.getOrDefault(s.key(), 0);
+      // (what it asked for, for a station it would build, or a house)
+      int wish = w.wish.getOrDefault(s.key(), 0) + w.house.getOrDefault(s.key(), 0);
       if (!uses(v).contains(s)) {
          return wish;
       }

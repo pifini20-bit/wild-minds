@@ -81,7 +81,9 @@ public final class Work {
       /** Its own supplies, kept to sell. */
       STOCK,
       /** A haul of what its village is short of (a miner's ore, a lumberjack's wood), to carry to them. */
-      HAUL
+      HAUL,
+      /** A practice piece between jobs, from offcuts: for the learning of it, not to keep (Practice). */
+      PRACTICE
    }
 
    /** What it is about: at its workstation, taking a haul to someone, or felling a tree. */
@@ -102,6 +104,8 @@ public final class Work {
    @Nullable String making;
    int progress;
    Source source = Source.STOCK;
+   /** Since when it has had nothing to do at work (not saved), for a practice piece between jobs. */
+   long idleSince = Long.MIN_VALUE;
    /** Materials it has been brought (iron, wood...), to make things with; a supplier's hauls, to hand on. */
    final Map<String, Integer> supplies = new HashMap<>();
    final Map<String, Integer> carry = new HashMap<>();
@@ -141,6 +145,8 @@ public final class Work {
    int built;
    long buildLooked = Long.MIN_VALUE / 2;
    final Map<String, Integer> wish = new HashMap<>();
+   /** What it wants brought for a house it is building for its village (not saved: asked again as it builds). */
+   final Map<String, Integer> house = new HashMap<>();
 
    private Work(Villager v) {
       this.v = v;

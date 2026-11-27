@@ -158,7 +158,9 @@ public class FamilyClientTest implements FabricClientGameTest {
             context.waitTicks(1);
          }
 
-         context.runOnClient(mc -> mc.player.connection.sendChat("This is for you!"));
+         // (called by name: the wedding guests are about, and one may step into the player's sight line)
+         String name = server.computeOnServer(s -> com.wildminds.villager.Names.of((Villager)s.overworld().getEntity(smith)));
+         context.runOnClient(mc -> mc.player.connection.sendChat(name + ", this is for you!"));
          boolean paid = false;
          for (int t = 0; t < 60 && !paid; t++) {
             look(context, smith);
