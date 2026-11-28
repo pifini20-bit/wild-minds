@@ -22,7 +22,8 @@
       "com.wildminds.test.ProgressTests",
       "com.wildminds.test.LibraryTests",
       "com.wildminds.test.TerritoryTests",
-      "com.wildminds.test.TinkersTests"
+      "com.wildminds.test.TinkersTests",
+      "com.wildminds.test.RealmLifeTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest",
@@ -37,7 +38,8 @@
       "com.wildminds.test.client.StyleClientTest",
       "com.wildminds.test.client.PortsClientTest",
       "com.wildminds.test.client.ImmersiveSmithingClientTest",
-      "com.wildminds.test.client.TinkersClientTest"
+      "com.wildminds.test.client.TinkersClientTest",
+      "com.wildminds.test.client.RealmLifeClientTest"
     ],
     "main": [
       "com.wildminds.test.QuietWorld"

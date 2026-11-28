@@ -1,0 +1,25 @@
+{
+  "kind": "landmark",
+  "title": "Hearthwood obelisk",
+  "styles": [
+    "plains"
+  ],
+  "weight": 1,
+  "look": "Hearthwood",
+  "role": "",
+  "source": "kit:hearth",
+  "credit": "Durtaf, MAPA, Small House Pack, house_pack, large_house, medievalcity, porthouse, widndspiremill",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    5,
+    12,
+    5
+  ],
+  "door": [
+    2,
+    0,
+    2
+  ],
+  "front": "south"
+}

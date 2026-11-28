@@ -40,6 +40,9 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.job.Jobs.init();
       com.wildminds.village.Growth.init();
       com.wildminds.village.Land.init();
+      com.wildminds.village.Routes.init();
+      com.wildminds.village.Wilds.init();
+      com.wildminds.village.RealmMap.init();
       // territories: a village's people mind its buildings being broken
       net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
          if (world instanceof net.minecraft.server.level.ServerLevel level && player instanceof net.minecraft.server.level.ServerPlayer sp) {
@@ -89,6 +92,8 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Meals::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Requests::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Realm::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Routes::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Wilds::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
          if (s.getTickCount() % 10 == 0) {
             com.wildminds.village.Crown.ceremonies(s);
@@ -115,6 +120,7 @@ public final class WildMinds implements ModInitializer {
             .then(Commands.literal("village").executes(ctx -> com.wildminds.job.Ledger.show(ctx.getSource())))
             .then(Commands.literal("kingdoms").executes(ctx -> com.wildminds.village.Realm.list(ctx.getSource())))
             .then(Commands.literal("land").executes(ctx -> com.wildminds.village.Land.show(ctx.getSource())))
+            .then(Commands.literal("map").executes(ctx -> com.wildminds.village.RealmMap.send(ctx.getSource().getLevel(), ctx.getSource().getPlayerOrException())))
             .then(Commands.literal("ai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                .executes(WildMinds::aiStatus)
                .then(Commands.literal("check").executes(ctx -> {

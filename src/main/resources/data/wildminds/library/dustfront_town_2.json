@@ -20,5 +20,6 @@
   "front": "south",
   "look": "Dustfront",
   "source": "kit:dust",
-  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted"
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "role": "inn"
 }

@@ -1,0 +1,25 @@
+{
+  "kind": "homestead",
+  "title": "Dustfront homestead",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 2,
+  "trade": "",
+  "size": [
+    30,
+    13,
+    12
+  ],
+  "door": [
+    11,
+    1,
+    11
+  ],
+  "front": "south"
+}

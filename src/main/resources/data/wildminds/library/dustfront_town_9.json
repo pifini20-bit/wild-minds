@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Dustfront manor",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "manor",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 3,
+  "trade": "",
+  "size": [
+    21,
+    24,
+    20
+  ],
+  "door": [
+    10,
+    1,
+    19
+  ],
+  "front": "south"
+}

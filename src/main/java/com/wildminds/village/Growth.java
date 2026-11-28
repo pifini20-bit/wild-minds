@@ -208,6 +208,12 @@ public final class Growth {
    public static final String TRADE = "trade";
    public static final String CIVIC = "civic";
    public static final String HALL = "hall";
+   /** A family moves out to found a farm in the settlement's land (the realm's pyramid: farms feed villages). */
+   public static final String FARM = "farm";
+   /** What each role of a settlement's building wants it to be first (a village builds a shrine; a city, a temple). */
+   static final Map<String, String> ROLE_RANK = Map.ofEntries(Map.entry("shrine", "village"), Map.entry("inn", "town"), Map.entry("market", "town"),
+      Map.entry("guildhall", "town"), Map.entry("tower", "town"), Map.entry("observatory", "town"), Map.entry("bathhouse", "town"),
+      Map.entry("gatehouse", "town"), Map.entry("temple", "city"), Map.entry("manor", "city"), Map.entry("keep", "city"));
 
    /** What a world's villages are building, and when each last voted (game day). */
    public record Saved(List<Project> projects, Map<String, Long> voted, Map<String, List<String>> built) {
@@ -425,6 +431,17 @@ public final class Growth {
       String style = style(grown.getFirst());
       List<String> built = built(level, bell);
       net.minecraft.util.RandomSource r = level.getRandom();
+      Realm.Settlement here = Realm.on() ? Realm.at(level, bell) : null;
+      if (here != null && Pyramid.on() && grown.size() >= 4 && Pyramid.farms(level, bell) < Pyramid.wanted(here.rank())) {
+         // farms first: the foundation of all the rest (a family moves out to found one; else one comes to)
+         Library.Entry farm = Library.pick(Library.of(Library.HOMESTEAD, style, e -> true), r);
+         if (farm != null) {
+            List<Villager> movers = grown.stream().filter(v -> v.getVillagerData().profession().is(VillagerProfession.NONE)
+               || v.getVillagerData().profession().is(VillagerProfession.FARMER)).limit(2).toList();
+            return new Need(FARM, null, movers, farm.name());
+         }
+      }
+
       if (grown.size() >= 5) {
          List<String> lacking = new ArrayList<>();
          for (String house : WORKSHOPS.keySet()) {
@@ -453,14 +470,31 @@ public final class Growth {
          }
       }
 
-      if (town != null && ("town".equals(town.rank()) || "city".equals(town.rank()))) {
-         Library.Entry civic = Library.pick(Library.of(Library.TOWN, style, e -> !built.contains(e.name())), r);
+      if (town != null && !town.rank().isEmpty() && !"hamlet".equals(town.rank())) {
+         // what its rank wants built: a village a shrine; a town an inn, a market, a guildhall; a city a temple, a manor (a
+         // role it has none of first)
+         int rank = rankIndex(town.rank());
+         java.util.Set<String> roles = new java.util.HashSet<>();
+         for (String b : built) {
+            Library.Entry e = Library.byName(b);
+            if (e != null) {
+               roles.add(e.role());
+            }
+         }
+
+         List<Library.Entry> fits = Library.of(Library.TOWN, style, e -> !built.contains(e.name()) && rankIndex(ROLE_RANK.getOrDefault(e.role(), "town")) <= rank);
+         List<Library.Entry> fresh = fits.stream().filter(e -> e.role().isEmpty() || !roles.contains(e.role())).toList();
+         Library.Entry civic = Library.pick(fresh.isEmpty() ? fits : fresh, r);
          if (civic != null) {
             return new Need(CIVIC, null, List.of(), civic.name());
          }
       }
 
       return null;
+   }
+
+   static int rankIndex(String rank) {
+      return java.util.Arrays.asList("hamlet", "village", "town", "city").indexOf(rank);
    }
 
    /** Whether the village at {@code bell} has nobody of {@code trade}, and no workstation of it (and has room for one). */
@@ -593,7 +627,7 @@ public final class Growth {
             piece = home == null ? "" : home.name();
          }
 
-         Project p = site(level, bell, style, piece);
+         Project p = FARM.equals(vote.need.why()) ? site(level, bell, style, piece, 26, 56) : site(level, bell, style, piece);
          if (p == null) {
             RESULTS.put(bell, RESULTS.get(bell) + ", no room");
             say(level, speaker, vote.aye + " to " + (vote.voters.size() - vote.aye) + ": we build! ...though where, I can't think. There's no room.", 120);
@@ -632,8 +666,13 @@ public final class Growth {
       }
 
       if (CIVIC.equals(need.why())) {
-         return "Neighbours! We're a town now, and a town wants " + com.wildminds.job.Products.article(need.title()) + " " + need.title()
+         return "Neighbours! We're a proper settlement now, and it wants " + com.wildminds.job.Products.article(need.title()) + " " + need.title()
             + ". Shall we build one?";
+      }
+
+      if (FARM.equals(need.why())) {
+         return "Neighbours! There's not farms enough to feed us" + (m.isEmpty() ? "" : ", and " + Names.of(m.getFirst()) + (m.size() > 1 ? " and "
+            + Names.of(m.get(1)) : "") + " would work the land") + ". Shall we build a homestead out in the fields?";
       }
 
       if (HALL.equals(need.why())) {
@@ -682,6 +721,9 @@ public final class Growth {
          yes = pick(v, "Aye! We could use " + com.wildminds.job.Products.article(need.trade()) + " " + need.trade() + ".", "Aye, high time.");
       } else if (CIVIC.equals(need.why())) {
          yes = pick(v, "Aye! A proper town needs " + com.wildminds.job.Products.article(need.title()) + " " + need.title() + ".", "Aye, let's do it right.");
+      } else if (FARM.equals(need.why())) {
+         aye += 0.2F;
+         yes = pick(v, "Aye! No farms, no village.", "Aye, more bread on the table.", "Aye. The land wants working.");
       }
 
       boolean out = v.getRandom().nextFloat() < Math.min(0.97F, aye);
@@ -724,10 +766,16 @@ public final class Growth {
 
    /** A clear, level spot near {@code bell} for {@code piece} (its door toward the bell), away from other buildings; null if none. */
    static @Nullable Project site(ServerLevel level, BlockPos bell, String style, String piece) {
+      return site(level, bell, style, piece, 10, 28);
+   }
+
+   /** As above, {@code near} to {@code far} blocks out (and, with territories, in the settlement's own land). */
+   static @Nullable Project site(ServerLevel level, BlockPos bell, String style, String piece, int near, int far) {
       Piece pc = piece(level, style, piece);
       int half = half(pc);
       List<BlockPos> tried = new ArrayList<>();
-      for (int r = Math.max(10, half + 6); r <= 28 + half; r += 3) {
+      Realm.Settlement owner = Realm.on() ? Realm.at(level, bell) : null;
+      for (int r = Math.max(near, half + 6); r <= far + half; r += 3) {
          for (int a = 0; a < 16; a++) {
             double t = Math.PI * 2.0 * a / 16.0 + r;
             tried.add(new BlockPos(bell.getX() + (int)Math.round(Math.cos(t) * r), 0, bell.getZ() + (int)Math.round(Math.sin(t) * r)));
@@ -737,6 +785,13 @@ public final class Growth {
       for (BlockPos c : tried) {
          if (!level.isLoaded(c)) {
             continue;
+         }
+
+         if (owner != null && Land.on() && far > 28) {
+            Realm.Settlement there = Land.at(level, new BlockPos(c.getX(), bell.getY(), c.getZ()));
+            if (there == null || !there.id().equals(owner.id())) {
+               continue;
+            }
          }
 
          int ground = ground(level, c.getX(), c.getZ(), bell.getY());
@@ -1588,6 +1643,7 @@ public final class Growth {
          SETTLED.put(p.site(), "moved in");
          Villager first = movers.getFirst();
          say(level, first, WED.equals(p.why()) ? pick(first, "Our own home at last!", "A home of our own! Thank you, everyone!")
+            : FARM.equals(p.why()) ? pick(first, "Our own land to work! The village won't go hungry.", "A homestead of our own! We'll bring the harvest in.")
             : pick(first, "A bed of my own at last!", "My own place! Thank you, all."), 120);
          return null;
       }
@@ -1759,6 +1815,10 @@ public final class Growth {
       String what = piece(level, p).title();
       if (CIVIC.equals(p.why())) {
          return "the town's new " + what;
+      }
+
+      if (FARM.equals(p.why())) {
+         return names.isEmpty() ? "a homestead, for a farming family" : "a homestead, for " + String.join(" and ", names);
       }
 
       if (HALL.equals(p.why())) {

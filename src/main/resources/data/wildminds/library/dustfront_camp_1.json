@@ -1,0 +1,25 @@
+{
+  "kind": "camp",
+  "title": "Dustfront bandit camp",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    15,
+    3,
+    16
+  ],
+  "door": [
+    7,
+    0,
+    8
+  ],
+  "front": "south"
+}

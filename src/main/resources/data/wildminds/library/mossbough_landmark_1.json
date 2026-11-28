@@ -1,0 +1,25 @@
+{
+  "kind": "landmark",
+  "title": "Mossbough standing stones",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "look": "Mossbough",
+  "role": "",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    11,
+    6,
+    11
+  ],
+  "door": [
+    5,
+    0,
+    5
+  ],
+  "front": "south"
+}

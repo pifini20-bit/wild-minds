@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Dustfront guildhall",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "guildhall",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    19,
+    16,
+    16
+  ],
+  "door": [
+    9,
+    1,
+    15
+  ],
+  "front": "south"
+}

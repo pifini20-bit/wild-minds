@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Mossbough guildhall",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "look": "Mossbough",
+  "role": "guildhall",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    17,
+    19,
+    14
+  ],
+  "door": [
+    8,
+    1,
+    13
+  ],
+  "front": "south"
+}

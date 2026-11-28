@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Mossbough shrine",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "look": "Mossbough",
+  "role": "shrine",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    9,
+    13,
+    10
+  ],
+  "door": [
+    4,
+    1,
+    9
+  ],
+  "front": "south"
+}

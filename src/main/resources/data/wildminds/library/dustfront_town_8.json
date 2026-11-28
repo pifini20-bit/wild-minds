@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Dustfront temple",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "temple",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    19,
+    24,
+    20
+  ],
+  "door": [
+    9,
+    1,
+    19
+  ],
+  "front": "south"
+}

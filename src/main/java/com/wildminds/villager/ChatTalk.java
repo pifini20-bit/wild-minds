@@ -164,6 +164,11 @@ public final class ChatTalk {
             realm = com.wildminds.village.Land.heard((ServerLevel)v.level(), v, p, norm);
          }
 
+         if (realm == null) {
+            // what lies about it: its landmark, a camp of bandits, a ruin
+            realm = com.wildminds.village.Wilds.heard((ServerLevel)v.level(), v, norm);
+         }
+
          if (realm != null) {
             PENDING.add(new Pending(v, p, realm, now + 15L + Math.min(30L, realm.length() / 3L)));
             s.history.add(new LocalModel.Line("user", text));

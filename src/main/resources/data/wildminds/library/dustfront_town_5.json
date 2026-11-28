@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Dustfront shrine",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "shrine",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    7,
+    12,
+    10
+  ],
+  "door": [
+    3,
+    1,
+    9
+  ],
+  "front": "south"
+}

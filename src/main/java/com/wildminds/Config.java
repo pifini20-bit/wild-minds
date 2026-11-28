@@ -61,6 +61,20 @@ public final class Config {
       /** What a plot of a village's land costs, in emeralds (more in a town or a city, and in the capital; half for a knight). */
       public int plotPrice = 6;
       /**
+       * The realm's pyramid (2.7): a settlement rises only on what is beneath it. A village wants farms (homesteads, or its
+       * farmers' plots), a town wants farms and settlements of its kingdom about it, a city wants towns about it; a
+       * kingdom has at most so many towns and cities. Families move out to found homesteads in their village's land.
+       */
+      public boolean pyramid = true;
+      /** Towns a kingdom may have at most (cities, and its capital, besides). */
+      public int maxTowns = 12;
+      /** Cities a kingdom may have at most. */
+      public int maxCities = 3;
+      /** Settlements are joined by roads to the next greater one of their kingdom, laid as the land between is explored; caravans travel them. */
+      public boolean tradeRoutes = true;
+      /** Each settlement a landmark, or a danger near it (a bandit camp); each town a ruin out in the wild, over a crypt. */
+      public boolean wilds = true;
+      /**
        * A villager whose work calls for a station its workshop lacks (a furnace, an anvil, water...) builds one by its
        * workstation, in a village, from materials its village's suppliers bring.
        */

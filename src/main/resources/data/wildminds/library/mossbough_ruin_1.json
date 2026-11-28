@@ -1,0 +1,25 @@
+{
+  "kind": "ruin",
+  "title": "Mossbough ruined tower",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "look": "Mossbough",
+  "role": "",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    11,
+    28,
+    11
+  ],
+  "door": [
+    5,
+    6,
+    5
+  ],
+  "front": "south"
+}

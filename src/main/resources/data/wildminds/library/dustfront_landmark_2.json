@@ -1,0 +1,25 @@
+{
+  "kind": "landmark",
+  "title": "Dustfront obelisk",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    5,
+    12,
+    5
+  ],
+  "door": [
+    2,
+    0,
+    2
+  ],
+  "front": "south"
+}

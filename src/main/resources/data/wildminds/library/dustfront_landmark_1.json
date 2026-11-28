@@ -1,0 +1,25 @@
+{
+  "kind": "landmark",
+  "title": "Dustfront standing stones",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "look": "Dustfront",
+  "role": "",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    11,
+    5,
+    11
+  ],
+  "door": [
+    5,
+    0,
+    5
+  ],
+  "front": "south"
+}

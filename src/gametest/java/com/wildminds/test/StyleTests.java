@@ -43,8 +43,10 @@ public class StyleTests {
       HerdTests.check(helper, ok, what);
    }
 
+   /** A style's village buildings (not its landmarks, camps and ruins out in the wild: RealmLifeTests has those). */
    static List<Library.Entry> of(String look) {
-      return Library.every().stream().filter(e -> e.name().startsWith(look + "_")).toList();
+      return Library.every().stream().filter(e -> e.name().startsWith(look + "_") && !java.util.Set.of(Library.LANDMARK, Library.CAMP, Library.RUIN)
+         .contains(e.kind())).toList();
    }
 
    static Block station(String trade) {
@@ -97,7 +99,7 @@ public class StyleTests {
             check(helper, t != null, e.name() + " is made");
             check(helper, find(t, Blocks.JIGSAW).stream().anyMatch(j -> j.pos().equals(e.door()) && j.nbt() != null
                && ("minecraft:village/" + style + "/streets").equals(j.nbt().getStringOr("pool", ""))), e.name() + "'s doorstep joins the streets");
-            boolean house = e.kind().equals(Library.HOME) || e.kind().equals(Library.WORKSHOP);
+            boolean house = e.kind().equals(Library.HOME) || e.kind().equals(Library.WORKSHOP) || e.kind().equals(Library.HOMESTEAD);
             check(helper, in.contains(e.template(style).toString()) == house, e.name() + (house ? " is" : " is not") + " among the village's houses");
             List<Block> stations = STATIONS.stream().filter(b -> !find(t, b).isEmpty()).toList();
             if (e.kind().equals(Library.HOME)) {

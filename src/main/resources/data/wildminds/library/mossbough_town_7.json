@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Mossbough temple",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "look": "Mossbough",
+  "role": "temple",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    15,
+    23,
+    16
+  ],
+  "door": [
+    7,
+    1,
+    15
+  ],
+  "front": "south"
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "landmark",
+  "title": "Lanterncourt standing stones",
+  "styles": [
+    "savanna"
+  ],
+  "weight": 1,
+  "look": "Lanterncourt",
+  "role": "",
+  "source": "kit:lantern",
+  "credit": "5-story japanese pagoda, HouseBundleV1, JapaneseTree-converted, japanese estate (without wall), japanese farm house, japanese-castle, large japanese house, medium sized japanese house, small japanese, small japanese #3, small japanese #4, small japanese home-dojo, small japanese house",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    11,
+    6,
+    11
+  ],
+  "door": [
+    5,
+    0,
+    5
+  ],
+  "front": "south"
+}

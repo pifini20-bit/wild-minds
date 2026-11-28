@@ -189,6 +189,8 @@ public class ProgressClientTest implements FabricClientGameTest {
          String grew = server.computeOnServer(s -> {
             ServerLevel level = s.overworld();
             Realm.Settlement town = Realm.found(level, bell);
+            // (its people alone make it a town here: the pyramid, farms and neighbours beneath it, is tested on its own)
+            com.wildminds.village.Pyramid.ON = false;
             Realm.grow(level);
             // (more townsfolk, on the far side of the bell from the new house)
             double bx = bell.getX() - house.getX();
@@ -209,6 +211,7 @@ public class ProgressClientTest implements FabricClientGameTest {
             }
 
             Realm.grow(level);
+            com.wildminds.village.Pyramid.ON = null;
             return Realm.GREW.get(town.id());
          });
          check("town".equals(grew), "the settlement grew into a town: " + grew);

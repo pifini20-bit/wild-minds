@@ -1,0 +1,25 @@
+{
+  "kind": "landmark",
+  "title": "Rimehold obelisk",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 1,
+  "look": "Rimehold",
+  "role": "",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    5,
+    12,
+    5
+  ],
+  "door": [
+    2,
+    0,
+    2
+  ],
+  "front": "south"
+}

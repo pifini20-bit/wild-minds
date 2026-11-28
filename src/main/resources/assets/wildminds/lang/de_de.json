@@ -18,5 +18,6 @@
   "entity.wildminds.villager.beekeeper": "Imker",
   "entity.wildminds.villager.miner": "Bergmann",
   "block.wildminds.chopping_block": "Hackklotz",
-  "entity.wildminds.villager.lumberjack": "Holzfäller"
+  "entity.wildminds.villager.lumberjack": "Holzfäller",
+  "item.wildminds.realm_map": "Reichskarte"
 }

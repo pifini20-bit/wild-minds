@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Rimehold temple",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 1,
+  "look": "Rimehold",
+  "role": "temple",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    19,
+    35,
+    19
+  ],
+  "door": [
+    14,
+    1,
+    18
+  ],
+  "front": "south"
+}

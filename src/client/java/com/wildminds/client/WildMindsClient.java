@@ -16,7 +16,7 @@ import net.minecraft.client.color.block.BlockTintSources;
 
 /**
  * Wild Minds on the client: the speech bubbles and status tags the server sends, drawn over the creatures; a villager's
- * workshop counter; and the water in an ore sluice tinted as water is.
+ * workshop counter; the realm's map; and the water in an ore sluice tinted as water is.
  */
 public final class WildMindsClient implements ClientModInitializer {
    @Override
@@ -27,6 +27,8 @@ public final class WildMindsClient implements ClientModInitializer {
       // a villager's workshop counter
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.net.CounterNet.Open.TYPE, (payload, context) -> context.client().execute(() -> CounterScreen.opened(payload)));
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.net.CounterNet.Live.TYPE, (payload, context) -> context.client().execute(() -> CounterScreen.updated(payload)));
+      // the realm's map
+      ClientPlayNetworking.registerGlobalReceiver(com.wildminds.village.RealmMap.Data.TYPE, (payload, context) -> context.client().execute(() -> RealmMapScreen.opened(payload)));
       LevelRenderEvents.END_MAIN.register(ctx -> Bubbles.camera(ctx.levelState().cameraRenderState));
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("wildminds", "bubbles"), Bubbles::draw);
       ClientTickEvents.END_CLIENT_TICK.register(mc -> Bubbles.tick());

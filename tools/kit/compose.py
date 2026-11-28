@@ -188,6 +188,7 @@ class Plan:
         self.b = {}
         self.keep = set()  # positions not to be built over (doorways)
         self.motifs = {}
+        self.nbts = {}
         self.floors_at = []
         self.door = None
         self.front = None
@@ -1761,9 +1762,38 @@ def to_build(pl):
     zs = [p[2] for p in pl.b]
     lo = (min(xs), min(ys), min(zs))
     for p, (n, pr) in pl.b.items():
-        b.put((p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]), n, pr)
+        if n in B.AIR:
+            continue
+        b.put((p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]), n, pr, pl.nbts.get(p))
     door = (pl.door[0] - lo[0], pl.door[1] - lo[1], pl.door[2] - lo[2]) if pl.door else None
     return b, door
+
+
+def raw_template(pl):
+    """A plain structure template of everything in the plan, air too (a ruin's crypt is carved out of the ground it is set
+    in); returns (template, size, ground): ground the template's y that sits at the ground's level."""
+    import nbt
+    xs = [p[0] for p in pl.b]
+    ys = [p[1] for p in pl.b]
+    zs = [p[2] for p in pl.b]
+    lo = (min(xs), min(ys), min(zs))
+    size = [max(xs) - lo[0] + 1, max(ys) - lo[1] + 1, max(zs) - lo[2] + 1]
+    palette, index, out = [], {}, []
+    for p in sorted(pl.b, key=lambda q: (q[1], q[2], q[0])):
+        key = pl.b[p]
+        if key not in index:
+            index[key] = len(palette)
+            e = {"Name": key[0]}
+            if key[1]:
+                e["Properties"] = {k: v for k, v in key[1]}
+            palette.append(e)
+        q = (p[0] - lo[0], p[1] - lo[1], p[2] - lo[2])
+        e = {"pos": [nbt.Tag(nbt.INT, c) for c in q], "state": index[key]}
+        if p in pl.nbts:
+            e["nbt"] = pl.nbts[p]
+        out.append(e)
+    t = {"size": [nbt.Tag(nbt.INT, c) for c in size], "entities": nbt.Tag(nbt.LIST, []), "blocks": out, "palette": palette, "DataVersion": 4903}
+    return t, size, -lo[1]
 
 
 def main(args):
@@ -1790,7 +1820,56 @@ def main(args):
         with open(mpath, "w") as f:
             json.dump(meta, f, indent=2)
             f.write("\n")
+        if kind in ("town", "capital"):
+            import realm
+            meta["role"] = realm.role_of(title)
+            with open(mpath, "w") as f:
+                json.dump(meta, f, indent=2)
+                f.write("\n")
         print(f"{piece}: {title}, {size[0]}x{size[1]}x{size[2]}, {beds_n} beds, {villagers} villagers" + (f", {trade}" if trade else ""))
+    realm_pieces(out, args)
+
+
+def realm_pieces(out, args):
+    """The realm's buildings (2.7): homesteads, a settlement's buildings as it rises, landmarks, camps, ruins."""
+    import library
+    import nbt
+    import realm
+    counts = {}
+    for name in LOOKS:
+        if args and name not in args:
+            continue
+        L = LOOKS[name]
+        style = L["style"]
+        credits = P.load(L["family"])["credits"]
+        for i, (kind, what, maker) in enumerate(realm.PIECES):
+            rng = random.Random(sum(map(ord, name + what)) * 41 + i)
+            pl, beds = maker(name, rng)
+            title = L["title"] + " " + what
+            counts[(name, kind)] = counts.get((name, kind), 0) + 1
+            base = COUNTS.get(kind, 0) + sum(1 for k, _ in SHAPED[name] if k == kind)
+            piece = f"{name}_{kind}_{base + counts[(name, kind)]}"
+            path = os.path.join(out, "data", "wildminds", "structure", "library", style, piece + ".nbt")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            meta = {"kind": kind, "title": title, "styles": [style], "weight": realm.WEIGHTS[kind], "look": L["title"], "role": realm.role_of(title),
+                    "source": "kit:" + L["family"], "credit": ", ".join(credits)}
+            if kind in ("landmark", "camp", "ruin"):
+                template, size, ground = raw_template(pl)
+                nbt.write(path, template)
+                meta.update({"beds": 0, "trade": "", "size": size, "door": [size[0] // 2, ground, size[2] // 2], "front": "south"})
+                info = f"{size[0]}x{size[1]}x{size[2]}, ground at {ground}"
+            else:
+                build, door = to_build(pl)
+                front = pl.front or "south"
+                template, door_at, size, beds_n, villagers = library.piece(build, "home" if kind == "homestead" else kind, door, front, style, None, True)
+                nbt.write(path, template)
+                meta.update({"beds": beds_n, "trade": "", "size": size, "door": door_at, "front": front})
+                info = f"{size[0]}x{size[1]}x{size[2]}, {beds_n} beds, {villagers} villagers"
+            mpath = os.path.join(out, "data", "wildminds", "library", piece + ".json")
+            with open(mpath, "w") as f:
+                json.dump(meta, f, indent=2)
+                f.write("\n")
+            print(f"{piece}: {title} ({meta['role'] or kind}), {info}")
 
 
 def preview(out, args):
@@ -1799,3 +1878,11 @@ def preview(out, args):
     for name, kind, v, seed in all_designs(args or None):
         pl, title, trade, beds = make(name, kind, v, seed)
         render.render(pl.b, os.path.join(out, f"{name}_{kind}_{v + 1}.png"), scale=6, title=f"{title} ({beds} beds)")
+    import realm
+    for name in LOOKS:
+        if args and name not in args:
+            continue
+        for i, (kind, what, maker) in enumerate(realm.PIECES):
+            pl, beds = maker(name, random.Random(sum(map(ord, name + what)) * 41 + i))
+            solid = {p: s for p, s in pl.b.items() if s[0] not in B.AIR}
+            render.render(solid, os.path.join(out, f"{name}_realm_{what.replace(' ', '_')}.png"), scale=6, title=f"{LOOKS[name]['title']} {what} ({beds} beds)")

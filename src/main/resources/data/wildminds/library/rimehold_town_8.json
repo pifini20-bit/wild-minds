@@ -1,0 +1,25 @@
+{
+  "kind": "town",
+  "title": "Rimehold guildhall",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 1,
+  "look": "Rimehold",
+  "role": "guildhall",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    19,
+    25,
+    15
+  ],
+  "door": [
+    9,
+    1,
+    14
+  ],
+  "front": "south"
+}

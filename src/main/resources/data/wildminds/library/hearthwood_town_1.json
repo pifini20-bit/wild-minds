@@ -20,5 +20,6 @@
   "front": "south",
   "look": "Hearthwood",
   "source": "kit:hearth",
-  "credit": "Durtaf, MAPA, Small House Pack, house_pack, large_house, medievalcity, porthouse, widndspiremill"
+  "credit": "Durtaf, MAPA, Small House Pack, house_pack, large_house, medievalcity, porthouse, widndspiremill",
+  "role": "market"
 }

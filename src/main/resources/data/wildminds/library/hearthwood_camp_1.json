@@ -1,0 +1,25 @@
+{
+  "kind": "camp",
+  "title": "Hearthwood bandit camp",
+  "styles": [
+    "plains"
+  ],
+  "weight": 1,
+  "look": "Hearthwood",
+  "role": "",
+  "source": "kit:hearth",
+  "credit": "Durtaf, MAPA, Small House Pack, house_pack, large_house, medievalcity, porthouse, widndspiremill",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    15,
+    3,
+    16
+  ],
+  "door": [
+    7,
+    0,
+    8
+  ],
+  "front": "south"
+}

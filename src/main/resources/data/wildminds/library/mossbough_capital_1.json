@@ -20,5 +20,6 @@
   "front": "south",
   "look": "Mossbough",
   "source": "kit:moss",
-  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage",
+  "role": ""
 }

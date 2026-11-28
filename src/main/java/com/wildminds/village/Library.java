@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
 public final class Library {
    /** One building of the library. */
    public record Entry(String name, String kind, String title, List<String> styles, int weight, int beds, String trade, int[] size, BlockPos door,
-      Direction front) {
+      Direction front, String role) {
       /** Its template in {@code style}. */
       public Identifier template(String style) {
          return Identifier.fromNamespaceAndPath("wildminds", "library/" + style + "/" + this.name);
@@ -58,6 +58,12 @@ public final class Library {
    public static final String WORKSHOP = "workshop";
    public static final String TOWN = "town";
    public static final String CAPITAL = "capital";
+   /** A farm: a farmhouse and its field (a family moves out to one; a settlement's farms feed it). */
+   public static final String HOMESTEAD = "homestead";
+   /** Placed by the realm (Wilds), not by villages: a landmark in a village's land, a bandit camp, a ruin over a crypt. */
+   public static final String LANDMARK = "landmark";
+   public static final String CAMP = "camp";
+   public static final String RUIN = "ruin";
    private static volatile List<Entry> ENTRIES = List.of();
    /** Tests only: when set, only the buildings whose names it holds of are built from (the game's villages still have all). */
    public static @Nullable Predicate<String> ONLY = null;
@@ -107,7 +113,8 @@ public final class Library {
       return new Entry(name, j.get("kind").getAsString(), j.has("title") ? j.get("title").getAsString() : name.replace('_', ' '), List.copyOf(styles),
          j.has("weight") ? j.get("weight").getAsInt() : 2, j.has("beds") ? j.get("beds").getAsInt() : 0, j.has("trade") ? j.get("trade").getAsString() : "",
          new int[] {size.get(0).getAsInt(), size.get(1).getAsInt(), size.get(2).getAsInt()},
-         new BlockPos(door.get(0).getAsInt(), door.get(1).getAsInt(), door.get(2).getAsInt()), front == null || front.getAxis().isVertical() ? Direction.WEST : front);
+         new BlockPos(door.get(0).getAsInt(), door.get(1).getAsInt(), door.get(2).getAsInt()), front == null || front.getAxis().isVertical() ? Direction.WEST : front,
+         j.has("role") ? j.get("role").getAsString() : "");
    }
 
    public static List<Entry> all() {
@@ -188,7 +195,7 @@ public final class Library {
          List<Pair<StructurePoolElement, Integer>> raw = new ArrayList<>(access.moogs_structures_getRawTemplates());
          ObjectArrayList<StructurePoolElement> templates = access.moogs_structures_getTemplates();
          for (Entry e : ENTRIES) {
-            if (!(e.kind().equals(HOME) || e.kind().equals(WORKSHOP)) || !e.styles().contains(style)) {
+            if (!(e.kind().equals(HOME) || e.kind().equals(WORKSHOP) || e.kind().equals(HOMESTEAD)) || !e.styles().contains(style)) {
                continue;
             }
 

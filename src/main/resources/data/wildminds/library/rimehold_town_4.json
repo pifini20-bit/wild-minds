@@ -20,5 +20,6 @@
   "front": "south",
   "look": "Rimehold",
   "source": "kit:rime",
-  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill"
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill",
+  "role": "keep"
 }

@@ -160,6 +160,27 @@ public final class Realm {
          }
 
          String r = rankFor(people(level, s), s.rank());
+         // (the pyramid: it rises no further than what is beneath it bears)
+         int ri = java.util.Arrays.asList(RANKS).indexOf(r);
+         int si = java.util.Arrays.asList(RANKS).indexOf(s.rank());
+         String held = null;
+         while (ri > Math.max(si, 0)) {
+            String lacks = Pyramid.lacks(level, s, RANKS[ri], all);
+            if (lacks == null) {
+               break;
+            }
+
+            held = held == null ? RANKS[ri] + ": " + lacks : held;
+            ri--;
+         }
+
+         r = RANKS[Math.max(ri, 0)];
+         if (held != null) {
+            HELD_BACK.put(s.id(), held);
+         } else {
+            HELD_BACK.remove(s.id());
+         }
+
          if (r.equals(s.rank())) {
             continue;
          }
@@ -227,6 +248,9 @@ public final class Realm {
       all.replaceAll(s -> s.id().equals(id) ? s.withRank(rank) : s);
       save(level, all, saved(level).courts());
    }
+
+   /** What holds each settlement back from rising, by the realm's pyramid ("town: settlements of its kingdom about it"). */
+   public static final Map<UUID, String> HELD_BACK = new java.util.concurrent.ConcurrentHashMap<>();
 
    /** Settlements that have grown (tests): by id, into what. */
    public static final Map<UUID, String> GREW = new HashMap<>();
@@ -532,8 +556,9 @@ public final class Realm {
          List<String> names = new ArrayList<>();
          for (Settlement s : all) {
             if (s.realm() == k) {
+               String held = HELD_BACK.get(s.id());
                names.add(s.name() + " (" + (Crown.isCapital(level, s) ? "capital, " : "") + s.size() + (Land.on() ? ", " + Land.chunks(level, s) + " chunks of land"
-                  : "") + ")");
+                  : "") + (Pyramid.on() ? ", " + Pyramid.farms(level, s.bell()) + " farms" : "") + (held == null ? "" : "; a " + held.replace(": ", " wants ")) + ")");
             }
          }
 

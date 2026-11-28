@@ -1,0 +1,25 @@
+{
+  "kind": "landmark",
+  "title": "Mossbough obelisk",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "look": "Mossbough",
+  "role": "",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage",
+  "beds": 0,
+  "trade": "",
+  "size": [
+    5,
+    12,
+    5
+  ],
+  "door": [
+    2,
+    0,
+    2
+  ],
+  "front": "south"
+}

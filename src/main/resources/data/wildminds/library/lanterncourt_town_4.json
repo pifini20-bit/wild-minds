@@ -20,5 +20,6 @@
   "front": "south",
   "look": "Lanterncourt",
   "source": "kit:lantern",
-  "credit": "5-story japanese pagoda, HouseBundleV1, JapaneseTree-converted, japanese estate (without wall), japanese farm house, japanese-castle, large japanese house, medium sized japanese house, small japanese, small japanese #3, small japanese #4, small japanese home-dojo, small japanese house"
+  "credit": "5-story japanese pagoda, HouseBundleV1, JapaneseTree-converted, japanese estate (without wall), japanese farm house, japanese-castle, large japanese house, medium sized japanese house, small japanese, small japanese #3, small japanese #4, small japanese home-dojo, small japanese house",
+  "role": "temple"
 }
