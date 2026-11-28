@@ -75,6 +75,20 @@ public final class ClientBootstrap implements ClientModInitializer {
         java.util.Map<net.minecraft.resources.Identifier, com.wildminds.port.neoforged.neoforge.client.model.UnbakedModelLoader<?>> loaders = new java.util.LinkedHashMap<>();
         ModLoader.postModEvent(c -> new com.wildminds.port.neoforged.neoforge.client.event.ModelEvent.RegisterLoaders(loaders));
         loaders.forEach((id, loader) -> net.fabricmc.fabric.api.client.model.loading.v1.UnbakedModelDeserializer.register(id, loader::read));
+        // custom block state models (blockstate "type" key, renamed to Fabric's "fabric:type" when resources are processed)
+        ModLoader.postModEvent(c -> new com.wildminds.port.neoforged.neoforge.client.event.RegisterBlockStateModels(
+                new net.minecraft.util.ExtraCodecs.LateBoundIdMapper<>(), new net.minecraft.util.ExtraCodecs.LateBoundIdMapper<>()) {
+            @Override
+            public void registerModel(net.minecraft.resources.Identifier location,
+                    com.mojang.serialization.MapCodec<? extends com.wildminds.port.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel> codec) {
+                net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel.register(location, codec);
+            }
+
+            @Override
+            public void registerDefinition(net.minecraft.resources.Identifier location, com.mojang.serialization.MapCodec<? extends com.wildminds.port.neoforged.neoforge.client.model.block.CustomBlockModelDefinition> codec) {
+                LOGGER.warn("Custom block model definition {} is not supported on Fabric", location);
+            }
+        });
         ModLoader.postModEvent(c -> new EntityRenderersEvent.RegisterLayerDefinitions());
         ModLoader.postModEvent(c -> new EntityRenderersEvent.RegisterRenderers());
         ModLoader.postModEvent(c -> new RegisterMenuScreensEvent(MenuScreens.SCREENS));

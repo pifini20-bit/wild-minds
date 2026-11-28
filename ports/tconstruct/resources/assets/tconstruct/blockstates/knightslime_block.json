@@ -1,7 +1,14 @@
 {
-    "variants": {
-        "": {
-            "model": "tconstruct:block/storage/knightslime"
-        }
+  "multipart": [
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/knightslime"
+      }
+    },
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/knightslime_slime"
+      }
     }
+  ]
 }

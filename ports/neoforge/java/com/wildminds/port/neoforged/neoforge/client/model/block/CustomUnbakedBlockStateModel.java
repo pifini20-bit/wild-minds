@@ -13,7 +13,9 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
  *
  * <p>The codecs must be registered in {@link RegisterBlockStateModels}.
  */
-public interface CustomUnbakedBlockStateModel extends BlockStateModel.Unbaked {
+/** Wild Minds: NeoForge's custom block state model is Fabric's (same shape; registered with Fabric, read from "fabric:type"). */
+public interface CustomUnbakedBlockStateModel extends net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel {
+    @Override
     /**
      * Returns the codec for this type of unbaked block state model.
      */

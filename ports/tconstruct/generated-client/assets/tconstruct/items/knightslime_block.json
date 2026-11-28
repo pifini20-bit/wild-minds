@@ -1,6 +1,15 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "tconstruct:item/knightslime_block"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "tconstruct:block/storage/knightslime"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "tconstruct:block/storage/knightslime_slime"
+      }
+    ]
   }
 }

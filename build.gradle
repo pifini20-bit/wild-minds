@@ -165,6 +165,9 @@ processResources {
 			filter { line -> line.replace('"neoforge:ingredient_type"', '"fabric:type"') }
 		}
 		// and models name their loader with NeoForge's "loader" key, Fabric's model deserializers read "fabric:type"
+		filesMatching(["assets/tconstruct/blockstates/**/*.json", "assets/mantle/blockstates/**/*.json"]) {
+			filter { line -> line.replaceAll(/"type"(\s*):/, '"fabric:type"$1:') }
+		}
 		filesMatching("assets/*/models/**/*.json") {
 			filter { line -> line.replaceAll(/"loader"(\s*):/, '"fabric:type"$1:') }
 		}

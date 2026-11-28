@@ -1,7 +1,14 @@
 {
-    "variants": {
-        "": {
-            "model": "tconstruct:block/storage/slimesteel"
-        }
+  "multipart": [
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/slimesteel"
+      }
+    },
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/slimesteel_slime"
+      }
     }
+  ]
 }
