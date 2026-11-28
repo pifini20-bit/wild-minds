@@ -48,7 +48,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
       return this.getNode(x, y, z);
    }
 
-   public Target getGoal(double x, double y, double z) {
+   public Target getTarget(double x, double y, double z) {
       int gx = Mth.floor(x);
       int gz = Mth.floor(z);
       int gy = this.findSurfaceY(gx, Mth.floor(y), gz);
@@ -85,9 +85,9 @@ public class SwimNodeEvaluator extends NodeEvaluator {
          for (int sign : signs) {
             int y = aroundY + sign * dy;
             this.scan.set(x, y, z);
-            if (this.level.getFluidState(this.scan).is(FluidTags.WATER)) {
+            if (this.currentContext.level().getFluidState(this.scan).is(FluidTags.WATER)) {
                this.scan.set(x, y + 1, z);
-               if (!this.level.getFluidState(this.scan).is(FluidTags.WATER)) {
+               if (!this.currentContext.level().getFluidState(this.scan).is(FluidTags.WATER)) {
                   return y;
                }
             }
@@ -104,7 +104,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
          for (int dz = BodyFit.low(cells); dz <= BodyFit.high(cells); dz++) {
             for (int i = 1; i < this.entityHeight; i++) {
                this.scan.set(x + dx, y + i, z + dz);
-               if (!this.level.getBlockState(this.scan).getCollisionShape(this.level, this.scan).isEmpty()) {
+               if (!this.currentContext.level().getBlockState(this.scan).getCollisionShape(this.currentContext.level(), this.scan).isEmpty()) {
                   return false;
                }
             }
@@ -114,11 +114,12 @@ public class SwimNodeEvaluator extends NodeEvaluator {
       return true;
    }
 
-   public PathType getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
-      return this.getBlockPathType(level, x, y, z);
+   public PathType getPathTypeOfMob(net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z, Mob mob) {
+      return this.getPathType(context, x, y, z);
    }
 
-   public PathType getBlockPathType(BlockGetter level, int x, int y, int z) {
+   public PathType getPathType(net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
+      BlockGetter level = context.level();
       this.scan.set(x, y, z);
       if (level.getFluidState(this.scan).is(FluidTags.WATER)) {
          return PathType.WATER;

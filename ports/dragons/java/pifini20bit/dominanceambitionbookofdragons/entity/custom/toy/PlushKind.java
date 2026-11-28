@@ -118,7 +118,7 @@ public enum PlushKind {
 
    @Nullable
    public SoundEvent squeak() {
-      return this.squeak == null ? null : (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(this.squeak);
+      return this.squeak == null ? null : (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(this.squeak);
    }
 
    @Nullable
@@ -167,7 +167,7 @@ public enum PlushKind {
    }
 
    public Item item() {
-      return (Item)BuiltInRegistries.ITEM.get(asset(this.id));
+      return (Item)BuiltInRegistries.ITEM.getValue(asset(this.id));
    }
 
    public boolean devOnly() {

@@ -18,7 +18,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.DyeColor;
 import org.slf4j.Logger;
 
-public final class PlushSkins extends SimpleJsonResourceReloadListener {
+public final class PlushSkins extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get();
    private static volatile Map<String, PlushSkins.Skins> tables = Map.of();
    private static volatile Map<String, String> raw = Map.of();

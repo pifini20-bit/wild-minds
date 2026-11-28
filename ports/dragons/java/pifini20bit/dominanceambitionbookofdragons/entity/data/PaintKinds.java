@@ -22,7 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
-public final class PaintKinds extends SimpleJsonResourceReloadListener {
+public final class PaintKinds extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get();
    private static volatile List<PaintKinds.Kind> kinds = List.of();
 
@@ -84,7 +84,7 @@ public final class PaintKinds extends SimpleJsonResourceReloadListener {
             throw new IllegalArgumentException("items names no item: " + items);
          }
 
-         item = (Item)BuiltInRegistries.ITEM.get(itemId);
+         item = (Item)BuiltInRegistries.ITEM.getValue(itemId);
       }
 
       JsonObject washes = GsonHelper.getAsJsonObject(json, "washes", new JsonObject());

@@ -16,13 +16,13 @@ import org.slf4j.Logger;
 import com.wildminds.liveengine.genetics.GeneticsPreset;
 import com.wildminds.liveengine.platform.Logs;
 
-public class NametagSkinManager extends SimpleJsonResourceReloadListener {
+public class NametagSkinManager extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get("NametagSkinManager");
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final Map<String, Map<String, NametagSkinConfig>> REGISTRY = new ConcurrentHashMap<>();
 
    public NametagSkinManager() {
-      super(GSON, "nametags");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("nametags"));
    }
 
    protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {

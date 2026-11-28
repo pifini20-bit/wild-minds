@@ -60,11 +60,11 @@ public final class NavSnapshot {
 
    static Map<PathType, Float> withImmunity(Map<PathType, Float> hazards, SpeciesGameplayProfile.Immunity immune) {
       Map<PathType, Float> out = new EnumMap<>(PathType.class);
-      cost(out, PathType.DAMAGE_FIRE, immune.fire());
-      cost(out, PathType.DANGER_FIRE, immune.fire());
+      cost(out, PathType.FIRE, immune.fire());
+      cost(out, PathType.FIRE_IN_NEIGHBOR, immune.fire());
       cost(out, PathType.LAVA, immune.lava());
-      cost(out, PathType.DAMAGE_OTHER, immune.spikes());
-      cost(out, PathType.DANGER_OTHER, immune.spikes());
+      cost(out, PathType.DAMAGING, immune.spikes());
+      cost(out, PathType.DAMAGING_IN_NEIGHBOR, immune.spikes());
       out.putAll(hazards);
       return out;
    }

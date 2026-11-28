@@ -330,7 +330,7 @@ public class RequestDragonPageMessage {
       } else {
          Identifier key = typeKey == null ? null : Identifier.tryParse(typeKey);
          if (key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key)) {
-            return DragonNames.of((EntityType<?>)BuiltInRegistries.ENTITY_TYPE.get(key));
+            return DragonNames.of((EntityType<?>)BuiltInRegistries.ENTITY_TYPE.getValue(key));
          } else {
             return typeKey == null ? "?" : typeKey;
          }

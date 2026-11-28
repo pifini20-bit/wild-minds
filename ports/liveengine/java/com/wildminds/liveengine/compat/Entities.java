@@ -25,7 +25,7 @@ public final class Entities {
    }
 
    @Nullable
-   public static SpawnGroupData finalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason) {
+   public static SpawnGroupData finalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason) {
       return EntitiesImpl.finalizeSpawn(mob, level, difficulty, reason);
    }
 

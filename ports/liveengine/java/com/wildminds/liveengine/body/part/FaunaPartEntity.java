@@ -133,15 +133,15 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
       return this.spec.walkable() && parent != null && parent.stoodOn();
    }
 
-   public boolean startRiding(@NotNull Entity entity, boolean force) {
+   public boolean startRiding(@NotNull Entity entity, boolean force, boolean sendEvent) {
       Entity parent = this.getParent();
-      return parent != null ? entity.startRiding(parent, force) : false;
+      return parent != null ? entity.startRiding(parent, force, sendEvent) : false;
    }
 
    public void addPassenger(@NotNull Entity passenger) {
       Entity parent = this.getParent();
       if (parent != null) {
-         passenger.startRiding(parent, true);
+         passenger.startRiding(parent, true, true);
       } else {
          super.addPassenger(passenger);
       }
@@ -151,14 +151,9 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
       return false;
    }
 
-   public InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand) {
+   public InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand, @NotNull Vec3 vec) {
       Entity parent = this.getParent();
-      return parent == null ? InteractionResult.PASS : parent.interact(player, hand);
-   }
-
-   public InteractionResult interactAt(@NotNull Player player, @NotNull Vec3 vec, @NotNull InteractionHand hand) {
-      Entity parent = this.getParent();
-      return parent == null ? InteractionResult.PASS : parent.interactAt(player, vec, hand);
+      return parent == null ? InteractionResult.PASS : parent.interact(player, hand, this.onBody(vec));
    }
 
    public boolean hurtServer(net.minecraft.server.level.ServerLevel hurtLevel, DamageSource source, float amount) {
@@ -197,20 +192,12 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
       return false;
    }
 
-   public boolean saveAsPassenger(@NotNull CompoundTag tag) {
-      FaunaBase parent = (FaunaBase)this.getParent();
-      return parent != null && parent.saveAsPassenger(tag);
+   public boolean saveAsPassenger(@NotNull net.minecraft.world.level.storage.ValueOutput output) {
+      return false;
    }
 
-   public boolean save(@NotNull CompoundTag tag) {
-      FaunaBase parent = (FaunaBase)this.getParent();
-      return parent != null && parent.save(tag);
-   }
-
-   @NotNull
-   public CompoundTag saveWithoutId(@NotNull CompoundTag tag) {
-      FaunaBase parent = (FaunaBase)this.getParent();
-      return parent == null ? tag : parent.saveWithoutId(tag);
+   public boolean save(@NotNull net.minecraft.world.level.storage.ValueOutput output) {
+      return false;
    }
 
    public void remove(@NotNull RemovalReason reason) {

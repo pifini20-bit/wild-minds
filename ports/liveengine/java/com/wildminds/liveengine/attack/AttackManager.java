@@ -20,14 +20,14 @@ import com.wildminds.liveengine.network.FaunaNetwork;
 import com.wildminds.liveengine.network.SyncOmniAttackDefinitionsPacket;
 import com.wildminds.liveengine.platform.Logs;
 
-public class AttackManager extends SimpleJsonResourceReloadListener {
+public class AttackManager extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get();
    private static final Gson GSON = new GsonBuilder().create();
    private static AttackManager instance;
    private Map<Identifier, AttackDefinition> attacks = new HashMap<>();
 
    public AttackManager() {
-      super(GSON, "attacks");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("attacks"));
       instance = this;
    }
 

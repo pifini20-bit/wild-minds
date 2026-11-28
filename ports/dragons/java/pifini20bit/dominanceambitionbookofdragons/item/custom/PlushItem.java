@@ -36,7 +36,7 @@ public class PlushItem extends Item {
          Direction facing = (Direction)source.getBlockState().getValue(DispenserBlock.FACING);
          BlockPos at = from.relative(facing);
          if (stack.getItem() instanceof PlushItem item && level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
-            PlushEntity plush = (PlushEntity)item.toy.get().create(level);
+            PlushEntity plush = (PlushEntity)item.toy.get().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
             if (plush == null) {
                return super.execute(source, stack);
             } else {
@@ -78,7 +78,7 @@ public class PlushItem extends Item {
       if (level.isClientSide()) {
          return InteractionResult.SUCCESS;
       } else {
-         PlushEntity plush = (PlushEntity)this.toy.get().create(level);
+         PlushEntity plush = (PlushEntity)this.toy.get().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
          if (plush == null) {
             return InteractionResult.FAIL;
          } else {

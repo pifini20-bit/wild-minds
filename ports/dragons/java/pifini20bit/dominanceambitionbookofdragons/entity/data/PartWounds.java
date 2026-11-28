@@ -15,7 +15,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
-public final class PartWounds extends SimpleJsonResourceReloadListener {
+public final class PartWounds extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get();
    private static volatile Map<String, PartWounds.Wound> wounds = Map.of();
 

@@ -199,7 +199,7 @@ public enum Placement {
             case GROUND, CAVE -> !Entities.spawnPositionOk(type, level, pos)
                ? "no ground to stand on"
                : (
-                  !SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, pos, random)
+                  !SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, pos, random)
                      ? "its host's placement check refuses"
                      : (this == CAVE && level.canSeeSky(pos) ? "open to the sky" : null)
                );

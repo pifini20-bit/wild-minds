@@ -58,22 +58,22 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
       this.prepareHop(Entities.stepHeight(mob));
    }
 
-   public PathType getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
-      return super.getBlockPathType(level, x - this.footprintRadius, y, z - this.footprintRadius, mob);
+   public PathType getPathTypeOfMob(net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z, Mob mob) {
+      return super.getPathTypeOfMob(context, x - this.footprintRadius, y, z - this.footprintRadius, mob);
    }
 
-   public PathType getBlockPathType(BlockGetter level, int x, int y, int z) {
-      PathType type = super.getBlockPathType(level, x, y, z);
+   public PathType getPathType(net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
+      PathType type = super.getPathType(context, x, y, z);
       MutableBlockPos at = new MutableBlockPos(x, y, z);
-      return type == PathType.OPEN && holds(level, at) ? checkNeighbourBlocks(level, at, PathType.WALKABLE) : type;
+      return type == PathType.OPEN && holds(context.level(), at) ? checkNeighbourBlocks(context, x, y, z, PathType.WALKABLE) : type;
    }
 
    protected double getFloorLevel(BlockPos pos) {
-      double floor = super.getFloorLevel(pos);
+      double floor = WalkNodeEvaluator.getFloorLevel(this.currentContext.level(), pos);
       if (floor >= pos.getY()) {
          return floor;
       } else {
-         VoxelShape shape = this.level.getBlockState(pos).getCollisionShape(this.level, pos);
+         VoxelShape shape = this.currentContext.level().getBlockState(pos).getCollisionShape(this.currentContext.level(), pos);
          return shape.isEmpty() ? floor : pos.getY() + shape.max(Axis.Y);
       }
    }
@@ -96,10 +96,10 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
       if (this.canFloat() && this.mob.isInWater()) {
          y = Mth.floor(at.y);
          MutableBlockPos mutable = new MutableBlockPos();
-         BlockState state = this.level.getBlockState(mutable.set(at.x(), y, at.z()));
+         BlockState state = this.currentContext.level().getBlockState(mutable.set(at.x(), y, at.z()));
 
          while (state.getFluidState().is(FluidTags.WATER)) {
-            state = this.level.getBlockState(mutable.set(at.x(), ++y, at.z()));
+            state = this.currentContext.level().getBlockState(mutable.set(at.x(), ++y, at.z()));
          }
 
          y--;
@@ -110,13 +110,13 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
 
          while (
             scan.getY() > this.mob.level().getMinY()
-               && this.level.getBlockState(scan).getCollisionShape(this.level, scan).isEmpty()
-               && this.level.getFluidState(scan).isEmpty()
+               && this.currentContext.level().getBlockState(scan).getCollisionShape(this.currentContext.level(), scan).isEmpty()
+               && this.currentContext.level().getFluidState(scan).isEmpty()
          ) {
             scan = scan.below();
          }
 
-         y = this.level.getFluidState(scan).isEmpty() ? scan.above().getY() : scan.getY();
+         y = this.currentContext.level().getFluidState(scan).isEmpty() ? scan.above().getY() : scan.getY();
       }
 
       return this.getStartNode(new BlockPos(BodyFit.node(at.x(), this.entityWidth), y, BodyFit.node(at.z(), this.entityDepth)));
@@ -127,7 +127,7 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
    }
 
    public boolean groundStandable(int x, int y, int z) {
-      PathType type = this.getCachedBlockType(this.mob, x, y, z);
+      PathType type = this.getCachedPathType(x, y, z);
       return this.mob.getPathfindingMalus(type) >= 0.0F && type != PathType.OPEN;
    }
 

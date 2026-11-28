@@ -86,7 +86,7 @@ public final class RiderManual {
       } else {
          Identifier id = Identifier.tryParse(entry.get(field).getAsString());
          if (id != null && BuiltInRegistries.ITEM.containsKey(id)) {
-            Item item = (Item)BuiltInRegistries.ITEM.get(id);
+            Item item = (Item)BuiltInRegistries.ITEM.getValue(id);
             return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
          } else {
             return ItemStack.EMPTY;

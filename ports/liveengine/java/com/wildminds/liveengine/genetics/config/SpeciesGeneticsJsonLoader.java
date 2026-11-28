@@ -36,13 +36,13 @@ import com.wildminds.liveengine.genetics.PalettePoolRegistry;
 import com.wildminds.liveengine.genetics.PaletteTaxonomyRegistry;
 import com.wildminds.liveengine.platform.Logs;
 
-public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener {
+public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get("SpeciesGeneticsJsonLoader");
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    public static final Map<String, SpeciesGeneticsJsonLoader.RawLayers> RAW_JSON_LAYERS = new HashMap<>();
 
    public SpeciesGeneticsJsonLoader() {
-      super(GSON, "fauna/genetics");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("fauna/genetics"));
    }
 
    protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {

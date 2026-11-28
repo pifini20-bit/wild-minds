@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 import com.wildminds.liveengine.body.anim.binding.AnimSignals;
 import com.wildminds.liveengine.platform.Logs;
 
-public final class RiderPoseLoader extends SimpleJsonResourceReloadListener {
+public final class RiderPoseLoader extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get("RiderPoseLoader");
 
    public RiderPoseLoader() {

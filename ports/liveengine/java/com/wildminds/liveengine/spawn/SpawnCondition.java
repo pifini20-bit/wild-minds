@@ -276,7 +276,7 @@ public interface SpawnCondition {
 
       @Override
       public boolean test(SpawnContext c) {
-         return Math.sqrt(c.level().getSharedSpawnPos().distSqr(c.pos())) >= this.min;
+         return Math.sqrt(c.level().getRespawnData().pos().distSqr(c.pos())) >= this.min;
       }
    }
 
@@ -642,7 +642,7 @@ public interface SpawnCondition {
          if (this.tag) {
             return structures.getStructureWithPieceAt(c.pos(), TagKey.create(Registries.STRUCTURE, this.id)).isValid();
          } else {
-            Structure structure = (Structure)c.level().registryAccess().registryOrThrow(Registries.STRUCTURE).get(this.id);
+            Structure structure = (Structure)c.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).get(this.id);
             return structure != null && structures.getStructureWithPieceAt(c.pos(), structure).isValid();
          }
       }
@@ -724,7 +724,7 @@ public interface SpawnCondition {
 
       @Override
       public boolean test(SpawnContext c) {
-         long dayTime = c.level().getDayTime();
+         long dayTime = c.level().getOverworldClockTime();
          if (!this.habit.isEmpty()) {
             if (c.species() == null) {
                return false;

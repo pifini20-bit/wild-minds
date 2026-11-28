@@ -671,12 +671,12 @@ public abstract class FaunaBase
    @org.jetbrains.annotations.Nullable
    @Override
    public UUID ownerId() {
-      return this.ownerUuid();
+      return this.getOwnerUUID();
    }
 
    /** The owner's id (1.20.1's getOwnerUUID; 26.2 keeps an entity reference). */
    @javax.annotation.Nullable
-   public UUID ownerUuid() {
+   public UUID getOwnerUUID() {
       net.minecraft.world.entity.EntityReference<LivingEntity> owner = this.getOwnerReference();
       return owner == null ? null : owner.getUUID();
    }
@@ -723,7 +723,7 @@ public abstract class FaunaBase
    @org.jetbrains.annotations.Nullable
    @Override
    public Vec3 ownerPosition() {
-      UUID owner = this.ownerUuid();
+      UUID owner = this.getOwnerUUID();
       if (owner != null && super.level() instanceof ServerLevel server) {
          Entity entity = server.getEntity(owner);
          return entity == null ? null : entity.position();
@@ -740,7 +740,7 @@ public abstract class FaunaBase
 
    @Override
    public boolean ownerCrouching() {
-      UUID owner = this.ownerUuid();
+      UUID owner = this.getOwnerUUID();
       if (owner != null && super.level() instanceof ServerLevel server) {
          Entity entity = server.getEntity(owner);
          return entity != null && entity.isShiftKeyDown();
@@ -1355,7 +1355,7 @@ public abstract class FaunaBase
 
    public void releaseToWild() {
       if (!this.level().isClientSide()) {
-         UUID was = this.ownerUuid();
+         UUID was = this.getOwnerUUID();
          if (was != null) {
             this.letGoOfOwner();
             this.componentRegistry.get(CommandComponent.class).setCommandForced(Stance.FREE, Stance.FREE.defaultModifier());
@@ -1373,7 +1373,7 @@ public abstract class FaunaBase
 
    public void transferTo(Player newOwner) {
       if (!this.level().isClientSide()) {
-         UUID was = this.ownerUuid();
+         UUID was = this.getOwnerUUID();
          if (was != null && !was.equals(newOwner.getUUID())) {
             this.letGoOfOwner();
             this.setOwner(newOwner);
@@ -3586,7 +3586,7 @@ public abstract class FaunaBase
       if (this.level().isClientSide()) {
          return true;
       } else {
-         return !(rider instanceof Player player) ? true : this.isTame() && player.getUUID().equals(this.ownerUuid());
+         return !(rider instanceof Player player) ? true : this.isTame() && player.getUUID().equals(this.getOwnerUUID());
       }
    }
 
@@ -3817,7 +3817,7 @@ public abstract class FaunaBase
       if (target == null) {
          return false;
       } else {
-         UUID ownerUUID = this.ownerUuid();
+         UUID ownerUUID = this.getOwnerUUID();
          if (ownerUUID == null) {
             return false;
          } else {
@@ -3834,7 +3834,7 @@ public abstract class FaunaBase
                return true;
             } else {
                if (target instanceof FaunaBase otherBody && otherBody.isTame()) {
-                  UUID otherOwnerUUID = otherBody.ownerUuid();
+                  UUID otherOwnerUUID = otherBody.getOwnerUUID();
                   if (otherOwnerUUID != null && otherOwnerUUID.equals(ownerUUID)) {
                      return true;
                   }

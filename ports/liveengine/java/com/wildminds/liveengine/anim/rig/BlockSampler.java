@@ -149,7 +149,7 @@ public final class BlockSampler {
       if (cell >= 0 && this.read[cell] != 0) {
          return this.states[cell];
       } else {
-         long key = ChunkPos.asLong(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
+         long key = ChunkPos.pack(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
          if (this.chunk == null || this.chunkKey != key) {
             this.chunk = this.level.getChunkForCollisions(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
             this.chunkKey = key;

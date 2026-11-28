@@ -137,10 +137,10 @@ public class DrifterSpawnHandler {
       if (spawnPos == null) {
          return false;
       } else {
-         HooliganDrifterEntity drifter = (HooliganDrifterEntity)((EntityType)ModEntities.HOOLIGAN_DRIFTER.get()).create(level);
+         HooliganDrifterEntity drifter = (HooliganDrifterEntity)((EntityType)ModEntities.HOOLIGAN_DRIFTER.get()).create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
          if (drifter != null) {
             drifter.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, 0.0F, 0.0F);
-            Entities.finalizeSpawn(drifter, level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT);
+            Entities.finalizeSpawn(drifter, level, level.getCurrentDifficultyAt(spawnPos), EntitySpawnReason.EVENT);
             drifter.setDespawnDelay(48000);
             drifter.setWanderTarget(playerPos);
             drifter.restrictTo(playerPos, 16);

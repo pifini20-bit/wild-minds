@@ -19,7 +19,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.platform.Logs;
 
-public class SpawnRules extends SimpleJsonResourceReloadListener {
+public class SpawnRules extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get("SpawnRules");
    private static final Gson GSON = new GsonBuilder().create();
    private static volatile Map<String, List<SpawnRule>> byHost = Map.of();
@@ -27,7 +27,7 @@ public class SpawnRules extends SimpleJsonResourceReloadListener {
    private static volatile Map<Identifier, String> rawJson = Map.of();
 
    public SpawnRules() {
-      super(GSON, "spawn");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("spawn"));
    }
 
    public static List<SpawnRule> of(String host) {

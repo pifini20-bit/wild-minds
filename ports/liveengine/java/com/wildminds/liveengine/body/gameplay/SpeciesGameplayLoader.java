@@ -16,13 +16,13 @@ import org.slf4j.Logger;
 import com.wildminds.liveengine.body.SpeciesAssets;
 import com.wildminds.liveengine.platform.Logs;
 
-public class SpeciesGameplayLoader extends SimpleJsonResourceReloadListener {
+public class SpeciesGameplayLoader extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get("SpeciesGameplayLoader");
    private static final Gson GSON = new GsonBuilder().create();
    public static final Map<String, String> RAW_JSON = new HashMap<>();
 
    public SpeciesGameplayLoader() {
-      super(GSON, "fauna/species");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("fauna/species"));
    }
 
    protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {

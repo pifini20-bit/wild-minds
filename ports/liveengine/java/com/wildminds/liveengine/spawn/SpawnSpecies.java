@@ -25,7 +25,7 @@ public final class SpawnSpecies {
       if (known != null) {
          return known.isEmpty() ? null : known;
       } else {
-         Entity probe = type.create(level);
+         Entity probe = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
          String id = probe instanceof FaunaBase creature ? creature.speciesId() : "";
          if (probe != null) {
             probe.discard();

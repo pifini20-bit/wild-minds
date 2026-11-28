@@ -21,7 +21,7 @@ public final class Regs {
    }
 
    public static Item item(@Nullable Identifier id) {
-      return (Item)BuiltInRegistries.ITEM.get(id);
+      return (Item)BuiltInRegistries.ITEM.getValue(id);
    }
 
    public static Identifier entityTypeKey(EntityType<?> type) {
@@ -29,7 +29,7 @@ public final class Regs {
    }
 
    public static EntityType<?> entityType(@Nullable Identifier id) {
-      return (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.get(id);
+      return (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.getValue(id);
    }
 
    public static boolean hasEntityType(Identifier id) {
@@ -41,20 +41,20 @@ public final class Regs {
    }
 
    public static Optional<Reference<EntityType<?>>> entityTypeHolder(EntityType<?> type) {
-      return BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).flatMap(BuiltInRegistries.ENTITY_TYPE::getHolder);
+      return BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).flatMap(key -> BuiltInRegistries.ENTITY_TYPE.get(key));
    }
 
    @Nullable
    public static SoundEvent sound(@Nullable Identifier id) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(id);
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.getValue(id);
    }
 
    @Nullable
    public static ParticleType<?> particleType(@Nullable Identifier id) {
-      return (ParticleType<?>)BuiltInRegistries.PARTICLE_TYPE.get(id);
+      return (ParticleType<?>)BuiltInRegistries.PARTICLE_TYPE.getValue(id);
    }
 
    public static Iterable<Reference<Attribute>> attributes() {
-      return () -> BuiltInRegistries.ATTRIBUTE.holders().iterator();
+      return () -> BuiltInRegistries.ATTRIBUTE.listElements().iterator();
    }
 }

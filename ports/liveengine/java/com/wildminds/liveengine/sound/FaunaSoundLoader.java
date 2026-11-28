@@ -15,13 +15,13 @@ import org.slf4j.Logger;
 import com.wildminds.liveengine.body.SpeciesAssets;
 import com.wildminds.liveengine.platform.Logs;
 
-public class FaunaSoundLoader extends SimpleJsonResourceReloadListener {
+public class FaunaSoundLoader extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get("FaunaSoundLoader");
    private static final Gson GSON = new Gson();
    public static final Map<String, String> RAW_JSON = new HashMap<>();
 
    public FaunaSoundLoader() {
-      super(GSON, "fauna/sounds");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("fauna/sounds"));
    }
 
    protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {

@@ -471,7 +471,7 @@ public final class WorldSense {
                true,
                heldMenace(other),
                Mth.clamp(other.getArmorValue() / 20.0F, 0.0F, 1.0F),
-               other instanceof TamableAnimal tame && tame.getOwnerUUID() != null,
+               other instanceof TamableAnimal tame && tame.getOwnerReference() != null,
                leashHolder(other),
                tetheredTo(other),
                providedBy(other),

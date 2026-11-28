@@ -45,7 +45,7 @@ public final class Population extends SavedBook {
          } else {
             Population.Row row = e.getValue();
             Vec3 at = row.entry().position();
-            if (creaturesLoaded.test(ChunkPos.asLong((int)Math.floor(at.x()) >> 4, (int)Math.floor(at.z()) >> 4))) {
+            if (creaturesLoaded.test(ChunkPos.pack((int)Math.floor(at.x()) >> 4, (int)Math.floor(at.z()) >> 4))) {
                return true;
             } else if (!row.lasting() && DespawnRule.likelyGone(now - row.seen(), despawn.apply(row.entry().host()))) {
                return true;

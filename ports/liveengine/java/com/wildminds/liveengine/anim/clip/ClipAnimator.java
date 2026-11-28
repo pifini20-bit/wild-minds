@@ -107,9 +107,9 @@ public abstract class ClipAnimator<T extends Entity> {
       if (level != null) {
          LIFE_TIME.set(animTime / 20.0);
          FRAME_ALPHA.set(partialTick);
-         TIME_OF_DAY.set((float)level.getDayTime() / 24000.0F);
+         TIME_OF_DAY.set((float)level.getOverworldClockTime() / 24000.0F);
          MOON_PHASE.set(level.getMoonPhase());
-         DAY.set(Math.floorDiv(level.getDayTime(), 24000L));
+         DAY.set(Math.floorDiv(level.getOverworldClockTime(), 24000L));
          TIME_STAMP.set(level.getGameTime());
       }
    }

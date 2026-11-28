@@ -413,7 +413,7 @@ public final class SpeciesFacts {
       if (mc.level == null) {
          return refs;
       } else {
-         Registry<Biome> biomes = mc.level.registryAccess().registryOrThrow(Registries.BIOME);
+         Registry<Biome> biomes = mc.level.registryAccess().lookupOrThrow(Registries.BIOME);
          List<Ref> out = new ArrayList<>();
 
          for (Ref ref : refs) {
@@ -434,7 +434,7 @@ public final class SpeciesFacts {
       if (mc.level == null) {
          return "wild";
       } else {
-         Registry<Biome> biomes = mc.level.registryAccess().registryOrThrow(Registries.BIOME);
+         Registry<Biome> biomes = mc.level.registryAccess().lookupOrThrow(Registries.BIOME);
          List<String> kinds = new ArrayList<>();
          if (ref.tag()) {
             biomes.getTag(TagKey.create(Registries.BIOME, ref.id())).ifPresent(set -> set.forEach(b -> kinds.add(landKind(b))));
@@ -701,10 +701,10 @@ public final class SpeciesFacts {
          return (Component)(switch (kind) {
             case "biome" -> Component.translatableWithFallback("biome." + id.getNamespace() + "." + id.getPath(), fallback);
             case "block" -> BuiltInRegistries.BLOCK.containsKey(id)
-               ? ((Block)BuiltInRegistries.BLOCK.get(id)).getName()
+               ? ((Block)BuiltInRegistries.BLOCK.getValue(id)).getName()
                : Component.literal(fallback);
             case "item" -> BuiltInRegistries.ITEM.containsKey(id)
-               ? new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(id)).getHoverName()
+               ? new ItemStack((ItemLike)BuiltInRegistries.ITEM.getValue(id)).getHoverName()
                : Component.literal(fallback);
             default -> Component.translatableWithFallback("book.dominanceambitionbookofdragons.structure." + id.getPath(), fallback);
          });
@@ -835,7 +835,7 @@ public final class SpeciesFacts {
    }
 
    private static void add(List<ItemStack> out, Identifier id) {
-      Item item = (Item)BuiltInRegistries.ITEM.get(id);
+      Item item = (Item)BuiltInRegistries.ITEM.getValue(id);
       if (item != Items.AIR) {
          out.add(new ItemStack(item));
       }
@@ -984,7 +984,7 @@ public final class SpeciesFacts {
                      .ifPresent(set -> set.forEach(e -> kinds.add(creatureKind((EntityType<?>)e.value()))));
                   out.add(new SpeciesFacts.Named(name(id, true, "entity"), majority(kinds, "any")));
                } else if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
-                  EntityType<?> entity = (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.get(id);
+                  EntityType<?> entity = (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.getValue(id);
                   out.add(new SpeciesFacts.Named(entity.getDescription(), creatureKind(entity)));
                }
             }

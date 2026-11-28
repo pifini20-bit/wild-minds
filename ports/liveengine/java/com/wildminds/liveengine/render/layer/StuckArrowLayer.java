@@ -160,7 +160,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
 
    private static Arrow shown(Level level) {
       if (shown == null || shown.level() != level) {
-         shown = (Arrow)EntityType.ARROW.create(level);
+         shown = (Arrow)EntityType.ARROW.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
       }
 
       return shown;

@@ -17,14 +17,14 @@ import org.slf4j.Logger;
 import com.wildminds.liveengine.body.gameplay.VariantGameplay;
 import com.wildminds.liveengine.platform.Logs;
 
-public class CreatureVariants extends SimpleJsonResourceReloadListener {
+public class CreatureVariants extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get("Variants");
    private static final Gson GSON = new GsonBuilder().create();
    private static volatile Map<Identifier, CreatureVariant> byId = Map.of();
    private static volatile Map<Identifier, String> rawJson = Map.of();
 
    public CreatureVariants() {
-      super(GSON, "fauna/variants");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("fauna/variants"));
    }
 
    @Nullable

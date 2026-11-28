@@ -44,7 +44,7 @@ public final class WorldRules {
    }
 
    private static boolean griefing(Level level) {
-      return level.getGameRules().getBooleanOr(GameRules.RULE_MOBGRIEFING, false);
+      return level.getGameRules().get(GameRules.RULE_MOBGRIEFING);
    }
 
    public static boolean mayGrabPlayers() {

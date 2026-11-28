@@ -20,7 +20,7 @@ import com.wildminds.liveengine.compat.Effects;
 import com.wildminds.liveengine.fauna.core.PairSession;
 import com.wildminds.liveengine.platform.Logs;
 
-public class FaunaAttackManager extends SimpleJsonResourceReloadListener {
+public class FaunaAttackManager extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
    private static FaunaAttackManager instance;
@@ -28,7 +28,7 @@ public class FaunaAttackManager extends SimpleJsonResourceReloadListener {
    public static final Map<String, String> RAW_JSON = new HashMap<>();
 
    public FaunaAttackManager() {
-      super(GSON, "fauna/melee");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("fauna/melee"));
       instance = this;
    }
 

@@ -19,14 +19,14 @@ import com.wildminds.liveengine.body.SpeciesAssets;
 import com.wildminds.liveengine.fauna.core.MindSheet;
 import com.wildminds.liveengine.platform.Logs;
 
-public final class SpeciesProfiles extends SimpleJsonResourceReloadListener {
+public final class SpeciesProfiles extends SimpleJsonResourceReloadListener<com.google.gson.JsonElement> {
    private static final Logger LOGGER = Logs.get();
    private static final Gson GSON = new GsonBuilder().create();
    private static volatile Map<String, SpeciesProfile> profiles = Map.of();
    private static volatile Map<Identifier, String> rawJson = Map.of();
 
    public SpeciesProfiles() {
-      super(GSON, "fauna/species");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("fauna/species"));
    }
 
    public static SpeciesProfile get(String speciesId) {

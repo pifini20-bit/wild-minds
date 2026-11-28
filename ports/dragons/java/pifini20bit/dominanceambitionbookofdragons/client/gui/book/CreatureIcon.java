@@ -89,7 +89,7 @@ public final class CreatureIcon {
    @Nullable
    private static EntityType<?> type(String kind) {
       Identifier key = kind != null && !kind.isEmpty() ? Identifier.tryParse(kind) : null;
-      return key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key) ? (EntityType)BuiltInRegistries.ENTITY_TYPE.get(key) : null;
+      return key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key) ? (EntityType)BuiltInRegistries.ENTITY_TYPE.getValue(key) : null;
    }
 
    private static ItemStack item(String kind) {
@@ -97,7 +97,7 @@ public final class CreatureIcon {
          EntityType<?> type = type(k);
          if (type != null && type.getCategory() == MobCategory.MISC) {
             Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-            return BuiltInRegistries.ITEM.containsKey(key) ? new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(key)) : ItemStack.EMPTY;
+            return BuiltInRegistries.ITEM.containsKey(key) ? new ItemStack((ItemLike)BuiltInRegistries.ITEM.getValue(key)) : ItemStack.EMPTY;
          } else {
             return ItemStack.EMPTY;
          }

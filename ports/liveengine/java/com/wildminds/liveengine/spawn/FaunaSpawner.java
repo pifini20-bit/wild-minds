@@ -43,7 +43,7 @@ public final class FaunaSpawner {
       if (level instanceof ServerLevel server) {
          long now = server.getGameTime();
          dwell(server, now);
-         if (server.getGameRules().getBooleanOr(GameRules.RULE_DOMOBSPAWNING, false)) {
+         if (server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)) {
             Census census = null;
 
             for (String host : SpawnRules.hosts()) {
@@ -185,7 +185,7 @@ public final class FaunaSpawner {
                ChunkPos chunk = new ChunkPos(at.x() + dx, at.z() + dz);
                double cx = chunk.getMiddleBlockX() + 0.5 - player.getX();
                double cz = chunk.getMiddleBlockZ() + 0.5 - player.getZ();
-               if (!(cx * cx + cz * cz >= reach * reach) && level.isNaturalSpawningAllowed(chunk) && level.getWorldBorder().isWithinBounds(chunk)) {
+               if (!(cx * cx + cz * cz >= reach * reach) && level.canSpawnEntitiesInChunk(chunk) && level.getWorldBorder().isWithinBounds(chunk)) {
                   out.add(chunk);
                }
             }
@@ -350,7 +350,7 @@ public final class FaunaSpawner {
             }
          }
 
-         if (Math.sqrt(level.getSharedSpawnPos().distToCenterSqr(point)) < 24.0) {
+         if (Math.sqrt(level.getRespawnData().pos().distToCenterSqr(point)) < 24.0) {
             return "within 24 blocks of the world spawn";
          } else if (nearHome(level, point, settings.guard())) {
             return "within " + (int)settings.guard().homeRadius() + " blocks of a player's home";
@@ -501,9 +501,9 @@ public final class FaunaSpawner {
    }
 
    private static boolean spawnOne(ServerLevel level, SpawnRule rule, BlockPos at, Census census) {
-      Entity made = rule.type().create(level);
+      Entity made = rule.type().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
       if (made instanceof Mob mob) {
-         mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+         mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
          if (mob instanceof FaunaBase creature) {
             creature.presetSpawnGenetics(rule.genetics());
             if (rule.variant() != null) {
@@ -514,7 +514,7 @@ public final class FaunaSpawner {
             }
          }
 
-         Entities.finalizeSpawn(mob, level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL);
+         Entities.finalizeSpawn(mob, level, level.getCurrentDifficultyAt(at), EntitySpawnReason.NATURAL);
          level.addFreshEntityWithPassengers(mob);
          if (mob instanceof FaunaBase creaturex && rule.placement() == Placement.AIR) {
             creaturex.getLocomotionOrchestrator().requestTransition(LocomotionTransition.TAKEOFF, ModeChangeCause.SPAWN);

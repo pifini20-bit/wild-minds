@@ -532,7 +532,7 @@ public abstract class RoostBlockEntity extends BlockEntity {
       this.members.clear();
 
       for (Tag t : tag.getListOrEmpty("Members")) {
-         this.members.add(BlockPos.of(((LongTag)t).getAsLong()));
+         this.members.add(BlockPos.of(((LongTag)t).longValue()));
       }
    }
 
