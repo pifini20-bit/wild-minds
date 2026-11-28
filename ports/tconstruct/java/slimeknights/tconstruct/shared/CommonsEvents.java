@@ -1,0 +1,81 @@
+package slimeknights.tconstruct.shared;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import com.wildminds.port.neoforged.neoforge.event.entity.living.LivingEvent;
+import com.wildminds.port.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
+import com.wildminds.port.neoforged.bus.api.SubscribeEvent;
+import slimeknights.mantle.inventory.BaseContainerMenu;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.Sounds;
+import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.world.TinkerWorld;
+
+@SuppressWarnings("unused")
+public class CommonsEvents {
+  // Slimy block jump stuff
+  @SubscribeEvent
+  static void onLivingJump(LivingEvent.LivingJumpEvent event) {
+    if (!(event.getEntity() instanceof Entity entity)) {
+      return;
+    }
+    // check if we jumped from a slime block
+    BlockPos pos = BlockPos.containing(entity.position());
+    if (entity.level().isEmptyBlock(pos)) {
+      pos = pos.below();
+    }
+    BlockState state = entity.level().getBlockState(pos);
+    Block block = state.getBlock();
+    if (TinkerWorld.congealedSlime.contains(block)) {
+      bounce(entity, 0.25F);
+    } else if (state.is(TinkerTags.Blocks.SLIMY_SOIL)) {
+      bounce(entity, 0.06F);
+    }
+  }
+
+  // I don't feel like forge and its nullable keys
+  /**
+   * Handles opening our containers as the vanilla logic does not grant TE access
+   */
+  @SuppressWarnings("deprecation")
+  @SubscribeEvent
+  static void openSpectatorMenu(RightClickBlock event) {
+    Player player = event.getEntity();
+    if (player.isSpectator()) {
+      BlockPos pos = event.getPos();
+      Level world = event.getLevel();
+      BlockState state = world.getBlockState(pos);
+      // only handle our blocks, no guarantee this will work with other mods
+      if (TConstruct.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace())) {
+        MenuProvider provider = state.getMenuProvider(world, pos);
+        event.setCanceled(true);
+        if (provider != null) {
+          if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(provider, pos);
+            if (player.containerMenu instanceof BaseContainerMenu<?> menu) {
+              menu.syncOnOpen(serverPlayer);
+            }
+          }
+          event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+        event.setCancellationResult(InteractionResult.PASS);
+      }
+    }
+  }
+
+  private static void bounce(Entity entity, float amount) {
+    entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, amount, 0.0));
+    entity.playSound(Sounds.SLIMY_BOUNCE.getSound(), 0.5F + amount, 1.0F);
+  }
+
+  private CommonsEvents() {
+  }
+}

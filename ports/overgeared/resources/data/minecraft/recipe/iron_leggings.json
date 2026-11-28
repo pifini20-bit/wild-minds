@@ -1,0 +1,20 @@
+{
+  "type": "overgeared:forging",
+  "category": "ARMORS",
+  "hammering": 4,
+  "has_polishing": false,
+  "key": {
+    "#": "overgeared:iron_plate"
+  },
+  "need_quenching": false,
+  "pattern": [
+    "###",
+    "# #",
+    "# #"
+  ],
+  "result": {
+    "id": "minecraft:iron_leggings"
+  },
+  "show_notification": false,
+  "tier": "stone"
+}

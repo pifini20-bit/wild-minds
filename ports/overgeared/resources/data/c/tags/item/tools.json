@@ -1,0 +1,20 @@
+{
+  "values": [
+    "overgeared:steel_axe",
+    "overgeared:steel_pickaxe",
+    "overgeared:steel_hoe",
+    "overgeared:steel_shovel",
+    "overgeared:steel_sword",
+    "overgeared:steel_spear",
+    "minecraft:copper_axe",
+    "minecraft:copper_pickaxe",
+    "minecraft:copper_hoe",
+    "minecraft:copper_shovel",
+    "minecraft:copper_sword",
+    "overgeared:wooden_tongs",
+    "overgeared:iron_tongs",
+    "overgeared:steel_tongs",
+    "overgeared:smithing_hammer",
+    "overgeared:copper_smithing_hammer"
+  ]
+}

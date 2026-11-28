@@ -1,0 +1,55 @@
+package slimeknights.tconstruct.shared.network;
+
+import com.wildminds.port.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import slimeknights.mantle.network.packet.IThreadsafePacket;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.shared.client.ClientGeneratePartTexturesCommand;
+
+/**
+ * Packet to tell the client to generate tool textures
+ */
+public class GeneratePartTexturesPacket implements IThreadsafePacket, CustomPacketPayload {
+  public static final Type<GeneratePartTexturesPacket> TYPE = new Type<>(TConstruct.getResource("generate_part_textures"));
+  public static final StreamCodec<RegistryFriendlyByteBuf, GeneratePartTexturesPacket> STREAM_CODEC = StreamCodec.of((buffer, packet) -> packet.encode(buffer), GeneratePartTexturesPacket::new);
+  private final Operation operation;
+  private final String modId;
+  private final String materialPath;
+
+  public GeneratePartTexturesPacket(RegistryFriendlyByteBuf buffer) {
+    operation = buffer.readEnum(Operation.class);
+    modId = buffer.readUtf(Short.MAX_VALUE);
+    materialPath = buffer.readUtf(Short.MAX_VALUE);
+  }
+
+  @Override
+  public void encode(FriendlyByteBuf buffer) {
+    buffer.writeEnum(operation);
+    buffer.writeUtf(modId);
+    buffer.writeUtf(materialPath);
+  }
+
+  @Override
+  public Type<? extends CustomPacketPayload> type() {
+    return TYPE;
+  }
+
+  @Override
+  public void handleThreadsafe(IPayloadContext context) {
+    context.enqueueWork(() -> ClientGeneratePartTexturesCommand.generateTextures(operation, modId, materialPath));
+  }
+
+
+  public enum Operation {
+    ALL, MISSING;
+  }
+
+  public GeneratePartTexturesPacket(final Operation operation, final String modId, final String materialPath) {
+    this.operation = operation;
+    this.modId = modId;
+    this.materialPath = materialPath;
+  }
+}

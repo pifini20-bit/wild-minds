@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "immersive_smithing:diamond_smithing_tongs",
+    "#c:ingots/netherite"
+  ],
+  "result": {
+    "id": "immersive_smithing:netherite_smithing_tongs"
+  }
+}

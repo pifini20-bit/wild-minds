@@ -1,0 +1,19 @@
+{
+  "type": "overgeared:forging",
+  "category": "ARMORS",
+  "hammering": 3,
+  "has_polishing": false,
+  "key": {
+    "#": "minecraft:gold_ingot"
+  },
+  "need_quenching": false,
+  "pattern": [
+    "###",
+    "# #"
+  ],
+  "result": {
+    "id": "minecraft:golden_helmet"
+  },
+  "show_notification": false,
+  "tier": "stone"
+}

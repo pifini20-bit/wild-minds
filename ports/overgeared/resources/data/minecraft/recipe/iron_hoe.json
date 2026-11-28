@@ -1,0 +1,15 @@
+{
+  "type": "overgeared:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "ingredient": "overgeared:iron_hoe_head"
+    },
+    {
+      "ingredient": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "minecraft:iron_hoe"
+  }
+}

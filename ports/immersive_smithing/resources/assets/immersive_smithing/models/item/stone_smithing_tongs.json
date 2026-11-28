@@ -1,0 +1,6 @@
+{
+  "parent": "immersive_smithing:item/tongs",
+  "textures": {
+    "layer0": "immersive_smithing:item/stone_smithing_tongs"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BBB",
+    "BFB",
+    "CCC"
+  ],
+  "key": {
+    "B": "minecraft:bricks",
+    "F": "minecraft:furnace",
+    "C": "#minecraft:stone_crafting_materials"
+  },
+  "result": {
+    "count": 1,
+    "id": "immersive_smithing:smiths_forge"
+  }
+}

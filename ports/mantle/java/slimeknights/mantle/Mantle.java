@@ -1,0 +1,64 @@
+package slimeknights.mantle;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import com.wildminds.port.neoforged.bus.api.IEventBus;
+import com.wildminds.port.neoforged.fml.ModContainer;
+import com.wildminds.port.neoforged.fml.common.Mod;
+import com.wildminds.port.neoforged.fml.config.ModConfig.Type;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import slimeknights.mantle.config.Config;
+import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
+import slimeknights.mantle.loot.LootTableInjector;
+import slimeknights.mantle.loot.MantleLoot;
+import slimeknights.mantle.network.MantleNetwork;
+import slimeknights.mantle.recipe.MantleRecipes;
+
+/** Central mod object for Mantle. */
+@Mod(Mantle.modId)
+public class Mantle {
+  public static final String modId = "mantle";
+  public static final Logger logger = LogManager.getLogger("Mantle");
+  /** Common tags now use the vanilla/NeoForge common namespace. */
+  public static final String COMMON = "c";
+
+  public static Mantle instance;
+
+  public Mantle(IEventBus modEventBus, ModContainer modContainer) {
+    instance = this;
+    modContainer.registerConfig(Type.CLIENT, Config.CLIENT_SPEC);
+    modContainer.registerConfig(Type.SERVER, Config.SERVER_SPEC);
+    modEventBus.addListener(MantleNetwork::registerPackets);
+    MantleRecipes.init(modEventBus);
+    modEventBus.addListener(MantleLoot::registerGlobalLootModifiers);
+    LootTableInjector.init();
+    FluidContainerTransferManager.INSTANCE.init();
+  }
+  /** Gets a resource location for Mantle. */
+  public static Identifier getResource(String name) {
+    return Identifier.fromNamespaceAndPath(modId, name);
+  }
+
+  /** Gets a resource location for the common namespace. */
+  public static Identifier commonResource(String name) {
+    return Identifier.fromNamespaceAndPath(COMMON, name);
+  }
+
+  /** Makes a translation key for the given name. */
+  public static String makeDescriptionId(String base, String name) {
+    return Util.makeDescriptionId(base, getResource(name));
+  }
+
+  /** Makes a translation text component for the given name. */
+  public static MutableComponent makeComponent(String base, String name) {
+    return Component.translatable(makeDescriptionId(base, name));
+  }
+
+  /** Makes a formatted translation text component for the given name. */
+  public static MutableComponent makeComponent(String base, String name, Object... args) {
+    return Component.translatable(makeDescriptionId(base, name), args);
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "overgeared:forging",
+  "category": "ARMORS",
+  "hammering": 5,
+  "has_polishing": false,
+  "key": {
+    "#": "overgeared:steel_plate"
+  },
+  "need_quenching": false,
+  "pattern": [
+    "# #",
+    "###",
+    "###"
+  ],
+  "result": {
+    "id": "overgeared:steel_chestplate"
+  },
+  "show_notification": false
+}

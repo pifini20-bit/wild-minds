@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -78,5 +79,14 @@ public final class TestPlayers {
       access.wildmindstest$markClientLoaded();
       access.wildmindstest$setAwaitingPositionFromClient(null);
       return player;
+   }
+
+   /** {@code p} uses the block at {@code pos} with {@code stack} in hand (crouching, or not), as a player would. */
+   public static void use(ServerPlayer p, BlockPos pos, net.minecraft.world.item.ItemStack stack, boolean crouch) {
+      p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+      p.setShiftKeyDown(crouch);
+      p.gameMode.useItemOn(p, p.level(), stack, net.minecraft.world.InteractionHand.MAIN_HAND,
+         new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+      p.setShiftKeyDown(false);
    }
 }
