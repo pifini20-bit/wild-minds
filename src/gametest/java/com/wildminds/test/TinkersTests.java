@@ -190,20 +190,20 @@ public class TinkersTests {
       player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, glowBall);
       glowBall.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
       HerdTests.check(helper, glowBall.getCount() == 3, "throwing a glow ball uses one up");
+      // a thrown quartz shuriken hurts a zombie in front
+      var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 4));
+      float health = zombie.getHealth();
+      // (aimed at it, and thrown before the pig is on the player's back, where it could be in the way)
+      player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
+      ItemStack shuriken = new ItemStack(BuiltInRegistries.ITEM.getValue(tc("quartz_shuriken")), 4);
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, shuriken);
+      shuriken.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
       // a pig picked up with a piggyback pack rides on the player
       var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(2, 2, 1));
       ItemStack pack = new ItemStack(BuiltInRegistries.ITEM.getValue(tc("piggy_backpack")));
       player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pack);
       pack.interactLivingEntity(player, pig, net.minecraft.world.InteractionHand.MAIN_HAND);
       HerdTests.check(helper, pig.getVehicle() != null, "the piggyback pack puts the pig on the player's back (riding " + pig.getVehicle() + ")");
-      // a thrown quartz shuriken hurts a zombie in front
-      var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 4));
-      float health = zombie.getHealth();
-      player.setXRot(0);
-      player.setYRot(0);
-      ItemStack shuriken = new ItemStack(BuiltInRegistries.ITEM.getValue(tc("quartz_shuriken")), 4);
-      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, shuriken);
-      shuriken.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
       var glow = BuiltInRegistries.BLOCK.getValue(tc("glow"));
       helper.succeedWhen(() -> {
          HerdTests.check(helper, zombie.getHealth() < health, "the shuriken hurts the zombie (health " + zombie.getHealth() + ")");

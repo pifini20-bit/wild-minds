@@ -1,10 +1,5 @@
 package com.wildminds.village;
 
-import com.finndog.moogs_paths.data.MoogsPathsDatapackRegistries;
-import com.finndog.moogs_paths.data.PathType;
-import com.finndog.moogs_paths.world.PathFinder;
-import com.finndog.moogs_paths.world.PathRasteriser;
-import com.finndog.moogs_paths.world.PlacementGuard;
 import com.finndog.moogs_structures.mixins.structures.TemplateAccessor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,7 +10,6 @@ import com.wildminds.net.Speech;
 import com.wildminds.villager.Mood;
 import com.wildminds.villager.Names;
 import com.wildminds.villager.Voice;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -83,7 +77,7 @@ import org.jspecify.annotations.Nullable;
  * accessor), by day. Its wood and stone are real: the village's lumberjack and miner bring them, as they bring the
  * others theirs; with nobody to bring them (or after a long wait), the builder goes and fetches some itself; and a
  * player may hand it some. Neighbours with nothing else to do lend a hand, and it goes quicker for them.</li>
- * <li><b>Moving in.</b> A path is laid from the door to the bell (Moog's Paths' path finder and path types). The
+ * <li><b>Moving in.</b> A road is laid from the door to the bell ({@link Roads}: a way found round the buildings). The
  * newlyweds, or whoever had no bed, move in; for work going begging, a traveller comes from another settlement of the
  * kingdom to take it up. A house built for the village's own children to grow into leaves its beds for them.</li>
  * </ul>
@@ -1460,79 +1454,23 @@ public final class Growth {
    /** The last house built for each bell (tests). */
    static final Map<BlockPos, Project> LAST = new HashMap<>();
 
-   /** A path from its door to the bell, by Moog's Paths' path finder, laid in the path type of the village's style. */
+   /** A road from its door to the bell (Roads: a way found round the village's buildings), laid in the village's style. */
    static Project path(ServerLevel level, Project p) {
       BlockPos from = door(level, p);
-      Identifier kind = Identifier.fromNamespaceAndPath("moogs_paths", switch (p.style()) {
-         case "desert" -> "desert_highway";
-         case "snowy" -> "snowy_trail";
-         default -> "dirt_road";
-      });
-      PathType type = MoogsPathsDatapackRegistries.getPathType(level.registryAccess(), kind).orElse(null);
       int laid = 0;
-      if (type != null) {
-         try {
-            // (the new house itself read as level ground: its roof is no cliff to path round)
-            BlockPos site = p.site();
-            PathFinder.HeightSampler height = (x, z) -> Math.abs(x - site.getX()) <= 4 && Math.abs(z - site.getZ()) <= 4 ? site.getY()
-               : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-            PathFinder.TerrainSampler terrain = (x, z) -> {
-               int h = height.sampleAt(x, z);
-               return PathFinder.terrain(h, !level.getBlockState(new BlockPos(x, h, z)).getFluidState().isEmpty());
-            };
-            int length = (int)Math.sqrt(from.distSqr(p.bell())) * 3 + 32;
-            List<BlockPos> waypoints = PathFinder.findPathTo(from, p.bell().getX(), p.bell().getZ(), length, type, height, terrain, (x, z) -> true, true);
-            if (waypoints.size() < 2) {
-               // (no way found: straight there)
-               waypoints = List.of(from, new BlockPos(p.bell().getX(), height.sampleAt(p.bell().getX(), p.bell().getZ()), p.bell().getZ()));
-            }
-            // (the ground along the way, as it was: what the road changes is what was laid)
-            Map<Long, BlockState> before = new HashMap<>();
-            for (BlockPos w : waypoints) {
-               for (int dx = -2; dx <= 2; dx++) {
-                  for (int dz = -2; dz <= 2; dz++) {
-                     int x = w.getX() + dx;
-                     int z = w.getZ() + dz;
-                     BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
-                     before.putIfAbsent(top.asLong(), level.getBlockState(top));
-                  }
-               }
-            }
-
-            Set<Long> chunks = new HashSet<>();
-            for (BlockPos w : waypoints) {
-               for (int dx = -1; dx <= 1; dx++) {
-                  for (int dz = -1; dz <= 1; dz++) {
-                     chunks.add(net.minecraft.world.level.ChunkPos.pack((w.getX() >> 4) + dx, (w.getZ() >> 4) + dz));
-                  }
-               }
-            }
-
-            for (long c : chunks) {
-               int cx = net.minecraft.world.level.ChunkPos.getX(c);
-               int cz = net.minecraft.world.level.ChunkPos.getZ(c);
-               if (!level.hasChunk(cx, cz)) {
-                  continue;
-               }
-
-               LongOpenHashSet placed = PathRasteriser.rasteriseInChunk(level, waypoints, type, cx, cz, level.getRandom(), PlacementGuard.NONE, 3);
-               PathRasteriser.settleDirtPaths(level, placed, 3);
-            }
-
-            for (Map.Entry<Long, BlockState> e : before.entrySet()) {
-               if (level.getBlockState(BlockPos.of(e.getKey())) != e.getValue()) {
-                  laid++;
-               }
-            }
-
-            if (laid == 0) {
-               // (a road this short can taper away to nothing at its two ends, or the way found wander: a plain path straight
-               // from the door to the bell, then)
-               laid = trodden(level, List.of(from, p.bell()));
-            }
-         } catch (RuntimeException e) {
-            WildMinds.LOGGER.warn("Wild Minds: no path laid to the new house at {}: {}", p.site(), e.toString());
+      try {
+         // (the new house itself read as level ground: its roof is no cliff to go round)
+         List<BlockPos> way = Roads.find(level, from, p.bell(), p.site(), 4);
+         if (way.size() >= 2) {
+            laid = Roads.lay(level, way, p.style());
          }
+
+         if (laid == 0) {
+            // (no way found, or one along streets already there: a plain path straight from the door to the bell, then)
+            laid = trodden(level, List.of(from, p.bell()));
+         }
+      } catch (RuntimeException e) {
+         WildMinds.LOGGER.warn("Wild Minds: no path laid to the new house at {}: {}", p.site(), e.toString());
       }
 
       LAID.put(p.site(), laid);

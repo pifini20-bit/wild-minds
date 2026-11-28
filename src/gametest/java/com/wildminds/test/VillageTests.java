@@ -24,6 +24,51 @@ public class VillageTests {
       HerdTests.check(helper, ok, what);
    }
 
+   /** A road (to a new house) goes round a wall, through its gap, bridges a stream in planks and is laid as a dirt path. */
+   @GameTest(environment = "wildminds-test:day", maxTicks = 40)
+   public void aRoadGoesRoundAWallAndBridgesAStream(GameTestHelper helper) {
+      Arena a = new Arena(helper, 300, 14, Blocks.GRASS_BLOCK);
+      ServerLevel level = helper.getLevel();
+      BlockPos c = helper.absolutePos(new BlockPos(0, 300, 0));
+      // a wall across the floor, with a gap at its far end; and a stream beyond it, on stone
+      for (int z = -14; z <= 10; z++) {
+         for (int dy = 1; dy <= 3; dy++) {
+            level.setBlock(c.offset(0, dy, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+         }
+      }
+
+      for (int z = -14; z <= 14; z++) {
+         level.setBlock(c.offset(6, -1, z), Blocks.STONE.defaultBlockState(), 2);
+         level.setBlock(c.offset(6, 0, z), Blocks.WATER.defaultBlockState(), 2);
+      }
+
+      BlockPos from = c.offset(-12, 0, 0);
+      BlockPos bell = c.offset(12, 0, 0);
+      java.util.List<BlockPos> way = com.wildminds.village.Roads.find(level, from, bell, from, 0);
+      check(helper, way.size() >= 2, "a way is found (" + way.size() + " steps; from " + from.getY() + " height there "
+         + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, from.getX() + 1, from.getZ())
+         + " block " + level.getBlockState(from.east()) + ", at the bell " + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bell.getX(), bell.getZ()) + ")");
+      check(helper, way.stream().noneMatch(w -> w.getX() == c.getX() && w.getZ() - c.getZ() <= 10), "round the wall, through its gap: "
+         + way.stream().filter(w -> w.getX() == c.getX()).map(w -> w.getZ() - c.getZ()).toList());
+      check(helper, way.getLast().closerThan(bell, 3.5), "to the bell (" + helper.relativePos(way.getLast()) + ")");
+      int laid = com.wildminds.village.Roads.lay(level, way, "plains");
+      int paths = 0;
+      int planks = 0;
+      for (BlockPos p : BlockPos.betweenClosed(c.offset(-14, 0, -14), c.offset(14, 0, 14))) {
+         paths += level.getBlockState(p).is(Blocks.DIRT_PATH) ? 1 : 0;
+         planks += level.getBlockState(p).is(Blocks.OAK_PLANKS) ? 1 : 0;
+      }
+
+      check(helper, laid > 0 && paths >= 20, "laid as a dirt path (" + laid + " blocks changed, " + paths + " of path)");
+      check(helper, planks > 0, "with a plank bridge over the stream (" + planks + ")");
+      for (int z = -14; z <= 14; z++) {
+         level.setBlock(c.offset(6, -1, z), Blocks.AIR.defaultBlockState(), 2);
+      }
+
+      a.done();
+      helper.succeed();
+   }
+
    @GameTest(environment = "wildminds-test:day")
    public void workshopsAreAmongTheVillagesHouses(GameTestHelper helper) {
       var pools = helper.getLevel().registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
@@ -204,7 +249,7 @@ public class VillageTests {
          check(helper, level.getBlockState(com.wildminds.village.Growth.doorOf(level, bell)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock,
             "with its door, toward the bell");
          Integer laid = com.wildminds.village.Growth.LAID.get(site[0]);
-         check(helper, laid != null && laid > 0, "a path laid from its door to the bell (Moog's Paths): " + laid + " blocks");
+         check(helper, laid != null && laid > 0, "a path laid from its door to the bell: " + laid + " blocks");
          if (!settled.equals("room to grow")) {
             check(helper, newcomer != null && level.getEntity(newcomer) instanceof net.minecraft.world.entity.npc.villager.Villager v && v.isAlive(),
                "and someone came to live there (" + settled + ")");

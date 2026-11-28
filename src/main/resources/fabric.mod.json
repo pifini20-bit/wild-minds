@@ -33,8 +33,7 @@
     "minecraft": "~26.2",
     "java": ">=25",
     "fabric-api": "*",
-    "moogs_structures": ">=3.4.2",
-    "moogs_paths": ">=1.2.0"
+    "moogs_structures": ">=3.4.2"
   },
   "recommends": {
     "justenoughstructures": ">=1.2.0"

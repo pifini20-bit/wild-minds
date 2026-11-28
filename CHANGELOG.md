@@ -290,3 +290,11 @@ Wild Minds 2.5.0 (`release/wildminds-2.5.0.jar`; the same work was released on t
 - Wild Minds is **GPL-3.0** from this version on (MIT before; see `LICENSE`), as Immersive Smithing requires; each port keeps its own licence file in the jar.
 - **Fixed: the 1.10.0 jar crashed on start in a real install** ("Invalid receiver type interface net.minecraft.core.Registry"): the NeoForge layer's extension interfaces were only added to the game while compiling and in development runs (Loom's interface injection). Mixins generated from `ports/neoforge/injected_interfaces.json` by `tools/port/gen_injection_mixins.py` now add them at run time, the build fails if the two disagree, and `tools/port/prod_server_test.sh` boots a real Fabric 26.2 server with the built jar (1.10.0 crashes there, 2.5.0 starts).
 - Merged with 2.4.0 (kingdom styles, territories, the structure library, natural progress, settlements and kingdoms, families, the workshop counter): 82 server game tests and the client tests, Tinkers' among them (Tinkers' blocks, fluids, armour, screens and books; optionally JEI, REI and Jade).
+
+## 2.6.0
+
+**Asked:** "Remove the Moog's path dependency"
+
+Wild Minds 2.6.0 (`release/wildminds-2.6.0.jar`): Moog's Paths is no longer needed. The road from a new house's door to the bell is Wild Minds' own (`village/Roads`): the way is found over the ground (steps of at most one block, round houses, walls and farms, along the village's streets where they go its way, across water at a cost) and laid three wide with ragged edges, as a dirt path (smooth sandstone in the desert) with plank bridges over water in the village's wood; with no way found, a trodden path straight to the bell, as before. Moog's Structure Lib is still needed.
+
+Also fixed: players' (and creatures') saves failed every time with Tinkers' attributes on them ("Failed to encode value ... DeferredHolder{... tconstruct:...}", logged at each autosave, and those attributes not saved): the NeoForge layer's holders are now unwrapped to the registry's own before they are encoded, as NeoForge does (a `Registry` mixin). The flood of those errors had also been slowing the game tests into timeouts. All 84 server game tests pass (new: a road goes round a wall through its gap, bridges a stream and is laid as a dirt path).

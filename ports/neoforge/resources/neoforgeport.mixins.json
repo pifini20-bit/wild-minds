@@ -22,7 +22,8 @@
     "BlockDestroyProgressMixin",
     "ItemStackExtensionMixin",
     "EnchantmentHelperMixin",
-    "PotionBrewingMixin"
+    "PotionBrewingMixin",
+    "RegistryMixin"
   ],
   "client": [
     "AbstractClientPlayerMixin",
