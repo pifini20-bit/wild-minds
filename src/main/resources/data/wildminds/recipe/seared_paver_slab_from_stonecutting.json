@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "wildminds:seared_paver",
-  "result": {
-    "id": "wildminds:seared_paver_slab",
-    "count": 2
-  }
-}

@@ -1,9 +1,0 @@
-{
-  "values": [
-    "minecraft:netherrack",
-    {
-      "id": "#c:netherracks",
-      "required": false
-    }
-  ]
-}

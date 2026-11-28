@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": {
-      "sprite": "wildminds:block/seared_glass",
-      "force_translucent": true
-    }
-  }
-}

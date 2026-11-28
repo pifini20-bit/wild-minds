@@ -14,7 +14,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The Tinkers' Construct port (built with -Ptconstruct): its blocks, items and fluids are registered, its data
+ * The Tinkers' Construct port: its blocks, items and fluids are registered, its data
  * (materials, modifiers, melting recipes) loads, a smeltery controller gets its block entity, and a pickaxe built from
  * materials has durability. Without the port in the build the checks are skipped. The port's classes are reached by
  * reflection so this compiles in both builds.
@@ -35,41 +35,41 @@ public class TinkersTests {
          return;
       }
       for (String block : new String[]{"smeltery_controller", "seared_melter", "seared_heater", "foundry_controller", "part_builder", "tinker_station"}) {
-         SmithingTests.check(helper, BuiltInRegistries.BLOCK.containsKey(tc(block)), "block tconstruct:" + block + " is registered");
+         HerdTests.check(helper, BuiltInRegistries.BLOCK.containsKey(tc(block)), "block tconstruct:" + block + " is registered");
       }
       for (String item : new String[]{"pickaxe", "sledge_hammer", "seared_brick"}) {
-         SmithingTests.check(helper, BuiltInRegistries.ITEM.containsKey(tc(item)), "item tconstruct:" + item + " is registered");
+         HerdTests.check(helper, BuiltInRegistries.ITEM.containsKey(tc(item)), "item tconstruct:" + item + " is registered");
       }
-      SmithingTests.check(helper, BuiltInRegistries.FLUID.containsKey(tc("molten_iron")), "fluid tconstruct:molten_iron is registered");
+      HerdTests.check(helper, BuiltInRegistries.FLUID.containsKey(tc("molten_iron")), "fluid tconstruct:molten_iron is registered");
 
       Class<?> registry = Class.forName("slimeknights.tconstruct.library.materials.MaterialRegistry");
       int materialCount = ((Collection<?>) registry.getMethod("getMaterials").invoke(null)).size();
-      SmithingTests.check(helper, materialCount >= 30, "materials loaded from data (" + materialCount + ")");
+      HerdTests.check(helper, materialCount >= 30, "materials loaded from data (" + materialCount + ")");
 
       Object modifierManager = Class.forName("slimeknights.tconstruct.library.modifiers.ModifierManager").getField("INSTANCE").get(null);
       Object modifiers = modifierManager.getClass().getMethod("getAllValues").invoke(modifierManager);
       long modifierCount = modifiers instanceof Collection<?> c ? c.size() : ((java.util.stream.Stream<?>) modifiers).count();
-      SmithingTests.check(helper, modifierCount >= 50, "modifiers loaded from data (" + modifierCount + ")");
+      HerdTests.check(helper, modifierCount >= 50, "modifiers loaded from data (" + modifierCount + ")");
 
       long melting = 0;
       for (RecipeHolder<?> recipe : helper.getLevel().getServer().getRecipeManager().getRecipes()) {
          Identifier type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.value().getType());
          if (type != null && type.equals(tc("melting"))) melting++;
       }
-      SmithingTests.check(helper, melting >= 100, "melting recipes loaded (" + melting + ")");
+      HerdTests.check(helper, melting >= 100, "melting recipes loaded (" + melting + ")");
 
       ServerLevel level = helper.getLevel();
       BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
       Block controller = BuiltInRegistries.BLOCK.getValue(tc("smeltery_controller"));
       level.setBlock(at, controller.defaultBlockState(), 3);
-      SmithingTests.check(helper, level.getBlockEntity(at) != null, "a placed smeltery controller has its block entity");
+      HerdTests.check(helper, level.getBlockEntity(at) != null, "a placed smeltery controller has its block entity");
 
       Object pickaxe = BuiltInRegistries.ITEM.getValue(tc("pickaxe"));
       Class<?> modifiable = Class.forName("slimeknights.tconstruct.library.tools.item.IModifiable");
       Method build = Class.forName("slimeknights.tconstruct.library.tools.helper.ToolBuildHandler").getMethod("buildItemRandomMaterials", modifiable, net.minecraft.util.RandomSource.class);
       ItemStack tool = (ItemStack) build.invoke(null, pickaxe, level.getRandom());
       Integer durability = tool.get(DataComponents.MAX_DAMAGE);
-      SmithingTests.check(helper, durability != null && durability > 0, "a pickaxe built from materials has durability (" + durability + ")");
+      HerdTests.check(helper, durability != null && durability > 0, "a pickaxe built from materials has durability (" + durability + ")");
       helper.succeed();
    }
 
@@ -125,6 +125,30 @@ public class TinkersTests {
          return;
       }
       checks("brewsASplashBottle", helper);
+   }
+
+   @GameTest(environment = "wildminds-test:work", maxTicks = 20)
+   public void villagerSmithsWorkAtTheSmithingModsBlocks(GameTestHelper helper) {
+      java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> block =
+         id -> BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(id)).defaultBlockState();
+      for (String id : java.util.List.of("tconstruct:seared_melter", "tconstruct:seared_heater", "immersive_smithing:smiths_forge")) {
+         var state = block.apply(id);
+         var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+         if (state.hasProperty(lit)) {
+            HerdTests.check(helper, !com.wildminds.job.SmithingBlocks.heat(state.setValue(lit, false)), id + " is no fire unlit");
+            state = state.setValue(lit, true);
+         }
+         HerdTests.check(helper, com.wildminds.job.SmithingBlocks.heat(state), id + " counts as a smith's fire");
+      }
+      for (String id : java.util.List.of("tconstruct:tinkers_anvil", "overgeared:iron_smithing_anvil", "immersive_smithing:smiths_anvil")) {
+         HerdTests.check(helper, com.wildminds.job.SmithingBlocks.anvil(block.apply(id)), id + " counts as an anvil");
+      }
+      HerdTests.check(helper, !com.wildminds.job.SmithingBlocks.anvil(block.apply("minecraft:stone")), "stone is no anvil");
+      var cast = com.wildminds.job.Products.product(com.wildminds.job.Products.trade("minecraft:toolsmith"), "ingot_cast");
+      HerdTests.check(helper, cast != null && cast.make().get().is(BuiltInRegistries.ITEM.getValue(tc("ingot_cast"))), "a toolsmith makes Tinkers' ingot casts");
+      var bricks = com.wildminds.job.Products.product(com.wildminds.job.Products.trade("minecraft:mason"), "seared_bricks");
+      HerdTests.check(helper, bricks != null && bricks.make().get().is(BuiltInRegistries.ITEM.getValue(tc("seared_bricks"))), "a mason makes Tinkers' seared bricks");
+      helper.succeed();
    }
 
    /** Runs a check from src/gametest-tconstruct (compiled only with the port). */

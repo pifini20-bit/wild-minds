@@ -1,6 +1,5 @@
 package com.wildminds.test.client;
 
-import com.wildminds.test.SmithingTests;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -76,7 +75,7 @@ public class PortsClientTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                p.closeContainer();
-               SmithingTests.use(p, origin.offset(-blocks.size() + 1 + k * 2, 0, 5 + k / 12 * 2), ItemStack.EMPTY, false);
+               com.wildminds.test.TestPlayers.use(p, origin.offset(-blocks.size() + 1 + k * 2, 0, 5 + k / 12 * 2), ItemStack.EMPTY, false);
             });
             context.waitTicks(10);
             boolean open = context.computeOnClient(mc -> mc.player.containerMenu != mc.player.inventoryMenu);

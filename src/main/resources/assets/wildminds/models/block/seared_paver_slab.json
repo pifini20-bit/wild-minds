@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "wildminds:block/seared_paver",
-    "top": "wildminds:block/seared_paver",
-    "side": "wildminds:block/seared_paver"
-  }
-}

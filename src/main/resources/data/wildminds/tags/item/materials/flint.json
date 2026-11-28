@@ -1,9 +1,0 @@
-{
-  "values": [
-    "minecraft:flint",
-    {
-      "id": "#c:gems/flint",
-      "required": false
-    }
-  ]
-}

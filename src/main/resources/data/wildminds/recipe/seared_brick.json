@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "category": "misc",
-  "experience": 0.3,
-  "ingredient": "wildminds:grout",
-  "result": {
-    "id": "wildminds:seared_brick"
-  }
-}

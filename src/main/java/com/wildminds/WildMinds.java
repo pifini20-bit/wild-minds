@@ -37,7 +37,6 @@ public final class WildMinds implements ModInitializer {
    public void onInitialize() {
       Config.load();
       Memories.init();
-      com.wildminds.smithing.Smithing.init();
       com.wildminds.job.Jobs.init();
       com.wildminds.village.Growth.init();
       com.wildminds.net.Net.register();

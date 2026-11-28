@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/template_anvil",
-  "textures": {
-    "top": "minecraft:block/smooth_stone",
-    "body": "minecraft:block/stone",
-    "particle": "minecraft:block/stone"
-  }
-}

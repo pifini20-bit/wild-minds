@@ -30,23 +30,5 @@ public final class WildMindsClient implements ClientModInitializer {
       ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Bubbles.clear());
       // the water running through an ore sluice: the colour of the water about it
       BlockColorRegistry.register(List.of(BlockTintSources.water()), Workstations.ORE_SLUICE);
-      // the molten metals, flowing as fluids do
-      for (com.wildminds.smithing.Molten m : com.wildminds.smithing.Molten.values()) {
-         net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(com.wildminds.smithing.Smithing.still(m),
-            com.wildminds.smithing.Smithing.flowing(m), new net.minecraft.client.renderer.block.FluidModel.Unbaked(
-               new net.minecraft.client.resources.model.sprite.Material(Identifier.fromNamespaceAndPath("wildminds", "block/molten_" + m.id + "_still")),
-               new net.minecraft.client.resources.model.sprite.Material(Identifier.fromNamespaceAndPath("wildminds", "block/molten_" + m.id + "_flow")),
-               null, null));
-      }
-
-      // the smithing screens
-      net.minecraft.client.gui.screens.MenuScreens.register(com.wildminds.smithing.Smithing.PART_BUILDER_MENU,
-         com.wildminds.client.smithing.PartBuilderScreen::new);
-      net.minecraft.client.gui.screens.MenuScreens.register(com.wildminds.smithing.Smithing.TOOL_STATION_MENU,
-         com.wildminds.client.smithing.ToolStationScreen::new);
-      net.minecraft.client.gui.screens.MenuScreens.register(com.wildminds.smithing.Smithing.TOOL_FORGE_MENU,
-         com.wildminds.client.smithing.ToolStationScreen::new);
-      net.minecraft.client.gui.screens.MenuScreens.register(com.wildminds.smithing.Smithing.SMELTERY_MENU,
-         com.wildminds.client.smithing.SmelteryScreen::new);
    }
 }

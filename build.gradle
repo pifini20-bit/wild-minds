@@ -23,87 +23,83 @@ sourceSets {
 		// Tinkers' Construct and Mantle (ports/tconstruct: Myrlin's Tinkers' Construct 3.12.4, ports/mantle: Continuum
 		// Mantle 1.12.3, both MIT ports to NeoForge 26.1.2) run on a NeoForge shim (ports/neoforge, NeoForge's own LGPL-2.1
 		// classes where they stand alone, relocated to com.wildminds.port.neoforged). They are ported in stages; until a
-		// stage works they are only compiled with -Ptconstruct, so the default build stays green
-		if (project.hasProperty('tconstruct')) {
-			java.srcDir 'ports/neoforge/java'
-			resources.srcDir 'ports/neoforge/resources'
-			java.srcDir 'ports/mantle/java'
-			resources.srcDir 'ports/mantle/resources'
-			resources.srcDir 'ports/mantle/generated'
-			java.srcDir 'ports/tconstruct/java'
-			resources.srcDir 'ports/tconstruct/resources'
-			resources.srcDir 'ports/tconstruct/generated'
-			resources.srcDir 'ports/tconstruct/generated-client'
-			// recipe viewer, Jade, JSON Things, Crafting Tweaks and Apotheosis plugins: later
-			java.exclude 'slimeknights/tconstruct/plugin/**'
-			java.exclude 'slimeknights/mantle/plugin/**'
-			// data generation (NeoForge datagen) isn't ported: the mods ship the data it generated
-			java.exclude 'slimeknights/mantle/datagen/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/common/data/**/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/gadgets/data/**/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/shared/data/**/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/smeltery/data/**/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/tables/data/**/*Provider.java'
-			// tools/data/sprite stays: the part and material sprite lists back the texture generating command
-			java.exclude 'slimeknights/tconstruct/tools/data/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/tools/data/material/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/tools/data/client/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/world/data/**/*Provider.java'
-			// fluids/data/FluidTextureProvider stays: its texture rules are also used at runtime (client fluid models)
-			java.exclude 'slimeknights/tconstruct/fluids/data/FluidBlockstateModelProvider.java'
-			java.exclude 'slimeknights/tconstruct/fluids/data/FluidBucketModelProvider.java'
-			java.exclude 'slimeknights/tconstruct/fluids/data/FluidTooltipProvider.java'
-			java.exclude 'slimeknights/mantle/data/BuiltinRegistryTagProvider.java'
-			java.exclude 'slimeknights/mantle/recipe/data/*Builder.java'
-			java.exclude 'slimeknights/mantle/recipe/data/I*RecipeHelper.java'
-			java.exclude 'slimeknights/mantle/recipe/crafting/*Builder.java'
-			java.exclude 'slimeknights/tconstruct/shared/command/subcommand/GenerateMeltingRecipesCommand.java'
-			java.exclude 'slimeknights/tconstruct/**/*RecipeBuilder.java'
-			java.exclude 'slimeknights/tconstruct/**/*ConsumerBuilder.java'
-			java.exclude 'slimeknights/mantle/recipe/cooking/CookingRecipeBuilder.java'
-			java.exclude 'slimeknights/tconstruct/tables/recipe/TinkerStationPartSwappingBuilder.java'
-			java.exclude 'slimeknights/tconstruct/library/recipe/fuel/MeltingFuelBuilder.java'
-			java.exclude 'slimeknights/tconstruct/library/recipe/partbuilder/recycle/*RecycleBuilder.java'
-			java.exclude 'slimeknights/mantle/loot/AbstractLootTableInjectionProvider.java'
-			java.exclude 'slimeknights/mantle/data/datamap/*Provider.java'
-			java.exclude 'slimeknights/tconstruct/common/data/DatagenComponentBootstrap.java'
-			java.exclude 'slimeknights/tconstruct/library/data/*.java'
-			java.exclude 'slimeknights/tconstruct/library/data/tinkering/**'
-			java.exclude 'slimeknights/tconstruct/library/data/material/**'
-			java.exclude 'slimeknights/tconstruct/library/data/recipe/I*Helper.java'
-			java.exclude 'slimeknights/tconstruct/library/data/recipe/CostTagAppender.java'
-			java.exclude 'slimeknights/tconstruct/library/data/recipe/SmelteryRecipeBuilder.java'
-			java.exclude 'slimeknights/tconstruct/world/data/StructureRepalleter.java'
-			// fabric.mod.json plus the NeoForge shim's injected interfaces (which vanilla classes NeoForge makes implement which
-			// extension interfaces): written to a folder Loom reads first, so src/main/resources/fabric.mod.json stays the one
-			// hand-edited copy
-			def modJsonDir = file("${buildDir}/generated/tconstruct-modjson")
-			def modJson = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json'))
-			// written as is (no template expansion: injected class names contain '$')
-			modJson.version = project.version
-			modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
-			modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json']
-			// the ported NeoForge mods load right after Wild Minds' own initializer
-			modJson.entrypoints.main = modJson.entrypoints.main + ['com.wildminds.port.neoforged.Bootstrap']
-			modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']
-			modJsonDir.mkdirs()
-			new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
-			// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
-			new File(modJsonDir, 'wildminds.accesswidener').text = file('src/main/resources/wildminds.accesswidener').text + '\n' + file('ports/neoforge/ports.accesswidener').text
-			resources.srcDirs = [modJsonDir] + resources.srcDirs
-			resources.exclude 'META-INF/neoforge.mods.toml'
-			resources.exclude 'META-INF/accesstransformer.cfg'
-			resources.exclude 'META-INF/enumextensions.json'
-		}
+		// stage worked they were only compiled with -Ptconstruct; now they are always part of the jar
+		java.srcDir 'ports/neoforge/java'
+		resources.srcDir 'ports/neoforge/resources'
+		java.srcDir 'ports/mantle/java'
+		resources.srcDir 'ports/mantle/resources'
+		resources.srcDir 'ports/mantle/generated'
+		java.srcDir 'ports/tconstruct/java'
+		resources.srcDir 'ports/tconstruct/resources'
+		resources.srcDir 'ports/tconstruct/generated'
+		resources.srcDir 'ports/tconstruct/generated-client'
+		// recipe viewer, Jade, JSON Things, Crafting Tweaks and Apotheosis plugins: later
+		java.exclude 'slimeknights/tconstruct/plugin/**'
+		java.exclude 'slimeknights/mantle/plugin/**'
+		// data generation (NeoForge datagen) isn't ported: the mods ship the data it generated
+		java.exclude 'slimeknights/mantle/datagen/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/common/data/**/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/gadgets/data/**/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/shared/data/**/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/smeltery/data/**/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/tables/data/**/*Provider.java'
+		// tools/data/sprite stays: the part and material sprite lists back the texture generating command
+		java.exclude 'slimeknights/tconstruct/tools/data/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/tools/data/material/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/tools/data/client/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/world/data/**/*Provider.java'
+		// fluids/data/FluidTextureProvider stays: its texture rules are also used at runtime (client fluid models)
+		java.exclude 'slimeknights/tconstruct/fluids/data/FluidBlockstateModelProvider.java'
+		java.exclude 'slimeknights/tconstruct/fluids/data/FluidBucketModelProvider.java'
+		java.exclude 'slimeknights/tconstruct/fluids/data/FluidTooltipProvider.java'
+		java.exclude 'slimeknights/mantle/data/BuiltinRegistryTagProvider.java'
+		java.exclude 'slimeknights/mantle/recipe/data/*Builder.java'
+		java.exclude 'slimeknights/mantle/recipe/data/I*RecipeHelper.java'
+		java.exclude 'slimeknights/mantle/recipe/crafting/*Builder.java'
+		java.exclude 'slimeknights/tconstruct/shared/command/subcommand/GenerateMeltingRecipesCommand.java'
+		java.exclude 'slimeknights/tconstruct/**/*RecipeBuilder.java'
+		java.exclude 'slimeknights/tconstruct/**/*ConsumerBuilder.java'
+		java.exclude 'slimeknights/mantle/recipe/cooking/CookingRecipeBuilder.java'
+		java.exclude 'slimeknights/tconstruct/tables/recipe/TinkerStationPartSwappingBuilder.java'
+		java.exclude 'slimeknights/tconstruct/library/recipe/fuel/MeltingFuelBuilder.java'
+		java.exclude 'slimeknights/tconstruct/library/recipe/partbuilder/recycle/*RecycleBuilder.java'
+		java.exclude 'slimeknights/mantle/loot/AbstractLootTableInjectionProvider.java'
+		java.exclude 'slimeknights/mantle/data/datamap/*Provider.java'
+		java.exclude 'slimeknights/tconstruct/common/data/DatagenComponentBootstrap.java'
+		java.exclude 'slimeknights/tconstruct/library/data/*.java'
+		java.exclude 'slimeknights/tconstruct/library/data/tinkering/**'
+		java.exclude 'slimeknights/tconstruct/library/data/material/**'
+		java.exclude 'slimeknights/tconstruct/library/data/recipe/I*Helper.java'
+		java.exclude 'slimeknights/tconstruct/library/data/recipe/CostTagAppender.java'
+		java.exclude 'slimeknights/tconstruct/library/data/recipe/SmelteryRecipeBuilder.java'
+		java.exclude 'slimeknights/tconstruct/world/data/StructureRepalleter.java'
+		// fabric.mod.json plus the NeoForge shim's injected interfaces (which vanilla classes NeoForge makes implement which
+		// extension interfaces): written to a folder Loom reads first, so src/main/resources/fabric.mod.json stays the one
+		// hand-edited copy
+		def modJsonDir = file("${buildDir}/generated/tconstruct-modjson")
+		def modJson = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json'))
+		// written as is (no template expansion: injected class names contain '$')
+		modJson.version = project.version
+		modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
+		modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json']
+		// the ported NeoForge mods load before Wild Minds' own initializer (its jobs name their items)
+		modJson.entrypoints.main = ['com.wildminds.port.neoforged.Bootstrap'] + modJson.entrypoints.main
+		modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']
+		modJsonDir.mkdirs()
+		new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
+		// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
+		new File(modJsonDir, 'wildminds.accesswidener').text = file('src/main/resources/wildminds.accesswidener').text + '\n' + file('ports/neoforge/ports.accesswidener').text
+		resources.srcDirs = [modJsonDir] + resources.srcDirs
+		resources.exclude 'META-INF/neoforge.mods.toml'
+		resources.exclude 'META-INF/accesstransformer.cfg'
+		resources.exclude 'META-INF/enumextensions.json'
 	}
 }
 
 loom {
-	accessWidenerPath = project.hasProperty('tconstruct') ? file("${buildDir}/generated/tconstruct-modjson/wildminds.accesswidener") : file('src/main/resources/wildminds.accesswidener')
-	// with -Ptconstruct, the generated fabric.mod.json (with the NeoForge shim's injected interfaces) is the one Loom reads
-	if (project.hasProperty('tconstruct')) {
-		fabricModJsonPath = file("${buildDir}/generated/tconstruct-modjson/fabric.mod.json")
-	}
+	accessWidenerPath = file("${buildDir}/generated/tconstruct-modjson/wildminds.accesswidener")
+	// the generated fabric.mod.json (with the NeoForge shim's injected interfaces) is the one Loom reads
+	fabricModJsonPath = file("${buildDir}/generated/tconstruct-modjson/fabric.mod.json")
 }
 
 fabricApi {
@@ -148,37 +144,28 @@ dependencies {
 }
 
 processResources {
-	// with -Ptconstruct the generated fabric.mod.json (first resource folder) wins over src/main/resources'
+	// the generated fabric.mod.json (first resource folder, version written in) wins over src/main/resources'
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	def version = project.version
 	inputs.property "version", version
 
-	filesMatching("fabric.mod.json") {
-		if (!project.hasProperty('tconstruct')) {
-			expand "version": version
-		}
-	}
 	// the NeoForge ports' data writes custom ingredients with NeoForge's type key; Fabric's ingredient codec reads
 	// fabric:type (the shim registers each NeoForge ingredient type as a Fabric serializer under the same id)
-	if (project.hasProperty('tconstruct')) {
-		filesMatching("data/**/*.json") {
-			filter { line -> line.replace('"neoforge:ingredient_type"', '"fabric:type"') }
-		}
-		// and models name their loader with NeoForge's "loader" key, Fabric's model deserializers read "fabric:type"
-		filesMatching(["assets/tconstruct/blockstates/**/*.json", "assets/mantle/blockstates/**/*.json"]) {
-			filter { line -> line.replaceAll(/"type"(\s*):/, '"fabric:type"$1:') }
-		}
-		filesMatching("assets/*/models/**/*.json") {
-			filter { line -> line.replaceAll(/"loader"(\s*):/, '"fabric:type"$1:') }
-		}
+	filesMatching("data/**/*.json") {
+		filter { line -> line.replace('"neoforge:ingredient_type"', '"fabric:type"') }
+	}
+	// and models name their loader with NeoForge's "loader" key, Fabric's model deserializers read "fabric:type"
+	filesMatching(["assets/tconstruct/blockstates/**/*.json", "assets/mantle/blockstates/**/*.json"]) {
+		filter { line -> line.replaceAll(/"type"(\s*):/, '"fabric:type"$1:') }
+	}
+	filesMatching("assets/*/models/**/*.json") {
+		filter { line -> line.replaceAll(/"loader"(\s*):/, '"fabric:type"$1:') }
 	}
 }
 
-// with -Ptconstruct the game tests also get src/gametest-tconstruct (checks using the Tinkers' port's classes)
-if (project.hasProperty('tconstruct')) {
-	afterEvaluate {
-		sourceSets.gametest.java.srcDir 'src/gametest-tconstruct/java'
-	}
+// the game tests also get src/gametest-tconstruct (checks using the Tinkers' port's classes)
+afterEvaluate {
+	sourceSets.gametest.java.srcDir 'src/gametest-tconstruct/java'
 }
 
 // Some client tests only, by class name: ./gradlew runClientGameTest -Ponly=BubbleClientTest
@@ -219,5 +206,15 @@ jar {
 	}
 	from("ports/immersive_smithing/LICENSE") {
 		rename { "LICENSE_immersive_smithing" }
+	}
+	from("ports/tconstruct/LICENSE") {
+		rename { "LICENSE_tconstruct" }
+	}
+	from("ports/mantle/LICENSE") {
+		rename { "LICENSE_mantle" }
+	}
+	// the NeoForge shim: NeoForge's own classes (LGPL-2.1), relocated
+	from("ports/neoforge/LICENSE") {
+		rename { "LICENSE_neoforge" }
 	}
 }

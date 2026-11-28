@@ -1,6 +1,5 @@
 package com.wildminds.test.client;
 
-import com.wildminds.test.SmithingTests;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -19,7 +18,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Tinkers' Construct port on the client (only with -Ptconstruct, skipped otherwise): its workshop blocks and
+ * The Tinkers' Construct port on the client: its workshop blocks and
  * smeltery parts before the player, its tools and parts in the hotbar and inventory, and its station screens.
  */
 public class TinkersClientTest implements FabricClientGameTest {
@@ -118,7 +117,7 @@ public class TinkersClientTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                p.closeContainer();
-               SmithingTests.use(p, origin.offset(-BLOCKS.size() + 1 + k * 2, 0, 5), ItemStack.EMPTY, false);
+               com.wildminds.test.TestPlayers.use(p, origin.offset(-BLOCKS.size() + 1 + k * 2, 0, 5), ItemStack.EMPTY, false);
             });
             context.waitTicks(10);
             boolean open = context.computeOnClient(mc -> mc.player.containerMenu != mc.player.inventoryMenu);

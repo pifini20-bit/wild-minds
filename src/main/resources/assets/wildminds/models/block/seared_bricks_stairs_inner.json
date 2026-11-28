@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "wildminds:block/seared_bricks",
-    "top": "wildminds:block/seared_bricks",
-    "side": "wildminds:block/seared_bricks"
-  }
-}

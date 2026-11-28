@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/template_anvil",
-  "textures": {
-    "top": "wildminds:block/smithing_anvil_top",
-    "body": "minecraft:block/anvil",
-    "particle": "minecraft:block/anvil"
-  }
-}

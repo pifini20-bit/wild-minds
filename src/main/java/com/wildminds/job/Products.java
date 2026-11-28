@@ -91,7 +91,7 @@ public final class Products {
          p("iron_hoe", "iron hoe", Items.IRON_HOE, 1, 2, 300, 2, n(Items.IRON_INGOT, 2), n(Items.STICK, 2)).also("hoe"),
          p("diamond_shovel", "diamond shovel", Items.DIAMOND_SHOVEL, 1, 4, 600, 8, n(Items.DIAMOND, 1), n(Items.STICK, 2)),
          p("diamond_pickaxe", "diamond pickaxe", Items.DIAMOND_PICKAXE, 1, 5, 900, 16, n(Items.DIAMOND, 3), n(Items.STICK, 2)).also("diamond pick"),
-         p("ingot_cast", "ingot cast", com.wildminds.smithing.Smithing.cast("ingot"), 1, 3, 500, 5, n(Items.GOLD_INGOT, 2)).also("cast", "gold cast"));
+         p("ingot_cast", "ingot cast", SmithingBlocks.item("tconstruct:ingot_cast"), 1, 3, 500, 5, n(Items.GOLD_INGOT, 2)).also("cast", "gold cast"));
       trade("minecraft:librarian", "librarian", "Binding books", SoundEvents.VILLAGER_WORK_LIBRARIAN, ParticleTypes.ENCHANT,
          p("book", "book", Items.BOOK, 1, 1, 300, 1, n(Items.PAPER, 3), n(Items.LEATHER, 1)),
          p("bookshelf", "bookshelf", "bookshelves", Items.BOOKSHELF, 1, 2, 500, 3, n(ItemTags.PLANKS, 6), n(Items.BOOK, 3)).also("shelf"),
@@ -144,7 +144,7 @@ public final class Products {
          p("chiseled_stone_bricks", "chiseled stone brick", Items.CHISELED_STONE_BRICKS, 2, 2, 300, 1, n(Items.STONE_BRICKS, 2)).also("chiseled bricks"),
          p("quartz_block", "quartz block", Items.QUARTZ_BLOCK, 1, 5, 400, 2, n(Items.QUARTZ, 4)).also("quartz"),
          // (for a smeltery)
-         p("seared_bricks", "seared brick block", com.wildminds.smithing.Smithing.SEARED_BRICKS.asItem(), 1, 2, 400, 2, n(Items.CLAY_BALL, 2),
+         p("seared_bricks", "seared brick block", SmithingBlocks.item("tconstruct:seared_bricks"), 1, 2, 400, 2, n(Items.CLAY_BALL, 2),
             n(Items.GRAVEL, 2)).also("seared bricks", "seared brick", "smeltery bricks"));
       trade("minecraft:cartographer", "cartographer", "Drawing maps", SoundEvents.VILLAGER_WORK_CARTOGRAPHER, ParticleTypes.ENCHANT,
          p("map", "map", Items.MAP, 1, 1, 400, 2, n(Items.PAPER, 9)).also("empty map", "blank map"),

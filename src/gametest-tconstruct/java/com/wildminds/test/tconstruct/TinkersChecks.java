@@ -11,8 +11,8 @@ import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.controller.MelterBlockEntity;
 
 /**
- * Game test checks that use the Tinkers' Construct port's classes directly. Compiled only with -Ptconstruct
- * (src/gametest-tconstruct), and called from {@code TinkersTests} by reflection so the default build needs none of it.
+ * Game test checks that use the Tinkers' Construct port's classes directly (src/gametest-tconstruct), called from
+ * {@code TinkersTests} and {@code TinkersClientTest} by reflection (from when the port was built only on request).
  */
 public final class TinkersChecks {
     /** A melter over a heater burning coal melts an iron ingot into molten iron. */
