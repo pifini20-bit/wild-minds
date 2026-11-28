@@ -1,0 +1,90 @@
+{
+  "sounds": {
+    "idle": {
+      "sound": "dominanceambitionbookofdragons:nightfury_idle",
+      "volume": 0.61,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "asleep": {
+      "sound": "dominanceambitionbookofdragons:nightfury_sleep",
+      "volume": 0.17,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "hurt": {
+      "sound": "dominanceambitionbookofdragons:nightfury_hurt",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "death": {
+      "sound": "dominanceambitionbookofdragons:nightfury_death",
+      "volume": 0.67,
+      "pitch": 1.0
+    },
+    "roar": {
+      "sound": "dominanceambitionbookofdragons:nightfury_roar",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "growl": {
+      "sound": "dominanceambitionbookofdragons:nightfury_growl",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "sneeze": null,
+    "pet": {
+      "sound": "dominanceambitionbookofdragons:nightfury_pet",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "flap": {
+      "sound": "dominanceambitionbookofdragons:medium_flap",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "variance": 0.15
+    },
+    "bite": {
+      "sound": "dominanceambitionbookofdragons:light_bite",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "charge": {
+      "sound": "minecraft:entity.guardian.attack",
+      "volume": 1.0,
+      "pitch": 1.5
+    },
+    "shoot": {
+      "sound": "dominanceambitionbookofdragons:nightfury_fire",
+      "volume": 0.64,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "blast": {
+      "sound": "minecraft:entity.dragon_fireball.explode",
+      "volume": 0.82,
+      "pitch": 1.5,
+      "variance": 0.2
+    },
+    "dive_start": {
+      "sound": "dominanceambitionbookofdragons:nightfury_dive_start",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "dive_loop": {
+      "sound": "dominanceambitionbookofdragons:nightfury_dive_loop",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "dive_end": {
+      "sound": "dominanceambitionbookofdragons:nightfury_dive_end",
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  }
+}

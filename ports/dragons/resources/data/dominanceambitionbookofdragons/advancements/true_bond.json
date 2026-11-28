@@ -1,0 +1,27 @@
+{
+  "parent": "dominanceambitionbookofdragons:dragon_tamer",
+  "display": {
+    "icon": {
+      "item": "minecraft:golden_apple",
+      "id": "minecraft:golden_apple"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.true_bond.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.true_bond.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bonded_dragon": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "bonded"
+      }
+    }
+  }
+}

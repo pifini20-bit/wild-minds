@@ -1,0 +1,24 @@
+{
+    "name": "dominanceambitionbookofdragons:roost_cave",
+    "fallback": "minecraft:empty",
+    "elements": [
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:boulder_roost2",
+                "processors": "dominanceambitionbookofdragons:roost_cave",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:boulder_roost3",
+                "processors": "dominanceambitionbookofdragons:roost_cave",
+                "projection": "rigid"
+            }
+        }
+    ]
+}

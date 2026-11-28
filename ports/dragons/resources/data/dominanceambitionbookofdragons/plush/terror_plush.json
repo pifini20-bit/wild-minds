@@ -1,0 +1,13 @@
+{
+  "default": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush.png",
+  "skins": {
+    "green": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush.png",
+    "orange": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush_orange.png",
+    "cyan": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush_cyan.png",
+    "purple": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush_purple.png",
+    "blue": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush_blue.png",
+    "red": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush_red.png",
+    "gray": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush_gray.png",
+    "yellow": "dominanceambitionbookofdragons:textures/entity/misc/terror_plush_yellow.png"
+  }
+}

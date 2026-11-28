@@ -1,0 +1,291 @@
+{
+  "acts": {
+    "blow": {
+      "learned": 0.5,
+      "like": 0.03
+    },
+    "calm": {
+      "like_boost": 4,
+      "past_zero": 0.25,
+      "step": 0.02
+    },
+    "company": {
+      "like": 0.006,
+      "warm_per_familiarity": 0.25
+    },
+    "defeat": {
+      "like_share": 0.5
+    },
+    "defend": {
+      "like": 0.15
+    },
+    "feed": {
+      "floor_share": 0.25,
+      "like": 0.05
+    },
+    "freed": {
+      "like": 0.05
+    },
+    "gift": {
+      "like": 0.16
+    },
+    "heed": {
+      "like": 0.12
+    },
+    "household": {
+      "aggression_slows": 0.5,
+      "periods_to_friend": 10,
+      "walk_warmth": 3,
+      "wild_kin_slower": 2
+    },
+    "hunt_together": {
+      "like": 0.15
+    },
+    "kindness": {
+      "fear_melt": 1.25,
+      "fear_share": 0.5,
+      "grudge_pay": 0.25,
+      "like": 0.08
+    },
+    "knowing": {
+      "pace": 0.35
+    },
+    "liked": {
+      "familiarity": 0.6
+    },
+    "note": {
+      "familiarity": 0.05
+    },
+    "press": {
+      "learned": 0.25
+    },
+    "push": {
+      "like": 0.1
+    },
+    "ride": {
+      "like": 0.018
+    },
+    "romp": {
+      "like_share": 0.5
+    },
+    "spar": {
+      "familiarity": 0.3
+    },
+    "surprise": {
+      "learned": 0.1,
+      "owned_share": 0.2
+    },
+    "tag": {
+      "familiarity": 0.25
+    },
+    "touch": {
+      "familiarity": 0.2
+    },
+    "warmth": {
+      "patience": 0.5
+    },
+    "witness": {
+      "learned": 0.25
+    }
+  },
+  "bend": {
+    "befriend_slack": 0.1,
+    "cornered_relief": 0.2,
+    "defend_floor": 0.4,
+    "fight_band": 0.1,
+    "fight_line": 0.5,
+    "remembered_individuals": 16,
+    "tolerance_pack_max": 0.8,
+    "tolerance_span": 0.5
+  },
+  "crowding": {
+    "guard_sympathy_share": 0.6,
+    "huddle_bodies": {
+      "lo": 0.25,
+      "hi": 1.75,
+      "by": "guardedness"
+    },
+    "solicit_sight_share": 0.3,
+    "solicit_space_fraction": 0.8,
+    "space_bodies": {
+      "lo": 3.0,
+      "hi": 8.0,
+      "by": "guardedness"
+    }
+  },
+  "drives": {
+    "aloof_line": 0.5,
+    "content_theta": {
+      "lo": 1.5,
+      "hi": 0.3,
+      "by": "appetite"
+    },
+    "pack_theta": {
+      "lo": 0.75,
+      "hi": 0.25,
+      "by": "sympathy"
+    },
+    "rival_theta": {
+      "lo": 0.7,
+      "hi": 0.2,
+      "by": "aggression"
+    },
+    "space_theta": {
+      "lo": 0.8,
+      "hi": 0.1,
+      "by": "crowd_response"
+    }
+  },
+  "fatigue": {
+    "exertion": 2,
+    "spent_regen": 0.3
+  },
+  "hunger": {
+    "drain_per_day": 13,
+    "time_floor": 30
+  },
+  "knowledge": {
+    "alarm_half_life_spread": 0.4,
+    "alarm_half_life_ticks": 400,
+    "anger_half_life_ticks": 1200,
+    "cornered_turn": 0.05,
+    "courage_calm": 1.6,
+    "courage_half_kin": 2,
+    "courage_lift": 0.6,
+    "offer_shade_max": 0.9,
+    "settle_in_ticks": 100,
+    "startle_ring": 8,
+    "surprise_anger": 0.5,
+    "urged_ticks": 600
+  },
+  "larder": {
+    "loom_heed": {
+      "lo": 0.45,
+      "hi": 0.9,
+      "by": "guardedness"
+    },
+    "loom_presence": 0.85
+  },
+  "manner": {
+    "armour_weight": 0.3,
+    "crouch_discount": 0.35,
+    "gain_loud": 1.8,
+    "present": 0.15,
+    "reach_loud": 2,
+    "soft_max_share": 0.4
+  },
+  "memory": {
+    "away_days": 2,
+    "dislike_kept_per_day": 0.95,
+    "feeling_kept_per_day": 0.85,
+    "kept_line": 0.2,
+    "kept_rows": 100,
+    "recent_rows": 32
+  },
+  "obedience": {
+    "absence_power": 1.5,
+    "absence_ticks": 12000,
+    "baseline": 0.3,
+    "c_eq_base": 0.15,
+    "c_eq_steadiness_weight": 0.15,
+    "c_eq_sympathy_weight": 0.1,
+    "d_follow_base": 0.1,
+    "d_follow_danger": 0.5,
+    "d_stay_base": 0.1,
+    "d_stay_threat": 0.4,
+    "late_line": 0.9,
+    "quarrel_free": 0.5,
+    "quarrel_ordered": 0.75,
+    "w_anger": 0.5,
+    "w_fatigue": 0.25,
+    "w_fear": 0.75,
+    "w_hunger": 0.55,
+    "word_floor": 0.6
+  },
+  "reservoir": {
+    "sleep_fill_ticks": {
+      "lo": 6000,
+      "hi": 3000,
+      "by": "energy"
+    }
+  },
+  "rest": {
+    "stay_drowse_ticks": 1200
+  },
+  "social": {
+    "grievous_damage": 8,
+    "guard_level": 6,
+    "kind_acquaintances": 3,
+    "lock_level": 6,
+    "permanent_band": 0.5,
+    "side_level": 6,
+    "stickiness": 0.9
+  },
+  "survival": {
+    "enmity_theta": {
+      "lo": 0.45,
+      "hi": 0.12,
+      "by": "courage"
+    },
+    "pilfer_theta": {
+      "lo": 0.6,
+      "hi": 0.15,
+      "by": "boldness"
+    },
+    "prey_theta": {
+      "lo": 0.7,
+      "hi": 0.3,
+      "by": "aggression"
+    },
+    "stuck_theta": 0.5,
+    "threat_theta_timid": 0.25
+  },
+  "taming": {
+    "ask_line": 0.5,
+    "ask_patience_ticks": 1200,
+    "bond_per_pay": 105,
+    "bucks_min": 1,
+    "bucks_spread": 2,
+    "careful_ticks": 100,
+    "company_follow": 2,
+    "company_minutes": {
+      "lo": 15.0,
+      "hi": 30.0,
+      "by": "comfort"
+    },
+    "company_ticks": 1200,
+    "desire_floor": 0.1,
+    "familiar_line": {
+      "lo": 0.25,
+      "hi": 1.1,
+      "by": "comfort"
+    },
+    "familiar_line_max": 0.95,
+    "familiar_line_min": 0.3,
+    "fear_damp": 0.5,
+    "had_ask_retain": 0.35,
+    "had_half_life_ticks": 1200,
+    "had_pay_retain": 0.65,
+    "heed_floor": 0.3,
+    "hunger_share": 0.9,
+    "idle_want": 0.3,
+    "keep_half_life_ticks": 6000,
+    "meal_favourite": 1.5,
+    "meal_treat": 2,
+    "play_ask": 0.8,
+    "sated_clear": 0.35,
+    "sated_had": 0.8,
+    "sitting_worth": 0.12,
+    "spar_hits_min": 3,
+    "spar_hits_spread": 3,
+    "tag_catches_min": 2,
+    "tag_catches_spread": 2,
+    "touches_to_insist": 3,
+    "unasked_share": 0.5,
+    "weight": {
+      "lo": 0.4,
+      "hi": 1.5,
+      "by": "receptivity"
+    }
+  }
+}

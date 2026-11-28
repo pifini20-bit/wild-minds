@@ -1,0 +1,13 @@
+{
+  "items": "dominanceambitionbookofdragons:paintball",
+  "lasts_ticks": 72000,
+  "keeps_from_despawn": true,
+  "tracked": true,
+  "glow_ticks": 0,
+  "washes": {
+    "water": true,
+    "rain": false,
+    "ticks": 40
+  },
+  "faded_ticks": 24000
+}

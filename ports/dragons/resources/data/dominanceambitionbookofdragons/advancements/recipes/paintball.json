@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:ink_sac"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "unlock"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "dominanceambitionbookofdragons:paintball_white",
+      "dominanceambitionbookofdragons:paintball_orange",
+      "dominanceambitionbookofdragons:paintball_magenta",
+      "dominanceambitionbookofdragons:paintball_light_blue",
+      "dominanceambitionbookofdragons:paintball_yellow",
+      "dominanceambitionbookofdragons:paintball_lime",
+      "dominanceambitionbookofdragons:paintball_pink",
+      "dominanceambitionbookofdragons:paintball_gray",
+      "dominanceambitionbookofdragons:paintball_light_gray",
+      "dominanceambitionbookofdragons:paintball_cyan",
+      "dominanceambitionbookofdragons:paintball_purple",
+      "dominanceambitionbookofdragons:paintball_blue",
+      "dominanceambitionbookofdragons:paintball_brown",
+      "dominanceambitionbookofdragons:paintball_green",
+      "dominanceambitionbookofdragons:paintball_red",
+      "dominanceambitionbookofdragons:paintball_black"
+    ]
+  }
+}

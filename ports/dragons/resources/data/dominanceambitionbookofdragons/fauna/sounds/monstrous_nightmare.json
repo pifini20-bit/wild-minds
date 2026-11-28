@@ -1,0 +1,129 @@
+{
+  "sounds": {
+    "idle": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_idle",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "idle_settled": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_passive",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "asleep": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_sleep",
+      "volume": 0.17,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "hurt": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_hurt",
+      "volume": 0.58,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "death": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_death",
+      "volume": 0.6,
+      "pitch": 1.0
+    },
+    "roar": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_roar",
+      "volume": 0.69,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "growl": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_growl",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "curious": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_curious",
+      "volume": 0.48,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "friendly": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_friendly",
+      "volume": 0.43,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_fight": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_wary_fight",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_flee": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_wary_flee",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "pet": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_pet",
+      "volume": 0.44,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "buck": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_buck",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "ability_start": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_ability_start",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "ability_loop": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_ability_loop",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "ability_end": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_ability_end",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "flap": {
+      "sound": "dominanceambitionbookofdragons:large_flap",
+      "volume": 0.6,
+      "pitch": 0.9,
+      "variance": 0.15
+    },
+    "bite": {
+      "sound": "dominanceambitionbookofdragons:heavy_bite",
+      "volume": 0.75,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "shoot": {
+      "sound": "minecraft:item.firecharge.use",
+      "volume": 0.97,
+      "pitch": 0.5,
+      "variance": 0.1
+    },
+    "breath_start": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_breath_start",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "breath_loop": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_breath_loop",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "breath_end": {
+      "sound": "dominanceambitionbookofdragons:monstrousnightmare_breath_end",
+      "volume": 0.78,
+      "pitch": 1.0
+    }
+  }
+}

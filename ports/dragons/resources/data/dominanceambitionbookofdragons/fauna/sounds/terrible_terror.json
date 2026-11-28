@@ -1,0 +1,63 @@
+{
+  "sounds": {
+    "idle": {
+      "sound": "dominanceambitionbookofdragons:terribleterror_idle",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "asleep": {
+      "sound": "dominanceambitionbookofdragons:terribleterror_sleep",
+      "volume": 0.27,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "hurt": {
+      "sound": "dominanceambitionbookofdragons:terribleterror_hurt",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "death": {
+      "sound": "dominanceambitionbookofdragons:terribleterror_hurt",
+      "volume": 0.62,
+      "pitch": 0.85
+    },
+    "roar": {
+      "sound": "dominanceambitionbookofdragons:terribleterror_wary_fight",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_fight": {
+      "sound": "dominanceambitionbookofdragons:terribleterror_wary_fight",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_flee": {
+      "sound": "dominanceambitionbookofdragons:terribleterror_wary_flee",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "flap": {
+      "sound": "dominanceambitionbookofdragons:small_flap",
+      "volume": 1.0,
+      "pitch": 1.2,
+      "variance": 0.2
+    },
+    "bite": {
+      "sound": "dominanceambitionbookofdragons:light_bite",
+      "volume": 1.0,
+      "pitch": 1.3,
+      "variance": 0.2
+    },
+    "shoot": {
+      "sound": "minecraft:item.firecharge.use",
+      "volume": 0.97,
+      "pitch": 1.4,
+      "variance": 0.1
+    }
+  }
+}

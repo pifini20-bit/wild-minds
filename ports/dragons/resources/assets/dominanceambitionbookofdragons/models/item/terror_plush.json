@@ -1,0 +1,14 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "dominanceambitionbookofdragons:item/terror_plush"
+    },
+    "overrides": [
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.125}, "model": "dominanceambitionbookofdragons:item/terror_plush_orange"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.625}, "model": "dominanceambitionbookofdragons:item/terror_plush_cyan"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.6875}, "model": "dominanceambitionbookofdragons:item/terror_plush_purple"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.75}, "model": "dominanceambitionbookofdragons:item/terror_plush_blue"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.875}, "model": "dominanceambitionbookofdragons:item/terror_plush_own"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.9375}, "model": "dominanceambitionbookofdragons:item/terror_plush_red"}
+    ]
+}

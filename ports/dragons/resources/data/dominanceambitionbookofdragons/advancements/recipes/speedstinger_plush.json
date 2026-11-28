@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "unlock": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "entry",
+        "dragon_type": "speed_stinger"
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "dominanceambitionbookofdragons:speedstinger_plush"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "unlock",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "dominanceambitionbookofdragons:speedstinger_plush"
+    ]
+  }
+}

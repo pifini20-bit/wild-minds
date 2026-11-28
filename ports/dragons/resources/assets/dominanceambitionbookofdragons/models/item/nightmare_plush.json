@@ -1,0 +1,17 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "dominanceambitionbookofdragons:item/nightmare_plush"
+    },
+    "overrides": [
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.125}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_orange"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.3125}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_gold"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.4375}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_pink"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.625}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_cyan"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.6875}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_purple"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.75}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_blue"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.875}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_green"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.9375}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_own"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 1.0}, "model": "dominanceambitionbookofdragons:item/nightmare_plush_black"}
+    ]
+}

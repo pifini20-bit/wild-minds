@@ -1,0 +1,8 @@
+{
+  "key.category.liberanimalium": "Dragons Library",
+  "liberanimalium.ability.cannot_use": "%s не может использовать эту способность сейчас!",
+  "liberanimalium.ability.cooldown": "Способность %s всё ещё на перезарядке!",
+  "liberanimalium.ability.not_bonded": "%s недостаточно привязан(а), чтобы использовать эту способность!",
+  "liberanimalium.command.set": "%s теперь %s",
+  "liberanimalium.needs_saddle": "Для езды нужно седло!"
+}

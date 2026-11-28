@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "paintball",
+  "ingredients": [
+    {
+      "item": "minecraft:ink_sac"
+    },
+    {
+      "item": "minecraft:blue_dye"
+    }
+  ],
+  "result": {
+    "item": "dominanceambitionbookofdragons:paintball",
+    "id": "dominanceambitionbookofdragons:paintball",
+    "count": 4,
+    "nbt": {
+      "display": {
+        "color": 3949738
+      }
+    },
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 3949738,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

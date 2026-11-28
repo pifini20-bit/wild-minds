@@ -1,0 +1,243 @@
+package pifini20bit.dominanceambitionbookofdragons.datagen.data;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+
+public final class PaintMarks {
+   public static final int PER_PLAYER = 32;
+   private static final String TAKEN_OFF = "taken_off";
+   private final Map<UUID, PaintMarks.Mark> marks = new LinkedHashMap<>();
+   private final Runnable changed;
+
+   PaintMarks(Runnable changed) {
+      this.changed = changed;
+   }
+
+   public void painted(UUID dragon, String species, int rgb, boolean glow, long now, long until, UUID painter, double x, double y, double z, String dimension) {
+      PaintMarks.Mark mark = this.marks.computeIfAbsent(dragon, PaintMarks.Mark::new);
+      mark.species = species;
+      mark.rgb = rgb;
+      mark.glow = glow;
+      mark.paintedAt = now;
+      mark.until = until;
+      mark.ended = "";
+      mark.endedAt = 0L;
+      mark.gone = 0L;
+      place(mark, x, y, z, dimension);
+      mark.painters.remove(painter);
+      mark.painters.add(painter);
+      this.trim(painter);
+      this.changed.run();
+   }
+
+   public void moved(UUID dragon, double x, double y, double z, String dimension) {
+      PaintMarks.Mark mark = this.marks.get(dragon);
+      if (mark != null && mark.on()) {
+         place(mark, x, y, z, dimension);
+         this.changed.run();
+      }
+   }
+
+   public void ended(UUID dragon, String why, long now, long keepTicks) {
+      PaintMarks.Mark mark = this.marks.get(dragon);
+      if (mark != null && mark.on()) {
+         if (keepTicks <= 0L) {
+            this.marks.remove(dragon);
+            this.changed.run();
+         } else {
+            mark.ended = why;
+            mark.endedAt = now;
+            mark.gone = now + keepTicks;
+            this.changed.run();
+         }
+      }
+   }
+
+   public void forget(UUID dragon, UUID player) {
+      PaintMarks.Mark mark = this.marks.get(dragon);
+      if (mark != null && mark.painters.remove(player)) {
+         if (mark.painters.isEmpty()) {
+            this.marks.remove(dragon);
+         }
+
+         this.changed.run();
+      }
+   }
+
+   public void letGo(UUID dragon, UUID player) {
+      PaintMarks.Mark mark = this.marks.get(dragon);
+      if (mark != null && mark.painters.remove(player)) {
+         if (mark.painters.isEmpty()) {
+            if (mark.on()) {
+               mark.ended = "taken_off";
+               mark.gone = mark.until;
+            } else {
+               this.marks.remove(dragon);
+            }
+         }
+
+         this.changed.run();
+      }
+   }
+
+   public boolean takenOff(UUID dragon) {
+      PaintMarks.Mark mark = this.marks.get(dragon);
+      return mark != null && "taken_off".equals(mark.ended);
+   }
+
+   public void tookOff(UUID dragon) {
+      if (this.takenOff(dragon)) {
+         this.marks.remove(dragon);
+         this.changed.run();
+      }
+   }
+
+   @Nullable
+   public PaintMarks.Mark mark(UUID dragon) {
+      return this.marks.get(dragon);
+   }
+
+   public List<UUID> painters(UUID dragon) {
+      PaintMarks.Mark mark = this.marks.get(dragon);
+      return mark == null ? List.of() : List.copyOf(mark.painters);
+   }
+
+   public List<PaintMarks.Mark> of(UUID player, long now) {
+      if (this.marks.values().removeIf(markx -> !markx.on() && now >= markx.gone)) {
+         this.changed.run();
+      }
+
+      List<PaintMarks.Mark> out = new ArrayList<>();
+
+      for (PaintMarks.Mark mark : this.marks.values()) {
+         if (mark.painters.contains(player)) {
+            out.add(mark);
+         }
+      }
+
+      return out;
+   }
+
+   private static void place(PaintMarks.Mark mark, double x, double y, double z, String dimension) {
+      mark.x = x;
+      mark.y = y;
+      mark.z = z;
+      mark.dimension = dimension;
+   }
+
+   private void trim(UUID painter) {
+      List<PaintMarks.Mark> followed = new ArrayList<>();
+
+      for (PaintMarks.Mark mark : this.marks.values()) {
+         if (mark.painters.contains(painter)) {
+            followed.add(mark);
+         }
+      }
+
+      if (followed.size() > 32) {
+         followed.sort(Comparator.comparingLong(markx -> markx.paintedAt));
+
+         for (int i = 0; i < followed.size() - 32; i++) {
+            PaintMarks.Mark old = followed.get(i);
+            old.painters.remove(painter);
+            if (old.painters.isEmpty()) {
+               this.marks.remove(old.dragon);
+            }
+         }
+      }
+   }
+
+   ListTag save() {
+      ListTag list = new ListTag();
+
+      for (PaintMarks.Mark mark : this.marks.values()) {
+         CompoundTag tag = new CompoundTag();
+         tag.putUUID("Dragon", mark.dragon);
+         tag.putString("Species", mark.species);
+         tag.putInt("Rgb", mark.rgb);
+         tag.putBoolean("Glow", mark.glow);
+         tag.putLong("PaintedAt", mark.paintedAt);
+         tag.putLong("Until", mark.until);
+         tag.putDouble("X", mark.x);
+         tag.putDouble("Y", mark.y);
+         tag.putDouble("Z", mark.z);
+         tag.putString("Dimension", mark.dimension);
+         tag.putString("Ended", mark.ended);
+         tag.putLong("EndedAt", mark.endedAt);
+         tag.putLong("Gone", mark.gone);
+         ListTag painters = new ListTag();
+
+         for (UUID painter : mark.painters) {
+            painters.add(NbtUtils.createUUID(painter));
+         }
+
+         tag.put("Painters", painters);
+         list.add(tag);
+      }
+
+      return list;
+   }
+
+   void load(ListTag list) {
+      this.marks.clear();
+
+      for (int i = 0; i < list.size(); i++) {
+         CompoundTag tag = list.getCompound(i);
+         PaintMarks.Mark mark = new PaintMarks.Mark(tag.getUUID("Dragon"));
+         mark.species = tag.getString("Species");
+         mark.rgb = tag.getInt("Rgb");
+         mark.glow = tag.getBoolean("Glow");
+         mark.paintedAt = tag.getLong("PaintedAt");
+         mark.until = tag.getLong("Until");
+         mark.x = tag.getDouble("X");
+         mark.y = tag.getDouble("Y");
+         mark.z = tag.getDouble("Z");
+         mark.dimension = tag.getString("Dimension");
+         mark.ended = tag.getString("Ended");
+         mark.endedAt = tag.getLong("EndedAt");
+         mark.gone = tag.getLong("Gone");
+         ListTag painters = tag.getList("Painters", 11);
+
+         for (int p = 0; p < painters.size(); p++) {
+            mark.painters.add(NbtUtils.loadUUID(painters.get(p)));
+         }
+
+         if (!mark.painters.isEmpty() || "taken_off".equals(mark.ended)) {
+            this.marks.put(mark.dragon, mark);
+         }
+      }
+   }
+
+   public static final class Mark {
+      public final UUID dragon;
+      public String species = "";
+      public int rgb;
+      public boolean glow;
+      public long paintedAt;
+      public long until;
+      public double x;
+      public double y;
+      public double z;
+      public String dimension = "";
+      public String ended = "";
+      public long endedAt;
+      public long gone;
+      public final List<UUID> painters = new ArrayList<>();
+
+      Mark(UUID dragon) {
+         this.dragon = dragon;
+      }
+
+      public boolean on() {
+         return this.ended.isEmpty();
+      }
+   }
+}

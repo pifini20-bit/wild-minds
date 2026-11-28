@@ -1,0 +1,25 @@
+{
+  "entity": "hobgobbler",
+  "weight": 25,
+  "where": {
+    "grassland": {
+      "conditions": [
+        {
+          "biome": [
+            "#dominanceambitionbookofdragons:savannas",
+            "minecraft:plains",
+            "minecraft:sunflower_plains",
+            "minecraft:meadow",
+            "minecraft:forest",
+            "minecraft:birch_forest",
+            "#dominanceambitionbookofdragons:grasslands"
+          ]
+        },
+        {"kin_nearby": {"radius": 128, "max": 0}}
+      ]
+    }
+  },
+  "when": [{"dimension": "minecraft:overworld"}, {"time": "active"}],
+  "special": [{"nearby_block": {"is": "#minecraft:crops", "radius": 5, "min_count": 4}, "weight": 30}],
+  "beacon": {"radius": 20, "every_ticks": 6000, "max_kin": 6, "weight": 70}
+}

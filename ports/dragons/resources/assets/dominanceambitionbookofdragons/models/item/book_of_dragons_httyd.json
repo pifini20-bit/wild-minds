@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:item/handheld",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "dominanceambitionbookofdragons:item/book_of_dragons_3d_httyd"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "dominanceambitionbookofdragons:item/book_of_dragons_2d_httyd"
+    },
+    "ground": {
+      "parent": "dominanceambitionbookofdragons:item/book_of_dragons_2d_httyd"
+    },
+    "fixed": {
+      "parent": "dominanceambitionbookofdragons:item/book_of_dragons_2d_httyd"
+    }
+  }
+}

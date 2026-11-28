@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "NWN",
+    "S S"
+  ],
+  "key": {
+    "N": {
+      "item": "dominanceambitionbookofdragons:nightfury_scales"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "dominanceambitionbookofdragons:fury_plush",
+    "id": "dominanceambitionbookofdragons:fury_plush",
+    "count": 1
+  }
+}

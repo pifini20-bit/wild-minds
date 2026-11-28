@@ -1,0 +1,8 @@
+{
+  "key.category.liberanimalium": "Dragons Library",
+  "liberanimalium.ability.cannot_use": "%s Nie można teraz użyć tej Umiejętności!",
+  "liberanimalium.ability.cooldown": "%s's Umiejętność jeszcze nie gotowa!",
+  "liberanimalium.ability.not_bonded": "%s nie jest przywiązany na tyle, aby użyć tej umiejętności!",
+  "liberanimalium.command.set": "%s teraz %s",
+  "liberanimalium.needs_saddle": "Do jazdy potrzebne jest siodło!"
+}

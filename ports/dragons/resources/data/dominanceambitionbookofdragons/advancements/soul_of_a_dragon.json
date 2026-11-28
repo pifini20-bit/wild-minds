@@ -1,0 +1,91 @@
+{
+  "parent": "dominanceambitionbookofdragons:dragon_tamer",
+  "display": {
+    "icon": {
+      "item": "minecraft:name_tag",
+      "id": "minecraft:name_tag"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.soul_of_a_dragon.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.soul_of_a_dragon.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "tamed_nightfury": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "nightfury"
+      }
+    },
+    "tamed_deadly_nadder": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "deadly_nadder"
+      }
+    },
+    "tamed_monstrous_nightmare": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "monstrous_nightmare"
+      }
+    },
+    "tamed_gronckle": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "gronckle"
+      }
+    },
+    "tamed_hideous_zippleback": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "hideous_zippleback"
+      }
+    },
+    "tamed_skrill": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "skrill"
+      }
+    },
+    "tamed_whispering_death": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "whispering_death"
+      }
+    },
+    "tamed_terrible_terror": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "terrible_terror"
+      }
+    },
+    "tamed_hobgobbler": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "hobgobbler"
+      }
+    },
+    "tamed_speed_stinger": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "tamed",
+        "dragon_type": "speed_stinger"
+      }
+    }
+  }
+}

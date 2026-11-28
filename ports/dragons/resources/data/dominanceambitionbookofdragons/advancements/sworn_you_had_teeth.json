@@ -1,0 +1,27 @@
+{
+  "parent": "dominanceambitionbookofdragons:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:cod",
+      "id": "minecraft:cod"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.sworn_you_had_teeth.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.sworn_you_had_teeth.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ask": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "ask"
+      }
+    }
+  }
+}

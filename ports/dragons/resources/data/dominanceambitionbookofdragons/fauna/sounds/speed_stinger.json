@@ -1,0 +1,75 @@
+{
+  "sounds": {
+    "idle": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_idle",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "asleep": {
+      "sound": "minecraft:entity.spider.ambient",
+      "volume": 0,
+      "pitch": 0.7
+    },
+    "hurt": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_hurt",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "roar": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_roar",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "call": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_call",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "bite": {
+      "sound": "dominanceambitionbookofdragons:light_bite",
+      "volume": 0,
+      "pitch": 1.4,
+      "variance": 0.2
+    },
+    "death": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_death",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "growl": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_growl",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "pet": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_pet",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "friendly": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_approachable",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_flee": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_wary_flee",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "sting": {
+      "sound": "dominanceambitionbookofdragons:speedstinger_sting",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    }
+  }
+}

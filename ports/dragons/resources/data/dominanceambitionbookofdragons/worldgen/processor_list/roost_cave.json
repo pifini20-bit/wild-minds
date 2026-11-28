@@ -1,0 +1,8 @@
+{
+    "processors": [
+        {
+            "processor_type": "dominanceambitionbookofdragons:dragon_spawn",
+            "archetype": "cave"
+        }
+    ]
+}

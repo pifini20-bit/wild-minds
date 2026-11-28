@@ -1,0 +1,14 @@
+{
+  "default": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_purple.png",
+  "skins": {
+    "purple": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_purple.png",
+    "black": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_black.png",
+    "blue": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_blue.png",
+    "light_blue": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_lightblue.png",
+    "gray": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_gray.png",
+    "green": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_green.png",
+    "orange": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_orange.png",
+    "pink": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_pink.png",
+    "red": "dominanceambitionbookofdragons:textures/entity/misc/skrill_plush_red.png"
+  }
+}

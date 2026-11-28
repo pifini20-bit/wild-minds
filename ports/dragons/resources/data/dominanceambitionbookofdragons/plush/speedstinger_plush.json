@@ -1,0 +1,14 @@
+{
+  "default": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush.png",
+  "skins": {
+    "cyan": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush.png",
+    "blue": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_blue.png",
+    "green": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_dark_green.png",
+    "lime": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_green.png",
+    "gray": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_gray.png",
+    "orange": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_orange.png",
+    "pink": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_pink.png",
+    "red": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_red.png",
+    "yellow": "dominanceambitionbookofdragons:textures/entity/misc/speedstinger_plush_yellow.png"
+  }
+}

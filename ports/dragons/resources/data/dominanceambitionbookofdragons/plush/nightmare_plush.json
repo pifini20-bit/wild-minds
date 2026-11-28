@@ -1,0 +1,12 @@
+{
+  "default": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush.png",
+  "skins": {
+    "yellow": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush_gold.png",
+    "pink": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush_pink.png",
+    "cyan": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush_cyan.png",
+    "blue": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush_blue.png",
+    "green": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush_green.png",
+    "red": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush.png",
+    "black": "dominanceambitionbookofdragons:textures/entity/misc/nightmare_plush_black.png"
+  }
+}

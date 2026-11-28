@@ -1,0 +1,91 @@
+{
+  "pages": [
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.ground",
+      "entries": [
+        {"held": "minecraft:saddle", "keys": ["key.use"], "text": "book.dominanceambitionbookofdragons.manual.ground.saddle", "dragon": true},
+        {"keys": ["key.use"], "text": "book.dominanceambitionbookofdragons.manual.ground.mount", "dragon": true},
+        {"keys": ["key.forward", "key.left", "key.back", "key.right"], "join": "/", "text": "book.dominanceambitionbookofdragons.manual.ground.walk"},
+        {"keys": ["key.dominanceambitionbookofdragons.dragon_sprint"], "text": "book.dominanceambitionbookofdragons.manual.ground.run"},
+        {"keys": ["key.jump"], "text": "book.dominanceambitionbookofdragons.manual.ground.takeoff"},
+        {"keys": ["key.dominanceambitionbookofdragons.dismount"], "text": "book.dominanceambitionbookofdragons.manual.ground.dismount"},
+        {"keys": ["key.dominanceambitionbookofdragons.dismount"], "press": "twice", "text": "book.dominanceambitionbookofdragons.manual.ground.dismount_air"},
+        {"keys": ["key.dominanceambitionbookofdragons.open_inventory"], "text": "book.dominanceambitionbookofdragons.manual.ground.inventory"}
+      ]
+    },
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.air",
+      "entries": [
+        {"mouse": true, "text": "book.dominanceambitionbookofdragons.manual.air.steer"},
+        {"keys": ["key.forward", "key.back"], "join": "/", "text": "book.dominanceambitionbookofdragons.manual.air.throttle"},
+        {"keys": ["key.forward"], "press": "twice", "text": "book.dominanceambitionbookofdragons.manual.air.cruise"},
+        {"keys": ["key.jump"], "text": "book.dominanceambitionbookofdragons.manual.air.boost"},
+        {"keys": ["key.dominanceambitionbookofdragons.dragon_sprint"], "text": "book.dominanceambitionbookofdragons.manual.air.brake"},
+        {"keys": ["key.left", "key.right"], "join": "/", "text": "book.dominanceambitionbookofdragons.manual.air.strafe"},
+        {"keys": ["key.left", "key.right"], "join": "/", "press": "twice", "text": "book.dominanceambitionbookofdragons.manual.air.dodge"},
+        {"keys": ["key.sneak"], "press": "hold", "text": "book.dominanceambitionbookofdragons.manual.air.dive"},
+        {"keys": ["key.dominanceambitionbookofdragons.free_camera"], "press": "hold", "text": "book.dominanceambitionbookofdragons.manual.air.look"},
+        {"at": "minecraft:grass_block", "text": "book.dominanceambitionbookofdragons.manual.air.land"}
+      ]
+    },
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.water",
+      "entries": [
+        {"mouse": true, "text": "book.dominanceambitionbookofdragons.manual.water.steer"},
+        {"keys": ["key.forward", "key.back"], "join": "/", "text": "book.dominanceambitionbookofdragons.manual.water.throttle"},
+        {"keys": ["key.sneak"], "press": "hold", "text": "book.dominanceambitionbookofdragons.manual.water.under"},
+        {"keys": ["key.jump"], "text": "book.dominanceambitionbookofdragons.manual.water.boost"},
+        {"keys": ["key.left", "key.right"], "join": "/", "press": "twice", "text": "book.dominanceambitionbookofdragons.manual.water.dodge"},
+        {"keys": ["key.jump"], "at": "minecraft:water_bucket", "text": "book.dominanceambitionbookofdragons.manual.water.takeoff"}
+      ]
+    },
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.fight",
+      "entries": [
+        {"keys": ["key.dominanceambitionbookofdragons.primary_ability"], "text": "book.dominanceambitionbookofdragons.manual.fight.primary"},
+        {"keys": ["key.dominanceambitionbookofdragons.secondary_ability"], "text": "book.dominanceambitionbookofdragons.manual.fight.secondary"},
+        {"keys": ["key.dominanceambitionbookofdragons.grab"], "press": "hold", "text": "book.dominanceambitionbookofdragons.manual.fight.grab"}
+      ]
+    },
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.taming",
+      "entries": [
+        {"mouse": true, "dragon": true, "text": "book.dominanceambitionbookofdragons.manual.taming.read"},
+        {"mouse": true, "keys": ["key.use"], "press": "hold", "dragon": true, "text": "book.dominanceambitionbookofdragons.manual.taming.hand"}
+      ]
+    },
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.keeping",
+      "entries": [
+        {"held": "minecraft:cod", "keys": ["key.use"], "text": "book.dominanceambitionbookofdragons.manual.keeping.feed", "dragon": true},
+        {"keys": ["key.use"], "press": "hold", "text": "book.dominanceambitionbookofdragons.manual.keeping.touch", "dragon": true},
+        {"held": "minecraft:chest", "keys": ["key.use"], "text": "book.dominanceambitionbookofdragons.manual.keeping.chest", "dragon": true},
+        {"held": "minecraft:shears", "keys": ["key.use"], "text": "book.dominanceambitionbookofdragons.manual.keeping.shears", "dragon": true},
+        {"keys": ["key.sneak", "key.use"], "join": "+", "text": "book.dominanceambitionbookofdragons.manual.keeping.orders", "dragon": true},
+        {"keys": ["key.use"], "text": "book.dominanceambitionbookofdragons.manual.keeping.perch", "dragon": true},
+        {"keys": ["key.sneak"], "press": "thrice", "text": "book.dominanceambitionbookofdragons.manual.keeping.play"}
+      ]
+    },
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.staff",
+      "entries": [
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.sneak", "key.use"], "join": "+", "dragon": true, "text": "book.dominanceambitionbookofdragons.manual.staff.bind"},
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.use"], "text": "book.dominanceambitionbookofdragons.manual.staff.follow"},
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.use"], "press": "hold", "text": "book.dominanceambitionbookofdragons.manual.staff.sit"},
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.use"], "at": "minecraft:grass_block", "text": "book.dominanceambitionbookofdragons.manual.staff.go"},
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.use"], "press": "hold", "at": "minecraft:grass_block", "text": "book.dominanceambitionbookofdragons.manual.staff.go_sit"},
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.use"], "at": "minecraft:skeleton_skull", "text": "book.dominanceambitionbookofdragons.manual.staff.leave"},
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.use"], "press": "hold", "at": "minecraft:skeleton_skull", "text": "book.dominanceambitionbookofdragons.manual.staff.attack"}
+      ]
+    },
+    {
+      "title": "book.dominanceambitionbookofdragons.manual.peace",
+      "entries": [
+        {"keys": ["key.sneak", "key.use"], "join": "+", "dragon": true, "text": "book.dominanceambitionbookofdragons.manual.staff.stop"},
+        {"held": "dominanceambitionbookofdragons:rattlestaff", "keys": ["key.use"], "press": "hold", "at": "minecraft:grass_block", "text": "book.dominanceambitionbookofdragons.manual.staff.peace"},
+        {"at": "minecraft:glass", "text": "book.dominanceambitionbookofdragons.manual.staff.barrier"},
+        {"text": "book.dominanceambitionbookofdragons.manual.staff.strong"}
+      ]
+    }
+  ]
+}

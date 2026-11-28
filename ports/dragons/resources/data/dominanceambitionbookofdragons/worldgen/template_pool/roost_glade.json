@@ -1,0 +1,42 @@
+{
+    "name": "dominanceambitionbookofdragons:roost_glade",
+    "fallback": "minecraft:empty",
+    "elements": [
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:tracker_nest",
+                "processors": "dominanceambitionbookofdragons:roost_glade",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:tracker_nest2",
+                "processors": "dominanceambitionbookofdragons:roost_glade",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:tracker_nest3",
+                "processors": "dominanceambitionbookofdragons:roost_glade",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:tracker_nest4",
+                "processors": "dominanceambitionbookofdragons:roost_glade",
+                "projection": "rigid"
+            }
+        }
+    ]
+}

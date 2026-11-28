@@ -1,0 +1,10 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "dominanceambitionbookofdragons:item/nightfury_plush"
+    },
+    "overrides": [
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.0625}, "model": "dominanceambitionbookofdragons:item/fury_plush_light"},
+        {"predicate": {"dominanceambitionbookofdragons:dye": 0.125}, "model": "dominanceambitionbookofdragons:item/fury_plush_night"}
+    ]
+}

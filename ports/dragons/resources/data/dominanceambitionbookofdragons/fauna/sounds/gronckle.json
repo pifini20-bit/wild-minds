@@ -1,0 +1,62 @@
+{
+  "sounds": {
+    "idle": {
+      "sound": "dominanceambitionbookofdragons:gronckle_idle",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "asleep": {
+      "sound": "minecraft:entity.polar_bear.ambient",
+      "volume": 0.14,
+      "pitch": 0.8
+    },
+    "hurt": {
+      "sound": "minecraft:entity.polar_bear.hurt",
+      "volume": 0.6,
+      "pitch": 0.8,
+      "variance": 0.1
+    },
+    "death": {
+      "sound": "minecraft:entity.polar_bear.death",
+      "volume": 0.59,
+      "pitch": 0.8,
+      "variance": 0.1
+    },
+    "roar": {
+      "sound": "minecraft:entity.polar_bear.warning",
+      "volume": 0.7,
+      "pitch": 0.5,
+      "variance": 0.1
+    },
+    "flap": {
+      "sound": "dominanceambitionbookofdragons:large_flap",
+      "volume": 0.6,
+      "pitch": 0.7,
+      "variance": 0.2
+    },
+    "bite": {
+      "sound": "dominanceambitionbookofdragons:heavy_bite",
+      "volume": 0.75,
+      "pitch": 0.8,
+      "variance": 0.1
+    },
+    "charge": {
+      "sound": "minecraft:block.furnace.fire_crackle",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "shoot": {
+      "sound": "dominanceambitionbookofdragons:gronckle_fire",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "blast": {
+      "sound": "minecraft:entity.dragon_fireball.explode",
+      "volume": 0.82,
+      "pitch": 0.8,
+      "variance": 0.2
+    }
+  }
+}

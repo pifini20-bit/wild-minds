@@ -1,0 +1,49 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "com.wildminds.liveengine.mixin",
+    "compatibilityLevel": "JAVA_17",
+    "refmap": "liveengine.mixins.refmap.json",
+    "priority": 1500,
+    "mixins": [
+        "LevelPartsMixin",
+        "PlayerDismountMixin",
+        "RiderWallMixin",
+        "ChestBlockMixin",
+        "HeldEntityMixin",
+        "ServerLevelHeldMixin",
+        "PlayerHeldMixin",
+        "ServerGamePacketHeldMixin",
+        "LivingEntityHeldMixin",
+        "CraftingLockedRecipeMixin",
+        "SableHeldCollisionMixin"
+    ],
+    "client": [
+        "ClientBlockChangeMixin",
+        "FaunaRiderMixin",
+        "CameraRollMixin",
+        "CameraPositionMixin",
+        "GameRendererMixin",
+        "MouseHandlerMixin",
+        "PlayerArmPoseMixin",
+        "PlayerModelRiderPoseMixin",
+        "CapeLayerRiderMixin",
+        "ElytraLayerRiderMixin",
+        "ElytraModelRiderMixin",
+        "RiderHandGuardMixin",
+        "BufferBuilderAccessor",
+        "OutlineGeneratorAccessor",
+        "VertexPairAccessor",
+        "VertexBufferAccessor",
+        "ShaderInstanceAccessor",
+        "ClientLevelHeldMixin",
+        "HeldRenderMixin",
+        "MountMessageMixin"
+    ],
+    "server": [
+        
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "dominanceambitionbookofdragons:root",
+  "display": {
+    "icon": {
+      "item": "dominanceambitionbookofdragons:nightfury_scales",
+      "id": "dominanceambitionbookofdragons:nightfury_scales"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.trail_tracker.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.trail_tracker.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "near_roost": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "roost"
+      }
+    }
+  }
+}

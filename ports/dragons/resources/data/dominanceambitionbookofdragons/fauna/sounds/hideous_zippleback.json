@@ -1,0 +1,95 @@
+{
+  "sounds": {
+    "idle": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_idle",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "asleep": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_sleep",
+      "volume": 0.17,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "hurt": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_hurt",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "death": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_death",
+      "volume": 0.49,
+      "pitch": 1.0
+    },
+    "roar": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_roar",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "ignition": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_ignition",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "flap": {
+      "sound": "dominanceambitionbookofdragons:medium_flap",
+      "volume": 1.0,
+      "pitch": 0.85,
+      "variance": 0.15
+    },
+    "bite": {
+      "sound": "dominanceambitionbookofdragons:heavy_bite",
+      "volume": 0.75,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "shoot": {
+      "sound": "minecraft:block.campfire.crackle",
+      "volume": 1.0,
+      "pitch": 0.7
+    },
+    "breath_start": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_breath_start",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "breath_loop": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_breath_loop",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "breath_end": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_breath_end",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    "friendly": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_approachable",
+      "volume": 0.5,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "pet": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_pet",
+      "volume": 0.5,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_fight": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_wary_fight",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_flee": {
+      "sound": "dominanceambitionbookofdragons:hideouszippleback_wary_flee",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    }
+  }
+}

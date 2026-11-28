@@ -1,0 +1,7 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "dominanceambitionbookofdragons:item/sheep_plush",
+        "layer1": "dominanceambitionbookofdragons:item/sheep_plush_wool"
+    }
+}

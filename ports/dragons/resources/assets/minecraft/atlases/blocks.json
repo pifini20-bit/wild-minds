@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "dominanceambitionbookofdragons:gui/advancements/everything_we_know_about_them"
+    },
+    {
+      "type": "single",
+      "resource": "dominanceambitionbookofdragons:gui/advancements/position_four_no_three"
+    }
+  ]
+}

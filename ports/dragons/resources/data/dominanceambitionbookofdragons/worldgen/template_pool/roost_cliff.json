@@ -1,0 +1,42 @@
+{
+    "name": "dominanceambitionbookofdragons:roost_cliff",
+    "fallback": "minecraft:empty",
+    "elements": [
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:strike_roost",
+                "processors": "dominanceambitionbookofdragons:roost_cliff",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:strike_roost2",
+                "processors": "dominanceambitionbookofdragons:roost_cliff",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:strike_roost3",
+                "processors": "dominanceambitionbookofdragons:roost_cliff",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:strike_roost4",
+                "processors": "dominanceambitionbookofdragons:roost_cliff",
+                "projection": "rigid"
+            }
+        }
+    ]
+}

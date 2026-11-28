@@ -1,0 +1,51 @@
+{
+    "name": "dominanceambitionbookofdragons:roost_barrens",
+    "fallback": "minecraft:empty",
+    "elements": [
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:stoker_den",
+                "processors": "dominanceambitionbookofdragons:roost_barrens",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:stoker_den2",
+                "processors": "dominanceambitionbookofdragons:roost_barrens",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:stoker_den3",
+                "processors": "dominanceambitionbookofdragons:roost_barrens",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:stoker_den4",
+                "processors": "dominanceambitionbookofdragons:roost_barrens",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:stoker_den5",
+                "processors": "dominanceambitionbookofdragons:roost_barrens",
+                "projection": "rigid"
+            }
+        }
+    ]
+}

@@ -1,0 +1,85 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "dominanceambitionbookofdragons:placeable_terribleterror_scales",
+                  "properties": {
+                    "amount": "4"
+                  }
+                }
+              ],
+              "name": "dominanceambitionbookofdragons:terrible_terror_scales",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 4,
+                  "add": false
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "dominanceambitionbookofdragons:placeable_terribleterror_scales",
+                  "properties": {
+                    "amount": "3"
+                  }
+                }
+              ],
+              "name": "dominanceambitionbookofdragons:terrible_terror_scales",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3,
+                  "add": false
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "dominanceambitionbookofdragons:placeable_terribleterror_scales",
+                  "properties": {
+                    "amount": "2"
+                  }
+                }
+              ],
+              "name": "dominanceambitionbookofdragons:terrible_terror_scales",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2,
+                  "add": false
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "dominanceambitionbookofdragons:terrible_terror_scales"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

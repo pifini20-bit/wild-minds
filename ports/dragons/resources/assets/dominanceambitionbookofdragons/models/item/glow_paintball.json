@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dominanceambitionbookofdragons:item/glow_paintball",
+    "layer1": "dominanceambitionbookofdragons:item/glow_paintball_ball"
+  }
+}

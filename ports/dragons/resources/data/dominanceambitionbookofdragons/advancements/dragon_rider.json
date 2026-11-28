@@ -1,0 +1,27 @@
+{
+  "parent": "dominanceambitionbookofdragons:sworn_you_had_teeth",
+  "display": {
+    "icon": {
+      "item": "minecraft:elytra",
+      "id": "minecraft:elytra"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.dragon_rider.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.dragon_rider.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "rode_dragon": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "struggle"
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "sounds": {
+    "idle": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_idle",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.12
+    },
+    "idle_settled": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_curious",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.12
+    },
+    "curious": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_curious",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.12
+    },
+    "friendly": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_curious",
+      "volume": 0.7,
+      "pitch": 1.1,
+      "variance": 0.1
+    },
+    "pet": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_curious",
+      "volume": 0.7,
+      "pitch": 1.15,
+      "variance": 0.08
+    },
+    "growl": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_growl",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.12
+    },
+    "asleep": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_sleep",
+      "volume": 0.57,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "hurt": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_hurt",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.12
+    },
+    "death": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_death",
+      "volume": 0.7,
+      "pitch": 1.0
+    },
+    "roar": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_roar",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "wary_fight": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_fight",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "variance": 0.12
+    },
+    "wary_flee": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_wary",
+      "volume": 0.7,
+      "pitch": 1.05,
+      "variance": 0.12
+    },
+    "charge": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_intimidation",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "variance": 0.1
+    },
+    "shoot": {
+      "sound": "dominanceambitionbookofdragons:hobgobbler_growl",
+      "volume": 1.0,
+      "pitch": 1.3,
+      "variance": 0.15
+    },
+    "flap": {
+      "sound": "dominanceambitionbookofdragons:small_flap",
+      "volume": 1.0,
+      "pitch": 1.4,
+      "variance": 0.2
+    },
+    "bite": {
+      "sound": "dominanceambitionbookofdragons:light_bite",
+      "volume": 1.0,
+      "pitch": 1.5,
+      "variance": 0.2
+    }
+  }
+}

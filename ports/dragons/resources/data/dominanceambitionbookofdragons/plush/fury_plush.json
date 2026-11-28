@@ -1,0 +1,7 @@
+{
+  "default": "dominanceambitionbookofdragons:textures/entity/misc/nightfury_plush.png",
+  "skins": {
+    "black": "dominanceambitionbookofdragons:textures/entity/misc/nightfury_plush.png",
+    "white": "dominanceambitionbookofdragons:textures/entity/misc/lightfury_plush.png"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:cutout",
+  "parent": "dominanceambitionbookofdragons:block/scalebed_4",
+  "textures": {
+    "scale": "dominanceambitionbookofdragons:block/placeable_terribleterror_scales"
+  }
+}

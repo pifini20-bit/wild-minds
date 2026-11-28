@@ -1,0 +1,42 @@
+{
+    "name": "dominanceambitionbookofdragons:roost_wetland",
+    "fallback": "minecraft:empty",
+    "elements": [
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:mystery_burrow",
+                "processors": "dominanceambitionbookofdragons:roost_wetland",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:mystery_burrow2",
+                "processors": "dominanceambitionbookofdragons:roost_wetland",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:mystery_burrow3",
+                "processors": "dominanceambitionbookofdragons:roost_wetland",
+                "projection": "rigid"
+            }
+        },
+        {
+            "weight": 1,
+            "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": "dominanceambitionbookofdragons:mystery_burrow4",
+                "processors": "dominanceambitionbookofdragons:roost_wetland",
+                "projection": "rigid"
+            }
+        }
+    ]
+}

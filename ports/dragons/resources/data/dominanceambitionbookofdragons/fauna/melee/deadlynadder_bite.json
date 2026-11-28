@@ -1,0 +1,12 @@
+{
+  "type": "melee",
+  "windup_ticks": 8,
+  "active_ticks": 3,
+  "recovery_ticks": 12,
+  "cooldown_ticks": 26,
+  "damage_multiplier": 0.8,
+  "knockback": 0.5,
+  "reach": 3.2,
+  "hitbox_angle_degrees": 180.0,
+  "stamina_cost": 0.0
+}
