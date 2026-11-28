@@ -25,10 +25,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 /**
  * The mod's own styles (tools/kit: the uploaded builds broken down into parts, new buildings composed from them), one
  * for each kingdom's villages: Hearthwood (plains), Mossbough (taiga), Rimehold (snowy), Dustfront (desert),
- * Lanterncourt (savanna). Each has its homes, workshops, a town's buildings and a capital's, in its own village style
+ * Lanterncourt (savanna). Each has its homes, workshops, a town's buildings and a capital's (boxes, and shaped ones: L and
+ * cross plans, round and octagonal towers, domes, spires, terraces, tiers), in its own village style
  * only, its doorsteps joined to that style's streets, its homes and workshops among that style's village houses; a
  * workshop has its trade's workstation and no other, a home its beds and no workstation. Each style's buildings stand
- * whole when placed: a door to go in by, beds in them.
+ * whole when placed, every one of them: a door to go in by, its beds in it, room to stand at its doorstep.
  */
 public class StyleTests {
    static final Map<String, String> LOOKS = Map.of("hearthwood", "plains", "mossbough", "taiga", "rimehold", "snowy", "dustfront", "desert",
@@ -85,8 +86,8 @@ public class StyleTests {
          List<Library.Entry> all = of(look.getKey());
          List<Library.Entry> homes = all.stream().filter(e -> e.kind().equals(Library.HOME)).toList();
          List<Library.Entry> shops = all.stream().filter(e -> e.kind().equals(Library.WORKSHOP)).toList();
-         check(helper, homes.size() == 2 && shops.size() == 3 && all.stream().filter(e -> e.kind().equals(Library.TOWN)).count() == 2
-            && all.stream().filter(e -> e.kind().equals(Library.CAPITAL)).count() == 1, look.getKey() + ": two homes, three workshops, a town's two, a capital's: " + all);
+         check(helper, homes.size() >= 3 && shops.size() == 3 && all.stream().filter(e -> e.kind().equals(Library.TOWN)).count() >= 3
+            && all.stream().filter(e -> e.kind().equals(Library.CAPITAL)).count() == 1, look.getKey() + ": homes, three workshops, a town's, a capital's: " + all);
          var houses = (com.finndog.moogs_structures.mixins.structures.StructurePoolAccessor)pools.getValue(Identifier.withDefaultNamespace("village/" + style
             + "/houses"));
          List<String> in = houses.moogs_structures_getRawTemplates().stream().map(p -> Workshops.location(p.getFirst())).toList();
@@ -114,17 +115,13 @@ public class StyleTests {
    }
 
    @GameTest(environment = "wildminds-test:day", maxTicks = 40)
-   public void eachStylesBuildingsStandWholeWithADoorAndBeds(GameTestHelper helper) {
-      Arena a = new Arena(helper, 333, 16, Blocks.GRASS_BLOCK);
+   public void everyBuildingOfEveryStyleStandsWholeWithADoorAndItsBeds(GameTestHelper helper) {
+      Arena a = new Arena(helper, 333, 20, Blocks.GRASS_BLOCK);
       ServerLevel level = helper.getLevel();
-      BlockPos at = helper.absolutePos(new BlockPos(-12, a.y + 1, -12));
+      BlockPos at = helper.absolutePos(new BlockPos(-14, a.y + 1, -14));
       List<String> done = new ArrayList<>();
       for (String look : LOOKS.keySet()) {
          for (Library.Entry e : of(look)) {
-            if (!(e.name().endsWith("_home_2") || e.kind().equals(Library.CAPITAL))) {
-               continue;
-            }
-
             StructureTemplate t = level.getStructureManager().get(e.template(e.styles().getFirst())).orElseThrow();
             t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), 2);
             var size = t.getSize();
@@ -161,7 +158,8 @@ public class StyleTests {
          }
       }
 
-      check(helper, done.size() == 10, "a home and the capital's of each style: " + done);
+      int all = LOOKS.keySet().stream().mapToInt(l -> of(l).size()).sum();
+      check(helper, done.size() == all && all >= 50, "every building of every style: " + done.size() + " of " + all);
       a.done();
       helper.succeed();
    }

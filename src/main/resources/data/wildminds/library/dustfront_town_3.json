@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Dustfront courtyard inn",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "beds": 4,
+  "trade": "",
+  "size": [
+    21,
+    14,
+    20
+  ],
+  "door": [
+    10,
+    1,
+    19
+  ],
+  "front": "south",
+  "look": "Dustfront",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted"
+}

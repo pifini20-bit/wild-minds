@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Rimehold round keep",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    15,
+    40,
+    16
+  ],
+  "door": [
+    7,
+    1,
+    15
+  ],
+  "front": "south",
+  "look": "Rimehold",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill"
+}

@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 /**
  * The mod's own styles, as they look in the game: for each kingdom's style, a street of its homes and workshops, and
  * its town's and capital's buildings, placed as a village would place them (the doorsteps and villagers' places made
- * what they stand for), villagers about. Screenshots of each in the run's screenshots folder.
+ * what they stand for), villagers about; and its shaped ones. Screenshots of each in the run's screenshots folder.
  */
 public class StyleClientTest implements FabricClientGameTest {
    static final List<String> LOOKS = List.of("hearthwood", "mossbough", "rimehold", "dustfront", "lanterncourt");
@@ -43,9 +43,10 @@ public class StyleClientTest implements FabricClientGameTest {
          for (int i = 0; i < LOOKS.size(); i++) {
             String look = LOOKS.get(i);
             int z = 8000 + i * 200;
-            for (int row = 0; row < 2; row++) {
-               int zz = z + row * 90;
-               List<String> names = row == 0 ? List.of("home_1", "home_2", "workshop_1", "workshop_2") : List.of("town_1", "town_2", "capital_1");
+            for (int row = 0; row < 3; row++) {
+               int zz = z + row * 60;
+               List<String> names = row == 0 ? List.of("home_1", "home_2", "workshop_1", "workshop_2") : row == 1 ? List.of("town_1", "town_2", "capital_1")
+                  : shaped(look);
                int[] width = server.computeOnServer(s -> new int[] {street(s.overworld(), look, names, zz)});
                int mid = width[0] / 2;
                // the camera: across the street, up a little, looking at the middle of the row
@@ -53,10 +54,16 @@ public class StyleClientTest implements FabricClientGameTest {
                context.waitTicks(40);
                world.getConnection().waitForChunksRender();
                context.waitTicks(40);
-               context.takeScreenshot("wildminds-style-" + look + "-" + (row == 0 ? "street" : "town"));
+               context.takeScreenshot("wildminds-style-" + look + "-" + (row == 0 ? "street" : row == 1 ? "town" : "shaped"));
             }
          }
       }
+   }
+
+   /** The style's shaped buildings (numbered after its box-shaped homes and town buildings). */
+   static List<String> shaped(String look) {
+      return Library.every().stream().map(Library.Entry::name).filter(n -> n.startsWith(look + "_"))
+         .map(n -> n.substring(look.length() + 1)).filter(n -> n.matches("home_[3-9]|town_[3-9]")).sorted().toList();
    }
 
    /** The style's buildings named, in a row along x from 0, their fronts on a street at zz; returns the row's length. */

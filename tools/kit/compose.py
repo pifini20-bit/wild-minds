@@ -9,6 +9,7 @@ inside. A home, a workshop (for a trade), a town's buildings and a capital's are
 """
 import collections
 import json
+import math
 import os
 import random
 import sys
@@ -19,6 +20,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 
 import blocks as B  # noqa: E402
 import parts as P  # noqa: E402
+import shapes as SH  # noqa: E402
 
 DIRS = B.DIRS
 
@@ -54,39 +56,58 @@ def full_of(material):
 
 LOOKS = {
     "hearthwood": {
+        "mix": {"stone_bricks": [("stone_bricks", 6), ("cobblestone", 1.5), ("andesite", 1), ("mossy_stone_bricks", 1), ("cracked_stone_bricks", 0.6)],
+                "brick_stairs": [("brick_stairs", 7), ("granite_stairs", 1.5), ("mud_brick_stairs", 1)],
+                "bricks": [("bricks", 7), ("granite", 1.5), ("mud_bricks", 1)],
+                "stone_brick_stairs": [("stone_brick_stairs", 6), ("mossy_stone_brick_stairs", 1.5), ("cobblestone_stairs", 1)]},
         "title": "Hearthwood", "kingdom": "Aldermere", "style": "plains", "family": "hearth",
         "base": "stone_bricks", "base_cut": "stone_brick", "fill": "white_terracotta", "frame": "dark_oak_log", "floor": "spruce_planks",
         "wood": "spruce", "wood2": "dark_oak", "roof": "brick", "roof_full": "bricks", "ridge": "dark_oak", "door": "spruce_door",
         "glass": "glass_pane", "chimney": "cobblestone", "posts": True, "roof_shape": "gable", "jetty": True, "bay_h": 4,
-        "lamp": "lantern", "accent": "red", "bed": "red_bed", "porch": "canopy", "ground_fill": "stone_bricks",
+        "lamp": "lantern", "accent": "red", "bed": "red_bed", "porch": "canopy", "ground_fill": "stone_bricks", "roof_light": "granite",
+        "fills": ["white_terracotta", "white_terracotta", "white_terracotta", "light_blue_terracotta", "pink_terracotta", "yellow_terracotta"],
     },
     "mossbough": {
+        "mix": {"mossy_cobblestone": [("mossy_cobblestone", 5), ("cobblestone", 2), ("mossy_stone_bricks", 2), ("moss_block", 0.8)],
+                "dark_oak_stairs": [("dark_oak_stairs", 7), ("spruce_stairs", 1)]},
         "title": "Mossbough", "kingdom": "Thornwald", "style": "taiga", "family": "moss",
         "base": "mossy_cobblestone", "base_cut": "mossy_cobblestone", "fill": "pale_oak_planks", "frame": "dark_oak_log", "floor": "dark_oak_planks",
         "wood": "pale_oak", "wood2": "dark_oak", "roof": "dark_oak", "roof_full": "dark_oak_planks", "ridge": "mossy_cobblestone",
         "door": "dark_oak_door", "glass": "glass_pane", "chimney": "mossy_stone_bricks", "posts": True, "roof_shape": "mossy", "jetty": False,
-        "bay_h": 4, "lamp": "lantern", "accent": "green", "bed": "green_bed", "porch": "arbour", "ground_fill": "mossy_cobblestone",
+        "bay_h": 4, "lamp": "lantern", "accent": "green", "bed": "green_bed", "porch": "arbour", "ground_fill": "mossy_cobblestone", "roof_light": "spruce",
+        "fills": ["pale_oak_planks", "pale_oak_planks", "birch_planks", "stripped_birch_wood"],
     },
     "rimehold": {
+        "mix": {"calcite": [("calcite", 7), ("diorite", 1.5), ("polished_diorite", 1)],
+                "stone_bricks": [("stone_bricks", 6), ("cobblestone", 1), ("andesite", 1), ("cracked_stone_bricks", 1), ("mossy_stone_bricks", 0.5)],
+                "deepslate_tile_stairs": [("deepslate_tile_stairs", 7), ("deepslate_brick_stairs", 1.5), ("cobbled_deepslate_stairs", 1)],
+                "deepslate_tiles": [("deepslate_tiles", 7), ("deepslate_bricks", 1.5), ("cobbled_deepslate", 1)]},
         "title": "Rimehold", "kingdom": "Whitecrest", "style": "snowy", "family": "rime",
         "base": "stone_bricks", "base_cut": "stone_brick", "fill": "calcite", "frame": "stripped_spruce_log", "floor": "spruce_planks",
         "wood": "spruce", "wood2": "spruce", "roof": "deepslate_tile", "roof_full": "deepslate_tiles", "ridge": "stone_brick",
         "door": "spruce_door", "glass": "light_blue_stained_glass_pane", "chimney": "stone_bricks", "posts": False, "roof_shape": "stepped",
-        "jetty": False, "bay_h": 4, "lamp": "lantern", "accent": "light_blue", "bed": "light_blue_bed", "porch": "steps", "ground_fill": "calcite",
+        "jetty": False, "bay_h": 4, "lamp": "lantern", "accent": "light_blue", "bed": "light_blue_bed", "porch": "steps", "ground_fill": "calcite", "band": "polished_deepslate", "roof_light": "deepslate_brick",
     },
     "dustfront": {
+        "mix": {"cut_sandstone": [("cut_sandstone", 6), ("sandstone", 2), ("smooth_sandstone", 1), ("cut_red_sandstone", 0.7)],
+                "smooth_sandstone": [("smooth_sandstone", 7), ("sandstone", 1.5), ("cut_sandstone", 1)],
+                "spruce_planks": [("spruce_planks", 8), ("stripped_spruce_wood", 1)]},
         "title": "Dustfront", "kingdom": "Sunreach", "style": "desert", "family": "dust",
         "base": "cut_sandstone", "base_cut": "sandstone", "fill": "spruce_planks", "frame": "stripped_spruce_log", "floor": "jungle_planks",
         "wood": "spruce", "wood2": "jungle", "roof": "spruce", "roof_full": "spruce_planks", "ridge": "spruce", "door": "jungle_door",
         "glass": "glass_pane", "chimney": "sandstone", "posts": False, "roof_shape": "falsefront", "jetty": False, "bay_h": 4,
-        "lamp": "lantern", "accent": "orange", "bed": "orange_bed", "porch": "boardwalk", "ground_fill": "smooth_sandstone",
+        "lamp": "lantern", "accent": "orange", "bed": "orange_bed", "porch": "boardwalk", "ground_fill": "smooth_sandstone", "band": "cut_red_sandstone", "roof_light": "oak",
+        "fills": ["spruce_planks", "spruce_planks", "oak_planks", "birch_planks", "jungle_planks"],
     },
     "lanterncourt": {
+        "mix": {"cobbled_deepslate": [("cobbled_deepslate", 5), ("deepslate_bricks", 2), ("polished_deepslate", 1), ("tuff", 1)],
+                "deepslate_tile_stairs": [("deepslate_tile_stairs", 8), ("deepslate_brick_stairs", 1.5)],
+                "deepslate_tile_slab": [("deepslate_tile_slab", 8), ("deepslate_brick_slab", 1.5)]},
         "title": "Lanterncourt", "kingdom": "Ambervale", "style": "savanna", "family": "lantern",
         "base": "cobbled_deepslate", "base_cut": "cobbled_deepslate", "fill": "smooth_sandstone", "frame": "dark_oak_log",
         "floor": "spruce_planks", "wood": "dark_oak", "wood2": "acacia", "roof": "deepslate_tile", "roof_full": "deepslate_tiles",
-        "ridge": "deepslate_brick", "door": "spruce_door", "glass": "glass_pane", "chimney": None, "posts": True, "roof_shape": "hip",
-        "jetty": False, "bay_h": 4, "lamp": "lantern", "accent": "red", "bed": "red_bed", "porch": "deck", "ground_fill": "smooth_sandstone",
+        "ridge": "deepslate_brick", "door": "spruce_door", "glass": "glass_pane", "chimney": None, "posts": True, "roof_shape": "hip", "curve": True,
+        "jetty": False, "bay_h": 4, "lamp": "lantern", "accent": "red", "bed": "red_bed", "porch": "deck", "ground_fill": "smooth_sandstone", "roof_light": "deepslate_brick",
     },
 }
 
@@ -222,7 +243,7 @@ class Plan:
                             axis = "x" if z in (c0, c1) and x not in (a0, a1) else ("z" if x in (a0, a1) and z not in (c0, c1) else "y")
                             self.put((x, yt, z), S(L["frame"], axis=axis))
                         else:
-                            self.put((x, yt, z), S(L["base"]))
+                            self.put((x, yt, z), S(L.get("band", L["base"])))
                     elif f < floors - 1:
                         self.put((x, yt, z), S(L["floor"]))
             self.floors_at.append((yb, rect))
@@ -415,6 +436,222 @@ class Plan:
             self.put(q, S("lantern", hanging=False, waterlogged=False))
             self.put(self.along(side, x0, z0, x1, z1, i + j, 3, yb + 1), S(cut(L["base_cut"], "wall") or "cobblestone_wall"))
             self.keep.add(q)
+
+    # -- buildings of any shape: storeys from footprints, walls along their outline's runs
+
+    def stories(self, masks, y0, front="south", door=True, open_ground=False):
+        """Storeys stacked from their own footprints (masks[0] the ground floor's): the floor, walls along each straight run
+        of the outline (bays, a doorway on the front's longest run), posts or stone at the corners, a beam (and the next
+        floor) above. Returns the top."""
+        L = self.look
+        bh = L["bay_h"]
+        story = bh + 1
+        for (x, z) in masks[0]:
+            self.put((x, y0, z), S(L["base"]) if (x, z) in SH.edge(masks[0]) else S(L["floor"]))
+        for f, m in enumerate(masks):
+            yb = y0 + 1 + f * story
+            ground = f == 0
+            e = SH.edge(m)
+            if f > 0:
+                # where this storey reaches out past the one below: its floor, on brackets
+                below = masks[f - 1]
+                for c in m - below:
+                    self.put((c[0], yb - 1, c[1]), S(L["frame"], axis="x") if L["posts"] else S(L["base"]))
+                    if (c[0], c[1]) in e and self.rng.random() < 0.5:
+                        self.put((c[0], yb - 2, c[1]), S(cut(L["base_cut"], "wall") or "cobblestone_wall"))
+            runs, corners = SH.runs(m)
+            door_run = None
+            small_door = None
+            if door and ground:
+                fronts = [r for r in runs if r[0] == front and len(r[1]) >= 3]
+                if fronts:
+                    door_run = max(fronts, key=lambda r: len(r[1]))
+                else:
+                    # a round outline: a narrow doorway at the front-most stretch facing that way
+                    any_front = [r for r in runs if r[0] == front]
+                    if any_front:
+                        small_door = max(any_front, key=lambda r: (len(r[1]), r[1][0][1] if front == "south" else 0))
+            for c in corners:
+                for y in range(yb, yb + bh):
+                    self.put((c[0], y, c[1]), S(L["frame"], axis="y") if L["posts"] else S(L["base"]))
+            for d, cells in runs:
+                if open_ground and ground:
+                    for i, c in enumerate(cells):
+                        if i % 3 == 1:
+                            for y in range(yb, yb + bh):
+                                self.put((c[0], y, c[1]), S(L["frame"], axis="y") if L["posts"] else S(L["base"]))
+                    continue
+                self.run_wall(d, cells, yb, bh, ground, door_run is not None and cells is door_run[1])
+            if small_door is not None:
+                d, cells = small_door
+                c = cells[len(cells) // 2]
+                v = B.VEC[d]
+                self.put((c[0], yb, c[1]), S(L["door"], facing=d, half="lower", hinge="left", open=False, powered=False))
+                self.put((c[0], yb + 1, c[1]), S(L["door"], facing=d, half="upper", hinge="left", open=False, powered=False))
+                self.door = (c[0], yb, c[1])
+                self.front = d
+                for k in (1, 2, -1, -2):
+                    for y in (yb, yb + 1):
+                        q = (c[0] + v[0] * k, y, c[1] + v[1] * k)
+                        self.keep.add(q)
+                        self.b.pop(q, None)
+            yt = yb + bh
+            for c in m:
+                if c in e:
+                    self.put((c[0], yt, c[1]), S(L["frame"], axis="y") if L["posts"] else S(L.get("band", L["base"])))
+                else:
+                    self.put((c[0], yt, c[1]), S(L["floor"]))
+            self.floors_at.append((yb, m))
+        return y0 + len(masks) * story
+
+    def run_wall(self, d, cells, yb, bh, ground, door):
+        """One straight run of wall, a storey high, filled as a side of a box is."""
+        L = self.look
+        n = len(cells)
+        k = (DIRS.index(d) - DIRS.index("south")) % 4
+        v = B.VEC[d]
+
+        def at(i, bz, y):
+            c = cells[i]
+            out = bz - 2
+            return (c[0] + v[0] * out, y, c[1] + v[1] * out)
+        seq = self.sequence(n, bh, door and n >= 3, ground) if n >= 2 else ["fill"] * n
+        i = 0
+        for item in seq:
+            if item == "post":
+                for y in range(yb, yb + bh):
+                    self.put(at(i, 2, y), S(L["frame"], axis="y"))
+                i += 1
+            elif item == "door":
+                self.run_door(d, cells, i, yb, bh, at)
+                i += 3
+            elif item == "fill":
+                for y in range(yb, yb + bh):
+                    self.put(at(i, 2, y), S(L["base"] if ground and y == yb else (L["ground_fill"] if ground else L["fill"])))
+                # a small window now and then in a plain stretch
+                if n <= 2 or self.rng.random() < 0.25:
+                    self.put(at(i, 2, yb + 1 + (0 if bh < 4 else 1)), S(L["glass"]))
+                i += 1
+            else:
+                w = max(p[0] for p in item) + 1
+                for (bx, by, bz), st in item.items():
+                    p = at(i + bx, bz, yb + by)
+                    if p in self.keep:
+                        continue
+                    self.put(p, B.turn(st[0], st[1], k))
+                for bx in range(w):
+                    for by in range(bh):
+                        p = at(i + bx, 2, yb + by)
+                        if p not in self.b:
+                            self.put(p, S(L["ground_fill"] if ground else L["fill"]))
+                i += w
+        if ground and not L["posts"] and n >= 7:
+            # buttresses: stepped piers out from a long plain wall, every few blocks where the wall is plain
+            for j in range(0, n, 4):
+                if j in (0, n - 1):
+                    continue
+                if not all(self.b.get(at(j, 2, y), ("",))[0] in ("minecraft:" + L["fill"], "minecraft:" + L["ground_fill"], "minecraft:" + L["base"])
+                           for y in range(yb, yb + bh)):
+                    continue
+                if any(at(j, bz, yb) in self.keep for bz in (3, 4)):
+                    continue
+                for y in range(yb - 1, yb + bh - 1):
+                    self.put(at(j, 3, y), S(L["base"]))
+                self.put(at(j, 3, yb + bh - 1), S(cut(L["base_cut"], "stairs"), facing=DIRS[(DIRS.index(d) + 2) % 4], half="bottom", shape="straight"))
+                self.put(at(j, 4, yb - 1), S(cut(L["base_cut"], "stairs"), facing=DIRS[(DIRS.index(d) + 2) % 4], half="bottom", shape="straight"))
+
+    def run_door(self, d, cells, i, yb, bh, at):
+        L = self.look
+        for j in range(3):
+            for y in range(yb, yb + bh):
+                if j == 1 and y < yb + 2:
+                    continue
+                p = at(i + j, 2, y)
+                if L["posts"] and j != 1:
+                    self.put(p, S(L["frame"], axis="y"))
+                elif j == 1 and y == yb + 2:
+                    self.put(p, S(L["frame"], axis="x" if d in ("north", "south") else "z") if L["posts"] else S(L["base"]))
+                else:
+                    self.put(p, S(L["fill"]))
+        self.put(at(i + 1, 2, yb), S(L["door"], facing=d, half="lower", hinge="left", open=False, powered=False))
+        self.put(at(i + 1, 2, yb + 1), S(L["door"], facing=d, half="upper", hinge="left", open=False, powered=False))
+        self.door = at(i + 1, 2, yb)
+        self.front = d
+        for bz in (3, 4, 1, 0):
+            for y in (yb, yb + 1):
+                q = at(i + 1, bz, y)
+                self.keep.add(q)
+                self.b.pop(q, None)
+        for j in (0, 2):
+            q = at(i + j, 3, yb + 2)
+            self.put(q, S("lantern", hanging=False, waterlogged=False))
+            self.put(at(i + j, 3, yb + 1), S(cut(L["base_cut"], "wall") or "cobblestone_wall"))
+            self.keep.add(q)
+
+    def field_roof(self, mask, y, kind="hip", pitch=1.0, over=1, axis="z", material=None, under=None, walls=True):
+        """A roof over a footprint of any shape, as a height field: stairs where it rises, the ridge or top where it does
+        not, closed down where it falls more than a step; the walls carried up under it (gable ends, a dome's drum).
+        under: cells to leave (where a taller part of the building stands). Returns its top."""
+        L = self.look
+        mat = material or L["roof"]
+        st, sl, full = cut(mat, "stairs"), cut(mat, "slab"), full_of(mat) if material else L["roof_full"]
+        ridge = cut(L["ridge"], "slab") or sl
+        if st is None or sl is None:
+            # (a block with no stairs: steps of whole blocks)
+            st = sl = ridge = None
+        region = SH.dilate(mask, over) if over else set(mask)
+        h = SH.heights(region, kind, pitch, axis)
+        top = y
+        under = under or set()
+        for c, hv in h.items():
+            if c in under:
+                continue
+            hi = int(math.floor(hv + 1e-6))
+            frac = hv - hi
+            nb = {d: h.get((c[0] + B.VEC[d][0], c[1] + B.VEC[d][1])) for d in DIRS}
+            ups = [(v, d) for d, v in nb.items() if v is not None and v > hv + 0.01]
+            yy = y + hi
+            if st is None:
+                self.put((c[0], yy, c[1]), S(full))
+            elif (pitch < 1 or kind == "curve") and kind not in ("dome",) and (not ups or max(ups)[0] - hv < 0.75):
+                self.put((c[0], yy, c[1]), S(sl, type="top" if frac >= 0.5 else "bottom"))
+            elif ups:
+                d = max(ups)[1]
+                self.put((c[0], yy, c[1]), S(st, facing=d, half="bottom", shape="straight"))
+            else:
+                self.put((c[0], yy, c[1]), S(ridge, type="bottom") if kind in ("hip", "gable", "gambrel", "curve") else S(full))
+            top = max(top, yy)
+            # closed down to the lowest neighbour (a steep pitch, a dome's flank)
+            lows = [v for v in nb.values() if v is not None]
+            lo = min(lows) if len(lows) == 4 else -1
+            for y2 in range(y + int(math.floor(lo + 1e-6)) + 1, yy):
+                if (c[0], y2, c[1]) not in self.b:
+                    self.put((c[0], y2, c[1]), S(full))
+        if walls:
+            # the walls carried up under the roof
+            for c in SH.edge(mask):
+                if c in under:
+                    continue
+                hv = h.get(c, 0)
+                for y2 in range(y, y + int(math.floor(hv + 1e-6))):
+                    self.put((c[0], y2, c[1]), S(L["fill"]))
+        return top
+
+    def parapet(self, mask, y, crenels=False):
+        """A flat roof's low wall round its edge (battlements: every other block higher)."""
+        L = self.look
+        for c in SH.edge(mask):
+            self.put((c[0], y, c[1]), S(L["base"]))
+            if crenels and (c[0] + c[1]) % 2 == 0:
+                self.put((c[0], y + 1, c[1]), S(L["base"]))
+        return y + (1 if crenels else 0)
+
+    def spire(self, x, z, y, h=3):
+        """A finial on a peak: a post, a rod."""
+        L = self.look
+        for i in range(h - 1):
+            self.put((x, y + i, z), S(cut(L["wood2"], "fence")))
+        self.put((x, y + h - 1, z), S("lightning_rod", facing="up", powered=False, waterlogged=False))
 
     # -- roofs
 
@@ -629,9 +866,84 @@ class Plan:
                     self.put(p, S("lantern", hanging=True, waterlogged=False))
 
     def finish(self):
-        """Stairs' corners and fences' joins worked out as the game would on placing them."""
+        """The walls textured, a fascia under the eaves; stairs' corners and fences' joins worked out as the game would."""
+        self.fascia()
+        self.colour()
+        self.texture()
         fix_stairs(self.b)
         fix_joins(self.b)
+
+    def colour(self):
+        """Each building its own wall colour from the style's set (a row of them reads as a street, not one house again)."""
+        fills = self.look.get("fills")
+        if not fills:
+            return
+        pick = self.rng.choice(fills)
+        if pick == self.look["fill"] or not exists(pick):
+            return
+        old = "minecraft:" + self.look["fill"]
+        for p, st in list(self.b.items()):
+            if st[0] == old:
+                self.b[p] = ("minecraft:" + pick, ())
+
+    def texture(self):
+        """A plain wall of one block looks flat: each of the style's blocks mixed with its kin by weight, the weathered ones
+        (mossy, cracked, cobbled) likelier low down and rarer high up."""
+        mix = self.look.get("mix", {})
+        ys = [p[1] for p in self.b]
+        lo, hi = min(ys), max(ys)
+        light = self.look.get("roof_light")
+        if light:
+            roof = self.look["roof"]
+            names = {cut(roof, "stairs"): cut(light, "stairs"), cut(roof, "slab"): cut(light, "slab")}
+            roofs = [p for p, st in self.b.items() if B.short(st[0]) in names]
+            if roofs:
+                r0 = min(p[1] for p in roofs)
+                r1 = max(p[1] for p in roofs)
+                for p in roofs:
+                    n, pr = self.b[p]
+                    t = (p[1] - r0) / max(1, r1 - r0)
+                    if names.get(B.short(n)) and self.rng.random() < 0.85 * t * t:
+                        self.b[p] = ("minecraft:" + names[B.short(n)], pr)
+        if not mix:
+            return
+        for p, (n, pr) in list(self.b.items()):
+            opts = mix.get(B.short(n))
+            if not opts:
+                continue
+            up = (p[1] - lo) / max(1, hi - lo)
+            weights = []
+            for o, w in opts:
+                worn = any(k in o for k in ("mossy", "cracked", "cobble", "moss_block"))
+                weights.append(w * ((2.2 - 2.5 * up) if worn else 1.0))
+            weights = [max(0.0, w) for w in weights]
+            r = self.rng.random() * sum(weights)
+            for (o, _), w in zip(opts, weights):
+                r -= w
+                if r <= 0:
+                    if exists(o):
+                        keep = pr if (o.endswith("_stairs") or o.endswith("_slab")) == (B.short(n).endswith("_stairs") or B.short(n).endswith("_slab")) else ()
+                        self.b[p] = ("minecraft:" + o, keep)
+                    break
+
+    def fascia(self):
+        """Upside-down stairs under the roof's edge where it overhangs a wall: a shadow line, like a gutter."""
+        L = self.look
+        roof = cut(L["roof"], "stairs")
+        trim = cut(L["wood2"], "stairs")
+        for p, st in list(self.b.items()):
+            if st[0] != "minecraft:" + roof or dict(st[1]).get("half") != "bottom":
+                continue
+            below = (p[0], p[1] - 1, p[2])
+            if below in self.b:
+                continue
+            f = dict(st[1]).get("facing")
+            if f not in DIRS:
+                continue
+            # the wall it hangs out from is a step in, under it
+            wall = (below[0] + B.VEC[f][0], below[1], below[2] + B.VEC[f][1])
+            if wall in self.b and B.is_full(self.b[wall][0]):
+                self.b[below] = S(trim, facing=f, half="top", shape="straight")
 
 
 def opening_like(st):
@@ -733,11 +1045,42 @@ def fix_joins(b):
 
 # ---- porches
 
+def balcony(pl):
+    """A small balcony on the front of an upper floor (a ledge, a railing, lanterns either end)."""
+    L = pl.look
+    if pl.door is None or len(pl.floors_at) < 2:
+        return
+    yb, area = pl.floors_at[1]
+    side = pl.front
+    out = B.VEC[side]
+    right = B.VEC[DIRS[(DIRS.index(side) + 1) % 4]]
+    # the upper floor's wall line on the front, over the door
+    m = SH.as_mask(area)
+    dx, dz = pl.door[0], pl.door[2]
+    line = [c for c in SH.edge(m) if (c[0] - dx) * right[0] + (c[1] - dz) * right[1] == 0]
+    if not line:
+        return
+    wall = max(line, key=lambda c: c[0] * out[0] + c[1] * out[1])
+    for a in (-1, 0, 1):
+        q = (wall[0] + right[0] * a + out[0], yb - 1, wall[1] + right[1] * a + out[1])
+        if q in pl.b:
+            return
+    for a in (-1, 0, 1):
+        x, z = wall[0] + right[0] * a + out[0], wall[1] + right[1] * a + out[1]
+        pl.put((x, yb - 1, z), S(cut(L["wood2"], "slab"), type="top"))
+        pl.put((x, yb, z), S(cut(L["wood2"], "fence")))
+    for a in (-2, 2):
+        x, z = wall[0] + right[0] * a + out[0], wall[1] + right[1] * a + out[1]
+        if (x, yb - 1, z) not in pl.b:
+            pl.put((x, yb - 1, z), S(cut(L["wood2"], "stairs"), facing=DIRS[(DIRS.index(side) + 2) % 4], half="top", shape="straight"))
+
+
 def porch(pl):
     """What stands at the door, by the style: a canopy, an arbour, a landing, a boardwalk, a deck."""
     L = pl.look
     if pl.door is None:
         return
+    balcony(pl)
     dx, dy, dz = pl.door
     side = pl.front
     out = B.VEC[side]
@@ -813,9 +1156,9 @@ def free(pl, p):
     return p not in pl.b and (p[0], p[1] + 1, p[2]) not in pl.b and (p[0], p[1] - 1, p[2]) in pl.b
 
 
-def room_cells(pl, yb, rect):
-    a0, c0, a1, c1 = rect
-    return [(x, yb, z) for x in range(a0 + 1, a1) for z in range(c0 + 1, c1) if free(pl, (x, yb, z))]
+def room_cells(pl, yb, area):
+    m = SH.as_mask(area)
+    return [(x, yb, z) for (x, z) in SH.inside(m) if free(pl, (x, yb, z))]
 
 
 def walls_of(pl, p):
@@ -828,21 +1171,23 @@ def walls_of(pl, p):
     return out
 
 
-def path_cells(pl, yb, rect):
-    """The way in kept clear: from the door straight in to the room's middle (on the ground floor), and about the ladder."""
+def path_cells(pl, yb, area):
+    """The way in kept clear: from the door straight in to the room's middle (on the ground floor)."""
     keep = set()
+    m = SH.as_mask(area)
     if pl.door and pl.door[1] == yb:
-        a0, c0, a1, c1 = rect
-        mid = ((a0 + a1) // 2, (c0 + c1) // 2)
-        p = list(pl.door)
+        inner = SH.inside(m)
+        cx = sum(c[0] for c in m) / len(m)
+        cz = sum(c[1] for c in m) / len(m)
+        p = [pl.door[0], pl.door[2]]
         inward = B.VEC[DIRS[(DIRS.index(pl.front) + 2) % 4]]
         for _ in range(20):
             p[0] += inward[0]
-            p[2] += inward[1]
-            keep.add((p[0], yb, p[2]))
+            p[1] += inward[1]
+            keep.add((p[0], yb, p[1]))
             for side in (-1, 1):
-                keep.add((p[0] + inward[1] * side, yb, p[2] + inward[0] * side))
-            if (p[0], p[2]) == mid or not (a0 < p[0] < a1 and c0 < p[2] < c1):
+                keep.add((p[0] + inward[1] * side, yb, p[1] + inward[0] * side))
+            if abs(p[0] - cx) + abs(p[1] - cz) < 1.5 or (p[0], p[1]) not in inner:
                 break
     return keep
 
@@ -904,23 +1249,25 @@ def table(pl):
     return make
 
 
-def ladder(pl, yb, rect, up_to):
-    """A ladder from one floor to the next, the floor above opened for it."""
-    a0, c0, a1, c1 = rect
-    for x in range(a0 + 1, a1):
-        for z in range(c0 + 1, c1):
-            c = (x, yb, z)
-            if not free(pl, c):
-                continue
-            for d in DIRS:
-                w = step(c, d)
-                if w in pl.b and B.is_full(pl.b[w][0]) and all((w[0], y, w[2]) in pl.b for y in range(yb, up_to + 1)):
-                    facing = DIRS[(DIRS.index(d) + 2) % 4]
-                    if not all((x, y, z) not in pl.b or y == up_to for y in range(yb, up_to + 1)):
-                        continue
-                    for y in range(yb, up_to + 1):
-                        pl.put((x, y, z), S("ladder", facing=facing, waterlogged=False))
-                    return (x, z)
+def ladder(pl, yb, area, up_to, above=None):
+    """A ladder from one floor to the next, the floor above opened for it (where the floor above is)."""
+    m = SH.as_mask(area)
+    upper = SH.inside(SH.as_mask(above)) if above is not None else None
+    for (x, z) in sorted(SH.inside(m)):
+        if upper is not None and (x, z) not in upper:
+            continue
+        c = (x, yb, z)
+        if not free(pl, c):
+            continue
+        for d in DIRS:
+            w = step(c, d)
+            if w in pl.b and B.is_full(pl.b[w][0]) and all((w[0], y, w[2]) in pl.b for y in range(yb, up_to + 1)):
+                facing = DIRS[(DIRS.index(d) + 2) % 4]
+                if not all((x, y, z) not in pl.b or y == up_to for y in range(yb, up_to + 1)):
+                    continue
+                for y in range(yb, up_to + 1):
+                    pl.put((x, y, z), S("ladder", facing=facing, waterlogged=False))
+                return (x, z)
     return None
 
 
@@ -933,7 +1280,7 @@ def furnish(pl, kind, trade=None, beds=2):
         avoid = path_cells(pl, yb, rect)
         if fi + 1 < len(floors):
             nxt = floors[fi + 1][0]
-            spot = ladder(pl, yb, rect, nxt - 1)
+            spot = ladder(pl, yb, rect, nxt - 1, floors[fi + 1][1])
             if spot:
                 avoid.update({(spot[0] + dx, yb, spot[1] + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)})
                 avoid.update({(spot[0] + dx, nxt, spot[1] + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)})
@@ -950,6 +1297,8 @@ def furnish(pl, kind, trade=None, beds=2):
             work_props(pl, cells, avoid, trade)
         if (beds and placed_beds < beds) and (top_floor or len(floors) == 1):
             placed_beds += place_against(pl, cells, avoid, beds - placed_beds, bed_at(pl, "minecraft:" + L["bed"]))
+        if beds and placed_beds < beds and not (top_floor or len(floors) == 1):
+            pass
         place_against(pl, cells, avoid, 1, table(pl))
         place_against(pl, cells, avoid, 1, single(S("chest", facing="north", type="single", waterlogged=False)))
         if ground:
@@ -958,18 +1307,24 @@ def furnish(pl, kind, trade=None, beds=2):
         else:
             place_against(pl, cells, avoid, 2, single(S("bookshelf")))
         place_against(pl, cells, avoid, 1, single(S(f"potted_{pl.rng.choice(['poppy', 'azure_bluet', 'fern', 'red_tulip', 'cornflower'])}")))
-        # light
-        a0, c0, a1, c1 = rect
+        # light: lanterns hung from the ceiling about every five blocks (on the floor, under a roof)
+        m = SH.as_mask(rect)
+        x0, z0, _, _ = SH.bounds(m)
         ceil = (floors[fi + 1][0] - 1) if fi + 1 < len(floors) else None
-        if ceil is not None:
-            pl.light(a0, c0, a1, c1, ceil)
-        else:
-            for x in range(a0 + 2, a1 - 1, 4):
-                for z in range(c0 + 2, c1 - 1, 4):
-                    q = (x, yb, z)
-                    if free(pl, q) and q not in avoid:
-                        pl.put(q, S("lantern", hanging=False, waterlogged=False))
-                        break
+        for (x, z) in sorted(SH.inside(m)):
+            if (x - x0) % 5 != 2 or (z - z0) % 5 != 2:
+                continue
+            if ceil is not None and (x, ceil, z) in pl.b and (x, ceil - 1, z) not in pl.b:
+                pl.put((x, ceil - 1, z), S("lantern", hanging=True, waterlogged=False))
+            elif free(pl, (x, yb, z)) and (x, yb, z) not in avoid:
+                pl.put((x, yb, z), S("lantern", hanging=False, waterlogged=False))
+    # beds the top floor had no room for, on the floors below (from the top down)
+    for yb, rect in reversed(floors):
+        if placed_beds >= beds:
+            break
+        cells = room_cells(pl, yb, rect)
+        avoid = path_cells(pl, yb, rect)
+        placed_beds += place_against(pl, cells, avoid, beds - placed_beds, bed_at(pl, "minecraft:" + L["bed"]))
     return placed_beds
 
 
@@ -1114,6 +1469,226 @@ def design(name, kind, variant, seed):
     return pl, title.strip(), trade, beds
 
 
+# ---- shaped buildings: footprints other than a box
+
+SHAPED = {
+    "hearthwood": [("home", "corner house"), ("town", "leaning tower"), ("town", "pinwheel hall"), ("town", "observatory")],
+    "mossbough": [("home", "burrow cottage"), ("town", "twisting tower"), ("home", "mushroom house")],
+    "rimehold": [("home", "spire house"), ("town", "cross hall"), ("town", "round keep"), ("town", "tower cluster")],
+    "dustfront": [("home", "terrace house"), ("town", "courtyard inn"), ("town", "bathhouse of domes")],
+    "lanterncourt": [("home", "octagon pavilion"), ("town", "twin tower gate"), ("town", "pagoda")],
+}
+
+
+def storey_top(pl, n):
+    """The y the n-th storey's top (its beam) is at, for storeys from y0 = 0."""
+    story = pl.look["bay_h"] + 1
+    return n * story
+
+
+def flare(pl, region, y):
+    """A flared eave: a ring of slabs a block out from a roof's edge, its corners turned up."""
+    L = pl.look
+    sl = cut(L["roof"], "slab")
+    out = SH.dilate(region, 1) - region
+    for c in out:
+        n = sum(1 for d in DIRS if (c[0] + B.VEC[d][0], c[1] + B.VEC[d][1]) in out)
+        corner = n <= 1 or sum(1 for dx in (-1, 0, 1) for dz in (-1, 0, 1) if (c[0] + dx, c[1] + dz) in region) == 1
+        pl.put((c[0], y - 1, c[1]), S(sl, type="top" if corner else "bottom"))
+        if corner:
+            pl.put((c[0], y, c[1]), S(sl, type="bottom"))
+
+
+def shaped(name, kind, title, rng):
+    """One of a style's shaped buildings: (plan, beds)."""
+    L = LOOKS[name]
+    pl = Plan(L, rng)
+    beds = 0
+    if False:
+        pass
+    elif title.endswith("observatory"):
+        drum = SH.circle(5, 5, 4)
+        top = pl.stories([drum, drum, drum], 0)
+        # a ring of trim where the dome sits, the dome of copper, a finial
+        for c in SH.edge(drum):
+            pl.put((c[0], top + 1, c[1]), S("chiseled_stone_bricks"))
+        t = pl.field_roof(drum, top + 2, "dome", 1.2, over=0, material="cut_copper", walls=False)
+        pl.spire(5, 5, t + 1, 4)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif title.endswith("tower cluster"):
+        towers = [(SH.rect(0, 4, 5, 5), 3, 2.5), (SH.rect(4, 0, 6, 6), 5, 3.0), (SH.rect(9, 3, 5, 5), 4, 3.0), (SH.circle(6, 9, 2), 2, 2.0),
+                  (SH.rect(3, 6, 7, 6), 2, 2.0)]
+        floors = max(n for _, n, _ in towers)
+        masks = [SH.union(*[m for m, n, _ in towers if n > f]) for f in range(floors)]
+        top = pl.stories(masks, 0)
+        # each tower's spire at its own height, the lower ones' roofs stopping at the taller ones
+        for m, n, pitch in sorted(towers, key=lambda t: t[1]):
+            taller = SH.union(*[o for o, k, _ in towers if k > n]) if any(k > n for _, k, _ in towers) else set()
+            t = pl.field_roof(m, storey_top(pl, n) + 1, "hip" if len(m) > 20 else "cone", pitch, over=1, under=taller)
+            x0, z0, x1, z1 = SH.bounds(m)
+            if not ({((x0 + x1) // 2, (z0 + z1) // 2)} & taller):
+                pl.spire((x0 + x1) // 2, (z0 + z1) // 2, t + 1, 2)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif title.endswith("pinwheel hall"):
+        centre = SH.rect(4, 4, 7, 7)
+        arms = [SH.rect(4, 0, 4, 4), SH.rect(11, 4, 4, 4), SH.rect(7, 11, 4, 4), SH.rect(0, 7, 4, 4)]
+        plan = SH.union(centre, *arms)
+        top = pl.stories([plan, plan], 0)
+        t = pl.field_roof(plan, top + 1, "hip", 1.0)
+        pl.spire(7, 7, t + 1)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif title.endswith("mushroom house"):
+        stalk = SH.circle(6, 6, 3)
+        top = pl.stories([stalk, stalk], 0)
+        cap = SH.circle(6, 6, 6)
+        pl.field_roof(cap, top + 1, "dome", 0.9, over=0, material="red_mushroom_block", walls=False)
+        # the cap's underside, and its spots
+        for (x, z) in cap:
+            if (x, z) not in stalk:
+                pl.put((x, top + 1, z), S("mushroom_stem"))
+        for p, st in list(pl.b.items()):
+            if st[0] == "minecraft:red_mushroom_block" and rng.random() < 0.12 and (p[0], p[1] + 1, p[2]) not in pl.b:
+                pl.b[p] = S("mushroom_stem")
+        porch(pl)
+        beds = furnish(pl, "home", beds=2)
+    elif title.endswith("round keep"):
+        keep = SH.circle(7, 7, 6)
+        turret = SH.circle(7, 7, 2)
+        top = pl.stories([keep, keep, keep, turret, turret], 0)
+        pl.parapet(keep, storey_top(pl, 3) + 1, crenels=True)
+        t = pl.field_roof(turret, top + 1, "cone", 3.0, over=1)
+        pl.spire(7, 7, t + 1)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif title.endswith("bathhouse of domes"):
+        big, east, west = SH.circle(8, 6, 5), SH.circle(15, 7, 3), SH.circle(1, 7, 3)
+        plan = SH.union(big, east, west)
+        top = pl.stories([plan], 0)
+        for m, k in ((east, 1.2), (west, 1.2), (big, 1.4)):
+            pl.field_roof(m, top + 1, "dome", k, over=0, material="smooth_sandstone", walls=False)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif title.endswith("pagoda"):
+        tiers = [SH.octagon(0, 0, 13, 4), SH.octagon(1, 1, 11, 3), SH.octagon(2, 2, 9, 3), SH.octagon(3, 3, 7, 2)]
+        top = pl.stories(tiers, 0)
+        for f, m in enumerate(tiers[:-1]):
+            yt = storey_top(pl, f + 1)
+            # each tier's own eaves, round the tier above
+            pl.field_roof(m, yt + 1, "hip", 1.0, under=tiers[f + 1], walls=False)
+            flare(pl, SH.dilate(m, 1), yt + 1)
+        t = pl.field_roof(tiers[-1], top + 1, "hip", 1.0)
+        flare(pl, SH.dilate(tiers[-1], 1), top + 1)
+        pl.spire(6, 6, t + 1, 4)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif name == "hearthwood" and kind == "home":
+        main = SH.union(SH.rect(0, 0, 11, 7), SH.rect(0, 0, 5, 12))
+        turret = SH.circle(11, 0, 2)
+        top = pl.stories([main | turret, main | turret, turret], 0)
+        pl.field_roof(main, storey_top(pl, 2) + 1, "hip", 1.0, under=SH.dilate(turret, 0))
+        t = pl.field_roof(turret, top + 1, "cone", 2.0, over=1)
+        pl.spire(11, 0, t + 1)
+        pl.chimney(2, -1, 1, storey_top(pl, 2) + 5)
+        porch(pl)
+        beds = furnish(pl, "home", beds=2)
+    elif name == "hearthwood":
+        ms = [SH.rect(0, 0, 7, 7), SH.rect(1, 0, 7, 7), SH.rect(1, 1, 7, 7), SH.rect(0, 1, 7, 7)]
+        top = pl.stories(ms, 0)
+        t = pl.field_roof(ms[-1], top + 1, "hip", 2.0)
+        x0, z0, x1, z1 = SH.bounds(ms[-1])
+        pl.spire((x0 + x1) // 2, (z0 + z1) // 2, t + 1)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif name == "mossbough" and kind == "home":
+        blob = SH.union(SH.circle(5, 5, 4), SH.circle(10, 6, 3))
+        top = pl.stories([blob], 0)
+        t = pl.field_roof(blob, top + 1, "dome", 1.0, material="mossy_cobblestone")
+        pl.moss(*SH.bounds(blob), top + 1, t, 1)
+        pl.chimney(9, 3, 1, t)
+        porch(pl)
+        beds = furnish(pl, "home", beds=2)
+    elif name == "mossbough":
+        ms = [SH.circle(5, 5, 4), SH.circle(6, 5, 4), SH.circle(6, 6, 3), SH.circle(5, 6, 3), SH.circle(5, 5, 2)]
+        top = pl.stories(ms, 0)
+        t = pl.field_roof(ms[-1], top + 1, "cone", 1.5, over=1)
+        pl.moss(*SH.bounds(ms[-1]), top + 1, t, 1)
+        pl.spire(5, 5, t + 1)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif name == "rimehold" and kind == "home":
+        house = SH.rect(0, 0, 9, 7)
+        turret = SH.circle(8, 7, 2)
+        top = pl.stories([house | turret, house | turret, turret], 0)
+        pl.field_roof(house, storey_top(pl, 2) + 1, "gable", 2.0, axis="z", under=turret)
+        t = pl.field_roof(turret, top + 1, "cone", 3.0, over=1)
+        pl.spire(8, 7, t + 1, 2)
+        pl.chimney(1, -1, 1, storey_top(pl, 2) + 8)
+        porch(pl)
+        beds = furnish(pl, "home", beds=2)
+    elif name == "rimehold":
+        cross = SH.union(SH.rect(0, 5, 17, 7), SH.rect(5, 0, 7, 17))
+        tower = SH.rect(6, 6, 5, 5)
+        top = pl.stories([cross, cross, tower, tower], 0)
+        pl.field_roof(cross, storey_top(pl, 2) + 1, "hip", 2.0, under=tower)
+        t = pl.field_roof(tower, top + 1, "hip", 2.5)
+        pl.spire(8, 8, t + 1)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    elif name == "dustfront" and kind == "home":
+        ms = [SH.rect(0, 0, 13, 11), SH.rect(0, 0, 9, 8), SH.rect(0, 0, 5, 5)]
+        top = pl.stories(ms, 0)
+        for f, m in enumerate(ms):
+            nxt = ms[f + 1] if f + 1 < len(ms) else set()
+            yt = storey_top(pl, f + 1)
+            for c in SH.edge(m):
+                if c not in nxt:
+                    pl.put((c[0], yt + 1, c[1]), S(L["base"]))
+        dome = SH.circle(2, 2, 1)
+        pl.field_roof(dome, top + 2, "dome", 1.4, over=0, material="smooth_sandstone", walls=False)
+        porch(pl)
+        beds = furnish(pl, "home", beds=2)
+    elif name == "dustfront":
+        yard = SH.rect(5, 5, 7, 5)
+        ring = SH.rect(0, 0, 17, 15) - yard
+        top = pl.stories([ring, ring], 0)
+        pl.parapet(ring, top + 1, crenels=True)
+        # the yard: a fountain amid sand and flowers
+        for (x, z) in yard:
+            pl.put((x, 0, z), S("sand") if (x + z) % 3 else S("coarse_dirt"))
+        for x, z in ((8, 7),):
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    if dx or dz:
+                        pl.put((x + dx, 1, z + dz), S(cut(L["base_cut"], "wall")))
+            pl.put((x, 0, z), S("water", level=0))
+        porch(pl)
+        beds = furnish(pl, "home", beds=4)
+    elif name == "lanterncourt" and kind == "home":
+        octa = SH.octagon(0, 0, 11, 3)
+        top = pl.stories([octa], 0)
+        region = SH.dilate(octa, 1)
+        pl.field_roof(octa, top + 1, "hip", 1.0)
+        flare(pl, region, top + 1)
+        porch(pl)
+        beds = furnish(pl, "home", beds=2)
+    else:
+        t1, t2 = SH.rect(0, 0, 5, 5), SH.rect(10, 0, 5, 5)
+        bridge = SH.rect(4, 1, 7, 3)
+        towers = t1 | t2
+        top = pl.stories([towers, towers, towers | bridge, towers | bridge, towers], 0)
+        pl.field_roof(bridge, storey_top(pl, 4) + 1, "hip", 1.0, under=SH.dilate(towers, 0))
+        for t in (t1, t2):
+            pl.field_roof(t, top + 1, "hip", 1.0)
+            flare(pl, SH.dilate(t, 1), top + 1)
+        porch(pl)
+        furnish(pl, "town", beds=0)
+    pl.finish()
+    return pl, beds
+
+
 def stalls(pl, rect):
     """Market stalls under an open hall, from the kit's stalls (or tables)."""
     props = [p for p in P.load("props")["props"] if "stall" in p["tags"] or "flowers" in p["tags"]]
@@ -1160,8 +1735,22 @@ def all_designs(only=None):
             continue
         for kind, n in COUNTS.items():
             for v in range(n):
-                seed = hash((name, kind, v)) & 0xFFFF if False else sum(map(ord, name + kind)) * 31 + v
+                seed = sum(map(ord, name + kind)) * 31 + v
                 yield name, kind, v, seed
+        for i, (kind, _) in enumerate(SHAPED[name]):
+            # (numbered after the box-shaped ones of their kind)
+            yield name, kind, COUNTS[kind] + sum(1 for k, _ in SHAPED[name][:i] if k == kind), sum(map(ord, name + kind)) * 37 + i
+
+
+def make(name, kind, v, seed):
+    """Any of the buildings: (plan, title, trade, beds)."""
+    if v >= COUNTS[kind]:
+        i = v - COUNTS[kind]
+        entries = [t for k, t in SHAPED[name] if k == kind]
+        title = LOOKS[name]["title"] + " " + entries[i]
+        pl, beds = shaped(name, kind, title, random.Random(seed))
+        return pl, title, None, beds
+    return design(name, kind, v, seed)
 
 
 def to_build(pl):
@@ -1182,7 +1771,7 @@ def main(args):
     import nbt
     out = os.path.join(HERE, "..", "..", "src", "main", "resources")
     for name, kind, v, seed in all_designs(args or None):
-        pl, title, trade, beds = design(name, kind, v, seed)
+        pl, title, trade, beds = make(name, kind, v, seed)
         build, door = to_build(pl)
         L = LOOKS[name]
         style = L["style"]
@@ -1208,5 +1797,5 @@ def preview(out, args):
     import render
     os.makedirs(out, exist_ok=True)
     for name, kind, v, seed in all_designs(args or None):
-        pl, title, trade, beds = design(name, kind, v, seed)
+        pl, title, trade, beds = make(name, kind, v, seed)
         render.render(pl.b, os.path.join(out, f"{name}_{kind}_{v + 1}.png"), scale=6, title=f"{title} ({beds} beds)")
