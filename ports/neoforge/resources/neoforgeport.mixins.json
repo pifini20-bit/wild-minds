@@ -26,6 +26,7 @@
   ],
   "client": [
     "BlockColorsMixin",
+    "FluidStateModelSetMixin",
     "ParticleResourcesMixin"
   ],
   "injectors": {

@@ -63,6 +63,12 @@ public class TinkersClientTest implements FabricClientGameTest {
                var block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("tconstruct", BLOCKS.get(i)));
                level.setBlock(origin.offset(-BLOCKS.size() + 1 + i * 2, 0, 5), block.defaultBlockState(), 3);
             }
+            // a pool of molten iron (Tinkers' fluid models) in front of the row
+            var molten = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("tconstruct", "molten_iron_fluid"));
+            for (int x = -1; x <= 1; x++) {
+               level.setBlock(origin.offset(x, -1, 3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+               level.setBlock(origin.offset(x, 0, 3), molten.defaultBlockState(), 3);
+            }
             p.getInventory().clearContent();
             for (int i = 0; i < ITEMS.size(); i++) {
                var item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tconstruct", ITEMS.get(i)));
