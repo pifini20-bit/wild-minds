@@ -155,6 +155,24 @@ public class TinkersClientTest implements FabricClientGameTest {
          if (!commanded.contains("Book")) throw new AssertionError("/mantle book open opens Puny Smelting (screen " + commanded + ")");
          context.takeScreenshot("wildminds-tinkers-book-command");
          context.runOnClient(mc -> mc.gui.setScreen(null));
+         // with JEI (-PwithJei): Tinkers' recipes in JEI, those of the melter
+         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jei")) {
+            context.waitTicks(5);
+            boolean shown = context.computeOnClient(mc -> {
+               try {
+                  return (Boolean) Class.forName("com.wildminds.test.tconstruct.TinkersChecks").getMethod("showJeiRecipes", ItemStack.class)
+                     .invoke(null, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tconstruct", "seared_melter"))));
+               } catch (ReflectiveOperationException e) {
+                  throw new RuntimeException(e);
+               }
+            });
+            if (!shown) throw new AssertionError("JEI's runtime reached Tinkers' plugin");
+            context.waitTicks(20);
+            String screen = context.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName());
+            if (!screen.contains("jei")) throw new AssertionError("JEI shows the melter's recipes (screen " + screen + ")");
+            context.takeScreenshot("wildminds-tinkers-jei-melting");
+            context.runOnClient(mc -> mc.gui.setScreen(null));
+         }
       }
    }
 }

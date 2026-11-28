@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Either;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotRichTooltipCallback;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.wildminds.port.neoforged.compat.jei.JeiFluids;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -34,7 +34,7 @@ public interface FluidTooltipCallback extends IRecipeSlotRichTooltipCallback {
           && component.getContents() instanceof TranslatableContents translatable
           && AMOUNT_KEY.equals(translatable.getKey())) {
         lines.remove(i);
-        FluidStack fluid = recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+        FluidStack fluid = recipeSlotView.getDisplayedIngredient(JeiFluids.FLUID).map(JeiFluids::toNeo).orElse(FluidStack.EMPTY);
         List<Component> replacement = new ArrayList<>();
         onFluidTooltip(fluid, recipeSlotView, replacement);
         for (int j = 0; j < replacement.size(); j++) {
@@ -43,7 +43,7 @@ public interface FluidTooltipCallback extends IRecipeSlotRichTooltipCallback {
         return;
       }
     }
-    FluidStack fluid = recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
+    FluidStack fluid = recipeSlotView.getDisplayedIngredient(JeiFluids.FLUID).map(JeiFluids::toNeo).orElse(FluidStack.EMPTY);
     List<Component> appended = new ArrayList<>();
     onFluidTooltip(fluid, recipeSlotView, appended);
     for (Component component : appended) {

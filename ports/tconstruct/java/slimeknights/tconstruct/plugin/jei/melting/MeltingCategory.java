@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.melting;
 
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.wildminds.port.neoforged.compat.jei.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
@@ -96,7 +96,7 @@ public class MeltingCategory extends AbstractMeltingCategory {
     } else {
       tooltip = MeltingFluidCallback.INSTANCE;
     }
-    builder.addSlot(RecipeIngredientRole.OUTPUT, 96, 4).addRichTooltipCallback(tooltip).setFluidRenderer(FluidValues.METAL_BLOCK, false, 32, 32).setOverlay(tankOverlay, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
+    builder.addSlot(RecipeIngredientRole.OUTPUT, 96, 4).addRichTooltipCallback(tooltip).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(FluidValues.METAL_BLOCK), false, 32, 32).setOverlay(tankOverlay, 0, 0).addIngredient(JeiFluids.FLUID, JeiFluids.of(recipe.getOutput()));
     // show fuels that are valid for this recipe
     int fuelHeight = 32;
     // solid fuel
@@ -105,7 +105,7 @@ public class MeltingCategory extends AbstractMeltingCategory {
       builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 2, 22).addRichTooltipCallback(ITEM_FUEL_TOOLTIP).addItemStacks(MeltingFuelHandler.SOLID_FUELS.get());
     }
     // liquid fuel
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(1, false, 12, fuelHeight).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(1), false, 12, fuelHeight).addIngredients(JeiFluids.FLUID, JeiFluids.of(MeltingFuelHandler.getUsableFuels(recipe.getTemperature())));
   }
 
 

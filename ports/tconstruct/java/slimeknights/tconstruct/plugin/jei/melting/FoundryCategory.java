@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.plugin.jei.melting;
 
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.wildminds.port.neoforged.compat.jei.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -48,7 +48,7 @@ public class FoundryCategory extends AbstractMeltingCategory {
     // output fluid
     AlloyRecipeCategory.drawVariableFluids(builder, RecipeIngredientRole.OUTPUT, 96, 4, 32, 32, recipe.getOutputWithByproducts(), FluidValues.METAL_BLOCK, Function.identity(), list -> MeltingFluidCallback.INSTANCE);
     // fuel
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(1, false, 12, 32).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 4, 4).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(1), false, 12, 32).addIngredients(JeiFluids.FLUID, JeiFluids.of(MeltingFuelHandler.getUsableFuels(recipe.getTemperature())));
   }
 
   public IDrawable getIcon() {

@@ -329,6 +329,9 @@ public class TConstructJEIPlugin implements IModPlugin {
     registration.addRecipeCatalyst(new ItemStack(TinkerSmeltery.foundryController), TConstructJEIConstants.FOUNDRY);
   }
 
+  /** Wild Minds: JEI's runtime, once available (the client test shows recipes through it). */
+  public static mezz.jei.api.runtime.IJeiRuntime runtime;
+
   /**
    * myrlin.2: official JEIPlugin#onRuntimeAvailable ingredient hiding, which the port had not carried over. Removes the
    * modifier crystal and the creative slot item in every variant (shown through the modifier and slot ingredients), the
@@ -337,6 +340,7 @@ public class TConstructJEIPlugin implements IModPlugin {
    */
   @Override
   public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime jeiRuntime) {
+    runtime = jeiRuntime;
     try {
       mezz.jei.api.runtime.IIngredientManager manager = jeiRuntime.getIngredientManager();
       List<ItemStack> removeItems = new java.util.ArrayList<>();
@@ -350,7 +354,7 @@ public class TConstructJEIPlugin implements IModPlugin {
       for (net.minecraft.world.level.material.Fluid fluid : slimeknights.tconstruct.library.client.recipe.RecipeViewerHiding.hiddenFluids()) {
         removeFluids.add(new com.wildminds.port.neoforged.neoforge.fluids.FluidStack(fluid, com.wildminds.port.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME));
       }
-      manager.removeIngredientsAtRuntime(mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK, removeFluids);
+      manager.removeIngredientsAtRuntime(com.wildminds.port.neoforged.compat.jei.JeiFluids.FLUID, com.wildminds.port.neoforged.compat.jei.JeiFluids.of(removeFluids));
     } catch (RuntimeException exception) {
       // hiding is cosmetic; never break JEI's runtime over it
       TConstruct.LOG.warn("Could not hide compat ingredients in JEI", exception);

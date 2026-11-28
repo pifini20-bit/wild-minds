@@ -115,6 +115,10 @@ public final class ClientBootstrap implements ClientModInitializer {
         PayloadRegistrar.CLIENT_HANDLERS.forEach(ClientBootstrap::registerHandler);
         PayloadRegistrar.CLIENT_HANDLERS.clear();
         PayloadRegistrar.clientRegistration = ClientBootstrap::registerHandler;
+        // NeoForge's recipe sync: the synced recipes, as RecipesReceivedEvent
+        ClientPlayNetworking.registerGlobalReceiver(com.wildminds.port.neoforged.neoforge.network.payload.RecipeContentPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> NeoForge.EVENT_BUS.post(new com.wildminds.port.neoforged.neoforge.client.event.RecipesReceivedEvent(
+                        payload.recipeTypes(), net.minecraft.world.item.crafting.RecipeMap.create(payload.recipes())))));
 
         bridgeClientEvents();
         // NeoForge runs client setup once Minecraft is constructed (fonts, game renderer and so on exist)

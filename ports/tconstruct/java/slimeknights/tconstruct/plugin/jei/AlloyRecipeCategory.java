@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.plugin.jei;
 
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.wildminds.port.neoforged.compat.jei.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated.StartDirection;
@@ -132,12 +132,12 @@ public class AlloyRecipeCategory implements IRecipeCategory<AlloyRecipe> {
       for (int i = 0; i < max; i++) {
         int fluidX = x + i * w;
         T ingredient = fluids.get(i);
-        builder.addSlot(role, fluidX, y).addRichTooltipCallback(tooltip.apply(ingredient)).setFluidRenderer(maxAmount, false, w, height).addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient));
+        builder.addSlot(role, fluidX, y).addRichTooltipCallback(tooltip.apply(ingredient)).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(maxAmount), false, w, height).addIngredients(JeiFluids.FLUID, JeiFluids.of(mapper.apply(ingredient)));
       }
       // for the last, the width is the full remaining width
       int fluidX = x + max * w;
       T ingredient = fluids.get(max);
-      builder.addSlot(role, fluidX, y).addRichTooltipCallback(tooltip.apply(ingredient)).setFluidRenderer(maxAmount, false, totalWidth - (w * max), height).addIngredients(NeoForgeTypes.FLUID_STACK, mapper.apply(ingredient));
+      builder.addSlot(role, fluidX, y).addRichTooltipCallback(tooltip.apply(ingredient)).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(maxAmount), false, totalWidth - (w * max), height).addIngredients(JeiFluids.FLUID, JeiFluids.of(mapper.apply(ingredient)));
     }
     return maxAmount;
   }
@@ -147,9 +147,9 @@ public class AlloyRecipeCategory implements IRecipeCategory<AlloyRecipe> {
     // inputs
     int maxAmount = drawVariableFluids(builder, RecipeIngredientRole.INPUT, 19, 11, 48, 32, recipe.getInputs(), recipe.getOutput().getAmount(), ingredient -> ingredient.fluid().getFluids(), ingredient -> ingredient.catalyst() ? CATALYST_TOOLTIP : FluidTooltipCallback.UNITS);
     // output
-    builder.addSlot(RecipeIngredientRole.OUTPUT, 137, 11).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(maxAmount, false, 16, 32).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
+    builder.addSlot(RecipeIngredientRole.OUTPUT, 137, 11).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(maxAmount), false, 16, 32).addIngredient(JeiFluids.FLUID, JeiFluids.of(recipe.getOutput()));
     // fuel
-    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 94, 43).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(1, false, 16, 16).setOverlay(tank, 0, 0).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(recipe.getTemperature()));
+    builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 94, 43).addRichTooltipCallback(FUEL_TOOLTIP).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(1), false, 16, 16).setOverlay(tank, 0, 0).addIngredients(JeiFluids.FLUID, JeiFluids.of(MeltingFuelHandler.getUsableFuels(recipe.getTemperature())));
   }
 
   @Override

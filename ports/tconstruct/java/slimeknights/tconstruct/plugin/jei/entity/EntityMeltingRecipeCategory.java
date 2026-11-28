@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.entity;
 
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.wildminds.port.neoforged.compat.jei.JeiFluids;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -95,9 +95,9 @@ public class EntityMeltingRecipeCategory implements IRecipeCategory<EntityMeltin
     builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStacks(input.getEggs());
     // output
     // object is cheap, no need to cache
-    builder.addSlot(RecipeIngredientRole.OUTPUT, 115, 11).setFluidRenderer(FluidValues.INGOT * 2, false, 16, 32).addRichTooltipCallback(new FluidTooltip(recipe.getDamage())).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutput());
+    builder.addSlot(RecipeIngredientRole.OUTPUT, 115, 11).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(FluidValues.INGOT * 2), false, 16, 32).addRichTooltipCallback(new FluidTooltip(recipe.getDamage())).addIngredient(JeiFluids.FLUID, JeiFluids.of(recipe.getOutput()));
     // show fuels that are valid for this recipe
-    builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 75, 43).setFluidRenderer(1, false, 16, 16).setOverlay(tank, 0, 0).addRichTooltipCallback(FluidTooltipCallback.NO_AMOUNT).addIngredients(NeoForgeTypes.FLUID_STACK, MeltingFuelHandler.getUsableFuels(1));
+    builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 75, 43).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(1), false, 16, 16).setOverlay(tank, 0, 0).addRichTooltipCallback(FluidTooltipCallback.NO_AMOUNT).addIngredients(JeiFluids.FLUID, JeiFluids.of(MeltingFuelHandler.getUsableFuels(1)));
   }
 
   @Override

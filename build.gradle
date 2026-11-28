@@ -34,8 +34,13 @@ sourceSets {
 		resources.srcDir 'ports/tconstruct/generated'
 		resources.srcDir 'ports/tconstruct/generated-client'
 		// recipe viewer, Jade, JSON Things, Crafting Tweaks and Apotheosis plugins: later
-		java.exclude 'slimeknights/tconstruct/plugin/**'
-		java.exclude 'slimeknights/mantle/plugin/**'
+		// Tinkers' plugins for other mods: JEI's is ported (JEI has a Fabric 26.2 build); the rest are for mods that
+		// have none (Apotheosis, Crafting Tweaks, JSON Things) or not ported yet (Jade, REI)
+		java.exclude 'slimeknights/tconstruct/plugin/apotheosis/**'
+		java.exclude 'slimeknights/tconstruct/plugin/craftingtweaks/**'
+		java.exclude 'slimeknights/tconstruct/plugin/jade/**'
+		java.exclude 'slimeknights/tconstruct/plugin/jsonthings/**'
+		java.exclude 'slimeknights/tconstruct/plugin/rei/**'
 		// data generation (NeoForge datagen) isn't ported: the mods ship the data it generated
 		java.exclude 'slimeknights/mantle/datagen/*Provider.java'
 		java.exclude 'slimeknights/tconstruct/common/data/**/*Provider.java'
@@ -85,6 +90,8 @@ sourceSets {
 		// the ported NeoForge mods load before Wild Minds' own initializer (its jobs name their items)
 		modJson.entrypoints.main = ['com.wildminds.port.neoforged.Bootstrap'] + modJson.entrypoints.main
 		modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']
+		// Tinkers' and Mantle's JEI plugins (JEI on Fabric finds plugins through this entrypoint; @JeiPlugin is NeoForge's)
+		modJson.entrypoints.jei_mod_plugin = ['slimeknights.mantle.plugin.jei.JEIPlugin', 'slimeknights.tconstruct.plugin.jei.TConstructJEIPlugin']
 		modJsonDir.mkdirs()
 		new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
 		// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
@@ -114,7 +121,24 @@ fabricApi {
 	}
 }
 
+repositories {
+	// JEI (MIT), for Tinkers' and Mantle's JEI plugins: compiled against its API, not bundled
+	maven {
+		url = "https://maven.blamejared.com"
+		content {
+			includeGroup "mezz.jei"
+			includeGroupByRegex 'net\\.mezzdev.*'
+		}
+	}
+}
+
 dependencies {
+	compileOnly "mezz.jei:jei-26.2-common-api:${project.jei_version}"
+	compileOnly "mezz.jei:jei-26.2-fabric-api:${project.jei_version}"
+	// in the client test with -PwithJei
+	if (project.hasProperty("withJei")) {
+		runtimeOnly "mezz.jei:jei-26.2-fabric:${project.jei_version}"
+	}
 	compileOnly "com.google.code.findbugs:jsr305:3.0.2"
 	// The Forge shim's event bus resolves lambda listeners' event types as Forge does (typetools, Apache-2.0, bundled)
 	implementation "net.jodah:typetools:0.6.3"

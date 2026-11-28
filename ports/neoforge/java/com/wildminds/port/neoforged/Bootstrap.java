@@ -133,6 +133,18 @@ public final class Bootstrap implements ModInitializer {
         LOGGER.info("Loaded the ported NeoForge mods ({}) in {} ms", ModLoader.mods().size(), (System.nanoTime() - start) / 1_000_000);
     }
 
+    /** {@code OnDatapackSyncEvent} for one player (joining) or all, then the recipe types it asked for to each of them. */
+    private static void syncData(net.minecraft.server.players.PlayerList players, @org.jetbrains.annotations.Nullable ServerPlayer player) {
+        OnDatapackSyncEvent event = NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(players, player));
+        var recipes = players.getServer().getRecipeManager().recipeMap();
+        event.getRelevantPlayers().forEach(target -> {
+            if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(target, com.wildminds.port.neoforged.neoforge.network.payload.RecipeContentPayload.TYPE)) {
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(target,
+                        com.wildminds.port.neoforged.neoforge.network.payload.RecipeContentPayload.create(event.getRecipeTypesToSend(), recipes));
+            }
+        });
+    }
+
     /** Fabric events with a NeoForge counterpart, forwarded to NeoForge's game bus. */
     private static void bridgeServerEvents() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(dispatcher, selection, context)));
@@ -146,9 +158,14 @@ public final class Bootstrap implements ModInitializer {
             NeoForge.EVENT_BUS.post(new ServerStoppedEvent(server));
             ConfigTracker.INSTANCE.unloadConfigs(ModConfig.Type.SERVER);
         });
-        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(player.level().getServer().getPlayerList(), joined ? player : null)));
+        // NeoForge's data sync: the event, then the recipes of the types mods asked for (RecipeContentPayload)
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(
+                com.wildminds.port.neoforged.neoforge.network.payload.RecipeContentPayload.TYPE, com.wildminds.port.neoforged.neoforge.network.payload.RecipeContentPayload.STREAM_CODEC);
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
+            if (joined) syncData(player.level().getServer().getPlayerList(), player);
+        });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
-            if (success) NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(server.getPlayerList(), null));
+            if (success) syncData(server.getPlayerList(), null);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(handler.player)));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(handler.player)));

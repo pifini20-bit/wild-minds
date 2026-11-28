@@ -4,7 +4,7 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.wildminds.port.neoforged.compat.jei.JeiFluids;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -113,13 +113,13 @@ public abstract class AbstractCastingCategory implements IRecipeCategory<IDispla
     // tank fluids
     int capacity = FluidValues.METAL_BLOCK;
     List<FluidStack> inputs = recipe.getFluids();
-    IRecipeSlotBuilder tank = builder.addSlot(RecipeIngredientRole.INPUT, 3, 3).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(capacity, false, 32, 32).setOverlay(tankOverlay, 0, 0).addIngredients(NeoForgeTypes.FLUID_STACK, inputs);
+    IRecipeSlotBuilder tank = builder.addSlot(RecipeIngredientRole.INPUT, 3, 3).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(capacity), false, 32, 32).setOverlay(tankOverlay, 0, 0).addIngredients(JeiFluids.FLUID, JeiFluids.of(inputs));
     // pouring fluid
     int h = 11;
     if (!recipe.hasCast()) {
       h += 16;
     }
-    IRecipeSlotBuilder faucet = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 43, 8).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(1, false, 6, h).addIngredients(NeoForgeTypes.FLUID_STACK, inputs);
+    IRecipeSlotBuilder faucet = builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 43, 8).addRichTooltipCallback(FluidTooltipCallback.UNITS).setFluidRenderer(com.wildminds.port.neoforged.compat.jei.JeiFluids.capacity(1), false, 6, h).addIngredients(JeiFluids.FLUID, JeiFluids.of(inputs));
     builder.createFocusLink(tank, faucet);
   }
 
