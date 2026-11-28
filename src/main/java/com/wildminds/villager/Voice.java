@@ -1,8 +1,8 @@
 package com.wildminds.villager;
 
 import com.wildminds.Config;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
 import com.wildminds.net.Net;
 import com.wildminds.net.Speech;
 import java.util.ArrayList;

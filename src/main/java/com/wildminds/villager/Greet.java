@@ -2,7 +2,7 @@ package com.wildminds.villager;
 
 import com.google.common.collect.ImmutableMap;
 import com.wildminds.Config;
-import com.wildminds.fauna.Representation;
+import com.wildminds.liveengine.Representation;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;

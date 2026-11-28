@@ -1,8 +1,8 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.UUID;
 
-/** Stable draws from a creature's own id (Dragons Library's fauna.core.Seeds): the same creature, the same draws, always. */
+/** Stable draws from a creature's own id (the Live Engine's Seeds): the same creature, the same draws, always. */
 public final class Seeds {
    private Seeds() {
    }

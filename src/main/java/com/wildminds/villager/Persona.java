@@ -1,9 +1,9 @@
 package com.wildminds.villager;
 
 import com.wildminds.Config;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
+import com.wildminds.liveengine.Trait;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

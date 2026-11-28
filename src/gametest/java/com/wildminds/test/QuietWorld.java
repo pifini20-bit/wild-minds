@@ -15,7 +15,9 @@ import net.minecraft.world.level.gamerules.GameRules;
  * vote for one for its homeless; only the bells the growth tests name vote of their own accord. Nor border posts it did
  * not ask for: only the settlements the territory tests name set them. And the growing villages build from the test
  * builds of the library only (the mod's own styles' buildings are tested on their own, by the style tests). Nor roads
- * between arenas, nor camps and ruins about them: only the settlements the realm tests name have those.
+ * between arenas, nor camps and ruins about them: only the settlements the realm tests name have those. Nor a storm, a
+ * raid or a falling star it did not ask for: the world's mind (the World Engine) begins no event of its own accord;
+ * the world tests begin theirs, each with a mind of its own.
  */
 public final class QuietWorld implements ModInitializer {
    @Override
@@ -26,6 +28,7 @@ public final class QuietWorld implements ModInitializer {
       com.wildminds.village.Library.ONLY = name -> name.startsWith("test_");
       com.wildminds.village.Routes.ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
       com.wildminds.village.Wilds.ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
+      com.wildminds.world.WorldMinds.QUIET = true;
       ServerLifecycleEvents.SERVER_STARTED.register(server -> {
          server.overworld().getGameRules().set(GameRules.SPAWN_MOBS, false, server);
          // (the test world is kept from one run to the next: what was being built in it last time is forgotten)
@@ -34,6 +37,7 @@ public final class QuietWorld implements ModInitializer {
          com.wildminds.village.Realm.forgetAll(server.overworld());
          com.wildminds.village.Routes.forgetAll(server.overworld());
          com.wildminds.village.Wilds.forgetAll(server.overworld());
+         com.wildminds.world.WorldMinds.forget(server.overworld());
       });
    }
 }

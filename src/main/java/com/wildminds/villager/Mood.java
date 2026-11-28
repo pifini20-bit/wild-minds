@@ -1,8 +1,8 @@
 package com.wildminds.villager;
 
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
+import com.wildminds.liveengine.Trait;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;

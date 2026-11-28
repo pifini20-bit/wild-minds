@@ -1,9 +1,9 @@
 package com.wildminds.animal;
 
 import com.wildminds.Config;
-import com.wildminds.fauna.Behavior;
-import com.wildminds.fauna.Drives;
-import com.wildminds.fauna.FaunaMind;
+import com.wildminds.liveengine.Behavior;
+import com.wildminds.liveengine.Drives;
+import com.wildminds.liveengine.FaunaMind;
 import com.wildminds.mixin.MobAccessor;
 import com.wildminds.mixin.PanicGoalAccessor;
 import java.util.ArrayList;

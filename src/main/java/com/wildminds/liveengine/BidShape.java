@@ -1,9 +1,9 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import net.minecraft.util.Mth;
 
 /**
- * How a need becomes a bid (Dragons Library's fauna.drive.BidShape): a sigmoid of the need against a threshold, so a need
+ * How a need becomes a bid (the Live Engine's BidShape): a sigmoid of the need against a threshold, so a need
  * well under its threshold bids next to nothing and one over it bids near its ceiling (0.7 for ordinary wants, 1 for an
  * emergency). A creature's temper moves the threshold: the keen bid early, the reluctant late.
  */

@@ -426,6 +426,62 @@ public final class Wilds {
       return String.join(" ", said);
    }
 
+   // ---- the World Engine's raids
+
+   /** The camp of {@code s}, if it has one not yet cleared. */
+   public static @Nullable Feature camp(ServerLevel level, Realm.Settlement s) {
+      for (Feature f : features(level)) {
+         if (f.settlement().equals(s.id()) && Library.CAMP.equals(f.kind()) && !f.cleared()) {
+            return f;
+         }
+      }
+
+      return null;
+   }
+
+   /** The camp whose middle is {@code centre}, if not yet cleared. */
+   public static @Nullable Feature campAt(ServerLevel level, BlockPos centre) {
+      for (Feature f : features(level)) {
+         if (Library.CAMP.equals(f.kind()) && !f.cleared() && f.centre().equals(centre)) {
+            return f;
+         }
+      }
+
+      return null;
+   }
+
+   /**
+    * The camp's bandits, alive and here, to march on its settlement (a raid): those gathered about its fire, or, if none
+    * have gathered yet, gathered now. None in a peaceful world, or where the camp is not loaded.
+    */
+   public static List<Mob> raiders(ServerLevel level, Feature camp) {
+      if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || !level.isPositionEntityTicking(camp.centre())) {
+         return List.of();
+      }
+
+      List<Feature> all = new ArrayList<>(features(level));
+      int i = all.indexOf(camp);
+      if (i < 0) {
+         return List.of();
+      }
+
+      Feature f = all.get(i);
+      if (f.guards().isEmpty()) {
+         f = f.with(false, gather(level, f));
+         all.set(i, f);
+         save(level, all);
+      }
+
+      List<Mob> out = new ArrayList<>();
+      for (UUID id : f.guards()) {
+         if (level.getEntity(id) instanceof Mob m && m.isAlive()) {
+            out.add(m);
+         }
+      }
+
+      return out;
+   }
+
    /** Tests: every landmark, camp and ruin of the world forgotten (not unbuilt). */
    public static void forgetAll(ServerLevel level) {
       save(level, List.of());

@@ -1,4 +1,4 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The drives of a wild creature (Dragons Library's fauna.drive, without those of a tamed one: begging, bringing,
+ * The drives of a wild creature (the Live Engine's drives, without those of a tamed one: begging, bringing,
  * bucking, commands, friendship with an owner, perching on one, rescue), with the scoring each uses:
  * <ul>
  * <li>threat: fear of what it knows, near (an emergency bid; the timid feel it sooner, the hurt sooner still);</li>

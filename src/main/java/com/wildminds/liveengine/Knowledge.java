@@ -1,4 +1,4 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What a creature knows (Dragons Library's fauna.know.Knowledge, its perception and memory, without what a tamed one
+ * What a creature knows (the Live Engine's Knowledge, its perception and memory, without what a tamed one
  * keeps of its owner): a Representation of each creature it has seen, updated four times a second from what it can see
  * (in its sight range, in line of sight, or very near); the stimuli that move its feelings (being hurt, a stranger
  * rushing at it, a monster near, seeing its kin hurt and by whom); and places: where it was hurt (danger, for five

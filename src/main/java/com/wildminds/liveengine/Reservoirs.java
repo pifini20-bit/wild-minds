@@ -1,9 +1,9 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import net.minecraft.util.Mth;
 
 /**
- * A creature's slow needs, each from 0 to 1 (Dragons Library's fauna.reservoir.Reservoirs, and the play and curiosity
+ * A creature's slow needs, each from 0 to 1 (the Live Engine's Reservoirs, and the play and curiosity
  * stores its play and sniff drives keep): fatigue builds while it is up and about (faster when it exerts itself) and is
  * slept off; loneliness (company) builds away from its kin and falls among them; the urge to play and curiosity build
  * slowly and are spent by playing and by looking into things; hunger and thirst (for those that graze and drink) build

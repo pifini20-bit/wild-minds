@@ -680,7 +680,8 @@ public final class Land {
       return com.wildminds.job.Products.article(size) + " " + size;
    }
 
-   static String direction(BlockPos from, BlockPos to) {
+   /** Which way {@code to} lies from {@code from}, by the compass ("north", "south-east" said as "southeast"). */
+   public static String direction(BlockPos from, BlockPos to) {
       double dx = to.getX() - from.getX();
       double dz = to.getZ() - from.getZ();
       if (Math.abs(dx) > Math.abs(dz) * 2) {

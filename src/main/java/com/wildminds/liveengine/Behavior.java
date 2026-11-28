@@ -1,7 +1,7 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 /**
- * What a creature does while a drive holds it (Dragons Library's fauna.behavior.Behavior): begun when the drive takes
+ * What a creature does while a drive holds it (the Live Engine's Behavior): begun when the drive takes
  * hold, ticked each tick, ended when another takes over. Each kind of creature gives its own for each drive.
  */
 public interface Behavior<B> {

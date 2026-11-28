@@ -8,7 +8,34 @@ A standalone Fabric mod (Minecraft 26.2, Fabric API, Java 25) that gives vanilla
 
 Install it on your client (single player) or on both the server and the clients. A server can also run it alone: the behaviour all works, but its players won't see bubbles or status tags unless they have the mod too.
 
-The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
+The animal behaviour runs on the **Live Engine**, the creature engine of your Dragons Library (`dragonslibrary` 1.3, its `fauna` package), renamed in 2.8 and kept in `com.wildminds.liveengine`. Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The engine's arbiter decides which drive wins. Its taming code is not included.
+
+The **World Engine** (2.8, `com.wildminds.worldengine`) is a modified copy of the Live Engine that gives the world itself a mind, in charge of the events that happen in it (see below).
+
+## The World Engine: a world with a mind of its own (2.8)
+
+The world now thinks the way the animals do. It has a temper, it knows the players in it, its needs build up, and its drives bid against each other. Its drives are events, and the strongest one happens.
+
+**Its temper** is drawn from the world's seed, so the same world always has the same temper. It has six sides. *Wrath* makes dangers and storms come sooner and harder. *Mercy* makes it kind to players having a hard time. *Restlessness* makes everything happen more often. *Whimsy* brings more wonders. *Order* lets the realm run its own life, so caravans set out more often. *Caprice* makes it unpredictable. `/wildminds world` shows it, and `world.temper` can set any side instead (from 0 to 1).
+
+**What it knows.** It keeps track of each player as a creature keeps track of those around it. It knows where they are (in which settlement, out in the wild, underground or under the open sky) and what's near them (a settlement's bell, a bandit camp not yet cleared, a finished road). It knows how they've been faring: getting hurt, and much more so dying, is *hardship*, and it fades over the minutes after. It also knows how long since anything last happened to them, so it favours those who've been left alone longest. A newcomer gets a grace of up to ten minutes before any danger comes their way. By its mercy, the world also spares someone having a hard time (or badly hurt) its dangers.
+
+**Its pressures** build up, and its events spend them. *Tension* builds through quiet while anyone is about, and danger spends it. *The sky's pressure* builds in fair weather and falls while it rains. *Wonder* builds slowly. *Bounty* builds from the hardship of the players in the world. *Trade* builds while a road lies near someone. *Stillness* builds while nothing at all happens, and it makes every event more likely: a world that has been quiet a long time wants something to happen. An event spends its pressure as it begins.
+
+**One thing at a time.** Each second the world's drives bid, and its arbiter (the Live Engine's, modified) hands the world to the strongest. An event that has begun runs its course: a creature changes its mind mid-stride, a world doesn't. Then that event rests for a few minutes, and for a minute after any event the world stays quiet. If an event can't happen where its player is (no ground for a star to land on, no crops to grow), it lets go at once and the world turns to something else.
+
+**Its events:**
+
+- **Storms.** In fair weather the sky's pressure builds until it breaks: rain, or thunder in a wrathful world, for a few minutes. The game's weather carries the storm on from there, and a thunderstorm opens with a harmless stroke of lightning in the distance. It doesn't happen if the weather game rule is off.
+- **Raids.** Tension builds until a bandit camp's bandits (2.7) march on their settlement while you're there. You're told "Bandits from the camp to the east are marching on Oakhollow!", a raid horn sounds, and its people cry out. The bandits fight whoever they find. Kill them all and the camp is cleared, as before. Raids never happen on Peaceful.
+- **Migrations.** By day, out in the wild, a herd of the land's animals comes into sight and passes by: wild horses on the plains, llamas in the hills and savannas, a wolf pack in the forests and taiga, rabbits in the desert and the snow. Their minds are the Live Engine's, so they keep together as a herd as they go. When they've gone, any still out of everyone's sight have passed on, and any still in sight stay.
+- **Falling stars.** By night, under the open sky, "A light streaks across the night sky..." and a star falls to earth some way off, in untouched ground outside any settlement ("...and falls to earth, to the north-east!"). It leaves a smoking crater lined with blackstone and magma, with star-iron (a block of raw iron) at its heart and, now and then, gold, an amethyst cluster or ancient debris. Turn the craters off with `world.craters` and the iron just lies on the ground.
+- **Harvests.** Bounty builds when the players in the world have been having a hard time. The one who's had the hardest time is sent a boon: the crops of the settlement they're in come up before their eyes ("The land is kind to Oakhollow: its crops are coming up fast.").
+- **Caravans.** The world now sets the caravans out on the roads (2.7), near someone on a finished road, whenever trade has built up. The roads walk them and announce their coming in, as before.
+
+Villagers know what the world has been doing nearby. Ask one for news and it might say "Did you see the falling star? It came down about 60 blocks to the north-east."
+
+It thinks for the overworld. What it remembers (its pressures, how each player has fared, its last sixteen events) is saved with the world. Turn it all off with `world.enabled` (caravans then set out by the clock, as before), each event with its own setting, or make things happen more or less often with `world.eventRate`. `/wildminds world start <event>` starts one now about you, to see it.
 
 ## The realm: farms, roads, the wilds and the map (2.7)
 
@@ -625,6 +652,17 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `villages.tradeRoutes` | `true` | Roads between each settlement and the nearest greater one of its kingdom, and caravans on them |
 | `villages.wilds` | `true` | Landmarks, bandit camps and ruins about settlements |
 | `villages.library` | `true` | The structure library: its homes and workshops in new villages; growing villages build its homes, workshops for missing trades, town buildings and a capital's hall |
+| `world.enabled` | `true` | The World Engine: the world has a mind of its own, in charge of what happens in it |
+| `world.eventRate` | `1.0` | How often things happen (2 twice as often, 0 never) |
+| `world.storms` | `true` | Storms break when the sky's pressure has built (not with the weather game rule off) |
+| `world.raids` | `true` | A bandit camp's bandits march on its settlement (not on Peaceful) |
+| `world.migrations` | `true` | A herd of the land's animals passes by someone in the wild |
+| `world.fallingStars` | `true` | By night a star falls near someone under the open sky |
+| `world.craters` | `true` | A falling star digs a crater (`false`: its ore lies on the ground) |
+| `world.harvests` | `true` | Those having a hard time are sent a boon: their settlement's crops come up |
+| `world.caravans` | `true` | The world sets the caravans out (`false`: they set out by the clock) |
+| `world.announce` | `true` | Players near are told of what happens |
+| `world.temper.wrath` (and `mercy`, `restlessness`, `whimsy`, `order`, `caprice`) | `-1` | The world's temper: `-1` drawn from its seed, or set from 0 to 1 |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
 
@@ -653,12 +691,15 @@ All of these need operator rights except `/wildminds village`, `/wildminds kingd
 - `/wildminds map` (anyone): the realm's map, a thousand blocks about you (as the Realm Map item shows it).
 - `/wildminds kingdoms` (anyone): every kingdom, its settlements and capital, its Sovereign, Hand, Commander and knights.
 - `/wildminds mind`: show the mind of the nearest creature that has one: its personality, what it is doing, how strongly it wants each thing, its needs, how afraid it is and how much of that fear came from its herd, and how it feels about each creature it knows.
+- `/wildminds world`: show the world's mind: its temper, what it is doing and about whom, how strongly it wants each event (and which are resting), its pressures, the players it knows and how each has fared, and what has happened lately and where.
+- `/wildminds world start <event>`: start an event now, about you (`storm`, `raid`, `migration`, `star`, `harvest` or `caravan`), if it can happen where you are.
 
 Villager changes apply right away to the villagers nearby. The animal list applies to animals as they load.
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build`. That also runs the 89 server game tests, which cover:
+The project builds on its own with `./gradlew build`. That also runs the 98 server game tests, which cover:
+- the World Engine (2.8): the world's temper is its seed's, and a side may be set; a pressure built high wins the world, its event spends it and runs its course without being begun again, then it ends, rests, and the world is quiet; no raid comes to newcomers still in their grace, nor to someone having a hard time, but to someone faring well and long in the world; a falling star lands 30 to 80 blocks off in the wild, leaving one block of star-iron in a crater lined with blackstone and magma, and villagers near tell of it; a herd of wild horses comes into sight on the plains, each with a Live Engine mind bound past the player, heads that way, and when it's over those out of sight have passed on and one in sight stays, no longer bound; a settlement's wheat comes up to full; a town's camp sends its four bandits marching on it, and once they're dead the camp is cleared and the town tells of it; the world sets a caravan out on a hamlet's road; and what the world remembers comes back from its save as it was. They run in an environment of their own (`wildminds-test:world`), apart from the realm's tests, whose camps and roads they would share;
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;

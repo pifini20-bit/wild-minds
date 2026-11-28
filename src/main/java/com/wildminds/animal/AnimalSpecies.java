@@ -1,8 +1,8 @@
 package com.wildminds.animal;
 
-import com.wildminds.fauna.Drives;
-import com.wildminds.fauna.Species;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.Drives;
+import com.wildminds.liveengine.Species;
+import com.wildminds.liveengine.Trait;
 import java.util.HashMap;
 import java.util.Map;
 
