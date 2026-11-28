@@ -155,5 +155,16 @@ public final class TinkersChecks {
         helper.succeed();
     }
 
+    /** For the client test: fills the tank (or melter) block entity at {@code pos} with molten gold, by reflection there. */
+    public static void fillWithMoltenGold(ServerLevel level, BlockPos pos, int amount) {
+        var stack = new com.wildminds.port.neoforged.neoforge.fluids.FluidStack(TinkerFluids.moltenGold.get(), amount);
+        var action = com.wildminds.port.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        if (level.getBlockEntity(pos) instanceof slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity tank) {
+            tank.getTank().fill(stack, action);
+        } else if (level.getBlockEntity(pos) instanceof MelterBlockEntity melter) {
+            melter.getFluidHandler(null).fill(stack, action);
+        }
+    }
+
     private TinkersChecks() {}
 }

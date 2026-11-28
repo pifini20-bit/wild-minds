@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class TinkersClientTest implements FabricClientGameTest {
    private static final List<String> BLOCKS = List.of("crafting_station", "part_builder", "tinker_station", "tinkers_anvil",
-         "seared_heater", "seared_melter", "seared_table", "seared_basin", "seared_fuel_tank", "smeltery_controller", "seared_bricks", "slimesteel_block", "knightslime_block", "cinderslime_block");
+         "seared_heater", "seared_melter", "seared_table", "seared_basin", "seared_fuel_tank", "seared_fuel_gauge", "smeltery_controller", "seared_bricks", "slimesteel_block", "knightslime_block", "cinderslime_block");
    private static final List<String> ITEMS = List.of("pickaxe", "sledge_hammer", "mattock", "broad_axe", "sword", "cleaver", "dagger",
          "longbow", "crossbow", "pick_head", "tool_handle", "tool_binding", "large_plate", "repair_kit", "pattern", "ingot_cast",
          "seared_brick", "cobalt_ingot", "slimesteel_ingot", "pig_iron_ingot");
@@ -68,6 +68,16 @@ public class TinkersClientTest implements FabricClientGameTest {
             for (int x = -1; x <= 1; x++) {
                level.setBlock(origin.offset(x, -1, 3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
                level.setBlock(origin.offset(x, 0, 3), molten.defaultBlockState(), 3);
+            }
+            // molten gold in the melter, fuel tank and gauge (Tinkers' block entity fluid rendering)
+            for (String name : List.of("seared_melter", "seared_fuel_tank", "seared_fuel_gauge")) {
+               BlockPos pos = origin.offset(-BLOCKS.size() + 1 + BLOCKS.indexOf(name) * 2, 0, 5);
+               try {
+                  Class.forName("com.wildminds.test.tconstruct.TinkersChecks").getMethod("fillWithMoltenGold", ServerLevel.class, BlockPos.class, int.class)
+                        .invoke(null, level, pos, name.equals("seared_melter") ? 1000 : 3000);
+               } catch (ReflectiveOperationException e) {
+                  throw new RuntimeException(e);
+               }
             }
             p.getInventory().clearContent();
             for (int i = 0; i < ITEMS.size(); i++) {
