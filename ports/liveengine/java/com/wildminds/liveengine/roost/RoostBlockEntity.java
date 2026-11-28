@@ -489,10 +489,10 @@ public abstract class RoostBlockEntity extends BlockEntity {
 
    void loadState(CompoundTag tag) {
       this.ledger.load(tag);
-      CompoundTag all = tag.getCompound("Modules");
+      CompoundTag all = tag.getCompoundOrEmpty("Modules");
 
       for (RoostModule module : this.modules) {
-         module.load(all.getCompound(module.id()));
+         module.load(all.getCompoundOrEmpty(module.id()));
       }
 
       this.setChanged();
@@ -528,10 +528,10 @@ public abstract class RoostBlockEntity extends BlockEntity {
    private void loadRoost(CompoundTag tag) {
       this.upgrade(tag);
       this.loadState(tag);
-      this.controllerPos = tag.contains("Controller") ? BlockPos.of(tag.getLong("Controller")) : null;
+      this.controllerPos = tag.contains("Controller") ? BlockPos.of(tag.getLongOr("Controller", 0L)) : null;
       this.members.clear();
 
-      for (Tag t : tag.getList("Members", 4)) {
+      for (Tag t : tag.getListOrEmpty("Members")) {
          this.members.add(BlockPos.of(((LongTag)t).getAsLong()));
       }
    }

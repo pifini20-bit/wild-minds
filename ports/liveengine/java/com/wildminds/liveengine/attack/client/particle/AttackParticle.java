@@ -1,7 +1,7 @@
 package com.wildminds.liveengine.attack.client.particle;
 
-import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
+import com.mojang.blaze3d.opengl.GlStateManager.DestFactor;
+import com.mojang.blaze3d.opengl.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -48,23 +48,23 @@ import com.wildminds.liveengine.render.gpu.GpuParticle;
 import com.wildminds.liveengine.render.gpu.GpuParticles;
 
 public class AttackParticle extends GpuParticle {
-   private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("liveengine", "textures/particle/white_pixel.png");
+   private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("liveengine", "textures/particle/white_pixel.png");
    private final BreathParticle state;
    private final boolean additive;
    @Nullable
    private final BillboardRender sprite;
    private final boolean collides;
-   private final ResourceLocation attackId;
+   private final Identifier attackId;
    private final boolean emissive;
    private final float shaderAlpha;
-   private static final Map<ResourceLocation, Set<AttackParticle>> LIVE = new HashMap<>();
+   private static final Map<Identifier, Set<AttackParticle>> LIVE = new HashMap<>();
    private static int births;
    private static final int SWEEP_EVERY = 512;
    private final boolean sourceAnchored;
    private final boolean projectileAnchored;
    private final boolean hasExtinguish;
 
-   public static void clearNear(ResourceLocation attackId, double x, double y, double z, float radius) {
+   public static void clearNear(Identifier attackId, double x, double y, double z, float radius) {
       Set<AttackParticle> live = LIVE.get(attackId);
       if (live != null) {
          double r2 = (double)radius * radius;
@@ -101,7 +101,7 @@ public class AttackParticle extends GpuParticle {
       boolean hasExtinguish,
       float scale,
       long seed,
-      ResourceLocation attackId
+      Identifier attackId
    ) {
       super(level, x, y, z);
       this.attackId = attackId;
@@ -263,11 +263,11 @@ public class AttackParticle extends GpuParticle {
    static final class RenderTypes {
       static final ParticleRenderType ADDITIVE = build(DestFactor.ONE, "ADDITIVE", AttackParticle.TEXTURE);
       static final ParticleRenderType ALPHA = build(DestFactor.ONE_MINUS_SRC_ALPHA, "ALPHA", AttackParticle.TEXTURE);
-      static final ResourceLocation PARTICLE_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/particles.png");
+      static final Identifier PARTICLE_ATLAS = Identifier.withDefaultNamespace("textures/atlas/particles.png");
       static final ParticleRenderType SHEET_ADDITIVE = build(DestFactor.ONE, "SHEET_ADDITIVE", PARTICLE_ATLAS);
       static final ParticleRenderType SHEET_ALPHA = build(DestFactor.ONE_MINUS_SRC_ALPHA, "SHEET_ALPHA", PARTICLE_ATLAS);
 
-      static ParticleRenderType build(final DestFactor dstFactor, final String name, final ResourceLocation texture) {
+      static ParticleRenderType build(final DestFactor dstFactor, final String name, final Identifier texture) {
          return new ParticleRenderType() {
             private boolean sitOut;
 
@@ -304,7 +304,7 @@ public class AttackParticle extends GpuParticle {
       private static boolean lookupFailed;
 
       @Nullable
-      static TextureAtlasSprite sprite(ResourceLocation id) {
+      static TextureAtlasSprite sprite(Identifier id) {
          TextureAtlas atlas = atlas();
          return atlas == null ? null : atlas.getSprite(id);
       }

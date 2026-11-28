@@ -6,8 +6,8 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import com.wildminds.liveengine.chassis.FaunaBase;
 
 public final class StuckArrows {
@@ -21,7 +21,7 @@ public final class StuckArrows {
    }
 
    public static CompoundTag with(CompoundTag tag, String bone, int seed) {
-      ListTag list = tag.getList("arrows", 10).copy();
+      ListTag list = tag.getListOrEmpty("arrows").copy();
       CompoundTag one = new CompoundTag();
       one.putString("bone", bone);
       one.putInt("seed", seed);
@@ -37,7 +37,7 @@ public final class StuckArrows {
    }
 
    public static CompoundTag withoutOldest(CompoundTag tag) {
-      ListTag list = tag.getList("arrows", 10).copy();
+      ListTag list = tag.getListOrEmpty("arrows").copy();
       if (!list.isEmpty()) {
          list.remove(0);
       }
@@ -48,19 +48,19 @@ public final class StuckArrows {
    }
 
    public static int count(CompoundTag tag) {
-      return tag.getList("arrows", 10).size();
+      return tag.getListOrEmpty("arrows").size();
    }
 
    public static List<StuckArrows.Arrow> read(CompoundTag tag) {
-      ListTag list = tag.getList("arrows", 10);
+      ListTag list = tag.getListOrEmpty("arrows");
       if (list.isEmpty()) {
          return List.of();
       } else {
          List<StuckArrows.Arrow> out = new ArrayList<>(list.size());
 
          for (int i = 0; i < list.size(); i++) {
-            CompoundTag one = list.getCompound(i);
-            out.add(new StuckArrows.Arrow(one.getString("bone"), one.getInt("seed")));
+            CompoundTag one = list.getCompoundOrEmpty(i);
+            out.add(new StuckArrows.Arrow(one.getStringOr("bone", ""), one.getIntOr("seed", 0)));
          }
 
          return out;

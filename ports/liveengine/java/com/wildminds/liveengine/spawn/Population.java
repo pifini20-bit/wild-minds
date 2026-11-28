@@ -68,21 +68,21 @@ public final class Population extends SavedBook {
 
    public static Population load(CompoundTag tag) {
       Population population = new Population();
-      ListTag list = tag.getList("Rows", 10);
+      ListTag list = tag.getListOrEmpty("Rows");
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag r = list.getCompound(i);
+         CompoundTag r = list.getCompoundOrEmpty(i);
          if (r.hasUUID("Id")) {
             Census.Entry entry = new Census.Entry(
-               r.getString("H"),
-               r.getString("T"),
+               r.getStringOr("H", ""),
+               r.getStringOr("T", ""),
                true,
-               r.getBoolean("R"),
-               new Vec3(r.getDouble("X"), r.getDouble("Y"), r.getDouble("Z")),
+               r.getBooleanOr("R", false),
+               new Vec3(r.getDoubleOr("X", 0.0D), r.getDoubleOr("Y", 0.0D), r.getDoubleOr("Z", 0.0D)),
                0L,
-               r.contains("V") ? r.getString("V") : null
+               r.contains("V") ? r.getStringOr("V", "") : null
             );
-            population.rows.put(r.getUUID("Id"), new Population.Row(entry, r.getBoolean("L"), r.getLong("S")));
+            population.rows.put(r.getUUID("Id"), new Population.Row(entry, r.getBooleanOr("L", false), r.getLongOr("S", 0L)));
          }
       }
 

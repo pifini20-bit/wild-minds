@@ -42,9 +42,9 @@ public final class PerchMemory {
    private static void restore(ServerPlayer player) {
       CompoundTag data = player.getPersistentData();
       if (data.contains("liberanimalium:perched")) {
-         CompoundTag pet = data.getCompound("liberanimalium:perched");
+         CompoundTag pet = data.getCompoundOrEmpty("liberanimalium:perched");
          data.remove("liberanimalium:perched");
-         ServerLevel level = player.serverLevel();
+         ServerLevel level = player.level();
          Entity body = EntityType.loadEntityRecursive(pet, level, loaded -> {
             loaded.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
             return loaded;

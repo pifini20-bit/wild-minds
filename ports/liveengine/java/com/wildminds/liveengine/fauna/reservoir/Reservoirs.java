@@ -36,7 +36,7 @@ public final class Reservoirs {
    }
 
    public void load(CompoundTag tag) {
-      this.fatigue = clamp(tag.getFloat("Sleep"));
+      this.fatigue = clamp(tag.getFloatOr("Sleep", 0.0F));
    }
 
    public float level(String name) {

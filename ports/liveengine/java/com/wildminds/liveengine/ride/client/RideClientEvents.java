@@ -2,7 +2,7 @@ package com.wildminds.liveengine.ride.client;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -405,7 +405,7 @@ public final class RideClientEvents {
       }
    }
 
-   public static void onRenderGuiOverlay(GuiGraphics guiGraphics, float partialTick) {
+   public static void onRenderGuiOverlay(GuiGraphicsExtractor guiGraphics, float partialTick) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.player != null && !mc.options.hideGui && mc.player.getVehicle() instanceof FaunaBase ridden && ridden.isQteActive()) {
          QteOverlay.render(guiGraphics, ridden.getId(), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());

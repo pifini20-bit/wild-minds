@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.List;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import com.wildminds.liveengine.compat.v20.MeshesImpl;
 
 public final class Meshes {

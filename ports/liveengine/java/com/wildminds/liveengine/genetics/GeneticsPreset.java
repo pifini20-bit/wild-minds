@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record GeneticsPreset(Map<String, Set<String>> pools, Map<String, String> locks, Map<String, String> tiers, Map<String, Integer> stats) {
    public static final GeneticsPreset NONE = new GeneticsPreset(Map.of(), Map.of(), Map.of(), Map.of());
@@ -131,13 +131,13 @@ public record GeneticsPreset(Map<String, Set<String>> pools, Map<String, String>
       }
    }
 
-   public Map<String, List<ResourceLocation>> narrow(String locus, Map<String, List<ResourceLocation>> pool) {
+   public Map<String, List<Identifier>> narrow(String locus, Map<String, List<Identifier>> pool) {
       Set<String> names = this.pools.get(locus);
       if (names != null && !pool.isEmpty()) {
-         List<ResourceLocation> allowed = new ArrayList<>();
+         List<Identifier> allowed = new ArrayList<>();
 
-         for (List<ResourceLocation> tier : pool.values()) {
-            for (ResourceLocation entry : tier) {
+         for (List<Identifier> tier : pool.values()) {
+            for (Identifier entry : tier) {
                if (names.contains(fileName(entry)) && !allowed.contains(entry)) {
                   allowed.add(entry);
                }
@@ -147,7 +147,7 @@ public record GeneticsPreset(Map<String, Set<String>> pools, Map<String, String>
          if (allowed.isEmpty()) {
             return pool;
          } else {
-            Map<String, List<ResourceLocation>> out = new HashMap<>();
+            Map<String, List<Identifier>> out = new HashMap<>();
 
             for (String tier : pool.keySet()) {
                out.put(tier, List.copyOf(allowed));
@@ -174,7 +174,7 @@ public record GeneticsPreset(Map<String, Set<String>> pools, Map<String, String>
       return Allele.of("m" + (TIERS.indexOf(tier) + 1));
    }
 
-   private static String fileName(ResourceLocation entry) {
+   private static String fileName(Identifier entry) {
       String path = entry.getPath();
       String file = path.substring(path.lastIndexOf(47) + 1);
       return file.endsWith(".png") ? file.substring(0, file.length() - 4) : file;

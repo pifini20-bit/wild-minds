@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.render.gpu;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -17,14 +17,14 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.world.phys.AABB;
@@ -106,7 +106,7 @@ public final class GpuParticles {
       }
 
       try {
-         String source = read(provider, ResourceLocation.fromNamespaceAndPath("liveengine", "shaders/core/fauna_particle_feedback.vsh"));
+         String source = read(provider, Identifier.fromNamespaceAndPath("liveengine", "shaders/core/fauna_particle_feedback.vsh"));
          int shader = GL20.glCreateShader(35633);
          GL20.glShaderSource(shader, source);
          GL20.glCompileShader(shader);
@@ -150,7 +150,7 @@ public final class GpuParticles {
       return vertexArray;
    }
 
-   private static String read(ResourceProvider provider, ResourceLocation location) throws Exception {
+   private static String read(ResourceProvider provider, Identifier location) throws Exception {
       Optional<Resource> resource = provider.getResource(location);
       if (resource.isEmpty()) {
          throw new IllegalStateException(location + " is missing");

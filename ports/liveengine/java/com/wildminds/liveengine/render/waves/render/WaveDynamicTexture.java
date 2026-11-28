@@ -1,16 +1,16 @@
 package com.wildminds.liveengine.render.waves.render;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.wildminds.liveengine.render.waves.simulation.WaveSimulationChunk;
 
 public class WaveDynamicTexture implements AutoCloseable {
    private final DynamicTexture texture;
    private final NativeImage image;
-   private final ResourceLocation resourceLocation;
+   private final Identifier resourceLocation;
    private RenderType renderType;
    private final int size;
    private final int[] chunkPalette = new int[4];
@@ -24,7 +24,7 @@ public class WaveDynamicTexture implements AutoCloseable {
       this.resourceLocation = textureManager.register(id, this.texture);
    }
 
-   public ResourceLocation getResourceLocation() {
+   public Identifier getResourceLocation() {
       return this.resourceLocation;
    }
 

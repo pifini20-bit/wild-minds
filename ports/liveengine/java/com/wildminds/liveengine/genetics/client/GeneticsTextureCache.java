@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.genetics.GeneticsNBT;
@@ -26,8 +26,8 @@ public class GeneticsTextureCache {
    private static final int MAX_CACHE_SIZE = 64;
    private final GeneticsTextureCompositor compositor;
    private final Map<String, GeneticsTextureCache.CachedTexture> cache;
-   private final Set<ResourceLocation> validTextures = ConcurrentHashMap.newKeySet();
-   private ResourceLocation fallbackTexture;
+   private final Set<Identifier> validTextures = ConcurrentHashMap.newKeySet();
+   private Identifier fallbackTexture;
    @Nullable
    private GeneticsTextureCache.CachedTexture arriving;
 
@@ -48,7 +48,7 @@ public class GeneticsTextureCache {
       };
    }
 
-   public synchronized ResourceLocation getOrCompose(Genotype genotype, String speciesId, @Nullable ResourceLocation saddleOverlay, PaletteDraws paletteDraws) {
+   public synchronized Identifier getOrCompose(Genotype genotype, String speciesId, @Nullable Identifier saddleOverlay, PaletteDraws paletteDraws) {
       if (genotype == null) {
          return this.getFallbackTexture();
       } else {
@@ -65,7 +65,7 @@ public class GeneticsTextureCache {
             } else {
                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                DynamicTexture dynamicTexture = new DynamicTexture(composited);
-               ResourceLocation resourceLocation = textureManager.register("genetics/" + cacheKey, dynamicTexture);
+               Identifier resourceLocation = textureManager.register("genetics/" + cacheKey, dynamicTexture);
                this.store(cacheKey, new GeneticsTextureCache.CachedTexture(dynamicTexture, resourceLocation));
                LOGGER.debug("Composed and cached texture: {} ({} total in cache)", cacheKey, this.cache.size());
                return resourceLocation;
@@ -74,7 +74,7 @@ public class GeneticsTextureCache {
       }
    }
 
-   public synchronized ResourceLocation getOrComposeNametagSkin(ResourceLocation baseTexture, @Nullable ResourceLocation saddleOverlay) {
+   public synchronized Identifier getOrComposeNametagSkin(Identifier baseTexture, @Nullable Identifier saddleOverlay) {
       if (saddleOverlay == null) {
          return baseTexture;
       } else {
@@ -93,7 +93,7 @@ public class GeneticsTextureCache {
             } else {
                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                DynamicTexture dynamicTexture = new DynamicTexture(composited);
-               ResourceLocation resourceLocation = textureManager.register("genetics/" + cacheKey, dynamicTexture);
+               Identifier resourceLocation = textureManager.register("genetics/" + cacheKey, dynamicTexture);
                this.store(cacheKey, new GeneticsTextureCache.CachedTexture(dynamicTexture, resourceLocation));
                LOGGER.debug("Composed and cached nametag texture: {} ({} total in cache)", cacheKey, this.cache.size());
                return resourceLocation;
@@ -127,11 +127,11 @@ public class GeneticsTextureCache {
       }
    }
 
-   public boolean isStillValid(ResourceLocation resourceLocation) {
+   public boolean isStillValid(Identifier resourceLocation) {
       return this.validTextures.contains(resourceLocation);
    }
 
-   public String buildCacheKey(Genotype genotype, String speciesId, @Nullable ResourceLocation saddleOverlay, PaletteDraws paletteDraws) {
+   public String buildCacheKey(Genotype genotype, String speciesId, @Nullable Identifier saddleOverlay, PaletteDraws paletteDraws) {
       String cacheKey = GeneticsNBT.generateCacheKey(genotype, speciesId, paletteDraws);
       if (saddleOverlay != null) {
          cacheKey = cacheKey + "_" + saddleOverlay.toString().replace(":", "_").replace("/", "_");
@@ -140,15 +140,15 @@ public class GeneticsTextureCache {
       return cacheKey;
    }
 
-   public String buildNametagCacheKey(ResourceLocation baseTexture, @Nullable ResourceLocation saddleOverlay) {
+   public String buildNametagCacheKey(Identifier baseTexture, @Nullable Identifier saddleOverlay) {
       return saddleOverlay == null
          ? null
          : "nametag_" + baseTexture.toString().replace(":", "_").replace("/", "_") + "_saddle_" + saddleOverlay.toString().replace(":", "_").replace("/", "_");
    }
 
-   public ResourceLocation getFallbackTexture() {
+   public Identifier getFallbackTexture() {
       if (this.fallbackTexture == null) {
-         this.fallbackTexture = ResourceLocation.fromNamespaceAndPath("liveengine", "textures/entity/genetics/fallback.png");
+         this.fallbackTexture = Identifier.fromNamespaceAndPath("liveengine", "textures/entity/genetics/fallback.png");
       }
 
       return this.fallbackTexture;
@@ -186,16 +186,16 @@ public class GeneticsTextureCache {
 
    private static class CachedTexture {
       private final DynamicTexture texture;
-      private final ResourceLocation resourceLocation;
+      private final Identifier resourceLocation;
       private int refCount;
 
-      public CachedTexture(DynamicTexture texture, ResourceLocation resourceLocation) {
+      public CachedTexture(DynamicTexture texture, Identifier resourceLocation) {
          this.texture = texture;
          this.resourceLocation = resourceLocation;
          this.refCount = 0;
       }
 
-      public ResourceLocation getResourceLocation() {
+      public Identifier getResourceLocation() {
          return this.resourceLocation;
       }
 

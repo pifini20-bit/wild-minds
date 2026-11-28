@@ -97,12 +97,12 @@ public final class Dwelling extends SavedBook {
 
    public static Dwelling load(CompoundTag tag) {
       Dwelling book = new Dwelling();
-      ListTag rows = tag.getList("Regions", 10);
+      ListTag rows = tag.getListOrEmpty("Regions");
 
       for (int i = 0; i < rows.size(); i++) {
-         CompoundTag row = rows.getCompound(i);
-         book.presence.put(row.getLong("C"), row.getFloat("P"));
-         book.stamped.put(row.getLong("C"), row.getLong("T"));
+         CompoundTag row = rows.getCompoundOrEmpty(i);
+         book.presence.put(row.getLongOr("C", 0L), row.getFloatOr("P", 0.0F));
+         book.stamped.put(row.getLongOr("C", 0L), row.getLongOr("T", 0L));
       }
 
       return book;

@@ -1,9 +1,9 @@
 package com.wildminds.liveengine.platform.forge;
 
 import java.nio.file.Path;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.fml.loading.FMLPaths;
+import com.wildminds.port.forge.api.distmarker.Dist;
+import com.wildminds.port.forge.fml.loading.FMLEnvironment;
+import com.wildminds.port.forge.fml.loading.FMLPaths;
 import com.wildminds.liveengine.platform.Platform;
 
 final class ForgePlatform implements Platform {

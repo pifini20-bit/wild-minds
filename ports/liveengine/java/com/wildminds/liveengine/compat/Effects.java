@@ -1,7 +1,7 @@
 package com.wildminds.liveengine.compat;
 
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,11 +28,11 @@ public final class Effects {
       return EffectsImpl.instance(effect, duration, amplifier, ambient, visible, showIcon);
    }
 
-   public static Optional<MobEffectInstance> instance(ResourceLocation id, int duration, int amplifier) {
+   public static Optional<MobEffectInstance> instance(Identifier id, int duration, int amplifier) {
       return EffectsImpl.instance(id, duration, amplifier);
    }
 
-   public static int levelOf(LivingEntity entity, ResourceLocation id) {
+   public static int levelOf(LivingEntity entity, Identifier id) {
       return EffectsImpl.levelOf(entity, id);
    }
 }

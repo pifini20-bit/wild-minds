@@ -162,7 +162,7 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
    }
 
    public boolean hurt(@NotNull DamageSource source, float amount) {
-      if (this.level().isClientSide) {
+      if (this.level().isClientSide()) {
          return !this.isInvulnerableTo(source);
       } else if (this.isInvulnerableTo(source)) {
          return false;

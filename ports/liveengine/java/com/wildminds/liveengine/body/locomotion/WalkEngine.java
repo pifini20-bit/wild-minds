@@ -271,7 +271,7 @@ public class WalkEngine implements ModeEngine {
 
    @Override
    public void load(CompoundTag tag) {
-      this.localVelZ = tag.getFloat("LocoVelZ");
+      this.localVelZ = tag.getFloatOr("LocoVelZ", 0.0F);
    }
 
    public static float pathYaw(double vx, double vz) {

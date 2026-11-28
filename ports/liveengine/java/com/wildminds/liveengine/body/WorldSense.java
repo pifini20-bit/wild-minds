@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -576,7 +576,7 @@ public final class WorldSense {
       Kind base = KINDS.computeIfAbsent(
          other.getType(),
          type -> {
-            ResourceLocation key = Regs.entityTypeKey((EntityType<?>)type);
+            Identifier key = Regs.entityTypeKey((EntityType<?>)type);
             Set<String> tags = Regs.entityTypeHolder((EntityType<?>)type)
                .map(holder -> holder.tags().map(tag -> "#" + tag.location()).collect(Collectors.toUnmodifiableSet()))
                .orElse(Set.of());

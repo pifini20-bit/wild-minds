@@ -8,7 +8,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -35,7 +35,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
    public static final int PHASE_ACTIVE = 2;
    public static final int PHASE_RECOVERY = 3;
    private FaunaBase body;
-   private List<ResourceLocation> attackIds;
+   private List<Identifier> attackIds;
    private int phaseTicks = 0;
    private int[] cooldowns;
    private int[] spent;
@@ -48,13 +48,13 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
    private static final float PLAY_KNOCKBACK_MIN = 0.8F;
    private static final float PLAY_KNOCKBACK_MAX = 1.6F;
    private final Set<Integer> reserved = new HashSet<>();
-   static final ResourceLocation NO_ATTACK = ResourceLocation.fromNamespaceAndPath("liberanimalium", "no_attack");
+   static final Identifier NO_ATTACK = Identifier.fromNamespaceAndPath("liberanimalium", "no_attack");
    private boolean fromGameplay;
    private static final int DEFAULT_COOLDOWN_TICKS = 40;
    private static final int MAX_BITTEN = 2;
 
-   public OmniMeleeAttackHandler(ResourceLocation attackId, ResourceLocation... whileCooling) {
-      List<ResourceLocation> ids = new ArrayList<>();
+   public OmniMeleeAttackHandler(Identifier attackId, Identifier... whileCooling) {
+      List<Identifier> ids = new ArrayList<>();
       ids.add(attackId);
       ids.addAll(List.of(whileCooling));
       this.attackIds = List.copyOf(ids);
@@ -78,10 +78,10 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
       }
    }
 
-   void retune(List<ResourceLocation> ids, Set<ResourceLocation> heldBack) {
+   void retune(List<Identifier> ids, Set<Identifier> heldBack) {
       Set<Integer> heldSlots = new HashSet<>();
 
-      for (ResourceLocation id : heldBack) {
+      for (Identifier id : heldBack) {
          int slot = ids.indexOf(id);
          if (slot >= 0) {
             heldSlots.add(slot);
@@ -100,7 +100,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
             nextRefill[i] = before >= 0 ? this.refill[before] : 0;
          }
 
-         ResourceLocation running = this.body != null && EDA_MELEE_SLOT != null ? this.attackIds.get(this.slotIndex()) : null;
+         Identifier running = this.body != null && EDA_MELEE_SLOT != null ? this.attackIds.get(this.slotIndex()) : null;
          this.attackIds = List.copyOf(ids);
          this.cooldowns = next;
          this.spent = nextSpent;
@@ -118,7 +118,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
       return slot >= 0 && slot < this.attackIds.size() ? slot : 0;
    }
 
-   public OmniMeleeAttackHandler reserve(ResourceLocation attackId) {
+   public OmniMeleeAttackHandler reserve(Identifier attackId) {
       int slot = this.attackIds.indexOf(attackId);
       if (slot < 0) {
          throw new IllegalArgumentException("not one of this handler's attacks: " + attackId);
@@ -128,7 +128,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
       }
    }
 
-   public boolean attackWith(ResourceLocation attackId, @Nullable LivingEntity intended) {
+   public boolean attackWith(Identifier attackId, @Nullable LivingEntity intended) {
       this.followGameplay();
       int slot = this.attackIds.indexOf(attackId);
       if (slot >= 0 && !this.isAttacking() && !this.body.getSyncedIsIncapacitated() && this.cooldowns[slot] <= 0) {
@@ -149,7 +149,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
    }
 
    @Nullable
-   public MeleeAttackDefinition definitionOf(ResourceLocation attackId) {
+   public MeleeAttackDefinition definitionOf(Identifier attackId) {
       this.followGameplay();
       int slot = this.attackIds.indexOf(attackId);
       return slot < 0 ? null : this.configOf(slot);
@@ -352,13 +352,13 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
       }
    }
 
-   public int remainingCooldown(ResourceLocation attackId) {
+   public int remainingCooldown(Identifier attackId) {
       this.followGameplay();
       int slot = this.attackIds.indexOf(attackId);
       return slot < 0 ? 0 : this.cooldowns[slot];
    }
 
-   public int chargesLeft(ResourceLocation attackId) {
+   public int chargesLeft(Identifier attackId) {
       this.followGameplay();
       int slot = this.attackIds.indexOf(attackId);
       if (slot < 0) {
@@ -472,7 +472,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
 
    private void playSound(String soundId) {
       try {
-         ResourceLocation loc = ResourceLocation.tryParse(soundId);
+         Identifier loc = Identifier.tryParse(soundId);
          if (loc != null) {
             this.body.playSound(SoundEvent.createVariableRangeEvent(loc), 1.0F, 1.0F);
          }
@@ -519,7 +519,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
       }
    }
 
-   public ResourceLocation getAttackId() {
+   public Identifier getAttackId() {
       this.followGameplay();
       return this.attackIds.get(0);
    }
@@ -548,19 +548,19 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
    public void load(CompoundTag tag) {
       this.followGameplay();
       if (tag.contains("MeleePhase")) {
-         this.setPhase(tag.getInt("MeleePhase"));
-         this.cooldowns[0] = tag.getInt("MeleeCooldown");
+         this.setPhase(tag.getIntOr("MeleePhase", 0));
+         this.cooldowns[0] = tag.getIntOr("MeleeCooldown", 0);
 
          for (int i = 1; i < this.cooldowns.length; i++) {
-            this.cooldowns[i] = tag.getInt("MeleeCooldown" + i);
+            this.cooldowns[i] = tag.getIntOr("MeleeCooldown" + i, 0);
          }
 
          for (int i = 0; i < this.spent.length; i++) {
-            this.spent[i] = tag.getInt("MeleeSpent" + i);
-            this.refill[i] = tag.getInt("MeleeRefill" + i);
+            this.spent[i] = tag.getIntOr("MeleeSpent" + i, 0);
+            this.refill[i] = tag.getIntOr("MeleeRefill" + i, 0);
          }
 
-         int slot = tag.getInt("MeleeSlot");
+         int slot = tag.getIntOr("MeleeSlot", 0);
          this.setSlot(slot >= 0 && slot < this.attackIds.size() ? slot : 0);
       }
    }

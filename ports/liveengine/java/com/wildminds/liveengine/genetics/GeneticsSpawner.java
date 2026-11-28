@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.Map.Entry;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import com.wildminds.liveengine.genetics.config.SpeciesGeneticsConfig;
@@ -28,7 +28,7 @@ public class GeneticsSpawner {
       paletteDraws.recordChannels(config);
       StringBuilder debugLog = new StringBuilder();
       debugLog.append("=== v4 Spawn: ").append(speciesId).append(" ===\n");
-      Map<String, ResourceLocation> linkAnchors = new HashMap<>();
+      Map<String, Identifier> linkAnchors = new HashMap<>();
 
       for (Locus locus : Locus.GENOTYPE_ORDER) {
          int exprCount = config.getExpressionCount(locus);
@@ -62,12 +62,12 @@ public class GeneticsSpawner {
 
    public Genotype relay(SpeciesGeneticsConfig config, String speciesId, int[] oldLayout, Genotype old, PaletteDraws draws) {
       int[] newLayout = config.getExpressionCounts();
-      Map<String, ResourceLocation> linkAnchors = new HashMap<>();
+      Map<String, Identifier> linkAnchors = new HashMap<>();
 
       for (Locus locus : Locus.GENOTYPE_ORDER) {
          if (locus.getCategory() == Locus.LocusCategory.COLOR) {
             String group = config.getLinkGroup(locus.name());
-            ResourceLocation first = draws.getC1(locus, 0);
+            Identifier first = draws.getC1(locus, 0);
             if (group != null && first != null) {
                linkAnchors.putIfAbsent(group, first);
             }
@@ -101,7 +101,7 @@ public class GeneticsSpawner {
       GeneticsPreset preset,
       Genotype.Builder builder,
       PaletteDraws draws,
-      Map<String, ResourceLocation> linkAnchors,
+      Map<String, Identifier> linkAnchors,
       StringBuilder debugLog
    ) {
       String channel = locus.name();
@@ -130,9 +130,9 @@ public class GeneticsSpawner {
             .append(")->")
             .append(tier2)
             .append("\n");
-         Map<String, List<ResourceLocation>> pool = preset.narrow(channel, PalettePoolRegistry.resolve(speciesId, channel, biome));
-         ResourceLocation c1Draw = this.drawWithLinkage(pool, tier1, channel, config, linkAnchors, debugLog);
-         ResourceLocation c2Draw = this.drawWithLinkage(pool, tier2, channel, config, linkAnchors, debugLog);
+         Map<String, List<Identifier>> pool = preset.narrow(channel, PalettePoolRegistry.resolve(speciesId, channel, biome));
+         Identifier c1Draw = this.drawWithLinkage(pool, tier1, channel, config, linkAnchors, debugLog);
+         Identifier c2Draw = this.drawWithLinkage(pool, tier2, channel, config, linkAnchors, debugLog);
          Allele[] slotAlleles = locus.getDefaultAlleles();
          Allele c1 = slotAlleles[this.random.nextBoolean() ? 0 : 1];
          Allele c2 = slotAlleles[this.random.nextBoolean() ? 0 : 1];
@@ -182,9 +182,9 @@ public class GeneticsSpawner {
          String tier1 = ModifierConfig.resolveTier(modA1, modA2);
          String tier2 = ModifierConfig.resolveTier(modB1, modB2);
          Allele[] structureAlleles = locus.getDefaultAlleles();
-         Map<String, List<ResourceLocation>> pool = preset.narrow(channel, PalettePoolRegistry.resolve(speciesId, channel, biome));
-         ResourceLocation primaryDraw = PalettePoolRegistry.drawFromPool(pool, tier1, this.random);
-         ResourceLocation secondaryDraw = PalettePoolRegistry.drawFromPool(pool, tier2, this.random);
+         Map<String, List<Identifier>> pool = preset.narrow(channel, PalettePoolRegistry.resolve(speciesId, channel, biome));
+         Identifier primaryDraw = PalettePoolRegistry.drawFromPool(pool, tier1, this.random);
+         Identifier secondaryDraw = PalettePoolRegistry.drawFromPool(pool, tier2, this.random);
          Allele s1 = structureAlleles[this.random.nextBoolean() ? 0 : 1];
          Allele s2 = structureAlleles[this.random.nextBoolean() ? 0 : 1];
          if (preset.lock(channel) != null) {
@@ -289,20 +289,20 @@ public class GeneticsSpawner {
       }
    }
 
-   private ResourceLocation drawWithLinkage(
-      Map<String, List<ResourceLocation>> pool,
+   private Identifier drawWithLinkage(
+      Map<String, List<Identifier>> pool,
       String tier,
       String channel,
       SpeciesGeneticsConfig config,
-      Map<String, ResourceLocation> linkAnchors,
+      Map<String, Identifier> linkAnchors,
       StringBuilder debugLog
    ) {
       String linkGroup = config.getLinkGroup(channel);
-      ResourceLocation linkRuleId = config.getLinkRuleId(channel);
+      Identifier linkRuleId = config.getLinkRuleId(channel);
       if (linkGroup != null && linkRuleId != null) {
-         ResourceLocation anchorPaletteId = linkAnchors.get(linkGroup);
+         Identifier anchorPaletteId = linkAnchors.get(linkGroup);
          if (anchorPaletteId == null) {
-            ResourceLocation drawn = PalettePoolRegistry.drawFromPool(pool, tier, this.random);
+            Identifier drawn = PalettePoolRegistry.drawFromPool(pool, tier, this.random);
             if (drawn != null) {
                linkAnchors.put(linkGroup, drawn);
             }
@@ -335,24 +335,24 @@ public class GeneticsSpawner {
       }
    }
 
-   private ResourceLocation drawSimilar(
-      Map<String, List<ResourceLocation>> pool, String tier, ResourceLocation anchorPaletteId, LinkRule rule, StringBuilder debugLog
+   private Identifier drawSimilar(
+      Map<String, List<Identifier>> pool, String tier, Identifier anchorPaletteId, LinkRule rule, StringBuilder debugLog
    ) {
-      List<ResourceLocation> candidates = pool.get(tier);
+      List<Identifier> candidates = pool.get(tier);
       if (candidates != null && !candidates.isEmpty()) {
-         TreeMap<Integer, List<ResourceLocation>> buckets = PaletteTaxonomyRegistry.findCandidatesByTier(candidates, anchorPaletteId, -1);
+         TreeMap<Integer, List<Identifier>> buckets = PaletteTaxonomyRegistry.findCandidatesByTier(candidates, anchorPaletteId, -1);
          if (buckets.isEmpty()) {
             debugLog.append(" -> no bucketed candidates\n");
             return PalettePoolRegistry.drawFromPool(pool, tier, this.random);
          } else {
             int targetTier = rule.rollTier(this.random);
-            Entry<Integer, List<ResourceLocation>> best = buckets.ceilingEntry(targetTier);
+            Entry<Integer, List<Identifier>> best = buckets.ceilingEntry(targetTier);
             if (best == null) {
                best = buckets.lastEntry();
             }
 
-            List<ResourceLocation> bucket = PaletteTaxonomyRegistry.nearestByFineDistance(best.getValue(), anchorPaletteId);
-            ResourceLocation drawn = bucket.get(this.random.nextInt(bucket.size()));
+            List<Identifier> bucket = PaletteTaxonomyRegistry.nearestByFineDistance(best.getValue(), anchorPaletteId);
+            Identifier drawn = bucket.get(this.random.nextInt(bucket.size()));
             debugLog.append(" -> tier=").append(best.getKey()).append(" drawn=").append(drawn).append("\n");
             return drawn;
          }

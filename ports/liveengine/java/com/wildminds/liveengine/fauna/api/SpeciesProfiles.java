@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -23,7 +23,7 @@ public final class SpeciesProfiles extends SimpleJsonResourceReloadListener {
    private static final Logger LOGGER = Logs.get();
    private static final Gson GSON = new GsonBuilder().create();
    private static volatile Map<String, SpeciesProfile> profiles = Map.of();
-   private static volatile Map<ResourceLocation, String> rawJson = Map.of();
+   private static volatile Map<Identifier, String> rawJson = Map.of();
 
    public SpeciesProfiles() {
       super(GSON, "fauna/species");
@@ -51,23 +51,23 @@ public final class SpeciesProfiles extends SimpleJsonResourceReloadListener {
       return max;
    }
 
-   public static Map<ResourceLocation, String> rawJson() {
+   public static Map<Identifier, String> rawJson() {
       return rawJson;
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager manager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> objects, ResourceManager manager, ProfilerFiller profiler) {
       install(objects);
    }
 
-   public static void install(Map<ResourceLocation, JsonElement> objects) {
+   public static void install(Map<Identifier, JsonElement> objects) {
       Map<String, SpeciesProfile> next = new HashMap<>();
-      Map<ResourceLocation, String> raw = new HashMap<>();
+      Map<Identifier, String> raw = new HashMap<>();
       MindSheet.clearProfiles();
 
-      for (Entry<String, Entry<ResourceLocation, JsonElement>> entry : SpeciesAssets.byId(objects, "[FAUNA] species file", LOGGER).entrySet()) {
+      for (Entry<String, Entry<Identifier, JsonElement>> entry : SpeciesAssets.byId(objects, "[FAUNA] species file", LOGGER).entrySet()) {
          String id = entry.getKey();
          if (!id.startsWith("_")) {
-            ResourceLocation location = entry.getValue().getKey();
+            Identifier location = entry.getValue().getKey();
 
             try {
                JsonObject root = GsonHelper.convertToJsonObject(entry.getValue().getValue(), "fauna species");

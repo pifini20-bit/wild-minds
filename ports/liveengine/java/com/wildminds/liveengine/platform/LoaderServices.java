@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.platform;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
 import com.wildminds.liveengine.platform.client.ClientServices;
 import com.wildminds.liveengine.platform.net.NetworkFactory;
@@ -20,7 +20,7 @@ public interface LoaderServices {
 
    MenuFactory menus();
 
-   ChunkTickets chunkTickets(ResourceLocation var1);
+   ChunkTickets chunkTickets(Identifier var1);
 
    ClientServices client();
 

@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.render.gpu;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,9 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.joml.Matrix3f;
@@ -63,7 +63,7 @@ public final class ModelFeedback {
       failure = null;
 
       try {
-         String source = read(provider, ResourceLocation.fromNamespaceAndPath("liveengine", "shaders/core/fauna_cubes_feedback.vsh"));
+         String source = read(provider, Identifier.fromNamespaceAndPath("liveengine", "shaders/core/fauna_cubes_feedback.vsh"));
          int shader = GL20.glCreateShader(35633);
          GL20.glShaderSource(shader, source);
          GL20.glCompileShader(shader);
@@ -109,7 +109,7 @@ public final class ModelFeedback {
       }
    }
 
-   private static String read(ResourceProvider provider, ResourceLocation location) throws Exception {
+   private static String read(ResourceProvider provider, Identifier location) throws Exception {
       Optional<Resource> resource = provider.getResource(location);
       if (resource.isEmpty()) {
          throw new IllegalStateException(location + " is missing");
@@ -315,11 +315,11 @@ public final class ModelFeedback {
             Verts.posTexColor(
                consumer,
                identity,
-               emitted.getFloat(at + 0),
-               emitted.getFloat(at + 0 + 4),
-               emitted.getFloat(at + 0 + 8),
-               emitted.getFloat(at + 28),
-               emitted.getFloat(at + 28 + 4),
+               emitted.getFloatOr(at + 0, 0.0F),
+               emitted.getFloatOr(at + 0 + 4, 0.0F),
+               emitted.getFloatOr(at + 0 + 8, 0.0F),
+               emitted.getFloatOr(at + 28, 0.0F),
+               emitted.getFloatOr(at + 28 + 4, 0.0F),
                red,
                green,
                blue,
@@ -351,9 +351,9 @@ public final class ModelFeedback {
 
          for (int v = 0; v < out.vertices; v++) {
             int at = v * 100;
-            positions[v * 3] = bytes.getFloat(at);
-            positions[v * 3 + 1] = bytes.getFloat(at + 4);
-            positions[v * 3 + 2] = bytes.getFloat(at + 8);
+            positions[v * 3] = bytes.getFloatOr(at, 0.0F);
+            positions[v * 3 + 1] = bytes.getFloatOr(at + 4, 0.0F);
+            positions[v * 3 + 2] = bytes.getFloatOr(at + 8, 0.0F);
          }
 
          return positions;

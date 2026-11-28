@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.anim.core.clip.ClipReader;
@@ -25,7 +25,7 @@ import com.wildminds.liveengine.platform.Logs;
 
 public final class ModelAssets {
    private static final Logger LOGGER = Logs.get();
-   private static final Map<ResourceLocation, Optional<ModelAssets.Compiled>> COMPILED = new ConcurrentHashMap<>();
+   private static final Map<Identifier, Optional<ModelAssets.Compiled>> COMPILED = new ConcurrentHashMap<>();
    private static final Map<String, Optional<Model>> MODELS = new ConcurrentHashMap<>();
    private static final Map<Model, Rig> DRAWN = Collections.synchronizedMap(new IdentityHashMap<>());
    private static final Map<Rig, Model> MODEL_OF = Collections.synchronizedMap(new IdentityHashMap<>());
@@ -33,17 +33,17 @@ public final class ModelAssets {
    private ModelAssets() {
    }
 
-   public static ModelAssets.Compiled compiled(ResourceLocation location) {
+   public static ModelAssets.Compiled compiled(Identifier location) {
       return location == null ? null : COMPILED.computeIfAbsent(location, ModelAssets::readCompiled).orElse(null);
    }
 
-   public static Model model(ResourceLocation location, Rig rig) {
+   public static Model model(Identifier location, Rig rig) {
       return location != null && rig != null
          ? MODELS.computeIfAbsent(location + "@" + Long.toHexString(rig.hash()), k -> readModel(location, rig)).orElse(null)
          : null;
    }
 
-   public static boolean exists(ResourceLocation location) {
+   public static boolean exists(Identifier location) {
       return location != null && Minecraft.getInstance().getResourceManager().getResource(location).isPresent();
    }
 
@@ -149,7 +149,7 @@ public final class ModelAssets {
       return new RigCube(0.0F, 0.0F, 0.0F, sx, sy, sz, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false, null, corners, quads);
    }
 
-   private static byte[] bytes(ResourceLocation location) throws IOException {
+   private static byte[] bytes(Identifier location) throws IOException {
       Optional<Resource> found = Minecraft.getInstance().getResourceManager().getResource(location);
       if (found.isEmpty()) {
          return null;
@@ -163,7 +163,7 @@ public final class ModelAssets {
       }
    }
 
-   private static Optional<ModelAssets.Compiled> readCompiled(ResourceLocation location) {
+   private static Optional<ModelAssets.Compiled> readCompiled(Identifier location) {
       try {
          byte[] bytes = bytes(location);
          if (bytes == null) {
@@ -184,7 +184,7 @@ public final class ModelAssets {
       }
    }
 
-   private static Optional<Model> readModel(ResourceLocation location, Rig rig) {
+   private static Optional<Model> readModel(Identifier location, Rig rig) {
       try {
          byte[] bytes = bytes(location);
          return bytes == null ? Optional.empty() : Optional.of(ModelFile.read(bytes, rig));

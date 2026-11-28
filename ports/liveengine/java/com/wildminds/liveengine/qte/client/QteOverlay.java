@@ -5,7 +5,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import com.wildminds.liveengine.qte.QteRenderState;
 import com.wildminds.liveengine.qte.QteType;
@@ -25,7 +25,7 @@ public final class QteOverlay {
       SKINS.put(type, skin);
    }
 
-   public static void render(GuiGraphics g, int entityId, int screenWidth, int screenHeight) {
+   public static void render(GuiGraphicsExtractor g, int entityId, int screenWidth, int screenHeight) {
       QteRenderState state = ClientQteState.get(entityId);
       if (state != null) {
          QteSkin skin = SKINS.get(state.type());
@@ -43,7 +43,7 @@ public final class QteOverlay {
       }
    }
 
-   private static void arrowSequence(GuiGraphics g, QteRenderState s, int sw, int sh) {
+   private static void arrowSequence(GuiGraphicsExtractor g, QteRenderState s, int sw, int sh) {
       int length = (int)s.get(0);
       int pressed = (int)s.get(1);
       boolean mistake = s.get(2) < 10.0F;
@@ -66,7 +66,7 @@ public final class QteOverlay {
       g.pose().popPose();
    }
 
-   private static void tameCircle(GuiGraphics g, QteRenderState s, int sw, int sh) {
+   private static void tameCircle(GuiGraphicsExtractor g, QteRenderState s, int sw, int sh) {
       float iconX = s.get(0);
       float iconY = s.get(1);
       float tame = s.get(2);
@@ -114,11 +114,11 @@ public final class QteOverlay {
       }
    }
 
-   private static void tcBlit(GuiGraphics g, QteAtlas.Region r, int x, int y, int w, int h) {
+   private static void tcBlit(GuiGraphicsExtractor g, QteAtlas.Region r, int x, int y, int w, int h) {
       g.blit(TameCircleAtlas.SHEET, x, y, w, h, r.u(), r.v(), r.w(), r.h(), 256, 128);
    }
 
-   private static void tcMeter(GuiGraphics g, int x, int y, int h, float fill, QteAtlas.Region fillRegion) {
+   private static void tcMeter(GuiGraphicsExtractor g, int x, int y, int h, float fill, QteAtlas.Region fillRegion) {
       tcBlit(g, TameCircleAtlas.BAR_FRAME, x, y - 2, TameCircleAtlas.BAR_FRAME.w(), TameCircleAtlas.BAR_FRAME.h());
       int fillH = Math.round(Math.min(h, fillRegion.h()) * Mth.clamp(fill, 0.0F, 1.0F));
       if (fillH > 0) {

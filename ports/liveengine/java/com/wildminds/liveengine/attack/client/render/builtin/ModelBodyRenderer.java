@@ -5,9 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -41,7 +41,7 @@ public final class ModelBodyRenderer extends SkeletonRenderer<AttackProjectileEn
    }
 
    @NotNull
-   public ResourceLocation getTextureLocation(@NotNull AttackProjectileEntity entity) {
+   public Identifier getTextureLocation(@NotNull AttackProjectileEntity entity) {
       return frameTextureOf(this.cfg, entity);
    }
 
@@ -52,11 +52,11 @@ public final class ModelBodyRenderer extends SkeletonRenderer<AttackProjectileEn
    protected void applyRotations(AttackProjectileEntity entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale) {
    }
 
-   private static ResourceLocation frameTextureOf(ModelRender cfg, AttackProjectileEntity entity) {
+   private static Identifier frameTextureOf(ModelRender cfg, AttackProjectileEntity entity) {
       return cfg.frameTexture(cfg.frameAt(entity.getFlightTime()));
    }
 
-   private static RenderType renderTypeOf(ModelRender cfg, ResourceLocation texture) {
+   private static RenderType renderTypeOf(ModelRender cfg, Identifier texture) {
       String var2 = cfg.blend();
 
       return switch (var2) {

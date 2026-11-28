@@ -5,13 +5,13 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
 import net.minecraft.client.renderer.RenderType.CompositeState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class AttackRenderTypes extends RenderType {
-   private static final Map<ResourceLocation, RenderType> ADDITIVE_EMISSIVE = new HashMap<>();
+   private static final Map<Identifier, RenderType> ADDITIVE_EMISSIVE = new HashMap<>();
 
    private AttackRenderTypes(
       String name, VertexFormat format, Mode mode, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, Runnable setupState, Runnable clearState
@@ -19,11 +19,11 @@ public final class AttackRenderTypes extends RenderType {
       super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
    }
 
-   public static RenderType additiveEmissive(ResourceLocation texture) {
+   public static RenderType additiveEmissive(Identifier texture) {
       return ADDITIVE_EMISSIVE.computeIfAbsent(texture, AttackRenderTypes::makeAdditiveEmissive);
    }
 
-   private static RenderType makeAdditiveEmissive(ResourceLocation texture) {
+   private static RenderType makeAdditiveEmissive(Identifier texture) {
       CompositeState state = CompositeState.builder()
          .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
          .setTextureState(new TextureStateShard(texture, false, false))

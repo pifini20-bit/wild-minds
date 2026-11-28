@@ -138,7 +138,7 @@ public final class LightScribe {
       }
 
       if (n > 0) {
-         LOGGER.debug("[LightScribe] reverted {} light blocks in {}", n, level.dimension().location());
+         LOGGER.debug("[LightScribe] reverted {} light blocks in {}", n, level.dimension().identifier());
       }
    }
 

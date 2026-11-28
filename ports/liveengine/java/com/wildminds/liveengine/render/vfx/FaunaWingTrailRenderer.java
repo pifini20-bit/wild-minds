@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Vector3f;
@@ -17,7 +17,7 @@ public class FaunaWingTrailRenderer {
       int count = trail.getPointCount();
       if (count >= 2) {
          FaunaWingTrailTexture.getInstance().tick();
-         ResourceLocation dynamicLoc = FaunaWingTrailTexture.getInstance().getResourceLocation();
+         Identifier dynamicLoc = FaunaWingTrailTexture.getInstance().getResourceLocation();
          VertexConsumer lineVertexConsumer = vertexConsumerProvider.getBuffer(RenderType.beaconBeam(dynamicLoc, true));
          int light = 15728640;
          Vec3 pos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

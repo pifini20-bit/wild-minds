@@ -20,7 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
@@ -111,7 +111,7 @@ public interface SpawnCondition {
       }
    }
 
-   public record Advancement(ResourceLocation id) implements SpawnCondition {
+   public record Advancement(Identifier id) implements SpawnCondition {
       @Override
       public String name() {
          return "advancement";
@@ -237,7 +237,7 @@ public interface SpawnCondition {
 
       @Override
       public boolean test(SpawnContext c) {
-         ResourceLocation here = c.level().dimension().location();
+         Identifier here = c.level().dimension().identifier();
 
          for (SpawnCondition.Ref ref : this.refs) {
             if (ref.id().equals(here)) {
@@ -577,7 +577,7 @@ public interface SpawnCondition {
             }
          }),
          Map.entry("advancement", e -> {
-            ResourceLocation id = ResourceLocation.tryParse(SpawnCondition.object(e, "advancement").get("id").getAsString());
+            Identifier id = Identifier.tryParse(SpawnCondition.object(e, "advancement").get("id").getAsString());
             if (id == null) {
                throw new IllegalArgumentException("advancement.id: not an id");
             } else {
@@ -595,7 +595,7 @@ public interface SpawnCondition {
       }
    }
 
-   public record Ref(ResourceLocation id, boolean tag) {
+   public record Ref(Identifier id, boolean tag) {
       static List<SpawnCondition.Ref> list(JsonElement element, String what) {
          List<SpawnCondition.Ref> out = new ArrayList<>();
          if (element.isJsonArray()) {
@@ -615,7 +615,7 @@ public interface SpawnCondition {
 
       private static SpawnCondition.Ref one(String text, String what) {
          boolean tag = text.startsWith("#");
-         ResourceLocation id = ResourceLocation.tryParse(tag ? text.substring(1) : text);
+         Identifier id = Identifier.tryParse(tag ? text.substring(1) : text);
          if (id == null) {
             throw new IllegalArgumentException(what + ": not an id: " + text);
          } else {

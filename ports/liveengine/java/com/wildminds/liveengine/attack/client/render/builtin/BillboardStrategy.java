@@ -1,8 +1,8 @@
 package com.wildminds.liveengine.attack.client.render.builtin;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -14,14 +14,14 @@ import com.wildminds.liveengine.attack.client.render.RenderStrategy;
 import com.wildminds.liveengine.compat.Verts;
 
 public class BillboardStrategy implements RenderStrategy {
-   private final ResourceLocation texture;
+   private final Identifier texture;
    private final boolean selfLit;
 
-   public BillboardStrategy(ResourceLocation texture) {
+   public BillboardStrategy(Identifier texture) {
       this(texture, true);
    }
 
-   public BillboardStrategy(ResourceLocation texture, boolean selfLit) {
+   public BillboardStrategy(Identifier texture, boolean selfLit) {
       this.texture = texture;
       this.selfLit = selfLit;
    }

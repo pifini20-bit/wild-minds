@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.wildminds.liveengine.anim.core.model.Model;
 import com.wildminds.liveengine.anim.core.rig.Rig;
 import com.wildminds.liveengine.body.CompiledFiles;
@@ -14,16 +14,16 @@ public final class CompiledBodies {
    private static final Map<Integer, String[]> SWAPS = new ConcurrentHashMap<>();
    private static volatile Function<String, CompiledBodies.Look> looks = key -> null;
    private static final Map<String, Optional<CompiledBodies.Body>> BODIES = new ConcurrentHashMap<>();
-   private static final Map<Integer, ResourceLocation> SWAP_TEXTURES = new ConcurrentHashMap<>();
+   private static final Map<Integer, Identifier> SWAP_TEXTURES = new ConcurrentHashMap<>();
 
    private CompiledBodies() {
    }
 
-   public static ResourceLocation rigFile(String key) {
+   public static Identifier rigFile(String key) {
       return SpeciesAssets.locate(CompiledFiles.rig(key));
    }
 
-   public static ResourceLocation modelFile(String key) {
+   public static Identifier modelFile(String key) {
       return SpeciesAssets.locate(CompiledFiles.model(key));
    }
 
@@ -55,8 +55,8 @@ public final class CompiledBodies {
       return of(key);
    }
 
-   public static ResourceLocation texture(int entityId, String key) {
-      ResourceLocation swapped = SWAP_TEXTURES.isEmpty() ? null : SWAP_TEXTURES.get(entityId);
+   public static Identifier texture(int entityId, String key) {
+      Identifier swapped = SWAP_TEXTURES.isEmpty() ? null : SWAP_TEXTURES.get(entityId);
       if (swapped == null && !SWAPS.containsKey(entityId)) {
          CompiledBodies.Look look = looks.apply(key);
          return look != null && look.texture() != null && load(look.rigKey(), look.modelKey()) != null ? look.texture() : null;
@@ -126,6 +126,6 @@ public final class CompiledBodies {
       }
    }
 
-   public record Look(String rigKey, String modelKey, ResourceLocation texture) {
+   public record Look(String rigKey, String modelKey, Identifier texture) {
    }
 }

@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -24,7 +24,7 @@ public class FaunaAttackManager extends SimpleJsonResourceReloadListener {
    private static final Logger LOGGER = Logs.get();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
    private static FaunaAttackManager instance;
-   private Map<ResourceLocation, MeleeAttackDefinition> meleeAttacks = new HashMap<>();
+   private Map<Identifier, MeleeAttackDefinition> meleeAttacks = new HashMap<>();
    public static final Map<String, String> RAW_JSON = new HashMap<>();
 
    public FaunaAttackManager() {
@@ -40,12 +40,12 @@ public class FaunaAttackManager extends SimpleJsonResourceReloadListener {
       return instance;
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> objectIn, @NotNull ResourceManager resourceManagerIn, @NotNull ProfilerFiller profilerIn) {
-      Map<ResourceLocation, MeleeAttackDefinition> parsedMelee = new HashMap<>();
+   protected void apply(Map<Identifier, JsonElement> objectIn, @NotNull ResourceManager resourceManagerIn, @NotNull ProfilerFiller profilerIn) {
+      Map<Identifier, MeleeAttackDefinition> parsedMelee = new HashMap<>();
       RAW_JSON.clear();
 
-      for (Entry<ResourceLocation, JsonElement> entry : objectIn.entrySet()) {
-         ResourceLocation fileId = entry.getKey();
+      for (Entry<Identifier, JsonElement> entry : objectIn.entrySet()) {
+         Identifier fileId = entry.getKey();
 
          try {
             String type = entry.getValue().isJsonObject() ? GsonHelper.getAsString(entry.getValue().getAsJsonObject(), "type", "ranged") : "ranged";
@@ -69,7 +69,7 @@ public class FaunaAttackManager extends SimpleJsonResourceReloadListener {
       this.meleeAttacks = Collections.unmodifiableMap(parsedMelee);
       PairSession.noteLongestStrike(parsedMelee.values().stream().mapToInt(def -> def.windupTicks() + def.activeTicks()).max().orElse(0));
 
-      for (Entry<ResourceLocation, MeleeAttackDefinition> kept : parsedMelee.entrySet()) {
+      for (Entry<Identifier, MeleeAttackDefinition> kept : parsedMelee.entrySet()) {
          JsonElement source = objectIn.get(kept.getKey());
          if (source != null) {
             RAW_JSON.put(kept.getKey().toString(), source.toString());
@@ -77,11 +77,11 @@ public class FaunaAttackManager extends SimpleJsonResourceReloadListener {
       }
    }
 
-   public void acceptSynced(Map<ResourceLocation, MeleeAttackDefinition> synced) {
+   public void acceptSynced(Map<Identifier, MeleeAttackDefinition> synced) {
       this.meleeAttacks = Collections.unmodifiableMap(new HashMap<>(synced));
    }
 
-   public MeleeAttackDefinition getMeleeAttack(ResourceLocation id) {
+   public MeleeAttackDefinition getMeleeAttack(Identifier id) {
       return id != null ? this.meleeAttacks.get(id) : null;
    }
 }

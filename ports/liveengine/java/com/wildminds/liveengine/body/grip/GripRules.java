@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -57,7 +57,7 @@ public final class GripRules {
       }
 
       GripRules.Rules r = rules;
-      ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+      Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
       Double listed = id == null ? null : r.byType.get(id);
       if (listed == null) {
          for (Entry<TagKey<EntityType<?>>, Double> tag : r.byTag.entrySet()) {
@@ -86,7 +86,7 @@ public final class GripRules {
 
    public static boolean ungrabbable(Entity entity) {
       GripRules.Rules r = rules;
-      ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+      Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
       if (id != null && r.refusedTypes.contains(id)) {
          return true;
       } else {
@@ -121,9 +121,9 @@ public final class GripRules {
       }
 
       raw = Collections.unmodifiableMap(text);
-      Map<ResourceLocation, Double> byType = new HashMap<>();
+      Map<Identifier, Double> byType = new HashMap<>();
       Map<TagKey<EntityType<?>>, Double> byTag = new LinkedHashMap<>();
-      Set<ResourceLocation> refusedTypes = new HashSet<>();
+      Set<Identifier> refusedTypes = new HashSet<>();
       List<TagKey<EntityType<?>>> refusedTags = new ArrayList<>();
       double density = 150.0;
 
@@ -138,12 +138,12 @@ public final class GripRules {
                String key = entry.getKey();
                double mass = entry.getValue().getAsDouble();
                if (key.startsWith("#")) {
-                  ResourceLocation tag = ResourceLocation.tryParse(key.substring(1));
+                  Identifier tag = Identifier.tryParse(key.substring(1));
                   if (tag != null) {
                      byTag.put(TagKey.create(Registries.ENTITY_TYPE, tag), mass);
                   }
                } else {
-                  ResourceLocation type = ResourceLocation.tryParse(key);
+                  Identifier type = Identifier.tryParse(key);
                   if (type != null) {
                      byType.put(type, mass);
                   }
@@ -155,12 +155,12 @@ public final class GripRules {
             for (JsonElement entryx : json.getAsJsonArray("ungrabbable")) {
                String key = entryx.getAsString();
                if (key.startsWith("#")) {
-                  ResourceLocation tag = ResourceLocation.tryParse(key.substring(1));
+                  Identifier tag = Identifier.tryParse(key.substring(1));
                   if (tag != null) {
                      refusedTags.add(TagKey.create(Registries.ENTITY_TYPE, tag));
                   }
                } else {
-                  ResourceLocation type = ResourceLocation.tryParse(key);
+                  Identifier type = Identifier.tryParse(key);
                   if (type != null) {
                      refusedTypes.add(type);
                   }
@@ -183,7 +183,7 @@ public final class GripRules {
          Map<String, JsonObject> files = new LinkedHashMap<>();
 
          for (String namespace : SpeciesAssets.namespaces()) {
-            ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, "fauna/grip.json");
+            Identifier location = Identifier.fromNamespaceAndPath(namespace, "fauna/grip.json");
             Resource resource = (Resource)manager.getResource(location).orElse(null);
             if (resource != null) {
                try (Reader reader = resource.openAsReader()) {
@@ -203,10 +203,10 @@ public final class GripRules {
    }
 
    private record Rules(
-      Map<ResourceLocation, Double> byType,
+      Map<Identifier, Double> byType,
       Map<TagKey<EntityType<?>>, Double> byTag,
       double density,
-      Set<ResourceLocation> refusedTypes,
+      Set<Identifier> refusedTypes,
       List<TagKey<EntityType<?>>> refusedTags
    ) {
       static final GripRules.Rules EMPTY = new GripRules.Rules(Map.of(), Map.of(), 150.0, Set.of(), List.of());

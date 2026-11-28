@@ -7,14 +7,14 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.platform.Logs;
 import com.wildminds.liveengine.variant.CreatureVariant;
 
 public final class VariantGameplay {
    private static final Logger LOGGER = Logs.get("VariantGameplay");
-   private static final Map<ResourceLocation, Optional<SpeciesGameplayProfile>> MERGED = new ConcurrentHashMap<>();
+   private static final Map<Identifier, Optional<SpeciesGameplayProfile>> MERGED = new ConcurrentHashMap<>();
 
    private VariantGameplay() {
    }

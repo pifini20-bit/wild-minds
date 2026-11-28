@@ -256,7 +256,7 @@ public final class SubLevels {
       if (collision != null && moved.isInstance(body)) {
          try {
             if (momentum != null && carried.isInstance(body)) {
-               (Vector3d)momentum.invoke((Entity)body).zero();
+               ((Vector3d)momentum.invoke((Entity)body)).zero();
             }
 
             Object info = (Object)collision.invoke((Entity)body);

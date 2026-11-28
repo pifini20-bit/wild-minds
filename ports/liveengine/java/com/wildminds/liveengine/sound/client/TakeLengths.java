@@ -8,18 +8,18 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 
 final class TakeLengths {
-   private static final Map<ResourceLocation, Float> SECONDS = new HashMap<>();
+   private static final Map<Identifier, Float> SECONDS = new HashMap<>();
 
    private TakeLengths() {
    }
 
    static float seconds(SoundInstance instance) {
       if (instance.getSound() != null && instance.getSound() != SoundManager.EMPTY_SOUND) {
-         ResourceLocation path = instance.getSound().getPath();
+         Identifier path = instance.getSound().getPath();
          float length = SECONDS.computeIfAbsent(path, TakeLengths::read);
          float pitch = instance.getPitch();
          return !(length <= 0.0F) && !(pitch <= 0.0F) ? length / pitch : -1.0F;
@@ -28,7 +28,7 @@ final class TakeLengths {
       }
    }
 
-   private static float read(ResourceLocation path) {
+   private static float read(Identifier path) {
       Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(path);
       if (resource.isEmpty()) {
          return -1.0F;

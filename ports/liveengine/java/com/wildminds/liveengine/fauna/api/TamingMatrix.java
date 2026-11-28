@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class TamingMatrix {
    public static final TamingMatrix EMPTY = new TamingMatrix(Map.of());
@@ -28,13 +28,13 @@ public final class TamingMatrix {
       return this.rows;
    }
 
-   public Valence item(@Nullable ResourceLocation id, Predicate<ResourceLocation> isInTag, Valence fallback) {
+   public Valence item(@Nullable Identifier id, Predicate<Identifier> isInTag, Valence fallback) {
       Valence row = this.row(id, isInTag);
       return row == null ? fallback : row;
    }
 
    @Nullable
-   public Valence row(@Nullable ResourceLocation id, Predicate<ResourceLocation> isInTag) {
+   public Valence row(@Nullable Identifier id, Predicate<Identifier> isInTag) {
       if (id != null) {
          Valence exact = this.rows.get("item:" + id);
          if (exact != null) {
@@ -44,7 +44,7 @@ public final class TamingMatrix {
 
       for (Entry<String, Valence> row : this.rows.entrySet()) {
          if (row.getKey().startsWith("item:#")) {
-            ResourceLocation tag = ResourceLocation.tryParse(row.getKey().substring(6));
+            Identifier tag = Identifier.tryParse(row.getKey().substring(6));
             if (tag != null && isInTag.test(tag)) {
                return row.getValue();
             }

@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.body.nav.noise;
 
-import com.mojang.serialization.Dynamic;
+import net.minecraft.world.item.component.ResolvableProfile.Dynamic;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
@@ -88,9 +88,9 @@ public class FaunaNoiseListener implements IFaunaComponent, VibrationSystem {
 
    @Override
    public void load(CompoundTag tag) {
-      if (tag.contains("noise_listener", 10)) {
+      if (tag.contains("noise_listener")) {
          Data.CODEC
-            .parse(new Dynamic(NbtOps.INSTANCE, tag.getCompound("noise_listener")))
+            .parse(new Dynamic(NbtOps.INSTANCE, tag.getCompoundOrEmpty("noise_listener")))
             .resultOrPartial(e -> {})
             .ifPresent(data -> this.vibrationData = data);
       }

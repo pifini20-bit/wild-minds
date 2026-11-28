@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.anim.core.axial.AxialChain;
@@ -269,7 +269,7 @@ public final class ChainWatch {
       }
    }
 
-   public static void onRenderGui(GuiGraphics g, float partialTick) {
+   public static void onRenderGui(GuiGraphicsExtractor g, float partialTick) {
       if (watched != Integer.MIN_VALUE) {
          Minecraft mc = Minecraft.getInstance();
          Font font = mc.font;
@@ -330,7 +330,7 @@ public final class ChainWatch {
       }
    }
 
-   private static void drawRow(GuiGraphics g, Font font, ChainWatch.Step[] s, int i, int x0, int y, int labelW, int traceW, int lineH) {
+   private static void drawRow(GuiGraphicsExtractor g, Font font, ChainWatch.Step[] s, int i, int x0, int y, int labelW, int traceW, int lineH) {
       g.drawString(font, String.format(Locale.ROOT, "%2d", i), x0, y, -5197648, false);
       int tx = x0 + labelW;
       g.fill(tx, y, tx + traceW, y + lineH - 1, 1090519039);

@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.render.gpu;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -13,8 +13,8 @@ import java.lang.invoke.MethodHandles.Lookup;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.joml.Matrix3fc;
@@ -52,7 +52,7 @@ public final class SkinnedFeedback {
       failure = null;
 
       try {
-         String source = read(provider, ResourceLocation.fromNamespaceAndPath("liveengine", "shaders/core/fauna_feedback.vsh"));
+         String source = read(provider, Identifier.fromNamespaceAndPath("liveengine", "shaders/core/fauna_feedback.vsh"));
          int shader = GL20.glCreateShader(35633);
          GL20.glShaderSource(shader, source);
          GL20.glCompileShader(shader);
@@ -94,7 +94,7 @@ public final class SkinnedFeedback {
       }
    }
 
-   private static String read(ResourceProvider provider, ResourceLocation location) throws Exception {
+   private static String read(ResourceProvider provider, Identifier location) throws Exception {
       Optional<Resource> resource = provider.getResource(location);
       if (resource.isEmpty()) {
          throw new IllegalStateException(location + " is missing");

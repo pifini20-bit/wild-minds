@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -20,10 +20,10 @@ public final class RiderPoseLoader extends SimpleJsonResourceReloadListener {
       super(new Gson(), "rider_poses");
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
       Map<String, RiderPoseProfile> loaded = new HashMap<>();
 
-      for (Entry<ResourceLocation, JsonElement> e : objects.entrySet()) {
+      for (Entry<Identifier, JsonElement> e : objects.entrySet()) {
          String species = e.getKey().getPath();
 
          try {

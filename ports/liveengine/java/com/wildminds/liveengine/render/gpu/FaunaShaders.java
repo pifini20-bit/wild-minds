@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL42;
 import org.slf4j.Logger;
@@ -112,7 +112,7 @@ public final class FaunaShaders {
          FAILED.put(name, "held back");
       } else {
          try {
-            event.registerShader(ResourceLocation.fromNamespaceAndPath("liveengine", name), format, sink);
+            event.registerShader(Identifier.fromNamespaceAndPath("liveengine", name), format, sink);
          } catch (Exception var5) {
             note(name, var5);
          }

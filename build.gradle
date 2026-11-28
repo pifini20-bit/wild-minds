@@ -75,6 +75,16 @@ sourceSets {
 		java.exclude 'slimeknights/tconstruct/library/data/recipe/CostTagAppender.java'
 		java.exclude 'slimeknights/tconstruct/library/data/recipe/SmelteryRecipeBuilder.java'
 		java.exclude 'slimeknights/tconstruct/world/data/StructureRepalleter.java'
+		// the Live Engine (Dragons Library 1.3 in full) and Dragons 1.4.2, ported from Forge 1.20.1 in stages (see
+		// ports/dragons/PORT.md): only compiled with -Pdragons until a stage works
+		if (project.hasProperty('dragons')) {
+			java.srcDir 'ports/liveengine/java'
+			java.exclude 'com/wildminds/liveengine/platform/forge/**'
+			if (project.property('dragons') != 'engine') {
+				java.srcDir 'ports/dragons/java'
+				java.exclude 'pifini20bit/dominanceambitionbookofdragons/platform/forge/**'
+			}
+		}
 		// fabric.mod.json plus the NeoForge shim's injected interfaces (which vanilla classes NeoForge makes implement which
 		// extension interfaces): written to a folder Loom reads first, so src/main/resources/fabric.mod.json stays the one
 		// hand-edited copy

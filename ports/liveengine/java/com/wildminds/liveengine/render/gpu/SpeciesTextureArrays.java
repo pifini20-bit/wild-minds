@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.render.gpu;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.NativeImage.Format;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -35,7 +35,7 @@ public final class SpeciesTextureArrays {
    private SpeciesTextureArrays() {
    }
 
-   public static int layerFor(String species, ResourceLocation texture) {
+   public static int layerFor(String species, Identifier texture) {
       SpeciesTextureArrays.SpeciesArray array = ARRAYS.computeIfAbsent(species, SpeciesTextureArrays.SpeciesArray::new);
       Integer known = array.layers.get(texture);
       if (known != null) {
@@ -68,7 +68,7 @@ public final class SpeciesTextureArrays {
       GlStateManager._activeTexture(previous);
    }
 
-   public static void forget(ResourceLocation texture) {
+   public static void forget(Identifier texture) {
       for (SpeciesTextureArrays.SpeciesArray array : ARRAYS.values()) {
          array.remove(texture);
       }
@@ -122,7 +122,7 @@ public final class SpeciesTextureArrays {
       return sw > 0 && sh > 0 && w % sw == 0 && h % sh == 0;
    }
 
-   private static SpeciesTextureArrays.Pixels read(ResourceLocation texture) {
+   private static SpeciesTextureArrays.Pixels read(Identifier texture) {
       if (Minecraft.getInstance().getTextureManager().getTexture(texture, null) instanceof DynamicTexture dynamic) {
          NativeImage image = dynamic.getPixels();
          if (image != null && image.format() == Format.RGBA) {
@@ -194,8 +194,8 @@ public final class SpeciesTextureArrays {
       int width;
       int height;
       int capacity;
-      final Map<ResourceLocation, Integer> layers = new HashMap<>();
-      final Set<ResourceLocation> refused = new HashSet<>();
+      final Map<Identifier, Integer> layers = new HashMap<>();
+      final Set<Identifier> refused = new HashSet<>();
       final ArrayDeque<Integer> free = new ArrayDeque<>();
       int next;
 
@@ -203,7 +203,7 @@ public final class SpeciesTextureArrays {
          this.species = species;
       }
 
-      int add(ResourceLocation texture) {
+      int add(Identifier texture) {
          RenderSystem.assertOnRenderThread();
          SpeciesTextureArrays.Pixels pixels = SpeciesTextureArrays.read(texture);
          if (pixels == null) {
@@ -241,7 +241,7 @@ public final class SpeciesTextureArrays {
          }
       }
 
-      void remove(ResourceLocation texture) {
+      void remove(Identifier texture) {
          Integer slot = this.layers.remove(texture);
          if (slot != null) {
             this.free.add(slot);
@@ -274,7 +274,7 @@ public final class SpeciesTextureArrays {
             if (old != 0) {
                GL11.glDeleteTextures(old);
 
-               for (Entry<ResourceLocation, Integer> e : new ArrayList<>(this.layers.entrySet())) {
+               for (Entry<Identifier, Integer> e : new ArrayList<>(this.layers.entrySet())) {
                   SpeciesTextureArrays.Pixels p = SpeciesTextureArrays.read(e.getKey());
                   if (p == null) {
                      this.layers.remove(e.getKey());

@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import com.wildminds.liveengine.body.data.CrippledFeature;
 import com.wildminds.liveengine.chassis.FaunaBase;
@@ -88,7 +88,7 @@ public class FaunaNeedsSystem implements IFaunaComponent {
          }
       }
 
-      boolean canNaturalRegen = this.body.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
+      boolean canNaturalRegen = this.body.level().getGameRules().getBooleanOr(GameRules.RULE_NATURAL_REGENERATION, false);
       if (canNaturalRegen && this.shouldHeal()) {
          this.tickTimer++;
          if (this.tickTimer >= 40) {
@@ -273,12 +273,12 @@ public class FaunaNeedsSystem implements IFaunaComponent {
    public void load(CompoundTag tag) {
       String key = SaveKeys.of(tag, "FaunaNeeds", "dragonNeeds");
       if (tag.contains(key)) {
-         CompoundTag needsTag = tag.getCompound(key);
-         this.foodLevel = needsTag.getInt("foodLevel");
-         this.saturationLevel = needsTag.getFloat("saturationLevel");
-         this.exhaustionLevel = needsTag.getFloat("exhaustionLevel");
-         this.tickTimer = needsTag.getInt("tickTimer");
-         this.drainAccumulator = needsTag.getFloat("wildDrainAcc");
+         CompoundTag needsTag = tag.getCompoundOrEmpty(key);
+         this.foodLevel = needsTag.getIntOr("foodLevel", 0);
+         this.saturationLevel = needsTag.getFloatOr("saturationLevel", 0.0F);
+         this.exhaustionLevel = needsTag.getFloatOr("exhaustionLevel", 0.0F);
+         this.tickTimer = needsTag.getIntOr("tickTimer", 0);
+         this.drainAccumulator = needsTag.getFloatOr("wildDrainAcc", 0.0F);
          this.updateSyncedData();
       }
    }

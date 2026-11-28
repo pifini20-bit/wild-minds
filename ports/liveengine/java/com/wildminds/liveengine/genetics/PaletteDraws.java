@@ -9,13 +9,13 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.wildminds.liveengine.genetics.config.SpeciesGeneticsConfig;
 
 public final class PaletteDraws {
    private static final String NBT_KEY = "PaletteDraws";
    private static final int MAX_PACKABLE_ORDINAL = 31;
-   private final Map<String, ResourceLocation> draws;
+   private final Map<String, Identifier> draws;
    private final Set<String> dormantKeys;
    private final Map<String, Integer> unresolvedDraws;
    private int[] channels;
@@ -30,13 +30,13 @@ public final class PaletteDraws {
       this.unresolvedDraws = new HashMap<>();
    }
 
-   private PaletteDraws(Map<String, ResourceLocation> draws, Set<String> dormantKeys, Map<String, Integer> unresolvedDraws) {
+   private PaletteDraws(Map<String, Identifier> draws, Set<String> dormantKeys, Map<String, Integer> unresolvedDraws) {
       this.draws = new HashMap<>(draws);
       this.dormantKeys = new HashSet<>(dormantKeys);
       this.unresolvedDraws = new HashMap<>(unresolvedDraws);
    }
 
-   public void setDraw(Locus locus, int exprIndex, ResourceLocation c1, ResourceLocation c2, String dormantSlot) {
+   public void setDraw(Locus locus, int exprIndex, Identifier c1, Identifier c2, String dormantSlot) {
       String prefix = locus.name() + "_" + exprIndex;
       String c1Key = prefix + "_c1";
       String c2Key = prefix + "_c2";
@@ -59,21 +59,21 @@ public final class PaletteDraws {
       }
    }
 
-   public void setDraw(Locus locus, int exprIndex, ResourceLocation c1, ResourceLocation c2) {
+   public void setDraw(Locus locus, int exprIndex, Identifier c1, Identifier c2) {
       this.setDraw(locus, exprIndex, c1, c2, (String)null);
    }
 
-   public void setColorDraw(Locus locus, int exprIndex, ResourceLocation c1, ResourceLocation c2, String dormantSlot) {
+   public void setColorDraw(Locus locus, int exprIndex, Identifier c1, Identifier c2, String dormantSlot) {
       this.setDraw(locus, exprIndex, c1, c2, dormantSlot);
    }
 
-   public void setColorDraw(Locus locus, int exprIndex, ResourceLocation c1, ResourceLocation c2) {
+   public void setColorDraw(Locus locus, int exprIndex, Identifier c1, Identifier c2) {
       this.setDraw(locus, exprIndex, c1, c2, (String)null);
    }
 
-   public ResourceLocation getColorDraw(Locus locus, int exprIndex, String slot) {
+   public Identifier getColorDraw(Locus locus, int exprIndex, String slot) {
       String key = locus.name() + "_" + exprIndex + "_" + slot;
-      ResourceLocation rl = this.draws.get(key);
+      Identifier rl = this.draws.get(key);
       if (rl == null && this.unresolvedDraws.containsKey(key)) {
          int hash = this.unresolvedDraws.get(key);
          rl = PalettePoolRegistry.getByHash(hash);
@@ -86,15 +86,15 @@ public final class PaletteDraws {
       return rl;
    }
 
-   public ResourceLocation getC1(Locus locus, int exprIndex) {
+   public Identifier getC1(Locus locus, int exprIndex) {
       return this.getColorDraw(locus, exprIndex, "c1");
    }
 
-   public ResourceLocation getC2(Locus locus, int exprIndex) {
+   public Identifier getC2(Locus locus, int exprIndex) {
       return this.getColorDraw(locus, exprIndex, "c2");
    }
 
-   public void setStructureDraw(Locus locus, int exprIndex, ResourceLocation primary, ResourceLocation secondary, String dormantSlot) {
+   public void setStructureDraw(Locus locus, int exprIndex, Identifier primary, Identifier secondary, String dormantSlot) {
       this.setDraw(locus, exprIndex, primary, secondary, dormantSlot);
    }
 
@@ -123,7 +123,7 @@ public final class PaletteDraws {
 
    public boolean hasLostArt() {
       this.unresolvedDraws.entrySet().removeIf(entry -> {
-         ResourceLocation rl = PalettePoolRegistry.getByHash(entry.getValue());
+         Identifier rl = PalettePoolRegistry.getByHash(entry.getValue());
          if (rl != null) {
             this.draws.put(entry.getKey(), rl);
          }
@@ -173,9 +173,9 @@ public final class PaletteDraws {
       long[] packedArray = new long[this.draws.size() + this.unresolvedDraws.size()];
       int i = 0;
 
-      for (Entry<String, ResourceLocation> entry : this.draws.entrySet()) {
+      for (Entry<String, Identifier> entry : this.draws.entrySet()) {
          String key = entry.getKey();
-         ResourceLocation rl = entry.getValue();
+         Identifier rl = entry.getValue();
          int textureHash = rl.toString().hashCode();
          boolean isC2 = key.endsWith("c2");
          boolean isDormant = this.dormantKeys.contains(key);
@@ -269,7 +269,7 @@ public final class PaletteDraws {
    }
 
    public static PaletteDraws fromNBT(CompoundTag tag) {
-      Map<String, ResourceLocation> draws = new HashMap<>();
+      Map<String, Identifier> draws = new HashMap<>();
       Set<String> dormant = new HashSet<>();
       Map<String, Integer> unresolved = new HashMap<>();
       if (tag.getTagType("Draws") != 12) {
@@ -288,7 +288,7 @@ public final class PaletteDraws {
                Locus locus = locusValues[locusOrdinal];
                String slot = isC2 ? "c2" : "c1";
                String key = locus.name() + "_" + exprIndex + "_" + slot;
-               ResourceLocation rl = PalettePoolRegistry.getByHash(textureHash);
+               Identifier rl = PalettePoolRegistry.getByHash(textureHash);
                if (rl != null) {
                   draws.put(key, rl);
                } else {
@@ -306,8 +306,8 @@ public final class PaletteDraws {
    }
 
    private static PaletteDraws withChannels(PaletteDraws read, CompoundTag tag) {
-      if (tag.contains("Channels", 11)) {
-         int[] saved = tag.getIntArray("Channels");
+      if (tag.contains("Channels")) {
+         int[] saved = tag.getIntArray("Channels").orElse(new int[0]);
          if (saved.length == Locus.GENOTYPE_ORDER.length) {
             read.channels = saved;
          }

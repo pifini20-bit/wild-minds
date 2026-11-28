@@ -6,10 +6,10 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -43,7 +43,7 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
       this.context = ctx;
    }
 
-   public ResourceLocation getTextureLocation(AttackProjectileEntity entity) {
+   public Identifier getTextureLocation(AttackProjectileEntity entity) {
       return null;
    }
 

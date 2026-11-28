@@ -13,10 +13,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -84,7 +84,7 @@ import com.wildminds.liveengine.ride.render.RiderAnimator;
 import com.wildminds.liveengine.util.PerfClock;
 
 public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
-   private static final Map<Integer, ResourceLocation> textureCache = new ConcurrentHashMap<>();
+   private static final Map<Integer, Identifier> textureCache = new ConcurrentHashMap<>();
    private static final Map<Integer, String> cacheKeyMap = new ConcurrentHashMap<>();
    private static final Map<Integer, Boolean> saddleStateCache = new ConcurrentHashMap<>();
    private static final Map<Integer, String> customNameCache = new ConcurrentHashMap<>();
@@ -114,7 +114,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
    private int depth;
    private static FaunaBase memoEntity;
    private static int memoFrame = Integer.MIN_VALUE;
-   private static ResourceLocation memoLocation;
+   private static Identifier memoLocation;
    private static final Map<Integer, int[]> OFFSCREEN_TICK = new ConcurrentHashMap<>();
    private static final Map<Integer, int[]> RENDER_FRAME = new ConcurrentHashMap<>();
    private static final PerfClock.Section CLOCK_FIRST = PerfClock.client("render.first");
@@ -160,7 +160,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
    }
 
    @NotNull
-   public ResourceLocation getTextureLocation(@NotNull T body) {
+   public Identifier getTextureLocation(@NotNull T body) {
       return getTextureLocationCached(body);
    }
 
@@ -223,7 +223,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
    }
 
    protected RenderType renderType(
-      T animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick, RenderType defaultRenderType, float alpha
+      T animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick, RenderType defaultRenderType, float alpha
    ) {
       FaunaRenderer.LayeredContext<T> layered = (FaunaRenderer.LayeredContext<T>)this.context;
       layered.layer = -1;
@@ -684,8 +684,8 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       }
    }
 
-   public static <T extends FaunaBase> ResourceLocation getTextureLocationCached(T entity) {
-      ResourceLocation swapped = CompiledBodies.texture(entity.getId(), entity.speciesId());
+   public static <T extends FaunaBase> Identifier getTextureLocationCached(T entity) {
+      Identifier swapped = CompiledBodies.texture(entity.getId(), entity.speciesId());
       if (swapped != null) {
          return swapped;
       } else {
@@ -693,7 +693,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
          if (entity == memoEntity && frame == memoFrame) {
             return memoLocation;
          } else {
-            ResourceLocation location = getTextureLocationValidated(entity);
+            Identifier location = getTextureLocationValidated(entity);
             memoEntity = entity;
             memoFrame = frame;
             memoLocation = location;
@@ -702,9 +702,9 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       }
    }
 
-   private static <T extends FaunaBase> ResourceLocation getTextureLocationValidated(T entity) {
+   private static <T extends FaunaBase> Identifier getTextureLocationValidated(T entity) {
       int id = entity.getId();
-      ResourceLocation cached = textureCache.get(id);
+      Identifier cached = textureCache.get(id);
       if (cached != null) {
          if (!cacheKeyMap.containsKey(id) || GeneticsTextureCache.INSTANCE.isStillValid(cached)) {
             return cached;
@@ -741,20 +741,20 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
 
    private static <T extends FaunaBase> FaunaRenderer.Skin composedTexture(T entity) {
       GeneticsTextureCache cache = GeneticsTextureCache.INSTANCE;
-      ResourceLocation saddleOverlay = entity.isSaddled() ? getSaddleTextureLocation(entity) : null;
+      Identifier saddleOverlay = entity.isSaddled() ? getSaddleTextureLocation(entity) : null;
       NametagSkinConfig nametagConfig = getActiveNametagSkin(entity);
       if (nametagConfig != null && nametagConfig.composed()) {
          String name = entity.variantSkin().isEmpty() ? entity.getCustomName().getString() : entity.variantSkin();
          GeneticsSpawner.SpawnResult look = NametagLooks.of(entity.speciesId(), name, nametagConfig.genetics());
          if (look != null) {
-            ResourceLocation overlay = nametagConfig.applySaddle() ? saddleOverlay : null;
+            Identifier overlay = nametagConfig.applySaddle() ? saddleOverlay : null;
             return new FaunaRenderer.Skin(
                cache.getOrCompose(look.genotype, entity.speciesId(), overlay, look.paletteDraws),
                cache.buildCacheKey(look.genotype, entity.speciesId(), overlay, look.paletteDraws)
             );
          }
       } else if (nametagConfig != null) {
-         ResourceLocation baseTexture = nametagConfig.texture();
+         Identifier baseTexture = nametagConfig.texture();
          if (entity.isSaddled() && nametagConfig.applySaddle()) {
             return new FaunaRenderer.Skin(cache.getOrComposeNametagSkin(baseTexture, saddleOverlay), cache.buildNametagCacheKey(baseTexture, saddleOverlay));
          }
@@ -784,7 +784,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
          : null;
    }
 
-   private static <T extends FaunaBase> ResourceLocation getSaddleTextureLocation(T entity) {
+   private static <T extends FaunaBase> Identifier getSaddleTextureLocation(T entity) {
       String species = entity.speciesId();
       return SpeciesAssets.locate("textures/entity/genetics/" + species + "/saddle_iron.png");
    }
@@ -1192,7 +1192,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
    public record SeatStandIn(String parent, Vector3f pivot) {
    }
 
-   private record Skin(ResourceLocation location, @Nullable String key) {
+   private record Skin(Identifier location, @Nullable String key) {
    }
 
    public static class WingTipPositionCache {

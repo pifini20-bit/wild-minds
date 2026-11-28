@@ -38,10 +38,10 @@ public class GenotypeComponent implements IFaunaComponent {
    public void load(CompoundTag tag) {
       if (tag.contains("Genetics")) {
          try {
-            CompoundTag geneticsTag = tag.getCompound("Genetics");
+            CompoundTag geneticsTag = tag.getCompoundOrEmpty("Genetics");
             String speciesId = GeneticsNBT.getSpeciesId(geneticsTag);
             SpeciesGeneticsConfig config = SpeciesGeneticsConfigRegistry.getConfig(speciesId);
-            PaletteDraws loadedDraws = geneticsTag.contains("PaletteDraws") ? PaletteDraws.fromNBT(geneticsTag.getCompound("PaletteDraws")) : null;
+            PaletteDraws loadedDraws = geneticsTag.contains("PaletteDraws") ? PaletteDraws.fromNBT(geneticsTag.getCompoundOrEmpty("PaletteDraws")) : null;
             int[] saved = GeneticsNBT.layout(geneticsTag);
             int[] current = config.getExpressionCounts();
             byte[] bytes = GeneticsNBT.bytes(geneticsTag);
@@ -110,7 +110,7 @@ public class GenotypeComponent implements IFaunaComponent {
          SpeciesGeneticsConfig config = SpeciesGeneticsConfigRegistry.getConfig(speciesId);
          this.genotype = GeneticsNBT.load(tag, config);
          if (tag.contains("PaletteDraws")) {
-            this.paletteDraws = PaletteDraws.fromNBT(tag.getCompound("PaletteDraws"));
+            this.paletteDraws = PaletteDraws.fromNBT(tag.getCompoundOrEmpty("PaletteDraws"));
          } else {
             this.paletteDraws = null;
          }

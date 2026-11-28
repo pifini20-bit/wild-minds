@@ -2,7 +2,6 @@ package com.wildminds.liveengine.platform.part;
 
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.entity.PartEntity;
 
 public abstract class PartBody<T extends Entity> extends PartEntity<T> {
    protected PartBody(T parent) {
@@ -18,11 +17,11 @@ public abstract class PartBody<T extends Entity> extends PartEntity<T> {
    }
 
    static boolean isMultipart(Entity entity) {
-      return entity.isMultipartEntity();
+      return entity instanceof com.wildminds.liveengine.body.PartIndex.Holder;
    }
 
    @Nullable
    static Entity[] partsOf(Entity entity) {
-      return entity.getParts();
+      return entity instanceof com.wildminds.liveengine.body.PartIndex.Holder holder ? holder.parts() : null;
    }
 }

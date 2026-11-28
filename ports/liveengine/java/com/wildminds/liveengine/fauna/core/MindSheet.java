@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -256,7 +256,7 @@ public final class MindSheet {
          Map<String, MindSheet.Entry> merged = new HashMap<>();
 
          for (String namespace : SpeciesAssets.namespaces()) {
-            ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, "fauna/mind.json");
+            Identifier location = Identifier.fromNamespaceAndPath(namespace, "fauna/mind.json");
             Resource resource = (Resource)manager.getResource(location).orElse(null);
             if (resource != null) {
                try (Reader reader = resource.openAsReader()) {

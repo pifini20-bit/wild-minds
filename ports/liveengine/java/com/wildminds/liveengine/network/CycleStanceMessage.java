@@ -27,7 +27,7 @@ public class CycleStanceMessage {
       ctx.enqueueWork(() -> {
          ServerPlayer player = ctx.sender();
          if (player != null) {
-            if (player.serverLevel().getEntity(msg.bodyUUID) instanceof FaunaBase body) {
+            if (player.level().getEntity(msg.bodyUUID) instanceof FaunaBase body) {
                if (!(player.distanceToSqr(body) > 4096.0)) {
                   if (body.isTame() && body.isOwnedBy(player)) {
                      CommandComponent command = body.componentRegistry.get(CommandComponent.class);

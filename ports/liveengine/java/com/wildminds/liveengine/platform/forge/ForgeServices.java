@@ -1,10 +1,10 @@
 package com.wildminds.liveengine.platform.forge;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.eventbus.api.Event.Result;
+import com.wildminds.port.forge.event.ForgeEventFactory;
+import com.wildminds.port.forge.eventbus.api.Event.Result;
 import com.wildminds.liveengine.platform.LoaderServices;
 import com.wildminds.liveengine.platform.Platform;
 import com.wildminds.liveengine.platform.client.ClientServices;
@@ -47,7 +47,7 @@ public final class ForgeServices implements LoaderServices {
    }
 
    @Override
-   public ChunkTickets chunkTickets(ResourceLocation id) {
+   public ChunkTickets chunkTickets(Identifier id) {
       return new ForgeChunkTickets(id);
    }
 

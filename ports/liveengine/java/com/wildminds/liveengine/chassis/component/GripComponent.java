@@ -1192,7 +1192,7 @@ public class GripComponent implements IFaunaComponent {
       this.claim = tag.hasUUID("FaunaGrip") ? tag.getUUID("FaunaGrip") : null;
       this.pull = this.claim == null
          ? Vec3.ZERO
-         : new Vec3(tag.getDouble("FaunaGripPullX"), tag.getDouble("FaunaGripPullY"), tag.getDouble("FaunaGripPullZ"));
+         : new Vec3(tag.getDoubleOr("FaunaGripPullX", 0.0D), tag.getDoubleOr("FaunaGripPullY", 0.0D), tag.getDoubleOr("FaunaGripPullZ", 0.0D));
    }
 
    private record DeckReach(Object sub, double score, AABB part) {

@@ -10,16 +10,16 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleOptions.Deserializer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class AttackParticleOptions implements ParticleOptions {
-   private final ResourceLocation attackId;
+   private final Identifier attackId;
    private final int emitterIndex;
    private final float scale;
    private final long seed;
    public static final MapCodec<AttackParticleOptions> MAP_CODEC = RecordCodecBuilder.mapCodec(
       instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("attackId").forGetter(AttackParticleOptions::getAttackId),
+            Identifier.CODEC.fieldOf("attackId").forGetter(AttackParticleOptions::getAttackId),
             Codec.INT.fieldOf("emitterIndex").forGetter(AttackParticleOptions::getEmitterIndex),
             Codec.FLOAT.optionalFieldOf("scale", 1.0F).forGetter(AttackParticleOptions::getScale),
             Codec.LONG.optionalFieldOf("seed", 0L).forGetter(AttackParticleOptions::getSeed)
@@ -30,7 +30,7 @@ public class AttackParticleOptions implements ParticleOptions {
    public static final Deserializer<AttackParticleOptions> DESERIALIZER = new Deserializer<AttackParticleOptions>() {
       public AttackParticleOptions fromCommand(ParticleType<AttackParticleOptions> pParticleType, StringReader pReader) throws CommandSyntaxException {
          pReader.expect(' ');
-         ResourceLocation id = ResourceLocation.read(pReader);
+         Identifier id = Identifier.read(pReader);
          pReader.expect(' ');
          int index = pReader.readInt();
          float scale = 1.0F;
@@ -53,22 +53,22 @@ public class AttackParticleOptions implements ParticleOptions {
       }
    };
 
-   public AttackParticleOptions(ResourceLocation attackId, int emitterIndex) {
+   public AttackParticleOptions(Identifier attackId, int emitterIndex) {
       this(attackId, emitterIndex, 1.0F, 0L);
    }
 
-   public AttackParticleOptions(ResourceLocation attackId, int emitterIndex, float scale) {
+   public AttackParticleOptions(Identifier attackId, int emitterIndex, float scale) {
       this(attackId, emitterIndex, scale, 0L);
    }
 
-   public AttackParticleOptions(ResourceLocation attackId, int emitterIndex, float scale, long seed) {
+   public AttackParticleOptions(Identifier attackId, int emitterIndex, float scale, long seed) {
       this.attackId = attackId;
       this.emitterIndex = emitterIndex;
       this.scale = scale;
       this.seed = seed;
    }
 
-   public ResourceLocation getAttackId() {
+   public Identifier getAttackId() {
       return this.attackId;
    }
 
@@ -93,14 +93,14 @@ public class AttackParticleOptions implements ParticleOptions {
    }
 
    public static void write(FriendlyByteBuf buffer, AttackParticleOptions options) {
-      buffer.writeResourceLocation(options.attackId);
+      buffer.writeIdentifier(options.attackId);
       buffer.writeVarInt(options.emitterIndex);
       buffer.writeFloat(options.scale);
       buffer.writeLong(options.seed);
    }
 
    public static AttackParticleOptions read(FriendlyByteBuf buffer) {
-      return new AttackParticleOptions(buffer.readResourceLocation(), buffer.readVarInt(), buffer.readFloat(), buffer.readLong());
+      return new AttackParticleOptions(buffer.readIdentifier(), buffer.readVarInt(), buffer.readFloat(), buffer.readLong());
    }
 
    public String writeToString() {

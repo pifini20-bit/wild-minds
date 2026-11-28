@@ -1,7 +1,7 @@
 package com.wildminds.liveengine.anim.event;
 
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import com.wildminds.liveengine.anim.api.AnimatedBody;
@@ -64,6 +64,6 @@ public final class ExpressionPlayer {
    }
 
    public static ParticleOptions particleOf(String id) {
-      return Regs.particleType(ResourceLocation.tryParse(id)) instanceof ParticleOptions options ? options : null;
+      return Regs.particleType(Identifier.tryParse(id)) instanceof ParticleOptions options ? options : null;
    }
 }

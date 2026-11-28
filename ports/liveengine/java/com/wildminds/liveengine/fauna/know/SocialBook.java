@@ -749,74 +749,74 @@ public final class SocialBook {
    public void load(CompoundTag tag) {
       this.book.clear();
       this.kinds.clear();
-      ListTag list = tag.getList("Social", 10);
+      ListTag list = tag.getListOrEmpty("Social");
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag row = list.getCompound(i);
+         CompoundTag row = list.getCompoundOrEmpty(i);
          if (row.hasUUID("Id")) {
             this.book
                .put(
                   row.getUUID("Id"),
-                  new SocialBook.Opinion(row.getFloat("L"), row.getFloat("F"), row.getFloat("A"), row.getFloat("K"), row.getFloat("B"), row.getBoolean("R"))
+                  new SocialBook.Opinion(row.getFloatOr("L", 0.0F), row.getFloatOr("F", 0.0F), row.getFloatOr("A", 0.0F), row.getFloatOr("K", 0.0F), row.getFloatOr("B", 0.0F), row.getBooleanOr("R", false))
                );
             if (row.contains("Kd")) {
-               this.kinds.put(row.getUUID("Id"), row.getString("Kd"));
+               this.kinds.put(row.getUUID("Id"), row.getStringOr("Kd", ""));
             }
          }
       }
 
       this.loadStandings(tag);
       this.bands.clear();
-      ListTag held = tag.getList("SocialBands", 10);
+      ListTag held = tag.getListOrEmpty("SocialBands");
 
       for (int ix = 0; ix < held.size(); ix++) {
-         CompoundTag row = held.getCompound(ix);
+         CompoundTag row = held.getCompoundOrEmpty(ix);
          if (row.hasUUID("Id")) {
             try {
-               this.bands.put(row.getUUID("Id"), new Relation(RelationType.valueOf(row.getString("T")), row.getFloat("I")));
+               this.bands.put(row.getUUID("Id"), new Relation(RelationType.valueOf(row.getStringOr("T", "")), row.getFloatOr("I", 0.0F)));
             } catch (IllegalArgumentException var12) {
             }
          }
       }
 
       this.taught.clear();
-      ListTag lessons = tag.getList("SocialTaught", 10);
+      ListTag lessons = tag.getListOrEmpty("SocialTaught");
 
       for (int ixx = 0; ixx < lessons.size(); ixx++) {
-         CompoundTag row = lessons.getCompound(ixx);
-         this.taught.put(row.getString("Kd"), new SocialBook.Lean(row.getFloat("W"), row.getFloat("F"), row.getFloat("A")));
+         CompoundTag row = lessons.getCompoundOrEmpty(ixx);
+         this.taught.put(row.getStringOr("Kd", ""), new SocialBook.Lean(row.getFloatOr("W", 0.0F), row.getFloatOr("F", 0.0F), row.getFloatOr("A", 0.0F)));
       }
 
       this.decided.clear();
-      ListTag bouts = tag.getList("SocialBouts", 10);
+      ListTag bouts = tag.getListOrEmpty("SocialBouts");
 
       for (int ixx = 0; ixx < bouts.size(); ixx++) {
-         CompoundTag row = bouts.getCompound(ixx);
+         CompoundTag row = bouts.getCompoundOrEmpty(ixx);
          if (row.hasUUID("Id")) {
-            this.decided.put(row.getUUID("Id"), row.getLong("At"));
+            this.decided.put(row.getUUID("Id"), row.getLongOr("At", 0L));
          }
       }
 
       this.kept.clear();
-      ListTag stored = tag.getList("SocialKept", 10);
+      ListTag stored = tag.getListOrEmpty("SocialKept");
 
       for (int ixxx = 0; ixxx < stored.size(); ixxx++) {
-         CompoundTag row = stored.getCompound(ixxx);
+         CompoundTag row = stored.getCompoundOrEmpty(ixxx);
          if (row.hasUUID("Id")) {
             Relation band = null;
             if (row.contains("T")) {
                try {
-                  band = new Relation(RelationType.valueOf(row.getString("T")), row.getFloat("I"));
+                  band = new Relation(RelationType.valueOf(row.getStringOr("T", "")), row.getFloatOr("I", 0.0F));
                } catch (IllegalArgumentException var11) {
                   band = null;
                }
             }
 
             SocialBook.Memory memory = new SocialBook.Memory(
-               new SocialBook.Opinion(row.getFloat("L"), row.getFloat("F"), row.getFloat("A"), row.getFloat("K"), row.getFloat("B"), row.getBoolean("R")),
-               row.contains("Kd") ? row.getString("Kd") : null,
+               new SocialBook.Opinion(row.getFloatOr("L", 0.0F), row.getFloatOr("F", 0.0F), row.getFloatOr("A", 0.0F), row.getFloatOr("K", 0.0F), row.getFloatOr("B", 0.0F), row.getBooleanOr("R", false)),
+               row.contains("Kd") ? row.getStringOr("Kd", "") : null,
                band,
-               row.getLong("Away")
+               row.getLongOr("Away", 0L)
             );
             if (keeps(memory.row())) {
                this.kept.put(row.getUUID("Id"), memory);
@@ -827,30 +827,30 @@ public final class SocialBook {
       }
 
       this.seen.clear();
-      ListTag stamps = tag.getList("SocialSeen", 10);
+      ListTag stamps = tag.getListOrEmpty("SocialSeen");
 
       for (int ixxxx = 0; ixxxx < stamps.size(); ixxxx++) {
-         CompoundTag row = stamps.getCompound(ixxxx);
+         CompoundTag row = stamps.getCompoundOrEmpty(ixxxx);
          if (row.hasUUID("Id")) {
-            this.seen.put(row.getUUID("Id"), row.getLong("At"));
+            this.seen.put(row.getUUID("Id"), row.getLongOr("At", 0L));
          }
       }
 
       this.stampsMissing = this.seen.isEmpty() && !this.book.isEmpty();
       this.clock = Long.MIN_VALUE;
-      this.lastAged = tag.contains("SocialAged") ? tag.getLong("SocialAged") : Long.MIN_VALUE;
+      this.lastAged = tag.contains("SocialAged") ? tag.getLongOr("SocialAged", 0L) : Long.MIN_VALUE;
    }
 
    private void loadStandings(CompoundTag tag) {
-      ListTag list = tag.getList("Standings", 10);
+      ListTag list = tag.getListOrEmpty("Standings");
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag row = list.getCompound(i);
+         CompoundTag row = list.getCompoundOrEmpty(i);
          if (row.hasUUID("Id")) {
             UUID id = row.getUUID("Id");
-            float intensity = row.getFloat("I");
+            float intensity = row.getFloatOr("I", 0.0F);
             SocialBook.Opinion was = this.of(id);
-            String var8 = row.getString("Type");
+            String var8 = row.getStringOr("Type", "");
             switch (var8) {
                case "AFRAID":
                   this.book.put(id, was.withFear(Math.max(was.fear(), intensity)));

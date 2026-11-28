@@ -3,7 +3,7 @@ package com.wildminds.liveengine.chassis.component.melee.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record MeleeAttackDefinition(
    int windupTicks,
@@ -53,10 +53,10 @@ public record MeleeAttackDefinition(
       );
    }
 
-   public record OnHit(ResourceLocation effect, int durationTicks, int amplifier, float chance, int stacks) {
+   public record OnHit(Identifier effect, int durationTicks, int amplifier, float chance, int stacks) {
       public static final Codec<MeleeAttackDefinition.OnHit> CODEC = RecordCodecBuilder.create(
          instance -> instance.group(
-               ResourceLocation.CODEC.fieldOf("effect").forGetter(MeleeAttackDefinition.OnHit::effect),
+               Identifier.CODEC.fieldOf("effect").forGetter(MeleeAttackDefinition.OnHit::effect),
                Codec.INT.fieldOf("duration_ticks").forGetter(MeleeAttackDefinition.OnHit::durationTicks),
                Codec.INT.optionalFieldOf("amplifier", 0).forGetter(MeleeAttackDefinition.OnHit::amplifier),
                Codec.FLOAT.optionalFieldOf("chance", 1.0F).forGetter(MeleeAttackDefinition.OnHit::chance),

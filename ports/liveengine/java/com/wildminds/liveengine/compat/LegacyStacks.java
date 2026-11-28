@@ -2,7 +2,7 @@ package com.wildminds.liveengine.compat;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class LegacyStacks {
    private static final Set<String> KEEP_ENTITY_TAG = ConcurrentHashMap.newKeySet();
@@ -10,7 +10,7 @@ public final class LegacyStacks {
    private LegacyStacks() {
    }
 
-   public static void keepEntityTag(ResourceLocation item) {
+   public static void keepEntityTag(Identifier item) {
       KEEP_ENTITY_TAG.add(item.toString());
    }
 

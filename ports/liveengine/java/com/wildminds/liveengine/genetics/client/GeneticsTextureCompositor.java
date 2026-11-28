@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -31,7 +31,7 @@ public class GeneticsTextureCompositor {
    }
 
    public NativeImage compose(
-      Genotype genotype, SpeciesGeneticsConfig config, String speciesId, @Nullable ResourceLocation saddleOverlay, PaletteDraws paletteDraws
+      Genotype genotype, SpeciesGeneticsConfig config, String speciesId, @Nullable Identifier saddleOverlay, PaletteDraws paletteDraws
    ) {
       NativeImage result = null;
       int layersComposited = 0;
@@ -55,7 +55,7 @@ public class GeneticsTextureCompositor {
 
                String debugInfo;
                if (layer.usesNativeTexture()) {
-                  ResourceLocation nativeTexturePath = this.layerResolver.getNativeTexture(layer, genotype, config, speciesId, paletteDraws);
+                  Identifier nativeTexturePath = this.layerResolver.getNativeTexture(layer, genotype, config, speciesId, paletteDraws);
                   debugInfo = "native: " + nativeTexturePath;
 
                   try {
@@ -65,7 +65,7 @@ public class GeneticsTextureCompositor {
                      continue;
                   }
                } else {
-                  ResourceLocation grayscalePath = this.layerResolver.getGrayscaleTexture(layer, genotype, config, speciesId, sIdx, paletteDraws);
+                  Identifier grayscalePath = this.layerResolver.getGrayscaleTexture(layer, genotype, config, speciesId, sIdx, paletteDraws);
                   NativeImage sourceImage = null;
 
                   try {
@@ -169,7 +169,7 @@ public class GeneticsTextureCompositor {
       }
    }
 
-   public NativeImage composeSimpleOverlay(ResourceLocation base, ResourceLocation overlay) {
+   public NativeImage composeSimpleOverlay(Identifier base, Identifier overlay) {
       NativeImage baseImage = this.loadNativeImage(base);
       if (baseImage == null) {
          LOGGER.warn("Failed to load base texture for simple overlay: {}", base);
@@ -328,7 +328,7 @@ public class GeneticsTextureCompositor {
       }
    }
 
-   private NativeImage loadNativeImage(ResourceLocation texturePath) {
+   private NativeImage loadNativeImage(Identifier texturePath) {
       try {
          Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(texturePath);
          if (resource.isEmpty()) {

@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -23,8 +23,8 @@ public class SpawnRules extends SimpleJsonResourceReloadListener {
    private static final Logger LOGGER = Logs.get("SpawnRules");
    private static final Gson GSON = new GsonBuilder().create();
    private static volatile Map<String, List<SpawnRule>> byHost = Map.of();
-   private static volatile Map<ResourceLocation, SpawnRule> byId = Map.of();
-   private static volatile Map<ResourceLocation, String> rawJson = Map.of();
+   private static volatile Map<Identifier, SpawnRule> byId = Map.of();
+   private static volatile Map<Identifier, String> rawJson = Map.of();
 
    public SpawnRules() {
       super(GSON, "spawn");
@@ -39,17 +39,17 @@ public class SpawnRules extends SimpleJsonResourceReloadListener {
    }
 
    @Nullable
-   public static SpawnRule byId(ResourceLocation id) {
+   public static SpawnRule byId(Identifier id) {
       return byId.get(id);
    }
 
-   public static Collection<ResourceLocation> ids() {
+   public static Collection<Identifier> ids() {
       return byId.keySet();
    }
 
    public static void installAll(Collection<SpawnRule> rules) {
       Map<String, List<SpawnRule>> hosts = new TreeMap<>();
-      Map<ResourceLocation, SpawnRule> ids = new LinkedHashMap<>();
+      Map<Identifier, SpawnRule> ids = new LinkedHashMap<>();
 
       for (SpawnRule rule : rules) {
          hosts.computeIfAbsent(rule.host(), h -> new ArrayList<>()).add(rule);
@@ -61,19 +61,19 @@ public class SpawnRules extends SimpleJsonResourceReloadListener {
       byId = Map.copyOf(ids);
    }
 
-   public static Map<ResourceLocation, String> rawJson() {
+   public static Map<Identifier, String> rawJson() {
       return rawJson;
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
       install(files);
    }
 
-   public static void install(Map<ResourceLocation, JsonElement> files) {
+   public static void install(Map<Identifier, JsonElement> files) {
       List<SpawnRule> rules = new ArrayList<>();
-      Map<ResourceLocation, String> raw = new LinkedHashMap<>();
+      Map<Identifier, String> raw = new LinkedHashMap<>();
 
-      for (Entry<ResourceLocation, JsonElement> file : new TreeMap<>(files).entrySet()) {
+      for (Entry<Identifier, JsonElement> file : new TreeMap<>(files).entrySet()) {
          String path = file.getKey().getPath();
          if (!path.startsWith("_") && !path.contains("/_")) {
             try {

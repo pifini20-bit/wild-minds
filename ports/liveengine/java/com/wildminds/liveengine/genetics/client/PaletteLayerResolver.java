@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.genetics.client;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.body.SpeciesAssets;
 import com.wildminds.liveengine.genetics.Allele;
@@ -26,19 +26,19 @@ public class PaletteLayerResolver {
       this.phenotypeResolver = phenotypeResolver;
    }
 
-   public ResourceLocation getGrayscaleTexture(
+   public Identifier getGrayscaleTexture(
       GeneticsLayer layer, Genotype genotype, SpeciesGeneticsConfig config, String speciesId, PaletteDraws paletteDraws
    ) {
       return this.getGrayscaleTexture(layer, genotype, config, speciesId, 0, paletteDraws);
    }
 
-   public ResourceLocation getGrayscaleTexture(
+   public Identifier getGrayscaleTexture(
       GeneticsLayer layer, Genotype genotype, SpeciesGeneticsConfig config, String speciesId, int structureExprIndex, PaletteDraws paletteDraws
    ) {
       LOGGER.trace("[GeneticsDebug] Resolving Grayscale: layer={}, exprIndex={}", layer, structureExprIndex);
       if (layer.hasStructureVariants() && paletteDraws != null) {
          Locus structureLocus = layer.getStructureLocus();
-         ResourceLocation draw = paletteDraws.getC1(structureLocus, structureExprIndex);
+         Identifier draw = paletteDraws.getC1(structureLocus, structureExprIndex);
          if (draw != null) {
             return draw;
          }
@@ -73,8 +73,8 @@ public class PaletteLayerResolver {
       if (paletteDraws == null) {
          return null;
       } else {
-         ResourceLocation c1 = paletteDraws.getC1(colorLocus, colorExprIndex);
-         ResourceLocation c2 = paletteDraws.getC2(colorLocus, colorExprIndex);
+         Identifier c1 = paletteDraws.getC1(colorLocus, colorExprIndex);
+         Identifier c2 = paletteDraws.getC2(colorLocus, colorExprIndex);
          if (c1 == null) {
             return null;
          } else {
@@ -112,12 +112,12 @@ public class PaletteLayerResolver {
       }
    }
 
-   public ResourceLocation getNativeTexture(GeneticsLayer layer, Genotype genotype, SpeciesGeneticsConfig config, String speciesId, PaletteDraws paletteDraws) {
+   public Identifier getNativeTexture(GeneticsLayer layer, Genotype genotype, SpeciesGeneticsConfig config, String speciesId, PaletteDraws paletteDraws) {
       LOGGER.trace("[GeneticsDebug] Resolving NativeTexture: layer={}", layer);
       if (paletteDraws != null) {
          Locus colorLocus = layer.getColorLocus();
          if (colorLocus != null) {
-            ResourceLocation draw = paletteDraws.getC1(colorLocus, 0);
+            Identifier draw = paletteDraws.getC1(colorLocus, 0);
             if (draw != null) {
                return draw;
             }
@@ -151,13 +151,13 @@ public class PaletteLayerResolver {
    }
 
    public static class PaletteBlendResult {
-      public final ResourceLocation palette1;
-      public final ResourceLocation palette2;
+      public final Identifier palette1;
+      public final Identifier palette2;
       public final int percent1;
       public final int percent2;
       public final boolean isSinglePalette;
 
-      public PaletteBlendResult(ResourceLocation p1, int pct1) {
+      public PaletteBlendResult(Identifier p1, int pct1) {
          this.palette1 = p1;
          this.palette2 = null;
          this.percent1 = pct1;
@@ -165,7 +165,7 @@ public class PaletteLayerResolver {
          this.isSinglePalette = true;
       }
 
-      public PaletteBlendResult(ResourceLocation p1, ResourceLocation p2, int pct1, int pct2) {
+      public PaletteBlendResult(Identifier p1, Identifier p2, int pct1, int pct2) {
          this.palette1 = p1;
          this.palette2 = p2;
          this.percent1 = pct1;

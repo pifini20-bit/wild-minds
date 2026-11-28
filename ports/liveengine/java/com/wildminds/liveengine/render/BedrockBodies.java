@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import com.wildminds.liveengine.anim.core.model.Model;
 import com.wildminds.liveengine.anim.core.model.RigFile;
@@ -62,7 +62,7 @@ final class BedrockBodies {
 
    @Nullable
    private static JsonObject read(String path) {
-      Optional<ResourceLocation> found = SpeciesAssets.findClient(path);
+      Optional<Identifier> found = SpeciesAssets.findClient(path);
       if (found.isEmpty()) {
          return null;
       } else {

@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import org.slf4j.Logger;
@@ -24,7 +24,7 @@ import com.wildminds.liveengine.platform.registry.Regs;
 public final class SpeciesAssets {
    private static final List<String> HOSTS = new CopyOnWriteArrayList<>();
    private static final Map<String, Class<?>> ANCHORS = new ConcurrentHashMap<>();
-   private static final Map<String, ResourceLocation> LOCATED = new ConcurrentHashMap<>();
+   private static final Map<String, Identifier> LOCATED = new ConcurrentHashMap<>();
    private static final Map<EntityType<?>, String> TYPE_HOSTS = new ConcurrentHashMap<>();
    private static final Map<String, String> SPECIES_HOSTS = new ConcurrentHashMap<>();
 
@@ -61,7 +61,7 @@ public final class SpeciesAssets {
       if (known != null) {
          return known;
       } else {
-         ResourceLocation id = Regs.entityTypeKey(type);
+         Identifier id = Regs.entityTypeKey(type);
          String host = id == null ? "liveengine" : id.getNamespace();
          TYPE_HOSTS.put(type, host);
          return host;
@@ -86,18 +86,18 @@ public final class SpeciesAssets {
       return out;
    }
 
-   public static <T> Map<String, Entry<ResourceLocation, T>> byId(Map<ResourceLocation, T> files, String what, Logger log) {
+   public static <T> Map<String, Entry<Identifier, T>> byId(Map<Identifier, T> files, String what, Logger log) {
       List<String> order = namespaces();
-      List<Entry<ResourceLocation, T>> sorted = new ArrayList<>(files.entrySet());
-      sorted.sort(Comparator.<Entry<ResourceLocation, T>>comparingInt(e -> {
+      List<Entry<Identifier, T>> sorted = new ArrayList<>(files.entrySet());
+      sorted.sort(Comparator.<Entry<Identifier, T>>comparingInt(e -> {
          int rank = order.indexOf(e.getKey().getNamespace());
          return rank < 0 ? order.size() : rank;
       }).thenComparing(e -> e.getKey().getNamespace()).thenComparing(e -> e.getKey().getPath()));
-      Map<String, Entry<ResourceLocation, T>> out = new LinkedHashMap<>();
+      Map<String, Entry<Identifier, T>> out = new LinkedHashMap<>();
 
-      for (Entry<ResourceLocation, T> file : sorted) {
+      for (Entry<Identifier, T> file : sorted) {
          String id = file.getKey().getPath();
-         Entry<ResourceLocation, T> winner = out.get(id);
+         Entry<Identifier, T> winner = out.get(id);
          if (winner != null) {
             log.warn(
                "{} {} is ignored: {} already defines '{}'. Override a host's file in the host's namespace.",
@@ -112,9 +112,9 @@ public final class SpeciesAssets {
    }
 
    @Nullable
-   public static ResourceLocation find(String path, Predicate<ResourceLocation> exists) {
+   public static Identifier find(String path, Predicate<Identifier> exists) {
       for (String namespace : namespaces()) {
-         ResourceLocation candidate = ResourceLocation.fromNamespaceAndPath(namespace, path);
+         Identifier candidate = Identifier.fromNamespaceAndPath(namespace, path);
          if (exists.test(candidate)) {
             return candidate;
          }
@@ -123,19 +123,19 @@ public final class SpeciesAssets {
       return null;
    }
 
-   public static ResourceLocation locate(String path) {
+   public static Identifier locate(String path) {
       return LOCATED.computeIfAbsent(path, p -> {
-         ResourceLocation found = find(p, SpeciesAssets::clientHas);
-         return found != null ? found : ResourceLocation.fromNamespaceAndPath("liveengine", p);
+         Identifier found = find(p, SpeciesAssets::clientHas);
+         return found != null ? found : Identifier.fromNamespaceAndPath("liveengine", p);
       });
    }
 
-   public static Optional<ResourceLocation> findClient(String path) {
-      ResourceLocation located = locate(path);
+   public static Optional<Identifier> findClient(String path) {
+      Identifier located = locate(path);
       return clientHas(located) ? Optional.of(located) : Optional.empty();
    }
 
-   static boolean clientHas(ResourceLocation location) {
+   static boolean clientHas(Identifier location) {
       try {
          return Minecraft.getInstance().getResourceManager().getResource(location).isPresent();
       } catch (Exception var2) {
@@ -163,16 +163,16 @@ public final class SpeciesAssets {
          : anchorFor(namespace, anchor).getResourceAsStream("/assets/" + namespace + "/" + path));
    }
 
-   public static ResourceLocation locateFor(@Nullable String host, String path) {
+   public static Identifier locateFor(@Nullable String host, String path) {
       if (host == null) {
          return locate(path);
       } else {
          String key = host + ":" + path;
-         ResourceLocation known = LOCATED.get(key);
+         Identifier known = LOCATED.get(key);
          if (known != null) {
             return known;
          } else {
-            ResourceLocation found = findFor(host, path, SpeciesAssets::clientHas);
+            Identifier found = findFor(host, path, SpeciesAssets::clientHas);
             if (found == null) {
                found = locate(path);
             }
@@ -184,9 +184,9 @@ public final class SpeciesAssets {
    }
 
    @Nullable
-   public static ResourceLocation findFor(@Nullable String host, String path, Predicate<ResourceLocation> exists) {
+   public static Identifier findFor(@Nullable String host, String path, Predicate<Identifier> exists) {
       if (host != null) {
-         ResourceLocation own = ResourceLocation.fromNamespaceAndPath(host, path);
+         Identifier own = Identifier.fromNamespaceAndPath(host, path);
          if (exists.test(own)) {
             return own;
          }

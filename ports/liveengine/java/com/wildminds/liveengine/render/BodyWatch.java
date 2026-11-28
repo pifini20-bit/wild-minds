@@ -12,7 +12,7 @@ import java.util.TreeMap;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -441,7 +441,7 @@ public final class BodyWatch {
       }
    }
 
-   public static void onRenderGui(GuiGraphics g, float partialTick) {
+   public static void onRenderGui(GuiGraphicsExtractor g, float partialTick) {
       if (watched != Integer.MIN_VALUE) {
          Minecraft mc = Minecraft.getInstance();
          Font font = mc.font;
@@ -509,7 +509,7 @@ public final class BodyWatch {
       }
    }
 
-   private static int trace(GuiGraphics g, Font font, BodyWatch.Frame[] s, int x0, int y, String label, int which, int lineH) {
+   private static int trace(GuiGraphicsExtractor g, Font font, BodyWatch.Frame[] s, int x0, int y, String label, int which, int lineH) {
       g.drawString(font, label, x0, y, -1, false);
       y += lineH;
       g.fill(x0, y, x0 + 180, y + 34, 1090519039);

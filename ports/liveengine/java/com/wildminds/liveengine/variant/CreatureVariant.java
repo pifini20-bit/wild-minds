@@ -5,14 +5,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import com.wildminds.liveengine.fauna.api.SpeciesProfile;
 import com.wildminds.liveengine.genetics.GeneticsPreset;
 import com.wildminds.liveengine.platform.registry.Regs;
 
 public record CreatureVariant(
-   ResourceLocation id,
+   Identifier id,
    EntityType<?> type,
    String name,
    String skin,
@@ -29,7 +29,7 @@ public record CreatureVariant(
       return this.identity != null || this.body != null;
    }
 
-   public static CreatureVariant parse(ResourceLocation id, JsonObject json) {
+   public static CreatureVariant parse(Identifier id, JsonObject json) {
       for (String key : json.keySet()) {
          if (!key.startsWith("__") && !KEYS.contains(key)) {
             throw new IllegalArgumentException("unknown key '" + key + "' (known: " + KEYS + ")");
@@ -40,7 +40,7 @@ public record CreatureVariant(
          throw new IllegalArgumentException("no \"entity\"");
       } else {
          String word = json.get("entity").getAsString();
-         ResourceLocation typeId = ResourceLocation.tryParse(word.contains(":") ? word : id.getNamespace() + ":" + word);
+         Identifier typeId = Identifier.tryParse(word.contains(":") ? word : id.getNamespace() + ":" + word);
          if (typeId != null && Regs.hasEntityType(typeId)) {
             GeneticsPreset genetics = json.has("genetics") ? GeneticsPreset.parse(json.getAsJsonObject("genetics")) : GeneticsPreset.NONE;
             SpeciesProfile profile = null;

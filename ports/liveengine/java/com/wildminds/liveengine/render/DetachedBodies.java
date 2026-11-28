@@ -3,7 +3,7 @@ package com.wildminds.liveengine.render;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import com.wildminds.liveengine.chassis.FaunaBase;
 
 public final class DetachedBodies {

@@ -13,7 +13,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.anim.core.clip.Easing;
@@ -39,7 +39,7 @@ public final class AnimationBindingLoader {
    private static final Gson GSON = new Gson();
    private static final String BINDING_PATH = "animation_bindings/";
    private static final Map<String, AnimationBindingTable> CACHE = new ConcurrentHashMap<>();
-   private static final Map<ResourceLocation, AnimationBindingTable> DEFAULTS = new ConcurrentHashMap<>();
+   private static final Map<Identifier, AnimationBindingTable> DEFAULTS = new ConcurrentHashMap<>();
    private static final Map<String, BindingReport> LAST_REPORTS = new ConcurrentHashMap<>();
 
    private AnimationBindingLoader() {
@@ -99,7 +99,7 @@ public final class AnimationBindingLoader {
    }
 
    private static AnimationBindingTable load(String species) {
-      ResourceLocation loc = SpeciesAssets.locate("animation_bindings/" + species + ".json");
+      Identifier loc = SpeciesAssets.locate("animation_bindings/" + species + ".json");
       Optional<Resource> res = fetchResource(loc);
       JsonObject json = res.isEmpty() ? null : parseJson(res.get(), loc);
       if (json == null) {
@@ -110,10 +110,10 @@ public final class AnimationBindingLoader {
       }
    }
 
-   private static JsonObject resolve(String species, ResourceLocation loc, JsonObject json, Supplier<BindingSource.Model> model) {
+   private static JsonObject resolve(String species, Identifier loc, JsonObject json, Supplier<BindingSource.Model> model) {
       List<String> problems = new ArrayList<>();
       JsonObject out = BindingSource.resolve(json, name -> {
-         ResourceLocation at = SpeciesAssets.locateFor(loc.getNamespace(), "animation_bindings/templates/" + name + ".json");
+         Identifier at = SpeciesAssets.locateFor(loc.getNamespace(), "animation_bindings/templates/" + name + ".json");
          return fetchResource(at).map(r -> parseJson(r, at)).orElse(null);
       }, model, problems);
 
@@ -140,11 +140,11 @@ public final class AnimationBindingLoader {
    }
 
    private static AnimationBindingTable getDefault(String species) {
-      ResourceLocation loc = SpeciesAssets.locateFor(SpeciesAssets.hostOfSpecies(species), "animation_bindings/default.json");
+      Identifier loc = SpeciesAssets.locateFor(SpeciesAssets.hostOfSpecies(species), "animation_bindings/default.json");
       return DEFAULTS.computeIfAbsent(loc, AnimationBindingLoader::parseDefault);
    }
 
-   private static AnimationBindingTable parseDefault(ResourceLocation loc) {
+   private static AnimationBindingTable parseDefault(Identifier loc) {
       Optional<Resource> res = fetchResource(loc);
       return res.isEmpty()
          ? new AnimationBindingTable("default", StepsSpec.EMPTY)
@@ -165,7 +165,7 @@ public final class AnimationBindingLoader {
       }
    }
 
-   private static Optional<Resource> fetchResource(ResourceLocation loc) {
+   private static Optional<Resource> fetchResource(Identifier loc) {
       try {
          return Minecraft.getInstance().getResourceManager().getResource(loc);
       } catch (Exception var2) {
@@ -173,7 +173,7 @@ public final class AnimationBindingLoader {
       }
    }
 
-   private static JsonObject parseJson(Resource resource, ResourceLocation loc) {
+   private static JsonObject parseJson(Resource resource, Identifier loc) {
       try {
          JsonObject var3;
          try (InputStreamReader reader = new InputStreamReader(resource.open())) {

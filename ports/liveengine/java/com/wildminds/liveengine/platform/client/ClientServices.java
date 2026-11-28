@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.world.entity.Entity;
@@ -43,7 +43,7 @@ public interface ClientServices {
 
    @FunctionalInterface
    public interface ItemPropertySink {
-      void register(Item var1, ResourceLocation var2, ClampedItemPropertyFunction var3);
+      void register(Item var1, Identifier var2, ClampedItemPropertyFunction var3);
    }
 
    @FunctionalInterface
@@ -71,6 +71,6 @@ public interface ClientServices {
    public interface ShaderSink {
       ResourceProvider getResourceProvider();
 
-      void registerShader(ResourceLocation var1, VertexFormat var2, Consumer<ShaderInstance> var3) throws IOException;
+      void registerShader(Identifier var1, VertexFormat var2, Consumer<ShaderInstance> var3) throws IOException;
    }
 }

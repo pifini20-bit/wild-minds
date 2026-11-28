@@ -41,15 +41,15 @@ public class GeneticsNBT {
    }
 
    public static String getSpeciesId(CompoundTag tag) {
-      return tag.getString("Species");
+      return tag.getStringOr("Species", "");
    }
 
    @Nullable
    public static int[] layout(CompoundTag tag) {
-      if (!tag.contains("Layout", 11)) {
+      if (!tag.contains("Layout")) {
          return null;
       } else {
-         int[] layout = tag.getIntArray("Layout");
+         int[] layout = tag.getIntArray("Layout").orElse(new int[0]);
          return layout.length == Locus.GENOTYPE_ORDER.length ? layout : null;
       }
    }

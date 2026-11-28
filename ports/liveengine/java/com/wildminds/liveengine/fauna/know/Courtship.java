@@ -805,26 +805,26 @@ public final class Courtship {
       this.asks.clear();
       this.bucks.clear();
       this.touched.clear();
-      ListTag list = tag.getList("Climb", 10);
+      ListTag list = tag.getListOrEmpty("Climb");
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag row = list.getCompound(i);
+         CompoundTag row = list.getCompoundOrEmpty(i);
          if (row.hasUUID("Id")) {
             UUID id = row.getUUID("Id");
-            int rung = Math.max(0, row.getInt("R"));
+            int rung = Math.max(0, row.getIntOr("R", 0));
             if (rung > 0 || !row.contains("A")) {
                this.rungs.put(id, rung);
             }
 
             if (row.contains("B")) {
-               this.bucks.put(id, row.getInt("B"));
+               this.bucks.put(id, row.getIntOr("B", 0));
             }
 
-            if (row.getBoolean("T")) {
+            if (row.getBooleanOr("T", false)) {
                this.touched.add(id);
             }
 
-            Checks.byId(row.getString("A")).ifPresent(check -> this.asks.put(id, new Courtship.Ask(rung, check, false, false, this.age)));
+            Checks.byId(row.getStringOr("A", "")).ifPresent(check -> this.asks.put(id, new Courtship.Ask(rung, check, false, false, this.age)));
          }
       }
    }

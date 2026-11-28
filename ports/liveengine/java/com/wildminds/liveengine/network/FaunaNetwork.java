@@ -3,7 +3,7 @@ package com.wildminds.liveengine.network;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -12,7 +12,7 @@ import com.wildminds.liveengine.platform.net.Channel;
 
 public final class FaunaNetwork {
    private static final String PROTOCOL_VERSION = "9";
-   private static final Channel INSTANCE = Services.network().channel(ResourceLocation.fromNamespaceAndPath("liveengine", "main"), "9", false);
+   private static final Channel INSTANCE = Services.network().channel(Identifier.fromNamespaceAndPath("liveengine", "main"), "9", false);
    private static final List<Consumer<Channel>> MORE = new ArrayList<>();
 
    private FaunaNetwork() {

@@ -10,20 +10,20 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Function;
-import net.minecraft.Util;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.Util;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.RenderStateShard.EmptyTextureStateShard;
 import net.minecraft.client.renderer.RenderStateShard.ShaderStateShard;
 import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
 import net.minecraft.client.renderer.RenderType.CompositeState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.wildminds.liveengine.render.gpu.FaunaShaders;
 import com.wildminds.liveengine.render.gpu.LayeredEntityFormat;
 import com.wildminds.liveengine.render.gpu.SpeciesTextureArrays;
 
 public final class FaunaRenderTypes extends RenderType {
    private static volatile FaunaRenderTypes.Sort sort = FaunaRenderTypes.Sort.UNSORTED;
-   private static final Function<ResourceLocation, RenderType> UNSORTED_TRANSLUCENT = Util.memoize(
+   private static final Function<Identifier, RenderType> UNSORTED_TRANSLUCENT = Util.memoize(
       texture -> {
          CompositeState state = CompositeState.builder()
             .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
@@ -87,7 +87,7 @@ public final class FaunaRenderTypes extends RenderType {
       super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
    }
 
-   public static RenderType translucent(ResourceLocation texture) {
+   public static RenderType translucent(Identifier texture) {
       RenderType type = sort == FaunaRenderTypes.Sort.UNSORTED ? UNSORTED_TRANSLUCENT.apply(texture) : RenderType.entityTranslucent(texture);
       BODY_TYPES.add(type);
       return type;

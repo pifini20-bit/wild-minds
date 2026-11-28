@@ -96,7 +96,7 @@ public class RoostTenancyComponent implements IFaunaComponent {
    @Override
    public void load(CompoundTag tag) {
       if (tag.contains("RoostX")) {
-         this.host.setRoostPosition(new BlockPos(tag.getInt("RoostX"), tag.getInt("RoostY"), tag.getInt("RoostZ")));
+         this.host.setRoostPosition(new BlockPos(tag.getIntOr("RoostX", 0), tag.getIntOr("RoostY", 0), tag.getIntOr("RoostZ", 0)));
       }
    }
 }

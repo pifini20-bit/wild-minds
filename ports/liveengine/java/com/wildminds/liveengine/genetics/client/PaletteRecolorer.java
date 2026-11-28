@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.platform.Logs;
@@ -24,7 +24,7 @@ public class PaletteRecolorer {
       LOGGER.debug("Palette cache cleared");
    }
 
-   public static int[] load1x6Palette(ResourceLocation palettePng) {
+   public static int[] load1x6Palette(Identifier palettePng) {
       String cacheKey = palettePng.toString();
       int[] cached = PALETTE_CACHE.get(cacheKey);
       if (cached != null) {

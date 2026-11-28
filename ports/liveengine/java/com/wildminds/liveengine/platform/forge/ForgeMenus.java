@@ -6,8 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.network.NetworkHooks;
+import com.wildminds.port.forge.common.extensions.IForgeMenuType;
+import com.wildminds.port.forge.network.NetworkHooks;
 import com.wildminds.liveengine.platform.registry.MenuFactory;
 
 final class ForgeMenus implements MenuFactory {

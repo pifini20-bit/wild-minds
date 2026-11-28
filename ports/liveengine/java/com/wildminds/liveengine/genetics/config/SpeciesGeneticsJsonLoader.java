@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -45,7 +45,7 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
       super(GSON, "fauna/genetics");
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
       SpeciesGeneticsConfigRegistry.clear();
       LinkRuleRegistry.clear();
       PaletteTaxonomyRegistry.clear();
@@ -53,7 +53,7 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
       RAW_JSON_LAYERS.clear();
       int speciesCount = 0;
 
-      Map<ResourceLocation, Resource> resources;
+      Map<Identifier, Resource> resources;
       try {
          resources = resourceManager.listResources("fauna/genetics", id -> id.getPath().endsWith(".json"));
       } catch (Exception var21) {
@@ -61,17 +61,17 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
          return;
       }
 
-      Map<ResourceLocation, ResourceLocation> bySpecies = new HashMap<>();
+      Map<Identifier, Identifier> bySpecies = new HashMap<>();
 
-      for (ResourceLocation location : resources.keySet()) {
+      for (Identifier location : resources.keySet()) {
          String fileName = location.getPath();
          String speciesId = fileName.substring(fileName.lastIndexOf(47) + 1, fileName.length() - 5);
-         bySpecies.put(ResourceLocation.fromNamespaceAndPath(location.getNamespace(), speciesId), location);
+         bySpecies.put(Identifier.fromNamespaceAndPath(location.getNamespace(), speciesId), location);
       }
 
-      for (Entry<String, Entry<ResourceLocation, ResourceLocation>> chosen : SpeciesAssets.byId(bySpecies, "[Genetics] genetics file", LOGGER).entrySet()) {
+      for (Entry<String, Entry<Identifier, Identifier>> chosen : SpeciesAssets.byId(bySpecies, "[Genetics] genetics file", LOGGER).entrySet()) {
          String speciesId = chosen.getKey();
-         ResourceLocation location = chosen.getValue().getValue();
+         Identifier location = chosen.getValue().getValue();
          if (!speciesId.startsWith("_")) {
             try {
                List<Resource> stack = resourceManager.getResourceStack(location);
@@ -188,7 +188,7 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
 
             if (locusObj.has("link_group")) {
                String group = GsonHelper.getAsString(locusObj, "link_group");
-               ResourceLocation ruleId = linkRuleId(namespace, speciesId, group);
+               Identifier ruleId = linkRuleId(namespace, speciesId, group);
                builder.linkChannel(locusName, group, ruleId);
             }
          }
@@ -227,12 +227,12 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
 
             for (JsonElement overrideElement : locusEntry.getValue().getAsJsonArray()) {
                JsonObject override = overrideElement.getAsJsonObject();
-               Set<ResourceLocation> biomeIds = new HashSet<>();
+               Set<Identifier> biomeIds = new HashSet<>();
                Set<TagKey<Biome>> biomeTags = new HashSet<>();
 
                for (JsonElement biome : override.getAsJsonArray("biomes")) {
                   String text = biome.getAsString();
-                  ResourceLocation id = ResourceLocation.tryParse(text.startsWith("#") ? text.substring(1) : text);
+                  Identifier id = Identifier.tryParse(text.startsWith("#") ? text.substring(1) : text);
                   if (id == null) {
                      throw new IllegalArgumentException("biome_pools." + locusNamexx + ": not an id: " + text);
                   }
@@ -244,13 +244,13 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
                   }
                }
 
-               Map<String, List<ResourceLocation>> pool = new HashMap<>();
+               Map<String, List<Identifier>> pool = new HashMap<>();
 
                for (Entry<String, JsonElement> tierEntry : override.getAsJsonObject("entries").entrySet()) {
-                  List<ResourceLocation> list = new ArrayList<>();
+                  List<Identifier> list = new ArrayList<>();
 
                   for (JsonElement e : tierEntry.getValue().getAsJsonArray()) {
-                     list.add(ResourceLocation.fromNamespaceAndPath(namespace, "textures/entity/genetics/" + speciesId + folder + e.getAsString() + ".png"));
+                     list.add(Identifier.fromNamespaceAndPath(namespace, "textures/entity/genetics/" + speciesId + folder + e.getAsString() + ".png"));
                   }
 
                   pool.put(tierEntry.getKey().toLowerCase(), list);
@@ -290,11 +290,11 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
 
       if (poolObj.has("entries")) {
          JsonObject entriesObj = poolObj.getAsJsonObject("entries");
-         Map<String, List<ResourceLocation>> existingPoolMap = PalettePoolRegistry.getPoolMap(speciesId, locusName);
+         Map<String, List<Identifier>> existingPoolMap = PalettePoolRegistry.getPoolMap(speciesId, locusName);
          if (existingPoolMap == null) {
             existingPoolMap = new HashMap<>();
          } else {
-            Map<String, List<ResourceLocation>> merged = new HashMap<>();
+            Map<String, List<Identifier>> merged = new HashMap<>();
             existingPoolMap.forEach((k, v) -> merged.put(k, new ArrayList<>(v)));
             existingPoolMap = merged;
          }
@@ -302,10 +302,10 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
          for (Entry<String, JsonElement> tierEntry : entriesObj.entrySet()) {
             String tier = tierEntry.getKey().toLowerCase();
             JsonArray arr = tierEntry.getValue().getAsJsonArray();
-            List<ResourceLocation> resList = existingPoolMap.computeIfAbsent(tier, k -> new ArrayList<>());
+            List<Identifier> resList = existingPoolMap.computeIfAbsent(tier, k -> new ArrayList<>());
 
             for (JsonElement e : arr) {
-               resList.add(ResourceLocation.fromNamespaceAndPath(namespace, "textures/entity/genetics/" + speciesId + folder + e.getAsString() + ".png"));
+               resList.add(Identifier.fromNamespaceAndPath(namespace, "textures/entity/genetics/" + speciesId + folder + e.getAsString() + ".png"));
             }
          }
 
@@ -326,8 +326,8 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
       return ModifierConfig.fromMap(map);
    }
 
-   public static ResourceLocation linkRuleId(String namespace, String speciesId, String name) {
-      return ResourceLocation.fromNamespaceAndPath(namespace, speciesId + "/" + name);
+   public static Identifier linkRuleId(String namespace, String speciesId, String name) {
+      return Identifier.fromNamespaceAndPath(namespace, speciesId + "/" + name);
    }
 
    public static void registerLinkRules(String namespace, String speciesId, JsonObject root) {
@@ -369,7 +369,7 @@ public class SpeciesGeneticsJsonLoader extends SimpleJsonResourceReloadListener 
          int sat = GsonHelper.getAsInt(coord, "sat");
          int temp = GsonHelper.getAsInt(coord, "temp");
          int light = GsonHelper.getAsInt(coord, "light");
-         ResourceLocation paletteId = ResourceLocation.fromNamespaceAndPath(
+         Identifier paletteId = Identifier.fromNamespaceAndPath(
             namespace, "textures/entity/genetics/" + speciesId + "/palettes/" + paletteName + ".png"
          );
          PaletteTaxonomyRegistry.register(paletteId, new PaletteCoord(primary, sat, temp, light));

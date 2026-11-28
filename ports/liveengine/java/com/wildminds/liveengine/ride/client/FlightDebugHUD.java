@@ -1,7 +1,7 @@
 package com.wildminds.liveengine.ride.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.wildminds.liveengine.body.locomotion.LocomotionOrchestrator;
 import com.wildminds.liveengine.body.locomotion.transition.WallHitTransition;
 import com.wildminds.liveengine.chassis.FaunaBase;
@@ -19,7 +19,7 @@ public class FlightDebugHUD {
       return enabled;
    }
 
-   public static void render(GuiGraphics guiGraphics, float partialTick) {
+   public static void render(GuiGraphicsExtractor guiGraphics, float partialTick) {
       if (enabled) {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null) {

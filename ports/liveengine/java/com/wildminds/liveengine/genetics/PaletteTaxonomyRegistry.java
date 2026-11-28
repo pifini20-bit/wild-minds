@@ -5,29 +5,29 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class PaletteTaxonomyRegistry {
-   private static final Map<ResourceLocation, PaletteCoord> REGISTRY = new HashMap<>();
+   private static final Map<Identifier, PaletteCoord> REGISTRY = new HashMap<>();
 
    private PaletteTaxonomyRegistry() {
    }
 
-   public static void register(ResourceLocation paletteId, PaletteCoord coord) {
+   public static void register(Identifier paletteId, PaletteCoord coord) {
       REGISTRY.put(paletteId, coord);
    }
 
-   public static PaletteCoord get(ResourceLocation paletteId) {
+   public static PaletteCoord get(Identifier paletteId) {
       return REGISTRY.get(paletteId);
    }
 
-   public static List<ResourceLocation> nearestByFineDistance(List<ResourceLocation> bucket, ResourceLocation anchorId) {
+   public static List<Identifier> nearestByFineDistance(List<Identifier> bucket, Identifier anchorId) {
       PaletteCoord anchor = REGISTRY.get(anchorId);
       if (anchor != null && bucket.size() >= 2) {
          int best = Integer.MAX_VALUE;
-         List<ResourceLocation> nearest = new ArrayList<>();
+         List<Identifier> nearest = new ArrayList<>();
 
-         for (ResourceLocation candidate : bucket) {
+         for (Identifier candidate : bucket) {
             PaletteCoord coord = REGISTRY.get(candidate);
             if (coord == null) {
                return bucket;
@@ -50,11 +50,11 @@ public final class PaletteTaxonomyRegistry {
       }
    }
 
-   public static TreeMap<Integer, List<ResourceLocation>> findCandidatesByTier(List<ResourceLocation> candidates, ResourceLocation anchorId, int maxTier) {
+   public static TreeMap<Integer, List<Identifier>> findCandidatesByTier(List<Identifier> candidates, Identifier anchorId, int maxTier) {
       PaletteCoord anchor = REGISTRY.get(anchorId);
-      TreeMap<Integer, List<ResourceLocation>> buckets = new TreeMap<>();
+      TreeMap<Integer, List<Identifier>> buckets = new TreeMap<>();
 
-      for (ResourceLocation candidate : candidates) {
+      for (Identifier candidate : candidates) {
          PaletteCoord coord = REGISTRY.get(candidate);
          int tier;
          if (anchor != null && coord != null) {

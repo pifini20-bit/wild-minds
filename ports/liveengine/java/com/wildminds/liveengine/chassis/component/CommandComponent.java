@@ -75,8 +75,8 @@ public class CommandComponent implements IFaunaComponent {
    @Override
    public void load(CompoundTag tag) {
       if (tag.contains("CommandStance")) {
-         Stance s = Stance.fromOrdinal(tag.getByte("CommandStance"));
-         Modifier m = Modifier.fromOrdinal(tag.getByte("CommandModifier"));
+         Stance s = Stance.fromOrdinal(tag.getByteOr("CommandStance", (byte) 0));
+         Modifier m = Modifier.fromOrdinal(tag.getByteOr("CommandModifier", (byte) 0));
          if (!s.accepts(m)) {
             m = s.defaultModifier();
          }
@@ -86,7 +86,7 @@ public class CommandComponent implements IFaunaComponent {
          for (Stance each : Stance.values()) {
             String key = "CommandLast_" + each.name();
             if (tag.contains(key)) {
-               Modifier lm = Modifier.fromOrdinal(tag.getByte(key));
+               Modifier lm = Modifier.fromOrdinal(tag.getByteOr(key, (byte) 0));
                if (each.accepts(lm)) {
                   this.lastModifierPerStance.put(each, lm);
                }
@@ -95,11 +95,11 @@ public class CommandComponent implements IFaunaComponent {
 
          this.unpoisonStay();
       } else if (tag.contains("Command")) {
-         this.migrateLegacy(tag.getInt("Command"));
+         this.migrateLegacy(tag.getIntOr("Command", 0));
       }
 
       this.freedAt = Long.MIN_VALUE;
-      this.home = tag.contains("CommandHome") ? BlockPos.of(tag.getLong("CommandHome")) : null;
+      this.home = tag.contains("CommandHome") ? BlockPos.of(tag.getLongOr("CommandHome", 0L)) : null;
    }
 
    public long freeForTicks() {
@@ -309,7 +309,7 @@ public class CommandComponent implements IFaunaComponent {
    }
 
    private void feedbackDisobey(Player requestor) {
-      if (!this.body.level().isClientSide && this.body.level() instanceof ServerLevel srv) {
+      if (!this.body.level().isClientSide() && this.body.level() instanceof ServerLevel srv) {
          Vec3 at = this.body.moodPoint();
          srv.sendParticles(
             ParticleTypes.ANGRY_VILLAGER, at.x, at.y, at.z, 3, FaunaBase.moodSpread(), FaunaBase.moodSpread(), FaunaBase.moodSpread(), 0.02

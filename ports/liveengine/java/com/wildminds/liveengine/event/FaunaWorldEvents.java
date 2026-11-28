@@ -154,7 +154,7 @@ public final class FaunaWorldEvents {
    public static void onLegacyData(Entity entity, CompoundTag forgeCaps, CompoundTag forgeData) {
       CompoundTag data = entity.getPersistentData();
 
-      for (String key : forgeData.getAllKeys()) {
+      for (String key : forgeData.keySet()) {
          if (key.startsWith("liberanimalium:") && !data.contains(key)) {
             data.put(key, forgeData.get(key).copy());
          }

@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.wildminds.liveengine.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LevelPartsMixin",
+    "PlayerDismountMixin",
+    "RiderWallMixin",
+    "ChestBlockMixin",
+    "HeldEntityMixin",
+    "ServerLevelHeldMixin",
+    "PlayerHeldMixin",
+    "ServerGamePacketHeldMixin",
+    "LivingEntityHeldMixin",
+    "CraftingLockedRecipeMixin",
+    "fabric.ItemPropertiesIdMixin",
+    "fabric.BlockPropertiesIdMixin",
+    "fabric.TamableAnimalMixin",
+    "fabric.PlayerAdvancementsMixin",
+    "fabric.ServerExplosionMixin",
+    "fabric.BlockItemMixin"
+  ],
+  "client": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

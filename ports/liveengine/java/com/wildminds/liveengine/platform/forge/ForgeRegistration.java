@@ -4,13 +4,13 @@ import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.javafmlmod.FMLModContainer;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.resources.Identifier;
+import com.wildminds.port.forge.eventbus.api.IEventBus;
+import com.wildminds.port.forge.fml.ModContainer;
+import com.wildminds.port.forge.fml.ModList;
+import com.wildminds.port.forge.fml.javafmlmod.FMLModContainer;
+import com.wildminds.port.forge.registries.DeferredRegister;
+import com.wildminds.port.forge.registries.RegistryObject;
 import com.wildminds.liveengine.platform.registry.RegEntry;
 import com.wildminds.liveengine.platform.registry.Registrar;
 import com.wildminds.liveengine.platform.registry.RegistryFactory;
@@ -39,7 +39,7 @@ final class ForgeRegistration implements RegistryFactory {
       }
 
       @Override
-      public ResourceLocation id() {
+      public Identifier id() {
          return this.object.getId();
       }
 

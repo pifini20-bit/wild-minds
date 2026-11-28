@@ -2,19 +2,19 @@ package com.wildminds.liveengine.genetics;
 
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class LinkRuleRegistry {
-   private static final Map<ResourceLocation, LinkRule> REGISTRY = new HashMap<>();
+   private static final Map<Identifier, LinkRule> REGISTRY = new HashMap<>();
 
    private LinkRuleRegistry() {
    }
 
-   public static void register(ResourceLocation id, LinkRule rule) {
+   public static void register(Identifier id, LinkRule rule) {
       REGISTRY.put(id, rule);
    }
 
-   public static LinkRule get(ResourceLocation id) {
+   public static LinkRule get(Identifier id) {
       return REGISTRY.get(id);
    }
 

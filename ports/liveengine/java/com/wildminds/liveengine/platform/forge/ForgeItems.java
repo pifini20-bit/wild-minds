@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.Item.Properties;
-import net.minecraftforge.common.ForgeSpawnEggItem;
+import com.wildminds.port.forge.common.ForgeSpawnEggItem;
 import com.wildminds.liveengine.platform.registry.ItemFactory;
 
 final class ForgeItems implements ItemFactory {

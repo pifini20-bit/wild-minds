@@ -6,19 +6,19 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent.Item;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import com.wildminds.port.forge.api.distmarker.Dist;
+import com.wildminds.port.forge.client.event.RegisterClientReloadListenersEvent;
+import com.wildminds.port.forge.client.event.RegisterKeyMappingsEvent;
+import com.wildminds.port.forge.client.event.RegisterParticleProvidersEvent;
+import com.wildminds.port.forge.client.event.RegisterShadersEvent;
+import com.wildminds.port.forge.client.event.EntityRenderersEvent.RegisterRenderers;
+import com.wildminds.port.forge.client.event.RegisterColorHandlersEvent.Item;
+import com.wildminds.port.forge.eventbus.api.SubscribeEvent;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber.Bus;
+import com.wildminds.port.forge.fml.event.lifecycle.FMLClientSetupEvent;
 import com.wildminds.liveengine.platform.client.ClientServices;
 import com.wildminds.liveengine.platform.event.ClientEvents;
 
@@ -76,7 +76,7 @@ public final class ForgeClientModBridge {
          }
 
          @Override
-         public void registerShader(ResourceLocation id, VertexFormat format, Consumer<ShaderInstance> onLoaded) throws IOException {
+         public void registerShader(Identifier id, VertexFormat format, Consumer<ShaderInstance> onLoaded) throws IOException {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), id, format), onLoaded);
          }
       };

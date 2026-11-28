@@ -2,7 +2,7 @@ package com.wildminds.liveengine.config;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 
 public final class WorldRules {
@@ -44,7 +44,7 @@ public final class WorldRules {
    }
 
    private static boolean griefing(Level level) {
-      return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+      return level.getGameRules().getBooleanOr(GameRules.RULE_MOBGRIEFING, false);
    }
 
    public static boolean mayGrabPlayers() {

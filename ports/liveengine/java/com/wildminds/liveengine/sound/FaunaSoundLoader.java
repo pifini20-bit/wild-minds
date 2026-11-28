@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -24,11 +24,11 @@ public class FaunaSoundLoader extends SimpleJsonResourceReloadListener {
       super(GSON, "fauna/sounds");
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
       RAW_JSON.clear();
       FaunaSoundRegistry.clear();
 
-      for (Entry<String, Entry<ResourceLocation, JsonElement>> entry : SpeciesAssets.byId(files, "[Sounds] voice table", LOGGER).entrySet()) {
+      for (Entry<String, Entry<Identifier, JsonElement>> entry : SpeciesAssets.byId(files, "[Sounds] voice table", LOGGER).entrySet()) {
          String species = entry.getKey();
          if (!species.startsWith("_")) {
             try {

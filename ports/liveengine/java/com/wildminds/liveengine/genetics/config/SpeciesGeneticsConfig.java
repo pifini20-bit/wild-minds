@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.wildminds.liveengine.genetics.Allele;
 import com.wildminds.liveengine.genetics.GeneticsLayer;
 import com.wildminds.liveengine.genetics.Locus;
@@ -30,7 +30,7 @@ public class SpeciesGeneticsConfig {
    private final ModifierConfig modifierConfig;
    private final Map<Locus, ModifierConfig> locusModifierConfigs;
    private final Map<String, String> linkGroups;
-   private final Map<String, ResourceLocation> linkRuleIds;
+   private final Map<String, Identifier> linkRuleIds;
    private final float alleleMutationChance;
    private final float paletteMutationChance;
    private final Map<Integer, Integer> deviationTierWeights;
@@ -107,7 +107,7 @@ public class SpeciesGeneticsConfig {
       return this.linkGroups.get(channelId.toLowerCase());
    }
 
-   public ResourceLocation getLinkRuleId(String channelId) {
+   public Identifier getLinkRuleId(String channelId) {
       return this.linkRuleIds.get(channelId.toLowerCase());
    }
 
@@ -242,7 +242,7 @@ public class SpeciesGeneticsConfig {
       private ModifierConfig modifierConfig = ModifierConfig.defaultConfig();
       private final Map<Locus, ModifierConfig> locusModifierConfigs = new EnumMap<>(Locus.class);
       private final Map<String, String> linkGroups = new HashMap<>();
-      private final Map<String, ResourceLocation> linkRuleIds = new HashMap<>();
+      private final Map<String, Identifier> linkRuleIds = new HashMap<>();
       private int artVersion = 1;
       private final Map<Locus, SpeciesGeneticsConfig.AttributeRange> attributeRanges = new EnumMap<>(Locus.class);
       private float alleleMutationChance = 0.02F;
@@ -368,7 +368,7 @@ public class SpeciesGeneticsConfig {
          return this;
       }
 
-      public SpeciesGeneticsConfig.Builder linkChannel(String channelId, String groupName, ResourceLocation ruleId) {
+      public SpeciesGeneticsConfig.Builder linkChannel(String channelId, String groupName, Identifier ruleId) {
          this.linkGroups.put(channelId.toLowerCase(), groupName);
          this.linkRuleIds.put(channelId.toLowerCase(), ruleId);
          return this;
@@ -410,9 +410,9 @@ public class SpeciesGeneticsConfig {
 
    public static class PoolConfig {
       public final ModifierConfig weights;
-      public final Map<String, List<ResourceLocation>> entries;
+      public final Map<String, List<Identifier>> entries;
 
-      public PoolConfig(ModifierConfig weights, Map<String, List<ResourceLocation>> entries) {
+      public PoolConfig(ModifierConfig weights, Map<String, List<Identifier>> entries) {
          this.weights = weights;
          this.entries = entries;
       }

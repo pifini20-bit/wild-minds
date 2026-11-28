@@ -188,12 +188,12 @@ public final class Places implements Faculty {
    @Override
    public void load(CompoundTag tag) {
       this.marks.clear();
-      ListTag list = tag.getList("Marks", 10);
+      ListTag list = tag.getListOrEmpty("Marks");
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag entry = list.getCompound(i);
+         CompoundTag entry = list.getCompoundOrEmpty(i);
          this.marks
-            .add(new Places.Mark(new Vec3(entry.getDouble("X"), entry.getDouble("Y"), entry.getDouble("Z")), entry.getFloat("S"), entry.getLong("T")));
+            .add(new Places.Mark(new Vec3(entry.getDoubleOr("X", 0.0D), entry.getDoubleOr("Y", 0.0D), entry.getDoubleOr("Z", 0.0D)), entry.getFloatOr("S", 0.0F), entry.getLongOr("T", 0L)));
       }
    }
 

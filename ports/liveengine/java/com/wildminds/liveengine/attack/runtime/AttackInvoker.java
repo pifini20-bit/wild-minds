@@ -2,7 +2,7 @@ package com.wildminds.liveengine.attack.runtime;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -83,12 +83,12 @@ public class AttackInvoker {
       }
    }
 
-   public static void spawnVisualParticles(Level level, Vec3 origin, Vec3 direction, ResourceLocation attackId, VisualEmitter visual, int emitterIndex) {
+   public static void spawnVisualParticles(Level level, Vec3 origin, Vec3 direction, Identifier attackId, VisualEmitter visual, int emitterIndex) {
       spawnVisualParticles(level, origin, direction, attackId, visual, emitterIndex, 1.0F, level.getGameTime(), 0, Vec3.ZERO);
    }
 
    public static void spawnVisualParticles(
-      Level level, Vec3 origin, Vec3 direction, ResourceLocation attackId, VisualEmitter visual, int emitterIndex, float progress
+      Level level, Vec3 origin, Vec3 direction, Identifier attackId, VisualEmitter visual, int emitterIndex, float progress
    ) {
       spawnVisualParticles(level, origin, direction, attackId, visual, emitterIndex, progress, level.getGameTime(), 0, Vec3.ZERO);
    }
@@ -97,7 +97,7 @@ public class AttackInvoker {
       Level level,
       Vec3 origin,
       Vec3 direction,
-      ResourceLocation attackId,
+      Identifier attackId,
       VisualEmitter visual,
       int emitterIndex,
       float progress,
@@ -136,7 +136,7 @@ public class AttackInvoker {
       return !visual.chargeScale().size() ? 1.0F : Mth.clamp(progress, 0.1F, 1.0F);
    }
 
-   public static void spawnImpactParticles(ServerLevel level, Vec3 pos, ResourceLocation attackId, VisualEmitter visual, int emitterIndex, float share) {
+   public static void spawnImpactParticles(ServerLevel level, Vec3 pos, Identifier attackId, VisualEmitter visual, int emitterIndex, float share) {
       if (!(share < visual.minPower())) {
          float scale = impactScale(share);
          long runSeed = level.getGameTime() * 31L + Double.doubleToLongBits(pos.x + pos.z);

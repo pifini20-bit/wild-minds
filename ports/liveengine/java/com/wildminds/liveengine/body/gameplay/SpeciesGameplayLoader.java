@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -25,11 +25,11 @@ public class SpeciesGameplayLoader extends SimpleJsonResourceReloadListener {
       super(GSON, "fauna/species");
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
       Map<String, JsonObject> files = new HashMap<>();
       RAW_JSON.clear();
 
-      for (Entry<String, Entry<ResourceLocation, JsonElement>> entry : SpeciesAssets.byId(objects, "[SpeciesGameplay] species file", LOGGER).entrySet()) {
+      for (Entry<String, Entry<Identifier, JsonElement>> entry : SpeciesAssets.byId(objects, "[SpeciesGameplay] species file", LOGGER).entrySet()) {
          String id = entry.getKey();
          if (!id.startsWith("_")) {
             JsonObject root = GsonHelper.convertToJsonObject(entry.getValue().getValue(), "species file " + id);

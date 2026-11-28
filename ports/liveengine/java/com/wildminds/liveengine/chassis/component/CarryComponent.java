@@ -124,7 +124,7 @@ public class CarryComponent implements IFaunaComponent {
 
    @Override
    public void load(CompoundTag tag) {
-      this.body.setCarriedItem(tag.contains("CarriedItem") ? StackIO.load(this.body, tag.getCompound("CarriedItem")) : ItemStack.EMPTY);
+      this.body.setCarriedItem(tag.contains("CarriedItem") ? StackIO.load(this.body, tag.getCompoundOrEmpty("CarriedItem")) : ItemStack.EMPTY);
       this.victim = tag.hasUUID("CarriedFrom") ? tag.getUUID("CarriedFrom") : null;
    }
 }

@@ -1,8 +1,8 @@
 package com.wildminds.liveengine.attack.client.render.builtin;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -13,7 +13,7 @@ import com.wildminds.liveengine.attack.client.render.RenderStrategy;
 import com.wildminds.liveengine.compat.Verts;
 
 public class CubeStrategy implements RenderStrategy {
-   private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("liveengine", "textures/particle/white_pixel.png");
+   private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("liveengine", "textures/particle/white_pixel.png");
    private static final RenderType RENDER_TYPE = RenderType.entityTranslucentEmissive(TEXTURE);
    public static final CubeStrategy INSTANCE = new CubeStrategy();
 

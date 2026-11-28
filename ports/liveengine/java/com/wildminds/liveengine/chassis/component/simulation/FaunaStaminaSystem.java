@@ -134,11 +134,11 @@ public class FaunaStaminaSystem {
    public void load(CompoundTag tag) {
       String key = SaveKeys.of(tag, "FaunaStamina", "dragonStamina");
       if (tag.contains(key)) {
-         CompoundTag staminaTag = tag.getCompound(key);
-         this.regenPauseTicks = staminaTag.getInt("regenPauseTicks");
+         CompoundTag staminaTag = tag.getCompoundOrEmpty(key);
+         this.regenPauseTicks = staminaTag.getIntOr("regenPauseTicks", 0);
          this.regenPauseTicks = Math.max(0, this.regenPauseTicks);
          if (staminaTag.contains("current")) {
-            this.currentStamina = Mth.clamp(staminaTag.getFloat("current"), 0.0F, this.maxStamina);
+            this.currentStamina = Mth.clamp(staminaTag.getFloatOr("current", 0.0F), 0.0F, this.maxStamina);
          }
 
          this.updateSyncedData();

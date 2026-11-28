@@ -59,6 +59,6 @@ public class SetCommandMessage {
    }
 
    private static FaunaBase resolveBody(ServerPlayer player, UUID uuid) {
-      return player.serverLevel().getEntity(uuid) instanceof FaunaBase d ? d : null;
+      return player.level().getEntity(uuid) instanceof FaunaBase d ? d : null;
    }
 }

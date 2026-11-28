@@ -4,17 +4,17 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.wildminds.liveengine.attack.data.color.PaletteLUT;
 
-public record MuzzleConfig(String bone, List<Float> offset, Optional<ResourceLocation> glowTexture, float glowAlpha, Optional<MuzzleConfig.Glow> glow) {
+public record MuzzleConfig(String bone, List<Float> offset, Optional<Identifier> glowTexture, float glowAlpha, Optional<MuzzleConfig.Glow> glow) {
    public static final String DEFAULT_BONE = "tongue";
    public static final MuzzleConfig DEFAULT = new MuzzleConfig("tongue", List.of(0.0F, 0.0F, 0.0F), Optional.empty(), 1.0F, Optional.empty());
    public static final Codec<MuzzleConfig> CODEC = RecordCodecBuilder.create(
       i -> i.group(
             Codec.STRING.optionalFieldOf("bone", "tongue").forGetter(MuzzleConfig::bone),
             Codec.FLOAT.listOf().optionalFieldOf("offset", List.of(0.0F, 0.0F, 0.0F)).forGetter(MuzzleConfig::offset),
-            ResourceLocation.CODEC.optionalFieldOf("glow_texture").forGetter(MuzzleConfig::glowTexture),
+            Identifier.CODEC.optionalFieldOf("glow_texture").forGetter(MuzzleConfig::glowTexture),
             Codec.FLOAT.optionalFieldOf("glow_alpha", 1.0F).forGetter(MuzzleConfig::glowAlpha),
             MuzzleConfig.Glow.CODEC.optionalFieldOf("glow").forGetter(MuzzleConfig::glow)
          )

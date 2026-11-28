@@ -44,7 +44,7 @@ public class SlideEffect implements ImpactEffect {
          }
 
          projectile.setDeltaMovement(reflect(velocity, faceNormal, slide.bounciness()));
-         if (!projectile.level().isClientSide && slide.setsFire() && WorldRules.maySetFire(projectile.level())) {
+         if (!projectile.level().isClientSide() && slide.setsFire() && WorldRules.maySetFire(projectile.level())) {
             BlockPos adjacentPos = blockHit.getBlockPos().relative(blockHit.getDirection());
             if (projectile.level().getBlockState(adjacentPos).isAir()) {
                projectile.level().setBlock(adjacentPos, Blocks.FIRE.defaultBlockState(), 11);

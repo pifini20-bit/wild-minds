@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
@@ -28,16 +28,16 @@ public record SpeciesGameplayProfile(
    @Nullable FaunaWeightClass weightClass,
    @Nullable FaunaBodyPlan plan,
    int breathTicks,
-   ResourceLocation attackId,
-   Set<ResourceLocation> favoriteFoods,
-   Set<ResourceLocation> specialFoods,
-   Set<ResourceLocation> generalFoods,
-   Set<ResourceLocation> hoardItems,
+   Identifier attackId,
+   Set<Identifier> favoriteFoods,
+   Set<Identifier> specialFoods,
+   Set<Identifier> generalFoods,
+   Set<Identifier> hoardItems,
    @Nullable SpeciesGameplayProfile.SpeciesChannel channel,
-   List<ResourceLocation> melee,
-   Set<ResourceLocation> meleeReserved,
+   List<Identifier> melee,
+   Set<Identifier> meleeReserved,
    float scale,
-   Set<ResourceLocation> dislikedFoods,
+   Set<Identifier> dislikedFoods,
    float mealHealth,
    SpeciesGameplayProfile.Immunity immune
 ) {
@@ -52,14 +52,14 @@ public record SpeciesGameplayProfile(
       @Nullable FaunaWeightClass weightClass,
       @Nullable FaunaBodyPlan plan,
       int breathTicks,
-      ResourceLocation attackId,
-      Set<ResourceLocation> favoriteFoods,
-      Set<ResourceLocation> specialFoods,
-      Set<ResourceLocation> generalFoods,
-      Set<ResourceLocation> hoardItems,
+      Identifier attackId,
+      Set<Identifier> favoriteFoods,
+      Set<Identifier> specialFoods,
+      Set<Identifier> generalFoods,
+      Set<Identifier> hoardItems,
       SpeciesGameplayProfile.SpeciesChannel channel,
-      List<ResourceLocation> melee,
-      Set<ResourceLocation> meleeReserved,
+      List<Identifier> melee,
+      Set<Identifier> meleeReserved,
       float scale
    ) {
       this(
@@ -105,15 +105,15 @@ public record SpeciesGameplayProfile(
    public static SpeciesGameplayProfile parse(JsonObject root) {
       JsonObject identity = GsonHelper.getAsJsonObject(root, "identity", new JsonObject());
       String speciesClass = identity.has("class") ? GsonHelper.getAsString(identity, "class") : null;
-      ResourceLocation attackId = identity.has("attack_id") ? ResourceLocation.tryParse(GsonHelper.getAsString(identity, "attack_id")) : null;
-      Set<ResourceLocation> favoriteFoods = parseFoods(identity, "favorite_food");
-      Set<ResourceLocation> specialFoods = parseFoods(identity, "special_food");
-      Set<ResourceLocation> generalFoods = parseFoods(identity, "general_food");
-      Set<ResourceLocation> hoardItems = parseFoods(identity, "hoard_item");
-      List<ResourceLocation> melee = parseIds(identity, "melee");
-      Set<ResourceLocation> meleeReserved = Set.copyOf(parseIds(identity, "melee_reserved"));
+      Identifier attackId = identity.has("attack_id") ? Identifier.tryParse(GsonHelper.getAsString(identity, "attack_id")) : null;
+      Set<Identifier> favoriteFoods = parseFoods(identity, "favorite_food");
+      Set<Identifier> specialFoods = parseFoods(identity, "special_food");
+      Set<Identifier> generalFoods = parseFoods(identity, "general_food");
+      Set<Identifier> hoardItems = parseFoods(identity, "hoard_item");
+      List<Identifier> melee = parseIds(identity, "melee");
+      Set<Identifier> meleeReserved = Set.copyOf(parseIds(identity, "melee_reserved"));
 
-      for (ResourceLocation held : meleeReserved) {
+      for (Identifier held : meleeReserved) {
          if (!melee.contains(held)) {
             throw new IllegalArgumentException("identity.melee_reserved names " + held + ", which identity.melee does not list");
          }
@@ -168,13 +168,13 @@ public record SpeciesGameplayProfile(
          );
    }
 
-   private static List<ResourceLocation> parseIds(JsonObject identity, String key) {
-      List<ResourceLocation> ids = new ArrayList<>();
+   private static List<Identifier> parseIds(JsonObject identity, String key) {
+      List<Identifier> ids = new ArrayList<>();
       if (!identity.has(key)) {
          return List.of();
       } else {
          for (JsonElement el : GsonHelper.getAsJsonArray(identity, key)) {
-            ResourceLocation id = ResourceLocation.tryParse(el.getAsString());
+            Identifier id = Identifier.tryParse(el.getAsString());
             if (id == null) {
                throw new IllegalArgumentException("identity." + key + ": not an id: " + el);
             }
@@ -186,11 +186,11 @@ public record SpeciesGameplayProfile(
       }
    }
 
-   private static Set<ResourceLocation> parseFoods(JsonObject identity, String key) {
-      Set<ResourceLocation> foods = new HashSet<>();
+   private static Set<Identifier> parseFoods(JsonObject identity, String key) {
+      Set<Identifier> foods = new HashSet<>();
       if (identity.has(key)) {
          for (JsonElement el : GsonHelper.getAsJsonArray(identity, key)) {
-            ResourceLocation rl = ResourceLocation.tryParse(el.getAsString());
+            Identifier rl = Identifier.tryParse(el.getAsString());
             if (rl != null) {
                foods.add(rl);
             }
@@ -219,7 +219,7 @@ public record SpeciesGameplayProfile(
       }
 
       private static final class Spikes {
-         static final TagKey<DamageType> TAG = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("liveengine", "spikes"));
+         static final TagKey<DamageType> TAG = TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("liveengine", "spikes"));
       }
    }
 

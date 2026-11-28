@@ -57,7 +57,7 @@ public final class FaunaPoseCommand {
       Entity body = null;
       double best = Double.MAX_VALUE;
 
-      for (Entity e : player.serverLevel().getEntities((Entity)null, player.getBoundingBox().inflate(FaunaDebug.range()), x -> true)) {
+      for (Entity e : player.level().getEntities((Entity)null, player.getBoundingBox().inflate(FaunaDebug.range()), x -> true)) {
          if (e instanceof AnimalHandle handle) {
             FaunaMind candidate = handle.faunaMind();
             if (candidate != null) {

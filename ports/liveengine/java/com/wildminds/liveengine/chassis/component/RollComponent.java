@@ -327,6 +327,6 @@ public class RollComponent implements IFaunaComponent {
 
    @Override
    public void load(CompoundTag tag) {
-      this.accumulatedRoll = tag.getFloat("AccumulatedRoll");
+      this.accumulatedRoll = tag.getFloatOr("AccumulatedRoll", 0.0F);
    }
 }

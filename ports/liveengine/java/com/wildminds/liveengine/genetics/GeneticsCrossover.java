@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.Map.Entry;
 import java.util.function.IntUnaryOperator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import com.wildminds.liveengine.genetics.config.SpeciesGeneticsConfig;
 
@@ -107,9 +107,9 @@ public class GeneticsCrossover {
                   String tier1 = ModifierConfig.resolveTier(modA1, modA2);
                   String tier2 = ModifierConfig.resolveTier(modB1, modB2);
                   String channel = locus.name();
-                  Map<String, List<ResourceLocation>> pool = PalettePoolRegistry.resolve(speciesId, channel, null);
-                  ResourceLocation parentC1 = this.pickParentPalette(parent1Draws, parent2Draws, locus, expr, "c1");
-                  ResourceLocation c1Draw = this.drawWithInheritance(pool, tier1, parentC1);
+                  Map<String, List<Identifier>> pool = PalettePoolRegistry.resolve(speciesId, channel, null);
+                  Identifier parentC1 = this.pickParentPalette(parent1Draws, parent2Draws, locus, expr, "c1");
+                  Identifier c1Draw = this.drawWithInheritance(pool, tier1, parentC1);
                   if (this.random.nextFloat() < config.getPaletteMutationChance()) {
                      if (category == Locus.LocusCategory.STRUCTURE) {
                         c1Draw = PalettePoolRegistry.drawFromPool(pool, tier1, this.random);
@@ -120,8 +120,8 @@ public class GeneticsCrossover {
                      paletteMutations++;
                   }
 
-                  ResourceLocation parentC2 = this.pickParentPalette(parent1Draws, parent2Draws, locus, expr, "c2");
-                  ResourceLocation c2Draw = this.drawWithInheritance(pool, tier2, parentC2);
+                  Identifier parentC2 = this.pickParentPalette(parent1Draws, parent2Draws, locus, expr, "c2");
+                  Identifier c2Draw = this.drawWithInheritance(pool, tier2, parentC2);
                   if (this.random.nextFloat() < config.getPaletteMutationChance()) {
                      if (category == Locus.LocusCategory.STRUCTURE) {
                         c2Draw = PalettePoolRegistry.drawFromPool(pool, tier2, this.random);
@@ -152,9 +152,9 @@ public class GeneticsCrossover {
       return paletteMutations;
    }
 
-   private ResourceLocation pickParentPalette(PaletteDraws parent1Draws, PaletteDraws parent2Draws, Locus locus, int exprIndex, String slot) {
+   private Identifier pickParentPalette(PaletteDraws parent1Draws, PaletteDraws parent2Draws, Locus locus, int exprIndex, String slot) {
       PaletteDraws chosen = this.random.nextBoolean() ? parent1Draws : parent2Draws;
-      ResourceLocation draw = chosen.getColorDraw(locus, exprIndex, slot);
+      Identifier draw = chosen.getColorDraw(locus, exprIndex, slot);
       if (draw == null) {
          PaletteDraws other = chosen == parent1Draws ? parent2Draws : parent1Draws;
          draw = other.getColorDraw(locus, exprIndex, slot);
@@ -163,27 +163,27 @@ public class GeneticsCrossover {
       return draw;
    }
 
-   private ResourceLocation drawWithInheritance(Map<String, List<ResourceLocation>> pool, String tier, ResourceLocation parentPaletteId) {
+   private Identifier drawWithInheritance(Map<String, List<Identifier>> pool, String tier, Identifier parentPaletteId) {
       return this.drawByDistance(pool, tier, parentPaletteId, tierDist -> Math.max(1, 8 >> Math.min(tierDist, 3)));
    }
 
-   private ResourceLocation drawWithMutation(
-      Map<String, List<ResourceLocation>> pool, String tier, ResourceLocation parentPaletteId, SpeciesGeneticsConfig config
+   private Identifier drawWithMutation(
+      Map<String, List<Identifier>> pool, String tier, Identifier parentPaletteId, SpeciesGeneticsConfig config
    ) {
       return this.drawByDistance(pool, tier, parentPaletteId, tierDist -> config.getDeviationTierWeights().getOrDefault(tierDist, Math.max(1, tierDist + 1)));
    }
 
-   private ResourceLocation drawByDistance(Map<String, List<ResourceLocation>> pool, String tier, ResourceLocation parentPaletteId, IntUnaryOperator weightAt) {
-      List<ResourceLocation> candidates = pool.get(tier);
+   private Identifier drawByDistance(Map<String, List<Identifier>> pool, String tier, Identifier parentPaletteId, IntUnaryOperator weightAt) {
+      List<Identifier> candidates = pool.get(tier);
       if (candidates != null && !candidates.isEmpty()) {
          if (parentPaletteId == null) {
             return candidates.get(this.random.nextInt(candidates.size()));
          } else {
-            TreeMap<Integer, List<ResourceLocation>> buckets = PaletteTaxonomyRegistry.findCandidatesByTier(candidates, parentPaletteId, -1);
+            TreeMap<Integer, List<Identifier>> buckets = PaletteTaxonomyRegistry.findCandidatesByTier(candidates, parentPaletteId, -1);
             if (buckets.isEmpty()) {
                return candidates.get(this.random.nextInt(candidates.size()));
             } else {
-               List<Entry<Integer, List<ResourceLocation>>> entries = new ArrayList<>(buckets.entrySet());
+               List<Entry<Integer, List<Identifier>>> entries = new ArrayList<>(buckets.entrySet());
                int[] weights = new int[entries.size()];
                int totalWeight = 0;
 
@@ -201,7 +201,7 @@ public class GeneticsCrossover {
                   for (int i = 0; i < entries.size(); i++) {
                      roll -= weights[i];
                      if (roll < 0) {
-                        List<ResourceLocation> bucket = entries.get(i).getValue();
+                        List<Identifier> bucket = entries.get(i).getValue();
                         return bucket.get(this.random.nextInt(bucket.size()));
                      }
                   }

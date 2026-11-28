@@ -82,12 +82,12 @@ public final class Chests implements Faculty {
    @Override
    public void load(CompoundTag tag) {
       this.chests.clear();
-      ListTag list = tag.getList("Chests", 10);
+      ListTag list = tag.getListOrEmpty("Chests");
 
       for (int i = 0; i < list.size() && this.chests.size() < 4; i++) {
-         CompoundTag entry = list.getCompound(i);
+         CompoundTag entry = list.getCompoundOrEmpty(i);
          if (entry.hasUUID("Opener")) {
-            this.chests.add(new Chests.Chest(BlockPos.of(entry.getLong("At")), entry.getUUID("Opener"), entry.getLong("T")));
+            this.chests.add(new Chests.Chest(BlockPos.of(entry.getLongOr("At", 0L)), entry.getUUID("Opener"), entry.getLongOr("T", 0L)));
          }
       }
    }

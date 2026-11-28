@@ -250,17 +250,17 @@ public class IncapacitationComponent implements IFaunaComponent {
 
    @Override
    public void load(CompoundTag tag) {
-      this.isIncapacitated = tag.getBoolean("Incap_IsIncapacitated");
-      this.incapCount = tag.getInt("Incap_Count");
-      this.currentStage = tag.getInt("Incap_CurrentStage");
-      this.originalStageCount = tag.getInt("Incap_OriginalStageCount");
-      this.stageTimerTicks = tag.getInt("Incap_StageTimerTicks");
+      this.isIncapacitated = tag.getBooleanOr("Incap_IsIncapacitated", false);
+      this.incapCount = tag.getIntOr("Incap_Count", 0);
+      this.currentStage = tag.getIntOr("Incap_CurrentStage", 0);
+      this.originalStageCount = tag.getIntOr("Incap_OriginalStageCount", 0);
+      this.stageTimerTicks = tag.getIntOr("Incap_StageTimerTicks", 0);
       this.crippledFeaturesOrdered.clear();
-      ListTag featureList = tag.getList("Incap_CrippledFeatures", 8);
+      ListTag featureList = tag.getListOrEmpty("Incap_CrippledFeatures");
 
       for (int i = 0; i < featureList.size(); i++) {
          try {
-            this.crippledFeaturesOrdered.add(CrippledFeature.valueOf(featureList.getString(i)));
+            this.crippledFeaturesOrdered.add(CrippledFeature.valueOf(featureList.getStringOr(i, "")));
          } catch (IllegalArgumentException var5) {
          }
       }

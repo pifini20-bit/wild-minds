@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -25,13 +25,13 @@ public class NametagSkinManager extends SimpleJsonResourceReloadListener {
       super(GSON, "nametags");
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
       REGISTRY.clear();
       NametagLooks.clear();
       int count = 0;
 
-      for (Entry<ResourceLocation, JsonElement> entry : objects.entrySet()) {
-         ResourceLocation location = entry.getKey();
+      for (Entry<Identifier, JsonElement> entry : objects.entrySet()) {
+         Identifier location = entry.getKey();
          String speciesId = location.getPath();
          if (!speciesId.startsWith("_")) {
             try {
@@ -49,7 +49,7 @@ public class NametagSkinManager extends SimpleJsonResourceReloadListener {
                   }
 
                   NametagSkinConfig config = hasTexture
-                     ? new NametagSkinConfig(ResourceLocation.parse(GsonHelper.getAsString(skinObj, "texture")), applySaddle, GeneticsPreset.NONE)
+                     ? new NametagSkinConfig(Identifier.parse(GsonHelper.getAsString(skinObj, "texture")), applySaddle, GeneticsPreset.NONE)
                      : new NametagSkinConfig(null, applySaddle, GeneticsPreset.parse(GsonHelper.getAsJsonObject(skinObj, "genetics")));
                   speciesMap.put(customName, config);
                   count++;

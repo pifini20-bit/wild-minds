@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.phys.Vec3;
 import com.wildminds.liveengine.util.SpecReader;
@@ -199,10 +199,10 @@ public final class BodyPlan {
          }
 
          boolean walkable = GsonHelper.getAsBoolean(json, "walkable", false);
-         Map<ResourceLocation, Float> resist = new LinkedHashMap<>();
+         Map<Identifier, Float> resist = new LinkedHashMap<>();
          if (json.has("resist") && json.get("resist").isJsonObject()) {
             for (Entry<String, JsonElement> entry : json.getAsJsonObject("resist").entrySet()) {
-               ResourceLocation tag = entry.getKey().startsWith("#") ? ResourceLocation.tryParse(entry.getKey().substring(1)) : null;
+               Identifier tag = entry.getKey().startsWith("#") ? Identifier.tryParse(entry.getKey().substring(1)) : null;
                if (tag != null && entry.getValue().isJsonPrimitive()) {
                   resist.put(tag, entry.getValue().getAsFloat());
                } else {

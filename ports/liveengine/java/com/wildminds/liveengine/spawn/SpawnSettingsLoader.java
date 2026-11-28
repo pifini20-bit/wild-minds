@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -23,7 +23,7 @@ public class SpawnSettingsLoader extends SimplePreparableReloadListener<Map<Stri
       Map<String, JsonObject> files = new LinkedHashMap<>();
 
       for (String host : SpeciesAssets.namespaces()) {
-         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(host, "spawn_settings.json");
+         Identifier location = Identifier.fromNamespaceAndPath(host, "spawn_settings.json");
          Resource resource = (Resource)manager.getResource(location).orElse(null);
          if (resource != null) {
             try (Reader reader = resource.openAsReader()) {

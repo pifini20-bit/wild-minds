@@ -14,10 +14,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
@@ -43,7 +43,7 @@ public final class FaunaSpawner {
       if (level instanceof ServerLevel server) {
          long now = server.getGameTime();
          dwell(server, now);
-         if (server.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+         if (server.getGameRules().getBooleanOr(GameRules.RULE_DOMOBSPAWNING, false)) {
             Census census = null;
 
             for (String host : SpawnRules.hosts()) {

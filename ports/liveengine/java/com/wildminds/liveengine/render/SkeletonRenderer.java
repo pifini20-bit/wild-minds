@@ -12,16 +12,16 @@ import java.util.Map;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -154,7 +154,7 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       poseStack.popPose();
    }
 
-   protected RenderType renderType(T entity, ResourceLocation texture, MultiBufferSource buffers, float partialTick, RenderType base, float alpha) {
+   protected RenderType renderType(T entity, Identifier texture, MultiBufferSource buffers, float partialTick, RenderType base, float alpha) {
       boolean translucent = entity.isInvisible() && !entity.isInvisibleTo(Minecraft.getInstance().player);
       boolean visible = !entity.isInvisible();
       boolean glowing = Minecraft.getInstance().shouldEntityAppearGlowing(entity);
@@ -553,7 +553,7 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       float along = index / 24.0F;
       int block = (int)Mth.lerp(along, blockFrom, blockTo);
       int sky = (int)Mth.lerp(along, skyFrom, skyTo);
-      int light = LightTexture.pack(block, sky);
+      int light = LightCoordsUtil.pack(block, sky);
       float shade = index % 2 == (reverse ? 1 : 0) ? 0.7F : 1.0F;
       float r = 0.5F * shade;
       float g = 0.4F * shade;

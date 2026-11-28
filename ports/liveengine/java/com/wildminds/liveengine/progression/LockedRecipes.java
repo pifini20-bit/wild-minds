@@ -3,21 +3,21 @@ package com.wildminds.liveengine.progression;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class LockedRecipes {
-   private static final List<Predicate<ResourceLocation>> LOCKS = new CopyOnWriteArrayList<>();
+   private static final List<Predicate<Identifier>> LOCKS = new CopyOnWriteArrayList<>();
 
    private LockedRecipes() {
    }
 
-   public static void lock(Predicate<ResourceLocation> which) {
+   public static void lock(Predicate<Identifier> which) {
       LOCKS.add(which);
    }
 
-   public static boolean locked(ResourceLocation recipe) {
-      for (Predicate<ResourceLocation> lock : LOCKS) {
+   public static boolean locked(Identifier recipe) {
+      for (Predicate<Identifier> lock : LOCKS) {
          if (lock.test(recipe)) {
             return true;
          }
@@ -26,7 +26,7 @@ public final class LockedRecipes {
       return false;
    }
 
-   public static boolean mayCraft(ServerPlayer player, ResourceLocation recipe) {
+   public static boolean mayCraft(ServerPlayer player, Identifier recipe) {
       return !locked(recipe) || player.getRecipeBook().contains(recipe);
    }
 }

@@ -51,7 +51,7 @@ public final class StackDataImpl {
 
    public static int dyeTint(ItemStack stack, int defaultRgb) {
       CompoundTag display = stack.getTagElement("display");
-      return display != null && display.contains("color", 99) ? display.getInt("color") : defaultRgb;
+      return display != null && display.contains("color") ? display.getIntOr("color", 0) : defaultRgb;
    }
 
    public static void addRedX(ItemStack map, BlockPos target, String label) {

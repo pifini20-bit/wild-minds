@@ -7,7 +7,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -60,7 +60,7 @@ public final class CommonEvents {
 
    @FunctionalInterface
    public interface AdvancementEarned {
-      void onEarned(ServerPlayer var1, ResourceLocation var2);
+      void onEarned(ServerPlayer var1, Identifier var2);
    }
 
    @FunctionalInterface

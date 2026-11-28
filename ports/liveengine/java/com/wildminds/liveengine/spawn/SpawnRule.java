@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.body.SpeciesAssets;
@@ -18,7 +18,7 @@ import com.wildminds.liveengine.platform.Logs;
 import com.wildminds.liveengine.platform.registry.Regs;
 
 public record SpawnRule(
-   ResourceLocation id,
+   Identifier id,
    EntityType<?> type,
    String host,
    int weight,
@@ -32,7 +32,7 @@ public record SpawnRule(
    List<SpawnCondition> conditions,
    List<SpawnRule.Special> specials,
    GeneticsPreset genetics,
-   @Nullable ResourceLocation variant,
+   @Nullable Identifier variant,
    @Nullable SpawnRule.Beacon beacon
 ) {
    private static final Logger LOGGER = Logs.get("SpawnRules");
@@ -83,7 +83,7 @@ public record SpawnRule(
          int radiusCap = this.radiusCap;
          int radiusMax = this.radiusMax;
          GeneticsPreset genetics = this.genetics;
-         ResourceLocation variant = this.variant;
+         Identifier variant = this.variant;
 
          for (SpawnRule.Special special : held) {
             weight += special.weight();
@@ -139,7 +139,7 @@ public record SpawnRule(
       }
    }
 
-   public static List<SpawnRule> parseFile(ResourceLocation id, JsonObject json, Consumer<String> problem) {
+   public static List<SpawnRule> parseFile(Identifier id, JsonObject json, Consumer<String> problem) {
       for (String key : json.keySet()) {
          if (!key.startsWith("__") && !SPAWN_KEYS.contains(key) && !ROOT_KEYS.contains(key)) {
             if (key.equals("rules") || key.equals("habitats") || key.equals("chance")) {
@@ -204,7 +204,7 @@ public record SpawnRule(
    }
 
    private static void readPlaces(
-      ResourceLocation id,
+      Identifier id,
       JsonObject defaults,
       JsonObject owner,
       List<JsonElement> when,
@@ -241,7 +241,7 @@ public record SpawnRule(
       }
    }
 
-   private static SpawnRule parseBeacon(ResourceLocation beaconId, JsonObject root, JsonObject b, List<JsonElement> when, List<SpawnRule.Special> specials) {
+   private static SpawnRule parseBeacon(Identifier beaconId, JsonObject root, JsonObject b, List<JsonElement> when, List<SpawnRule.Special> specials) {
       SpawnRule.Beacon beacon = new SpawnRule.Beacon(
          b.has("radius") ? b.get("radius").getAsInt() : 24,
          b.has("every_ticks") ? b.get("every_ticks").getAsInt() : 6000,
@@ -280,7 +280,7 @@ public record SpawnRule(
       }
    }
 
-   private static List<SpawnRule.Special> specials(ResourceLocation id, JsonObject owner, Consumer<String> problem, String what) {
+   private static List<SpawnRule.Special> specials(Identifier id, JsonObject owner, Consumer<String> problem, String what) {
       List<SpawnRule.Special> out = new ArrayList<>();
       if (!owner.has("special")) {
          return out;
@@ -318,8 +318,8 @@ public record SpawnRule(
       }
    }
 
-   private static ResourceLocation idOf(ResourceLocation file, String name) {
-      ResourceLocation out = ResourceLocation.tryParse(file.getNamespace() + ":" + file.getPath() + "/" + name);
+   private static Identifier idOf(Identifier file, String name) {
+      Identifier out = Identifier.tryParse(file.getNamespace() + ":" + file.getPath() + "/" + name);
       if (out == null) {
          throw new IllegalArgumentException("'" + name + "' is not a name of [a-z0-9_.-/]");
       } else {
@@ -416,8 +416,8 @@ public record SpawnRule(
       }
    }
 
-   private static ResourceLocation variantOf(ResourceLocation id, String name) {
-      ResourceLocation out = ResourceLocation.tryParse(name.contains(":") ? name : id.getNamespace() + ":" + name);
+   private static Identifier variantOf(Identifier id, String name) {
+      Identifier out = Identifier.tryParse(name.contains(":") ? name : id.getNamespace() + ":" + name);
       if (out == null) {
          throw new IllegalArgumentException("variant: not an id: " + name);
       } else {
@@ -425,12 +425,12 @@ public record SpawnRule(
       }
    }
 
-   public static SpawnRule parse(ResourceLocation id, JsonObject json, List<SpawnRule.Special> specials) {
+   public static SpawnRule parse(Identifier id, JsonObject json, List<SpawnRule.Special> specials) {
       if (!json.has("entity")) {
          throw new IllegalArgumentException("no \"entity\"");
       } else {
          String word = json.get("entity").getAsString();
-         ResourceLocation typeId = ResourceLocation.tryParse(word.contains(":") ? word : id.getNamespace() + ":" + word);
+         Identifier typeId = Identifier.tryParse(word.contains(":") ? word : id.getNamespace() + ":" + word);
          if (typeId != null && Regs.hasEntityType(typeId)) {
             EntityType<?> type = Regs.entityType(typeId);
             int weight = json.has("weight") ? json.get("weight").getAsInt() : 10;
@@ -456,7 +456,7 @@ public record SpawnRule(
                }
 
                GeneticsPreset genetics = json.has("genetics") ? GeneticsPreset.parse(json.getAsJsonObject("genetics")) : GeneticsPreset.NONE;
-               ResourceLocation variant = json.has("variant") ? variantOf(id, json.get("variant").getAsString()) : null;
+               Identifier variant = json.has("variant") ? variantOf(id, json.get("variant").getAsString()) : null;
                return new SpawnRule(
                   id,
                   type,
@@ -482,7 +482,7 @@ public record SpawnRule(
       }
    }
 
-   public static SpawnRule parse(ResourceLocation id, JsonObject json) {
+   public static SpawnRule parse(Identifier id, JsonObject json) {
       return parse(id, json, List.of());
    }
 
@@ -497,12 +497,12 @@ public record SpawnRule(
       @Nullable Integer radiusCap,
       @Nullable Integer radiusMax,
       @Nullable GeneticsPreset genetics,
-      @Nullable ResourceLocation variant
+      @Nullable Identifier variant
    ) {
       public static final SpawnRule.Overrides NONE = new SpawnRule.Overrides(null, null, null, false, null, null, null, null);
       private static final Set<String> KEYS = Set.of("group", "world_cap", "radius_cap", "genetics", "variant");
 
-      static SpawnRule.Overrides parse(ResourceLocation id, JsonObject set) {
+      static SpawnRule.Overrides parse(Identifier id, JsonObject set) {
          for (String key : set.keySet()) {
             if (!key.startsWith("__") && !KEYS.contains(key)) {
                throw new IllegalArgumentException("set." + key + ": a special sets " + KEYS + " only");
@@ -540,7 +540,7 @@ public record SpawnRule(
    }
 
    public record Special(SpawnCondition condition, int weight, SpawnRule.Overrides set) {
-      static SpawnRule.Special parse(ResourceLocation id, JsonElement element) {
+      static SpawnRule.Special parse(Identifier id, JsonElement element) {
          if (!element.isJsonObject()) {
             throw new IllegalArgumentException("a special is an object: " + element);
          } else {

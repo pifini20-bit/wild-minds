@@ -3,10 +3,10 @@ package com.wildminds.liveengine.attack.data.render;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record BillboardRender(
-   ResourceLocation texture,
+   Identifier texture,
    int frames,
    int frameTicks,
    String blend,
@@ -20,7 +20,7 @@ public record BillboardRender(
 ) implements RenderConfig {
    public static final Codec<BillboardRender> CODEC = RecordCodecBuilder.create(
       i -> i.group(
-            ResourceLocation.CODEC.fieldOf("texture").forGetter(BillboardRender::texture),
+            Identifier.CODEC.fieldOf("texture").forGetter(BillboardRender::texture),
             Codec.INT.optionalFieldOf("frames", 1).forGetter(BillboardRender::frames),
             Codec.INT.optionalFieldOf("frame_ticks", 0).forGetter(BillboardRender::frameTicks),
             Codec.STRING.optionalFieldOf("blend", "alpha").forGetter(BillboardRender::blend),
@@ -35,11 +35,11 @@ public record BillboardRender(
          .apply(i, BillboardRender::new)
    );
 
-   public BillboardRender(ResourceLocation texture) {
+   public BillboardRender(Identifier texture) {
       this(texture, 1, 0, "alpha", List.of(0.5F, 0.0F), false, CurveSet.NONE);
    }
 
-   public BillboardRender(ResourceLocation texture, int frames, int frameTicks, String blend, List<Float> size, boolean spin, CurveSet curves) {
+   public BillboardRender(Identifier texture, int frames, int frameTicks, String blend, List<Float> size, boolean spin, CurveSet curves) {
       this(texture, frames, frameTicks, blend, size, spin, curves, false, true, 1.0F, 1.0F);
    }
 
@@ -47,13 +47,13 @@ public record BillboardRender(
       return this.emissive && lifeFraction <= this.emissiveUntil;
    }
 
-   public ResourceLocation frame(int i) {
-      return this.frames <= 1 ? this.texture : ResourceLocation.fromNamespaceAndPath(this.texture.getNamespace(), this.texture.getPath() + "_" + i);
+   public Identifier frame(int i) {
+      return this.frames <= 1 ? this.texture : Identifier.fromNamespaceAndPath(this.texture.getNamespace(), this.texture.getPath() + "_" + i);
    }
 
-   public ResourceLocation frameFile(int i) {
-      ResourceLocation sprite = this.frame(i);
-      return ResourceLocation.fromNamespaceAndPath(sprite.getNamespace(), "textures/particle/" + sprite.getPath() + ".png");
+   public Identifier frameFile(int i) {
+      Identifier sprite = this.frame(i);
+      return Identifier.fromNamespaceAndPath(sprite.getNamespace(), "textures/particle/" + sprite.getPath() + ".png");
    }
 
    public int frameAt(int age, int life) {

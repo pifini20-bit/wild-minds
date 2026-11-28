@@ -3,7 +3,7 @@ package com.wildminds.liveengine.chassis.component.ranged;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -44,7 +44,7 @@ import com.wildminds.liveengine.sound.SoundEventKey;
 public class OmniAttackHandler implements IRangedAttackHandler {
    public static final int FIRING_WINDOW_TICKS = 20;
    private FaunaBase body;
-   private ResourceLocation attackId;
+   private Identifier attackId;
    private OmniAttackHandler.OmniAttackState newAttackState;
    public int aimingTicks = 0;
    private final AttackPhaseClock phaseClock = new AttackPhaseClock();
@@ -52,11 +52,11 @@ public class OmniAttackHandler implements IRangedAttackHandler {
    private int lastReleaseTick = Integer.MIN_VALUE;
    private int lastAimLogTick = Integer.MIN_VALUE;
 
-   public void setAttackId(ResourceLocation attackId) {
+   public void setAttackId(Identifier attackId) {
       this.attackId = attackId;
    }
 
-   public ResourceLocation getAttackId() {
+   public Identifier getAttackId() {
       return this.attackId;
    }
 
@@ -197,7 +197,7 @@ public class OmniAttackHandler implements IRangedAttackHandler {
          Entity locked = LockComponent.targetOf(this.body);
          return locked == null ? LockComponent.aimOf(this.body, player) : this.lead(locked);
       } else {
-         if (FaunaDebug.anyoneWatching() && !this.body.level().isClientSide && this.body.tickCount - this.lastAimLogTick >= 10) {
+         if (FaunaDebug.anyoneWatching() && !this.body.level().isClientSide() && this.body.tickCount - this.lastAimLogTick >= 10) {
             this.lastAimLogTick = this.body.tickCount;
             Logs.get().debug(this.body.getHeadTrackingSystem().debugAimLine());
          }
@@ -600,9 +600,9 @@ public class OmniAttackHandler implements IRangedAttackHandler {
    @Override
    public void load(CompoundTag tag) {
       if (tag.contains("OAH_CurrentFuel")) {
-         this.setCurrentFuel(tag.getInt("OAH_CurrentFuel"));
-         this.setBreathCooldownTicks(tag.getInt("OAH_BreathCooldown"));
-         this.setFullRechargeCooldownTicks(tag.getInt("OAH_FullRechargeCooldown"));
+         this.setCurrentFuel(tag.getIntOr("OAH_CurrentFuel", 0));
+         this.setBreathCooldownTicks(tag.getIntOr("OAH_BreathCooldown", 0));
+         this.setFullRechargeCooldownTicks(tag.getIntOr("OAH_FullRechargeCooldown", 0));
       }
    }
 

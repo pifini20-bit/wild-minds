@@ -8,23 +8,23 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.NetworkEvent.Context;
-import net.minecraftforge.network.PacketDistributor.TargetPoint;
-import net.minecraftforge.network.simple.SimpleChannel;
+import com.wildminds.port.forge.network.NetworkDirection;
+import com.wildminds.port.forge.network.NetworkRegistry;
+import com.wildminds.port.forge.network.PacketDistributor;
+import com.wildminds.port.forge.network.NetworkEvent.Context;
+import com.wildminds.port.forge.network.PacketDistributor.TargetPoint;
+import com.wildminds.port.forge.network.simple.SimpleChannel;
 import com.wildminds.liveengine.platform.net.Channel;
 import com.wildminds.liveengine.platform.net.NetworkFactory;
 import com.wildminds.liveengine.platform.net.PacketContext;
 
 final class ForgeNetwork implements NetworkFactory {
    @Override
-   public Channel channel(ResourceLocation id, String protocolVersion, boolean optional) {
+   public Channel channel(Identifier id, String protocolVersion, boolean optional) {
       Predicate<String> accepted = optional ? NetworkRegistry.acceptMissingOr(protocolVersion) : protocolVersion::equals;
       return new ForgeNetwork.ForgeChannel(NetworkRegistry.newSimpleChannel(id, () -> protocolVersion, accepted, accepted));
    }
@@ -60,7 +60,7 @@ final class ForgeNetwork implements NetworkFactory {
          BiConsumer<T, PacketContext> handler,
          NetworkDirection direction
       ) {
-         if (ResourceLocation.isValidPath(name) && this.names.add(name)) {
+         if (Identifier.isValidPath(name) && this.names.add(name)) {
             this.channel.registerMessage(this.nextId++, type, encoder, decoder, (message, source) -> {
                Context context = (Context)source.get();
                handler.accept((T)message, new ForgeNetwork.ForgeContext(context));

@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -16,27 +16,27 @@ public final class Regs {
    private Regs() {
    }
 
-   public static ResourceLocation itemKey(Item item) {
+   public static Identifier itemKey(Item item) {
       return BuiltInRegistries.ITEM.getKey(item);
    }
 
-   public static Item item(@Nullable ResourceLocation id) {
+   public static Item item(@Nullable Identifier id) {
       return (Item)BuiltInRegistries.ITEM.get(id);
    }
 
-   public static ResourceLocation entityTypeKey(EntityType<?> type) {
+   public static Identifier entityTypeKey(EntityType<?> type) {
       return BuiltInRegistries.ENTITY_TYPE.getKey(type);
    }
 
-   public static EntityType<?> entityType(@Nullable ResourceLocation id) {
+   public static EntityType<?> entityType(@Nullable Identifier id) {
       return (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.get(id);
    }
 
-   public static boolean hasEntityType(ResourceLocation id) {
+   public static boolean hasEntityType(Identifier id) {
       return BuiltInRegistries.ENTITY_TYPE.containsKey(id);
    }
 
-   public static Set<ResourceLocation> entityTypeKeys() {
+   public static Set<Identifier> entityTypeKeys() {
       return BuiltInRegistries.ENTITY_TYPE.keySet();
    }
 
@@ -45,12 +45,12 @@ public final class Regs {
    }
 
    @Nullable
-   public static SoundEvent sound(@Nullable ResourceLocation id) {
+   public static SoundEvent sound(@Nullable Identifier id) {
       return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(id);
    }
 
    @Nullable
-   public static ParticleType<?> particleType(@Nullable ResourceLocation id) {
+   public static ParticleType<?> particleType(@Nullable Identifier id) {
       return (ParticleType<?>)BuiltInRegistries.PARTICLE_TYPE.get(id);
    }
 

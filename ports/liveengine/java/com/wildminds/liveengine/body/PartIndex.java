@@ -71,6 +71,18 @@ public final class PartIndex {
       }
    }
 
+   /** The parts of every body whose parts' union meets {@code box}. */
+   public List<PartBody<?>> partsNear(AABB box) {
+      List<PartBody<?>> out = new ArrayList<>();
+      for (int i = 0; i < this.holders.size(); i++) {
+         PartIndex.Holder holder = this.holders.get(i);
+         if (holder.partsUnion().intersects(box)) {
+            out.addAll(Arrays.asList(holder.parts()));
+         }
+      }
+      return out;
+   }
+
    public static AABB unionOf(PartBody<?>[] parts) {
       AABB union = parts[0].getBoundingBox();
 

@@ -1,9 +1,8 @@
 package com.wildminds.liveengine.platform;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
 import com.wildminds.liveengine.platform.client.ClientServices;
-import com.wildminds.liveengine.platform.forge.ForgeServices;
 import com.wildminds.liveengine.platform.net.NetworkFactory;
 import com.wildminds.liveengine.platform.registry.ItemFactory;
 import com.wildminds.liveengine.platform.registry.MenuFactory;
@@ -11,7 +10,7 @@ import com.wildminds.liveengine.platform.registry.RegistryFactory;
 import com.wildminds.liveengine.platform.world.ChunkTickets;
 
 public final class Services {
-   public static final LoaderServices LOADER = new ForgeServices();
+   public static final LoaderServices LOADER = new com.wildminds.liveengine.platform.fabric.FabricServices();
 
    private Services() {
    }
@@ -36,7 +35,7 @@ public final class Services {
       return LOADER.menus();
    }
 
-   public static ChunkTickets chunkTickets(ResourceLocation id) {
+   public static ChunkTickets chunkTickets(Identifier id) {
       return LOADER.chunkTickets(id);
    }
 

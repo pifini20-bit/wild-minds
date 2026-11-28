@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import com.wildminds.liveengine.chassis.FaunaBase;
 import com.wildminds.liveengine.platform.registry.Regs;
 
-public record TamingPredicate(TamingPredicate.Type type, @Nullable ResourceLocation id) {
+public record TamingPredicate(TamingPredicate.Type type, @Nullable Identifier id) {
    public boolean test(FaunaBase body, Player player) {
       return switch (this.type) {
          case HOLDING_TAG -> this.id != null && holds(player, stack -> stack.is(itemTag(this.id)));
@@ -22,7 +22,7 @@ public record TamingPredicate(TamingPredicate.Type type, @Nullable ResourceLocat
       };
    }
 
-   private static TagKey<Item> itemTag(ResourceLocation id) {
+   private static TagKey<Item> itemTag(Identifier id) {
       return TagKey.create(Registries.ITEM, id);
    }
 
@@ -62,7 +62,7 @@ public record TamingPredicate(TamingPredicate.Type type, @Nullable ResourceLocat
 
    @Nullable
    private static TamingPredicate resolved(TamingPredicate.Type type, String raw) {
-      ResourceLocation rl = ResourceLocation.tryParse(raw);
+      Identifier rl = Identifier.tryParse(raw);
       return rl == null ? null : new TamingPredicate(type, rl);
    }
 

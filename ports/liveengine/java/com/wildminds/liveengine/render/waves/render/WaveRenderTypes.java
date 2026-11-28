@@ -3,10 +3,10 @@ package com.wildminds.liveengine.render.waves.render;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
 import net.minecraft.client.renderer.RenderType.CompositeState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 final class WaveRenderTypes extends RenderType {
    private WaveRenderTypes(
@@ -15,7 +15,7 @@ final class WaveRenderTypes extends RenderType {
       super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
    }
 
-   static RenderType surface(ResourceLocation texture) {
+   static RenderType surface(Identifier texture) {
       CompositeState state = CompositeState.builder()
          .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
          .setTextureState(new TextureStateShard(texture, false, false))

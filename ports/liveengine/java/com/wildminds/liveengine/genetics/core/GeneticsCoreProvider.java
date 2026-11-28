@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PackResources.ResourceOutput;
@@ -47,7 +47,7 @@ public class GeneticsCoreProvider implements PackResources {
       return Component.translatable("liberanimalium.pack.genetics_core", new Object[]{namespace});
    }
 
-   private boolean serves(ResourceLocation location) {
+   private boolean serves(Identifier location) {
       return location.getNamespace().equals(this.namespace) && GeneticsSequenceBuffer.has(this.namespace, location.getPath());
    }
 
@@ -61,7 +61,7 @@ public class GeneticsCoreProvider implements PackResources {
    }
 
    @Nullable
-   public IoSupplier<InputStream> getResource(@NotNull PackType packType, @NotNull ResourceLocation location) {
+   public IoSupplier<InputStream> getResource(@NotNull PackType packType, @NotNull Identifier location) {
       return packType == PackType.CLIENT_RESOURCES && this.serves(location) ? this.opener(location.getPath()) : null;
    }
 
@@ -71,7 +71,7 @@ public class GeneticsCoreProvider implements PackResources {
 
          for (String entry : GeneticsSequenceBuffer.paths(namespace)) {
             if (entry.startsWith(folder)) {
-               resourceOutput.accept(ResourceLocation.fromNamespaceAndPath(namespace, entry), this.opener(entry));
+               resourceOutput.accept(Identifier.fromNamespaceAndPath(namespace, entry), this.opener(entry));
             }
          }
       }

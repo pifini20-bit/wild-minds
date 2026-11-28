@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -26,7 +26,7 @@ public class PhysicsSheetLoader extends SimplePreparableReloadListener<Map<Strin
       Map<String, JsonObject> sheets = new LinkedHashMap<>();
 
       for (String namespace : SpeciesAssets.namespaces()) {
-         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, "fauna/physics.json");
+         Identifier location = Identifier.fromNamespaceAndPath(namespace, "fauna/physics.json");
          Resource resource = (Resource)manager.getResource(location).orElse(null);
          if (resource != null) {
             try (Reader reader = resource.openAsReader()) {

@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -62,7 +62,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
    private boolean hitSurface = false;
    private int slideBouncesRemaining = -1;
    private int slideTick = 0;
-   private ResourceLocation cachedAttackId;
+   private Identifier cachedAttackId;
    private Vec3 drawShift = Vec3.ZERO;
    private Vec3 carried = Vec3.ZERO;
    private float launchSpeed;
@@ -73,7 +73,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
    }
 
    public AttackProjectileEntity(
-      EntityType<? extends ThrowableProjectile> type, Level level, LivingEntity owner, ResourceLocation attackId, float chargeScale, int emitterIndex
+      EntityType<? extends ThrowableProjectile> type, Level level, LivingEntity owner, Identifier attackId, float chargeScale, int emitterIndex
    ) {
       super(type, owner, level);
       this.entityData.set(DATA_ATTACK_ID, attackId.toString());
@@ -136,21 +136,21 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       return (Float)this.entityData.get(DATA_SLIDE_ALPHA);
    }
 
-   private ResourceLocation attackIdLocation() {
+   private Identifier attackIdLocation() {
       if (this.cachedAttackId == null) {
          String id = (String)this.entityData.get(DATA_ATTACK_ID);
          if (id.isEmpty()) {
             return null;
          }
 
-         this.cachedAttackId = ResourceLocation.parse(id);
+         this.cachedAttackId = Identifier.parse(id);
       }
 
       return this.cachedAttackId;
    }
 
    public AttackDefinition getAttackDef() {
-      ResourceLocation id = this.attackIdLocation();
+      Identifier id = this.attackIdLocation();
       return id == null ? null : AttackManager.getInstance().getAttack(id);
    }
 
@@ -207,11 +207,11 @@ public class AttackProjectileEntity extends ThrowableProjectile {
             this.flightTime++;
             AttackDefinition def = this.getAttackDef();
             if (def == null) {
-               if (!this.level().isClientSide) {
+               if (!this.level().isClientSide()) {
                   this.discard();
                }
             } else {
-               if (!this.level().isClientSide) {
+               if (!this.level().isClientSide()) {
                   this.setNoGravity(true);
                   if (this.isInWater() && hasExtinguish(def)) {
                      this.handleImpact(null);
@@ -269,7 +269,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       if (!this.hitSurface && !this.onGround() && !(this.getDeltaMovement().lengthSqr() < 0.05)) {
          List<EmitterConfig> emitters = def.emitters();
          Vec3 vel = this.getDeltaMovement();
-         ResourceLocation id = this.attackIdLocation();
+         Identifier id = this.attackIdLocation();
 
          for (int i = 0; i < emitters.size(); i++) {
             if (emitters.get(i) instanceof VisualEmitter visual
@@ -306,7 +306,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
 
    protected void onHitEntity(EntityHitResult result) {
       super.onHitEntity(result);
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          AttackDefinition def = this.getAttackDef();
          if (def == null) {
             this.discard();
@@ -334,7 +334,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
    protected void onHit(HitResult result) {
       super.onHit(result);
       this.hitSurface = true;
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          this.handleImpact(SubLevels.inWorld(this.level(), result));
       }
    }
@@ -428,7 +428,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       }
    }
 
-   public void showImpact(ServerLevel level, AttackDefinition def, ResourceLocation attackId) {
+   public void showImpact(ServerLevel level, AttackDefinition def, Identifier attackId) {
       spawnImpactParticles(level, def, attackId, this.position(), this.impactShare(def));
       this.flashImpact(level, def, this.position());
    }
@@ -442,7 +442,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       }
    }
 
-   private static void spawnImpactParticles(ServerLevel level, AttackDefinition def, ResourceLocation id, Vec3 pos, float share) {
+   private static void spawnImpactParticles(ServerLevel level, AttackDefinition def, Identifier id, Vec3 pos, float share) {
       List<EmitterConfig> emitters = def.emitters();
 
       for (int i = 0; i < emitters.size(); i++) {
@@ -485,14 +485,14 @@ public class AttackProjectileEntity extends ThrowableProjectile {
 
    public void readAdditionalSaveData(CompoundTag tag) {
       super.readAdditionalSaveData(tag);
-      this.entityData.set(DATA_ATTACK_ID, tag.getString("AttackId"));
+      this.entityData.set(DATA_ATTACK_ID, tag.getStringOr("AttackId", ""));
       this.cachedAttackId = null;
-      this.entityData.set(DATA_CHARGE_SCALE, tag.getFloat("ChargeScale"));
-      this.entityData.set(DATA_EMITTER_INDEX, tag.getInt("EmitterIndex"));
-      this.flightTime = tag.getInt("FlightTime");
-      this.flown = tag.getFloat("Flown");
-      this.slideBouncesRemaining = tag.contains("SlideBouncesRemaining") ? tag.getInt("SlideBouncesRemaining") : -1;
-      this.slideTick = tag.getInt("SlideTick");
-      this.entityData.set(DATA_SLIDE_ALPHA, tag.contains("SlideAlpha") ? tag.getFloat("SlideAlpha") : 1.0F);
+      this.entityData.set(DATA_CHARGE_SCALE, tag.getFloatOr("ChargeScale", 0.0F));
+      this.entityData.set(DATA_EMITTER_INDEX, tag.getIntOr("EmitterIndex", 0));
+      this.flightTime = tag.getIntOr("FlightTime", 0);
+      this.flown = tag.getFloatOr("Flown", 0.0F);
+      this.slideBouncesRemaining = tag.contains("SlideBouncesRemaining") ? tag.getIntOr("SlideBouncesRemaining", 0) : -1;
+      this.slideTick = tag.getIntOr("SlideTick", 0);
+      this.entityData.set(DATA_SLIDE_ALPHA, tag.contains("SlideAlpha") ? tag.getFloatOr("SlideAlpha", 0.0F) : 1.0F);
    }
 }

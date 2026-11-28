@@ -3,13 +3,13 @@ package com.wildminds.liveengine.render.vfx;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class FaunaWingTrailTexture implements AutoCloseable {
    private static FaunaWingTrailTexture instance;
    private final DynamicTexture texture;
    private final NativeImage image;
-   private final ResourceLocation resourceLocation;
+   private final Identifier resourceLocation;
    private final int width = 64;
    private final int height = 16;
    private float time = 0.0F;
@@ -29,7 +29,7 @@ public class FaunaWingTrailTexture implements AutoCloseable {
       return instance;
    }
 
-   public ResourceLocation getResourceLocation() {
+   public Identifier getResourceLocation() {
       return this.resourceLocation;
    }
 

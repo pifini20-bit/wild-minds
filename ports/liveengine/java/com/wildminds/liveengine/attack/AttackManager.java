@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -24,7 +24,7 @@ public class AttackManager extends SimpleJsonResourceReloadListener {
    private static final Logger LOGGER = Logs.get();
    private static final Gson GSON = new GsonBuilder().create();
    private static AttackManager instance;
-   private Map<ResourceLocation, AttackDefinition> attacks = new HashMap<>();
+   private Map<Identifier, AttackDefinition> attacks = new HashMap<>();
 
    public AttackManager() {
       super(GSON, "attacks");
@@ -39,11 +39,11 @@ public class AttackManager extends SimpleJsonResourceReloadListener {
       return instance;
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> objectIn, @NotNull ResourceManager resourceManagerIn, @NotNull ProfilerFiller profilerIn) {
-      Map<ResourceLocation, AttackDefinition> parsed = new HashMap<>();
+   protected void apply(Map<Identifier, JsonElement> objectIn, @NotNull ResourceManager resourceManagerIn, @NotNull ProfilerFiller profilerIn) {
+      Map<Identifier, AttackDefinition> parsed = new HashMap<>();
 
-      for (Entry<ResourceLocation, JsonElement> entry : objectIn.entrySet()) {
-         ResourceLocation id = entry.getKey();
+      for (Entry<Identifier, JsonElement> entry : objectIn.entrySet()) {
+         Identifier id = entry.getKey();
          AttackDefinition.CODEC
             .parse(JsonOps.INSTANCE, entry.getValue())
             .resultOrPartial(err -> LOGGER.error("Failed to parse attack definition {}: {}", id, err))
@@ -54,21 +54,21 @@ public class AttackManager extends SimpleJsonResourceReloadListener {
       this.attacks = parsed;
    }
 
-   public AttackDefinition getAttack(ResourceLocation id) {
+   public AttackDefinition getAttack(Identifier id) {
       return this.attacks.get(id);
    }
 
-   public Map<ResourceLocation, AttackDefinition> getAllAttacks() {
+   public Map<Identifier, AttackDefinition> getAllAttacks() {
       return Collections.unmodifiableMap(this.attacks);
    }
 
-   public void put(ResourceLocation id, AttackDefinition definition) {
-      Map<ResourceLocation, AttackDefinition> next = new HashMap<>(this.attacks);
+   public void put(Identifier id, AttackDefinition definition) {
+      Map<Identifier, AttackDefinition> next = new HashMap<>(this.attacks);
       next.put(id, definition);
       this.attacks = next;
    }
 
-   public void replaceDefinitions(Map<ResourceLocation, AttackDefinition> newAttacks) {
+   public void replaceDefinitions(Map<Identifier, AttackDefinition> newAttacks) {
       this.attacks = newAttacks;
       LOGGER.debug("Synced {} attack definitions from server", this.attacks.size());
    }

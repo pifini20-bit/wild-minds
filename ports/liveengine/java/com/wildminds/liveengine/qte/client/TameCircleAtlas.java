@@ -1,9 +1,9 @@
 package com.wildminds.liveengine.qte.client;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class TameCircleAtlas {
-   public static final ResourceLocation SHEET = ResourceLocation.fromNamespaceAndPath("liveengine", "textures/gui/qte/tame_circle.png");
+   public static final Identifier SHEET = Identifier.fromNamespaceAndPath("liveengine", "textures/gui/qte/tame_circle.png");
    public static final int SHEET_W = 256;
    public static final int SHEET_H = 128;
    public static final QteAtlas.Region ARENA = new QteAtlas.Region(0, 0, 84, 84);

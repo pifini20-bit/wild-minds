@@ -1,7 +1,7 @@
 package com.wildminds.liveengine.platform.event;
 
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.InteractionHand;
 import com.wildminds.liveengine.platform.client.ClientServices;
@@ -37,7 +37,7 @@ public final class ClientEvents {
 
    @FunctionalInterface
    public interface HudDraw {
-      void draw(GuiGraphics var1, float var2);
+      void draw(GuiGraphicsExtractor var1, float var2);
    }
 
    @FunctionalInterface

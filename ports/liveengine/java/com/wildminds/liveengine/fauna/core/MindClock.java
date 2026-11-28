@@ -20,7 +20,7 @@ final class MindClock {
    }
 
    long load(CompoundTag tag) {
-      this.lastTicked = tag.contains("LastTicked") ? tag.getLong("LastTicked") : Long.MIN_VALUE;
-      return tag.getLong("Age");
+      this.lastTicked = tag.contains("LastTicked") ? tag.getLongOr("LastTicked", 0L) : Long.MIN_VALUE;
+      return tag.getLongOr("Age", 0L);
    }
 }

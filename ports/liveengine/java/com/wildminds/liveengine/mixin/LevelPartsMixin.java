@@ -1,21 +1,26 @@
 package com.wildminds.liveengine.mixin;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.entity.PartEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.wildminds.liveengine.body.PartIndex;
 import com.wildminds.liveengine.body.PartIndexed;
+import com.wildminds.liveengine.platform.part.PartBody;
 
-@Mixin({Level.class})
+/**
+ * Each level keeps an index of the bodies with parts in it, and its entity searches find their parts (Forge's levels
+ * find {@code PartEntity}s through {@code getPartEntities()}; vanilla's only the Ender Dragon's).
+ */
+@Mixin(Level.class)
 public abstract class LevelPartsMixin implements PartIndexed {
    @Unique
    private final PartIndex liberanimalium$parts = new PartIndex();
@@ -25,29 +30,27 @@ public abstract class LevelPartsMixin implements PartIndexed {
       return this.liberanimalium$parts;
    }
 
-   @Redirect(
-      method = {"getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"},
-      at = @At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/world/level/Level;getPartEntities()Ljava/util/Collection;",
-         remap = false
-      )
-   )
-   private Collection<PartEntity<?>> liberanimalium$partsNear(Level level, Entity entity, AABB box, Predicate<? super Entity> predicate) {
-      return this.liberanimalium$parts.near(box, level.getPartEntities());
+   @Inject(method = "getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;", at = @At("RETURN"))
+   private void liberanimalium$partsNear(Entity except, AABB box, Predicate<? super Entity> predicate, CallbackInfoReturnable<List<Entity>> cir) {
+      List<Entity> out = cir.getReturnValue();
+      for (PartBody<?> part : this.liberanimalium$parts.partsNear(box)) {
+         if (part != except && part.getParent() != except && part.getBoundingBox().intersects(box) && predicate.test(part)) {
+            out.add(part);
+         }
+      }
    }
 
-   @Redirect(
-      method = {"getEntities(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;Ljava/util/List;I)V"},
-      at = @At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/world/level/Level;getPartEntities()Ljava/util/Collection;",
-         remap = false
-      )
-   )
-   private <T extends Entity> Collection<PartEntity<?>> liberanimalium$partsNearTyped(
-      Level level, EntityTypeTest<Entity, T> test, AABB box, Predicate<? super T> predicate, List<? super T> out, int max
-   ) {
-      return this.liberanimalium$parts.near(box, level.getPartEntities());
+   @Inject(method = "getEntities(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;Ljava/util/List;I)V", at = @At("RETURN"))
+   private <T extends Entity> void liberanimalium$partsNearTyped(EntityTypeTest<Entity, T> test, AABB box, Predicate<? super T> predicate, List<? super T> out, int max,
+      CallbackInfo ci) {
+      for (PartBody<?> part : this.liberanimalium$parts.partsNear(box)) {
+         if (out.size() >= max) {
+            return;
+         }
+         T typed = test.tryCast(part);
+         if (typed != null && part.getBoundingBox().intersects(box) && predicate.test(typed)) {
+            out.add(typed);
+         }
+      }
    }
 }

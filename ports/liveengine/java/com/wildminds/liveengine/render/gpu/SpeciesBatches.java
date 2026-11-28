@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import com.wildminds.liveengine.compat.Meshes;
 import com.wildminds.liveengine.platform.event.ClientEvents;
 import com.wildminds.liveengine.platform.event.RenderStage;

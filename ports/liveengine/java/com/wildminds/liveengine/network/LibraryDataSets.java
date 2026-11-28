@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayLoader;
@@ -145,14 +145,14 @@ public final class LibraryDataSets {
    }
 
    private static void installMelee(Map<String, String> files) {
-      Map<ResourceLocation, MeleeAttackDefinition> parsed = new HashMap<>();
+      Map<Identifier, MeleeAttackDefinition> parsed = new HashMap<>();
 
       for (Entry<String, String> entry : files.entrySet()) {
          try {
             MeleeAttackDefinition.CODEC
                .parse(JsonOps.INSTANCE, JsonParser.parseString(entry.getValue()))
                .result()
-               .ifPresent(def -> parsed.put(ResourceLocation.tryParse(entry.getKey()), def));
+               .ifPresent(def -> parsed.put(Identifier.tryParse(entry.getKey()), def));
          } catch (Exception var5) {
          }
       }
@@ -174,22 +174,22 @@ public final class LibraryDataSets {
       GripRules.install(parsed);
    }
 
-   private static Map<String, String> byName(Map<ResourceLocation, String> files) {
+   private static Map<String, String> byName(Map<Identifier, String> files) {
       Map<String, String> named = new LinkedHashMap<>();
 
-      for (Entry<ResourceLocation, String> file : files.entrySet()) {
+      for (Entry<Identifier, String> file : files.entrySet()) {
          named.put(file.getKey().toString(), file.getValue());
       }
 
       return named;
    }
 
-   private static Map<ResourceLocation, JsonElement> parse(Map<String, String> files, String what) {
-      Map<ResourceLocation, JsonElement> parsed = new LinkedHashMap<>();
+   private static Map<Identifier, JsonElement> parse(Map<String, String> files, String what) {
+      Map<Identifier, JsonElement> parsed = new LinkedHashMap<>();
 
       for (Entry<String, String> file : files.entrySet()) {
          try {
-            parsed.put(ResourceLocation.tryParse(file.getKey()), JsonParser.parseString(file.getValue()));
+            parsed.put(Identifier.tryParse(file.getKey()), JsonParser.parseString(file.getValue()));
          } catch (RuntimeException var6) {
             LOGGER.error("[Sync] {} {} did not parse on this client: {}", new Object[]{what, file.getKey(), var6.getMessage()});
          }

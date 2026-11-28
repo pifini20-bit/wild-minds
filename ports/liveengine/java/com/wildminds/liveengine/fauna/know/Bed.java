@@ -32,16 +32,16 @@ public record Bed(BlockPos at, float score, Bed.Source source, long seen) {
       if (!tag.contains("Bed")) {
          return null;
       } else {
-         CompoundTag in = tag.getCompound("Bed");
+         CompoundTag in = tag.getCompoundOrEmpty("Bed");
 
          Bed.Source source;
          try {
-            source = Bed.Source.valueOf(in.getString("Source"));
+            source = Bed.Source.valueOf(in.getStringOr("Source", ""));
          } catch (IllegalArgumentException var4) {
             return null;
          }
 
-         return new Bed(new BlockPos(in.getInt("X"), in.getInt("Y"), in.getInt("Z")), in.getFloat("Score"), source, in.getLong("Seen"));
+         return new Bed(new BlockPos(in.getIntOr("X", 0), in.getIntOr("Y", 0), in.getIntOr("Z", 0)), in.getFloatOr("Score", 0.0F), source, in.getLongOr("Seen", 0L));
       }
    }
 

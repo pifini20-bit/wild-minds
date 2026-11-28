@@ -185,7 +185,7 @@ public class FaunaHeadTrackingSystem {
          Entity passenger = this.body.getControllingPassenger();
          if (passenger instanceof Player player) {
             this.handlePlayerCursorTracking(player);
-            if (!this.body.level().isClientSide) {
+            if (!this.body.level().isClientSide()) {
                this.body.setNetworkLookRung(FaunaHeadTrackingSystem.LookPriority.PLAYER_CURSOR);
             }
 
@@ -194,7 +194,7 @@ public class FaunaHeadTrackingSystem {
       }
 
       FaunaHeadTrackingSystem.LookPriority rung;
-      if (this.body.level().isClientSide) {
+      if (this.body.level().isClientSide()) {
          this.targetHeadYaw = this.body.getNetworkHeadYaw();
          this.targetHeadPitch = this.body.getNetworkHeadPitch();
          rung = this.body.getNetworkLookRung();
@@ -509,7 +509,7 @@ public class FaunaHeadTrackingSystem {
 
       return String.format(
          "[AIM %s] id=%d mode=%s yRot=%.1f bodyFrame=%.1f headOff(y=%.1f p=%.1f) worldAim(y=%.1f p=%.1f) prio=%s engaged=%s aim=(%.2f,%.2f,%.2f) want=%s ERR=%s deg",
-         this.body.level().isClientSide ? "C" : "S",
+         this.body.level().isClientSide() ? "C" : "S",
          this.body.getId(),
          this.body.getTransportMode(),
          this.body.getYRot(),

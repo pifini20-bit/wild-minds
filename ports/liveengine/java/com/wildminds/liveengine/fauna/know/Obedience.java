@@ -136,11 +136,11 @@ public final class Obedience {
 
    public void load(CompoundTag tag) {
       if (tag.contains("ComplyPostX")) {
-         this.post = new Vec3(tag.getDouble("ComplyPostX"), tag.getDouble("ComplyPostY"), tag.getDouble("ComplyPostZ"));
+         this.post = new Vec3(tag.getDoubleOr("ComplyPostX", 0.0D), tag.getDoubleOr("ComplyPostY", 0.0D), tag.getDoubleOr("ComplyPostZ", 0.0D));
       }
 
       if (tag.contains("ComplySeen")) {
-         this.lastSensed = tag.getLong("ComplySeen");
+         this.lastSensed = tag.getLongOr("ComplySeen", 0L);
       }
    }
 }

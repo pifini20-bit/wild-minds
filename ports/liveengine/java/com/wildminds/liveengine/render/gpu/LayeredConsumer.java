@@ -60,7 +60,7 @@ public final class LayeredConsumer implements VertexConsumer {
          throw new IllegalStateException("BufferBuilderAccessor is not applied and the field is unreachable");
       } else {
          try {
-            POINTER.setInt(b, POINTER.getInt(b) + bytes);
+            POINTER.setInt(b, POINTER.getIntOr(b, 0) + bytes);
          } catch (IllegalAccessException var3) {
             throw new IllegalStateException(var3);
          }

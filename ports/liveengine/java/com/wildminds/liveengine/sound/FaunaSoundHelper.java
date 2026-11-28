@@ -42,7 +42,7 @@ public final class FaunaSoundHelper {
    }
 
    public static void play(FaunaBase body, String name) {
-      if (!body.level().isClientSide) {
+      if (!body.level().isClientSide()) {
          SoundConfig config = voice(body, name);
          if (config != null) {
             SoundEvent sound = config.sound();
@@ -81,7 +81,7 @@ public final class FaunaSoundHelper {
    }
 
    public static void playLocal(FaunaBase body, String name) {
-      if (body.level().isClientSide) {
+      if (body.level().isClientSide()) {
          if (body.voiceGate().admit(name, body.tickCount)) {
             playLocalUngated(body, name);
          }
@@ -103,7 +103,7 @@ public final class FaunaSoundHelper {
    }
 
    public static void playFlapSound(FaunaBase body) {
-      if (body.level().isClientSide) {
+      if (body.level().isClientSide()) {
          playLocalUngated(body, SoundEventKey.FLAP.voiceName());
       }
    }
@@ -115,7 +115,7 @@ public final class FaunaSoundHelper {
    public static void playRoarSound(FaunaBase body) {
       if (voice(body, SoundEventKey.ROAR) != null) {
          playSound(body, SoundEventKey.ROAR);
-      } else if (!body.level().isClientSide) {
+      } else if (!body.level().isClientSide()) {
          body.playSound(SoundEvents.RAVAGER_ROAR, 1.2F, 0.9F + body.getRandom().nextFloat() * 0.2F);
          FaunaGameEvents.call(body);
       }

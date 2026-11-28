@@ -126,23 +126,23 @@ public final class RoostLedger {
    public void load(CompoundTag tag) {
       this.occupants.clear();
 
-      for (Tag t : tag.getList("Occupants", 10)) {
+      for (Tag t : tag.getListOrEmpty("Occupants")) {
          CompoundTag entry = (CompoundTag)t;
          if (entry.hasUUID("Id")) {
-            this.occupants.put(entry.getUUID("Id"), entry.getLong("Seen"));
+            this.occupants.put(entry.getUUID("Id"), entry.getLongOr("Seen", 0L));
          }
       }
 
       this.placedBy = tag.hasUUID("PlacedBy") ? tag.getUUID("PlacedBy") : null;
       if (tag.contains("FootprintMin") && tag.contains("FootprintMax")) {
-         this.footprintMin = BlockPos.of(tag.getLong("FootprintMin"));
-         this.footprintMax = BlockPos.of(tag.getLong("FootprintMax"));
+         this.footprintMin = BlockPos.of(tag.getLongOr("FootprintMin", 0L));
+         this.footprintMax = BlockPos.of(tag.getLongOr("FootprintMax", 0L));
       } else {
          this.footprintMin = null;
          this.footprintMax = null;
       }
 
       this.conqueror = tag.hasUUID("Conqueror") ? tag.getUUID("Conqueror") : null;
-      this.conqueredAt = tag.getLong("ConqueredAt");
+      this.conqueredAt = tag.getLongOr("ConqueredAt", 0L);
    }
 }

@@ -10,8 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos.MutableBlockPos;
@@ -194,8 +194,8 @@ public class WaveRenderer {
             pos.set(x, Math.min(top, surfaceY + up), z);
             if (!level.getBlockState(pos).canOcclude()) {
                int light = LevelRenderer.getLightColor(level, pos);
-               this.block[k] = LightTexture.block(light);
-               this.sky[k] = LightTexture.sky(light);
+               this.block[k] = LightCoordsUtil.block(light);
+               this.sky[k] = LightCoordsUtil.sky(light);
                return;
             }
          }

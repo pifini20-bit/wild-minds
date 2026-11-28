@@ -1,6 +1,6 @@
 package com.wildminds.liveengine.compat;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import com.wildminds.liveengine.compat.v20.ServersImpl;
@@ -13,7 +13,7 @@ public final class Servers {
       return ServersImpl.averageTickMillis(server);
    }
 
-   public static boolean hasAdvancement(ServerPlayer player, ResourceLocation id) {
+   public static boolean hasAdvancement(ServerPlayer player, Identifier id) {
       return ServersImpl.hasAdvancement(player, id);
    }
 }

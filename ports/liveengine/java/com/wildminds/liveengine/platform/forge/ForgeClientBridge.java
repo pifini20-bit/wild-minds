@@ -2,31 +2,31 @@ package com.wildminds.liveengine.platform.forge;
 
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.RenderHandEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered;
-import net.minecraftforge.client.event.InputEvent.Key;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent.Post;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre;
-import net.minecraftforge.client.event.RenderLevelStageEvent.Stage;
-import net.minecraftforge.client.event.ScreenEvent.Opening;
-import net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles;
-import net.minecraftforge.client.event.ViewportEvent.ComputeFov;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.event.TickEvent.ClientTickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.event.TickEvent.RenderTickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import net.minecraft.resources.Identifier;
+import com.wildminds.port.forge.api.distmarker.Dist;
+import com.wildminds.port.forge.client.event.RegisterClientCommandsEvent;
+import com.wildminds.port.forge.client.event.RenderHandEvent;
+import com.wildminds.port.forge.client.event.RenderLevelStageEvent;
+import com.wildminds.port.forge.client.event.InputEvent.InteractionKeyMappingTriggered;
+import com.wildminds.port.forge.client.event.InputEvent.Key;
+import com.wildminds.port.forge.client.event.RenderGuiOverlayEvent.Post;
+import com.wildminds.port.forge.client.event.RenderGuiOverlayEvent.Pre;
+import com.wildminds.port.forge.client.event.RenderLevelStageEvent.Stage;
+import com.wildminds.port.forge.client.event.ScreenEvent.Opening;
+import com.wildminds.port.forge.client.event.ViewportEvent.ComputeCameraAngles;
+import com.wildminds.port.forge.client.event.ViewportEvent.ComputeFov;
+import com.wildminds.port.forge.client.gui.overlay.VanillaGuiOverlay;
+import com.wildminds.port.forge.event.TickEvent.ClientTickEvent;
+import com.wildminds.port.forge.event.TickEvent.Phase;
+import com.wildminds.port.forge.event.TickEvent.RenderTickEvent;
+import com.wildminds.port.forge.eventbus.api.EventPriority;
+import com.wildminds.port.forge.eventbus.api.SubscribeEvent;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber.Bus;
 import com.wildminds.liveengine.platform.event.ClientEvents;
 import com.wildminds.liveengine.platform.event.CommonEvents;
 import com.wildminds.liveengine.platform.event.Event;
@@ -153,7 +153,7 @@ public final class ForgeClientBridge {
    @SubscribeEvent
    public static void onHudLayerPost(Post event) {
       if (event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id())) {
-         GuiGraphics guiGraphics = event.getGuiGraphics();
+         GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
          float partialTick = event.getPartialTick();
 
          for (ClientEvents.HudDraw listener : ClientEvents.HUD_AFTER_HOTBAR.all()) {
@@ -162,7 +162,7 @@ public final class ForgeClientBridge {
       }
    }
 
-   private static HudLayer layerOf(ResourceLocation id) {
+   private static HudLayer layerOf(Identifier id) {
       if (id.equals(VanillaGuiOverlay.HOTBAR.id())) {
          return HudLayer.HOTBAR;
       } else if (id.equals(VanillaGuiOverlay.PLAYER_HEALTH.id())) {
@@ -222,7 +222,7 @@ public final class ForgeClientBridge {
    }
 
    @SubscribeEvent
-   public static void onMouseButton(net.minecraftforge.client.event.InputEvent.MouseButton.Pre event) {
+   public static void onMouseButton(com.wildminds.port.forge.client.event.InputEvent.MouseButton.Pre event) {
       for (ClientEvents.MouseButton listener : ClientEvents.MOUSE_BUTTON.all()) {
          listener.onButton(event.getButton(), event.getAction(), event.getModifiers());
       }

@@ -2,7 +2,7 @@ package com.wildminds.liveengine.compat.v20;
 
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,12 +28,12 @@ public final class EffectsImpl {
       return new MobEffectInstance(effect.get(), duration, amplifier, ambient, visible, showIcon);
    }
 
-   public static Optional<MobEffectInstance> instance(ResourceLocation id, int duration, int amplifier) {
+   public static Optional<MobEffectInstance> instance(Identifier id, int duration, int amplifier) {
       return Optional.ofNullable((MobEffect)BuiltInRegistries.MOB_EFFECT.get(id))
          .map(effect -> new MobEffectInstance((MobEffect)effect, duration, amplifier));
    }
 
-   public static int levelOf(LivingEntity entity, ResourceLocation id) {
+   public static int levelOf(LivingEntity entity, Identifier id) {
       MobEffect effect = (MobEffect)BuiltInRegistries.MOB_EFFECT.get(id);
       MobEffectInstance held = effect == null ? null : entity.getEffect(effect);
       return held == null ? -1 : held.getAmplifier();

@@ -1,7 +1,7 @@
 package com.wildminds.liveengine.platform.net;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface NetworkFactory {
-   Channel channel(ResourceLocation var1, String var2, boolean var3);
+   Channel channel(Identifier var1, String var2, boolean var3);
 }

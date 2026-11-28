@@ -942,11 +942,11 @@ public class FaunaFlightRotationComponent implements IFaunaComponent {
 
    @Override
    public void load(CompoundTag tag) {
-      this.roll = tag.getFloat(SaveKeys.of(tag, "FaunaRoll", "DragonRoll"));
+      this.roll = tag.getFloatOr(SaveKeys.of(tag, "FaunaRoll", "DragonRoll"), 0.0F);
       this.prevRoll = this.roll;
-      this.isRolling = tag.getBoolean(SaveKeys.of(tag, "FaunaIsRolling", "DragonIsRolling"));
+      this.isRolling = tag.getBooleanOr(SaveKeys.of(tag, "FaunaIsRolling", "DragonIsRolling"), false);
       if (tag.contains("OrientW")) {
-         Quaternionf q = new Quaternionf(tag.getFloat("OrientX"), tag.getFloat("OrientY"), tag.getFloat("OrientZ"), tag.getFloat("OrientW"));
+         Quaternionf q = new Quaternionf(tag.getFloatOr("OrientX", 0.0F), tag.getFloatOr("OrientY", 0.0F), tag.getFloatOr("OrientZ", 0.0F), tag.getFloatOr("OrientW", 0.0F));
          q.normalize();
          q.get(this.orientation);
          this.prevOrientation.set(this.orientation);

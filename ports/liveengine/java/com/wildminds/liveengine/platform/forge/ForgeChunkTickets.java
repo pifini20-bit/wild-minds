@@ -1,15 +1,15 @@
 package com.wildminds.liveengine.platform.forge;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraftforge.common.world.ForgeChunkManager;
+import com.wildminds.port.forge.common.world.ForgeChunkManager;
 import com.wildminds.liveengine.platform.world.ChunkTickets;
 
 final class ForgeChunkTickets implements ChunkTickets {
    private final String modId;
 
-   ForgeChunkTickets(ResourceLocation id) {
+   ForgeChunkTickets(Identifier id) {
       this.modId = id.getNamespace();
    }
 
