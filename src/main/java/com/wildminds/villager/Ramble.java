@@ -1,6 +1,6 @@
 package com.wildminds.villager;
 
-import com.wildminds.fauna.Seeds;
+import com.wildminds.liveengine.Seeds;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;

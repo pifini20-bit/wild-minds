@@ -1,7 +1,7 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 /**
- * One thing a creature may want to do (Dragons Library's fauna.drive.Drive): it bids from 0 to 1 each think, and the
+ * One thing a creature may want to do (the Live Engine's Drive): it bids from 0 to 1 each think, and the
  * arbiter gives the creature to the strongest. A drive with a store (a reservoir it spends) lets go once that has been
  * spent down far enough; one that needs a subject drops out at once when it has none.
  */

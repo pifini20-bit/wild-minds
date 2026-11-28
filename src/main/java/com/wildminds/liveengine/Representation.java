@@ -1,11 +1,11 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.UUID;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a creature knows of one other (Dragons Library's fauna.know.Representation): where it last saw it and how it was
+ * What a creature knows of one other (the Live Engine's Representation): where it last saw it and how it was
  * moving, whether it sees it now, and how it feels about it. Alarm (fear of it) and anger (at it) rise with what it does
  * and fade with half-lives set by temper (nervous creatures stay alarmed longer, aggressive ones angry); heat is anger
  * of the moment, fading in seconds. Familiarity grows while it is near and does no harm, and calms alarm at its

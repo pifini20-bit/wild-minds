@@ -2,11 +2,11 @@ package com.wildminds.test;
 
 import com.wildminds.Memories;
 import com.wildminds.animal.AnimalMinds;
-import com.wildminds.fauna.Drives;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
-import com.wildminds.fauna.Reservoirs;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.Drives;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
+import com.wildminds.liveengine.Reservoirs;
+import com.wildminds.liveengine.Trait;
 import com.wildminds.net.Speech;
 import com.wildminds.villager.Life;
 import com.wildminds.villager.Mood;

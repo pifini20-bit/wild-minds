@@ -1,6 +1,6 @@
 package com.wildminds.villager;
 
-import com.wildminds.fauna.Seeds;
+import com.wildminds.liveengine.Seeds;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
 

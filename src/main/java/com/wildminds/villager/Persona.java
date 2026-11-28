@@ -1,9 +1,9 @@
 package com.wildminds.villager;
 
 import com.wildminds.Config;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
+import com.wildminds.liveengine.Trait;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +40,9 @@ public final class Persona {
       if (com.wildminds.village.Realm.on()) {
          s.append(com.wildminds.village.Realm.persona(level, v));
       }
+
+      // what the world has done about here lately (the World Engine): it may tell of it
+      s.append(com.wildminds.world.WorldMinds.persona(level, v.blockPosition()));
 
       if (com.wildminds.job.Practice.on()) {
          String practice = com.wildminds.job.Practice.persona(v);

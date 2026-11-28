@@ -278,7 +278,8 @@ public final class Routes {
             continue;
          }
 
-         if (r.trail().size() < 6 || now < NEXT.getOrDefault(r.from(), 0L)) {
+         // (with the World Engine in charge of the world's events, it sets the caravans out: they only walk here)
+         if (r.trail().size() < 6 || now < NEXT.getOrDefault(r.from(), 0L) || com.wildminds.world.WorldMinds.caravansInCharge()) {
             continue;
          }
 
@@ -292,18 +293,54 @@ public final class Routes {
                continue;
             }
 
-            // set out out of sight, some way along the road, walking toward the player's end or away
-            int start = Math.max(0, Math.min(r.trail().size() - 2, near + (level.getRandom().nextBoolean() ? 10 : -10)));
-            int dir = start < near ? 1 : -1;
-            if (start == near) {
-               dir = 1;
-            }
-
-            setOut(level, r, start, dir);
-            NEXT.put(r.from(), now + 6000L + level.getRandom().nextInt(6000));
+            setOutNear(level, r, p.blockPosition());
             break;
          }
       }
+   }
+
+   /**
+    * A caravan set out on {@code r} near {@code p}: out of sight, some way along the road, walking toward their end or
+    * away; null if it couldn't be (one is out already, or the road there isn't loaded).
+    */
+   public static @Nullable WanderingTrader setOutNear(ServerLevel level, Route r, BlockPos p) {
+      if (CARAVANS.containsKey(r.from()) || r.trail().size() < 6) {
+         return null;
+      }
+
+      int near = nearest(r.trail(), p);
+      int start = Math.max(0, Math.min(r.trail().size() - 2, near + (level.getRandom().nextBoolean() ? 10 : -10)));
+      int dir = start < near ? 1 : -1;
+      if (start == near) {
+         dir = 1;
+      }
+
+      WanderingTrader m = setOut(level, r, start, dir);
+      NEXT.put(r.from(), level.getGameTime() + 6000L + level.getRandom().nextInt(6000));
+      return m;
+   }
+
+   /** The finished road nearest {@code p} within {@code within} blocks with no caravan out on it, and the point of it nearest them; null if none. */
+   public static @Nullable Near nearRoad(ServerLevel level, BlockPos p, double within) {
+      Near best = null;
+      double bd = within * within;
+      for (Route r : routes(level)) {
+         if (!r.done() || r.trail().size() < 6 || CARAVANS.containsKey(r.from())) {
+            continue;
+         }
+
+         int i = nearest(r.trail(), p);
+         if (i >= 0 && r.trail().get(i).distSqr(p) <= bd) {
+            bd = r.trail().get(i).distSqr(p);
+            best = new Near(r, r.trail().get(i));
+         }
+      }
+
+      return best;
+   }
+
+   /** A road near someone, and the point of it nearest them. */
+   public record Near(Route route, BlockPos at) {
    }
 
    /** Where on its trail {@code r} comes nearest {@code p} (the index of the waypoint). */

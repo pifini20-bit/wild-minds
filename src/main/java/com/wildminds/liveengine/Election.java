@@ -1,11 +1,11 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.Collection;
 import java.util.function.ToDoubleFunction;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Choosing whom a drive is about (Dragons Library's fauna.drive.Election): the best scoring, but the one it already has
+ * Choosing whom a drive is about (the Live Engine's Election): the best scoring, but the one it already has
  * keeps the choice unless another scores twice as high, so it does not flicker between two.
  */
 public final class Election {

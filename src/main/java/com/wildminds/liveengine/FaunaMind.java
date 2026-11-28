@@ -1,4 +1,4 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Mob;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A wild creature's mind (Dragons Library's fauna.core.FaunaMind, its loop without the tamed creature's parts): each
+ * A wild creature's mind (the Live Engine's FaunaMind, its loop without the tamed creature's parts): each
  * tick its feelings fade and its needs move; four times a second it senses (Knowledge); every fourth tick its drives bid
  * and the arbiter (Arbiter) gives it to the strongest, and the behaviour its kind has for that drive runs, ending the one
  * before; that behaviour then ticks every tick. Its temper (Temper) is drawn from its id, so it is the same creature
@@ -55,6 +55,8 @@ public final class FaunaMind {
    net.minecraft.world.phys.Vec3 kinFlight = net.minecraft.world.phys.Vec3.ZERO;
    /** Its fear at its last think, its own and caught. */
    private float fear;
+   /** Where its herd is bound, if it is on the move (a migration the World Engine sends): its strolling heads there. */
+   private net.minecraft.world.phys.@Nullable Vec3 bound;
    private static final java.util.Map<net.minecraft.world.entity.Entity, FaunaMind> MINDS = new java.util.WeakHashMap<>();
 
    @SuppressWarnings("unchecked")
@@ -118,6 +120,16 @@ public final class FaunaMind {
    /** Its behaviour: it drinks this tick. */
    public void drink() {
       this.drinking = true;
+   }
+
+   /** Where it is bound (null: nowhere; it goes where it likes). */
+   public net.minecraft.world.phys.@Nullable Vec3 bound() {
+      return this.bound;
+   }
+
+   /** Its herd is on the move, bound for {@code to} (null: it stays). */
+   public void bound(net.minecraft.world.phys.@Nullable Vec3 to) {
+      this.bound = to;
    }
 
    /** Its behaviour is ticked by its body's goals (tickBehavior), not by its mind's tick. */

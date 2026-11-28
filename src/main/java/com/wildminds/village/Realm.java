@@ -3,7 +3,7 @@ package com.wildminds.village;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wildminds.Config;
-import com.wildminds.fauna.Seeds;
+import com.wildminds.liveengine.Seeds;
 import com.wildminds.job.Products;
 import java.util.ArrayList;
 import java.util.HashMap;

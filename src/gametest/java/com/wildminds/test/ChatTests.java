@@ -1,6 +1,6 @@
 package com.wildminds.test;
 
-import com.wildminds.fauna.Representation;
+import com.wildminds.liveengine.Representation;
 import com.wildminds.villager.ChatTalk;
 import com.wildminds.villager.Names;
 import com.wildminds.villager.People;

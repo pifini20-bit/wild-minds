@@ -1,6 +1,6 @@
 package com.wildminds.test;
 
-import com.wildminds.fauna.FaunaMind;
+import com.wildminds.liveengine.FaunaMind;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;

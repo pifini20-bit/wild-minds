@@ -1,11 +1,11 @@
 package com.wildminds.animal;
 
 import com.wildminds.Config;
-import com.wildminds.fauna.Behavior;
-import com.wildminds.fauna.Drives;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.Behavior;
+import com.wildminds.liveengine.Drives;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
+import com.wildminds.liveengine.Trait;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -474,15 +474,32 @@ public final class HerdBehaviors {
             return;
          }
 
-         if (mind.age() < this.next || !m.getNavigation().isDone() || m.getNoActionTime() >= 100) {
+         // (a herd on the move, bound somewhere by the World Engine, does not idle: it walks on, and soon)
+         Vec3 bound = mind.bound();
+         if (mind.age() < this.next || !m.getNavigation().isDone() || bound == null && m.getNoActionTime() >= 100) {
             return;
          }
 
          float energy = mind.trait(Trait.ENERGY);
-         this.next = mind.age() + (long)((80 + m.getRandom().nextInt(200)) / (0.5F + energy));
+         this.next = mind.age() + (bound != null ? 10L + m.getRandom().nextInt(20) : (long)((80 + m.getRandom().nextInt(200)) / (0.5F + energy)));
          Vec3 p;
          LivingEntity leader = herding ? leader(m, mind) : null;
-         if (leader != null) {
+         if (bound != null) {
+            // on the move: straight on towards where its herd is bound, a stretch at a time, at a walk; pulled back towards
+            // the herd if it has strayed from it (so they go together)
+            Vec3 way = bound.subtract(m.position()).multiply(1.0, 0.0, 1.0);
+            Vec3 aim = m.position().add(way.normalize().scale(Math.min(16.0, way.length())));
+            if (centre != null && aim.distanceTo(centre) > mind.flockRadius()) {
+               aim = aim.add(centre.subtract(aim).multiply(1.0, 0.0, 1.0).scale(0.5));
+            }
+
+            double pace = Math.max(1.0, AnimalMinds.pace(m));
+            if (!go(m, aim, pace)) {
+               go(m, LandRandomPos.getPosTowards(m, 16, 6, aim), pace);
+            }
+
+            return;
+         } else if (leader != null) {
             // following the leader, somewhere about it
             double r = mind.flockRadius() * 0.5;
             Vec3 near = leader.position().add((m.getRandom().nextDouble() - 0.5) * r, 0.0, (m.getRandom().nextDouble() - 0.5) * r);

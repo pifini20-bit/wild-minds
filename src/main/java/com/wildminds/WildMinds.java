@@ -3,7 +3,7 @@ package com.wildminds;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.wildminds.animal.AnimalMinds;
-import com.wildminds.fauna.FaunaMind;
+import com.wildminds.liveengine.FaunaMind;
 import com.wildminds.villager.Conversations;
 import com.wildminds.villager.People;
 import java.util.Comparator;
@@ -26,9 +26,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Wild Minds: the creature mind of Dragons Library (perception, memory, temper, drives, the arbiter; its taming left
- * out) for vanilla mobs: herds that keep together, stampede and rejoin, animals with tempers of their own; and villagers
- * who behave like people. All in config/wildminds.json, or /wildminds.
+ * Wild Minds: the Live Engine's creature mind (perception, memory, temper, drives, the arbiter; its taming left
+ * out) for vanilla mobs: herds that keep together, stampede and rejoin, animals with tempers of their own; villagers
+ * who behave like people; and the World Engine, the same mind modified for the world itself, in charge of the events
+ * that happen in it. All in config/wildminds.json, or /wildminds.
  */
 public final class WildMinds implements ModInitializer {
    public static final Logger LOGGER = LoggerFactory.getLogger("wildminds");
@@ -55,6 +56,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.job.Practice.init();
       com.wildminds.villager.Families.init();
       com.wildminds.village.Realm.init();
+      com.wildminds.world.WorldMinds.init();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
@@ -75,8 +77,18 @@ public final class WildMinds implements ModInitializer {
          if (taken > 0.0F) {
             com.wildminds.villager.Families.hurt(entity, source);
          }
+
+         // (the World Engine: a player having a hard time)
+         if (taken > 0.0F && entity instanceof net.minecraft.server.level.ServerPlayer p) {
+            com.wildminds.world.WorldMinds.hurt(p, taken);
+         }
       });
       ServerLivingEntityEvents.AFTER_DEATH.register(WildMinds::mourn);
+      ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
+         if (dead instanceof net.minecraft.server.level.ServerPlayer p) {
+            com.wildminds.world.WorldMinds.died(p);
+         }
+      });
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Status::tick);
       // talking with villagers in chat
       net.fabricmc.fabric.api.message.v1.ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) ->
@@ -100,6 +112,9 @@ public final class WildMinds implements ModInitializer {
          }
       });
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Growth::tick);
+      // the World Engine: the world's mind, in charge of what happens in it
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.world.WorldMinds::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(com.wildminds.world.WorldMinds::stopping);
       // the local language model: looked for (and its model downloaded, if allowed) as the world opens
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
       // the workshops, among the houses of the game's villages (before any world is made)
@@ -174,6 +189,7 @@ public final class WildMinds implements ModInitializer {
                   return 1;
                }))))
             .then(Commands.literal("mind").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(WildMinds::showMind))
+            .then(com.wildminds.world.WorldMinds.command())
       ));
    }
 

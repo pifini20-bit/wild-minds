@@ -2,9 +2,9 @@ package com.wildminds.villager;
 
 import com.wildminds.Config;
 import com.wildminds.ai.LocalModel;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
+import com.wildminds.liveengine.Trait;
 import com.wildminds.net.Net;
 import com.wildminds.net.Speech;
 import java.util.ArrayList;
@@ -876,6 +876,12 @@ public final class ChatTalk {
 
       if ((e = life.latest(Life.DANGER, 24000L, now)) != null) {
          return "There was a " + e.who() + " in the village! I barely got away.";
+      }
+
+      // what the world has done about here lately (the World Engine): a falling star, a raid, a herd passing...
+      String world = com.wildminds.world.WorldMinds.news((ServerLevel)v.level(), v.blockPosition());
+      if (world != null) {
+         return world;
       }
 
       for (Representation k : mind.knowledge().all()) {

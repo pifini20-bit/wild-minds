@@ -2,8 +2,8 @@ package com.wildminds.villager;
 
 import com.google.common.collect.ImmutableMap;
 import com.wildminds.Config;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Representation;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Representation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;

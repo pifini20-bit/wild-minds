@@ -1,11 +1,11 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * What a kind of creature is like (Dragons Library's fauna.api.SpeciesProfile, the parts a wild creature needs): the band
+ * What a kind of creature is like (the Live Engine's SpeciesProfile, the parts a wild creature needs): the band
  * each side of its temper falls in, how far it sees, how close its kin keep (its flock) and strangers may come (its
  * personal space) and how far from what it fears it feels safe, at an ordinary size, and how strongly each drive bids in it (1 unless set; 0 leaves it out).
  */

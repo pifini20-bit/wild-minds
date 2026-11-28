@@ -24,7 +24,9 @@
       "com.wildminds.test.TerritoryTests",
       "com.wildminds.test.TinkersTests",
       "com.wildminds.test.RealmLifeTests",
-      "com.wildminds.test.BlendTests"
+      "com.wildminds.test.BlendTests",
+      "com.wildminds.test.WorldTests",
+      "com.wildminds.test.WorldAiTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest",

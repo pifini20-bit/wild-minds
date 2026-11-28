@@ -28,6 +28,57 @@ public final class Config {
    public Ai ai = new Ai();
    public Jobs jobs = new Jobs();
    public Villages villages = new Villages();
+   public World world = new World();
+
+   /**
+    * The World Engine (2.9): the world has a mind of its own, in charge of what happens in it. Its temper is drawn from
+    * the world's seed; its pressures build (tension through quiet, the sky's pressure through fair weather, wonder,
+    * bounty from players' hardship, trade along the roads) and its events answer them, one at a time, each about a player.
+    */
+   public static final class World {
+      /** Whether the world has a mind at all (off: nothing of this happens, and caravans set out by the clock, as before). */
+      public boolean enabled = true;
+      /** How often things happen (1 as made; 2 twice as often; 0 never). */
+      public double eventRate = 1.0;
+      /** Storms: the sky's pressure builds in fair weather, and a storm breaks (not if the weather game rule is off). */
+      public boolean storms = true;
+      /** Raids: tension builds through quiet, and a bandit camp's bandits march on its settlement (not on Peaceful). */
+      public boolean raids = true;
+      /** Migrations: a herd of the land's animals passes by someone out in the wild, by day. */
+      public boolean migrations = true;
+      /** Falling stars: by night a star falls near someone under the open sky, and leaves a small crater with ore in it. */
+      public boolean fallingStars = true;
+      /** A falling star digs a crater where it lands (only ever in untouched ground outside any settlement); off: its ore lies on the ground. */
+      public boolean craters = true;
+      /** Harvests: those having a hard time are sent a boon: the crops of the settlement they are in come up fast. */
+      public boolean harvests = true;
+      /** The world sets caravans out on the roads (off: they set out by the clock, as before). */
+      public boolean caravans = true;
+      /** Players near are told of what happens (a storm breaking, bandits on the march, a star falling). */
+      public boolean announce = true;
+      /**
+       * The local language model (the ai settings: Ollama by default) tells the world's events: it gives each its shape
+       * (within the bounds the world's own drawing keeps to), a name and its words. Asked ahead, as an event builds. Without
+       * the model, or with this off, the world draws and tells them itself.
+       */
+      public boolean ai = true;
+      /** The world's temper, set instead of drawn from its seed: each side 0 to 1, or -1 for drawn. */
+      public WorldTemper temper = new WorldTemper();
+   }
+
+   /** Each side of the world's temper (World Engine): -1 drawn from the world's seed, or 0 to 1 set. */
+   public static final class WorldTemper {
+      public double wrath = -1.0;
+      public double mercy = -1.0;
+      public double restlessness = -1.0;
+      public double whimsy = -1.0;
+      public double order = -1.0;
+      public double caprice = -1.0;
+
+      public float[] values() {
+         return new float[] {(float)this.wrath, (float)this.mercy, (float)this.restlessness, (float)this.whimsy, (float)this.order, (float)this.caprice};
+      }
+   }
 
    /** The villages: workshops in those the world makes, and villages that grow. */
    public static final class Villages {

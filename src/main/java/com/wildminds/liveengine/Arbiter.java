@@ -1,11 +1,11 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.List;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who holds the creature (Dragons Library's fauna.arbiter.Arbiter, as it is). Each drive's bid is smoothed: it rises
+ * Who holds the creature (the Live Engine's Arbiter, as it is). Each drive's bid is smoothed: it rises
  * half way to a higher bid each think (an instant drive at once) and decays slowly from a lower one, so a passing cue
  * does not flip the creature's mind. The strongest smoothed bid over the noise floor wins, but to take over from the
  * drive holding it a rival must beat it by 30% (or reach 0.95, an emergency). A drive that spends a store is let go

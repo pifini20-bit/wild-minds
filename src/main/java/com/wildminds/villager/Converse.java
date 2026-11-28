@@ -2,8 +2,8 @@ package com.wildminds.villager;
 
 import com.google.common.collect.ImmutableMap;
 import com.wildminds.Config;
-import com.wildminds.fauna.Representation;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.Representation;
+import com.wildminds.liveengine.Trait;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.behavior.Behavior;

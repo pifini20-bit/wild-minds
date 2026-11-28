@@ -1,10 +1,10 @@
-package com.wildminds.fauna;
+package com.wildminds.liveengine;
 
 import java.util.UUID;
 import net.minecraft.util.Mth;
 
 /**
- * A creature's temper (Dragons Library's fauna.identity.Temper): drawn once from its id, so it is the same creature every
+ * A creature's temper (the Live Engine's Temper): drawn once from its id, so it is the same creature every
  * time it loads, and kept within its species' bands. Bravery, energy and sympathy are drawn freely (pushed towards the
  * ends: individuals differ); aggression leans on energy and bravery less sympathy; dominance on the mean of energy,
  * bravery and aggression (pulled towards the middle); nervousness on energy less bravery.

@@ -182,6 +182,15 @@ public final class LocalModel {
 
    /** Asks the model to go on with {@code lines} (the first a system line); its answer's text, or null if none came. */
    public static CompletableFuture<@Nullable String> chat(List<Line> lines) {
+      return chat(lines, Math.max(32, cfg().maxWords * 3), false, cfg().timeoutSeconds);
+   }
+
+   /**
+    * The same, its answer at most {@code tokens} long; {@code json}: it is to answer with a JSON object (Ollama is told
+    * so; other servers are only asked, in the lines); waited for {@code seconds} at most (no one is waiting on the world's
+    * tellings, so they may take longer than a villager's answer).
+    */
+   public static CompletableFuture<@Nullable String> chat(List<Line> lines, int tokens, boolean json, int seconds) {
       JsonArray messages = new JsonArray();
       for (Line l : lines) {
          JsonObject m = new JsonObject();
@@ -194,7 +203,10 @@ public final class LocalModel {
       body.addProperty("model", cfg().model);
       body.add("messages", messages);
       body.addProperty("stream", false);
-      int tokens = Math.max(32, cfg().maxWords * 3);
+      if (ollama() && json) {
+         body.addProperty("format", "json");
+      }
+
       if (ollama()) {
          JsonObject options = new JsonObject();
          options.addProperty("temperature", cfg().temperature);
@@ -208,7 +220,7 @@ public final class LocalModel {
       }
 
       HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base() + (ollama() ? "/api/chat" : "/v1/chat/completions")))
-         .timeout(Duration.ofSeconds(Math.max(5, cfg().timeoutSeconds))).header("Content-Type", "application/json")
+         .timeout(Duration.ofSeconds(Math.max(5, seconds))).header("Content-Type", "application/json")
          .POST(HttpRequest.BodyPublishers.ofString(body.toString()));
       if (!cfg().apiKey.isBlank()) {
          b.header("Authorization", "Bearer " + cfg().apiKey.trim());

@@ -1,6 +1,6 @@
 package com.wildminds.villager;
 
-import com.wildminds.fauna.Representation;
+import com.wildminds.liveengine.Representation;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;

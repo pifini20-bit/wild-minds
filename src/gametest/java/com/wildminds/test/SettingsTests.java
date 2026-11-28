@@ -2,8 +2,8 @@ package com.wildminds.test;
 
 import com.wildminds.Config;
 import com.wildminds.animal.AnimalMinds;
-import com.wildminds.fauna.FaunaMind;
-import com.wildminds.fauna.Trait;
+import com.wildminds.liveengine.FaunaMind;
+import com.wildminds.liveengine.Trait;
 import com.wildminds.mixin.MobAccessor;
 import com.wildminds.villager.Conversations;
 import com.wildminds.villager.People;
