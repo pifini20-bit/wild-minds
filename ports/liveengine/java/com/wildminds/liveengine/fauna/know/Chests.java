@@ -71,7 +71,7 @@ public final class Chests implements Faculty {
       for (Chests.Chest chest : this.chests) {
          CompoundTag entry = new CompoundTag();
          entry.putLong("At", chest.at().asLong());
-         entry.putUUID("Opener", chest.opener());
+         entry.store("Opener", net.minecraft.core.UUIDUtil.CODEC, chest.opener());
          entry.putLong("T", chest.opened());
          list.add(entry);
       }
@@ -86,8 +86,8 @@ public final class Chests implements Faculty {
 
       for (int i = 0; i < list.size() && this.chests.size() < 4; i++) {
          CompoundTag entry = list.getCompoundOrEmpty(i);
-         if (entry.hasUUID("Opener")) {
-            this.chests.add(new Chests.Chest(BlockPos.of(entry.getLongOr("At", 0L)), entry.getUUID("Opener"), entry.getLongOr("T", 0L)));
+         if (entry.read("Opener", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+            this.chests.add(new Chests.Chest(BlockPos.of(entry.getLongOr("At", 0L)), entry.read("Opener", net.minecraft.core.UUIDUtil.CODEC).orElse(null), entry.getLongOr("T", 0L)));
          }
       }
    }

@@ -98,7 +98,7 @@ public class WallHitTransition implements TransitionPrimitive {
          input.setCruiseRequested(false);
       }
 
-      if (body.level().isClientSide() && body.isControlledByLocalInstance()) {
+      if (body.level().isClientSide() && body.liveengine$controlledHere()) {
          body.predictFaunaPose(PoseFlag.WALL_HIT, true);
          FaunaNetwork.sendToServer(new ControlMessageWallHit(this.severity));
       }
@@ -177,7 +177,7 @@ public class WallHitTransition implements TransitionPrimitive {
          rot.clearCommandedHeading();
       }
 
-      if (body.level().isClientSide() && body.isControlledByLocalInstance()) {
+      if (body.level().isClientSide() && body.liveengine$controlledHere()) {
          body.predictFaunaPose(PoseFlag.WALL_HIT, false);
       }
    }
@@ -186,7 +186,7 @@ public class WallHitTransition implements TransitionPrimitive {
       body.setThrottleLevel(level);
       body.setAccelerating(false);
       body.setDecelerating(false);
-      if (body.level().isClientSide() && body.isControlledByLocalInstance()) {
+      if (body.level().isClientSide() && body.liveengine$controlledHere()) {
          FaunaNetwork.sendToServer(new ControlMessageThrottleSync(level, false, false));
       }
    }

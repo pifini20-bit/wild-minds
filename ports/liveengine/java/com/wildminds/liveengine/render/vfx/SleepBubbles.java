@@ -80,9 +80,9 @@ public final class SleepBubbles {
       if (!level.getFluidState(BlockPos.containing(at)).is(FluidTags.WATER)) {
          level.addParticle(
             (ParticleOptions)FaunaParticles.SLEEP_BUBBLE.get(),
-            at.x + (random.nextDouble() - 0.5) * 0.04,
+            at.x() + (random.nextDouble() - 0.5) * 0.04,
             at.y + (random.nextDouble() - 0.5) * 0.04,
-            at.z + (random.nextDouble() - 0.5) * 0.04,
+            at.z() + (random.nextDouble() - 0.5) * 0.04,
             out.x * 0.003 + (random.nextDouble() - 0.5) * 0.003,
             0.01 + random.nextDouble() * 0.006,
             out.z * 0.003 + (random.nextDouble() - 0.5) * 0.003
@@ -91,9 +91,9 @@ public final class SleepBubbles {
          for (int i = 0; i < 2 + random.nextInt(2); i++) {
             level.addParticle(
                ParticleTypes.BUBBLE,
-               at.x,
+               at.x(),
                at.y,
-               at.z,
+               at.z(),
                out.x * 0.05 + (random.nextDouble() - 0.5) * 0.02,
                0.08 + random.nextDouble() * 0.04,
                out.z * 0.05 + (random.nextDouble() - 0.5) * 0.02

@@ -14,7 +14,7 @@ import net.minecraft.core.Direction.Plane;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.phys.Vec3;
@@ -58,7 +58,7 @@ public final class FaunaNeighborSource implements NavSolver.NeighborSource {
       boolean canSwim,
       boolean opensDoors,
       double hopHeight,
-      Map<BlockPathTypes, Float> hazards
+      Map<PathType, Float> hazards
    ) {
       this(mob, region, min, max, startMode, canFly, canSwim, false, opensDoors, hopHeight, hazards);
    }
@@ -74,7 +74,7 @@ public final class FaunaNeighborSource implements NavSolver.NeighborSource {
       boolean canDive,
       boolean opensDoors,
       double hopHeight,
-      Map<BlockPathTypes, Float> hazards
+      Map<PathType, Float> hazards
    ) {
       this(mob, region, min, max, startMode, canFly, canSwim, canDive, opensDoors, hopHeight, hazards, mob.position());
    }
@@ -90,7 +90,7 @@ public final class FaunaNeighborSource implements NavSolver.NeighborSource {
       boolean canDive,
       boolean opensDoors,
       double hopHeight,
-      Map<BlockPathTypes, Float> hazards,
+      Map<PathType, Float> hazards,
       Vec3 bodyAt
    ) {
       this.region = region;
@@ -101,7 +101,7 @@ public final class FaunaNeighborSource implements NavSolver.NeighborSource {
       this.fit = new BodyFit(region, width, mob.getBbHeight());
       this.headroomTop = TakeoffTransition.headroomTop(mob.getBbHeight(), TakeoffTransition.headroom(SpeciesAssets.hostOf(mob)));
 
-      for (Entry<BlockPathTypes, Float> entry : hazards.entrySet()) {
+      for (Entry<PathType, Float> entry : hazards.entrySet()) {
          mob.setPathfindingMalus(entry.getKey(), entry.getValue());
       }
 
@@ -490,7 +490,7 @@ public final class FaunaNeighborSource implements NavSolver.NeighborSource {
 
    @Nullable
    private NavNode land(NavNode node) {
-      int floor = Math.max(this.region.getMinBuildHeight(), this.min.getY());
+      int floor = Math.max(this.region.getMinY(), this.min.getY());
 
       for (int y = node.y() - 1; y >= floor; y--) {
          this.scan.set(node.x(), y, node.z());
@@ -512,7 +512,7 @@ public final class FaunaNeighborSource implements NavSolver.NeighborSource {
          }
       }
 
-      if (floor > this.region.getMinBuildHeight()) {
+      if (floor > this.region.getMinY()) {
          this.horizon = true;
       }
 

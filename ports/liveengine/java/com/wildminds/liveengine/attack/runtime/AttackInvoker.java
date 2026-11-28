@@ -64,7 +64,7 @@ public class AttackInvoker {
          AttackProjectileEntity proj = new AttackProjectileEntity(
             FaunaEntities.ATTACK_PROJECTILE.get(), ctx.level(), ctx.owner(), ctx.attackId(), chargeScale, emitterIndex
          );
-         proj.setPos(origin.x + offset.x, origin.y + offset.y, origin.z + offset.z);
+         proj.setPos(origin.x() + offset.x, origin.y + offset.y, origin.z() + offset.z);
          proj.markLaunch();
          proj.setupTargetDirection(direction, speed, carried);
          int delayTicks = Math.round(sample.delay());
@@ -114,9 +114,9 @@ public class AttackInvoker {
          Vec3 at = origin.add(launch.offset()).add(carried.scale(launch.delay()));
          level.addAlwaysVisibleParticle(
             new AttackParticleOptions(attackId, emitterIndex, sizeScale, seed),
-            at.x,
+            at.x(),
             at.y,
-            at.z,
+            at.z(),
             launch.velocity().x + carried.x,
             launch.velocity().y + carried.y,
             launch.velocity().z + carried.z
@@ -139,7 +139,7 @@ public class AttackInvoker {
    public static void spawnImpactParticles(ServerLevel level, Vec3 pos, Identifier attackId, VisualEmitter visual, int emitterIndex, float share) {
       if (!(share < visual.minPower())) {
          float scale = impactScale(share);
-         long runSeed = level.getGameTime() * 31L + Double.doubleToLongBits(pos.x + pos.z);
+         long runSeed = level.getGameTime() * 31L + Double.doubleToLongBits(pos.x() + pos.z());
          double range = level.getServer().getPlayerList().getViewDistance() * 16.0;
          List<ServerPlayer> viewers = new ArrayList<>();
 
@@ -158,7 +158,7 @@ public class AttackInvoker {
                AttackParticleOptions options = new AttackParticleOptions(attackId, emitterIndex, scale, seed);
 
                for (ServerPlayer playerx : viewers) {
-                  level.sendParticles(playerx, options, true, at.x, at.y, at.z, 0, velocity.x, velocity.y, velocity.z, 1.0);
+                  level.sendParticles(playerx, options, true, at.x(), at.y, at.z(), 0, velocity.x, velocity.y, velocity.z, 1.0);
                }
             }
          }

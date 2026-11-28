@@ -153,7 +153,7 @@ final class Attitude2D {
    }
 
    private void sendRoll(FaunaFlightRotationComponent dfrc) {
-      if (this.body.level().isClientSide() && this.body.isControlledByLocalInstance()) {
+      if (this.body.level().isClientSide() && this.body.liveengine$controlledHere()) {
          if (++this.roll2DSync >= 3) {
             this.roll2DSync = 0;
             FaunaNetwork.sendToServer(new ControlMessageRoll(false, dfrc.getRoll()));

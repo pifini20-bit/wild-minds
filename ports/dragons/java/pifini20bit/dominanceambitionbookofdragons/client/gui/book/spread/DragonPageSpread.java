@@ -7,14 +7,14 @@ import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import com.wildminds.liveengine.fauna.know.SocialBookTuning;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,20 +48,20 @@ public class DragonPageSpread extends EditableBookSpread {
    private static final double OPEN_RANGE_SQ = 100.0;
    private static final int INK = 4144959;
    private static final int FADED = 9075298;
-   private static final ResourceLocation NEED_ICONS = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/needs.png");
+   private static final Identifier NEED_ICONS = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/needs.png");
    private static final int ICON = 9;
    private static final int[] STATE_COLORS = new int[]{3045946, 7035438, 10511914, 10035230};
    private static final int HOVER = 822083583;
    private static final int RENAME_ICON = 12;
-   private static final ResourceLocation BACKDROP = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/iconbacking.png");
+   private static final Identifier BACKDROP = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/iconbacking.png");
    private static final int BACKDROP_SIZE = 88;
-   private static final ResourceLocation UNDERLINE_2 = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier UNDERLINE_2 = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/underline2.png"
    );
-   private static final ResourceLocation UNDERLINE_3 = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier UNDERLINE_3 = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/underline3.png"
    );
-   private static final ResourceLocation UNDERLINE_4 = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier UNDERLINE_4 = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/underline4.png"
    );
    private static final String[] NEEDS = new String[]{"health", "hunger", "stamina", "rest"};
@@ -99,7 +99,7 @@ public class DragonPageSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       ClientDragonPages.ask(this.dragon);
       DragonPageMessage.Page page = ClientDragonPages.get(this.dragon);
       SyncTamedDragonsMessage.TamedDragonRecord record = this.record();
@@ -283,7 +283,7 @@ public class DragonPageSpread extends EditableBookSpread {
          if (body != null) {
             return body.getPosition(partialTick);
          } else if (page != null && page.where().known()) {
-            return !page.where().dimension().equals(mc.player.level().dimension().location().toString())
+            return !page.where().dimension().equals(mc.player.level().dimension().identifier().toString())
                ? null
                : new Vec3(page.where().x(), page.where().y(), page.where().z());
          } else {
@@ -306,7 +306,7 @@ public class DragonPageSpread extends EditableBookSpread {
       }
    }
 
-   private void renderCompass(GuiGraphics graphics, Font font, DragonPageMessage.Page page, int leftX, int topY, float partialTick) {
+   private void renderCompass(GuiGraphicsExtractor graphics, Font font, DragonPageMessage.Page page, int leftX, int topY, float partialTick) {
       int x = this.sx("LP_COMPASS", leftX);
       int y = this.sy("LP_COMPASS", topY);
       int size = this.ew("LP_COMPASS", 26);
@@ -341,7 +341,7 @@ public class DragonPageSpread extends EditableBookSpread {
       return card;
    }
 
-   private void renderInfo(GuiGraphics graphics, Font font, List<Component> lines, int leftX, int topY) {
+   private void renderInfo(GuiGraphicsExtractor graphics, Font font, List<Component> lines, int leftX, int topY) {
       int cx = this.sx("LP_INFO", leftX) + this.ew("LP_INFO", 154) / 2;
       int y = this.sy("LP_INFO", topY);
       int pitch = BookText.line(font) + 1;
@@ -361,7 +361,7 @@ public class DragonPageSpread extends EditableBookSpread {
       );
    }
 
-   private void drawBond(GuiGraphics graphics, Font font, DragonType type, int bond) {
+   private void drawBond(GuiGraphicsExtractor graphics, Font font, DragonType type, int bond) {
       List<Component> lines = bondLines(bond);
       if (this.bondOpen) {
          float per = 100.0F;
@@ -533,11 +533,11 @@ public class DragonPageSpread extends EditableBookSpread {
       return -1;
    }
 
-   private void line(GuiGraphics graphics, ResourceLocation texture, String slot, int leftX, int topY) {
+   private void line(GuiGraphicsExtractor graphics, Identifier texture, String slot, int leftX, int topY) {
       BookRenderHelper.renderNative(graphics, texture, this.sx(slot, leftX), this.sy(slot, topY), this.ew(slot, 0), this.eh(slot, 0));
    }
 
-   private void renderStats(GuiGraphics graphics, Font font, DragonPageMessage.Page page, int leftX, int topY) {
+   private void renderStats(GuiGraphicsExtractor graphics, Font font, DragonPageMessage.Page page, int leftX, int topY) {
       int x = this.sx("LP_STATS", leftX);
       int y = this.sy("LP_STATS", topY);
       int half = this.ew("LP_STATS", 154) / 2;
@@ -554,7 +554,7 @@ public class DragonPageSpread extends EditableBookSpread {
       }
    }
 
-   private void renderNeeds(GuiGraphics graphics, Font font, DragonPageMessage.Page page, int leftX, int topY) {
+   private void renderNeeds(GuiGraphicsExtractor graphics, Font font, DragonPageMessage.Page page, int leftX, int topY) {
       if (page != null) {
          if (!page.live()) {
             this.drawText(graphics, font, "RP_NEEDS", List.of(Component.translatable("book.dominanceambitionbookofdragons.dragon.away")), 9075298, leftX, topY);
@@ -672,7 +672,7 @@ public class DragonPageSpread extends EditableBookSpread {
       return body != null && mc.player != null && body.distanceToSqr(mc.player) <= 100.0;
    }
 
-   private void renderOpen(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
+   private void renderOpen(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
       int x = this.sx("RP_OPEN", leftX);
       int y = this.sy("RP_OPEN", topY);
       int w = this.ew("RP_OPEN", 50);
@@ -737,7 +737,7 @@ public class DragonPageSpread extends EditableBookSpread {
       }
    }
 
-   private void renderHandOver(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
+   private void renderHandOver(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
       boolean near = this.near();
       this.button(
          graphics,
@@ -756,7 +756,7 @@ public class DragonPageSpread extends EditableBookSpread {
       );
    }
 
-   private void button(GuiGraphics graphics, Font font, String slot, boolean live, boolean armed, String key, int leftX, int topY, int mouseX, int mouseY) {
+   private void button(GuiGraphicsExtractor graphics, Font font, String slot, boolean live, boolean armed, String key, int leftX, int topY, int mouseX, int mouseY) {
       int x = this.sx(slot, leftX);
       int y = this.sy(slot, topY);
       int w = this.ew(slot, 46);
@@ -769,7 +769,7 @@ public class DragonPageSpread extends EditableBookSpread {
       }
    }
 
-   private void renameIcon(GuiGraphics graphics, int leftX, int topY, int mouseX, int mouseY) {
+   private void renameIcon(GuiGraphicsExtractor graphics, int leftX, int topY, int mouseX, int mouseY) {
       int x = this.sx("LP_RENAME", leftX);
       int y = this.sy("LP_RENAME", topY);
       int size = this.ew("LP_RENAME", 12);

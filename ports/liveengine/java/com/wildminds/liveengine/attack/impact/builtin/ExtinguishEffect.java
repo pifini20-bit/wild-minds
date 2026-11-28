@@ -27,9 +27,9 @@ public class ExtinguishEffect implements ImpactEffect {
       } else {
          if (projectile.level() instanceof ServerLevel serverLevel) {
             Vec3 pos = hit != null ? hit.getLocation() : projectile.position();
-            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.x, pos.y + 0.1, pos.z, 18, 0.3, 0.1, 0.3, 0.04);
+            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.x(), pos.y + 0.1, pos.z(), 18, 0.3, 0.1, 0.3, 0.04);
             serverLevel.playSound(
-               null, pos.x, pos.y, pos.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.9F + serverLevel.random.nextFloat() * 0.2F
+               null, pos.x(), pos.y, pos.z(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.9F + serverLevel.getRandom().nextFloat() * 0.2F
             );
          }
 

@@ -15,7 +15,7 @@ import com.wildminds.liveengine.fauna.api.SpeciesProfiles;
 import com.wildminds.liveengine.fauna.api.Ladder.StageDef;
 import com.wildminds.liveengine.fauna.api.SpeciesProfile.RelationRule;
 import com.wildminds.liveengine.fauna.know.Courtship;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.datagen.data.DragonDiscoveryData;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
 
@@ -41,14 +41,14 @@ public final class Lore {
       return id.substring(id.indexOf(58) + 1);
    }
 
-   public static List<ResourceLocation> sorted(Set<ResourceLocation> ids) {
-      List<ResourceLocation> out = new ArrayList<>(ids);
+   public static List<Identifier> sorted(Set<Identifier> ids) {
+      List<Identifier> out = new ArrayList<>(ids);
       out.sort(null);
       return out;
    }
 
-   public static List<ResourceLocation> foods(SpeciesGameplayProfile g) {
-      LinkedHashSet<ResourceLocation> out = new LinkedHashSet<>(sorted(g.favoriteFoods()));
+   public static List<Identifier> foods(SpeciesGameplayProfile g) {
+      LinkedHashSet<Identifier> out = new LinkedHashSet<>(sorted(g.favoriteFoods()));
       out.addAll(sorted(g.specialFoods()));
       return new ArrayList<>(out);
    }
@@ -151,26 +151,26 @@ public final class Lore {
       };
    }
 
-   static Set<String> all(List<String> steps, List<ResourceLocation> foods, List<ResourceLocation> dislikes, List<ResourceLocation> hoard) {
+   static Set<String> all(List<String> steps, List<Identifier> foods, List<Identifier> dislikes, List<Identifier> hoard) {
       return all(steps, foods, dislikes, hoard, List.of());
    }
 
-   static Set<String> all(List<String> steps, List<ResourceLocation> foods, List<ResourceLocation> dislikes, List<ResourceLocation> hoard, List<String> seen) {
+   static Set<String> all(List<String> steps, List<Identifier> foods, List<Identifier> dislikes, List<Identifier> hoard, List<String> seen) {
       Set<String> out = new LinkedHashSet<>();
 
       for (String step : steps) {
          out.add("ask:" + step);
       }
 
-      for (ResourceLocation food : foods) {
+      for (Identifier food : foods) {
          out.add("food:" + food);
       }
 
-      for (ResourceLocation food : dislikes) {
+      for (Identifier food : dislikes) {
          out.add("dislike:" + food);
       }
 
-      for (ResourceLocation item : hoard) {
+      for (Identifier item : hoard) {
          out.add("gift:" + item);
       }
 

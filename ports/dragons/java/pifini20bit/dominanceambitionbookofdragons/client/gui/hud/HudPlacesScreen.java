@@ -1,7 +1,7 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.hud;
 
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -54,13 +54,13 @@ public class HudPlacesScreen extends Screen {
       return box;
    }
 
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       this.renderBackground(graphics);
       this.drawElements(graphics, partialTick);
       super.render(graphics, mouseX, mouseY, partialTick);
    }
 
-   private void drawElements(GuiGraphics graphics, float partialTick) {
+   private void drawElements(GuiGraphicsExtractor graphics, float partialTick) {
       graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 16777215);
       graphics.drawCenteredString(this.font, Component.translatable("dominanceambitionbookofdragons.config.pinned.drag"), this.width / 2, 26, 10526880);
 

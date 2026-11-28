@@ -12,7 +12,7 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.Pack.Position;
 import net.minecraft.server.packs.repository.Pack.ResourcesSupplier;
-import com.wildminds.liveengine.compat.v20.PacksImpl;
+import com.wildminds.liveengine.compat.v26.PacksImpl;
 
 public final class Packs {
    private Packs() {

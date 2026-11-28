@@ -160,7 +160,7 @@ public final class PaintMarks {
 
       for (PaintMarks.Mark mark : this.marks.values()) {
          CompoundTag tag = new CompoundTag();
-         tag.putUUID("Dragon", mark.dragon);
+         tag.store("Dragon", net.minecraft.core.UUIDUtil.CODEC, mark.dragon);
          tag.putString("Species", mark.species);
          tag.putInt("Rgb", mark.rgb);
          tag.putBoolean("Glow", mark.glow);
@@ -190,21 +190,21 @@ public final class PaintMarks {
       this.marks.clear();
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag tag = list.getCompound(i);
-         PaintMarks.Mark mark = new PaintMarks.Mark(tag.getUUID("Dragon"));
-         mark.species = tag.getString("Species");
-         mark.rgb = tag.getInt("Rgb");
-         mark.glow = tag.getBoolean("Glow");
-         mark.paintedAt = tag.getLong("PaintedAt");
-         mark.until = tag.getLong("Until");
-         mark.x = tag.getDouble("X");
-         mark.y = tag.getDouble("Y");
-         mark.z = tag.getDouble("Z");
-         mark.dimension = tag.getString("Dimension");
-         mark.ended = tag.getString("Ended");
-         mark.endedAt = tag.getLong("EndedAt");
-         mark.gone = tag.getLong("Gone");
-         ListTag painters = tag.getList("Painters", 11);
+         CompoundTag tag = list.getCompoundOrEmpty(i);
+         PaintMarks.Mark mark = new PaintMarks.Mark(tag.read("Dragon", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
+         mark.species = tag.getStringOr("Species", "");
+         mark.rgb = tag.getIntOr("Rgb", 0);
+         mark.glow = tag.getBooleanOr("Glow", false);
+         mark.paintedAt = tag.getLongOr("PaintedAt", 0L);
+         mark.until = tag.getLongOr("Until", 0L);
+         mark.x = tag.getDoubleOr("X", 0.0D);
+         mark.y = tag.getDoubleOr("Y", 0.0D);
+         mark.z = tag.getDoubleOr("Z", 0.0D);
+         mark.dimension = tag.getStringOr("Dimension", "");
+         mark.ended = tag.getStringOr("Ended", "");
+         mark.endedAt = tag.getLongOr("EndedAt", 0L);
+         mark.gone = tag.getLongOr("Gone", 0L);
+         ListTag painters = tag.getListOrEmpty("Painters");
 
          for (int p = 0; p < painters.size(); p++) {
             mark.painters.add(NbtUtils.loadUUID(painters.get(p)));

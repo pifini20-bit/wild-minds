@@ -4,7 +4,7 @@ import com.wildminds.liveengine.platform.Services;
 import com.wildminds.liveengine.platform.registry.RegEntry;
 import com.wildminds.liveengine.platform.registry.Registrar;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 public class ModSounds {
@@ -108,7 +108,7 @@ public class ModSounds {
 
    public static RegEntry<SoundEvent> registerSoundEvent(String name) {
       return SOUND_EVENTS.register(
-         name, () -> SoundEvent.createFixedRangeEvent(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", name), SoundRanges.of(name))
+         name, () -> SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", name), SoundRanges.of(name))
       );
    }
 

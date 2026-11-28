@@ -58,7 +58,7 @@ public class ClimbEngine implements ModeEngine {
       @Override
       public boolean inside(Entity entity, double x, double y, double z) {
          Vec3 at = ClimbEngine.this.toWorld(new Vec3(x, y, z));
-         return LevelGroundOracle.INSTANCE.inside(entity, at.x, at.y, at.z);
+         return LevelGroundOracle.INSTANCE.inside(entity, at.x(), at.y, at.z());
       }
 
       @Override
@@ -265,7 +265,7 @@ public class ClimbEngine implements ModeEngine {
 
    @Nullable
    public static ClimbEngine lookOf(FaunaBase body) {
-      if (body.isClimbing() && body.steeredByRider() && body.isControlledByLocalInstance()) {
+      if (body.isClimbing() && body.steeredByRider() && body.liveengine$controlledHere()) {
          ClimbEngine climb = body.componentRegistry.get(ClimbEngine.class);
          return climb != null && climb.owned() ? climb : null;
       } else {

@@ -76,16 +76,16 @@ public final class SwimWake {
          } else {
             Vec3 at = new Vec3(body.getX(), surface, body.getZ());
             if (last[0] == null) {
-               waves.addRadialForce(at.x, at.y, at.z, Math.max(0.75F, width * 0.55F), 0.4F + through);
+               waves.addRadialForce(at.x(), at.y, at.z(), Math.max(0.75F, width * 0.55F), 0.4F + through);
                if (through > 0.5F) {
                   WaterSpray.beat(level, body, at, Math.min(1.0F, through * 0.5F));
                }
             } else {
-               double moved = Math.hypot(at.x - last[0].x, at.z - last[0].z);
+               double moved = Math.hypot(at.x() - last[0].x, at.z() - last[0].z);
                if (moved > 0.03 && moved < 8.0) {
                   waves.addWakeSlice(last[0], at, Math.max(0.6F, width * 0.7F), 0.12F + (float)moved * 0.6F, 1.25);
                } else if (body.tickCount % 12 == 0) {
-                  waves.addRadialForce(at.x, at.y, at.z, Math.max(0.5F, width * 0.35F), 0.12F);
+                  waves.addRadialForce(at.x(), at.y, at.z(), Math.max(0.5F, width * 0.35F), 0.12F);
                }
             }
 
@@ -109,9 +109,9 @@ public final class SwimWake {
                Vec3 was = last[k + 1];
                float partWidth = (float)Math.max(box.maxX - box.minX, box.maxZ - box.minZ);
                if (was == null) {
-                  waves.addRadialForce(at.x, at.y, at.z, Math.max(0.4F, partWidth * 0.5F), 0.25F + Math.min(0.3F, through * 0.3F));
+                  waves.addRadialForce(at.x(), at.y, at.z(), Math.max(0.4F, partWidth * 0.5F), 0.25F + Math.min(0.3F, through * 0.3F));
                } else {
-                  double moved = Math.hypot(at.x - was.x, at.z - was.z);
+                  double moved = Math.hypot(at.x() - was.x, at.z() - was.z);
                   if (moved > 0.03 && moved < 8.0) {
                      waves.addWakeSlice(was, at, Math.max(0.4F, partWidth * 0.7F), (0.12F + (float)moved * 0.6F) * 0.7F, 1.25);
                   }

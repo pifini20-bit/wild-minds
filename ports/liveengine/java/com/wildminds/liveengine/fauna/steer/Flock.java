@@ -32,7 +32,7 @@ public final class Flock {
          int centreCount = 0;
 
          for (Flock.Mate mate : mates) {
-            Vec3 toMate = new Vec3(mate.position().x - at.x, 0.0, mate.position().z - at.z);
+            Vec3 toMate = new Vec3(mate.position().x - at.x(), 0.0, mate.position().z - at.z());
             double distance = toMate.length();
             if (!(distance < 0.001) && !(distance > cohesion)) {
                float attention = attention(facing, toMate.scale(1.0 / distance));
@@ -60,7 +60,7 @@ public final class Flock {
 
          if (centreCount > 0) {
             Vec3 centre = centreSum.scale(1.0 / centreCount);
-            Vec3 toCentre = new Vec3(centre.x - at.x, 0.0, centre.z - at.z);
+            Vec3 toCentre = new Vec3(centre.x - at.x(), 0.0, centre.z - at.z());
             if (toCentre.lengthSqr() > 1.0E-6) {
                ring.addInterest(toCentre.normalize(), 0.3F, ring.slots() / 4);
             }
@@ -78,7 +78,7 @@ public final class Flock {
          double centre = at.y + height * 0.5;
 
          for (Flock.Neighbour body : neighbours) {
-            Vec3 toIt = new Vec3(body.position().x - at.x, 0.0, body.position().z - at.z);
+            Vec3 toIt = new Vec3(body.position().x - at.x(), 0.0, body.position().z - at.z());
             double distance = toIt.length();
             if (!(distance < 0.001) && !(distance >= separation)) {
                double clear = height + body.height();

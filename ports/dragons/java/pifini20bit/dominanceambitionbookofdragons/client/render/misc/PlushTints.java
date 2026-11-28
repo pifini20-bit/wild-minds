@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import com.wildminds.liveengine.platform.Logs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.DyeColor;
@@ -19,16 +19,16 @@ import pifini20bit.dominanceambitionbookofdragons.entity.custom.toy.PlushSkins;
 
 final class PlushTints {
    private static final Logger LOGGER = Logs.get();
-   private static final Map<String, ResourceLocation> MADE = new HashMap<>();
+   private static final Map<String, Identifier> MADE = new HashMap<>();
    private static final int WHITE = 250;
 
    private PlushTints() {
    }
 
-   static ResourceLocation texture(PlushKind kind, @Nullable DyeColor color) {
+   static Identifier texture(PlushKind kind, @Nullable DyeColor color) {
       PlushSkins.Skins skins = PlushSkins.of(kind);
       if (skins != null) {
-         ResourceLocation fallback = skins.fallback() == null ? kind.textureFile() : skins.fallback();
+         Identifier fallback = skins.fallback() == null ? kind.textureFile() : skins.fallback();
          return color == null ? fallback : skins.byDye().getOrDefault(color, fallback);
       } else {
          return color != null && color != DyeColor.WHITE && kind.dyeable()
@@ -38,18 +38,18 @@ final class PlushTints {
    }
 
    static void clear() {
-      for (ResourceLocation made : MADE.values()) {
+      for (Identifier made : MADE.values()) {
          Minecraft.getInstance().getTextureManager().release(made);
       }
 
       MADE.clear();
    }
 
-   private static ResourceLocation make(PlushKind kind, DyeColor color, String name) {
+   private static Identifier make(PlushKind kind, DyeColor color, String name) {
       ResourceManager resources = Minecraft.getInstance().getResourceManager();
 
       try {
-         ResourceLocation var28;
+         Identifier var28;
          try (InputStream base = resources.open(kind.textureFile())) {
             NativeImage image = NativeImage.read(base);
             Optional<Resource> woolFile = resources.getResource(kind.woolFile());
@@ -103,7 +103,7 @@ final class PlushTints {
                }
             }
 
-            ResourceLocation made = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "dynamic/plush/" + name);
+            Identifier made = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "dynamic/plush/" + name);
             Minecraft.getInstance().getTextureManager().register(made, new DynamicTexture(image));
             var28 = made;
          }

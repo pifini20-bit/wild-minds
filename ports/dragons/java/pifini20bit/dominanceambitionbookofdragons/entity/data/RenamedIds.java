@@ -1,7 +1,7 @@
 package pifini20bit.dominanceambitionbookofdragons.entity.data;
 
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class RenamedIds {
    public static final Map<String, String> ENTITIES = Map.of("hiddeous_zippleback", "hideous_zippleback");
@@ -12,7 +12,7 @@ public final class RenamedIds {
    private RenamedIds() {
    }
 
-   public static ResourceLocation id(String path) {
-      return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", path);
+   public static Identifier id(String path) {
+      return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", path);
    }
 }

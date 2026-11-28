@@ -3,7 +3,7 @@ package com.wildminds.liveengine.compat;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.liveengine.compat.v20.StackIOImpl;
+import com.wildminds.liveengine.compat.v26.StackIOImpl;
 
 public final class StackIO {
    private StackIO() {

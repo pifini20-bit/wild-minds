@@ -148,7 +148,7 @@ public class RollComponent implements IFaunaComponent {
    private boolean begin(int side) {
       PhysicsSheet.Ride ride = PhysicsSheet.of(this.body).ride();
       if (this.body.isFlying() && !this.body.onGround() && this.body.steeredByRider() && !this.body.getLocomotionOrchestrator().isTransitionActive()) {
-         boolean flies = this.body.level().isClientSide() && this.body.isControlledByLocalInstance();
+         boolean flies = this.body.level().isClientSide() && this.body.liveengine$controlledHere();
          if (flies) {
             double top = this.body.getAttributeValue(Attributes.FLYING_SPEED);
             double share = Math.max((double)this.body.getThrottleLevel(), top <= 0.0 ? 0.0 : this.body.getDeltaMovement().length() / top);

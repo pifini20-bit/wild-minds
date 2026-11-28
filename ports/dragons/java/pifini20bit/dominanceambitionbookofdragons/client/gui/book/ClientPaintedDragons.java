@@ -3,7 +3,7 @@ package pifini20bit.dominanceambitionbookofdragons.client.gui.book;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import pifini20bit.dominanceambitionbookofdragons.network.ControlNetwork;
 import pifini20bit.dominanceambitionbookofdragons.network.message.PaintedDragonsMessage;
 import pifini20bit.dominanceambitionbookofdragons.network.message.RequestPaintedMessage;

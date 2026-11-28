@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayRegistry;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.data.SpeciesFacts;
 import pifini20bit.dominanceambitionbookofdragons.entity.base.dragon.DragonClass;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
@@ -15,7 +15,7 @@ public final class ClassProgress {
    public static final List<DragonClass> ORDER = List.of(
       DragonClass.STOKER, DragonClass.BOULDER, DragonClass.SHARP, DragonClass.TRACKER, DragonClass.TIDAL, DragonClass.MYSTERY, DragonClass.STRIKE
    );
-   private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/class.png");
+   private static final Identifier ICONS = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/class.png");
    private static final int ICON = 128;
    public static final int DYES = 6;
 
@@ -86,7 +86,7 @@ public final class ClassProgress {
       return Component.translatableWithFallback("book.dominanceambitionbookofdragons.class." + id, Character.toUpperCase(id.charAt(0)) + id.substring(1));
    }
 
-   public static void drawIcon(GuiGraphics graphics, DragonClass dragonClass, int x, int y, int size) {
+   public static void drawIcon(GuiGraphicsExtractor graphics, DragonClass dragonClass, int x, int y, int size) {
       int index = ORDER.indexOf(dragonClass);
       if (index >= 0) {
          graphics.blit(ICONS, x, y, size, size, index * 128, 0.0F, 128, 128, 128 * ORDER.size(), 128);

@@ -2,7 +2,7 @@ package pifini20bit.dominanceambitionbookofdragons.network;
 
 import com.wildminds.liveengine.platform.Services;
 import com.wildminds.liveengine.platform.net.Channel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +30,7 @@ import pifini20bit.dominanceambitionbookofdragons.network.message.SyncTamedDrago
 public class ControlNetwork {
    private static final String PROTOCOL_VERSION = "7";
    private static final Channel INSTANCE = Services.network()
-      .channel(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "main"), "7", false);
+      .channel(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "main"), "7", false);
 
    public static void register() {
       INSTANCE.toServer(

@@ -42,7 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -74,8 +74,8 @@ public class RattlestaffItem extends Item {
       return 72000;
    }
 
-   public UseAnim getUseAnimation(ItemStack stack) {
-      return UseAnim.BOW;
+   public ItemUseAnimation getUseAnimation(ItemStack stack) {
+      return ItemUseAnimation.BOW;
    }
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -83,7 +83,7 @@ public class RattlestaffItem extends Item {
       if (hand == InteractionHand.OFF_HAND) {
          return InteractionResultHolder.pass(itemStack);
       } else {
-         if (level.isClientSide) {
+         if (level.isClientSide()) {
             ClientForgeEvents.startRattlestaffAnimation(player.getUUID());
          }
 
@@ -94,7 +94,7 @@ public class RattlestaffItem extends Item {
 
    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
       if (entity instanceof Player player) {
-         if (!level.isClientSide) {
+         if (!level.isClientSide()) {
             int useDuration = this.getUseDuration(stack) - timeLeft;
             boolean isHoldCommand = useDuration >= 10;
             if (player.isShiftKeyDown()) {
@@ -145,7 +145,7 @@ public class RattlestaffItem extends Item {
          return InteractionResult.PASS;
       } else if (target instanceof DragonBase dragon) {
          if (player.isShiftKeyDown()) {
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                ItemStack heldStack = player.getItemInHand(hand);
                this.handleDragonBinding(player, dragon, heldStack, player.level());
             }
@@ -222,9 +222,9 @@ public class RattlestaffItem extends Item {
             ? animal.moodPoint()
             : new Vec3(targetEntity.getX(), targetEntity.getY() + targetEntity.getBbHeight(), targetEntity.getZ());
          if (attack) {
-            serverLevel.sendParticles(ParticleTypes.ANGRY_VILLAGER, at.x, at.y, at.z, 5, 0.3, 0.3, 0.3, 0.02);
+            serverLevel.sendParticles(ParticleTypes.ANGRY_VILLAGER, at.x(), at.y, at.z(), 5, 0.3, 0.3, 0.3, 0.02);
          } else {
-            serverLevel.sendParticles(ParticleTypes.HEART, at.x, at.y, at.z, 3, 0.3, 0.3, 0.3, 0.02);
+            serverLevel.sendParticles(ParticleTypes.HEART, at.x(), at.y, at.z(), 3, 0.3, 0.3, 0.3, 0.02);
          }
       }
 
@@ -406,12 +406,12 @@ public class RattlestaffItem extends Item {
    private List<UUID> getBoundDragons(ItemStack stack) {
       List<UUID> result = new ArrayList<>();
       CompoundTag tag = StackData.read(stack);
-      if (tag != null && tag.contains("BoundDragons", 9)) {
-         ListTag list = tag.getList("BoundDragons", 8);
+      if (tag != null && tag.contains("BoundDragons")) {
+         ListTag list = tag.getListOrEmpty("BoundDragons");
 
          for (int i = 0; i < list.size(); i++) {
             try {
-               result.add(UUID.fromString(list.getString(i)));
+               result.add(UUID.fromString(list.getStringOr(i, "")));
             } catch (IllegalArgumentException var7) {
             }
          }
@@ -449,7 +449,7 @@ public class RattlestaffItem extends Item {
          } else if (pLevel != null) {
             for (UUID uuid : boundDragons) {
                Entity entity = null;
-               if (pLevel.isClientSide) {
+               if (pLevel.isClientSide()) {
                   ClientLevel clientLevel = (ClientLevel)pLevel;
 
                   for (Entity e : clientLevel.entitiesForRendering()) {

@@ -12,8 +12,8 @@ import com.wildminds.liveengine.platform.event.HudLayer;
 import com.wildminds.liveengine.ride.client.RideCamera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -23,17 +23,17 @@ import pifini20bit.dominanceambitionbookofdragons.config.ModClientConfig;
 import pifini20bit.dominanceambitionbookofdragons.entity.base.dragon.DragonBase;
 
 public final class RiderHud {
-   private static final ResourceLocation GUI_ICONS = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/rider_hud.png");
-   private static final ResourceLocation PRIMARY_ICON = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier GUI_ICONS = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/rider_hud.png");
+   private static final Identifier PRIMARY_ICON = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/rider_primary_icon.png"
    );
-   private static final ResourceLocation SECONDARY_ICON = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier SECONDARY_ICON = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/rider_secondary_icon.png"
    );
-   private static final ResourceLocation ABILITY_BACKING = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier ABILITY_BACKING = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/ability_backing.png"
    );
-   private static final ResourceLocation STAMINA_BAR = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/staminabar.png");
+   private static final Identifier STAMINA_BAR = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/staminabar.png");
    private static final int ICON_SIZE = 9;
    private static final int ICONS_PER_ROW = 10;
    private static final int HEALTH_PER_ICON = 10;
@@ -67,7 +67,7 @@ public final class RiderHud {
       return in <= 0.0F ? 0 : (in <= perIcon / 2 ? 1 : 2);
    }
 
-   public static void render(GuiGraphics guiGraphics, float partialTick) {
+   public static void render(GuiGraphicsExtractor guiGraphics, float partialTick) {
       Minecraft mc = Minecraft.getInstance();
       Player player = mc.player;
       if (player != null && !mc.options.hideGui && player.getVehicle() instanceof DragonBase dragon) {
@@ -101,14 +101,14 @@ public final class RiderHud {
       }
    }
 
-   private static void renderReticles(GuiGraphics guiGraphics, int screenWidth, int screenHeight) {
+   private static void renderReticles(GuiGraphicsExtractor guiGraphics, int screenWidth, int screenHeight) {
       ModClientConfig.Reticle player = ModClientConfig.INSTANCE.playerReticle;
       if (player.isShown() && !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
          Reticles.draw(guiGraphics, player.styleNow(), screenWidth / 2, screenHeight / 2, player.sizeNow(), player.argb());
       }
    }
 
-   private static void renderLock(GuiGraphics guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight, float partialTick) {
+   private static void renderLock(GuiGraphicsExtractor guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight, float partialTick) {
       Entity target = LockComponent.targetOf(dragon);
       if (target != null) {
          Vec3 aim = target.getPosition(partialTick).add(0.0, target.getBbHeight() * 0.5, 0.0);
@@ -122,7 +122,7 @@ public final class RiderHud {
    }
 
    private static void renderHealthBar(
-      GuiGraphics guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight, boolean damageFlash, boolean regenBounce, boolean lowHealth, long gameTime
+      GuiGraphicsExtractor guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight, boolean damageFlash, boolean regenBounce, boolean lowHealth, long gameTime
    ) {
       float health = dragon.getHealth();
       float maxHealth = dragon.getMaxHealth();
@@ -176,7 +176,7 @@ public final class RiderHud {
       }
    }
 
-   private static void renderHungerBar(GuiGraphics guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight, long gameTime) {
+   private static void renderHungerBar(GuiGraphicsExtractor guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight, long gameTime) {
       int hunger = (Integer)dragon.getEntityData().get(FaunaBase.getHungerLevelData());
       int maxHunger = 100;
       int totalIcons = maxHunger / 10;
@@ -209,7 +209,7 @@ public final class RiderHud {
       }
    }
 
-   private static void renderPrimaryAttack(GuiGraphics guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight) {
+   private static void renderPrimaryAttack(GuiGraphicsExtractor guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight) {
       int cooldownTicks = 0;
       int maxCooldownTicks = 1;
       boolean isActive = false;
@@ -233,7 +233,7 @@ public final class RiderHud {
       renderAbilitySlot(guiGraphics, x, y, cooldownTicks, maxCooldownTicks, isActive, PRIMARY_ICON, -1);
    }
 
-   private static void renderSecondaryAbility(GuiGraphics guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight) {
+   private static void renderSecondaryAbility(GuiGraphicsExtractor guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight) {
       int cooldownTicks = (Integer)dragon.getEntityData().get(FaunaBase.getSecondaryCooldownData());
       int maxCooldownTicks = Math.max(1, (Integer)dragon.getEntityData().get(FaunaBase.getSecondaryCooldownMaxData()));
       int x = screenWidth / 2 + 91 + 7;
@@ -243,7 +243,7 @@ public final class RiderHud {
    }
 
    private static void renderAbilitySlot(
-      GuiGraphics guiGraphics, int x, int y, int cooldownTicks, int maxCooldownTicks, boolean isSelected, ResourceLocation icon, int charges
+      GuiGraphicsExtractor guiGraphics, int x, int y, int cooldownTicks, int maxCooldownTicks, boolean isSelected, Identifier icon, int charges
    ) {
       int size = 22;
       guiGraphics.blit(ABILITY_BACKING, x, y, 0.0F, 0.0F, size, size, size, size);
@@ -272,7 +272,7 @@ public final class RiderHud {
       }
    }
 
-   private static void renderStaminaBar(GuiGraphics guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight) {
+   private static void renderStaminaBar(GuiGraphicsExtractor guiGraphics, FaunaBase dragon, int screenWidth, int screenHeight) {
       float staminaPct = (Float)dragon.getEntityData().get(FaunaBase.getStaminaData())
          / Math.max(1.0F, (Float)dragon.getEntityData().get(FaunaBase.getMaxStaminaData()));
       int textureWidth = 112;

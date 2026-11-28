@@ -27,31 +27,31 @@ public class RoostControllerBlockEntity extends RoostBlockEntity {
    }
 
    static void upgradeOldSave(CompoundTag tag) {
-      CompoundTag modules = tag.getCompound("Modules");
+      CompoundTag modules = tag.getCompoundOrEmpty("Modules");
       if (tag.contains("Archetype")) {
-         CompoundTag habitat = modules.getCompound("habitat");
-         habitat.putString("Archetype", tag.getString("Archetype"));
+         CompoundTag habitat = modules.getCompoundOrEmpty("habitat");
+         habitat.putString("Archetype", tag.getStringOr("Archetype", ""));
          modules.put("habitat", habitat);
       }
 
       if (tag.contains("BoundsScanDone")) {
-         CompoundTag footprint = modules.getCompound("footprint");
-         footprint.putBoolean("Scanned", tag.getBoolean("BoundsScanDone"));
+         CompoundTag footprint = modules.getCompoundOrEmpty("footprint");
+         footprint.putBoolean("Scanned", tag.getBooleanOr("BoundsScanDone", false));
          modules.put("footprint", footprint);
       }
 
       tag.put("Modules", modules);
-      if (!tag.contains("Occupants") && tag.hasUUID("OccupantUUID")) {
+      if (!tag.contains("Occupants") && tag.read("OccupantUUID", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
          CompoundTag occupant = new CompoundTag();
-         occupant.putUUID("Id", tag.getUUID("OccupantUUID"));
+         occupant.store("Id", net.minecraft.core.UUIDUtil.CODEC, tag.read("OccupantUUID", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
          ListTag occupants = new ListTag();
          occupants.add(occupant);
          tag.put("Occupants", occupants);
       }
 
       if (!tag.contains("FootprintMin") && tag.contains("BoundsMinX")) {
-         tag.putLong("FootprintMin", new BlockPos(tag.getInt("BoundsMinX"), tag.getInt("BoundsMinY"), tag.getInt("BoundsMinZ")).asLong());
-         tag.putLong("FootprintMax", new BlockPos(tag.getInt("BoundsMaxX"), tag.getInt("BoundsMaxY"), tag.getInt("BoundsMaxZ")).asLong());
+         tag.putLong("FootprintMin", new BlockPos(tag.getIntOr("BoundsMinX", 0), tag.getIntOr("BoundsMinY", 0), tag.getIntOr("BoundsMinZ", 0)).asLong());
+         tag.putLong("FootprintMax", new BlockPos(tag.getIntOr("BoundsMaxX", 0), tag.getIntOr("BoundsMaxY", 0), tag.getIntOr("BoundsMaxZ", 0)).asLong());
       }
    }
 }

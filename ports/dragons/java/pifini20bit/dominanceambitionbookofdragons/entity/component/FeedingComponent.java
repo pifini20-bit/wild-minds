@@ -39,7 +39,7 @@ public class FeedingComponent implements IFaunaComponent {
 
    public void load(CompoundTag tag) {
       if (tag.contains("EatingTicks")) {
-         this.eatingTicks = tag.getInt("EatingTicks");
+         this.eatingTicks = tag.getIntOr("EatingTicks", 0);
       }
    }
 
@@ -114,7 +114,7 @@ public class FeedingComponent implements IFaunaComponent {
                if (this.dragon.level() instanceof ServerLevel serverLevel) {
                   Vec3 at = this.dragon.moodPoint();
                   double spread = FaunaBase.moodSpread();
-                  serverLevel.sendParticles(ParticleTypes.HEART, at.x, at.y, at.z, particleCount, spread, spread, spread, 0.1);
+                  serverLevel.sendParticles(ParticleTypes.HEART, at.x(), at.y, at.z(), particleCount, spread, spread, spread, 0.1);
                }
             }
          }

@@ -3,7 +3,7 @@ package com.wildminds.liveengine.compat;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import com.wildminds.liveengine.compat.v20.ServersImpl;
+import com.wildminds.liveengine.compat.v26.ServersImpl;
 
 public final class Servers {
    private Servers() {

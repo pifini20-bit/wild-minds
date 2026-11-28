@@ -14,7 +14,7 @@ import com.wildminds.liveengine.network.ClearAttackParticlesMessage;
 import com.wildminds.liveengine.network.FaunaNetwork;
 import com.wildminds.liveengine.sound.FaunaSoundHelper;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -27,7 +27,7 @@ public class GasIgniteAbility extends AbstractFaunaAbility {
    private static final double IGNITE_RANGE = 16.0;
    private static final String GAS_BREATH_ID = "dominanceambitionbookofdragons:gas_breath";
    private static final double BLAST_SPACING = 3.0;
-   private static final ResourceLocation GAS_IGNITION = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "gas_ignition");
+   private static final Identifier GAS_IGNITION = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "gas_ignition");
 
    public String getId() {
       return "gas_ignite";
@@ -100,7 +100,7 @@ public class GasIgniteAbility extends AbstractFaunaAbility {
          if (lit && dragon.level() instanceof ServerLevel serverLevel) {
             FaunaNetwork.sendToClientsNear(
                new ClearAttackParticlesMessage(
-                  ResourceLocation.parse("dominanceambitionbookofdragons:gas_breath"), dragonPos.x, dragonPos.y, dragonPos.z, 16.0F
+                  Identifier.parse("dominanceambitionbookofdragons:gas_breath"), dragonPos.x, dragonPos.y, dragonPos.z, 16.0F
                ),
                serverLevel,
                dragonPos.x,

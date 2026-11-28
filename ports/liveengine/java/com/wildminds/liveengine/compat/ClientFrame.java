@@ -3,7 +3,7 @@ package com.wildminds.liveengine.compat;
 import net.minecraft.client.Camera;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
-import com.wildminds.liveengine.compat.v20.ClientFrameImpl;
+import com.wildminds.liveengine.compat.v26.ClientFrameImpl;
 
 public final class ClientFrame {
    private ClientFrame() {

@@ -2,12 +2,12 @@ package pifini20bit.dominanceambitionbookofdragons.client.render.misc;
 
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import pifini20bit.dominanceambitionbookofdragons.entity.custom.HooliganDrifterEntity;
 
 public class HooliganDrifterRenderer extends WanderingTraderRenderer {
-   private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/entity/hooligan_drifter.png"
    );
 
@@ -15,7 +15,7 @@ public class HooliganDrifterRenderer extends WanderingTraderRenderer {
       super(pContext);
    }
 
-   public ResourceLocation getTextureLocation(WanderingTrader pEntity) {
+   public Identifier getTextureLocation(WanderingTrader pEntity) {
       return pEntity instanceof HooliganDrifterEntity ? TEXTURE : super.getTextureLocation(pEntity);
    }
 }

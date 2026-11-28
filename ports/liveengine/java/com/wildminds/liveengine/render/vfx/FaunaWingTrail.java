@@ -26,9 +26,9 @@ public class FaunaWingTrail {
       }
 
       int offset = targetIndex * 4;
-      this.buffer[offset] = (float)pos.x;
+      this.buffer[offset] = (float)pos.x();
       this.buffer[offset + 1] = (float)pos.y;
-      this.buffer[offset + 2] = (float)pos.z;
+      this.buffer[offset + 2] = (float)pos.z();
       this.buffer[offset + 3] = alpha;
    }
 

@@ -161,10 +161,8 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
       return parent == null ? InteractionResult.PASS : parent.interactAt(player, vec, hand);
    }
 
-   public boolean hurt(@NotNull DamageSource source, float amount) {
-      if (this.level().isClientSide()) {
-         return !this.isInvulnerableTo(source);
-      } else if (this.isInvulnerableTo(source)) {
+   public boolean hurtServer(net.minecraft.server.level.ServerLevel hurtLevel, DamageSource source, float amount) {
+      if (this.isInvulnerableToBase(source)) {
          return false;
       } else {
          FaunaBase parent = (FaunaBase)this.getParent();
@@ -181,13 +179,13 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
       return this == entity || this.getParent() == entity;
    }
 
-   protected void defineSynchedData() {
+   protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
    }
 
-   protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+   public void loadTag(CompoundTag tag) {
    }
 
-   protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+   public void saveTag(CompoundTag tag) {
    }
 
    @NotNull
@@ -229,5 +227,17 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
       REPORT,
       FALLBACK,
       MODEL;
+   }
+
+   @Override
+   protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+      CompoundTag tag = new CompoundTag();
+      this.saveTag(tag);
+      output.store("LiveEngine", CompoundTag.CODEC, tag);
+   }
+
+   @Override
+   protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+      this.loadTag(input.read("LiveEngine", CompoundTag.CODEC).orElseGet(CompoundTag::new));
    }
 }

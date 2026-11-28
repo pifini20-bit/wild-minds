@@ -28,6 +28,6 @@ public class HabitatModule implements RoostModule {
    }
 
    public void load(CompoundTag tag) {
-      this.setArchetype(tag.getString("Archetype"));
+      this.setArchetype(tag.getStringOr("Archetype", ""));
    }
 }

@@ -75,7 +75,7 @@ public class NightfuryEntity extends DragonBase {
       return new ItemStack((ItemLike)ModItems.NIGHTFURY_SCALES.get());
    }
 
-   public boolean hurt(DamageSource pSource, float pAmount) {
-      return pSource.is(DamageTypeTags.IS_LIGHTNING) ? false : super.hurt(pSource, pAmount);
+   public boolean hurtServer(net.minecraft.server.level.ServerLevel hurtLevel, DamageSource pSource, float pAmount) {
+      return pSource.is(DamageTypeTags.IS_LIGHTNING) ? false : super.hurtServer(hurtLevel, pSource, pAmount);
    }
 }

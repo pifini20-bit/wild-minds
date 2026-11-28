@@ -5,7 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.config.ModClientConfig;
 
 public final class BookText {
@@ -58,8 +58,8 @@ public final class BookText {
    }
 
    private record Hand(String id, String name, int line) {
-      ResourceLocation font() {
-         return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "hand_" + this.id);
+      Identifier font() {
+         return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hand_" + this.id);
       }
    }
 }

@@ -107,7 +107,7 @@ public class ThrottleComponent implements IFaunaComponent {
          this.body.setThrottleLevel(nextThrottle);
          this.body.setAccelerating(isAcceleratingInput);
          this.body.setDecelerating(isDeceleratingInput);
-         if (this.body.level().isClientSide() && this.body.isControlledByLocalInstance()) {
+         if (this.body.level().isClientSide() && this.body.liveengine$controlledHere()) {
             FaunaNetwork.sendToServer(new ControlMessageThrottleSync(nextThrottle, isAcceleratingInput, isDeceleratingInput));
          }
       }
@@ -235,7 +235,7 @@ public class ThrottleComponent implements IFaunaComponent {
          float next = Mth.clamp((float)speed / top, 0.0F, this.body.diveCap());
          if (next != this.body.getThrottleLevel()) {
             this.body.setThrottleLevel(next);
-            if (this.body.level().isClientSide() && this.body.isControlledByLocalInstance()) {
+            if (this.body.level().isClientSide() && this.body.liveengine$controlledHere()) {
                FaunaNetwork.sendToServer(new ControlMessageThrottleSync(next, this.body.isAccelerating(), this.body.isDecelerating()));
             }
          }
@@ -259,7 +259,7 @@ public class ThrottleComponent implements IFaunaComponent {
                   riderInput.setCruiseRequested(false);
                }
 
-               if (this.body.level().isClientSide() && this.body.isControlledByLocalInstance()) {
+               if (this.body.level().isClientSide() && this.body.liveengine$controlledHere()) {
                   FaunaNetwork.sendToServer(new ControlMessageThrottleSync(0.0F, false, false));
                }
             }

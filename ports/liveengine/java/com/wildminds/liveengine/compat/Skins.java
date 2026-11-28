@@ -2,7 +2,7 @@ package com.wildminds.liveengine.compat;
 
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
-import com.wildminds.liveengine.compat.v20.SkinsImpl;
+import com.wildminds.liveengine.compat.v26.SkinsImpl;
 
 public final class Skins {
    private Skins() {

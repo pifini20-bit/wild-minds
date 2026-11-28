@@ -9,10 +9,10 @@ import java.util.Set;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayProfile;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayRegistry;
 import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.predicates.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.DeserializationContext;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import org.jetbrains.annotations.NotNull;
@@ -20,10 +20,10 @@ import org.jetbrains.annotations.Nullable;
 
 public class DragonTrigger extends SimpleCriterionTrigger<DragonTrigger.TriggerInstance> {
    private static final String ANY = "any";
-   private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "dragon");
+   private static final Identifier ID = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "dragon");
 
    @NotNull
-   public ResourceLocation getId() {
+   public Identifier getId() {
       return ID;
    }
 

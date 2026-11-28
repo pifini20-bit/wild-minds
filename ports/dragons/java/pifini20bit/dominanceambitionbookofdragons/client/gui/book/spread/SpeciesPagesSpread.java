@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import com.wildminds.liveengine.variant.CreatureVariant;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookNews;
@@ -24,16 +24,16 @@ public class SpeciesPagesSpread extends EditableBookSpread {
    private static final int GRAPH_GRID = 1073741824;
    private static final int GRAPH_FILL = -2140452309;
    private static final int GRAPH_LINE = -9745877;
-   private static final ResourceLocation TEMPERAMENT_BACKING = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEMPERAMENT_BACKING = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/overlaytemperament.png"
    );
-   private static final ResourceLocation TAMING_BACKING = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TAMING_BACKING = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/overlaytaming.png"
    );
    private static final int BACKING_W = 167;
    private static final int BACKING_H = 96;
    private static final BookLayoutEditor EDITOR = new BookLayoutEditor();
-   private static final ResourceLocation DEVIANT_BACKDROP = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier DEVIANT_BACKDROP = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/iconbacking.png"
    );
    private static final int DEVIANT_BACKDROP_SIZE = 88;
@@ -79,7 +79,7 @@ public class SpeciesPagesSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       if (this.natureSpread()) {
          BookNews.read(this.type);
          int tier = SpeciesFacts.tier(this.type);
@@ -150,11 +150,11 @@ public class SpeciesPagesSpread extends EditableBookSpread {
    }
 
    private void section(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       Font font,
       String slot,
       String title,
-      ResourceLocation backingTexture,
+      Identifier backingTexture,
       List<Component> journal,
       int tier,
       int leftX,
@@ -172,7 +172,7 @@ public class SpeciesPagesSpread extends EditableBookSpread {
       this.drawJournal(graphics, font, slot + "_TEXT", journal, 4144959, leftX, topY, height);
    }
 
-   private void renderDeviant(GuiGraphics graphics, Font font, int leftX, int topY) {
+   private void renderDeviant(GuiGraphicsExtractor graphics, Font font, int leftX, int topY) {
       int at = Math.floorMod(this.deviant, this.deviants.size());
       CreatureVariant shown = this.deviants.get(at);
       Component title = this.deviants.size() > 1
@@ -202,7 +202,7 @@ public class SpeciesPagesSpread extends EditableBookSpread {
       this.drawJournal(graphics, font, "RP_DEV_TEXT", Deviants.differences(shown, this.type), 4144959, leftX, topY);
    }
 
-   private void renderNotes(GuiGraphics graphics, Font font, String slot, int page, int leftX, int topY) {
+   private void renderNotes(GuiGraphicsExtractor graphics, Font font, String slot, int page, int leftX, int topY) {
       if (page < this.pad.pageCount()) {
          Component title = Component.translatable("book.dominanceambitionbookofdragons.notes.title", new Object[]{page + 1});
          if (slot.equals("RP_NOTES0")) {
@@ -216,7 +216,7 @@ public class SpeciesPagesSpread extends EditableBookSpread {
       }
    }
 
-   private void renderTraits(GuiGraphics graphics, Font font, int leftX, int topY) {
+   private void renderTraits(GuiGraphicsExtractor graphics, Font font, int leftX, int topY) {
       RadarGraph.draw(
          graphics,
          font,

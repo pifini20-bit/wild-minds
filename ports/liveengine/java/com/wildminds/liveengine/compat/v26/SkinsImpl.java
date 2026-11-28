@@ -1,4 +1,4 @@
-package com.wildminds.liveengine.compat.v20;
+package com.wildminds.liveengine.compat.v26;
 
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
@@ -8,6 +8,6 @@ public final class SkinsImpl {
    }
 
    public static Identifier texture(AbstractClientPlayer player) {
-      return player.getSkinTextureLocation();
+      return player.getSkin().body().texturePath();
    }
 }

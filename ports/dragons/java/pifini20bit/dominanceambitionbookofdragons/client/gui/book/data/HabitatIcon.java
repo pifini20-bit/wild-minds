@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
 
@@ -24,15 +24,15 @@ public enum HabitatIcon {
 
    public static final int SIZE = 62;
    private final String textureName;
-   private static final ResourceLocation PICKS = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "book/habitats.json");
+   private static final Identifier PICKS = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "book/habitats.json");
    private static Map<String, String> picks;
 
    private HabitatIcon(String textureName) {
       this.textureName = textureName;
    }
 
-   public ResourceLocation getTexture() {
-      return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/" + this.textureName + ".png");
+   public Identifier getTexture() {
+      return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/" + this.textureName + ".png");
    }
 
    public static HabitatIcon forDragon(DragonType type) {

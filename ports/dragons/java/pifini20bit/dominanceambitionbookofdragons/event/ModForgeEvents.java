@@ -2,7 +2,7 @@ package pifini20bit.dominanceambitionbookofdragons.event;
 
 import com.wildminds.liveengine.platform.event.CommonEvents;
 import com.wildminds.liveengine.platform.world.GameRegistrar.TradeSink;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;

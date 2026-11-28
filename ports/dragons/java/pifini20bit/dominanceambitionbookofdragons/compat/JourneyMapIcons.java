@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import com.wildminds.liveengine.platform.Logs;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import org.slf4j.Logger;
 import pifini20bit.dominanceambitionbookofdragons.entity.base.dragon.DragonBase;
@@ -17,7 +17,7 @@ public final class JourneyMapIcons {
    private static final Map<String, String> NAMES = Map.of(
       "nightfury", "night_fury", "monstrousnightmare", "monstrous_nightmare", "deadlynadder", "deadly_nadder"
    );
-   private static final Map<EntityType<?>, ResourceLocation> ICONS = new ConcurrentHashMap<>();
+   private static final Map<EntityType<?>, Identifier> ICONS = new ConcurrentHashMap<>();
    private static Method wrapped;
    private static Method reference;
    private static Method setIcon;
@@ -35,7 +35,7 @@ public final class JourneyMapIcons {
          wrapped = Class.forName("journeymap.api.v2.client.event.EntityRadarUpdateEvent").getMethod("getWrappedEntity");
          Class<?> entity = Class.forName("journeymap.api.v2.client.entity.WrappedEntity");
          reference = entity.getMethod("getEntityRef");
-         setIcon = entity.getMethod("setEntityIconLocation", ResourceLocation.class);
+         setIcon = entity.getMethod("setEntityIconLocation", Identifier.class);
       } catch (ClassNotFoundException var5) {
          return;
       } catch (LinkageError | RuntimeException | ReflectiveOperationException var6) {
@@ -64,8 +64,8 @@ public final class JourneyMapIcons {
       }
    }
 
-   private static ResourceLocation icon(EntityType<?> type) {
+   private static Identifier icon(EntityType<?> type) {
       String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
-      return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/" + NAMES.getOrDefault(id, id) + ".png");
+      return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/" + NAMES.getOrDefault(id, id) + ".png");
    }
 }

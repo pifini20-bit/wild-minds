@@ -10,7 +10,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.List;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import com.wildminds.liveengine.compat.v20.MeshesImpl;
+import com.wildminds.liveengine.compat.v26.MeshesImpl;
 
 public final class Meshes {
    private Meshes() {

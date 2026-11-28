@@ -2,14 +2,14 @@ package pifini20bit.dominanceambitionbookofdragons.client.gui.book;
 
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public final class BookCompass {
    public static final int SIZE = 26;
-   private static final ResourceLocation BACKING = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier BACKING = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/compassbacking.png"
    );
    private static final int NEEDLE_CELL = 2;
@@ -18,16 +18,16 @@ public final class BookCompass {
    private BookCompass() {
    }
 
-   public static void draw(GuiGraphics graphics, int x, int y, int size, @Nullable Vec3 at, float partialTick, int ink, int faded) {
+   public static void draw(GuiGraphicsExtractor graphics, int x, int y, int size, @Nullable Vec3 at, float partialTick, int ink, int faded) {
       BookRenderHelper.renderOverlayTexture(graphics, BACKING, x, y, 26, 26);
       drawNeedle(graphics, x, y, size, at, partialTick, ink, faded);
    }
 
-   public static void drawNeedle(GuiGraphics graphics, int x, int y, int size, @Nullable Vec3 at, float partialTick, int ink, int faded) {
+   public static void drawNeedle(GuiGraphicsExtractor graphics, int x, int y, int size, @Nullable Vec3 at, float partialTick, int ink, int faded) {
       Minecraft mc = Minecraft.getInstance();
       if (at != null && mc.player != null) {
          Vec3 me = mc.player.getPosition(partialTick);
-         float toward = (float)(Mth.atan2(-(at.x - me.x), at.z - me.z) * 180.0F / (float)Math.PI);
+         float toward = (float)(Mth.atan2(-(at.x() - me.x), at.z() - me.z) * 180.0F / (float)Math.PI);
          float turn = Mth.wrapDegrees(toward - mc.player.getViewYRot(partialTick));
          needle(graphics, x + size / 2, y + size / 2, size / 2 - 3, turn, ink, faded);
       }
@@ -39,8 +39,8 @@ public final class BookCompass {
       if (mc.player == null) {
          return null;
       } else {
-         double dx = at.x - mc.player.getX();
-         double dz = at.z - mc.player.getZ();
+         double dx = at.x() - mc.player.getX();
+         double dz = at.z() - mc.player.getZ();
          double d = Math.sqrt(dx * dx + dz * dz);
          return d < 24.0 ? "close" : (d < 128.0 ? "near" : (d < 512.0 ? "far" : "very_far"));
       }
@@ -52,12 +52,12 @@ public final class BookCompass {
       if (mc.player == null) {
          return null;
       } else {
-         double bearing = Math.toDegrees(Math.atan2(at.x - mc.player.getX(), -(at.z - mc.player.getZ())));
+         double bearing = Math.toDegrees(Math.atan2(at.x() - mc.player.getX(), -(at.z() - mc.player.getZ())));
          return POINTS[Math.floorMod(Math.round(bearing / 45.0), 8)];
       }
    }
 
-   private static void needle(GuiGraphics graphics, int cx, int cy, int r, float turn, int ink, int faded) {
+   private static void needle(GuiGraphicsExtractor graphics, int cx, int cy, int r, float turn, int ink, int faded) {
       double a = Math.toRadians(-turn);
       double cos = Math.cos(a);
       double sin = Math.sin(a);

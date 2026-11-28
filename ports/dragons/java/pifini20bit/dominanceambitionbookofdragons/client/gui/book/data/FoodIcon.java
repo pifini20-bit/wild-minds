@@ -2,7 +2,7 @@ package pifini20bit.dominanceambitionbookofdragons.client.gui.book.data;
 
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayProfile;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
 
 public enum FoodIcon {
@@ -25,8 +25,8 @@ public enum FoodIcon {
       this.height = height;
    }
 
-   public ResourceLocation getTexture() {
-      return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/" + this.textureName + ".png");
+   public Identifier getTexture() {
+      return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/" + this.textureName + ".png");
    }
 
    public int getWidth() {
@@ -42,7 +42,7 @@ public enum FoodIcon {
       if (profile == null) {
          return GENERIC;
       } else {
-         for (ResourceLocation food : profile.generalFoods()) {
+         for (Identifier food : profile.generalFoods()) {
             String path = food.getPath();
             if (!path.contains("cod") && !path.contains("salmon") && !path.contains("fish")) {
                if (!path.contains("beef") && !path.contains("pork") && !path.contains("mutton") && !path.contains("chicken") && !path.contains("meat")) {
@@ -55,7 +55,7 @@ public enum FoodIcon {
             return GENERIC_FISH;
          }
 
-         for (ResourceLocation food : profile.favoriteFoods()) {
+         for (Identifier food : profile.favoriteFoods()) {
             String path = food.getPath();
             if (path.contains("cod") || path.contains("salmon") || path.contains("fish")) {
                return GENERIC_FISH;
@@ -71,14 +71,14 @@ public enum FoodIcon {
       if (profile == null) {
          return GENERIC;
       } else {
-         for (ResourceLocation food : profile.favoriteFoods()) {
+         for (Identifier food : profile.favoriteFoods()) {
             FoodIcon icon = fromItemId(food.toString());
             if (icon != GENERIC) {
                return icon;
             }
          }
 
-         for (ResourceLocation foodx : profile.generalFoods()) {
+         for (Identifier foodx : profile.generalFoods()) {
             String path = foodx.getPath();
             if (!path.contains("cod") && !path.contains("salmon") && !path.contains("fish")) {
                if (!path.contains("beef") && !path.contains("pork") && !path.contains("mutton") && !path.contains("chicken") && !path.contains("meat")) {

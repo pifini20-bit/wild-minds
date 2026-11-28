@@ -188,7 +188,7 @@ public class WaveRenderer {
       this.block[k] = 0.0F;
       this.sky[k] = 15.0F;
       if (level != null) {
-         int top = level.getMaxBuildHeight() - 1;
+         int top = level.getMaxY() + 1 - 1;
 
          for (int up = 1; up <= 4; up++) {
             pos.set(x, Math.min(top, surfaceY + up), z);

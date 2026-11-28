@@ -1,7 +1,7 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookRenderHelper;
@@ -28,7 +28,7 @@ public abstract class NotesSpread extends EditableBookSpread {
       return this.firstSpread() != notes;
    }
 
-   protected void renderNotes(GuiGraphics graphics, Font font, String slot, int page, int leftX, int topY) {
+   protected void renderNotes(GuiGraphicsExtractor graphics, Font font, String slot, int page, int leftX, int topY) {
       if (page < this.pad.pageCount()) {
          this.drawTitle(
             graphics,

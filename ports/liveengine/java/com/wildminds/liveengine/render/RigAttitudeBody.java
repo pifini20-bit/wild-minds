@@ -79,7 +79,7 @@ final class RigAttitudeBody implements AttitudeBody {
 
    @Override
    public boolean flownElsewhere() {
-      return this.fauna.isFlying() && !this.fauna.isControlledByLocalInstance();
+      return this.fauna.isFlying() && !this.fauna.liveengine$controlledHere();
    }
 
    @Override

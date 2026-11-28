@@ -104,7 +104,7 @@ public final class LightScribe {
    public void reclaim(ServerLevel level, ChunkPos chunk) {
       LightScribeData data = LightScribeData.of(level);
       if (data.size() != 0) {
-         LongListIterator var4 = data.inChunk(chunk.x, chunk.z).iterator();
+         LongListIterator var4 = data.inChunk(chunk.x(), chunk.z()).iterator();
 
          while (var4.hasNext()) {
             long pos = (Long)var4.next();
@@ -119,7 +119,7 @@ public final class LightScribe {
       ChunkPos pos = chunk.getPos();
       LightScribeData data = LightScribeData.of(level);
 
-      for (LightLedger.Removed removed : this.ledger.drainChunk(pos.x, pos.z)) {
+      for (LightLedger.Removed removed : this.ledger.drainChunk(pos.x(), pos.z())) {
          BlockPos at = BlockPos.of(removed.pos());
          if (chunk.getBlockState(at).is(Blocks.LIGHT)) {
             chunk.setBlockState(at, airOf(removed.entry()), false);

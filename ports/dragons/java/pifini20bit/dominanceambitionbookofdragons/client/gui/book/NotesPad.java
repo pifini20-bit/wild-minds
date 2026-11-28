@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.network.chat.Component;
 import pifini20bit.dominanceambitionbookofdragons.datagen.data.DragonDiscoveryData;
@@ -147,7 +147,7 @@ public final class NotesPad {
       return out;
    }
 
-   public void render(GuiGraphics graphics, Font font, int page, int x, int y, int w, int h, float scale, int color) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int page, int x, int y, int w, int h, float scale, int color) {
       if (page >= 0 && page < this.pages.size()) {
          int pw = Math.max(16, Math.round(w / scale));
          int ph = Math.max(9, Math.round(h / scale));

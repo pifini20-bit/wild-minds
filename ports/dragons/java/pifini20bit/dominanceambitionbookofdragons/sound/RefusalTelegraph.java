@@ -14,7 +14,7 @@ public final class RefusalTelegraph {
       if (dragon.level() instanceof ServerLevel srv) {
          Vec3 at = dragon.moodPoint();
          double spread = FaunaBase.moodSpread();
-         srv.sendParticles(ParticleTypes.ANGRY_VILLAGER, at.x, at.y, at.z, 5, spread, spread, spread, 0.02);
+         srv.sendParticles(ParticleTypes.ANGRY_VILLAGER, at.x(), at.y, at.z(), 5, spread, spread, spread, 0.02);
       }
 
       FaunaSoundHelper.playRoarSound(dragon);

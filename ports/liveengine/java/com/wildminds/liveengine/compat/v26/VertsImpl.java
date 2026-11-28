@@ -1,4 +1,4 @@
-package com.wildminds.liveengine.compat.v20;
+package com.wildminds.liveengine.compat.v26;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;

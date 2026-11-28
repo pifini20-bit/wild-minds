@@ -2,7 +2,7 @@ package pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread;
 
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
@@ -39,7 +39,7 @@ public abstract class EditableBookSpread implements IBookSpread {
       return true;
    }
 
-   protected void renderEditorOverlay(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
+   protected void renderEditorOverlay(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
       if (BookLayoutEditor.ENABLED) {
          TITLES.renderOverlay(graphics, font, leftX, topY, this.getRpOffset(), mouseX, mouseY, this::hasTitle);
          this.layoutEditor.renderOverlay(graphics, font, leftX, topY, this.getRpOffset(), mouseX, mouseY, this::usesSlot);
@@ -50,7 +50,7 @@ public abstract class EditableBookSpread implements IBookSpread {
       return slot.startsWith("RP_") ? this.rightTitle : this.leftTitle;
    }
 
-   protected void drawTitle(GuiGraphics graphics, Font font, boolean right, Component text, boolean underline, int leftX, int topY) {
+   protected void drawTitle(GuiGraphicsExtractor graphics, Font font, boolean right, Component text, boolean underline, int leftX, int topY) {
       if (right) {
          this.rightTitle = true;
       } else {
@@ -110,11 +110,11 @@ public abstract class EditableBookSpread implements IBookSpread {
       return topY + this.layoutEditor.getY(slot);
    }
 
-   protected int drawText(GuiGraphics graphics, Font font, String slot, List<Component> lines, int color, int leftX, int topY) {
+   protected int drawText(GuiGraphicsExtractor graphics, Font font, String slot, List<Component> lines, int color, int leftX, int topY) {
       return this.drawText(graphics, font, slot, lines, color, leftX, topY, this.ts(slot), this.eh(slot, 100));
    }
 
-   private int drawText(GuiGraphics graphics, Font font, String slot, List<Component> lines, int color, int leftX, int topY, float scale, int slotHeight) {
+   private int drawText(GuiGraphicsExtractor graphics, Font font, String slot, List<Component> lines, int color, int leftX, int topY, float scale, int slotHeight) {
       int x = this.sx(slot, leftX);
       int y = this.sy(slot, topY);
       int width = Math.max(8, Math.round(this.ew(slot, 100) / scale));
@@ -140,11 +140,11 @@ public abstract class EditableBookSpread implements IBookSpread {
       return Math.round(dy * scale);
    }
 
-   protected void drawJournal(GuiGraphics graphics, Font font, String slot, List<Component> sentences, int color, int leftX, int topY) {
+   protected void drawJournal(GuiGraphicsExtractor graphics, Font font, String slot, List<Component> sentences, int color, int leftX, int topY) {
       this.drawJournal(graphics, font, slot, sentences, color, leftX, topY, this.eh(slot, 100));
    }
 
-   protected void drawJournal(GuiGraphics graphics, Font font, String slot, List<Component> sentences, int color, int leftX, int topY, int height) {
+   protected void drawJournal(GuiGraphicsExtractor graphics, Font font, String slot, List<Component> sentences, int color, int leftX, int topY, int height) {
       float scale = this.ts(slot);
       int width = Math.max(8, Math.round(this.ew(slot, 100) / scale));
       int lines = Math.max(1, Math.round(height / scale) / BookText.line(font));
@@ -167,7 +167,7 @@ public abstract class EditableBookSpread implements IBookSpread {
       this.drawText(graphics, font, slot, List.of(shown), color, leftX, topY, scale, height);
    }
 
-   protected void drawCentered(GuiGraphics graphics, Font font, String slot, Component text, int color, int leftX, int topY) {
+   protected void drawCentered(GuiGraphicsExtractor graphics, Font font, String slot, Component text, int color, int leftX, int topY) {
       float scale = this.ts(slot);
       int cx = this.sx(slot, leftX) + this.ew(slot, 0) / 2;
       int y = this.sy(slot, topY);
@@ -179,15 +179,15 @@ public abstract class EditableBookSpread implements IBookSpread {
       graphics.pose().popPose();
    }
 
-   protected void drawBacking(GuiGraphics graphics, int x, int y, int w, int h) {
+   protected void drawBacking(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
       BookRenderHelper.renderPanel(graphics, x, y, w, h);
    }
 
-   protected int[] drawPanel(GuiGraphics graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color) {
+   protected int[] drawPanel(GuiGraphicsExtractor graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color) {
       return BookRenderHelper.drawPanel(graphics, font, lines, x, y, maxWidth, color);
    }
 
-   protected void drawItems(GuiGraphics graphics, String slot, List<ItemStack> items, int leftX, int topY) {
+   protected void drawItems(GuiGraphicsExtractor graphics, String slot, List<ItemStack> items, int leftX, int topY) {
       float scale = this.es(slot);
       int x = this.sx(slot, leftX);
       int y = this.sy(slot, topY);

@@ -6,9 +6,9 @@ import com.wildminds.liveengine.body.data.FaunaWeightClass;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayRegistry;
 import com.wildminds.liveengine.body.stats.PrimaryAttribute;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookNews;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookRenderHelper;
@@ -70,25 +70,25 @@ public class DragonSpeciesSpread extends EditableBookSpread {
    private static final int RP_DIET_TEXT_X = 70;
    private static final int RP_DIET_TEXT_Y = 120;
    private static final int RP_DIET_TEXT_W = 75;
-   private static final ResourceLocation TEX_STATS_OVERLAY = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEX_STATS_OVERLAY = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/overlaystats.png"
    );
-   private static final ResourceLocation TEX_MAINTEXT_OVERLAY = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEX_MAINTEXT_OVERLAY = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/overlaymaintext.png"
    );
-   private static final ResourceLocation TEX_HABITAT_OVERLAY = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEX_HABITAT_OVERLAY = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/overlayhabitattext.png"
    );
-   private static final ResourceLocation TEX_DIET_OVERLAY = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEX_DIET_OVERLAY = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/overlaydiettext.png"
    );
-   private static final ResourceLocation TEX_SMUDGE_HABITAT = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEX_SMUDGE_HABITAT = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/smudgehabitat.png"
    );
-   private static final ResourceLocation TEX_SMUDGE_FOOD = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEX_SMUDGE_FOOD = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/smudgefood.png"
    );
-   private static final ResourceLocation TEX_BANNER = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier TEX_BANNER = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/classbanners.png"
    );
    private static final int BANNER_W = 20;
@@ -106,7 +106,7 @@ public class DragonSpeciesSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       int tier = SpeciesFacts.tier(this.type);
       this.renderLeftPage(graphics, font, leftX, topY, tier);
       this.renderRightPage(graphics, font, leftX, topY, tier, mouseX, mouseY);
@@ -151,7 +151,7 @@ public class DragonSpeciesSpread extends EditableBookSpread {
       return null;
    }
 
-   private void renderLeftPage(GuiGraphics graphics, Font font, int leftX, int topY, int tier) {
+   private void renderLeftPage(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int tier) {
       this.drawTitle(graphics, font, false, Component.translatable(this.type.getEntityType().getDescriptionId()), true, leftX, topY);
       this.renderPortrait(graphics, leftX + this.ex("LP_PORTRAIT", 104), topY + this.ey("LP_PORTRAIT", 39), this.ew("LP_PORTRAIT", 75), tier >= 1);
       BookRenderHelper.renderOverlayTexture(
@@ -190,7 +190,7 @@ public class DragonSpeciesSpread extends EditableBookSpread {
       this.drawText(graphics, font, "LP_DESC_TEXT", List.of(Component.translatable(descKey)), 4144959, leftX, topY);
    }
 
-   private void renderStats(GuiGraphics graphics, Font font, int baseX, int baseY, int tier) {
+   private void renderStats(GuiGraphicsExtractor graphics, Font font, int baseX, int baseY, int tier) {
       for (int i = 0; i < STAT_ORDER.length; i++) {
          PrimaryAttribute attr = STAT_ORDER[i];
          int ty = baseY + i * 13;
@@ -203,7 +203,7 @@ public class DragonSpeciesSpread extends EditableBookSpread {
       }
    }
 
-   private void renderRightPage(GuiGraphics graphics, Font font, int leftX, int topY, int tier, int mouseX, int mouseY) {
+   private void renderRightPage(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int tier, int mouseX, int mouseY) {
       int rpX = leftX + this.getRpOffset();
       BookRenderHelper.renderOverlayTexture(
          graphics,
@@ -344,10 +344,10 @@ public class DragonSpeciesSpread extends EditableBookSpread {
       return ClassProgress.name(this.dragonClass());
    }
 
-   private void renderPortrait(GuiGraphics graphics, int x, int y, int size, boolean discovered) {
+   private void renderPortrait(GuiGraphicsExtractor graphics, int x, int y, int size, boolean discovered) {
       String id = this.type.getSerializedName().replace("_", "");
       String suffix = discovered ? "" : "_undiscovered";
-      ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(
+      Identifier tex = Identifier.fromNamespaceAndPath(
          "dominanceambitionbookofdragons", "textures/gui/book/dragon_portrait_" + id + suffix + ".png"
       );
       BookRenderHelper.renderScaledTexture(graphics, tex, x, y, size, size, 128, 128);

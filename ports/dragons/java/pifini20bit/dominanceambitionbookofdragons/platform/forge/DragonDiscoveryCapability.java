@@ -3,20 +3,20 @@ package pifini20bit.dominanceambitionbookofdragons.platform.forge;
 import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent.Clone;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import com.wildminds.port.forge.common.capabilities.Capability;
+import com.wildminds.port.forge.common.capabilities.CapabilityManager;
+import com.wildminds.port.forge.common.capabilities.CapabilityToken;
+import com.wildminds.port.forge.common.capabilities.ICapabilityProvider;
+import com.wildminds.port.forge.common.util.INBTSerializable;
+import com.wildminds.port.forge.common.util.LazyOptional;
+import com.wildminds.port.forge.event.AttachCapabilitiesEvent;
+import com.wildminds.port.forge.event.entity.player.PlayerEvent.Clone;
+import com.wildminds.port.forge.eventbus.api.SubscribeEvent;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber.Bus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pifini20bit.dominanceambitionbookofdragons.datagen.data.DragonDiscoveryData;
@@ -27,7 +27,7 @@ import pifini20bit.dominanceambitionbookofdragons.datagen.data.DragonDiscoveryDa
 )
 public class DragonDiscoveryCapability {
    public static final Capability<DragonDiscoveryData> DRAGON_DISCOVERY = CapabilityManager.get(new CapabilityToken<DragonDiscoveryData>() {});
-   private static final ResourceLocation CAPABILITY_ID = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "dragon_discovery");
+   private static final Identifier CAPABILITY_ID = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "dragon_discovery");
 
    public static Optional<DragonDiscoveryData> find(Player player) {
       return player.getCapability(DRAGON_DISCOVERY).resolve();

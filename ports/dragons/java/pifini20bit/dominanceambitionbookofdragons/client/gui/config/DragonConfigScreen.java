@@ -8,15 +8,15 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import com.wildminds.liveengine.interop.Winds;
 import com.wildminds.liveengine.platform.Services;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec.ConfigValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec.DoubleValue;
 import pifini20bit.dominanceambitionbookofdragons.client.DevTools;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.hud.HudPlacesScreen;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.hud.Reticles;
@@ -299,7 +299,7 @@ public class DragonConfigScreen extends Screen {
       this.list.setScrollAmount(scroll);
    }
 
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       this.renderBackground(graphics);
       super.render(graphics, mouseX, mouseY, partialTick);
       graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 16777215);

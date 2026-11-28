@@ -66,9 +66,9 @@ public final class BreathStepper {
       BreathStepper.Launch launch = sample(visual, direction, seed);
       return begin(
          visual,
-         origin.x + launch.offset().x,
+         origin.x() + launch.offset().x,
          origin.y + launch.offset().y,
-         origin.z + launch.offset().z,
+         origin.z() + launch.offset().z,
          launch.velocity().x,
          launch.velocity().y,
          launch.velocity().z,

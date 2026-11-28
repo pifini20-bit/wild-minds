@@ -9,43 +9,43 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.FormattedCharSequence;
 
 public class BookRenderHelper {
    public static final int COLOR_TEXT_DARK = 4144959;
    public static final int COLOR_TITLE = 2039583;
-   private static final ResourceLocation BOOK_BG_TEXTURE = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/book.png");
-   private static final ResourceLocation UNDERLINE_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier BOOK_BG_TEXTURE = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/book.png");
+   private static final Identifier UNDERLINE_TEXTURE = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/underline.png"
    );
    public static final int UNDERLINE_W = 159;
    public static final int UNDERLINE_H = 11;
-   private static final ResourceLocation INDEX_ARROW_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier INDEX_ARROW_TEXTURE = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/indexarrow.png"
    );
    public static final int INDEX_ARROW_SIZE = 20;
-   private static final ResourceLocation PAGETURN_SMALL_LEFT = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier PAGETURN_SMALL_LEFT = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/pageturnsmallleft.png"
    );
-   private static final ResourceLocation PAGETURN_SMALL_RIGHT = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier PAGETURN_SMALL_RIGHT = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/pageturnsmallright.png"
    );
-   private static final ResourceLocation PAGETURN_LARGE_LEFT = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier PAGETURN_LARGE_LEFT = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/pageturnlargeleft.png"
    );
-   private static final ResourceLocation PAGETURN_LARGE_RIGHT = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier PAGETURN_LARGE_RIGHT = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/pageturnlargeright.png"
    );
    public static final int PAGETURN_LARGE_W = 29;
    public static final int PAGETURN_LARGE_H = 28;
-   public static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+   public static final Identifier PANEL_TEXTURE = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/tooltipbacking.png"
    );
    public static final int PANEL_SIZE = 72;
@@ -57,11 +57,11 @@ public class BookRenderHelper {
    private static final int MIN_TEXT_ALPHA = 8;
    private static final long EASE_GONE_MS = 100L;
    private static final Map<String, long[]> SHOWN = new HashMap<>();
-   private static final Map<ResourceLocation, int[]> SIZES = new HashMap<>();
-   private static final ResourceLocation SCROLL_BAR = ResourceLocation.fromNamespaceAndPath(
+   private static final Map<Identifier, int[]> SIZES = new HashMap<>();
+   private static final Identifier SCROLL_BAR = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/scroll_bar.png"
    );
-   private static final ResourceLocation SCROLL_NOTCH = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier SCROLL_NOTCH = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/scroll_bar_notch.png"
    );
    public static final int SCROLL_BAR_W = 3;
@@ -70,7 +70,7 @@ public class BookRenderHelper {
    private static final int SCROLL_NOTCH_W = 7;
    private static final int SCROLL_NOTCH_H = 6;
 
-   public static void drawCenteredText(GuiGraphics graphics, Font font, Component text, int centerX, int y, int color) {
+   public static void drawCenteredText(GuiGraphicsExtractor graphics, Font font, Component text, int centerX, int y, int color) {
       Component title = BookText.title(text);
       graphics.drawString(font, title, centerX - font.width(title) / 2, y, color, false);
    }
@@ -79,31 +79,31 @@ public class BookRenderHelper {
       return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
    }
 
-   public static void renderBookBackground(GuiGraphics graphics, int leftX, int topY) {
+   public static void renderBookBackground(GuiGraphicsExtractor graphics, int leftX, int topY) {
       graphics.blit(BOOK_BG_TEXTURE, leftX, topY, 0.0F, 0.0F, 384, 256, 384, 256);
    }
 
-   public static void renderOverlayTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int w, int h) {
+   public static void renderOverlayTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int w, int h) {
       graphics.blit(texture, x, y, 0.0F, 0.0F, w, h, w, h);
    }
 
-   public static void renderUnderline(GuiGraphics graphics, int x, int y) {
+   public static void renderUnderline(GuiGraphicsExtractor graphics, int x, int y) {
       graphics.blit(UNDERLINE_TEXTURE, x, y, 0.0F, 0.0F, 159, 11, 159, 11);
    }
 
-   public static void renderPanel(GuiGraphics graphics, int x, int y, int w, int h) {
+   public static void renderPanel(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
       renderPanel(graphics, PANEL_TEXTURE, 72, x, y, w, h);
    }
 
-   public static int[] drawPanel(GuiGraphics graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color) {
+   public static int[] drawPanel(GuiGraphicsExtractor graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color) {
       return drawPanel(graphics, font, lines, x, y, maxWidth, color, true);
    }
 
-   public static int[] drawHint(GuiGraphics graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color) {
+   public static int[] drawHint(GuiGraphicsExtractor graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color) {
       return drawPanel(graphics, font, lines, x, y, maxWidth, color, false);
    }
 
-   private static int[] drawPanel(GuiGraphics graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color, boolean titled) {
+   private static int[] drawPanel(GuiGraphicsExtractor graphics, Font font, List<Component> lines, int x, int y, int maxWidth, int color, boolean titled) {
       List<FormattedCharSequence> wrapped = new ArrayList<>();
 
       for (int i = 0; i < lines.size(); i++) {
@@ -168,11 +168,11 @@ public class BookRenderHelper {
       return 1.0F - rest * rest * rest;
    }
 
-   public static void renderStrip(GuiGraphics graphics, int x, int y, int w, int h, int shadow) {
+   public static void renderStrip(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int shadow) {
       renderStrip(graphics, x, y, w, h, shadow, 1.0F);
    }
 
-   public static void renderStrip(GuiGraphics graphics, int x, int y, int w, int h, int shadow, float alpha) {
+   public static void renderStrip(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int shadow, float alpha) {
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
       if (shadow > 0) {
@@ -186,7 +186,7 @@ public class BookRenderHelper {
       RenderSystem.disableBlend();
    }
 
-   public static void renderPanel(GuiGraphics graphics, ResourceLocation texture, int size, int x, int y, int w, int h) {
+   public static void renderPanel(GuiGraphicsExtractor graphics, Identifier texture, int size, int x, int y, int w, int h) {
       int third = size / 3;
       int left = Math.min(third, w / 2);
       int right = Math.min(third, w - left);
@@ -216,7 +216,7 @@ public class BookRenderHelper {
       }
    }
 
-   public static void renderUnderline(GuiGraphics graphics, int x, int y, int w, int h) {
+   public static void renderUnderline(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
       renderNative(graphics, UNDERLINE_TEXTURE, x, y, w, h);
    }
 
@@ -224,7 +224,7 @@ public class BookRenderHelper {
       SIZES.clear();
    }
 
-   public static void renderNative(GuiGraphics graphics, ResourceLocation texture, int x, int y, int w, int h) {
+   public static void renderNative(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int w, int h) {
       int[] size = SIZES.computeIfAbsent(texture, BookRenderHelper::measure);
       if (size[0] > 0 && size[1] > 0) {
          RenderSystem.enableBlend();
@@ -234,7 +234,7 @@ public class BookRenderHelper {
       }
    }
 
-   private static int[] measure(ResourceLocation texture) {
+   private static int[] measure(Identifier texture) {
       Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(texture);
       if (resource.isEmpty()) {
          return new int[]{0, 0};
@@ -280,19 +280,19 @@ public class BookRenderHelper {
       return size;
    }
 
-   public static void renderIndexArrow(GuiGraphics graphics, int x, int y) {
+   public static void renderIndexArrow(GuiGraphicsExtractor graphics, int x, int y) {
       graphics.blit(INDEX_ARROW_TEXTURE, x, y, 0.0F, 0.0F, 20, 20, 20, 20);
    }
 
-   public static void renderPageTurnLarge(GuiGraphics graphics, int x, int y, boolean isLeft, boolean hovered) {
+   public static void renderPageTurnLarge(GuiGraphicsExtractor graphics, int x, int y, boolean isLeft, boolean hovered) {
       graphics.blit(pageTurn(isLeft, hovered), x, y, 0.0F, 0.0F, 29, 28, 29, 28);
    }
 
-   public static ResourceLocation pageTurn(boolean isLeft, boolean hovered) {
+   public static Identifier pageTurn(boolean isLeft, boolean hovered) {
       return hovered ? (isLeft ? PAGETURN_LARGE_LEFT : PAGETURN_LARGE_RIGHT) : (isLeft ? PAGETURN_SMALL_LEFT : PAGETURN_SMALL_RIGHT);
    }
 
-   public static void renderScrollBar(GuiGraphics graphics, int x, int y, int h, float share) {
+   public static void renderScrollBar(GuiGraphicsExtractor graphics, int x, int y, int h, float share) {
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
       int cap = Math.min(5, h / 2);
@@ -309,7 +309,7 @@ public class BookRenderHelper {
       RenderSystem.disableBlend();
    }
 
-   public static void renderScaledTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y, int renderW, int renderH, int texW, int texH) {
+   public static void renderScaledTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int renderW, int renderH, int texW, int texH) {
       if (texW != 0 && texH != 0 && renderW != 0 && renderH != 0) {
          graphics.pose().pushPose();
          graphics.pose().translate(x, y, 0.0F);

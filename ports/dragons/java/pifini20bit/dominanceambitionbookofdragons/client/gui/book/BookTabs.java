@@ -8,13 +8,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -50,11 +50,11 @@ public final class BookTabs {
    private BookTabs.Tab hovered;
    private static final float APPEAR_MS = 260.0F;
    private static final float APPEAR_STAGGER = 0.12F;
-   private static final ResourceLocation GENERIC_RIBBONS;
+   private static final Identifier GENERIC_RIBBONS;
    private static final List<String> GENERIC_ORDER;
    private static final ItemStack PAINTBALL;
-   private static final ResourceLocation ALBUM_ICON;
-   private static final ResourceLocation MANUAL_ICON;
+   private static final Identifier ALBUM_ICON;
+   private static final Identifier MANUAL_ICON;
 
    private static String slot(String key, boolean right) {
       return "TAB_" + key + (right ? "_R" : "_L");
@@ -108,13 +108,13 @@ public final class BookTabs {
       }
    }
 
-   private static ResourceLocation ribbon(DragonClass dragonClass) {
-      return ResourceLocation.fromNamespaceAndPath(
+   private static Identifier ribbon(DragonClass dragonClass) {
+      return Identifier.fromNamespaceAndPath(
          "dominanceambitionbookofdragons", "textures/gui/book/pagemarker" + (ClassProgress.ORDER.indexOf(dragonClass) % 3 + 1) + "_dyes.png"
       );
    }
 
-   private static void icon(GuiGraphics graphics, BookTabs.Tab tab, int x, int y, int size) {
+   private static void icon(GuiGraphicsExtractor graphics, BookTabs.Tab tab, int x, int y, int size) {
       if (tab.dragonClass() != null) {
          ClassProgress.drawIcon(graphics, tab.dragonClass(), x, y, size);
       } else if ("TRACKED".equals(tab.key())) {
@@ -194,7 +194,7 @@ public final class BookTabs {
       }
    }
 
-   public void render(GuiGraphics graphics, List<BookTabs.Tab> tabs, int current, int leftX, int topY, int mouseX, int mouseY) {
+   public void render(GuiGraphicsExtractor graphics, List<BookTabs.Tab> tabs, int current, int leftX, int topY, int mouseX, int mouseY) {
       this.hovered = null;
       this.boxes.clear();
       long now = Util.getMillis();
@@ -248,7 +248,7 @@ public final class BookTabs {
             int artX = clip[0] + art.x + shift;
             int artY = clip[1] + art.y;
             DragonClass dragonClass = tab.dragonClass();
-            ResourceLocation picture = dragonClass == null ? GENERIC_RIBBONS : ribbon(dragonClass);
+            Identifier picture = dragonClass == null ? GENERIC_RIBBONS : ribbon(dragonClass);
             int v = (dragonClass == null ? Math.max(0, GENERIC_ORDER.indexOf(c)) : ClassProgress.dye(ClassProgress.completion(dragonClass))) * 22;
             int rows = dragonClass == null ? GENERIC_ORDER.size() : 6;
             int sheetH = 22 * (rows - 1) + 20;
@@ -274,7 +274,7 @@ public final class BookTabs {
       }
    }
 
-   public void renderTooltip(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+   public void renderTooltip(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
       if (this.hovered != null) {
          if (this.hovered.dragonClass() == null) {
             BookRenderHelper.drawPanel(graphics, font, List.of(name(this.hovered)), mouseX, mouseY, 160, 4144959);
@@ -350,11 +350,11 @@ public final class BookTabs {
 
       BookLayoutStore.attach("tabs", EDITOR);
       ON_RIGHT = new HashMap<>();
-      GENERIC_RIBBONS = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/pagemarker_generic.png");
+      GENERIC_RIBBONS = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/pagemarker_generic.png");
       GENERIC_ORDER = List.of("MANUAL", "ALBUM", "TRACKED");
       PAINTBALL = new ItemStack((ItemLike)ModItems.PAINTBALL.get());
-      ALBUM_ICON = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/own_dragons.png");
-      MANUAL_ICON = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/saddle.png");
+      ALBUM_ICON = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/own_dragons.png");
+      MANUAL_ICON = Identifier.fromNamespaceAndPath("minecraft", "textures/item/saddle.png");
    }
 
    public record Tab(String key, @Nullable DragonClass dragonClass, int start) {

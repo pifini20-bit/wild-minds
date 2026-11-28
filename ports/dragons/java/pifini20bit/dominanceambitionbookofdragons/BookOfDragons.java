@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -70,7 +70,7 @@ public final class BookOfDragons {
       GeneticsSequenceBuffer.install(
          "dominanceambitionbookofdragons", GeneticsSequenceData.seed(), () -> BookOfDragons.class.getResourceAsStream("/dominanceambitionbookofdragons.core")
       );
-      Roosts.announce(ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost")));
+      Roosts.announce(ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost")));
       DragonSettings.install();
       Notices.sink(Strip::say);
       LOGGER.debug("Configuration system initialized successfully!");

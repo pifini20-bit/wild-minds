@@ -1,7 +1,7 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.NotesPad;
 
@@ -18,7 +18,7 @@ public class DragonNotesSpread extends NotesSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       this.renderNotes(graphics, font, "LP_NOTES", this.firstNotesPage, leftX, topY);
       this.renderNotes(graphics, font, "RP_NOTES", this.firstNotesPage + 1, leftX, topY);
       this.renderEditorOverlay(graphics, font, leftX, topY, mouseX, mouseY);

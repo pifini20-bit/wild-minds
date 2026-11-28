@@ -7,28 +7,28 @@ import com.wildminds.liveengine.chassis.component.melee.CombatReach;
 import com.wildminds.liveengine.chassis.component.melee.IMeleeAttackHandler;
 import com.wildminds.liveengine.chassis.component.melee.OmniMeleeAttackHandler;
 import com.wildminds.liveengine.chassis.component.melee.data.MeleeAttackDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class StingAbility extends AbstractFaunaAbility {
-   public static final ResourceLocation STING = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "speed_stinger_sting");
+   public static final Identifier STING = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "speed_stinger_sting");
    private static final int STING_WINDUP = 20;
    private static final int FALLBACK_COOLDOWN = 200;
    @Nullable
    private LivingEntity electedAt;
    @Nullable
    private FaunaBase body;
-   private final ResourceLocation attack;
+   private final Identifier attack;
    private int lastRest;
 
    public StingAbility() {
       this(STING);
    }
 
-   public StingAbility(ResourceLocation attack) {
+   public StingAbility(Identifier attack) {
       this.attack = attack;
    }
 

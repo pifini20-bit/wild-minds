@@ -1,4 +1,4 @@
-package com.wildminds.liveengine.compat.v20;
+package com.wildminds.liveengine.compat.v26;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -11,7 +11,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.entity.SpawnPlacements.Type;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
@@ -26,32 +25,32 @@ public final class EntitiesImpl {
    }
 
    public static void ignite(Entity entity, int seconds) {
-      entity.setSecondsOnFire(seconds);
+      entity.igniteForSeconds(seconds);
    }
 
    @Nullable
-   public static SpawnGroupData finalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason) {
-      return mob.finalizeSpawn(level, difficulty, reason, null, null);
+   public static SpawnGroupData finalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason) {
+      return mob.finalizeSpawn(level, difficulty, reason, null);
    }
 
    public static void damageHeld(ItemStack stack, int amount, LivingEntity holder, InteractionHand hand) {
-      stack.hurtAndBreak(amount, holder, broken -> broken.broadcastBreakEvent(hand));
+      stack.hurtAndBreak(amount, holder, hand);
    }
 
    public static boolean spawnsOnGround(LevelReader level, BlockPos pos, @Nullable EntityType<?> type) {
-      return NaturalSpawner.isSpawnPositionOk(Type.ON_GROUND, level, pos, type);
+      return net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type);
    }
 
    public static boolean spawnPositionOk(EntityType<?> type, LevelReader level, BlockPos pos) {
-      return NaturalSpawner.isSpawnPositionOk(SpawnPlacements.getPlacementType(type), level, pos, type);
+      return SpawnPlacements.isSpawnPositionOk(type, level, pos);
    }
 
    public static boolean spawnsInWater(LevelReader level, BlockPos pos, @Nullable EntityType<?> type) {
-      return NaturalSpawner.isSpawnPositionOk(Type.IN_WATER, level, pos, type);
+      return net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER.isSpawnPositionOk(level, pos, type);
    }
 
    public static float stepHeight(Entity entity) {
-      return entity.getStepHeight();
+      return entity.maxUpStep();
    }
 
    public static Vec3 seat(Entity vehicle, Entity passenger) {

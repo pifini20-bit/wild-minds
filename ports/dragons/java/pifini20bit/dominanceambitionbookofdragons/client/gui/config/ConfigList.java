@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.CycleButton;
@@ -27,11 +27,11 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
-import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec;
+import com.wildminds.port.forge.common.ForgeConfigSpec.BooleanValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec.ConfigValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec.DoubleValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec.EnumValue;
 
 public final class ConfigList extends ContainerObjectSelectionList<ConfigList.Entry> {
    private static final int FULL_WIDTH = 310;
@@ -195,7 +195,7 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
          this.note = note;
       }
 
-      public void render(GuiGraphics graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {
+      public void render(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {
          int centre = ConfigList.this.width / 2;
          int room = ConfigList.this.width - 28;
          int y = this.note == null ? top + height - 9 - 1 : top + height - 9 - 1 - 10;
@@ -273,7 +273,7 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
       }
 
       public void render(
-         GuiGraphics graphics, int index, int top, int leftEdge, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick
+         GuiGraphicsExtractor graphics, int index, int top, int leftEdge, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick
       ) {
          for (AbstractWidget widget : this.widgets) {
             widget.setY(top);
@@ -300,7 +300,7 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
       }
 
       public void render(
-         GuiGraphics graphics, int index, int top, int leftEdge, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick
+         GuiGraphicsExtractor graphics, int index, int top, int leftEdge, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick
       ) {
          this.widget.setY(top);
          this.widget.render(graphics, mouseX, mouseY, partialTick);

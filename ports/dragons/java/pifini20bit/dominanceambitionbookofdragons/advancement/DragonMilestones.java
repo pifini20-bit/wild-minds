@@ -8,7 +8,7 @@ import com.wildminds.liveengine.progression.FaunaInteractionEvents.Type;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
@@ -36,7 +36,7 @@ public final class DragonMilestones {
    public static final String ROOST = "roost";
    public static final String BOUND = "bound";
    private static final ResourceKey<PoiType> ROOST_POI = ResourceKey.create(
-      Registries.POINT_OF_INTEREST_TYPE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost")
+      Registries.POINT_OF_INTEREST_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost")
    );
    private static final int ROOST_RANGE = 12;
    private static final int ROOST_PERIOD = 40;
@@ -111,7 +111,7 @@ public final class DragonMilestones {
          for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isSpectator()) {
                BlockPos at = player.blockPosition();
-               boolean near = player.serverLevel().getPoiManager().findClosest(poi -> poi.is(ROOST_POI), at, 12, Occupancy.ANY).isPresent();
+               boolean near = player.level().getPoiManager().findClosest(poi -> poi.is(ROOST_POI), at, 12, Occupancy.ANY).isPresent();
                if (near) {
                   reach(player, "roost", (DragonType)null);
                }

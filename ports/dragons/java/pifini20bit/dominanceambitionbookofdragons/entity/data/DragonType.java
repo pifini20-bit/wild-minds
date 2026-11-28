@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import pifini20bit.dominanceambitionbookofdragons.entity.ModEntities;
@@ -63,7 +63,7 @@ public enum DragonType {
    @Nullable
    private static EntityType<? extends Mob> registered(String path) {
       return (EntityType<? extends Mob>)BuiltInRegistries.ENTITY_TYPE
-         .getOptional(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", path))
+         .getOptional(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", path))
          .orElse(null);
    }
 

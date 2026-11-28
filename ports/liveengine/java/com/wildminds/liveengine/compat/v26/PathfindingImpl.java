@@ -1,4 +1,4 @@
-package com.wildminds.liveengine.compat.v20;
+package com.wildminds.liveengine.compat.v26;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -10,6 +10,6 @@ public final class PathfindingImpl {
    }
 
    public static boolean pathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
-      return state.isPathfindable(level, pos, type);
+      return state.isPathfindable(type);
    }
 }

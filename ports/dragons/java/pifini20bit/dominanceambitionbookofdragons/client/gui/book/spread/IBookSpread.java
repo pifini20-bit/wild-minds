@@ -1,10 +1,10 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public interface IBookSpread {
-   void render(GuiGraphics var1, Font var2, int var3, int var4, int var5, int var6, float var7);
+   void render(GuiGraphicsExtractor var1, Font var2, int var3, int var4, int var5, int var6, float var7);
 
    default boolean mouseClicked(double mouseX, double mouseY, int button, int leftX, int topY) {
       return false;

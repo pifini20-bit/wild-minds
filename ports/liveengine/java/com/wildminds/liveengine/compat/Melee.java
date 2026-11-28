@@ -3,7 +3,7 @@ package com.wildminds.liveengine.compat;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import com.wildminds.liveengine.compat.v20.MeleeImpl;
+import com.wildminds.liveengine.compat.v26.MeleeImpl;
 
 public final class Melee {
    private Melee() {

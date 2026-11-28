@@ -116,7 +116,7 @@ public class LocomotionOrchestrator implements IFaunaComponent {
                case WALL_HIT:
             }
 
-            if (!this.body.isControlledByLocalInstance()) {
+            if (!this.body.liveengine$controlledHere()) {
                return true;
             } else {
                this.activeTransition = prim;

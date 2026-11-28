@@ -1,4 +1,4 @@
-package com.wildminds.liveengine.compat.v20;
+package com.wildminds.liveengine.compat.v26;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.resources.Identifier;
@@ -10,11 +10,11 @@ public final class ServersImpl {
    }
 
    public static float averageTickMillis(MinecraftServer server) {
-      return server.getAverageTickTime();
+      return server.getAverageTickTimeNanos() / 1_000_000.0F;
    }
 
    public static boolean hasAdvancement(ServerPlayer player, Identifier id) {
-      Advancement advancement = player.server.getAdvancements().getAdvancement(id);
+      net.minecraft.advancements.AdvancementHolder advancement = player.level().getServer().getAdvancements().get(id);
       return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
    }
 }

@@ -247,7 +247,7 @@ final class Verbs implements MoveVerbs {
    private BlockPos descentLeg() {
       double width = this.handle.bounds().getXsize();
       Vec3 at = this.handle.bodyPosition();
-      double over = at.y - this.surfaceUnder(at.x, at.z);
+      double over = at.y - this.surfaceUnder(at.x(), at.z());
       int ceiling = MoveTuning.cruiseCeiling(width);
       if (over <= ceiling) {
          return null;
@@ -280,7 +280,7 @@ final class Verbs implements MoveVerbs {
          return null;
       } else {
          Vec3 at = this.handle.bodyPosition();
-         double over = Math.max(0.0, at.y - this.surfaceUnder(at.x, at.z));
+         double over = Math.max(0.0, at.y - this.surfaceUnder(at.x(), at.z()));
          BlockPos site = Wings.of(this.handle)
             .landingSiteNear(BlockPos.containing(at.add(this.travelHeading().scale(over * 1.25))), (int)this.handle.navRange());
          if (site != null) {

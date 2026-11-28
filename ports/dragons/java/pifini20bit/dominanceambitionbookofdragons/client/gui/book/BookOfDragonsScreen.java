@@ -3,9 +3,9 @@ package pifini20bit.dominanceambitionbookofdragons.client.gui.book;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -65,12 +65,12 @@ public class BookOfDragonsScreen extends Screen {
       ClientPaintedDragons.ask();
    }
 
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       this.drawBook(graphics, mouseX, mouseY, partialTick);
       super.render(graphics, mouseX, mouseY, partialTick);
    }
 
-   private void drawBook(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   private void drawBook(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       float up = this.raised();
       graphics.fillGradient(0, 0, this.width, this.height, faded(-1072689136, up), faded(-804253680, up));
       int leftX = this.bookX();
@@ -161,13 +161,13 @@ public class BookOfDragonsScreen extends Screen {
       }
    }
 
-   private void renderHandName(GuiGraphics graphics, int leftX, int topY) {
+   private void renderHandName(GuiGraphicsExtractor graphics, int leftX, int topY) {
       if (Util.getMillis() - this.handShownAt <= 2000L) {
          graphics.drawCenteredString(this.font, BookText.name(), leftX + 192, topY + 256 + 4, 16777215);
       }
    }
 
-   private void renderIndexButton(GuiGraphics graphics, int leftX, int topY, int mouseX, int mouseY) {
+   private void renderIndexButton(GuiGraphicsExtractor graphics, int leftX, int topY, int mouseX, int mouseY) {
       if (this.bookManager.getCurrentIndex() != 0) {
          int x = leftX + ARROW_EDITOR.getX("INDEX");
          int y = topY + ARROW_EDITOR.getY("INDEX");
@@ -188,7 +188,7 @@ public class BookOfDragonsScreen extends Screen {
          );
    }
 
-   private void renderPageTurnArrows(GuiGraphics graphics, int leftX, int topY, int mouseX, int mouseY) {
+   private void renderPageTurnArrows(GuiGraphicsExtractor graphics, int leftX, int topY, int mouseX, int mouseY) {
       int lax = leftX + arrowX("ARROW_LEFT", 19);
       int rax = leftX + arrowX("ARROW_RIGHT", 335);
       int lay = topY + arrowY("ARROW_LEFT", 205);

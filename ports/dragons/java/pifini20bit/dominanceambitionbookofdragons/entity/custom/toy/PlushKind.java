@@ -3,7 +3,7 @@ package pifini20bit.dominanceambitionbookofdragons.entity.custom.toy;
 import javax.annotation.Nullable;
 import com.wildminds.liveengine.anim.rig.RigSpec;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -27,15 +27,15 @@ public enum PlushKind {
    private final float mass;
    private final PlushKind.Rest rest;
    @Nullable
-   private final ResourceLocation squeak;
+   private final Identifier squeak;
    private final float squeakPitch;
    private final boolean dyeable;
    private final float restitution;
    private final float grip;
    private final String modelKey;
-   private final ResourceLocation textureFile;
-   private final ResourceLocation woolFile;
-   private final ResourceLocation rigFile;
+   private final Identifier textureFile;
+   private final Identifier woolFile;
+   private final Identifier rigFile;
    private volatile RigSpec rig = RigSpec.EMPTY;
 
    private PlushKind(
@@ -84,8 +84,8 @@ public enum PlushKind {
       this.rigFile = asset("rigs/" + model + ".json");
    }
 
-   private static ResourceLocation asset(String path) {
-      return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", path);
+   private static Identifier asset(String path) {
+      return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", path);
    }
 
    public String id() {
@@ -122,7 +122,7 @@ public enum PlushKind {
    }
 
    @Nullable
-   public ResourceLocation squeakId() {
+   public Identifier squeakId() {
       return this.squeak;
    }
 
@@ -146,15 +146,15 @@ public enum PlushKind {
       return this.modelKey;
    }
 
-   public ResourceLocation textureFile() {
+   public Identifier textureFile() {
       return this.textureFile;
    }
 
-   public ResourceLocation woolFile() {
+   public Identifier woolFile() {
       return this.woolFile;
    }
 
-   public ResourceLocation rigFile() {
+   public Identifier rigFile() {
       return this.rigFile;
    }
 

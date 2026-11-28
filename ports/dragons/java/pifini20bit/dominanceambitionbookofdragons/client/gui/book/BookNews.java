@@ -1,8 +1,8 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.book;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.config.ModClientConfig;
 import pifini20bit.dominanceambitionbookofdragons.datagen.data.DragonDiscoveryData;
 import pifini20bit.dominanceambitionbookofdragons.discovery.DiscoveryStore;
@@ -12,7 +12,7 @@ import pifini20bit.dominanceambitionbookofdragons.network.ControlNetwork;
 import pifini20bit.dominanceambitionbookofdragons.network.message.BookReadMessage;
 
 public final class BookNews {
-   private static final ResourceLocation SPHERE = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/notif_sphere.png");
+   private static final Identifier SPHERE = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/notif_sphere.png");
    private static final int SPHERE_SIZE = 8;
    private static final int MARK = 8;
 
@@ -50,7 +50,7 @@ public final class BookNews {
       }
    }
 
-   public static void draw(GuiGraphics graphics, int x, int y, int size) {
+   public static void draw(GuiGraphicsExtractor graphics, int x, int y, int size) {
       graphics.blit(SPHERE, x, y, size, size, 0.0F, 0.0F, 8, 8, 8, 8);
    }
 

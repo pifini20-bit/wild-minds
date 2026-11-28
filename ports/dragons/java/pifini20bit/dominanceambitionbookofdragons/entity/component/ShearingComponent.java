@@ -32,7 +32,7 @@ public class ShearingComponent implements IFaunaComponent {
 
    public void load(CompoundTag tag) {
       if (tag.contains("ShearingCooldown")) {
-         this.setShearingCooldownTicks(tag.getInt("ShearingCooldown"));
+         this.setShearingCooldownTicks(tag.getIntOr("ShearingCooldown", 0));
       }
    }
 

@@ -54,10 +54,10 @@ public class DragonRoostMapItem extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack itemStack = player.getItemInHand(hand);
-      if (level.isClientSide) {
+      if (level.isClientSide()) {
          player.playSound(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.0F, 1.0F);
          return InteractionResultHolder.consume(itemStack);
-      } else if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+      } else if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
          ItemStack mapStack = createFilledMapForStructure(serverLevel, player.blockPosition(), this.targetStructureTag, this.roostName(), this.mapColor, 200);
          if (!mapStack.isEmpty()) {
             if (!player.getAbilities().instabuild) {

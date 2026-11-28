@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import com.wildminds.liveengine.compat.v20.StackDataImpl;
+import com.wildminds.liveengine.compat.v26.StackDataImpl;
 
 public final class StackData {
    private StackData() {

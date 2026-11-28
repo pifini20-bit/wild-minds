@@ -162,8 +162,8 @@ final class RoostNetwork {
 
    private static CompoundTag fresh(CompoundTag state) {
       CompoundTag out = new CompoundTag();
-      if (state.hasUUID("PlacedBy")) {
-         out.putUUID("PlacedBy", state.getUUID("PlacedBy"));
+      if (state.read("PlacedBy", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+         out.store("PlacedBy", net.minecraft.core.UUIDUtil.CODEC, state.read("PlacedBy", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
       }
 
       return out;

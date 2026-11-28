@@ -779,7 +779,7 @@ public final class Courtship {
 
       for (UUID courter : pairs) {
          CompoundTag row = new CompoundTag();
-         row.putUUID("Id", courter);
+         row.store("Id", net.minecraft.core.UUIDUtil.CODEC, courter);
          row.putInt("R", this.rung(courter));
          if (this.bucks.containsKey(courter)) {
             row.putInt("B", this.bucks.get(courter));
@@ -809,8 +809,8 @@ public final class Courtship {
 
       for (int i = 0; i < list.size(); i++) {
          CompoundTag row = list.getCompoundOrEmpty(i);
-         if (row.hasUUID("Id")) {
-            UUID id = row.getUUID("Id");
+         if (row.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+            UUID id = row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
             int rung = Math.max(0, row.getIntOr("R", 0));
             if (rung > 0 || !row.contains("A")) {
                this.rungs.put(id, rung);

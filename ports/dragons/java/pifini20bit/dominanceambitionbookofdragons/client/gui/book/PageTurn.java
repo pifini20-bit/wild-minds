@@ -14,10 +14,10 @@ import java.util.Map;
 import java.util.function.IntFunction;
 import com.wildminds.liveengine.compat.Meshes;
 import com.wildminds.liveengine.compat.Verts;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread.IBookSpread;
@@ -70,7 +70,7 @@ public final class PageTurn {
    }
 
    public void render(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       Font font,
       IntFunction<IBookSpread> spreadAt,
       boolean forward,
@@ -323,14 +323,14 @@ public final class PageTurn {
    }
 
    private final class Pages {
-      private final GuiGraphics graphics;
+      private final GuiGraphicsExtractor graphics;
       private final Font font;
       private final IntFunction<IBookSpread> spreadAt;
       private final int leftX;
       private final int topY;
       private final float partialTick;
 
-      Pages(GuiGraphics graphics, Font font, IntFunction<IBookSpread> spreadAt, int leftX, int topY, float partialTick) {
+      Pages(GuiGraphicsExtractor graphics, Font font, IntFunction<IBookSpread> spreadAt, int leftX, int topY, float partialTick) {
          this.graphics = graphics;
          this.font = font;
          this.spreadAt = spreadAt;

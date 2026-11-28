@@ -5,7 +5,7 @@ import com.wildminds.liveengine.chassis.FaunaBase;
 import com.wildminds.liveengine.compat.Effects;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Paralysis {
    public static final TagKey<EntityType<?>> IMMUNE = TagKey.create(
-      Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "paralysis_immune")
+      Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "paralysis_immune")
    );
    private static final String IMMUNE_UNTIL = "dominanceambitionbookofdragons:paralysis_immune_until";
    private static final String HELD_AI = "dominanceambitionbookofdragons:paralysis_held_ai";
@@ -37,7 +37,7 @@ public final class Paralysis {
    public static boolean mayTake(LivingEntity target) {
       return target.getType().is(IMMUNE)
          ? false
-         : target.level().getGameTime() >= target.getPersistentData().getLong("dominanceambitionbookofdragons:paralysis_immune_until");
+         : target.level().getGameTime() >= target.getPersistentData().getLongOr("dominanceambitionbookofdragons:paralysis_immune_until", 0L);
    }
 
    public static void take(LivingEntity target, int durationTicks) {
@@ -55,7 +55,7 @@ public final class Paralysis {
 
    public static void release(LivingEntity entity) {
       CompoundTag data = entity.getPersistentData();
-      if (data.getBoolean("dominanceambitionbookofdragons:paralysis_held_ai")) {
+      if (data.getBooleanOr("dominanceambitionbookofdragons:paralysis_held_ai", false)) {
          data.remove("dominanceambitionbookofdragons:paralysis_held_ai");
          if (entity instanceof Mob mob) {
             mob.setNoAi(false);

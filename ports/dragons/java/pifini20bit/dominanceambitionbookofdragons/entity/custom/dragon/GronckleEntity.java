@@ -54,7 +54,7 @@ public class GronckleEntity extends DragonBase {
             this.playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
             if (this.level() instanceof ServerLevel serverLevel) {
                Vec3 at = this.moodPoint();
-               serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y, at.z, 5, moodSpread(), moodSpread(), moodSpread(), 0.1);
+               serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x(), at.y, at.z(), 5, moodSpread(), moodSpread(), moodSpread(), 0.1);
             }
 
             Strip.say(
@@ -85,7 +85,7 @@ public class GronckleEntity extends DragonBase {
          this.ironCreationTimer--;
          if (this.ironCreationTimer % 100 == 0 && this.level() instanceof ServerLevel serverLevel) {
             Vec3 at = this.moodPoint();
-            serverLevel.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 3, moodSpread(), moodSpread(), moodSpread(), 0.02);
+            serverLevel.sendParticles(ParticleTypes.SMOKE, at.x(), at.y, at.z(), 3, moodSpread(), moodSpread(), moodSpread(), 0.02);
          }
 
          if (this.ironCreationTimer == 0) {
@@ -123,8 +123,8 @@ public class GronckleEntity extends DragonBase {
    }
 
    @Override
-   public void addAdditionalSaveData(CompoundTag tag) {
-      super.addAdditionalSaveData(tag);
+   public void saveTag(CompoundTag tag) {
+      super.saveTag(tag);
       if (this.ironRecipe != null) {
          this.ironRecipe.saveToNBT(tag);
       }
@@ -133,14 +133,14 @@ public class GronckleEntity extends DragonBase {
    }
 
    @Override
-   public void readAdditionalSaveData(CompoundTag tag) {
-      super.readAdditionalSaveData(tag);
+   public void loadTag(CompoundTag tag) {
+      super.loadTag(tag);
       if (this.ironRecipe == null) {
          this.ironRecipe = new GronckleIronRecipe();
       }
 
       this.ironRecipe.loadFromNBT(tag);
-      this.ironCreationTimer = tag.getInt("IronCreationTimer");
+      this.ironCreationTimer = tag.getIntOr("IronCreationTimer", 0);
    }
 
    @Override

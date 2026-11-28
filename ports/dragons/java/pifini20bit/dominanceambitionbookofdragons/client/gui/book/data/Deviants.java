@@ -17,12 +17,12 @@ import com.wildminds.liveengine.genetics.config.SpeciesGeneticsConfigRegistry;
 import com.wildminds.liveengine.variant.CreatureVariant;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
 
 public final class Deviants {
-   private static final Map<ResourceLocation, CompoundTag> LOOKS = new HashMap<>();
+   private static final Map<Identifier, CompoundTag> LOOKS = new HashMap<>();
 
    private Deviants() {
    }

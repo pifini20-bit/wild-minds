@@ -107,7 +107,7 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
 
    @Nullable
    public static DyeColor colorOf(ItemStack stack) {
-      return StackData.has(stack, "Color") ? DyeColor.byId(StackData.read(stack).getByte("Color")) : null;
+      return StackData.has(stack, "Color") ? DyeColor.byId(StackData.read(stack).getByteOr("Color", (byte) 0)) : null;
    }
 
    private ItemStack asItem() {
@@ -140,15 +140,15 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       return this.drawnO.slerp(this.drawn, partialTick, new Quaternionf());
    }
 
-   protected void defineSynchedData() {
-      super.defineSynchedData();
-      this.entityData.define(ORIENTATION, new Quaternionf());
-      this.entityData.define(COLOR, (byte)-1);
+   protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(ORIENTATION, new Quaternionf());
+      builder.define(COLOR, (byte)-1);
    }
 
    public void tick() {
       super.tick();
-      if (this.level().isClientSide) {
+      if (this.level().isClientSide()) {
          Quaternionf told = (Quaternionf)this.entityData.get(ORIENTATION);
          if (!this.drawnSet) {
             this.drawn.set(told);
@@ -163,7 +163,7 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
    }
 
    public void travel(Vec3 input) {
-      if (this.isControlledByLocalInstance()) {
+      if (this.isLocalInstanceAuthoritative()) {
          if (Grip.held(this)) {
             this.holdStill();
          } else {
@@ -269,8 +269,8 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       this.orientation.premul(new Quaternionf().slerp(level, 0.25F)).normalize();
    }
 
-   public boolean hurt(DamageSource source, float amount) {
-      if (this.level().isClientSide || this.isRemoved()) {
+   public boolean hurtServer(net.minecraft.server.level.ServerLevel hurtLevel, DamageSource source, float amount) {
+      if (this.level().isClientSide() || this.isRemoved()) {
          return false;
       } else if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          this.discard();
@@ -303,7 +303,7 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       double power = Math.min(2.0, strength / this.kind.mass());
       super.knockback(power, x, z);
       double length = Math.sqrt(x * x + z * z);
-      if (!this.level().isClientSide && !(length < 1.0E-6)) {
+      if (!this.level().isClientSide() && !(length < 1.0E-6)) {
          this.tumbleAlong(-x / length, -z / length, power);
          this.squeak();
          this.level().broadcastEntityEvent(this, (byte)71);
@@ -357,7 +357,7 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
          && held.getItem() instanceof DyeItem dye
          && dye.getDyeColor() != this.color()
          && PlushSkins.takes(this.kind, dye.getDyeColor())) {
-         if (this.level().isClientSide) {
+         if (this.level().isClientSide()) {
             return InteractionResult.SUCCESS;
          } else {
             this.color(dye.getDyeColor());
@@ -370,13 +370,13 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
             return InteractionResult.SUCCESS;
          }
       } else if (!player.isShiftKeyDown()) {
-         if (!this.level().isClientSide) {
+         if (!this.level().isClientSide()) {
             this.squeak();
             this.level().broadcastEntityEvent(this, (byte)70);
          }
 
          return InteractionResult.SUCCESS;
-      } else if (this.level().isClientSide) {
+      } else if (this.level().isClientSide()) {
          return InteractionResult.SUCCESS;
       } else {
          ItemStack stack = this.asItem();
@@ -394,8 +394,7 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       return this.asItem();
    }
 
-   public void addAdditionalSaveData(CompoundTag tag) {
-      super.addAdditionalSaveData(tag);
+   public void saveTag(CompoundTag tag) {
       tag.putFloat("OrientationX", this.orientation.x);
       tag.putFloat("OrientationY", this.orientation.y);
       tag.putFloat("OrientationZ", this.orientation.z);
@@ -405,15 +404,14 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       }
    }
 
-   public void readAdditionalSaveData(CompoundTag tag) {
-      super.readAdditionalSaveData(tag);
+   public void loadTag(CompoundTag tag) {
       if (tag.contains("Color")) {
-         this.color(DyeColor.byId(tag.getByte("Color")));
+         this.color(DyeColor.byId(tag.getByteOr("Color", (byte) 0)));
       }
 
       if (tag.contains("OrientationW")) {
          this.orientation
-            .set(tag.getFloat("OrientationX"), tag.getFloat("OrientationY"), tag.getFloat("OrientationZ"), tag.getFloat("OrientationW"))
+            .set(tag.getFloatOr("OrientationX", 0.0F), tag.getFloatOr("OrientationY", 0.0F), tag.getFloatOr("OrientationZ", 0.0F), tag.getFloatOr("OrientationW", 0.0F))
             .normalize();
          this.entityData.set(ORIENTATION, new Quaternionf(this.orientation));
       }
@@ -440,5 +438,19 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
 
    public HumanoidArm getMainArm() {
       return HumanoidArm.RIGHT;
+   }
+
+   @Override
+   protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+      super.addAdditionalSaveData(output);
+      CompoundTag tag = new CompoundTag();
+      this.saveTag(tag);
+      output.store("LiveEngine", CompoundTag.CODEC, tag);
+   }
+
+   @Override
+   protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+      super.readAdditionalSaveData(input);
+      this.loadTag(input.read("LiveEngine", CompoundTag.CODEC).orElseGet(CompoundTag::new));
    }
 }

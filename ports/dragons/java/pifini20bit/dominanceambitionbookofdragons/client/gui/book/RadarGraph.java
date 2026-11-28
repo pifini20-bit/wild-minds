@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import com.wildminds.liveengine.compat.Verts;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
 
@@ -20,7 +20,7 @@ public final class RadarGraph {
    }
 
    public static void draw(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       Font font,
       List<Component> labels,
       float[] values,

@@ -4,7 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.PathNavigationRegion;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayProfile;
 import com.wildminds.liveengine.body.locomotion.DiveModule;
@@ -58,31 +58,31 @@ public final class NavSnapshot {
       );
    }
 
-   static Map<BlockPathTypes, Float> withImmunity(Map<BlockPathTypes, Float> hazards, SpeciesGameplayProfile.Immunity immune) {
-      Map<BlockPathTypes, Float> out = new EnumMap<>(BlockPathTypes.class);
-      cost(out, BlockPathTypes.DAMAGE_FIRE, immune.fire());
-      cost(out, BlockPathTypes.DANGER_FIRE, immune.fire());
-      cost(out, BlockPathTypes.LAVA, immune.lava());
-      cost(out, BlockPathTypes.DAMAGE_OTHER, immune.spikes());
-      cost(out, BlockPathTypes.DANGER_OTHER, immune.spikes());
+   static Map<PathType, Float> withImmunity(Map<PathType, Float> hazards, SpeciesGameplayProfile.Immunity immune) {
+      Map<PathType, Float> out = new EnumMap<>(PathType.class);
+      cost(out, PathType.DAMAGE_FIRE, immune.fire());
+      cost(out, PathType.DANGER_FIRE, immune.fire());
+      cost(out, PathType.LAVA, immune.lava());
+      cost(out, PathType.DAMAGE_OTHER, immune.spikes());
+      cost(out, PathType.DANGER_OTHER, immune.spikes());
       out.putAll(hazards);
       return out;
    }
 
-   private static void cost(Map<BlockPathTypes, Float> out, BlockPathTypes type, boolean immune) {
+   private static void cost(Map<PathType, Float> out, PathType type, boolean immune) {
       out.put(type, immune ? 0.0F : type.getMalus());
    }
 
-   static Map<BlockPathTypes, Float> withWater(Map<BlockPathTypes, Float> hazards, Map<MoveMode, Float> costs) {
-      if (hazards.containsKey(BlockPathTypes.WATER)) {
+   static Map<PathType, Float> withWater(Map<PathType, Float> hazards, Map<MoveMode, Float> costs) {
+      if (hazards.containsKey(PathType.WATER)) {
          return hazards;
       } else {
          float water = costs.getOrDefault(MoveMode.WATER, Float.POSITIVE_INFINITY);
          float ground = costs.getOrDefault(MoveMode.GROUND, Float.POSITIVE_INFINITY);
          if (Float.isFinite(water) && Float.isFinite(ground) && !(ground <= 0.0F)) {
-            Map<BlockPathTypes, Float> out = new EnumMap<>(BlockPathTypes.class);
+            Map<PathType, Float> out = new EnumMap<>(PathType.class);
             out.putAll(hazards);
-            out.put(BlockPathTypes.WATER, MoveTuning.hazardMalus(Math.max(0.0F, water / ground - 1.0F)));
+            out.put(PathType.WATER, MoveTuning.hazardMalus(Math.max(0.0F, water / ground - 1.0F)));
             return out;
          } else {
             return hazards;

@@ -53,9 +53,9 @@ public final class ExpressionPlayer {
       for (int i = 0; i < row.particleCount(); i++) {
          level.addParticle(
             particle,
-            at.x + (level.random.nextDouble() - 0.5) * spread * 2.0,
-            at.y + level.random.nextDouble() * spread * 2.0,
-            at.z + (level.random.nextDouble() - 0.5) * spread * 2.0,
+            at.x() + (level.getRandom().nextDouble() - 0.5) * spread * 2.0,
+            at.y + level.getRandom().nextDouble() * spread * 2.0,
+            at.z() + (level.getRandom().nextDouble() - 0.5) * spread * 2.0,
             0.0,
             row.particleRise(),
             0.0

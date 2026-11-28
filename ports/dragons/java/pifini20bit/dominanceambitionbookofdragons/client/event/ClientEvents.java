@@ -12,7 +12,7 @@ import com.wildminds.liveengine.platform.client.ClientServices.RendererSink;
 import com.wildminds.liveengine.qte.QteType;
 import com.wildminds.liveengine.qte.client.QteOverlay;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.DyeColor;
@@ -66,17 +66,17 @@ public class ClientEvents {
       public static void onRegisterItemProperties(ItemPropertySink event) {
          event.register(
             (Item)ModItems.DRAGON_WHISTLE.get(),
-            ResourceLocation.fromNamespaceAndPath("minecraft", "tooting"),
+            Identifier.fromNamespaceAndPath("minecraft", "tooting"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
          );
          event.register(
             (Item)ModItems.BOOK_OF_DRAGONS.get(),
-            ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "httyd_variant"),
+            Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "httyd_variant"),
             (stack, level, entity, seed) -> StackData.hasName(stack) && stack.getHoverName().getString().equals("How to Train your Dragon") ? 1.0F : 0.0F
          );
 
          for (Item plush : List.of((Item)ModItems.FURY_PLUSH.get(), (Item)ModItems.TERROR_PLUSH.get(), (Item)ModItems.NIGHTMARE_PLUSH.get())) {
-            event.register(plush, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "dye"), (stack, level, entity, seed) -> {
+            event.register(plush, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "dye"), (stack, level, entity, seed) -> {
                DyeColor dye = PlushEntity.colorOf(stack);
                return dye == null ? 0.0F : (dye.getId() + 1) / 16.0F;
             });

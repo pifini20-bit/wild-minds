@@ -3,10 +3,10 @@ package pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -23,10 +23,10 @@ import pifini20bit.dominanceambitionbookofdragons.item.ModItems;
 public class IndexSpread extends EditableBookSpread {
    private static final int ROW = 18;
    private static final int ICON = 16;
-   private static final ResourceLocation MY_DRAGONS = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier MY_DRAGONS = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/own_dragons.png"
    );
-   private static final ResourceLocation MANUAL = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/saddle.png");
+   private static final Identifier MANUAL = Identifier.fromNamespaceAndPath("minecraft", "textures/item/saddle.png");
    private static final int HOVER = 553648127;
    private static final ItemStack PAINTED = new ItemStack((ItemLike)ModItems.PAINTBALL.get());
    private static final int ACCESS_SIZE = 16;
@@ -45,7 +45,7 @@ public class IndexSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       int rpX = leftX + this.getRpOffset();
       this.drawTitle(graphics, font, false, Component.translatable("book.dominanceambitionbookofdragons.title"), true, leftX, topY);
       this.drawText(graphics, font, "LP_INTRO", List.of(Component.translatable("book.dominanceambitionbookofdragons.index.intro")), 4144959, leftX, topY);
@@ -76,7 +76,7 @@ public class IndexSpread extends EditableBookSpread {
       this.renderEditorOverlay(graphics, font, leftX, topY, mouseX, mouseY);
    }
 
-   private void line(GuiGraphics graphics, Font font, int[] row, Component name, int mouseX, int mouseY) {
+   private void line(GuiGraphicsExtractor graphics, Font font, int[] row, Component name, int mouseX, int mouseY) {
       if (!BookLayoutEditor.ENABLED && BookRenderHelper.isMouseOver(mouseX, mouseY, row[0], row[1], row[2], row[3])) {
          graphics.fill(row[0] - 2, row[1], row[0] + row[2] + 2, row[1] + row[3], 553648127);
       }
@@ -100,7 +100,7 @@ public class IndexSpread extends EditableBookSpread {
       return new int[]{this.sx("RP_MANUAL", leftX), this.sy("RP_MANUAL", topY), this.ew("RP_MANUAL", 150), 18};
    }
 
-   private void renderAccessButton(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
+   private void renderAccessButton(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
       int x = this.sx("LP_ACCESS", leftX);
       int y = this.sy("LP_ACCESS", topY);
       int w = this.ew("LP_ACCESS", 16);

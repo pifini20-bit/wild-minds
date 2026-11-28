@@ -5,10 +5,10 @@ import com.wildminds.liveengine.chassis.component.command.Modifier;
 import com.wildminds.liveengine.chassis.component.command.Stance;
 import com.wildminds.liveengine.network.FaunaNetwork;
 import com.wildminds.liveengine.network.SetCommandMessage;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.entity.base.dragon.DragonBase;
 
 public class CommandWheelScreen extends Screen {
@@ -37,8 +37,8 @@ public class CommandWheelScreen extends Screen {
    private float lastFrameTime = -1.0F;
    private int hoverIndex = -1;
 
-   private static ResourceLocation getCardTexture(Modifier modifier) {
-      return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/command/card_" + modifier.name().toLowerCase() + ".png");
+   private static Identifier getCardTexture(Modifier modifier) {
+      return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/command/card_" + modifier.name().toLowerCase() + ".png");
    }
 
    public CommandWheelScreen(int dragonEntityId) {
@@ -73,7 +73,7 @@ public class CommandWheelScreen extends Screen {
       return mods;
    }
 
-   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
       if (this.dragon != null && this.dragon.isAlive()) {
          float now = this.currentTime(partialTick);
          float frameDt = this.lastFrameTime < 0.0F ? 0.05F : Math.max(0.0F, now - this.lastFrameTime);
@@ -116,7 +116,7 @@ public class CommandWheelScreen extends Screen {
       }
    }
 
-   private void renderColumn(GuiGraphics g, Stance stance, int x, int y, float now, Stance activeStance, Modifier activeModifier) {
+   private void renderColumn(GuiGraphicsExtractor g, Stance stance, int x, int y, float now, Stance activeStance, Modifier activeModifier) {
       int idx = stance.ordinal();
       boolean isActive = stance == activeStance;
       Modifier frontModifier = isActive ? activeModifier : this.getSavedModifiers()[idx];
@@ -171,7 +171,7 @@ public class CommandWheelScreen extends Screen {
       }
    }
 
-   private void renderFrontCard(GuiGraphics g, int x, int y, Stance stance, Modifier modifier, boolean isActive) {
+   private void renderFrontCard(GuiGraphicsExtractor g, int x, int y, Stance stance, Modifier modifier, boolean isActive) {
       int w = 84;
       int h = 100;
       g.blit(getCardTexture(modifier), x, y, 0.0F, 0.0F, w, h, w, h);
@@ -187,7 +187,7 @@ public class CommandWheelScreen extends Screen {
       }
    }
 
-   private void renderFullCard(GuiGraphics g, float x, float y, Stance stance, Modifier modifier, boolean isActiveColumn, float frontness, boolean drawText) {
+   private void renderFullCard(GuiGraphicsExtractor g, float x, float y, Stance stance, Modifier modifier, boolean isActiveColumn, float frontness, boolean drawText) {
       int w = 84;
       int h = 100;
       int ix = Math.round(x);

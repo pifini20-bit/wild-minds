@@ -315,11 +315,11 @@ public final class ModelFeedback {
             Verts.posTexColor(
                consumer,
                identity,
-               emitted.getFloatOr(at + 0, 0.0F),
-               emitted.getFloatOr(at + 0 + 4, 0.0F),
-               emitted.getFloatOr(at + 0 + 8, 0.0F),
-               emitted.getFloatOr(at + 28, 0.0F),
-               emitted.getFloatOr(at + 28 + 4, 0.0F),
+               emitted.getFloat(at + 0),
+               emitted.getFloat(at + 0 + 4),
+               emitted.getFloat(at + 0 + 8),
+               emitted.getFloat(at + 28),
+               emitted.getFloat(at + 28 + 4),
                red,
                green,
                blue,
@@ -351,9 +351,9 @@ public final class ModelFeedback {
 
          for (int v = 0; v < out.vertices; v++) {
             int at = v * 100;
-            positions[v * 3] = bytes.getFloatOr(at, 0.0F);
-            positions[v * 3 + 1] = bytes.getFloatOr(at + 4, 0.0F);
-            positions[v * 3 + 2] = bytes.getFloatOr(at + 8, 0.0F);
+            positions[v * 3] = bytes.getFloat(at);
+            positions[v * 3 + 1] = bytes.getFloat(at + 4);
+            positions[v * 3 + 2] = bytes.getFloat(at + 8);
          }
 
          return positions;

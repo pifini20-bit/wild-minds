@@ -24,7 +24,7 @@ public final class WaterSpray {
       if (!(share < 0.45) && !(closeness <= 0.0F)) {
          float strength = (float)Mth.clamp((share - 0.45) / 1.1500000000000001, 0.0, 1.0) * closeness;
          if (!(strength <= 0.02F)) {
-            RandomSource random = level.random;
+            RandomSource random = level.getRandom();
             Vec3 dir = new Vec3(velocity.x, 0.0, velocity.z).normalize();
             Vec3 side = new Vec3(-dir.z, 0.0, dir.x);
             float width = body.getBbWidth();
@@ -62,7 +62,7 @@ public final class WaterSpray {
 
    public static void beat(Level level, FaunaBase body, Vec3 at, float closeness) {
       if (!(closeness <= 0.0F)) {
-         RandomSource random = level.random;
+         RandomSource random = level.getRandom();
          float width = body.getBbWidth();
          int count = Math.min(36, Math.round((6.0F + width * 4.0F) * closeness * 1.4F));
          double radius = Math.max(0.6, width * 0.4);
@@ -81,7 +81,7 @@ public final class WaterSpray {
    }
 
    public static void crest(Level level, double x, double y, double z, float rise) {
-      RandomSource random = level.random;
+      RandomSource random = level.getRandom();
       double up = 0.08 + Math.min(0.5F, rise) * 0.8;
       level.addParticle((ParticleOptions)FaunaParticles.WATER_SPRAY.get(), x, y, z, (random.nextDouble() - 0.5) * 0.08, up, (random.nextDouble() - 0.5) * 0.08);
    }

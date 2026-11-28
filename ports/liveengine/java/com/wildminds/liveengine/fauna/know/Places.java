@@ -174,9 +174,9 @@ public final class Places implements Faculty {
 
       for (Places.Mark mark : this.marks) {
          CompoundTag entry = new CompoundTag();
-         entry.putDouble("X", mark.at.x);
+         entry.putDouble("X", mark.at.x());
          entry.putDouble("Y", mark.at.y);
-         entry.putDouble("Z", mark.at.z);
+         entry.putDouble("Z", mark.at.z());
          entry.putFloat("S", mark.severity);
          entry.putLong("T", mark.tick);
          list.add(entry);

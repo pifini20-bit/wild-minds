@@ -181,7 +181,7 @@ public final class AttitudePass implements RigPass {
 
    private static void cross(Footing foot, int id, double x, double y, double z, float size, float r, float g, float b) {
       Vec3 at = foot.toWorld(new Vec3(x, y, z));
-      LegReachDebugRenderer.cross(id, at.x, at.y, at.z, size, r, g, b);
+      LegReachDebugRenderer.cross(id, at.x(), at.y, at.z(), size, r, g, b);
    }
 
    private static void line(Footing foot, int id, double x0, double y0, double z0, double x1, double y1, double z1, float r, float g, float b) {

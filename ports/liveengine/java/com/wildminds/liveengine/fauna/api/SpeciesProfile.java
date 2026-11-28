@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import org.slf4j.Logger;
 import com.wildminds.liveengine.fauna.move.MoveTuning;
 import com.wildminds.liveengine.platform.Logs;
@@ -318,7 +318,7 @@ public record SpeciesProfile(
       }
    }
 
-   public record Movement(Map<MoveMode, Float> cost, Map<BlockPathTypes, Float> hazards, Map<String, Float> styles, boolean canSprint) {
+   public record Movement(Map<MoveMode, Float> cost, Map<PathType, Float> hazards, Map<String, Float> styles, boolean canSprint) {
       public static final SpeciesProfile.Movement DEFAULT = new SpeciesProfile.Movement(
          new EnumMap<>(Map.of(MoveMode.GROUND, 1.0F, MoveMode.AIR, Float.POSITIVE_INFINITY, MoveMode.WATER, 4.0F, MoveMode.CLIMB, Float.POSITIVE_INFINITY)),
          Map.of(),
@@ -372,16 +372,16 @@ public record SpeciesProfile(
          }
       }
 
-      private static Map<BlockPathTypes, Float> parseHazards(JsonObject o) {
+      private static Map<PathType, Float> parseHazards(JsonObject o) {
          if (!o.has("hazards")) {
             return Map.of();
          } else {
             JsonObject h = GsonHelper.getAsJsonObject(o, "hazards");
-            EnumMap<BlockPathTypes, Float> out = new EnumMap<>(BlockPathTypes.class);
+            EnumMap<PathType, Float> out = new EnumMap<>(PathType.class);
 
             for (String key : h.keySet()) {
                if (!key.startsWith("__")) {
-                  for (BlockPathTypes type : BlockPathTypes.values()) {
+                  for (PathType type : PathType.values()) {
                      if (type.name().equals(key)) {
                         out.put(type, MoveTuning.hazardMalus(h.get(key).getAsFloat()));
                         break;

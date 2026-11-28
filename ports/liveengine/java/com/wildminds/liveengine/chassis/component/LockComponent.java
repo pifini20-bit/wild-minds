@@ -52,7 +52,7 @@ public class LockComponent implements IFaunaComponent {
       LockComponent lock = body.componentRegistry.get(LockComponent.class);
       if (lock == null) {
          return null;
-      } else if (body.level().isClientSide() && !body.isControlledByLocalInstance()) {
+      } else if (body.level().isClientSide() && !body.liveengine$controlledHere()) {
          Vector3f seen = body.getData(FaunaBase.DATA_RIDER_VIEW);
          return seen.z() > 0.5F ? new float[]{seen.x(), seen.y()} : null;
       } else {

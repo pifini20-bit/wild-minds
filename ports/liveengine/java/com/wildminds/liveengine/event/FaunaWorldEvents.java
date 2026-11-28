@@ -118,10 +118,10 @@ public final class FaunaWorldEvents {
             Vec3 at = Vec3.atCenterOf(hit.getBlockPos());
 
             for (Mob mob : serverLevel.getEntitiesOfClass(
-               Mob.class, new AABB(at.x - 7.0, at.y - 7.0, at.z - 7.0, at.x + 7.0, at.y + 7.0, at.z + 7.0)
+               Mob.class, new AABB(at.x() - 7.0, at.y - 7.0, at.z() - 7.0, at.x() + 7.0, at.y + 7.0, at.z() + 7.0)
             )) {
                if (mob.getLeashHolder() == player) {
-                  mob.getPersistentData().putUUID("liberanimalium:provided_by", id);
+                  mob.getPersistentData().store("liberanimalium:provided_by", net.minecraft.core.UUIDUtil.CODEC, id);
                }
             }
          }

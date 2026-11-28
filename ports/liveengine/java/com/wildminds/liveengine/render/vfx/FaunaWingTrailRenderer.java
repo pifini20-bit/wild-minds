@@ -32,7 +32,7 @@ public class FaunaWingTrailRenderer {
             int index = (head + i) % capacity;
             int offset = index * 4;
             points[i] = new Vector3f(
-               (float)(trail.buffer[offset] - pos.x), (float)(trail.buffer[offset + 1] - pos.y), (float)(trail.buffer[offset + 2] - pos.z)
+               (float)(trail.buffer[offset] - pos.x()), (float)(trail.buffer[offset + 1] - pos.y), (float)(trail.buffer[offset + 2] - pos.z())
             );
          }
 

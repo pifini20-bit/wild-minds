@@ -82,6 +82,6 @@ public class StructureFootprintModule implements RoostModule {
    }
 
    public void load(CompoundTag tag) {
-      this.scanned = tag.getBoolean("Scanned");
+      this.scanned = tag.getBooleanOr("Scanned", false);
    }
 }

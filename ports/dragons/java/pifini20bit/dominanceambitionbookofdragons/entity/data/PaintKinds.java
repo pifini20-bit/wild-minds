@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import com.wildminds.liveengine.platform.Logs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
@@ -42,7 +42,7 @@ public final class PaintKinds extends SimpleJsonResourceReloadListener {
    }
 
    @Nullable
-   public static PaintKinds.Kind get(ResourceLocation id) {
+   public static PaintKinds.Kind get(Identifier id) {
       for (PaintKinds.Kind kind : kinds) {
          if (kind.id().equals(id)) {
             return kind;
@@ -52,10 +52,10 @@ public final class PaintKinds extends SimpleJsonResourceReloadListener {
       return null;
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
       List<PaintKinds.Kind> loaded = new ArrayList<>();
 
-      for (Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
+      for (Entry<Identifier, JsonElement> file : files.entrySet()) {
          try {
             loaded.add(read(file.getKey(), GsonHelper.convertToJsonObject(file.getValue(), "paint")));
          } catch (RuntimeException var8) {
@@ -67,19 +67,19 @@ public final class PaintKinds extends SimpleJsonResourceReloadListener {
       kinds = List.copyOf(loaded);
    }
 
-   private static PaintKinds.Kind read(ResourceLocation id, JsonObject json) {
+   private static PaintKinds.Kind read(Identifier id, JsonObject json) {
       String items = GsonHelper.getAsString(json, "items");
       TagKey<Item> tag = null;
       Item item = null;
       if (items.startsWith("#")) {
-         ResourceLocation tagId = ResourceLocation.tryParse(items.substring(1));
+         Identifier tagId = Identifier.tryParse(items.substring(1));
          if (tagId == null) {
             throw new IllegalArgumentException("items is not a tag: " + items);
          }
 
          tag = TagKey.create(Registries.ITEM, tagId);
       } else {
-         ResourceLocation itemId = ResourceLocation.tryParse(items);
+         Identifier itemId = Identifier.tryParse(items);
          if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
             throw new IllegalArgumentException("items names no item: " + items);
          }
@@ -111,7 +111,7 @@ public final class PaintKinds extends SimpleJsonResourceReloadListener {
    }
 
    public record Kind(
-      ResourceLocation id,
+      Identifier id,
       @Nullable TagKey<Item> tag,
       @Nullable Item item,
       int lastsTicks,

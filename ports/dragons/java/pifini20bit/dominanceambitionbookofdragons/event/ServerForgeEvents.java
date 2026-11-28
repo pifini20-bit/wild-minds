@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -46,10 +46,10 @@ public class ServerForgeEvents {
                   processedLightning.clear();
                }
 
-               if (serverLevel.random.nextDouble() < 0.0025) {
+               if (serverLevel.getRandom().nextDouble() < 0.0025) {
                   SkrillEntity skrill = (SkrillEntity)((EntityType)ModEntities.SKRILL.get()).create(serverLevel);
                   if (skrill != null) {
-                     skrill.moveTo(lightning.getX(), lightning.getY(), lightning.getZ(), serverLevel.random.nextFloat() * 360.0F, 0.0F);
+                     skrill.moveTo(lightning.getX(), lightning.getY(), lightning.getZ(), serverLevel.getRandom().nextFloat() * 360.0F, 0.0F);
                      Entities.finalizeSpawn(skrill, serverLevel, serverLevel.getCurrentDifficultyAt(skrill.blockPosition()), MobSpawnType.EVENT);
                      serverLevel.addFreshEntity(skrill);
                   }

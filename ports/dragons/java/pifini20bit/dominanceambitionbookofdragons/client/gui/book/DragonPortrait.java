@@ -1,7 +1,7 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.book;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -29,13 +29,13 @@ import com.wildminds.liveengine.render.CompiledBodies;
 import com.wildminds.liveengine.render.ModelMesh;
 import com.wildminds.liveengine.render.CompiledBodies.Body;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -67,7 +67,7 @@ public final class DragonPortrait {
       FAILED.clear();
    }
 
-   public static void draw(GuiGraphics graphics, UUID uuid, DragonType type, CompoundTag genetics, int x, int y, int w, int h) {
+   public static void draw(GuiGraphicsExtractor graphics, UUID uuid, DragonType type, CompoundTag genetics, int x, int y, int w, int h) {
       int size = Math.min(w, h);
       int px = x + (w - size) / 2;
       int py = y + (h - size) / 2;
@@ -82,7 +82,7 @@ public final class DragonPortrait {
       }
    }
 
-   private static DragonPortrait.Picture picture(GuiGraphics graphics, UUID uuid, DragonType type, CompoundTag genetics) {
+   private static DragonPortrait.Picture picture(GuiGraphicsExtractor graphics, UUID uuid, DragonType type, CompoundTag genetics) {
       int key = Objects.hash(type, genetics);
       DragonPortrait.Picture known = PICTURES.get(uuid);
       if (known != null && known.key() == key) {
@@ -104,7 +104,7 @@ public final class DragonPortrait {
             return null;
          } else {
             Minecraft mc = Minecraft.getInstance();
-            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "portrait/" + uuid);
+            Identifier texture = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "portrait/" + uuid);
             mc.getTextureManager().release(texture);
             mc.getTextureManager().register(texture, new DynamicTexture(image));
             DragonPortrait.Picture picture = new DragonPortrait.Picture(texture, key);
@@ -149,7 +149,7 @@ public final class DragonPortrait {
                      .scale(scale, -scale, scale)
                      .translate(-(bounds[0] + bounds[3]) / 2.0F, -(bounds[1] + bounds[4]) / 2.0F, -(bounds[2] + bounds[5]) / 2.0F)
                      .mul(turn);
-                  ResourceLocation skin = body.hasGenotype()
+                  Identifier skin = body.hasGenotype()
                      ? GeneticsTextureCache.INSTANCE.getOrCompose(body.getGenotype(), body.speciesId(), null, body.getPaletteDraws())
                      : SpeciesAssets.locate("textures/entity/" + body.speciesId() + "/" + body.speciesId() + "_default.png");
                   return capture(mesh, palette, head, view, skin);
@@ -213,7 +213,7 @@ public final class DragonPortrait {
       return any ? box : null;
    }
 
-   private static NativeImage capture(ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, ResourceLocation skin) {
+   private static NativeImage capture(ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, Identifier skin) {
       Minecraft mc = Minecraft.getInstance();
       boolean clipped = GL11.glIsEnabled(3089);
       int[] clip = new int[4];
@@ -240,7 +240,7 @@ public final class DragonPortrait {
       return var10;
    }
 
-   private static NativeImage captureUnclipped(Minecraft mc, ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, ResourceLocation skin) {
+   private static NativeImage captureUnclipped(Minecraft mc, ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, Identifier skin) {
       TextureTarget target = new TextureTarget(128, 128, true, Minecraft.ON_OSX);
       target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
       target.clear(Minecraft.ON_OSX);
@@ -315,12 +315,12 @@ public final class DragonPortrait {
       }
    }
 
-   private static ResourceLocation speciesPortrait(DragonType type) {
-      return ResourceLocation.fromNamespaceAndPath(
+   private static Identifier speciesPortrait(DragonType type) {
+      return Identifier.fromNamespaceAndPath(
          "dominanceambitionbookofdragons", "textures/gui/book/dragon_portrait_" + type.getSerializedName().replace("_", "") + ".png"
       );
    }
 
-   private record Picture(ResourceLocation texture, int key) {
+   private record Picture(Identifier texture, int key) {
    }
 }

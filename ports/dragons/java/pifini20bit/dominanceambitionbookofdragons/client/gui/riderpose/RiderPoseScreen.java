@@ -17,7 +17,7 @@ import com.wildminds.liveengine.ride.render.RiderBone.Dof;
 import com.wildminds.liveengine.ride.render.RiderQueries.Var;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -402,7 +402,7 @@ public class RiderPoseScreen extends Screen {
       return mx >= 8.0 && mx < 472.0 && my >= 8.0 && my < 258.0;
    }
 
-   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
       g.fill(8, 8, 472, 258, -1342177280);
       boolean clean = this.profile.report().isEmpty();
       g.drawString(
@@ -468,7 +468,7 @@ public class RiderPoseScreen extends Screen {
       super.render(g, mouseX, mouseY, partialTick);
    }
 
-   private void drawReadout(GuiGraphics g, int y) {
+   private void drawReadout(GuiGraphicsExtractor g, int y) {
       int id = playerId();
       if (!RiderAnimator.posed(id)) {
          g.drawString(this.font, "not posed - the rider is drawn in third person only", 14, y, 16746632);

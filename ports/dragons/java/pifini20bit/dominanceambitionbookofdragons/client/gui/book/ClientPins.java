@@ -4,9 +4,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import pifini20bit.dominanceambitionbookofdragons.datagen.data.DragonDiscoveryData;
 import pifini20bit.dominanceambitionbookofdragons.discovery.DiscoveryStore;
@@ -16,7 +16,7 @@ import pifini20bit.dominanceambitionbookofdragons.network.message.PinnedPlacesMe
 
 public final class ClientPins {
    public static final int SIZE = 8;
-   private static final ResourceLocation PIN = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/pin.png");
+   private static final Identifier PIN = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/pin.png");
    private static final float UNPINNED = 0.3F;
    private static final float HOVERED = 0.75F;
 
@@ -52,7 +52,7 @@ public final class ClientPins {
       }
    }
 
-   public static void draw(GuiGraphics graphics, int x, int y, boolean pinned, boolean hovered) {
+   public static void draw(GuiGraphicsExtractor graphics, int x, int y, boolean pinned, boolean hovered) {
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, pinned ? 1.0F : (hovered ? 0.75F : 0.3F));

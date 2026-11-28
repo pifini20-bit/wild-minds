@@ -44,7 +44,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -100,7 +100,7 @@ public abstract class DragonBase extends FaunaBase {
    private static final EntityDataAccessor<Integer> DATA_SHEARING_COOLDOWN_TICKS = SynchedEntityData.defineId(
       DragonBase.class, EntityDataSerializers.INT
    );
-   public static final TagKey<Item> STAPLE = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("dominanceambitionbookofdragons:dragon_food"));
+   public static final TagKey<Item> STAPLE = TagKey.create(Registries.ITEM, Identifier.tryParse("dominanceambitionbookofdragons:dragon_food"));
    private TamingInteractionHandler touchHandler;
    public static final List<Supplier<IFaunaInteractionHandler>> FIRST_HANDLERS = new CopyOnWriteArrayList<>();
    private static final int GROUND_REFUSAL_TICKS = 20;
@@ -518,16 +518,16 @@ public abstract class DragonBase extends FaunaBase {
       }
    }
 
-   public void addAdditionalSaveData(CompoundTag tag) {
-      super.addAdditionalSaveData(tag);
+   public void saveTag(CompoundTag tag) {
+      super.saveTag(tag);
       tag.putFloat("WoundDamage", this.woundDamage);
       tag.putInt("WoundGroundedTicks", this.isGroundedByWound() ? this.woundGroundedTicks : 0);
    }
 
-   public void readAdditionalSaveData(CompoundTag tag) {
-      super.readAdditionalSaveData(tag);
-      this.woundDamage = tag.getFloat("WoundDamage");
-      this.woundGroundedTicks = tag.getInt("WoundGroundedTicks");
+   public void loadTag(CompoundTag tag) {
+      super.loadTag(tag);
+      this.woundDamage = tag.getFloatOr("WoundDamage", 0.0F);
+      this.woundGroundedTicks = tag.getIntOr("WoundGroundedTicks", 0);
       this.entityData.set(DATA_WOUND_GROUNDED, this.woundGroundedTicks > 0);
    }
 
@@ -689,7 +689,7 @@ public abstract class DragonBase extends FaunaBase {
             var3.moved(this.getUUID(), this.blockPosition(), server.dimension());
          }
 
-         var3.painted().moved(this.getUUID(), this.getX(), this.getY(), this.getZ(), server.dimension().location().toString());
+         var3.painted().moved(this.getUUID(), this.getX(), this.getY(), this.getZ(), server.dimension().identifier().toString());
       }
    }
 

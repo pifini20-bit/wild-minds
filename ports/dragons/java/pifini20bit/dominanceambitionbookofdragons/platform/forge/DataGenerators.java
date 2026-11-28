@@ -4,11 +4,11 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import com.wildminds.port.forge.common.data.ExistingFileHelper;
+import com.wildminds.port.forge.data.event.GatherDataEvent;
+import com.wildminds.port.forge.eventbus.api.SubscribeEvent;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber;
+import com.wildminds.port.forge.fml.common.Mod.EventBusSubscriber.Bus;
 
 @EventBusSubscriber(
    modid = "dominanceambitionbookofdragons",

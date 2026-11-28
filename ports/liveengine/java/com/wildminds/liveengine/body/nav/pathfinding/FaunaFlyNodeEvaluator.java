@@ -32,7 +32,7 @@ public class FaunaFlyNodeEvaluator extends FlyNodeEvaluator {
       Vec3 at = this.from();
       int y = Mth.floor(at.y + 0.5);
       int cells = BodyFit.cells(this.mob.getBbWidth());
-      return this.getStartNode(new BlockPos(BodyFit.node(at.x, cells), y, BodyFit.node(at.z, cells)));
+      return this.getStartNode(new BlockPos(BodyFit.node(at.x(), cells), y, BodyFit.node(at.z(), cells)));
    }
 
    public Node nodeAt(int x, int y, int z) {

@@ -80,7 +80,7 @@ public final class FaunaSpawner {
             List<ChunkPos> chunks = new ArrayList<>(chunksNear(level, players));
 
             for (int i = chunks.size() - 1; i > 0; i--) {
-               Collections.swap(chunks, i, level.random.nextInt(i + 1));
+               Collections.swap(chunks, i, level.getRandom().nextInt(i + 1));
             }
 
             for (ChunkPos chunk : chunks) {
@@ -105,8 +105,8 @@ public final class FaunaSpawner {
       int n = 0;
 
       for (Vec3 p : players) {
-         double dx = p.x - at.x;
-         double dz = p.z - at.z;
+         double dx = p.x - at.x();
+         double dz = p.z - at.z();
          if (dx * dx + dz * dz <= r2) {
             n++;
          }
@@ -122,7 +122,7 @@ public final class FaunaSpawner {
    private static void beacons(ServerLevel level, SpawnRule rule, SpawnSettings settings, Census census, List<ServerPlayer> players) {
       SpawnRule.Beacon beacon = rule.beacon();
       SpawnLog log = SpawnLog.of(rule.host());
-      RandomSource random = level.random;
+      RandomSource random = level.getRandom();
       String id = rule.id().toString();
 
       for (Census.Entry caller : census.beacons(rule.typeId(), beacon.everyTicks(), settings.periodTicks())) {
@@ -135,7 +135,7 @@ public final class FaunaSpawner {
             int z = Mth.floor(caller.position().z + Math.sin(angle) * reach);
             if (level.hasChunkAt(new BlockPos(x, 0, z))) {
                int surface = level.getHeight(Types.WORLD_SURFACE, x, z);
-               BlockPos vanilla = new BlockPos(x, Mth.randomBetweenInclusive(random, level.getMinBuildHeight(), surface), z);
+               BlockPos vanilla = new BlockPos(x, Mth.randomBetweenInclusive(random, level.getMinY(), surface), z);
                BlockPos at = rule.placement().point(level, rule, vanilla, surface, new Placement.Column(x, z), random);
                String why = at == null ? noPoint(rule.placement()) : refusal(level, rule, at, census, settings, players);
                String where = "beacon " + Mth.floor(caller.position().x) + " " + Mth.floor(caller.position().z);
@@ -182,7 +182,7 @@ public final class FaunaSpawner {
 
          for (int dx = -8; dx <= 8; dx++) {
             for (int dz = -8; dz <= 8; dz++) {
-               ChunkPos chunk = new ChunkPos(at.x + dx, at.z + dz);
+               ChunkPos chunk = new ChunkPos(at.x() + dx, at.z() + dz);
                double cx = chunk.getMiddleBlockX() + 0.5 - player.getX();
                double cz = chunk.getMiddleBlockZ() + 0.5 - player.getZ();
                if (!(cx * cx + cz * cz >= reach * reach) && level.isNaturalSpawningAllowed(chunk) && level.getWorldBorder().isWithinBounds(chunk)) {
@@ -196,11 +196,11 @@ public final class FaunaSpawner {
    }
 
    private static void tryChunk(ServerLevel level, String host, SpawnSettings settings, Census census, List<ServerPlayer> players, ChunkPos chunk) {
-      RandomSource random = level.random;
+      RandomSource random = level.getRandom();
       int x = chunk.getMinBlockX() + random.nextInt(16);
       int z = chunk.getMinBlockZ() + random.nextInt(16);
       int surface = level.getHeight(Types.WORLD_SURFACE, x, z);
-      BlockPos vanilla = new BlockPos(x, Mth.randomBetweenInclusive(random, level.getMinBuildHeight(), surface), z);
+      BlockPos vanilla = new BlockPos(x, Mth.randomBetweenInclusive(random, level.getMinY(), surface), z);
       SpawnLog log = SpawnLog.of(host);
       List<FaunaSpawner.Candidate> passing = new ArrayList<>();
       List<SpawnRule> rules = SpawnRules.of(host);
@@ -267,7 +267,7 @@ public final class FaunaSpawner {
          }
       }
 
-      return new SpawnContext(level, at, rule, SpawnSpecies.profileOf(rule.type(), level), census, nearest, level.random);
+      return new SpawnContext(level, at, rule, SpawnSpecies.profileOf(rule.type(), level), census, nearest, level.getRandom());
    }
 
    @Nullable
@@ -342,7 +342,7 @@ public final class FaunaSpawner {
       if (best < keep) {
          return "within " + (int)keep + " blocks of a player";
       } else {
-         SpawnContext context = new SpawnContext(level, at, rule, species, census, nearest, level.random);
+         SpawnContext context = new SpawnContext(level, at, rule, species, census, nearest, level.getRandom());
 
          for (SpawnCondition condition : rule.conditions()) {
             if (WHERE.contains(condition.name()) && !condition.test(context)) {
@@ -365,7 +365,7 @@ public final class FaunaSpawner {
                if (exposed != null) {
                   return exposed;
                } else {
-                  String placed = rule.placement().refusal(level, rule.type(), at, level.random);
+                  String placed = rule.placement().refusal(level, rule.type(), at, level.getRandom());
                   if (placed != null) {
                      return placed;
                   } else if (rule.placement() == Placement.AIR && species != null && !SpawnSpecies.flies(species)) {
@@ -456,7 +456,7 @@ public final class FaunaSpawner {
    }
 
    public static int spawnGroup(ServerLevel level, SpawnRule rule, BlockPos at, Census census, boolean capped) {
-      RandomSource random = level.random;
+      RandomSource random = level.getRandom();
       SpeciesProfile species = SpawnSpecies.profileOf(rule.type(), level);
       int max = species != null && !SpawnSpecies.livesInGroups(species) ? 1 : rule.groupMax();
       int min = Math.min(rule.groupMin(), max);
@@ -503,7 +503,7 @@ public final class FaunaSpawner {
    private static boolean spawnOne(ServerLevel level, SpawnRule rule, BlockPos at, Census census) {
       Entity made = rule.type().create(level);
       if (made instanceof Mob mob) {
-         mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+         mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
          if (mob instanceof FaunaBase creature) {
             creature.presetSpawnGenetics(rule.genetics());
             if (rule.variant() != null) {
@@ -572,17 +572,17 @@ public final class FaunaSpawner {
 
       ServerPlayer nearestHere = level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), -1.0, false) instanceof ServerPlayer p ? p : null;
       SpawnRule resolved = rule.resolve(
-         rule.held(new SpawnContext(level, at, rule, SpawnSpecies.profileOf(rule.type(), level), census, nearestHere, level.random))
+         rule.held(new SpawnContext(level, at, rule, SpawnSpecies.profileOf(rule.type(), level), census, nearestHere, level.getRandom()))
       );
       String capped = capRefusal(resolved, Vec3.atBottomCenterOf(at), census, settings, players, level.getSeed(), level.getGameTime());
       out.add("caps: " + (capped == null ? "room" : capped));
-      String placed = rule.placement().refusal(level, rule.type(), at, level.random);
+      String placed = rule.placement().refusal(level, rule.type(), at, level.getRandom());
       out.add("placement " + rule.placement().name().toLowerCase(Locale.ROOT) + ": " + (placed == null ? "ok" : placed));
       out.add("home guard " + (int)settings.guard().homeRadius() + ": " + (nearHome(level, Vec3.atBottomCenterOf(at), settings.guard()) ? "FAIL" : "clear"));
       out.add("lived guard " + settings.guard().livedTicks() + ": " + (livedIn(level, Vec3.atBottomCenterOf(at), settings.guard()) ? "FAIL" : "clear"));
       SpeciesProfile species = SpawnSpecies.profileOf(rule.type(), level);
       ServerPlayer nearest = level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), -1.0, false) instanceof ServerPlayer px ? px : null;
-      SpawnContext context = new SpawnContext(level, at, rule, species, census, nearest, level.random);
+      SpawnContext context = new SpawnContext(level, at, rule, species, census, nearest, level.getRandom());
 
       for (SpawnCondition condition : rule.conditions()) {
          out.add(condition.name() + ": " + (condition.test(context) ? "pass" : "FAIL"));

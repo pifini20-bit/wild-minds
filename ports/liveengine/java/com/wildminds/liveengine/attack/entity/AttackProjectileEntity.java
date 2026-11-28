@@ -53,7 +53,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       AttackProjectileEntity.class, EntityDataSerializers.INT
    );
    private static final EntityDataAccessor<Float> DATA_SLIDE_ALPHA = SynchedEntityData.defineId(AttackProjectileEntity.class, EntityDataSerializers.FLOAT);
-   private static final EntityDataAccessor<Vector3f> DATA_LAUNCH_OFFSET = SynchedEntityData.defineId(
+   private static final EntityDataAccessor<org.joml.Vector3fc> DATA_LAUNCH_OFFSET = SynchedEntityData.defineId(
       AttackProjectileEntity.class, EntityDataSerializers.VECTOR3
    );
    private static final EntityDataAccessor<Integer> DATA_DELAY = SynchedEntityData.defineId(AttackProjectileEntity.class, EntityDataSerializers.INT);
@@ -81,13 +81,13 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       this.entityData.set(DATA_EMITTER_INDEX, emitterIndex);
    }
 
-   protected void defineSynchedData() {
-      this.entityData.define(DATA_ATTACK_ID, "");
-      this.entityData.define(DATA_CHARGE_SCALE, 1.0F);
-      this.entityData.define(DATA_EMITTER_INDEX, 0);
-      this.entityData.define(DATA_SLIDE_ALPHA, 1.0F);
-      this.entityData.define(DATA_LAUNCH_OFFSET, new Vector3f());
-      this.entityData.define(DATA_DELAY, 0);
+   protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+      builder.define(DATA_ATTACK_ID, "");
+      builder.define(DATA_CHARGE_SCALE, 1.0F);
+      builder.define(DATA_EMITTER_INDEX, 0);
+      builder.define(DATA_SLIDE_ALPHA, 1.0F);
+      builder.define(DATA_LAUNCH_OFFSET, new Vector3f());
+      builder.define(DATA_DELAY, 0);
    }
 
    public void markLaunch() {
@@ -471,8 +471,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       return false;
    }
 
-   public void addAdditionalSaveData(CompoundTag tag) {
-      super.addAdditionalSaveData(tag);
+   public void saveTag(CompoundTag tag) {
       tag.putString("AttackId", (String)this.entityData.get(DATA_ATTACK_ID));
       tag.putFloat("ChargeScale", (Float)this.entityData.get(DATA_CHARGE_SCALE));
       tag.putInt("EmitterIndex", (Integer)this.entityData.get(DATA_EMITTER_INDEX));
@@ -483,8 +482,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       tag.putFloat("SlideAlpha", (Float)this.entityData.get(DATA_SLIDE_ALPHA));
    }
 
-   public void readAdditionalSaveData(CompoundTag tag) {
-      super.readAdditionalSaveData(tag);
+   public void loadTag(CompoundTag tag) {
       this.entityData.set(DATA_ATTACK_ID, tag.getStringOr("AttackId", ""));
       this.cachedAttackId = null;
       this.entityData.set(DATA_CHARGE_SCALE, tag.getFloatOr("ChargeScale", 0.0F));
@@ -494,5 +492,19 @@ public class AttackProjectileEntity extends ThrowableProjectile {
       this.slideBouncesRemaining = tag.contains("SlideBouncesRemaining") ? tag.getIntOr("SlideBouncesRemaining", 0) : -1;
       this.slideTick = tag.getIntOr("SlideTick", 0);
       this.entityData.set(DATA_SLIDE_ALPHA, tag.contains("SlideAlpha") ? tag.getFloatOr("SlideAlpha", 0.0F) : 1.0F);
+   }
+
+   @Override
+   protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+      super.addAdditionalSaveData(output);
+      CompoundTag tag = new CompoundTag();
+      this.saveTag(tag);
+      output.store("LiveEngine", CompoundTag.CODEC, tag);
+   }
+
+   @Override
+   protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+      super.readAdditionalSaveData(input);
+      this.loadTag(input.read("LiveEngine", CompoundTag.CODEC).orElseGet(CompoundTag::new));
    }
 }

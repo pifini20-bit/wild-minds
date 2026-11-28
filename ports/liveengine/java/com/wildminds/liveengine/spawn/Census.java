@@ -125,8 +125,8 @@ public final class Census {
    }
 
    private static double flat(Census.Entry e, Vec3 at) {
-      double dx = e.position().x - at.x;
-      double dz = e.position().z - at.z;
+      double dx = e.position().x - at.x();
+      double dz = e.position().z - at.z();
       return dx * dx + dz * dz;
    }
 

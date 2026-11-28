@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookCompass;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
@@ -36,7 +36,7 @@ public class PaintedListSpread extends EditableBookSpread {
    private static final int SPLAT_LEFT = 2;
    private static final int HEAD = 16;
    private static final int STRIP_GROW = 2;
-   private static final ResourceLocation SPLAT_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier SPLAT_TEXTURE = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/paint_splat.png"
    );
    private static final float FRESH = 0.6F;
@@ -84,7 +84,7 @@ public class PaintedListSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       ClientPaintedDragons.ask();
       if (this.spreadIndex == 0) {
          this.drawTitle(graphics, font, false, Component.translatable("book.dominanceambitionbookofdragons.chapter.painted"), true, leftX, topY);
@@ -125,7 +125,7 @@ public class PaintedListSpread extends EditableBookSpread {
    }
 
    private void page(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       Font font,
       String list,
       List<PaintedDragonsMessage.Row> rows,
@@ -179,7 +179,7 @@ public class PaintedListSpread extends EditableBookSpread {
       return new int[]{this.sx(list, leftX), this.sy(list, topY) + index * h, this.ew(list, 156), h};
    }
 
-   private static void splat(GuiGraphics graphics, PaintedDragonsMessage.Row row, int x, int y) {
+   private static void splat(GuiGraphicsExtractor graphics, PaintedDragonsMessage.Row row, int x, int y) {
       int rgb = row.rgb();
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
@@ -212,7 +212,7 @@ public class PaintedListSpread extends EditableBookSpread {
          return body.getPosition(partialTick);
       } else {
          Minecraft mc = Minecraft.getInstance();
-         return mc.player != null && row.dimension().equals(mc.player.level().dimension().location().toString())
+         return mc.player != null && row.dimension().equals(mc.player.level().dimension().identifier().toString())
             ? new Vec3(row.x(), row.y(), row.z())
             : null;
       }
@@ -287,7 +287,7 @@ public class PaintedListSpread extends EditableBookSpread {
       }
    }
 
-   private void renderRemove(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+   private void renderRemove(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
       Component remove = BookText.of(Component.translatable("book.dominanceambitionbookofdragons.painted.remove.yes"));
       Component keep = BookText.of(Component.translatable("book.dominanceambitionbookofdragons.painted.remove.no"));
       int[] panel = BookRenderHelper.drawHint(
@@ -313,7 +313,7 @@ public class PaintedListSpread extends EditableBookSpread {
       }
    }
 
-   private static void answer(GuiGraphics graphics, Font font, Component text, int[] box, int colour, int mouseX, int mouseY) {
+   private static void answer(GuiGraphicsExtractor graphics, Font font, Component text, int[] box, int colour, int mouseX, int mouseY) {
       if (BookRenderHelper.isMouseOver(mouseX, mouseY, box[0], box[1], box[2], box[3])) {
          graphics.fill(box[0], box[1], box[0] + box[2], box[1] + box[3], 822083583);
       }

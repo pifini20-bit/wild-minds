@@ -29,14 +29,14 @@ public class ScaleDecorationModule implements RoostModule {
          Block scales = scalesOf(dragon.getDragonType());
          if (scales != null) {
             BlockPos origin = roost.getBlockPos();
-            int clusters = Math.min(2 + level.random.nextInt(5), 6 - piles(level, origin));
+            int clusters = Math.min(2 + level.getRandom().nextInt(5), 6 - piles(level, origin));
 
             for (int i = 0; i < clusters; i++) {
-               BlockPos target = origin.offset(level.random.nextInt(31) - 15, 0, level.random.nextInt(31) - 15);
+               BlockPos target = origin.offset(level.getRandom().nextInt(31) - 15, 0, level.getRandom().nextInt(31) - 15);
                BlockPos floor = floorNear(level, target, origin.getY());
                if (floor != null) {
-                  BlockState state = (BlockState)((BlockState)scales.defaultBlockState().setValue(PlaceableDragonScaleBlock.AMOUNT, 1 + level.random.nextInt(4)))
-                     .setValue(PlaceableDragonScaleBlock.FACING, Plane.HORIZONTAL.getRandomDirection(level.random));
+                  BlockState state = (BlockState)((BlockState)scales.defaultBlockState().setValue(PlaceableDragonScaleBlock.AMOUNT, 1 + level.getRandom().nextInt(4)))
+                     .setValue(PlaceableDragonScaleBlock.FACING, Plane.HORIZONTAL.getRandomDirection(level.getRandom()));
                   level.setBlock(floor, state, 3);
                }
             }

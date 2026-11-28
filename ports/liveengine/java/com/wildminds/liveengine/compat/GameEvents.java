@@ -2,7 +2,7 @@ package com.wildminds.liveengine.compat;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.gameevent.GameEvent;
-import com.wildminds.liveengine.compat.v20.GameEventsImpl;
+import com.wildminds.liveengine.compat.v26.GameEventsImpl;
 import com.wildminds.liveengine.platform.registry.RegEntry;
 
 public final class GameEvents {

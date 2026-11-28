@@ -103,13 +103,13 @@ public final class RoostLedger {
       ListTag list = new ListTag();
       this.occupants.forEach((id, seen) -> {
          CompoundTag entry = new CompoundTag();
-         entry.putUUID("Id", id);
+         entry.store("Id", net.minecraft.core.UUIDUtil.CODEC, id);
          entry.putLong("Seen", seen);
          list.add(entry);
       });
       tag.put("Occupants", list);
       if (this.placedBy != null) {
-         tag.putUUID("PlacedBy", this.placedBy);
+         tag.store("PlacedBy", net.minecraft.core.UUIDUtil.CODEC, this.placedBy);
       }
 
       if (this.footprintMin != null && this.footprintMax != null) {
@@ -118,7 +118,7 @@ public final class RoostLedger {
       }
 
       if (this.conqueror != null) {
-         tag.putUUID("Conqueror", this.conqueror);
+         tag.store("Conqueror", net.minecraft.core.UUIDUtil.CODEC, this.conqueror);
          tag.putLong("ConqueredAt", this.conqueredAt);
       }
    }
@@ -128,12 +128,12 @@ public final class RoostLedger {
 
       for (Tag t : tag.getListOrEmpty("Occupants")) {
          CompoundTag entry = (CompoundTag)t;
-         if (entry.hasUUID("Id")) {
-            this.occupants.put(entry.getUUID("Id"), entry.getLongOr("Seen", 0L));
+         if (entry.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+            this.occupants.put(entry.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null), entry.getLongOr("Seen", 0L));
          }
       }
 
-      this.placedBy = tag.hasUUID("PlacedBy") ? tag.getUUID("PlacedBy") : null;
+      this.placedBy = tag.read("PlacedBy", net.minecraft.core.UUIDUtil.CODEC).isPresent() ? tag.read("PlacedBy", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
       if (tag.contains("FootprintMin") && tag.contains("FootprintMax")) {
          this.footprintMin = BlockPos.of(tag.getLongOr("FootprintMin", 0L));
          this.footprintMax = BlockPos.of(tag.getLongOr("FootprintMax", 0L));
@@ -142,7 +142,7 @@ public final class RoostLedger {
          this.footprintMax = null;
       }
 
-      this.conqueror = tag.hasUUID("Conqueror") ? tag.getUUID("Conqueror") : null;
+      this.conqueror = tag.read("Conqueror", net.minecraft.core.UUIDUtil.CODEC).isPresent() ? tag.read("Conqueror", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
       this.conqueredAt = tag.getLongOr("ConqueredAt", 0L);
    }
 }

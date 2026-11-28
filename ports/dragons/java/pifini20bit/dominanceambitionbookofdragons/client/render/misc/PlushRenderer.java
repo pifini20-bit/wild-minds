@@ -15,9 +15,9 @@ import com.wildminds.liveengine.anim.rig.RigSpec;
 import com.wildminds.liveengine.platform.Logs;
 import com.wildminds.liveengine.render.RenderContext;
 import com.wildminds.liveengine.render.RiggedRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
@@ -40,7 +40,7 @@ public class PlushRenderer extends RiggedRenderer<PlushEntity> {
       return this.kind.modelKey();
    }
 
-   public ResourceLocation getTextureLocation(PlushEntity plush) {
+   public Identifier getTextureLocation(PlushEntity plush) {
       return PlushTints.texture(this.kind, plush.color());
    }
 
@@ -68,7 +68,7 @@ public class PlushRenderer extends RiggedRenderer<PlushEntity> {
       stack.scale(wide, tall, wide);
    }
 
-   private static RigSpec readRig(ResourceManager resources, ResourceLocation file) {
+   private static RigSpec readRig(ResourceManager resources, Identifier file) {
       Optional<Resource> found = resources.getResource(file);
       if (found.isEmpty()) {
          return RigSpec.EMPTY;

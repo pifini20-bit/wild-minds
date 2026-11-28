@@ -47,7 +47,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.AgeableMob.AgeableMobGroupData;
@@ -261,8 +260,7 @@ import com.wildminds.liveengine.variant.CreatureVariants;
 
 public abstract class FaunaBase
    extends TamableAnimal
-   implements Saddleable,
-   PlayerRideableJumping,
+   implements    PlayerRideableJumping,
    AnimalHandle,
    Decks.Standing,
    Gullet,
@@ -387,7 +385,7 @@ public abstract class FaunaBase
    private static final EntityDataAccessor<Boolean> DATA_IS_DIVE_BREAKING = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> DATA_IS_SPRINTING = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> DATA_IS_ROARING = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.BOOLEAN);
-   private static final EntityDataAccessor<CompoundTag> DATA_GENOTYPE = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.COMPOUND_TAG);
+   private static final EntityDataAccessor<CompoundTag> DATA_GENOTYPE = SynchedEntityData.defineId(FaunaBase.class, com.wildminds.liveengine.compat.DataSerializers.COMPOUND_TAG);
    private static final EntityDataAccessor<ItemStack> DATA_CARRIED_ITEM = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.ITEM_STACK);
    private static final EntityDataAccessor<Float> DATA_HEAD_YAW = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.FLOAT);
    private static final EntityDataAccessor<Float> DATA_HEAD_PITCH = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.FLOAT);
@@ -417,11 +415,11 @@ public abstract class FaunaBase
    public static final EntityDataAccessor<Float> DATA_DODGE_ROLL = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.FLOAT);
    public static final EntityDataAccessor<Byte> DATA_GRIP_STATE = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.BYTE);
    public static final EntityDataAccessor<Integer> DATA_GRIP_HELD = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.INT);
-   public static final EntityDataAccessor<Vector3f> DATA_RIDER_MOTION = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.VECTOR3);
-   public static final EntityDataAccessor<Vector3f> DATA_RIDER_VIEW = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.VECTOR3);
-   public static final EntityDataAccessor<Vector3f> DATA_GRIP_PULL = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.VECTOR3);
+   public static final EntityDataAccessor<org.joml.Vector3fc> DATA_RIDER_MOTION = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.VECTOR3);
+   public static final EntityDataAccessor<org.joml.Vector3fc> DATA_RIDER_VIEW = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.VECTOR3);
+   public static final EntityDataAccessor<org.joml.Vector3fc> DATA_GRIP_PULL = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.VECTOR3);
    public static final EntityDataAccessor<Float> DATA_GRIP_LOAD = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.FLOAT);
-   public static final EntityDataAccessor<CompoundTag> DATA_STUCK_ARROWS = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.COMPOUND_TAG);
+   public static final EntityDataAccessor<CompoundTag> DATA_STUCK_ARROWS = SynchedEntityData.defineId(FaunaBase.class, com.wildminds.liveengine.compat.DataSerializers.COMPOUND_TAG);
    public static final EntityDataAccessor<Float> DATA_THROTTLE_LEVEL = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.FLOAT);
    static final EntityDataAccessor<Boolean> DATA_IS_ACCELERATING = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.BOOLEAN);
    static final EntityDataAccessor<Boolean> DATA_IS_DECELERATING = SynchedEntityData.defineId(FaunaBase.class, EntityDataSerializers.BOOLEAN);
@@ -608,7 +606,7 @@ public abstract class FaunaBase
       this.reservePartIds();
       this.registerSpeciesComponents(this.componentRegistry);
       this.faunaMind = new FaunaMind(this);
-      this.setMaxUpStep(1.0F);
+      this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.0);
 
       for (IFaunaInteractionHandler handler : this.buildInteractionHandlers()) {
          if (handler == null) {
@@ -628,7 +626,7 @@ public abstract class FaunaBase
    }
 
    public Provider<?> brainProvider() {
-      return Brain.provider(List.of(), List.of());
+      return Brain.provider(List.of());
    }
 
    private void forgetAbsentPlayers() {
@@ -657,7 +655,7 @@ public abstract class FaunaBase
          this.entityData.set(DATA_ORDER_HELD, this.faunaMind.commandHolds());
       }
 
-      super.customServerAiStep();
+      super.customServerAiStep((ServerLevel)this.level());
    }
 
    @Override
@@ -673,7 +671,14 @@ public abstract class FaunaBase
    @org.jetbrains.annotations.Nullable
    @Override
    public UUID ownerId() {
-      return this.getOwnerUUID();
+      return this.ownerUuid();
+   }
+
+   /** The owner's id (1.20.1's getOwnerUUID; 26.2 keeps an entity reference). */
+   @javax.annotation.Nullable
+   public UUID ownerUuid() {
+      net.minecraft.world.entity.EntityReference<LivingEntity> owner = this.getOwnerReference();
+      return owner == null ? null : owner.getUUID();
    }
 
    @Override
@@ -718,7 +723,7 @@ public abstract class FaunaBase
    @org.jetbrains.annotations.Nullable
    @Override
    public Vec3 ownerPosition() {
-      UUID owner = this.getOwnerUUID();
+      UUID owner = this.ownerUuid();
       if (owner != null && super.level() instanceof ServerLevel server) {
          Entity entity = server.getEntity(owner);
          return entity == null ? null : entity.position();
@@ -735,7 +740,7 @@ public abstract class FaunaBase
 
    @Override
    public boolean ownerCrouching() {
-      UUID owner = this.getOwnerUUID();
+      UUID owner = this.ownerUuid();
       if (owner != null && super.level() instanceof ServerLevel server) {
          Entity entity = server.getEntity(owner);
          return entity != null && entity.isShiftKeyDown();
@@ -942,7 +947,7 @@ public abstract class FaunaBase
 
    @Override
    public long dayTime() {
-      return this.level().getDayTime();
+      return this.level().getOverworldClockTime();
    }
 
    private WorldSense worldSense() {
@@ -1079,13 +1084,13 @@ public abstract class FaunaBase
       }
    }
 
-   public void absMoveTo(double x, double y, double z, float yRot, float xRot) {
+   public void absSnapTo(double x, double y, double z, float yRot, float xRot) {
       if (this.ridePlace != null) {
          Vec3 back = this.heldAt != null ? this.heldAt : this.position();
          this.heldAt = null;
-         super.absMoveTo(back.x, back.y, back.z, yRot, xRot);
+         super.absSnapTo(back.x, back.y, back.z, yRot, xRot);
       } else {
-         super.absMoveTo(x, y, z, yRot, xRot);
+         super.absSnapTo(x, y, z, yRot, xRot);
       }
    }
 
@@ -1094,12 +1099,12 @@ public abstract class FaunaBase
       super.travel(travelVector);
    }
 
-   public boolean isControlledByLocalInstance() {
-      return !this.travelTail && super.isControlledByLocalInstance();
+   public boolean liveengine$controlledHere() {
+      return !this.travelTail && super.isLocalInstanceAuthoritative();
    }
 
    private boolean drivesOnSubLevels() {
-      return SubLevels.present() && !this.isPassenger() && this.isControlledByLocalInstance();
+      return SubLevels.present() && !this.isPassenger() && this.liveengine$controlledHere();
    }
 
    private void finishOnSubLevels() {
@@ -1162,7 +1167,7 @@ public abstract class FaunaBase
    private void handOverOnSubLevel() {
       boolean ridden = this.getControllingPassenger() instanceof Player;
       if (this.level().isClientSide()) {
-         if (this.subLevelPlace == null || this.isControlledByLocalInstance()) {
+         if (this.subLevelPlace == null || this.liveengine$controlledHere()) {
             return;
          }
 
@@ -1276,7 +1281,7 @@ public abstract class FaunaBase
                return false;
             } else if (this.mustLeavePerch(player)) {
                return false;
-            } else if (!this.startRiding(player, true)) {
+            } else if (!this.startRiding(player, true, true)) {
                return false;
             } else {
                tellOwnerItsPassengers(player);
@@ -1295,8 +1300,8 @@ public abstract class FaunaBase
       return this.getVehicle() instanceof Player;
    }
 
-   public boolean startRiding(Entity vehicle, boolean force) {
-      return Vehicles.mayBoard(this, vehicle, this.boardingCooldown) && super.startRiding(vehicle, force);
+   public boolean startRiding(Entity vehicle, boolean force, boolean sendEvent) {
+      return Vehicles.mayBoard(this, vehicle, this.boardingCooldown) && super.startRiding(vehicle, force, sendEvent);
    }
 
    @Override
@@ -1350,11 +1355,11 @@ public abstract class FaunaBase
 
    public void releaseToWild() {
       if (!this.level().isClientSide()) {
-         UUID was = this.getOwnerUUID();
+         UUID was = this.ownerUuid();
          if (was != null) {
             this.letGoOfOwner();
             this.componentRegistry.get(CommandComponent.class).setCommandForced(Stance.FREE, Stance.FREE.defaultModifier());
-            this.setOwnerUUID(null);
+            this.setOwnerReference(null);
             this.setTame(false);
             FaunaMind mind = this.faunaMind();
             if (mind != null) {
@@ -1368,10 +1373,10 @@ public abstract class FaunaBase
 
    public void transferTo(Player newOwner) {
       if (!this.level().isClientSide()) {
-         UUID was = this.getOwnerUUID();
+         UUID was = this.ownerUuid();
          if (was != null && !was.equals(newOwner.getUUID())) {
             this.letGoOfOwner();
-            this.setOwnerUUID(newOwner.getUUID());
+            this.setOwner(newOwner);
             this.onOwnerChanged(was, newOwner.getUUID());
          }
       }
@@ -1398,7 +1403,7 @@ public abstract class FaunaBase
    }
 
    private void seatOnShoulder(Player owner) {
-      double side = owner.getShoulderEntityLeft().isEmpty() ? 1.0 : -1.0;
+      double side = owner.getShoulderParrotLeft().isEmpty() ? 1.0 : -1.0;
       double lateral = side * (owner.getBbWidth() + this.getBbWidth()) * 0.5;
       float yaw = owner.yBodyRot * (float) (Math.PI / 180.0);
       this.setPos(owner.getX() + Mth.cos(yaw) * lateral, owner.getY() + owner.getBbHeight() * 0.75, owner.getZ() + Mth.sin(yaw) * lateral);
@@ -1408,7 +1413,7 @@ public abstract class FaunaBase
 
    private static void tellOwnerItsPassengers(Player owner) {
       if (owner instanceof ServerPlayer player) {
-         player.level().getChunkSource().broadcastAndSend(player, new ClientboundSetPassengersPacket(owner));
+         player.level().getChunkSource().sendToTrackingPlayersAndSelf(player, new ClientboundSetPassengersPacket(owner));
       }
    }
 
@@ -1434,7 +1439,7 @@ public abstract class FaunaBase
       if (!(this.hopHeight() <= 0.0) && this.onGround() && !(rise > this.hopHeight() + 0.125)) {
          Vec3 velocity = this.getDeltaMovement();
          this.setDeltaMovement(velocity.x, WalkEngine.hopSpeed(rise), velocity.z);
-         this.hasImpulse = true;
+         this.needsSync = true;
          this.hopLaunch = true;
          this.hopAirborne = true;
          this.leaping = false;
@@ -1469,7 +1474,7 @@ public abstract class FaunaBase
                this.yBodyRot = this.getYRot();
             }
 
-            this.hasImpulse = true;
+            this.needsSync = true;
             this.hopLaunch = true;
             this.hopAirborne = true;
             this.leaping = true;
@@ -1832,7 +1837,7 @@ public abstract class FaunaBase
    }
 
    public void predictFaunaPose(PoseFlag flag, boolean on) {
-      if (this.level().isClientSide() && this.isControlledByLocalInstance()) {
+      if (this.level().isClientSide() && this.liveengine$controlledHere()) {
          int bit = 1 << flag.ordinal();
          int packed = (Integer)this.entityData.get(DATA_FAUNA_POSES);
          int updated = on ? packed | bit : packed & ~bit;
@@ -2578,7 +2583,12 @@ public abstract class FaunaBase
    private void reservePartIds() {
       int count = this.getParts().length;
       if (count != 0) {
-         this.setId(ENTITY_COUNTER.getAndAdd(count + 1) + 1);
+         // ids for the body and each part, one after another (parts take the body's id + 1 + their index)
+         int first = this.level().getNextEntityId();
+         for (int i = 0; i < count; i++) {
+            this.level().getNextEntityId();
+         }
+         this.setId(first);
       }
    }
 
@@ -2615,7 +2625,6 @@ public abstract class FaunaBase
    }
 
    public void onAddedToWorld() {
-      super.onAddedToWorld();
 
       for (Holder<Attribute> attribute : Regs.attributes()) {
          if (this.getAttributes().hasAttribute(attribute)) {
@@ -2632,9 +2641,9 @@ public abstract class FaunaBase
       super.onClientRemoval();
    }
 
-   protected void defineSynchedData() {
-      super.defineSynchedData();
-      this.defineData(this.entityData::define);
+   protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      this.defineData(builder::define);
    }
 
    protected void defineData(SyncedDataSink data) {
@@ -2736,14 +2745,13 @@ public abstract class FaunaBase
    public SpawnGroupData finalizeSpawn(
       ServerLevelAccessor pLevel,
       DifficultyInstance pDifficulty,
-      MobSpawnType pReason,
-      @org.jetbrains.annotations.Nullable SpawnGroupData pSpawnData,
-      @org.jetbrains.annotations.Nullable CompoundTag pDataTag
+      net.minecraft.world.entity.EntitySpawnReason pReason,
+      @org.jetbrains.annotations.Nullable SpawnGroupData pSpawnData
    ) {
       this.position();
       this.finalizeHostSpawn();
       this.generateWildGenetics(pLevel);
-      return super.finalizeSpawn(pLevel, pDifficulty, pReason, adultsOnly(pSpawnData), pDataTag);
+      return super.finalizeSpawn(pLevel, pDifficulty, pReason, adultsOnly(pSpawnData));
    }
 
    private static SpawnGroupData adultsOnly(@org.jetbrains.annotations.Nullable SpawnGroupData data) {
@@ -2755,7 +2763,7 @@ public abstract class FaunaBase
       long clock = section.start();
 
       try {
-         if (this.level().isClientSide() && this.isVehicle() && this.isControlledByLocalInstance()) {
+         if (this.level().isClientSide() && this.isVehicle() && this.liveengine$controlledHere()) {
             if (this.subLevelUnder == null) {
                this.subLevelUnder = SubLevels.under(this);
             }
@@ -2828,7 +2836,7 @@ public abstract class FaunaBase
                !roll.dodging() && !roll.rollingOver() ? this.getRollInput() : 0.0F, this.isFlying(), this.onGround(), this.getThrottleLevel()
             );
             int ask = riderInput == null ? 0 : riderInput.takeDodgeAsk();
-            roll.tickDodge(this.level().isClientSide() && this.isControlledByLocalInstance() ? ask : 0);
+            roll.tickDodge(this.level().isClientSide() && this.liveengine$controlledHere() ? ask : 0);
          }
 
          FaunaFlightRotationComponent dfrc = this.componentRegistry.get(FaunaFlightRotationComponent.class);
@@ -2845,7 +2853,7 @@ public abstract class FaunaBase
             throttle.tickGroundedReset();
          }
 
-         if (this.level().isClientSide() && !this.isControlledByLocalInstance()) {
+         if (this.level().isClientSide() && !this.liveengine$controlledHere()) {
             if (dfrc != null && this.inThreeDMedium()) {
                float synced = (Float)this.entityData.get(DATA_SYNCED_ROLL);
                dfrc.stepRoll(roll == null ? synced : roll.watched(synced));
@@ -3077,7 +3085,7 @@ public abstract class FaunaBase
          if (!driven) {
             dfrc.setRolling(false);
          }
-      } else if (this.isControlledByLocalInstance()) {
+      } else if (this.liveengine$controlledHere()) {
          dfrc.setRolling(driven && (this.isAquatic() || RideSettings.isBarrelRollEnabled()));
       } else {
          dfrc.setRolling(false);
@@ -3139,7 +3147,7 @@ public abstract class FaunaBase
       } else if (Grip.held(this)) {
          this.setDeltaMovement(Vec3.ZERO);
       } else {
-         boolean physicsHere = this.level().isClientSide() ? this.steeredByRider() && this.isControlledByLocalInstance() : !this.steeredByRider();
+         boolean physicsHere = this.level().isClientSide() ? this.steeredByRider() && this.liveengine$controlledHere() : !this.steeredByRider();
          if (physicsHere) {
             this.catchFall();
          }
@@ -3155,7 +3163,7 @@ public abstract class FaunaBase
             } else {
                this.driveFromFauna(this.faunaIntent);
             }
-         } else if (this.isVehicle() && this.canBeControlledBy() && this.isControlledByLocalInstance()) {
+         } else if (this.isVehicle() && this.canBeControlledBy() && this.liveengine$controlledHere()) {
             LivingEntity rider = this.getControllingPassenger();
             if (rider == null) {
                this.vanillaTravel(pTravelVector);
@@ -3210,8 +3218,8 @@ public abstract class FaunaBase
                         this.getLocomotionOrchestrator().requestMode(LocomotionMode.WALK, ModeChangeCause.WATER_EXIT);
                      }
 
-                     if (this.hasImpulse) {
-                        this.hasImpulse = false;
+                     if (this.needsSync) {
+                        this.needsSync = false;
                         this.move(MoverType.SELF, this.getDeltaMovement());
                      } else {
                         SteeringIntent ground = this.riderSource.groundIntent(rider);
@@ -3578,7 +3586,7 @@ public abstract class FaunaBase
       if (this.level().isClientSide()) {
          return true;
       } else {
-         return !(rider instanceof Player player) ? true : this.isTame() && player.getUUID().equals(this.getOwnerUUID());
+         return !(rider instanceof Player player) ? true : this.isTame() && player.getUUID().equals(this.ownerUuid());
       }
    }
 
@@ -3611,11 +3619,11 @@ public abstract class FaunaBase
       long gap = this.lastTicked == Long.MIN_VALUE ? 0L : Math.max(0L, now - this.lastTicked - 1L);
       this.lastTicked = now;
       if (this.tickCount % 100 == 0) {
-         Census.note(this.level(), this);
+         Census.note((ServerLevel) this.level(), this);
       }
 
       if (!Services.despawnEventAnswered(this)) {
-         if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
+         if (this.level().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
          } else if (!this.isPersistenceRequired() && !this.requiresCustomPersistence()) {
             Player nearest = this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, (Predicate)null);
@@ -3672,7 +3680,7 @@ public abstract class FaunaBase
       GroundPathNavigation nav = new GroundPathNavigation(this, pLevel);
       nav.setCanOpenDoors(true);
       nav.setCanFloat(true);
-      nav.setCanPassDoors(true);
+      nav.setCanOpenDoors(true);
       return nav;
    }
 
@@ -3747,7 +3755,7 @@ public abstract class FaunaBase
       return this.hasPassenger(attacker) || super.skipAttackInteraction(attacker);
    }
 
-   public boolean hurt(DamageSource pSource, float pAmount) {
+   public boolean hurtServer(net.minecraft.server.level.ServerLevel hurtLevel, DamageSource pSource, float pAmount) {
       IncapacitationComponent incap = this.componentRegistry.get(IncapacitationComponent.class);
       if (incap != null && incap.shouldBlockDamage(pSource)) {
          return false;
@@ -3766,14 +3774,14 @@ public abstract class FaunaBase
          }
 
          this.componentRegistry.get(CommandComponent.class).wakeFromRest();
-         return StuckArrows.struck(this, pSource, super.hurt(pSource, pAmount));
+         return StuckArrows.struck(this, pSource, super.hurtServer(hurtLevel, pSource, pAmount));
       } else {
          return false;
       }
    }
 
    public boolean hurtThrough(FaunaPartEntity part, DamageSource source, float amount) {
-      return this.hurt(source, amount);
+      return this.level() instanceof ServerLevel level && this.hurtServer(level, source, amount);
    }
 
    public SpeciesGameplayProfile.Immunity immunity() {
@@ -3801,15 +3809,15 @@ public abstract class FaunaBase
       }
    }
 
-   public boolean isInvulnerableTo(DamageSource pSource) {
-      return super.isInvulnerableTo(pSource);
+   public boolean isInvulnerableTo(ServerLevel level, DamageSource pSource) {
+      return super.isInvulnerableTo(level, pSource);
    }
 
    public boolean isFriendlyTarget(Entity target) {
       if (target == null) {
          return false;
       } else {
-         UUID ownerUUID = this.getOwnerUUID();
+         UUID ownerUUID = this.ownerUuid();
          if (ownerUUID == null) {
             return false;
          } else {
@@ -3826,7 +3834,7 @@ public abstract class FaunaBase
                return true;
             } else {
                if (target instanceof FaunaBase otherBody && otherBody.isTame()) {
-                  UUID otherOwnerUUID = otherBody.getOwnerUUID();
+                  UUID otherOwnerUUID = otherBody.ownerUuid();
                   if (otherOwnerUUID != null && otherOwnerUUID.equals(ownerUUID)) {
                      return true;
                   }
@@ -3879,8 +3887,7 @@ public abstract class FaunaBase
       return this.componentRegistry.get(CombatComponent.class).killedEntity(pLevel, pEntity);
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
-      super.addAdditionalSaveData(compound);
+   public void saveTag(CompoundTag compound) {
       this.saveMind(compound);
       compound.putInt("FaunaDataVersion", 1);
       compound.putInt("EntityArtVersion", (Integer)this.entityData.get(DATA_ART_VERSION));
@@ -3906,8 +3913,7 @@ public abstract class FaunaBase
       }
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
-      super.readAdditionalSaveData(compound);
+   public void loadTag(CompoundTag compound) {
       this.unwatchedTicks = compound.getIntOr("FaunaUnwatched", 0);
       this.lastTicked = compound.contains("FaunaLastTicked") ? compound.getLongOr("FaunaLastTicked", 0L) : Long.MIN_VALUE;
       this.variantId = compound.contains("FaunaVariant") ? Identifier.tryParse(compound.getStringOr("FaunaVariant", "")) : null;
@@ -4025,7 +4031,7 @@ public abstract class FaunaBase
          this.recalculateStats();
       }
 
-      if (DATA_DODGE_ROLL.equals(pKey) && this.level().isClientSide() && this.componentRegistry != null && !this.isControlledByLocalInstance()) {
+      if (DATA_DODGE_ROLL.equals(pKey) && this.level().isClientSide() && this.componentRegistry != null && !this.liveengine$controlledHere()) {
          float gain = (Float)this.entityData.get(DATA_DODGE_ROLL);
          RollComponent rolls = this.componentRegistry.get(RollComponent.class);
          if (gain != 0.0F && rolls != null) {
@@ -4070,9 +4076,9 @@ public abstract class FaunaBase
          this.level()
             .addParticle(
                particle,
-               at.x + this.random.nextGaussian() * 0.3,
+               at.x() + this.random.nextGaussian() * 0.3,
                at.y + this.random.nextDouble() * 0.3,
-               at.z + this.random.nextGaussian() * 0.3,
+               at.z() + this.random.nextGaussian() * 0.3,
                this.random.nextGaussian() * 0.02,
                this.random.nextGaussian() * 0.02,
                this.random.nextGaussian() * 0.02
@@ -4235,7 +4241,7 @@ public abstract class FaunaBase
    }
 
    public void setTame(boolean tamed) {
-      super.setTame(tamed);
+      super.setTame(tamed, true);
    }
 
    public int getSleepDisturbTicks() {
@@ -4263,7 +4269,7 @@ public abstract class FaunaBase
             this.setNoGravity(mode == TransportMode.AIRBORNE);
          }
 
-         this.hasImpulse = false;
+         this.needsSync = false;
          this.stateTransitionCooldown = 10;
       }
    }
@@ -4586,7 +4592,7 @@ public abstract class FaunaBase
    }
 
    protected void dropEquipment() {
-      super.dropEquipment();
+      super.dropEquipment((ServerLevel)this.level());
       this.componentRegistry.get(CarryComponent.class).dropHere();
    }
 
@@ -4599,13 +4605,6 @@ public abstract class FaunaBase
       } else {
          return Optional.empty();
       }
-   }
-
-   public boolean isBaby() {
-      return false;
-   }
-
-   public void setBaby(boolean baby) {
    }
 
    @org.jetbrains.annotations.Nullable
@@ -4669,7 +4668,7 @@ public abstract class FaunaBase
    public void adopt(UUID courter) {
       if (!this.level().isClientSide()) {
          Player person = this.level().getPlayerByUUID(courter);
-         this.setOwnerUUID(courter);
+         this.setOwnerReference(net.minecraft.world.entity.EntityReference.of(courter));
          this.setTame(true);
          if (person != null) {
             this.tame(person);
@@ -4768,7 +4767,7 @@ public abstract class FaunaBase
       return this.isFood(stack);
    }
 
-   public EntityDimensions getDimensions(Pose pPose) {
+   protected EntityDimensions getDefaultDimensions(Pose pPose) {
       return EntityDimensions.scalable(this.getType().getWidth(), this.getType().getHeight()).scale(this.bodyScale());
    }
 
@@ -4802,9 +4801,9 @@ public abstract class FaunaBase
    protected void playStepSound(BlockPos pPos, BlockState pBlock) {
       if (!this.isFlying()) {
          if (!this.isSprinting() && !this.isVehicle()) {
-            this.playSound(SoundEvents.PIG_STEP, 0.2F, 0.5F);
+            this.playSound(SoundEvents.PIG_STEP.value(), 0.2F, 0.5F);
          } else if (this.tickCount % 3 == 0) {
-            this.playSound(SoundEvents.PIG_STEP, 0.2F, 0.5F);
+            this.playSound(SoundEvents.PIG_STEP.value(), 0.2F, 0.5F);
          }
       }
    }
@@ -4887,7 +4886,7 @@ public abstract class FaunaBase
       return multipart == null ? BodyPlan.EMPTY : multipart.plan();
    }
 
-   protected void addPassenger(Entity passenger) {
+   public void addPassenger(Entity passenger) {
       super.addPassenger(passenger);
       if (passenger instanceof Player) {
          this.getNavigation().stop();
@@ -5017,7 +5016,6 @@ public abstract class FaunaBase
 
    public void onPlayerJump(int pJumpPower) {
       if (pJumpPower < 0) {
-         int var2 = false;
       } else {
          this.playSound(SoundEvents.HORSE_JUMP, 0.4F, 1.0F);
          this.handleStartJump(pJumpPower);
@@ -5110,5 +5108,19 @@ public abstract class FaunaBase
 
    protected float tierCraving(ItemStack stack) {
       return 0.12F;
+   }
+
+   @Override
+   protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+      super.addAdditionalSaveData(output);
+      CompoundTag tag = new CompoundTag();
+      this.saveTag(tag);
+      output.store("LiveEngine", CompoundTag.CODEC, tag);
+   }
+
+   @Override
+   protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+      super.readAdditionalSaveData(input);
+      this.loadTag(input.read("LiveEngine", CompoundTag.CODEC).orElseGet(CompoundTag::new));
    }
 }

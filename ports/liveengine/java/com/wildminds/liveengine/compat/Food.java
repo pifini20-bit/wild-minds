@@ -3,7 +3,7 @@ package com.wildminds.liveengine.compat;
 import javax.annotation.Nullable;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
-import com.wildminds.liveengine.compat.v20.FoodImpl;
+import com.wildminds.liveengine.compat.v26.FoodImpl;
 
 public final class Food {
    private Food() {

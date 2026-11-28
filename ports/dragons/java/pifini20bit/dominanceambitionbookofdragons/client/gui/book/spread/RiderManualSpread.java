@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,7 @@ public class RiderManualSpread extends EditableBookSpread {
    private static final int INK = 4144959;
    private static final int KEY_INK = 10035230;
    private static final int ICON = 12;
-   private static final ResourceLocation DRAGON = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/dragon.png");
+   private static final Identifier DRAGON = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/dragon.png");
    private static boolean[][] dragonMask;
    private static final int GAP = 2;
    private static final int ROW_GAP = 3;
@@ -37,13 +37,13 @@ public class RiderManualSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       this.page(graphics, font, false, this.first, leftX, topY);
       this.page(graphics, font, true, this.first + 1, leftX, topY);
       this.renderEditorOverlay(graphics, font, leftX, topY, mouseX, mouseY);
    }
 
-   private void page(GuiGraphics graphics, Font font, boolean right, int index, int leftX, int topY) {
+   private void page(GuiGraphicsExtractor graphics, Font font, boolean right, int index, int leftX, int topY) {
       if (index < this.pages.size()) {
          RiderManual.Page page = this.pages.get(index);
          this.drawTitle(graphics, font, right, Component.translatable(page.title()), true, leftX, topY);
@@ -64,7 +64,7 @@ public class RiderManualSpread extends EditableBookSpread {
       }
    }
 
-   private int row(GuiGraphics graphics, Font font, RiderManual.Entry entry, int x, int y, int width, int bottom) {
+   private int row(GuiGraphicsExtractor graphics, Font font, RiderManual.Entry entry, int x, int y, int width, int bottom) {
       int pitch = BookText.line(font);
       int tall = entry.dragon() ? Math.max(12, dragonMask().length) : 12;
       if (y + tall > bottom) {
@@ -124,7 +124,7 @@ public class RiderManualSpread extends EditableBookSpread {
       }
    }
 
-   private static int item(GuiGraphics graphics, ItemStack stack, int x, int y) {
+   private static int item(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
       float scale = 0.75F;
       graphics.pose().pushPose();
       graphics.pose().translate(x, y, 0.0F);
@@ -134,31 +134,31 @@ public class RiderManualSpread extends EditableBookSpread {
       return x + 12;
    }
 
-   private static void ink(GuiGraphics graphics, int x, int y, int rgb) {
+   private static void ink(GuiGraphicsExtractor graphics, int x, int y, int rgb) {
       int pressure = 180 + ((x * 73856093 ^ y * 19349663) >>> 3 & 75);
       graphics.fill(x, y, x + 1, y + 1, Math.min(pressure, 255) << 24 | rgb);
    }
 
-   private static void across(GuiGraphics graphics, int x0, int x1, int y, int rgb) {
+   private static void across(GuiGraphicsExtractor graphics, int x0, int x1, int y, int rgb) {
       for (int x = x0; x < x1; x++) {
          ink(graphics, x, y, rgb);
       }
    }
 
-   private static void down(GuiGraphics graphics, int x, int y0, int y1, int rgb) {
+   private static void down(GuiGraphicsExtractor graphics, int x, int y0, int y1, int rgb) {
       for (int y = y0; y < y1; y++) {
          ink(graphics, x, y, rgb);
       }
    }
 
-   private static void box(GuiGraphics graphics, int x, int y, int w, int h) {
+   private static void box(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
       across(graphics, x + 1, x + w - 1, y, 10035230);
       across(graphics, x + 1, x + w - 1, y + h - 1, 10035230);
       down(graphics, x, y + 1, y + h - 1, 10035230);
       down(graphics, x + w - 1, y + 1, y + h - 1, 10035230);
    }
 
-   private static int cap(GuiGraphics graphics, Font font, Component label, int x, int y) {
+   private static int cap(GuiGraphicsExtractor graphics, Font font, Component label, int x, int y) {
       Component text = BookText.of(label);
       int w = font.width(text) + 4;
       int h = 11;
@@ -167,7 +167,7 @@ public class RiderManualSpread extends EditableBookSpread {
       return x + w;
    }
 
-   private static int mouse(GuiGraphics graphics, int button, int x, int y) {
+   private static int mouse(GuiGraphicsExtractor graphics, int button, int x, int y) {
       int w = 7;
       int h = 11;
       box(graphics, x, y, w, h);
@@ -192,7 +192,7 @@ public class RiderManualSpread extends EditableBookSpread {
       return x + w;
    }
 
-   private static int dragon(GuiGraphics graphics, int x, int y) {
+   private static int dragon(GuiGraphicsExtractor graphics, int x, int y) {
       boolean[][] mask = dragonMask();
 
       for (int r = 0; r < mask.length; r++) {
@@ -249,7 +249,7 @@ public class RiderManualSpread extends EditableBookSpread {
       }
    }
 
-   private static int word(GuiGraphics graphics, Font font, Component text, int x, int y) {
+   private static int word(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y) {
       Component shown = BookText.of(text);
       graphics.drawString(font, shown, x, y + (12 - BookText.line(font)) / 2 + 1, 10035230, false);
       return x + font.width(shown);

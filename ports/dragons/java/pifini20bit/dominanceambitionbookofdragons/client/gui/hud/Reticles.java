@@ -1,21 +1,21 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.hud;
 
-import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
+import com.mojang.blaze3d.opengl.GlStateManager.DestFactor;
+import com.mojang.blaze3d.opengl.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 public final class Reticles {
    public static final List<String> SHAPES = List.of("cross", "dot", "circle", "ring_dot", "brackets", "chevron");
    private static final String FOLDER = "textures/gui/reticle";
-   private static final ResourceLocation WHITE = ResourceLocation.tryParse("dominanceambitionbookofdragons:textures/gui/white.png");
-   private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
+   private static final Identifier WHITE = Identifier.tryParse("dominanceambitionbookofdragons:textures/gui/white.png");
+   private static final Map<String, Identifier> TEXTURES = new HashMap<>();
 
    private Reticles() {
    }
@@ -29,7 +29,7 @@ public final class Reticles {
       return out;
    }
 
-   public static void draw(GuiGraphics g, String style, int x, int y, int size, int argb) {
+   public static void draw(GuiGraphicsExtractor g, String style, int x, int y, int size, int argb) {
       int r = Math.max(1, size / 2);
       boolean[][] mask = SHAPES.contains(style) ? mask(style, r) : null;
       if (mask != null || texture(style) != null) {
@@ -49,7 +49,7 @@ public final class Reticles {
       }
    }
 
-   private static void spans(GuiGraphics g, boolean[][] mask, int left, int top) {
+   private static void spans(GuiGraphicsExtractor g, boolean[][] mask, int left, int top) {
       for (int row = 0; row < mask.length; row++) {
          int col = 0;
 
@@ -135,10 +135,10 @@ public final class Reticles {
       }
    }
 
-   private static ResourceLocation texture(String style) {
-      ResourceLocation id = TEXTURES.computeIfAbsent(style, name -> {
-         ResourceLocation named = ResourceLocation.tryParse(name.contains(":") ? name : "dominanceambitionbookofdragons:" + name);
-         return named == null ? null : ResourceLocation.tryParse(named.getNamespace() + ":textures/gui/reticle/" + named.getPath() + ".png");
+   private static Identifier texture(String style) {
+      Identifier id = TEXTURES.computeIfAbsent(style, name -> {
+         Identifier named = Identifier.tryParse(name.contains(":") ? name : "dominanceambitionbookofdragons:" + name);
+         return named == null ? null : Identifier.tryParse(named.getNamespace() + ":textures/gui/reticle/" + named.getPath() + ".png");
       });
       return id != null && !Minecraft.getInstance().getResourceManager().getResource(id).isEmpty() ? id : null;
    }

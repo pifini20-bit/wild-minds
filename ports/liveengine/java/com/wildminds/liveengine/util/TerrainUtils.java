@@ -17,7 +17,7 @@ public class TerrainUtils {
       double startY = Math.max(e.getY() + 1.0, target.y + 1.0);
       MutableBlockPos pos = new MutableBlockPos(target.x, startY, target.z);
 
-      while (pos.getY() > level.getMinBuildHeight()) {
+      while (pos.getY() > level.getMinY()) {
          boolean currentSolid = isSolid(level, pos);
          pos.move(0, -1, 0);
          boolean belowSolid = isSolid(level, pos);
@@ -26,7 +26,7 @@ public class TerrainUtils {
          }
 
          if (currentSolid && belowSolid) {
-            while (pos.getY() < level.getMaxBuildHeight()) {
+            while (pos.getY() < level.getMaxY() + 1) {
                pos.move(0, 1, 0);
                if (!isSolid(level, pos)) {
                   return new Vec3(target.x, pos.getY(), target.z);

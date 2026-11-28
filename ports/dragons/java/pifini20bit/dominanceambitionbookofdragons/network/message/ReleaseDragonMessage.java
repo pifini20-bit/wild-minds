@@ -42,7 +42,7 @@ public class ReleaseDragonMessage {
    static DragonBase ownedNear(@Nullable ServerPlayer player, UUID dragonUUID) {
       if (player == null) {
          return null;
-      } else if (player.serverLevel().getEntity(dragonUUID) instanceof DragonBase dragon && dragon.isTame() && dragon.isOwnedBy(player)) {
+      } else if (player.level().getEntity(dragonUUID) instanceof DragonBase dragon && dragon.isTame() && dragon.isOwnedBy(player)) {
          return dragon.distanceToSqr(player) <= 144.0 ? dragon : null;
       } else {
          return null;

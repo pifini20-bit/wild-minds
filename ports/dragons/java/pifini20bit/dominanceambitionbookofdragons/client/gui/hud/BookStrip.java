@@ -7,10 +7,10 @@ import java.util.Deque;
 import java.util.List;
 import javax.annotation.Nullable;
 import com.wildminds.liveengine.platform.event.ClientEvents;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -77,7 +77,7 @@ public final class BookStrip {
       }
    }
 
-   private static void draw(GuiGraphics graphics, float partialTick) {
+   private static void draw(GuiGraphicsExtractor graphics, float partialTick) {
       if (!LINES.isEmpty()) {
          Minecraft mc = Minecraft.getInstance();
          long age = Util.getMillis() - shownAt;
@@ -106,7 +106,7 @@ public final class BookStrip {
       return new int[]{at[0], at[1], strip.w, strip.h};
    }
 
-   public static void drawSample(GuiGraphics graphics, Font font, Component sample, int x, int y, int screenW, int screenH) {
+   public static void drawSample(GuiGraphicsExtractor graphics, Font font, Component sample, int x, int y, int screenW, int screenH) {
       paint(graphics, font, lay(font, List.of(sample), screenW, screenH), x, y);
    }
 
@@ -146,7 +146,7 @@ public final class BookStrip {
       return ModClientConfig.INSTANCE.stripHud.place(screenW, screenH, strip.w, strip.h);
    }
 
-   private static void paint(GuiGraphics graphics, Font font, BookStrip.Strip strip, int x, int y) {
+   private static void paint(GuiGraphicsExtractor graphics, Font font, BookStrip.Strip strip, int x, int y) {
       int pitch = BookText.line(font);
       int w = strip.w;
       int h = strip.h;

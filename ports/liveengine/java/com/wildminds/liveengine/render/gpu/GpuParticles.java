@@ -229,10 +229,10 @@ public final class GpuParticles {
 
       private void followCamera() {
          Vec3 at = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-         this.setPos(at.x, at.y, at.z);
-         this.xo = at.x;
+         this.setPos(at.x(), at.y, at.z());
+         this.xo = at.x();
          this.yo = at.y;
-         this.zo = at.z;
+         this.zo = at.z();
       }
 
       public AABB getBoundingBox() {

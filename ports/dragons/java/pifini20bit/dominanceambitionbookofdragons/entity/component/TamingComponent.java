@@ -33,9 +33,9 @@ public class TamingComponent implements IFaunaComponent {
 
    public void load(CompoundTag tag) {
       if (tag.contains("TamingRitualCompleted")) {
-         this.body().setAwaitingTamingRitual(tag.getBoolean("AwaitingTamingRitual"));
-         this.body().setTamingRitualTimer(tag.getInt("TamingRitualTimer"));
-         this.body().setTamingRitualCompleted(tag.getBoolean("TamingRitualCompleted"));
+         this.body().setAwaitingTamingRitual(tag.getBooleanOr("AwaitingTamingRitual", false));
+         this.body().setTamingRitualTimer(tag.getIntOr("TamingRitualTimer", 0));
+         this.body().setTamingRitualCompleted(tag.getBooleanOr("TamingRitualCompleted", false));
       }
    }
 

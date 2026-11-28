@@ -1,6 +1,6 @@
 package pifini20bit.dominanceambitionbookofdragons.advancement;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 
 public class ModAdvancementTriggers {
    public static DragonTrigger DRAGON;

@@ -17,7 +17,7 @@ import com.wildminds.liveengine.variant.CreatureVariants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.discovery.DiscoveryLevel;
 import pifini20bit.dominanceambitionbookofdragons.discovery.PortraitVariant;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
@@ -218,7 +218,7 @@ public class DragonDiscoveryData {
       }
 
       for (String id : this.seenVariants) {
-         ResourceLocation location = ResourceLocation.tryParse(id);
+         Identifier location = Identifier.tryParse(id);
          CreatureVariant variant = location == null ? null : CreatureVariants.get(location);
          if (variant != null && variant.type() == type.getEntityType()) {
             out.add("#variant:" + id);
@@ -418,24 +418,24 @@ public class DragonDiscoveryData {
    public void loadFromNBT(CompoundTag tag) {
       for (DragonType type : DragonType.values()) {
          String prefix = type.name().toLowerCase();
-         this.hasEncountered.put(type, tag.getBoolean(prefix + "_encountered"));
-         this.hasKilled.put(type, tag.getBoolean(prefix + "_killed"));
-         this.hasTamed.put(type, tag.getBoolean(prefix + "_tamed"));
-         this.isBonded.put(type, tag.getBoolean(prefix + "_bonded"));
+         this.hasEncountered.put(type, tag.getBooleanOr(prefix + "_encountered", false));
+         this.hasKilled.put(type, tag.getBooleanOr(prefix + "_killed", false));
+         this.hasTamed.put(type, tag.getBooleanOr(prefix + "_tamed", false));
+         this.isBonded.put(type, tag.getBooleanOr(prefix + "_bonded", false));
       }
 
       this.notes.clear();
-      if (tag.contains("notes", 10)) {
-         CompoundTag all = tag.getCompound("notes");
+      if (tag.contains("notes")) {
+         CompoundTag all = tag.getCompoundOrEmpty("notes");
 
          for (DragonType type : DragonType.values()) {
             String key = type.name().toLowerCase();
-            if (all.contains(key, 9)) {
-               ListTag list = all.getList(key, 8);
+            if (all.contains(key)) {
+               ListTag list = all.getListOrEmpty(key);
                List<String> pages = new ArrayList<>();
 
                for (int i = 0; i < list.size(); i++) {
-                  pages.add(list.getString(i));
+                  pages.add(list.getStringOr(i, ""));
                }
 
                this.setNotes(type, pages);
@@ -444,25 +444,25 @@ public class DragonDiscoveryData {
       }
 
       this.facts.clear();
-      if (tag.contains("facts", 10)) {
-         CompoundTag learned = tag.getCompound("facts");
+      if (tag.contains("facts")) {
+         CompoundTag learned = tag.getCompoundOrEmpty("facts");
 
          for (DragonType typex : DragonType.values()) {
             String key = typex.name().toLowerCase();
-            if (learned.contains(key, 9)) {
-               ListTag list = learned.getList(key, 8);
+            if (learned.contains(key)) {
+               ListTag list = learned.getListOrEmpty(key);
 
                for (int i = 0; i < list.size(); i++) {
-                  this.learn(typex, list.getString(i));
+                  this.learn(typex, list.getStringOr(i, ""));
                }
             }
          }
       }
 
       this.dragonNotes.clear();
-      if (tag.contains("dragon_notes", 10)) {
-         CompoundTag dragons = tag.getCompound("dragon_notes");
-         Iterator var24 = dragons.getAllKeys().iterator();
+      if (tag.contains("dragon_notes")) {
+         CompoundTag dragons = tag.getCompoundOrEmpty("dragon_notes");
+         Iterator var24 = dragons.keySet().iterator();
 
          label164:
          while (true) {
@@ -482,11 +482,11 @@ public class DragonDiscoveryData {
                }
             }
 
-            ListTag list = dragons.getList(key, 8);
+            ListTag list = dragons.getListOrEmpty(key);
             List<String> pages = new ArrayList<>();
 
             for (int i = 0; i < list.size(); i++) {
-               pages.add(list.getString(i));
+               pages.add(list.getStringOr(i, ""));
             }
 
             this.setDragonNotes(id, pages);
@@ -494,15 +494,15 @@ public class DragonDiscoveryData {
       }
 
       this.relationNotes.clear();
-      if (tag.contains("relation_notes", 10)) {
-         CompoundTag relations = tag.getCompound("relation_notes");
+      if (tag.contains("relation_notes")) {
+         CompoundTag relations = tag.getCompoundOrEmpty("relation_notes");
 
-         for (String keyx : relations.getAllKeys()) {
-            ListTag list = relations.getList(keyx, 8);
+         for (String keyx : relations.keySet()) {
+            ListTag list = relations.getListOrEmpty(keyx);
             List<String> pages = new ArrayList<>();
 
             for (int i = 0; i < list.size(); i++) {
-               pages.add(list.getString(i));
+               pages.add(list.getStringOr(i, ""));
             }
 
             List<String> clean = cleanNotes(pages);
@@ -513,36 +513,36 @@ public class DragonDiscoveryData {
       }
 
       this.pinned.clear();
-      if (tag.contains("pinned", 9)) {
-         ListTag pins = tag.getList("pinned", 8);
+      if (tag.contains("pinned")) {
+         ListTag pins = tag.getListOrEmpty("pinned");
 
          for (int i = 0; i < pins.size() && this.pinned.size() < 6; i++) {
             try {
-               this.pinned.add(UUID.fromString(pins.getString(i)));
+               this.pinned.add(UUID.fromString(pins.getStringOr(i, "")));
             } catch (IllegalArgumentException var11) {
             }
          }
       }
 
       this.seenVariants.clear();
-      if (tag.contains("seen_variants", 9)) {
-         ListTag seen = tag.getList("seen_variants", 8);
+      if (tag.contains("seen_variants")) {
+         ListTag seen = tag.getListOrEmpty("seen_variants");
 
          for (int i = 0; i < seen.size(); i++) {
-            this.seenVariants.add(seen.getString(i));
+            this.seenVariants.add(seen.getStringOr(i, ""));
          }
       }
 
       this.variantNotes.clear();
-      if (tag.contains("variant_notes", 10)) {
-         CompoundTag variants = tag.getCompound("variant_notes");
+      if (tag.contains("variant_notes")) {
+         CompoundTag variants = tag.getCompoundOrEmpty("variant_notes");
 
-         for (String keyx : variants.getAllKeys()) {
-            ListTag list = variants.getList(keyx, 8);
+         for (String keyx : variants.keySet()) {
+            ListTag list = variants.getListOrEmpty(keyx);
             List<String> pages = new ArrayList<>();
 
             for (int i = 0; i < list.size(); i++) {
-               pages.add(list.getString(i));
+               pages.add(list.getStringOr(i, ""));
             }
 
             this.setVariantNotes(keyx, pages);
@@ -550,17 +550,17 @@ public class DragonDiscoveryData {
       }
 
       this.read.clear();
-      if (tag.contains("book_read", 10)) {
-         CompoundTag pages = tag.getCompound("book_read");
+      if (tag.contains("book_read")) {
+         CompoundTag pages = tag.getCompoundOrEmpty("book_read");
 
          for (DragonType typexx : DragonType.values()) {
             String keyx = typexx.name().toLowerCase();
-            if (pages.contains(keyx, 9)) {
-               ListTag list = pages.getList(keyx, 8);
+            if (pages.contains(keyx)) {
+               ListTag list = pages.getListOrEmpty(keyx);
                Set<String> keys = new TreeSet<>();
 
                for (int i = 0; i < list.size(); i++) {
-                  keys.add(list.getString(i));
+                  keys.add(list.getStringOr(i, ""));
                }
 
                this.read.put(typexx, keys);

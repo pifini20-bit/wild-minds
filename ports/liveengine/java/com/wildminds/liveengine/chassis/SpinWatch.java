@@ -69,9 +69,9 @@ public final class SpinWatch {
          new Object[]{
             body.getName().getString(),
             body.getId(),
-            f(at.x),
+            f(at.x()),
             f(at.y),
-            f(at.z),
+            f(at.z()),
             Math.round(turned),
             ticks,
             f(moved),

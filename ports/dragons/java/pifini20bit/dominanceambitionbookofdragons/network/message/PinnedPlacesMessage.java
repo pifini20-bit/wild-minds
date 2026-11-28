@@ -80,7 +80,7 @@ public class PinnedPlacesMessage {
                body.getX(),
                body.getY(),
                body.getZ(),
-               body.level().dimension().location().toString()
+               body.level().dimension().identifier().toString()
             );
          } else {
             boolean kept = registry.isStored(id);

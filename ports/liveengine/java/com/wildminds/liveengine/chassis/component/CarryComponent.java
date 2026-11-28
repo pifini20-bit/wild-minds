@@ -56,7 +56,7 @@ public class CarryComponent implements IFaunaComponent {
          ItemEntity dropped = new ItemEntity(this.body.level(), spot.x, spot.y + 0.25, spot.z, stack);
          dropped.setDeltaMovement(Vec3.ZERO);
          dropped.setPickUpDelay(20);
-         dropped.getPersistentData().putUUID("LiveEngineHoard", this.body.getUUID());
+         dropped.getPersistentData().store("LiveEngineHoard", net.minecraft.core.UUIDUtil.CODEC, this.body.getUUID());
          this.body.level().addFreshEntity(dropped);
       }
    }
@@ -118,13 +118,13 @@ public class CarryComponent implements IFaunaComponent {
       }
 
       if (!stack.isEmpty() && this.victim != null) {
-         tag.putUUID("CarriedFrom", this.victim);
+         tag.store("CarriedFrom", net.minecraft.core.UUIDUtil.CODEC, this.victim);
       }
    }
 
    @Override
    public void load(CompoundTag tag) {
       this.body.setCarriedItem(tag.contains("CarriedItem") ? StackIO.load(this.body, tag.getCompoundOrEmpty("CarriedItem")) : ItemStack.EMPTY);
-      this.victim = tag.hasUUID("CarriedFrom") ? tag.getUUID("CarriedFrom") : null;
+      this.victim = tag.read("CarriedFrom", net.minecraft.core.UUIDUtil.CODEC).isPresent() ? tag.read("CarriedFrom", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
    }
 }

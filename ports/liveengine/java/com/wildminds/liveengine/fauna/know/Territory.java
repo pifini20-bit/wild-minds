@@ -55,9 +55,9 @@ public final class Territory implements Faculty {
       return !dwelling
          ? home
          : new Vec3(
-            Mth.lerp(0.05F, home.x, pos.x),
+            Mth.lerp(0.05F, home.x, pos.x()),
             Mth.lerp(0.05F, home.y, pos.y),
-            Mth.lerp(0.05F, home.z, pos.z)
+            Mth.lerp(0.05F, home.z, pos.z())
          );
    }
 

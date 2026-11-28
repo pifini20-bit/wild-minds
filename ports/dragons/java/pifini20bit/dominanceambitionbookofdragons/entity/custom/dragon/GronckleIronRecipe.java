@@ -96,12 +96,12 @@ public class GronckleIronRecipe {
 
    public void loadFromNBT(CompoundTag tag) {
       if (tag.contains("GronckleIronRecipe")) {
-         CompoundTag recipeTag = tag.getCompound("GronckleIronRecipe");
+         CompoundTag recipeTag = tag.getCompoundOrEmpty("GronckleIronRecipe");
 
          for (Item item : this.requiredItems.keySet()) {
             String itemName = item.getDescriptionId();
             if (recipeTag.contains(itemName)) {
-               this.fedItems.put(item, recipeTag.getInt(itemName));
+               this.fedItems.put(item, recipeTag.getIntOr(itemName, 0));
             } else {
                this.fedItems.put(item, 0);
             }

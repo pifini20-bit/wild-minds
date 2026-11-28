@@ -16,7 +16,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +25,7 @@ import org.slf4j.Logger;
 
 public final class RiderManual {
    private static final Logger LOGGER = Logs.get();
-   private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "book/rider_manual.json");
+   private static final Identifier FILE = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "book/rider_manual.json");
 
    private RiderManual() {
    }
@@ -84,7 +84,7 @@ public final class RiderManual {
       if (!entry.has(field)) {
          return ItemStack.EMPTY;
       } else {
-         ResourceLocation id = ResourceLocation.tryParse(entry.get(field).getAsString());
+         Identifier id = Identifier.tryParse(entry.get(field).getAsString());
          if (id != null && BuiltInRegistries.ITEM.containsKey(id)) {
             Item item = (Item)BuiltInRegistries.ITEM.get(id);
             return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);

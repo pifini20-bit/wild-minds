@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import com.wildminds.liveengine.compat.v20.PathfindingImpl;
+import com.wildminds.liveengine.compat.v26.PathfindingImpl;
 
 public final class Pathfinding {
    private Pathfinding() {

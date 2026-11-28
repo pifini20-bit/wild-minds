@@ -7,7 +7,7 @@ import com.wildminds.liveengine.platform.registry.Registrar;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.block.Block;
 import pifini20bit.dominanceambitionbookofdragons.block.ModBlocks;
 

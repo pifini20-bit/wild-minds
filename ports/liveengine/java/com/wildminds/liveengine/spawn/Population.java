@@ -45,7 +45,7 @@ public final class Population extends SavedBook {
          } else {
             Population.Row row = e.getValue();
             Vec3 at = row.entry().position();
-            if (creaturesLoaded.test(ChunkPos.asLong((int)Math.floor(at.x) >> 4, (int)Math.floor(at.z) >> 4))) {
+            if (creaturesLoaded.test(ChunkPos.asLong((int)Math.floor(at.x()) >> 4, (int)Math.floor(at.z()) >> 4))) {
                return true;
             } else if (!row.lasting() && DespawnRule.likelyGone(now - row.seen(), despawn.apply(row.entry().host()))) {
                return true;
@@ -72,7 +72,7 @@ public final class Population extends SavedBook {
 
       for (int i = 0; i < list.size(); i++) {
          CompoundTag r = list.getCompoundOrEmpty(i);
-         if (r.hasUUID("Id")) {
+         if (r.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
             Census.Entry entry = new Census.Entry(
                r.getStringOr("H", ""),
                r.getStringOr("T", ""),
@@ -82,7 +82,7 @@ public final class Population extends SavedBook {
                0L,
                r.contains("V") ? r.getStringOr("V", "") : null
             );
-            population.rows.put(r.getUUID("Id"), new Population.Row(entry, r.getBooleanOr("L", false), r.getLongOr("S", 0L)));
+            population.rows.put(r.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null), new Population.Row(entry, r.getBooleanOr("L", false), r.getLongOr("S", 0L)));
          }
       }
 
@@ -96,7 +96,7 @@ public final class Population extends SavedBook {
       for (Entry<UUID, Population.Row> e : this.rows.entrySet()) {
          Census.Entry entry = e.getValue().entry();
          CompoundTag r = new CompoundTag();
-         r.putUUID("Id", e.getKey());
+         r.store("Id", net.minecraft.core.UUIDUtil.CODEC, e.getKey());
          r.putString("H", entry.host());
          r.putString("T", entry.type());
          r.putBoolean("R", entry.roosted());

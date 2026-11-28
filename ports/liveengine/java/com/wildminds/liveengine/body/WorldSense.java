@@ -519,7 +519,7 @@ public final class WorldSense {
          for (ItemEntity entity : this.self.level().getEntitiesOfClass(ItemEntity.class, this.self.getBoundingBox().inflate(radius), Entity::isAlive)) {
             if (!entity.isInWater()) {
                CompoundTag pile = entity.getPersistentData();
-               if (!pile.hasUUID("LiveEngineHoard") || !this.self.getUUID().equals(pile.getUUID("LiveEngineHoard"))) {
+               if (!pile.read("LiveEngineHoard", net.minecraft.core.UUIDUtil.CODEC).isPresent() || !this.self.getUUID().equals(pile.read("LiveEngineHoard", net.minecraft.core.UUIDUtil.CODEC).orElse(null))) {
                   ItemStack stack = entity.getItem();
                   float craving = this.appraisal.craving(stack);
                   if (!(craving <= 0.0F)) {
@@ -625,7 +625,7 @@ public final class WorldSense {
    @Nullable
    private static UUID providedBy(LivingEntity other) {
       CompoundTag data = other.getPersistentData();
-      return data.hasUUID("liberanimalium:provided_by") ? data.getUUID("liberanimalium:provided_by") : null;
+      return data.read("liberanimalium:provided_by", net.minecraft.core.UUIDUtil.CODEC).isPresent() ? data.read("liberanimalium:provided_by", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
    }
 
    private static float itemMenace(Item item) {

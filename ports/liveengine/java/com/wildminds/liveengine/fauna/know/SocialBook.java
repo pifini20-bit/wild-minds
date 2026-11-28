@@ -625,7 +625,7 @@ public final class SocialBook {
       for (Entry<UUID, SocialBook.Opinion> entry : this.book.entrySet()) {
          CompoundTag row = new CompoundTag();
          SocialBook.Opinion opinion = entry.getValue();
-         row.putUUID("Id", entry.getKey());
+         row.store("Id", net.minecraft.core.UUIDUtil.CODEC, entry.getKey());
          row.putFloat("L", opinion.like());
          row.putFloat("F", opinion.fear());
          row.putFloat("K", opinion.familiarity());
@@ -654,7 +654,7 @@ public final class SocialBook {
 
       for (Entry<UUID, Long> entry : this.decided.entrySet()) {
          CompoundTag rowx = new CompoundTag();
-         rowx.putUUID("Id", entry.getKey());
+         rowx.store("Id", net.minecraft.core.UUIDUtil.CODEC, entry.getKey());
          rowx.putLong("At", entry.getValue());
          bouts.add(rowx);
       }
@@ -667,7 +667,7 @@ public final class SocialBook {
 
       for (Entry<UUID, Relation> entry : this.bands.entrySet()) {
          CompoundTag rowx = new CompoundTag();
-         rowx.putUUID("Id", entry.getKey());
+         rowx.store("Id", net.minecraft.core.UUIDUtil.CODEC, entry.getKey());
          rowx.putString("T", entry.getValue().type().name());
          rowx.putFloat("I", entry.getValue().intensity());
          held.add(rowx);
@@ -697,7 +697,7 @@ public final class SocialBook {
       for (Entry<UUID, SocialBook.Memory> entry : this.kept.entrySet()) {
          CompoundTag rowx = new CompoundTag();
          SocialBook.Opinion opinionx = entry.getValue().row();
-         rowx.putUUID("Id", entry.getKey());
+         rowx.store("Id", net.minecraft.core.UUIDUtil.CODEC, entry.getKey());
          rowx.putFloat("L", opinionx.like());
          rowx.putFloat("F", opinionx.fear());
          rowx.putFloat("K", opinionx.familiarity());
@@ -734,7 +734,7 @@ public final class SocialBook {
 
       for (Entry<UUID, Long> entry : this.seen.entrySet()) {
          CompoundTag rowxx = new CompoundTag();
-         rowxx.putUUID("Id", entry.getKey());
+         rowxx.store("Id", net.minecraft.core.UUIDUtil.CODEC, entry.getKey());
          rowxx.putLong("At", entry.getValue());
          stamps.add(rowxx);
       }
@@ -753,14 +753,14 @@ public final class SocialBook {
 
       for (int i = 0; i < list.size(); i++) {
          CompoundTag row = list.getCompoundOrEmpty(i);
-         if (row.hasUUID("Id")) {
+         if (row.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
             this.book
                .put(
-                  row.getUUID("Id"),
+                  row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null),
                   new SocialBook.Opinion(row.getFloatOr("L", 0.0F), row.getFloatOr("F", 0.0F), row.getFloatOr("A", 0.0F), row.getFloatOr("K", 0.0F), row.getFloatOr("B", 0.0F), row.getBooleanOr("R", false))
                );
             if (row.contains("Kd")) {
-               this.kinds.put(row.getUUID("Id"), row.getStringOr("Kd", ""));
+               this.kinds.put(row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null), row.getStringOr("Kd", ""));
             }
          }
       }
@@ -771,9 +771,9 @@ public final class SocialBook {
 
       for (int ix = 0; ix < held.size(); ix++) {
          CompoundTag row = held.getCompoundOrEmpty(ix);
-         if (row.hasUUID("Id")) {
+         if (row.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
             try {
-               this.bands.put(row.getUUID("Id"), new Relation(RelationType.valueOf(row.getStringOr("T", "")), row.getFloatOr("I", 0.0F)));
+               this.bands.put(row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null), new Relation(RelationType.valueOf(row.getStringOr("T", "")), row.getFloatOr("I", 0.0F)));
             } catch (IllegalArgumentException var12) {
             }
          }
@@ -792,8 +792,8 @@ public final class SocialBook {
 
       for (int ixx = 0; ixx < bouts.size(); ixx++) {
          CompoundTag row = bouts.getCompoundOrEmpty(ixx);
-         if (row.hasUUID("Id")) {
-            this.decided.put(row.getUUID("Id"), row.getLongOr("At", 0L));
+         if (row.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+            this.decided.put(row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null), row.getLongOr("At", 0L));
          }
       }
 
@@ -802,7 +802,7 @@ public final class SocialBook {
 
       for (int ixxx = 0; ixxx < stored.size(); ixxx++) {
          CompoundTag row = stored.getCompoundOrEmpty(ixxx);
-         if (row.hasUUID("Id")) {
+         if (row.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
             Relation band = null;
             if (row.contains("T")) {
                try {
@@ -819,7 +819,7 @@ public final class SocialBook {
                row.getLongOr("Away", 0L)
             );
             if (keeps(memory.row())) {
-               this.kept.put(row.getUUID("Id"), memory);
+               this.kept.put(row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null), memory);
             } else if (memory.kind() != null) {
                this.taught.merge(memory.kind(), part(memory.row()), SocialBook::plus);
             }
@@ -831,8 +831,8 @@ public final class SocialBook {
 
       for (int ixxxx = 0; ixxxx < stamps.size(); ixxxx++) {
          CompoundTag row = stamps.getCompoundOrEmpty(ixxxx);
-         if (row.hasUUID("Id")) {
-            this.seen.put(row.getUUID("Id"), row.getLongOr("At", 0L));
+         if (row.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+            this.seen.put(row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null), row.getLongOr("At", 0L));
          }
       }
 
@@ -846,8 +846,8 @@ public final class SocialBook {
 
       for (int i = 0; i < list.size(); i++) {
          CompoundTag row = list.getCompoundOrEmpty(i);
-         if (row.hasUUID("Id")) {
-            UUID id = row.getUUID("Id");
+         if (row.read("Id", net.minecraft.core.UUIDUtil.CODEC).isPresent()) {
+            UUID id = row.read("Id", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
             float intensity = row.getFloatOr("I", 0.0F);
             SocialBook.Opinion was = this.of(id);
             String var8 = row.getStringOr("Type", "");

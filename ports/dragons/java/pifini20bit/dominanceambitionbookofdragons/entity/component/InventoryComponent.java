@@ -9,7 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.ContainerListener;
+import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -150,11 +150,11 @@ public class InventoryComponent implements IFaunaComponent, ContainerListener {
 
    public void load(CompoundTag tag) {
       if (this.inventory != null) {
-         ListTag listtag = tag.getList("Inventory", 10);
+         ListTag listtag = tag.getListOrEmpty("Inventory");
 
          for (int i = 0; i < listtag.size(); i++) {
-            CompoundTag compoundtag = listtag.getCompound(i);
-            int j = compoundtag.getByte("Slot") & 255;
+            CompoundTag compoundtag = listtag.getCompoundOrEmpty(i);
+            int j = compoundtag.getByteOr("Slot", (byte) 0) & 255;
             if (j < this.inventory.getContainerSize()) {
                this.inventory.setItem(j, StackIO.load(this.dragon, compoundtag));
             }

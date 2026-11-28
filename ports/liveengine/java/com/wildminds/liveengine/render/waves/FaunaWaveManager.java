@@ -170,7 +170,7 @@ public class FaunaWaveManager {
                      float rise = chunk.getRise(i, j);
                      if (!(rise <= 0.0F)) {
                         float chance = 0.04F * Math.min(1.0F, 0.25F + (h - 0.6F) / 0.6F);
-                        if (!(level.random.nextFloat() >= chance)) {
+                        if (!(level.getRandom().nextFloat() >= chance)) {
                            double x = chunk.x * 16 + (i - 0.5) / 4.0;
                            double z = chunk.z * 16 + (j - 0.5) / 4.0;
                            WaterSpray.crest(level, x, chunk.y + 0.89088887F, z, rise);

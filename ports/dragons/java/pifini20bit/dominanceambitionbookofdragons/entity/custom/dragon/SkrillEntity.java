@@ -55,7 +55,7 @@ public class SkrillEntity extends DragonBase {
       this.entityData.set(DATA_LIGHTNING_SHIELD_ACTIVE, active);
    }
 
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurtServer(net.minecraft.server.level.ServerLevel hurtLevel, DamageSource source, float amount) {
       if (this.isLightningShieldActive() && this.getSecondaryAbility() instanceof LightningShieldAbility shield) {
          LivingEntity attacker = null;
          if (source.getEntity() instanceof LivingEntity living) {
@@ -65,7 +65,7 @@ public class SkrillEntity extends DragonBase {
          amount = shield.onDamaged(this, source, attacker, amount);
       }
 
-      return super.hurt(source, amount);
+      return super.hurtServer(hurtLevel, source, amount);
    }
 
    @Override

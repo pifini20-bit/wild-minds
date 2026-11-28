@@ -1,9 +1,9 @@
 package pifini20bit.dominanceambitionbookofdragons.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec.Builder;
-import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec;
+import com.wildminds.port.forge.common.ForgeConfigSpec.BooleanValue;
+import com.wildminds.port.forge.common.ForgeConfigSpec.Builder;
+import com.wildminds.port.forge.common.ForgeConfigSpec.DoubleValue;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class ModCommonConfig {

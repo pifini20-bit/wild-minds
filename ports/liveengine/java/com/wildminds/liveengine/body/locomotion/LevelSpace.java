@@ -37,7 +37,7 @@ public final class LevelSpace {
       Vector3d moved = this.frame
          .transformInverse(
             new Vector3d(
-               this.origin.x - this.originO.x, this.origin.y - this.originO.y, this.origin.z - this.originO.z
+               this.origin.x() - this.originO.x, this.origin.y - this.originO.y, this.origin.z() - this.originO.z
             )
          );
       this.stand = this.standO.add(moved.x, moved.y, moved.z);
@@ -74,12 +74,12 @@ public final class LevelSpace {
 
    public Vec3 toWorld(Vec3 p) {
       Vector3d d = this.frame.transform(new Vector3d(p.x - this.stand.x, p.y - this.stand.y, p.z - this.stand.z));
-      return new Vec3(this.origin.x + d.x, this.origin.y + d.y, this.origin.z + d.z);
+      return new Vec3(this.origin.x() + d.x, this.origin.y + d.y, this.origin.z() + d.z);
    }
 
    public Vec3 toLevel(Vec3 p) {
       Vector3d d = this.frame
-         .transformInverse(new Vector3d(p.x - this.origin.x, p.y - this.origin.y, p.z - this.origin.z));
+         .transformInverse(new Vector3d(p.x - this.origin.x(), p.y - this.origin.y, p.z - this.origin.z()));
       return new Vec3(this.stand.x + d.x, this.stand.y + d.y, this.stand.z + d.z);
    }
 

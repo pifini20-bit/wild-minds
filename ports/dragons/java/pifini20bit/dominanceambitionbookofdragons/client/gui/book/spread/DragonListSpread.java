@@ -7,11 +7,11 @@ import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookManager;
@@ -58,7 +58,7 @@ public class DragonListSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       if (this.spreadIndex == 0) {
          this.drawTitle(graphics, font, false, Component.translatable("book.dominanceambitionbookofdragons.chapter.album"), true, leftX, topY);
       }
@@ -92,7 +92,7 @@ public class DragonListSpread extends EditableBookSpread {
    }
 
    private void page(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       Font font,
       String list,
       List<SyncTamedDragonsMessage.TamedDragonRecord> dragons,
@@ -140,11 +140,11 @@ public class DragonListSpread extends EditableBookSpread {
       }
    }
 
-   public static void drawRowStrip(GuiGraphics graphics, int[] row, int icon, int lift) {
+   public static void drawRowStrip(GuiGraphicsExtractor graphics, int[] row, int icon, int lift) {
       drawRowStrip(graphics, row, icon, lift, 0);
    }
 
-   public static void drawRowStrip(GuiGraphics graphics, int[] row, int icon, int lift, int grow) {
+   public static void drawRowStrip(GuiGraphicsExtractor graphics, int[] row, int icon, int lift, int grow) {
       int x = row[0] + icon / 2;
       int y = row[1] + 5 - grow - lift;
       BookRenderHelper.renderStrip(graphics, x - lift, y, row[2] - icon / 2, row[3] - 2 * (5 - grow), 1 + 2 * lift);
@@ -168,9 +168,9 @@ public class DragonListSpread extends EditableBookSpread {
       }
    }
 
-   public static ResourceLocation head(DragonType type) {
+   public static Identifier head(DragonType type) {
       String id = BuiltInRegistries.ENTITY_TYPE.getKey(type.getEntityType()).getPath();
-      return ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/item/" + id + "_spawn_egg.png");
+      return Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/item/" + id + "_spawn_egg.png");
    }
 
    private static int bond(int affection) {

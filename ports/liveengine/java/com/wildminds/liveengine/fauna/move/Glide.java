@@ -17,7 +17,7 @@ public final class Glide {
          return List.of(at, flare);
       } else if (high <= flat * MoveTuning.DIVE_SLOPE) {
          double dive = (high - flat * MoveTuning.GLIDE_SLOPE) / (MoveTuning.DIVE_SLOPE - MoveTuning.GLIDE_SLOPE);
-         Vec3 toward = new Vec3(flare.x - at.x, 0.0, flare.z - at.z).normalize();
+         Vec3 toward = new Vec3(flare.x - at.x(), 0.0, flare.z - at.z()).normalize();
          return List.of(at, at.add(toward.scale(dive)).subtract(0.0, dive * MoveTuning.DIVE_SLOPE, 0.0), flare);
       } else {
          Vec3 out = flatUnit(heading);

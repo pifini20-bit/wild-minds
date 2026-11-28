@@ -22,7 +22,7 @@ public class FaunaStateEvaluator {
          }
 
          body.setIsDiveBreaking(context.isDiveBreaking());
-      } else if (body.isControlledByLocalInstance()) {
+      } else if (body.liveengine$controlledHere()) {
          context.syncWithServer();
       }
    }

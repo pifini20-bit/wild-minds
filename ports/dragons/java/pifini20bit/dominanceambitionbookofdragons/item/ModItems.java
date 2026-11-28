@@ -6,7 +6,7 @@ import com.wildminds.liveengine.platform.Services;
 import com.wildminds.liveengine.platform.registry.RegEntry;
 import com.wildminds.liveengine.platform.registry.Registrar;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -55,7 +55,7 @@ public class ModItems {
    public static final RegEntry<Item> CLIFF_ROOST_MAP = ITEMS.register(
       "cliff_roost_map",
       () -> new DragonRoostMapItem(
-         TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_cliff")),
+         TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_cliff")),
          "Cliff Roost",
          7372944,
          new Properties().stacksTo(1)
@@ -64,7 +64,7 @@ public class ModItems {
    public static final RegEntry<Item> STRIKE_ROOST_MAP = ITEMS.register(
       "strike_roost_map",
       () -> new DragonRoostMapItem(
-         TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_strike")),
+         TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_strike")),
          "Strike Roost",
          4734347,
          new Properties().stacksTo(1)
@@ -73,7 +73,7 @@ public class ModItems {
    public static final RegEntry<Item> CAVE_ROOST_MAP = ITEMS.register(
       "cave_roost_map",
       () -> new DragonRoostMapItem(
-         TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_cave")),
+         TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_cave")),
          "Cave Roost",
          9127187,
          new Properties().stacksTo(1)
@@ -82,7 +82,7 @@ public class ModItems {
    public static final RegEntry<Item> GLADE_ROOST_MAP = ITEMS.register(
       "glade_roost_map",
       () -> new DragonRoostMapItem(
-         TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_glade")),
+         TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_glade")),
          "Glade Roost",
          2263842,
          new Properties().stacksTo(1)
@@ -91,7 +91,7 @@ public class ModItems {
    public static final RegEntry<Item> WETLAND_ROOST_MAP = ITEMS.register(
       "wetland_roost_map",
       () -> new DragonRoostMapItem(
-         TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_wetland")),
+         TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_wetland")),
          "Wetland Roost",
          3050327,
          new Properties().stacksTo(1)
@@ -100,7 +100,7 @@ public class ModItems {
    public static final RegEntry<Item> BARRENS_ROOST_MAP = ITEMS.register(
       "barrens_roost_map",
       () -> new DragonRoostMapItem(
-         TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_barrens")),
+         TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost_barrens")),
          "Barrens Roost",
          16729344,
          new Properties().stacksTo(1)

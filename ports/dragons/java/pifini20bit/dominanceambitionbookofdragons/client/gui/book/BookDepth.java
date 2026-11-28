@@ -9,9 +9,9 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import com.wildminds.liveengine.platform.Logs;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.slf4j.Logger;
 
@@ -20,11 +20,11 @@ public final class BookDepth {
    private static final int W = 384;
    private static final int H = 256;
    private static final Logger LOGGER = Logs.get("BookDepth");
-   private static final ResourceLocation BOOK = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/book.png");
-   private static final ResourceLocation DEPTH = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/book_depth.png");
+   private static final Identifier BOOK = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/book.png");
+   private static final Identifier DEPTH = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/book_depth.png");
    public static final int SPINE = 192;
-   private static final Map<Integer, ResourceLocation> FRONT = new HashMap<>();
-   private static final ResourceLocation[] SHEETS = new ResourceLocation[2];
+   private static final Map<Integer, Identifier> FRONT = new HashMap<>();
+   private static final Identifier[] SHEETS = new Identifier[2];
    private static boolean built;
 
    private BookDepth() {
@@ -33,7 +33,7 @@ public final class BookDepth {
    public static void reset() {
       Minecraft mc = Minecraft.getInstance();
 
-      for (ResourceLocation tex : FRONT.values()) {
+      for (Identifier tex : FRONT.values()) {
          mc.getTextureManager().release(tex);
       }
 
@@ -51,7 +51,7 @@ public final class BookDepth {
    }
 
    @Nullable
-   public static ResourceLocation sheet(boolean right) {
+   public static Identifier sheet(boolean right) {
       if (!built) {
          build();
       }
@@ -59,12 +59,12 @@ public final class BookDepth {
       return SHEETS[right ? 1 : 0];
    }
 
-   public static boolean drawSheet(GuiGraphics graphics, boolean right, int leftX, int topY) {
+   public static boolean drawSheet(GuiGraphicsExtractor graphics, boolean right, int leftX, int topY) {
       if (!built) {
          build();
       }
 
-      ResourceLocation tex = SHEETS[right ? 1 : 0];
+      Identifier tex = SHEETS[right ? 1 : 0];
       if (tex == null) {
          return false;
       } else {
@@ -73,13 +73,13 @@ public final class BookDepth {
       }
    }
 
-   public static void drawOver(GuiGraphics graphics, int depth, int leftX, int topY) {
+   public static void drawOver(GuiGraphicsExtractor graphics, int depth, int leftX, int topY) {
       if (depth > 0) {
          if (!built) {
             build();
          }
 
-         ResourceLocation tex = FRONT.get(Math.min(depth, 7));
+         Identifier tex = FRONT.get(Math.min(depth, 7));
          if (tex != null) {
             graphics.blit(tex, leftX, topY, 0.0F, 0.0F, 384, 256, 384, 256);
          }
@@ -115,7 +115,7 @@ public final class BookDepth {
                            }
                         }
 
-                        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "book_front_" + d);
+                        Identifier tex = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "book_front_" + d);
                         mc.getTextureManager().register(tex, new DynamicTexture(front));
                         FRONT.put(d, tex);
                      }
@@ -130,7 +130,7 @@ public final class BookDepth {
                            }
                         }
 
-                        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "book_sheet_" + side);
+                        Identifier tex = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "book_sheet_" + side);
                         mc.getTextureManager().register(tex, new DynamicTexture(sheet));
                         SHEETS[side] = tex;
                      }
@@ -186,7 +186,7 @@ public final class BookDepth {
       return abgr >>> 24 < 128 ? 0 : Math.round((abgr & 0xFF) / 32.0F);
    }
 
-   private static NativeImage read(ResourceLocation location) throws Exception {
+   private static NativeImage read(Identifier location) throws Exception {
       Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(location);
       if (resource.isEmpty()) {
          return null;

@@ -433,7 +433,7 @@ public final class RideClientEvents {
       }
 
       ForeignModels.look();
-      Vec3 ridePlace = mcTick.player != null && mcTick.player.getVehicle() instanceof FaunaBase ridden && ridden.isControlledByLocalInstance() ? ridden.subLevelPlace() : null;
+      Vec3 ridePlace = mcTick.player != null && mcTick.player.getVehicle() instanceof FaunaBase ridden && ridden.isLocalInstanceAuthoritative() ? ridden.subLevelPlace() : null;
       if (ridePlace != null || ridePlaceSent && mcTick.player != null && mcTick.player.getVehicle() instanceof FaunaBase) {
          FaunaNetwork.sendToServer(new RidePlaceMessage(ridePlace));
       }

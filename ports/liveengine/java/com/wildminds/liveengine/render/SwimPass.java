@@ -46,7 +46,7 @@ final class SwimPass implements RigPass {
                frame.spec.prefixes(),
                frame.spec.chain("root"),
                frame.modelToWorld,
-               new com.wildminds.liveengine.anim.core.math.Vec3(at.x, at.y, at.z),
+               new com.wildminds.liveengine.anim.core.math.Vec3(at.x(), at.y, at.z()),
                frame.spec,
                frame.partialTick
             )

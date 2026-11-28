@@ -53,7 +53,7 @@ public enum Placement {
          }
          case AIR -> {
             int ground = level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, vanilla.getX(), vanilla.getZ());
-            int[] window = airWindow(rule.conditions(), ground, surface, level.getMaxBuildHeight() - 1 - Math.max(1, Mth.ceil(type.getHeight())));
+            int[] window = airWindow(rule.conditions(), ground, surface, level.getMaxY() + 1 - 1 - Math.max(1, Mth.ceil(type.getHeight())));
             yield window[1] < window[0] ? null : new BlockPos(vanilla.getX(), Mth.randomBetweenInclusive(random, window[0], window[1]), vanilla.getZ());
          }
          case CAVE -> {
@@ -128,7 +128,7 @@ public enum Placement {
    }
 
    static List<BlockPos> caveFloors(ServerLevel level, Placement.Column column, SpawnRule rule) {
-      int[] window = caveWindow(rule.conditions(), column.surface(level), level.getMinBuildHeight());
+      int[] window = caveWindow(rule.conditions(), column.surface(level), level.getMinY());
       int headroom = Math.max(1, Mth.ceil(rule.type().getHeight()));
       List<BlockPos> out = new ArrayList<>();
 
@@ -168,7 +168,7 @@ public enum Placement {
    private static BlockPos caveFloor(ServerLevel level, BlockPos from) {
       for (int dy = 0; dy < 16; dy++) {
          BlockPos at = from.below(dy);
-         if (at.getY() <= level.getMinBuildHeight()) {
+         if (at.getY() <= level.getMinY()) {
             return null;
          }
 
@@ -236,7 +236,7 @@ public enum Placement {
             MutableBlockPos at = new MutableBlockPos();
             int air = 0;
 
-            for (int y = Math.min(this.surface(level), level.getMaxBuildHeight() - 1); y > level.getMinBuildHeight(); y--) {
+            for (int y = Math.min(this.surface(level), level.getMaxY() + 1 - 1); y > level.getMinY(); y--) {
                at.set(this.x, y, this.z);
                BlockState state = level.getBlockState(at);
                if (state.isAir()) {

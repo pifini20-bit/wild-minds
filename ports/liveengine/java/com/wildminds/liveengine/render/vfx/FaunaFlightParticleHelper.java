@@ -252,9 +252,9 @@ public class FaunaFlightParticleHelper {
          if (i < dust) {
             level.addParticle(
                (ParticleOptions)FaunaParticles.WING_DUST.get(),
-               at.x,
+               at.x(),
                at.y,
-               at.z,
+               at.z(),
                out.x * speed * 0.6 + along.x * a * 0.1,
                0.0,
                out.z * speed * 0.6 + along.z * a * 0.1
@@ -262,9 +262,9 @@ public class FaunaFlightParticleHelper {
          } else {
             level.addParticle(
                (ParticleOptions)FaunaParticles.WING_DEBRIS.get(),
-               at.x,
+               at.x(),
                at.y,
-               at.z,
+               at.z(),
                out.x * speed + along.x * a * 0.1,
                ground.upMin + random.nextDouble() * ground.upSpan,
                out.z * speed + along.z * a * 0.1

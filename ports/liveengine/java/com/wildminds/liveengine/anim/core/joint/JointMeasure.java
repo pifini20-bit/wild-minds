@@ -185,7 +185,7 @@ public final class JointMeasure {
          if (model.boneOf(c) == bone && model.range(c) != 3) {
             for (int k = 0; k < 8; k++) {
                ModelMath.corner(model, model.cubeCorner(c, k), rows, at);
-               out.add(new double[]{at.x, at.y, at.z});
+               out.add(new double[]{at.x(), at.y, at.z()});
             }
          }
       }

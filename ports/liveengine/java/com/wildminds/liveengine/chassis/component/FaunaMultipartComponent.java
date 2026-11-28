@@ -253,8 +253,8 @@ public class FaunaMultipartComponent implements IFaunaComponent, PartIndex.Holde
    }
 
    static Vec3 shoveFrom(Vec3 centre, Vec3 at) {
-      double dx = at.x - centre.x;
-      double dz = at.z - centre.z;
+      double dx = at.x() - centre.x;
+      double dz = at.z() - centre.z;
       double distance = Mth.absMax(dx, dz);
       if (distance < 0.01) {
          return Vec3.ZERO;

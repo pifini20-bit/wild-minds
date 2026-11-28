@@ -194,7 +194,7 @@ public class FaunaNeedsSystem implements IFaunaComponent {
          int var7 = Mth.clamp((int)Math.ceil(healed / 2.0F), 1, 8);
          Vec3 at = this.body.moodPoint();
          double spread = FaunaBase.moodSpread();
-         server.sendParticles(ParticleTypes.HEART, at.x, at.y, at.z, var7, spread, spread, spread, 0.02);
+         server.sendParticles(ParticleTypes.HEART, at.x(), at.y, at.z(), var7, spread, spread, spread, 0.02);
       }
    }
 

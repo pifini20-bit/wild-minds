@@ -6,7 +6,7 @@ import com.wildminds.liveengine.chassis.FaunaBase;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -30,7 +30,7 @@ public class PaintComponent implements Washable {
    private static final String WASHED = "washed";
    private DragonBase dragon;
    @Nullable
-   private ResourceLocation kind;
+   private Identifier kind;
    private long until;
    private int wet;
    private boolean glowing;
@@ -201,7 +201,7 @@ public class PaintComponent implements Washable {
    }
 
    private String dimension() {
-      return this.dragon.level().dimension().location().toString();
+      return this.dragon.level().dimension().identifier().toString();
    }
 
    public void save(CompoundTag tag) {
@@ -219,12 +219,12 @@ public class PaintComponent implements Washable {
 
    public void load(CompoundTag tag) {
       if (tag.contains("Paint")) {
-         CompoundTag paint = tag.getCompound("Paint");
-         this.kind = ResourceLocation.tryParse(paint.getString("Kind"));
-         this.until = paint.getLong("Until");
-         this.wet = paint.getInt("Wet");
-         this.glowing = paint.getBoolean("Glowing");
-         this.dragon.setPaint(this.kind == null ? -1 : paint.getInt("Rgb"));
+         CompoundTag paint = tag.getCompoundOrEmpty("Paint");
+         this.kind = Identifier.tryParse(paint.getStringOr("Kind", ""));
+         this.until = paint.getLongOr("Until", 0L);
+         this.wet = paint.getIntOr("Wet", 0);
+         this.glowing = paint.getBooleanOr("Glowing", false);
+         this.dragon.setPaint(this.kind == null ? -1 : paint.getIntOr("Rgb", 0));
       }
    }
 }

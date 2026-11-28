@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import com.wildminds.liveengine.platform.Logs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -27,10 +27,10 @@ public final class PlushSkins extends SimpleJsonResourceReloadListener {
       super(new Gson(), "plush");
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
       Map<String, String> read = new LinkedHashMap<>();
 
-      for (Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
+      for (Entry<Identifier, JsonElement> file : files.entrySet()) {
          read.put(file.getKey().getPath(), file.getValue().toString());
       }
 
@@ -57,12 +57,12 @@ public final class PlushSkins extends SimpleJsonResourceReloadListener {
    }
 
    private static PlushSkins.Skins parse(String toy, JsonObject json) {
-      ResourceLocation fallback = json.has("default") ? ResourceLocation.tryParse(json.get("default").getAsString()) : null;
-      Map<DyeColor, ResourceLocation> byDye = new EnumMap<>(DyeColor.class);
+      Identifier fallback = json.has("default") ? Identifier.tryParse(json.get("default").getAsString()) : null;
+      Map<DyeColor, Identifier> byDye = new EnumMap<>(DyeColor.class);
       if (json.has("skins")) {
          for (Entry<String, JsonElement> skin : json.getAsJsonObject("skins").entrySet()) {
             DyeColor dye = DyeColor.byName(skin.getKey(), null);
-            ResourceLocation texture = ResourceLocation.tryParse(skin.getValue().getAsString());
+            Identifier texture = Identifier.tryParse(skin.getValue().getAsString());
             if (dye != null && texture != null) {
                byDye.put(dye, texture);
             } else {
@@ -84,6 +84,6 @@ public final class PlushSkins extends SimpleJsonResourceReloadListener {
       return skins == null || skins.byDye().containsKey(dye);
    }
 
-   public record Skins(@Nullable ResourceLocation fallback, Map<DyeColor, ResourceLocation> byDye) {
+   public record Skins(@Nullable Identifier fallback, Map<DyeColor, Identifier> byDye) {
    }
 }

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import com.wildminds.liveengine.compat.v20.VertsImpl;
+import com.wildminds.liveengine.compat.v26.VertsImpl;
 
 public final class Verts {
    private Verts() {

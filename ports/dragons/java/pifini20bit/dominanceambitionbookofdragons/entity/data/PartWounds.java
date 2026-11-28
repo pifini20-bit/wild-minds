@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import com.wildminds.liveengine.platform.Logs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -28,10 +28,10 @@ public final class PartWounds extends SimpleJsonResourceReloadListener {
       return wounds.get(species);
    }
 
-   protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+   protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
       Map<String, PartWounds.Wound> loaded = new HashMap<>();
 
-      for (Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
+      for (Entry<Identifier, JsonElement> file : files.entrySet()) {
          try {
             JsonObject json = GsonHelper.convertToJsonObject(file.getValue(), "wound");
             PartWounds.Wound wound = new PartWounds.Wound(

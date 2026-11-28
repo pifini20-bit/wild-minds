@@ -202,9 +202,9 @@ public final class BreathSim {
          this.id = id;
          this.emitterIndex = emitterIndex;
          this.chargeScale = chargeScale;
-         this.x = this.px = at.x;
+         this.x = this.px = at.x();
          this.y = this.py = at.y;
-         this.z = this.pz = at.z;
+         this.z = this.pz = at.z();
          this.vx = velocity.x;
          this.vy = velocity.y;
          this.vz = velocity.z;

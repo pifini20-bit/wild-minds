@@ -12,7 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -27,7 +27,7 @@ import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -48,7 +48,7 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
    private static final String TAG_DRAGON_DIMENSION = "DragonDimension";
    private static final int USE_DURATION = 20;
    private static final ChunkTickets CHUNK_TICKETS = Services.chunkTickets(
-      ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "dragon_whistle")
+      Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "dragon_whistle")
    );
 
    public DragonWhistleItem(Properties pProperties) {
@@ -59,8 +59,8 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
       return 20;
    }
 
-   public UseAnim getUseAnimation(ItemStack stack) {
-      return UseAnim.TOOT_HORN;
+   public ItemUseAnimation getUseAnimation(ItemStack stack) {
+      return ItemUseAnimation.TOOT_HORN;
    }
 
    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
@@ -194,7 +194,7 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
       CompoundTag tag = StackData.read(stack);
       if (tag != null && tag.contains("BoundDragonUUID")) {
          try {
-            return UUID.fromString(tag.getString("BoundDragonUUID"));
+            return UUID.fromString(tag.getStringOr("BoundDragonUUID", ""));
          } catch (IllegalArgumentException var4) {
             return null;
          }
@@ -206,7 +206,7 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
    @Nullable
    private String getBoundDragonName(ItemStack stack) {
       CompoundTag tag = StackData.read(stack);
-      return tag != null && tag.contains("BoundDragonName") ? tag.getString("BoundDragonName") : null;
+      return tag != null && tag.contains("BoundDragonName") ? tag.getStringOr("BoundDragonName", "") : null;
    }
 
    private void setBoundDragon(ItemStack stack, UUID dragon, String name) {
@@ -227,12 +227,12 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
       if (!level.isClientSide()) {
          CompoundTag tag = StackData.read(stack);
          if (tag != null && tag.contains("DragonDimension")) {
-            BlockPos savedPos = new BlockPos(tag.getInt("DragonPosX"), tag.getInt("DragonPosY"), tag.getInt("DragonPosZ"));
-            ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("DragonDimension")));
+            BlockPos savedPos = new BlockPos(tag.getIntOr("DragonPosX", 0), tag.getIntOr("DragonPosY", 0), tag.getIntOr("DragonPosZ", 0));
+            ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, Identifier.parse(tag.getStringOr("DragonDimension", "")));
             ServerLevel targetLevel = ((ServerLevel)level).getServer().getLevel(dimensionKey);
             if (targetLevel != null) {
                ChunkPos chunkPos = new ChunkPos(savedPos);
-               CHUNK_TICKETS.force(targetLevel, savedPos, chunkPos.x, chunkPos.z, false, true);
+               CHUNK_TICKETS.force(targetLevel, savedPos, chunkPos.x(), chunkPos.z(), false, true);
             }
 
             StackData.edit(stack, kept -> {

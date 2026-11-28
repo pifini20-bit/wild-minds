@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.Target;
@@ -38,8 +38,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
    public Node getStart() {
       Vec3 at = this.from();
       int cells = BodyFit.cells(this.mob.getBbWidth());
-      int x = BodyFit.node(at.x, cells);
-      int z = BodyFit.node(at.z, cells);
+      int x = BodyFit.node(at.x(), cells);
+      int z = BodyFit.node(at.z(), cells);
       int y = this.findSurfaceY(x, Mth.floor(at.y), z);
       if (y == Integer.MIN_VALUE) {
          y = Mth.floor(at.y);
@@ -114,16 +114,16 @@ public class SwimNodeEvaluator extends NodeEvaluator {
       return true;
    }
 
-   public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
+   public PathType getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
       return this.getBlockPathType(level, x, y, z);
    }
 
-   public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
+   public PathType getBlockPathType(BlockGetter level, int x, int y, int z) {
       this.scan.set(x, y, z);
       if (level.getFluidState(this.scan).is(FluidTags.WATER)) {
-         return BlockPathTypes.WATER;
+         return PathType.WATER;
       } else {
-         return level.getBlockState(this.scan).getCollisionShape(level, this.scan).isEmpty() ? BlockPathTypes.OPEN : BlockPathTypes.BLOCKED;
+         return level.getBlockState(this.scan).getCollisionShape(level, this.scan).isEmpty() ? PathType.OPEN : PathType.BLOCKED;
       }
    }
 

@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
 
@@ -56,8 +56,8 @@ public class DragonRegistryEntry {
 
    public CompoundTag save() {
       CompoundTag tag = new CompoundTag();
-      tag.putUUID("DragonUUID", this.dragonUUID);
-      tag.putUUID("OwnerUUID", this.ownerUUID);
+      tag.store("DragonUUID", net.minecraft.core.UUIDUtil.CODEC, this.dragonUUID);
+      tag.store("OwnerUUID", net.minecraft.core.UUIDUtil.CODEC, this.ownerUUID);
       tag.putString("CustomName", this.customName);
       tag.putString("Type", this.type.name());
       tag.putInt("PosX", this.lastKnownPos.getX());
@@ -81,26 +81,26 @@ public class DragonRegistryEntry {
    }
 
    public static DragonRegistryEntry load(CompoundTag tag) {
-      UUID dragonUUID = tag.getUUID("DragonUUID");
-      UUID ownerUUID = tag.getUUID("OwnerUUID");
-      String customName = tag.getString("CustomName");
-      DragonType type = DragonType.valueOf(tag.getString("Type"));
-      BlockPos pos = new BlockPos(tag.getInt("PosX"), tag.getInt("PosY"), tag.getInt("PosZ"));
-      String dimensionStr = tag.getString("Dimension");
-      ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimensionStr));
-      float health = tag.getFloat("Health");
-      float maxHealth = tag.getFloat("MaxHealth");
-      int affection = tag.getInt("Affection");
-      boolean hasSaddle = tag.getBoolean("HasSaddle");
-      boolean hasChest = tag.getBoolean("HasChest");
+      UUID dragonUUID = tag.read("DragonUUID", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+      UUID ownerUUID = tag.read("OwnerUUID", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+      String customName = tag.getStringOr("CustomName", "");
+      DragonType type = DragonType.valueOf(tag.getStringOr("Type", ""));
+      BlockPos pos = new BlockPos(tag.getIntOr("PosX", 0), tag.getIntOr("PosY", 0), tag.getIntOr("PosZ", 0));
+      String dimensionStr = tag.getStringOr("Dimension", "");
+      ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, Identifier.parse(dimensionStr));
+      float health = tag.getFloatOr("Health", 0.0F);
+      float maxHealth = tag.getFloatOr("MaxHealth", 0.0F);
+      int affection = tag.getIntOr("Affection", 0);
+      boolean hasSaddle = tag.getBooleanOr("HasSaddle", false);
+      boolean hasChest = tag.getBooleanOr("HasChest", false);
       DragonRegistryEntry entry = new DragonRegistryEntry(
          dragonUUID, ownerUUID, customName, type, pos, dimension, health, maxHealth, affection, hasSaddle, hasChest
       );
-      entry.lastUpdateTime = tag.getLong("LastUpdate");
-      entry.genetics = tag.getCompound("Genetics");
-      entry.tamedAt = tag.getLong("TamedAt");
+      entry.lastUpdateTime = tag.getLongOr("LastUpdate", 0L);
+      entry.genetics = tag.getCompoundOrEmpty("Genetics");
+      entry.tamedAt = tag.getLongOr("TamedAt", 0L);
       entry.page = tag.getByteArray("Page");
-      entry.pageAt = tag.getLong("PageAt");
+      entry.pageAt = tag.getLongOr("PageAt", 0L);
       return entry;
    }
 

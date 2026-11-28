@@ -23,7 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -176,7 +176,7 @@ public class RequestDragonPageMessage {
          met(d, mind, keptNames),
          kin(d, mind, registry, owner),
          injury(d),
-         new DragonPageMessage.Where(true, d.getX(), d.getY(), d.getZ(), d.level().dimension().location().toString(), false),
+         new DragonPageMessage.Where(true, d.getX(), d.getY(), d.getZ(), d.level().dimension().identifier().toString(), false),
          MemorySheet.awayTicks()
       );
    }
@@ -328,7 +328,7 @@ public class RequestDragonPageMessage {
       if (kept != null) {
          return kept;
       } else {
-         ResourceLocation key = typeKey == null ? null : ResourceLocation.tryParse(typeKey);
+         Identifier key = typeKey == null ? null : Identifier.tryParse(typeKey);
          if (key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key)) {
             return DragonNames.of((EntityType<?>)BuiltInRegistries.ENTITY_TYPE.get(key));
          } else {

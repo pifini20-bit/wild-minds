@@ -376,7 +376,7 @@ public final class RouteFollower {
 
    private Vec3 hoverTarget(AnimalHandle handle) {
       Vec3 at = handle.bodyPosition();
-      return this.arrivedAt(handle, this.hoverPoint) ? new Vec3(at.x, this.hoverPoint.y, at.z) : this.hoverPoint;
+      return this.arrivedAt(handle, this.hoverPoint) ? new Vec3(at.x(), this.hoverPoint.y, at.z()) : this.hoverPoint;
    }
 
    @Nullable
@@ -398,8 +398,8 @@ public final class RouteFollower {
          return null;
       } else {
          Vec3 at = handle.bodyPosition();
-         double dx = at.x - this.orbitCentre.x;
-         double dz = at.z - this.orbitCentre.z;
+         double dx = at.x() - this.orbitCentre.x;
+         double dz = at.z() - this.orbitCentre.z;
          double bearing = dx * dx + dz * dz < 1.0E-6 ? 0.0 : Math.atan2(dx, dz);
          double ahead = bearing + this.orbitHand * (this.lookahead(handle) / this.orbitRadius);
          Vec3 point = new Vec3(
@@ -804,8 +804,8 @@ public final class RouteFollower {
                Vec3 ledge = this.at(step.node());
                if (aboveStep(handle, at, ledge)) {
                   double reach = Math.max(1.0, handle.bounds().getXsize());
-                  double dx = ledge.x - at.x;
-                  double dz = ledge.z - at.z;
+                  double dx = ledge.x - at.x();
+                  double dz = ledge.z - at.z();
                   if (!(dx * dx + dz * dz > reach * reach)) {
                      handle.hop(ledge.y - at.y);
                   }
@@ -863,7 +863,7 @@ public final class RouteFollower {
          if (axis == null) {
             return null;
          } else {
-            Vec3 offset = new Vec3(at.x - this.doorwayPoint.x, 0.0, at.z - this.doorwayPoint.z);
+            Vec3 offset = new Vec3(at.x() - this.doorwayPoint.x, 0.0, at.z() - this.doorwayPoint.z);
             double along = this.alongDoor(at, axis);
             double side = offset.subtract(axis.scale(along)).length();
             if (along > 1.0) {
@@ -896,7 +896,7 @@ public final class RouteFollower {
    }
 
    private double alongDoor(Vec3 at, Vec3 axis) {
-      return (at.x - this.doorwayPoint.x) * axis.x + (at.z - this.doorwayPoint.z) * axis.z;
+      return (at.x() - this.doorwayPoint.x) * axis.x + (at.z() - this.doorwayPoint.z) * axis.z;
    }
 
    private RouteFollower.Status finishSegment(AnimalHandle handle, long now) {
@@ -1109,16 +1109,16 @@ public final class RouteFollower {
    private boolean settledOver(AnimalHandle handle, Vec3 target) {
       Vec3 at = handle.bodyPosition();
       double reach = MoveTuning.aerialArrivalReach(handle.bounds().getXsize());
-      double dx = at.x - target.x;
-      double dz = at.z - target.z;
+      double dx = at.x() - target.x;
+      double dz = at.z() - target.z;
       return dx * dx + dz * dz <= reach * reach;
    }
 
    private boolean overColumnOf(AnimalHandle handle, Vec3 target) {
       Vec3 at = handle.bodyPosition();
       double reach = handle.bounds().getXsize() * 0.5 + 0.5;
-      double dx = at.x - target.x;
-      double dz = at.z - target.z;
+      double dx = at.x() - target.x;
+      double dz = at.z() - target.z;
       return dx * dx + dz * dz <= reach * reach;
    }
 
@@ -1127,8 +1127,8 @@ public final class RouteFollower {
       double width = handle.bounds().getXsize();
       MoveMode moving = handle.currentMode();
       double reach = moving == MoveMode.AIR ? MoveTuning.aerialArrivalReach(width) : width * 0.5 + 0.5;
-      double dx = at.x - target.x;
-      double dz = at.z - target.z;
+      double dx = at.x() - target.x;
+      double dz = at.z() - target.z;
       if (dx * dx + dz * dz > reach * reach) {
          return false;
       } else {

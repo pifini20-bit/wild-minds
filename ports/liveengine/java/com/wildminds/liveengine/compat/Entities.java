@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import com.wildminds.liveengine.compat.v20.EntitiesImpl;
+import com.wildminds.liveengine.compat.v26.EntitiesImpl;
 
 public final class Entities {
    private Entities() {

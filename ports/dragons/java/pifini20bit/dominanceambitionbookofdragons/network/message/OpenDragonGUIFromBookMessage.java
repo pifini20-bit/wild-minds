@@ -27,7 +27,7 @@ public class OpenDragonGUIFromBookMessage {
          () -> {
             ServerPlayer player = context.sender();
             if (player != null) {
-               for (Entity entity : player.serverLevel().getAllEntities()) {
+               for (Entity entity : player.level().getAllEntities()) {
                   if (entity instanceof DragonBase dragon
                      && dragon.getUUID().equals(message.dragonUUID)
                      && dragon.isTame()

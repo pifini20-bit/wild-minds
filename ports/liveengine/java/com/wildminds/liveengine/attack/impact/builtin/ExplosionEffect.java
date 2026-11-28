@@ -50,14 +50,14 @@ public class ExplosionEffect implements ImpactEffect {
    }
 
    private static void detonate(ServerLevel level, Entity source, DamageSource damage, Vec3 pos, float power, boolean fire, ExplosionInteraction interaction) {
-      Explosion blast = level.explode(source, damage, null, pos.x, pos.y, pos.z, power, fire, interaction, false);
+      Explosion blast = level.explode(source, damage, null, pos.x(), pos.y, pos.z(), power, fire, interaction, false);
       ParticleOptions puff = power >= 2.0F && blast.interactsWithBlocks() ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION;
-      float pitch = (1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.2F) * 0.7F;
-      level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, pitch);
+      float pitch = (1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F) * 0.7F;
+      level.playSound(null, pos.x(), pos.y, pos.z(), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, pitch);
 
       for (ServerPlayer player : level.players()) {
          if (!(player.distanceToSqr(pos) >= 4096.0)) {
-            level.sendParticles(player, puff, true, pos.x, pos.y, pos.z, 0, 1.0, 0.0, 0.0, 1.0);
+            level.sendParticles(player, puff, true, pos.x(), pos.y, pos.z(), 0, 1.0, 0.0, 0.0, 1.0);
             Vec3 knock = (Vec3)blast.getHitPlayers().get(player);
             if (knock != null) {
                FaunaNetwork.sendToPlayer(new BlastKnockMessage(knock), player);

@@ -25,9 +25,9 @@ import com.wildminds.liveengine.render.CompiledBodies.Body;
 import com.wildminds.liveengine.render.gpu.ModelSkin;
 import com.wildminds.liveengine.render.layer.BoneAudience;
 import com.wildminds.liveengine.render.layer.WornMembranes;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import pifini20bit.dominanceambitionbookofdragons.entity.custom.dragon.MonstrousnightmareEntity;
@@ -35,7 +35,7 @@ import pifini20bit.dominanceambitionbookofdragons.particle.ModParticles;
 
 public class NightmareImmolationLayer<T extends FaunaBase> implements FaunaLayer<T>, BoneAudience {
    private static final String COAT_MODEL = "monstrous_nightmare_coat";
-   private static final ResourceLocation COAT_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier COAT_TEXTURE = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/entity/dragon/vfx/nightmare_coat.png"
    );
    private static final int FIRE_LIGHT = 15728880;
@@ -102,7 +102,7 @@ public class NightmareImmolationLayer<T extends FaunaBase> implements FaunaLayer
       Vec3 drawn = entity.getPosition(partialTick);
       RandomSource random = entity.level().getRandom();
       Consumer<Vec3> flame = at -> entity.level()
-         .addParticle((ParticleOptions)ModParticles.NIGHTMARE_JACKET_FLAME.get(), at.x, at.y, at.z, 0.0, 0.0, 0.0);
+         .addParticle((ParticleOptions)ModParticles.NIGHTMARE_JACKET_FLAME.get(), at.x(), at.y, at.z(), 0.0, 0.0, 0.0);
 
       for (int t = 0; t < ticks; t++) {
          WornModels.upwardPoints(entity.getId(), body, coat, 0.45F, 6.0F, 0.12F, drawn, random, flame);

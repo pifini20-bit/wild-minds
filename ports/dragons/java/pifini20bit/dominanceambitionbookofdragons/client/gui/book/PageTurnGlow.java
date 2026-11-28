@@ -13,11 +13,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Map.Entry;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 
 public final class PageTurnGlow {
@@ -41,7 +41,7 @@ public final class PageTurnGlow {
    private static final int EMBER_BORN = 16730652;
    private static final int EMBER_DYING = 10489866;
    private static final float GAP_SECONDS = 0.25F;
-   private static final Map<ResourceLocation, PageTurnGlow.Glow> GLOWS = new HashMap<>();
+   private static final Map<Identifier, PageTurnGlow.Glow> GLOWS = new HashMap<>();
    private final List<List<PageTurnGlow.Ember>> embers = List.of(new ArrayList<>(), new ArrayList<>());
    private final float[] owed = new float[2];
    private final long[] last = new long[]{Long.MIN_VALUE, Long.MIN_VALUE};
@@ -57,8 +57,8 @@ public final class PageTurnGlow {
       GLOWS.clear();
    }
 
-   public void render(GuiGraphics graphics, int x, int y, boolean isLeft, boolean hovered) {
-      ResourceLocation picture = BookRenderHelper.pageTurn(isLeft, hovered);
+   public void render(GuiGraphicsExtractor graphics, int x, int y, boolean isLeft, boolean hovered) {
+      Identifier picture = BookRenderHelper.pageTurn(isLeft, hovered);
       PageTurnGlow.Glow glow = GLOWS.computeIfAbsent(picture, PageTurnGlow::make);
       int side = isLeft ? 0 : 1;
       long now = Util.getMillis();
@@ -83,7 +83,7 @@ public final class PageTurnGlow {
       this.embers(graphics, this.embers.get(side), side, glow.fold(), x, y, dt);
    }
 
-   private void embers(GuiGraphics graphics, List<PageTurnGlow.Ember> list, int side, int[] fold, int x, int y, float dt) {
+   private void embers(GuiGraphicsExtractor graphics, List<PageTurnGlow.Ember> list, int side, int[] fold, int x, int y, float dt) {
       if (fold.length > 0) {
          this.owed[side] = this.owed[side] + dt * 16.0F;
 
@@ -133,8 +133,8 @@ public final class PageTurnGlow {
       return r << 16 | g << 8 | b;
    }
 
-   private static PageTurnGlow.Glow make(ResourceLocation picture) {
-      ResourceLocation id = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "page_turn_glow_" + GLOWS.size());
+   private static PageTurnGlow.Glow make(Identifier picture) {
+      Identifier id = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "page_turn_glow_" + GLOWS.size());
       Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(picture);
       if (resource.isEmpty()) {
          return new PageTurnGlow.Glow(null, new int[0]);
@@ -292,6 +292,6 @@ public final class PageTurnGlow {
       boolean big;
    }
 
-   private record Glow(ResourceLocation texture, int[] fold) {
+   private record Glow(Identifier texture, int[] fold) {
    }
 }

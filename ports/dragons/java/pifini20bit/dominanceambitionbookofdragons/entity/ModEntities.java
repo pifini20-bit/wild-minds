@@ -4,7 +4,7 @@ import com.wildminds.liveengine.platform.Services;
 import com.wildminds.liveengine.platform.registry.RegEntry;
 import com.wildminds.liveengine.platform.registry.Registrar;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntityType.Builder;
@@ -32,76 +32,76 @@ public class ModEntities {
       () -> Builder.of(NightfuryEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.9F, 1.8F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "nightfury").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "nightfury").toString())
    );
    public static final RegEntry<EntityType<DeadlynadderEntity>> DEADLYNADDER = ENTITY_TYPES.register(
       "deadlynadder",
       () -> Builder.of(DeadlynadderEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 2.8F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "deadlynadder").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "deadlynadder").toString())
    );
    public static final RegEntry<EntityType<SkrillEntity>> SKRILL = ENTITY_TYPES.register(
       "skrill",
       () -> Builder.of(SkrillEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 2.5F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "skrill").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "skrill").toString())
    );
    public static final RegEntry<EntityType<MonstrousnightmareEntity>> MONSTROUSNIGHTMARE = ENTITY_TYPES.register(
       "monstrousnightmare",
       () -> Builder.of(MonstrousnightmareEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 2.0F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "monstrousnightmare").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "monstrousnightmare").toString())
    );
    public static final RegEntry<EntityType<GronckleEntity>> GRONCKLE = ENTITY_TYPES.register(
       "gronckle",
       () -> Builder.of(GronckleEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 1.8F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "gronckle").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "gronckle").toString())
    );
    public static final RegEntry<EntityType<HideousZipplebackEntity>> HIDEOUS_ZIPPLEBACK = ENTITY_TYPES.register(
       "hideous_zippleback",
       () -> Builder.of(HideousZipplebackEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 1.8F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "hideous_zippleback").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hideous_zippleback").toString())
    );
    public static final RegEntry<EntityType<WhisperingDeathEntity>> WHISPERING_DEATH = ENTITY_TYPES.register(
       "whispering_death",
       () -> Builder.of(WhisperingDeathEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.9F, 1.3F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "whispering_death").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "whispering_death").toString())
    );
    public static final RegEntry<EntityType<TerribleTerrorEntity>> TERRIBLE_TERROR = ENTITY_TYPES.register(
       "terrible_terror",
       () -> Builder.of(TerribleTerrorEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.33F, 0.7F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "terrible_terror").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "terrible_terror").toString())
    );
    public static final RegEntry<EntityType<HobgobblerEntity>> HOBGOBBLER = ENTITY_TYPES.register(
       "hobgobbler",
       () -> Builder.of(HobgobblerEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.8F, 1.1F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "hobgobbler").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hobgobbler").toString())
    );
    public static final RegEntry<EntityType<SpeedStingerEntity>> SPEED_STINGER = ENTITY_TYPES.register(
       "speed_stinger",
       () -> Builder.of(SpeedStingerEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.6F, 1.5F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "speed_stinger").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "speed_stinger").toString())
    );
    public static final RegEntry<EntityType<HooliganDrifterEntity>> HOOLIGAN_DRIFTER = ENTITY_TYPES.register(
       "hooligan_drifter",
       () -> Builder.of(HooliganDrifterEntity::new, MobCategory.CREATURE)
          .sized(0.6F, 1.95F)
-         .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "hooligan_drifter").toString())
+         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hooligan_drifter").toString())
    );
    public static final RegEntry<EntityType<SpikeProjectile>> SPIKE_PROJECTILE = ENTITY_TYPES.register(
       "spike_projectile",
@@ -129,7 +129,7 @@ public class ModEntities {
             .fireImmune()
             .clientTrackingRange(8)
             .updateInterval(1)
-            .build(ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", kind.id()).toString())
+            .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", kind.id()).toString())
       );
    }
 

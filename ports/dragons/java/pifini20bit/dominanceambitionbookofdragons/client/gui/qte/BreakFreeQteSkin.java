@@ -4,7 +4,7 @@ import com.wildminds.liveengine.qte.QteRenderState;
 import com.wildminds.liveengine.qte.client.QteSkin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 public final class BreakFreeQteSkin implements QteSkin {
@@ -15,7 +15,7 @@ public final class BreakFreeQteSkin implements QteSkin {
    private static final float SHAKE = 1.5F;
    private static final long SHAKE_STEP_MS = 40L;
 
-   public void render(GuiGraphics g, QteRenderState s, int screenWidth, int screenHeight) {
+   public void render(GuiGraphicsExtractor g, QteRenderState s, int screenWidth, int screenHeight) {
       int length = Math.max(0, (int)s.get(0));
       int pressed = (int)s.get(1);
       boolean mistake = s.get(2) < 10.0F;

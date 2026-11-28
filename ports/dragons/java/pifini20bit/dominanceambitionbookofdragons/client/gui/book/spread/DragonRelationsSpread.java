@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookRenderHelper;
@@ -28,17 +28,17 @@ public class DragonRelationsSpread extends EditableBookSpread {
    private static final int HOVER = 553648127;
    private static final int WELL = 9086577;
    private static final int ILL = 12548451;
-   private static final ResourceLocation UNDERLINE = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/underline.png");
-   private static final ResourceLocation UNDERLINE_2 = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier UNDERLINE = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/book/underline.png");
+   private static final Identifier UNDERLINE_2 = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/underline2.png"
    );
-   private static final ResourceLocation SERPENT = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier SERPENT = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/memory_bar_backing.png"
    );
-   private static final ResourceLocation NOTCH = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier NOTCH = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/memory_bar_notch.png"
    );
-   private static final ResourceLocation NOTCH_NOW = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier NOTCH_NOW = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/memory_bar_notch_red.png"
    );
    private static final int SERPENT_W = 152;
@@ -80,7 +80,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
    }
 
    @Override
-   public void render(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY, float partialTick) {
       this.hovered = null;
       this.hoveredBar = -1;
       ClientDragonPages.ask(this.dragon);
@@ -162,7 +162,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
       return first;
    }
 
-   private void renderList(GuiGraphics graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
+   private void renderList(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int mouseX, int mouseY) {
       int x = this.sx("LP_LIST", leftX);
       int y = this.sy("LP_LIST", topY);
       int w = this.ew("LP_LIST", 154);
@@ -208,7 +208,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
       }
    }
 
-   private void heading(GuiGraphics graphics, Font font, int group, int x, int y, int w) {
+   private void heading(GuiGraphicsExtractor graphics, Font font, int group, int x, int y, int w) {
       Component title = BookText.title(Component.translatable(GROUP_TITLES[group]));
       graphics.drawString(font, title, x + (w - font.width(title)) / 2, y, 2039583, false);
    }
@@ -222,7 +222,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
       return out;
    }
 
-   private void renderDetail(GuiGraphics graphics, Font font, DragonRelationsSpread.Line line, int leftX, int topY, int mouseX, int mouseY) {
+   private void renderDetail(GuiGraphicsExtractor graphics, Font font, DragonRelationsSpread.Line line, int leftX, int topY, int mouseX, int mouseY) {
       DragonPageMessage.Acquaintance a = line.who();
       this.drawTitle(graphics, font, true, DragonNames.shown(a.name()), false, leftX, topY);
       int slotW = this.ew("RP_ICON", 32);
@@ -277,7 +277,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
       }
    }
 
-   private static void wash(GuiGraphics graphics, int bar, float held, int left, int top, int w) {
+   private static void wash(GuiGraphicsExtractor graphics, int bar, float held, int left, int top, int w) {
       int zero = at(bar, 0.0F, left, w);
       int end = at(bar, held, left, w);
       if (end != zero) {
@@ -286,7 +286,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
       }
    }
 
-   private static void notch(GuiGraphics graphics, ResourceLocation picture, int w, int at, int top) {
+   private static void notch(GuiGraphicsExtractor graphics, Identifier picture, int w, int at, int top) {
       graphics.blit(picture, at - w / 2, top - 2, 0.0F, 0.0F, w, 13, w, 13);
    }
 

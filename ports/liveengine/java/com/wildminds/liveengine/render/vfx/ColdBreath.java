@@ -77,9 +77,9 @@ public final class ColdBreath {
       for (int i = 0; i < count; i++) {
          level.addParticle(
             (ParticleOptions)FaunaParticles.BREATH_PUFF.get(),
-            at.x + (random.nextDouble() - 0.5) * 0.08,
+            at.x() + (random.nextDouble() - 0.5) * 0.08,
             at.y + (random.nextDouble() - 0.5) * 0.08,
-            at.z + (random.nextDouble() - 0.5) * 0.08,
+            at.z() + (random.nextDouble() - 0.5) * 0.08,
             drift.x + (random.nextDouble() - 0.5) * 0.01,
             drift.y + random.nextDouble() * 0.008,
             drift.z + (random.nextDouble() - 0.5) * 0.01

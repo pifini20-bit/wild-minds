@@ -312,7 +312,7 @@ public class CommandComponent implements IFaunaComponent {
       if (!this.body.level().isClientSide() && this.body.level() instanceof ServerLevel srv) {
          Vec3 at = this.body.moodPoint();
          srv.sendParticles(
-            ParticleTypes.ANGRY_VILLAGER, at.x, at.y, at.z, 3, FaunaBase.moodSpread(), FaunaBase.moodSpread(), FaunaBase.moodSpread(), 0.02
+            ParticleTypes.ANGRY_VILLAGER, at.x(), at.y, at.z(), 3, FaunaBase.moodSpread(), FaunaBase.moodSpread(), FaunaBase.moodSpread(), 0.02
          );
       }
 

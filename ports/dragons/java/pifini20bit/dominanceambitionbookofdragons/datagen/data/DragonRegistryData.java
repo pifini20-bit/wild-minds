@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 public class DragonRegistryData extends SavedData {
    private static final String DATA_NAME = "dominanceambitionbookofdragons_registry";
@@ -30,30 +30,30 @@ public class DragonRegistryData extends SavedData {
    }
 
    public static DragonRegistryData get(MinecraftServer server) {
-      DimensionDataStorage storage = server.overworld().getDataStorage();
+      SavedDataStorage storage = server.overworld().getDataStorage();
       return (DragonRegistryData)Saved.getOrCreate(storage, "dominanceambitionbookofdragons_registry", DragonRegistryData::new, DragonRegistryData::load);
    }
 
    public static DragonRegistryData load(CompoundTag tag) {
       DragonRegistryData data = new DragonRegistryData();
-      ListTag dragonList = tag.getList("Dragons", 10);
+      ListTag dragonList = tag.getListOrEmpty("Dragons");
 
       for (int i = 0; i < dragonList.size(); i++) {
-         CompoundTag dragonTag = dragonList.getCompound(i);
+         CompoundTag dragonTag = dragonList.getCompoundOrEmpty(i);
          DragonRegistryEntry entry = DragonRegistryEntry.load(dragonTag);
          data.dragonsByUUID.put(entry.getDragonUUID(), entry);
          data.dragonsByOwner.computeIfAbsent(entry.getOwnerUUID(), k -> new ArrayList<>()).add(entry);
       }
 
-      ListTag stableList = tag.getList("Stable", 10);
+      ListTag stableList = tag.getListOrEmpty("Stable");
 
       for (int i = 0; i < stableList.size(); i++) {
-         CompoundTag kept = stableList.getCompound(i);
-         UUID id = kept.getUUID("Dragon");
-         data.stable.put(id, new DragonRegistryData.Stored(id, kept.getUUID("Owner"), kept.getString("Name"), kept.getCompound("Body")));
+         CompoundTag kept = stableList.getCompoundOrEmpty(i);
+         UUID id = kept.read("Dragon", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+         data.stable.put(id, new DragonRegistryData.Stored(id, kept.read("Owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null), kept.getStringOr("Name", ""), kept.getCompoundOrEmpty("Body")));
       }
 
-      data.painted.load(tag.getList("Painted", 10));
+      data.painted.load(tag.getListOrEmpty("Painted"));
       return data;
    }
 
@@ -75,8 +75,8 @@ public class DragonRegistryData extends SavedData {
       synchronized (this.stable) {
          for (DragonRegistryData.Stored kept : this.stable.values()) {
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("Dragon", kept.dragon());
-            tag.putUUID("Owner", kept.owner());
+            tag.store("Dragon", net.minecraft.core.UUIDUtil.CODEC, kept.dragon());
+            tag.store("Owner", net.minecraft.core.UUIDUtil.CODEC, kept.owner());
             tag.putString("Name", kept.name());
             tag.put("Body", kept.body());
             list.add(tag);

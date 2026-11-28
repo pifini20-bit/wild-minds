@@ -10,7 +10,7 @@ public final class RiderMotion {
    }
 
    public static Vec3 of(FaunaBase body) {
-      if (!body.isControlledByLocalInstance() && body.getControllingPassenger() instanceof Player) {
+      if (!body.liveengine$controlledHere() && body.getControllingPassenger() instanceof Player) {
          Vector3f sent = (Vector3f)body.getEntityData().get(FaunaBase.DATA_RIDER_MOTION);
          return new Vec3(sent.x(), sent.y(), sent.z());
       } else {

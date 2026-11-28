@@ -76,22 +76,22 @@ public final class Loaf implements Behavior {
          return false;
       } else {
          Vec3 at = handle.bodyPosition();
-         double dx = at.x - (chest.getX() + 0.5);
-         double dz = at.z - (chest.getZ() + 0.5);
+         double dx = at.x() - (chest.getX() + 0.5);
+         double dz = at.z() - (chest.getZ() + 0.5);
          return at.y >= chest.getY() + 0.5 && at.y < chest.getY() + 2 && dx * dx + dz * dz <= 0.0625;
       }
    }
 
    private static boolean near(AnimalHandle handle, BlockPos chest) {
       Vec3 at = handle.bodyPosition();
-      double dx = at.x - (chest.getX() + 0.5);
-      double dz = at.z - (chest.getZ() + 0.5);
+      double dx = at.x() - (chest.getX() + 0.5);
+      double dz = at.z() - (chest.getZ() + 0.5);
       return dx * dx + dz * dz <= 4.0;
    }
 
    private static boolean over(AnimalHandle handle, BlockPos chest) {
       Vec3 at = handle.bodyPosition();
       double reach = 0.5 + handle.bounds().getXsize() * 0.5;
-      return Math.abs(at.x - (chest.getX() + 0.5)) < reach && Math.abs(at.z - (chest.getZ() + 0.5)) < reach;
+      return Math.abs(at.x() - (chest.getX() + 0.5)) < reach && Math.abs(at.z() - (chest.getZ() + 0.5)) < reach;
    }
 }

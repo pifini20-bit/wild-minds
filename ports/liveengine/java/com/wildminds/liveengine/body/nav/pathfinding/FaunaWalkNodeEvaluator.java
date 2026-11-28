@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
@@ -58,14 +58,14 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
       this.prepareHop(Entities.stepHeight(mob));
    }
 
-   public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
+   public PathType getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
       return super.getBlockPathType(level, x - this.footprintRadius, y, z - this.footprintRadius, mob);
    }
 
-   public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
-      BlockPathTypes type = super.getBlockPathType(level, x, y, z);
+   public PathType getBlockPathType(BlockGetter level, int x, int y, int z) {
+      PathType type = super.getBlockPathType(level, x, y, z);
       MutableBlockPos at = new MutableBlockPos(x, y, z);
-      return type == BlockPathTypes.OPEN && holds(level, at) ? checkNeighbourBlocks(level, at, BlockPathTypes.WALKABLE) : type;
+      return type == PathType.OPEN && holds(level, at) ? checkNeighbourBlocks(level, at, PathType.WALKABLE) : type;
    }
 
    protected double getFloorLevel(BlockPos pos) {
@@ -96,10 +96,10 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
       if (this.canFloat() && this.mob.isInWater()) {
          y = Mth.floor(at.y);
          MutableBlockPos mutable = new MutableBlockPos();
-         BlockState state = this.level.getBlockState(mutable.set(at.x, y, at.z));
+         BlockState state = this.level.getBlockState(mutable.set(at.x(), y, at.z()));
 
          while (state.getFluidState().is(FluidTags.WATER)) {
-            state = this.level.getBlockState(mutable.set(at.x, ++y, at.z));
+            state = this.level.getBlockState(mutable.set(at.x(), ++y, at.z()));
          }
 
          y--;
@@ -109,7 +109,7 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
          BlockPos scan = BlockPos.containing(at);
 
          while (
-            scan.getY() > this.mob.level().getMinBuildHeight()
+            scan.getY() > this.mob.level().getMinY()
                && this.level.getBlockState(scan).getCollisionShape(this.level, scan).isEmpty()
                && this.level.getFluidState(scan).isEmpty()
          ) {
@@ -119,7 +119,7 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
          y = this.level.getFluidState(scan).isEmpty() ? scan.above().getY() : scan.getY();
       }
 
-      return this.getStartNode(new BlockPos(BodyFit.node(at.x, this.entityWidth), y, BodyFit.node(at.z, this.entityDepth)));
+      return this.getStartNode(new BlockPos(BodyFit.node(at.x(), this.entityWidth), y, BodyFit.node(at.z(), this.entityDepth)));
    }
 
    public Node nodeAt(int x, int y, int z) {
@@ -127,12 +127,12 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
    }
 
    public boolean groundStandable(int x, int y, int z) {
-      BlockPathTypes type = this.getCachedBlockType(this.mob, x, y, z);
-      return this.mob.getPathfindingMalus(type) >= 0.0F && type != BlockPathTypes.OPEN;
+      PathType type = this.getCachedBlockType(this.mob, x, y, z);
+      return this.mob.getPathfindingMalus(type) >= 0.0F && type != PathType.OPEN;
    }
 
    @Nullable
-   protected Node findAcceptedNode(int pX, int pY, int pZ, int pVerticalDeltaLimit, double pNodeFloorLevel, Direction pDirection, BlockPathTypes pPathType) {
+   protected Node findAcceptedNode(int pX, int pY, int pZ, int pVerticalDeltaLimit, double pNodeFloorLevel, Direction pDirection, PathType pPathType) {
       if (this.hopLift > 0.0 && !this.climbing && pVerticalDeltaLimit > 0) {
          this.climbing = true;
 
@@ -150,20 +150,20 @@ public class FaunaWalkNodeEvaluator extends WalkNodeEvaluator {
    }
 
    @Nullable
-   private Node acceptNode(int pX, int pY, int pZ, int pVerticalDeltaLimit, double pNodeFloorLevel, Direction pDirection, BlockPathTypes pPathType) {
-      if (pPathType == BlockPathTypes.FENCE) {
-         pPathType = BlockPathTypes.BLOCKED;
+   private Node acceptNode(int pX, int pY, int pZ, int pVerticalDeltaLimit, double pNodeFloorLevel, Direction pDirection, PathType pPathType) {
+      if (pPathType == PathType.FENCE) {
+         pPathType = PathType.BLOCKED;
       }
 
       Node node = super.findAcceptedNode(pX, pY, pZ, pVerticalDeltaLimit, pNodeFloorLevel, pDirection, pPathType);
-      if (node != null && node.type != BlockPathTypes.BLOCKED && pY - node.y > 4) {
+      if (node != null && node.type != PathType.BLOCKED && pY - node.y > 4) {
          return null;
       } else {
          return node != null && refusesDoorway(node.type, this.mob.getBbWidth()) ? null : node;
       }
    }
 
-   static boolean refusesDoorway(BlockPathTypes type, double width) {
-      return (type == BlockPathTypes.WALKABLE_DOOR || type == BlockPathTypes.DOOR_OPEN) && !BodyFit.passesDoorway(width);
+   static boolean refusesDoorway(PathType type, double width) {
+      return (type == PathType.WALKABLE_DOOR || type == PathType.DOOR_OPEN) && !BodyFit.passesDoorway(width);
    }
 }

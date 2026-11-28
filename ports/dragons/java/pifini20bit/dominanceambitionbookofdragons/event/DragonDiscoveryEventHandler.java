@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import com.wildminds.liveengine.chassis.FaunaTick;
 import com.wildminds.liveengine.platform.event.CommonEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -69,7 +69,7 @@ public class DragonDiscoveryEventHandler {
          if (EncounterDetectionSystem.shouldMarkEncountered(player, dragon)) {
             DragonType dragonType = EncounterDetectionSystem.getDragonType(dragon);
             DiscoveryManager.markEncountered(player, dragonType);
-            ResourceLocation variant = dragon.variantId();
+            Identifier variant = dragon.variantId();
             if (variant != null) {
                DiscoveryManager.markVariantSeen(player, variant.toString());
             }

@@ -62,7 +62,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -693,7 +693,7 @@ public final class SpeciesFacts {
       return plain(names, cap, UnaryOperator.identity());
    }
 
-   private static Component name(ResourceLocation id, boolean tag, String kind) {
+   private static Component name(Identifier id, boolean tag, String kind) {
       String fallback = id.getPath().replace("is_", "").replace('_', ' ');
       if (tag) {
          return Component.translatableWithFallback("book.dominanceambitionbookofdragons.tag." + id.getNamespace() + "." + id.getPath(), fallback);
@@ -764,11 +764,11 @@ public final class SpeciesFacts {
 
             boolean all = true;
 
-            for (ResourceLocation food : Lore.foods(g)) {
+            for (Identifier food : Lore.foods(g)) {
                all &= known.contains("food:" + food);
             }
 
-            for (ResourceLocation food : g.dislikedFoods()) {
+            for (Identifier food : g.dislikedFoods()) {
                all &= known.contains("dislike:" + food);
             }
 
@@ -789,7 +789,7 @@ public final class SpeciesFacts {
          Set<String> known = known(type);
          List<ItemStack> out = new ArrayList<>();
 
-         for (ResourceLocation food : Lore.foods(g)) {
+         for (Identifier food : Lore.foods(g)) {
             if (out.size() < 4 && known.contains("food:" + food)) {
                add(out, food);
             }
@@ -806,7 +806,7 @@ public final class SpeciesFacts {
       } else {
          Set<String> known = known(type);
 
-         for (ResourceLocation food : g.favoriteFoods()) {
+         for (Identifier food : g.favoriteFoods()) {
             if (known.contains("food:" + food)) {
                return true;
             }
@@ -824,7 +824,7 @@ public final class SpeciesFacts {
          Set<String> known = known(type);
          List<ItemStack> out = new ArrayList<>();
 
-         for (ResourceLocation item : Lore.sorted(g.hoardItems())) {
+         for (Identifier item : Lore.sorted(g.hoardItems())) {
             if (out.size() < 4 && known.contains("gift:" + item)) {
                add(out, item);
             }
@@ -834,24 +834,24 @@ public final class SpeciesFacts {
       }
    }
 
-   private static void add(List<ItemStack> out, ResourceLocation id) {
+   private static void add(List<ItemStack> out, Identifier id) {
       Item item = (Item)BuiltInRegistries.ITEM.get(id);
       if (item != Items.AIR) {
          out.add(new ItemStack(item));
       }
    }
 
-   private static List<ItemStack> items(Set<ResourceLocation> ids) {
+   private static List<ItemStack> items(Set<Identifier> ids) {
       List<ItemStack> out = new ArrayList<>();
 
-      for (ResourceLocation id : Lore.sorted(ids)) {
+      for (Identifier id : Lore.sorted(ids)) {
          add(out, id);
       }
 
       return out;
    }
 
-   private static List<SpeciesFacts.Named> foods(Set<ResourceLocation> ids) {
+   private static List<SpeciesFacts.Named> foods(Set<Identifier> ids) {
       List<SpeciesFacts.Named> out = new ArrayList<>();
 
       for (ItemStack stack : items(ids)) {
@@ -861,10 +861,10 @@ public final class SpeciesFacts {
       return out;
    }
 
-   private static List<SpeciesFacts.Named> foods(Set<ResourceLocation> ids, Set<String> known, String fact) {
-      Set<ResourceLocation> learned = new HashSet<>();
+   private static List<SpeciesFacts.Named> foods(Set<Identifier> ids, Set<String> known, String fact) {
+      Set<Identifier> learned = new HashSet<>();
 
-      for (ResourceLocation id : ids) {
+      for (Identifier id : ids) {
          if (known.contains(fact + id)) {
             learned.add(id);
          }
@@ -975,7 +975,7 @@ public final class SpeciesFacts {
       for (RelationRule rule : profile(type).relations()) {
          if (rule.type() == kind && !rule.targets().equals("minecraft:player") && !rule.targets().equals("#fauna:same_species")) {
             boolean tag = rule.targets().startsWith("#");
-            ResourceLocation id = ResourceLocation.tryParse(tag ? rule.targets().substring(1) : rule.targets());
+            Identifier id = Identifier.tryParse(tag ? rule.targets().substring(1) : rule.targets());
             if (id != null) {
                if (tag) {
                   List<String> kinds = new ArrayList<>();
@@ -1080,7 +1080,7 @@ public final class SpeciesFacts {
       String step = id.substring(id.indexOf(58) + 1);
       if (step.equals("touch") && stage.item() != null) {
          boolean tag = stage.item().startsWith("#");
-         ResourceLocation item = ResourceLocation.tryParse(tag ? stage.item().substring(1) : stage.item());
+         Identifier item = Identifier.tryParse(tag ? stage.item().substring(1) : stage.item());
          return item == null
             ? Component.translatable("book.dominanceambitionbookofdragons.taming.step.touch")
             : Component.translatable("book.dominanceambitionbookofdragons.taming.step.touch.item", new Object[]{name(item, tag, "item")});
@@ -1095,7 +1095,7 @@ public final class SpeciesFacts {
          ? dragon.getName()
          : Component.translatable("book.dominanceambitionbookofdragons.strip.subject", new Object[]{dragon.getType().getDescription()}));
       if (kind.equals("refuses")) {
-         ResourceLocation item = ResourceLocation.tryParse(act);
+         Identifier item = Identifier.tryParse(act);
          return item == null ? null : StripText.style("book.dominanceambitionbookofdragons.strip.refuses", who, name(item, false, "item"));
       } else if (kind.startsWith("bout_")) {
          return StripText.style("book.dominanceambitionbookofdragons.strip." + kind, who, Component.literal(act));
@@ -1127,7 +1127,7 @@ public final class SpeciesFacts {
 
    private static Component fancy(DragonBase dragon, @Nullable SpeciesGameplayProfile g) {
       if (g != null && !g.hoardItems().isEmpty()) {
-         List<ResourceLocation> items = new ArrayList<>(Lore.sorted(g.hoardItems()));
+         List<Identifier> items = new ArrayList<>(Lore.sorted(g.hoardItems()));
          return name(items.get(Math.floorMod(dragon.getUUID().hashCode(), items.size())), false, "item");
       } else {
          return Component.empty();

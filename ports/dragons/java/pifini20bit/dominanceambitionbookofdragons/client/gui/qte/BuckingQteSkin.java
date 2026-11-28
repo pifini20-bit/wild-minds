@@ -6,15 +6,15 @@ import com.wildminds.liveengine.qte.client.QteSkin;
 import com.wildminds.liveengine.ride.client.RideKeys;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutEditor;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookLayoutStore;
 import pifini20bit.dominanceambitionbookofdragons.config.ModClientConfig;
 
 public final class BuckingQteSkin implements QteSkin {
-   public static final ResourceLocation SHEET = ResourceLocation.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/bucking_qte.png");
+   public static final Identifier SHEET = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "textures/gui/bucking_qte.png");
    private static final int SHEET_W = 148;
    private static final int SHEET_H = 146;
    public static final int FRAME_W = 137;
@@ -32,7 +32,7 @@ public final class BuckingQteSkin implements QteSkin {
    static final int PIP_OFF = -2130706433;
    public static final BookLayoutEditor EDITOR = new BookLayoutEditor();
 
-   public void render(GuiGraphics g, QteRenderState state, int screenWidth, int screenHeight) {
+   public void render(GuiGraphicsExtractor g, QteRenderState state, int screenWidth, int screenHeight) {
       int[] frame = frameBox(screenWidth, screenHeight);
       draw(g, state, frame[0] - EDITOR.getX("FRAME"), frame[1] - EDITOR.getY("FRAME"));
    }
@@ -44,7 +44,7 @@ public final class BuckingQteSkin implements QteSkin {
       return new int[]{at[0], at[1], w, h};
    }
 
-   public static void drawFrame(GuiGraphics g, int x, int y) {
+   public static void drawFrame(GuiGraphicsExtractor g, int x, int y) {
       RenderSystem.enableBlend();
       g.blit(SHEET, x, y, 0.0F, 0.0F, 137, 146, 148, 146);
       RenderSystem.disableBlend();
@@ -58,7 +58,7 @@ public final class BuckingQteSkin implements QteSkin {
       return (screenHeight - 256) / 2;
    }
 
-   public static void draw(GuiGraphics g, QteRenderState s, int leftX, int topY) {
+   public static void draw(GuiGraphicsExtractor g, QteRenderState s, int leftX, int topY) {
       float iconX = s.get(0);
       float iconY = s.get(1);
       float tame = s.get(2);
@@ -92,7 +92,7 @@ public final class BuckingQteSkin implements QteSkin {
       }
    }
 
-   private static void bar(GuiGraphics g, String slot, float fill, int[] shades, int leftX, int topY) {
+   private static void bar(GuiGraphicsExtractor g, String slot, float fill, int[] shades, int leftX, int topY) {
       int x = leftX + EDITOR.getX(slot);
       int y = topY + EDITOR.getY(slot);
       int w = EDITOR.getW(slot);
@@ -109,7 +109,7 @@ public final class BuckingQteSkin implements QteSkin {
       }
    }
 
-   private static void letter(GuiGraphics g, String letter, int leftX, int topY) {
+   private static void letter(GuiGraphicsExtractor g, String letter, int leftX, int topY) {
       Font font = Minecraft.getInstance().font;
       int x = leftX + EDITOR.getX("LETTER");
       int y = topY + EDITOR.getY("LETTER");
@@ -125,7 +125,7 @@ public final class BuckingQteSkin implements QteSkin {
       g.pose().popPose();
    }
 
-   private static void pips(GuiGraphics g, float progress, int leftX, int topY) {
+   private static void pips(GuiGraphicsExtractor g, float progress, int leftX, int topY) {
       int count = Math.max(1, 5);
       int x = leftX + EDITOR.getX("PIPS");
       int y = topY + EDITOR.getY("PIPS");

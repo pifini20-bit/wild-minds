@@ -429,9 +429,9 @@ final class ModelCompiler {
          for (int k = 0; k < 4; k++) {
             ModelCompiler.Point at = point(rig, m.corners()[k]);
             double[] o = m.offsets() == null ? null : m.offsets()[k];
-            float px = at.x + (o == null ? 0.0F : (float)(-o[0] / 16.0));
+            float px = at.x() + (o == null ? 0.0F : (float)(-o[0] / 16.0));
             float py = at.y + (o == null ? 0.0F : (float)(o[1] / 16.0));
-            float pz = at.z + (o == null ? 0.0F : (float)(o[2] / 16.0));
+            float pz = at.z() + (o == null ? 0.0F : (float)(o[2] / 16.0));
 
             for (int slot : new int[]{k, k + 4}) {
                w.follow[slot] = at.bone;

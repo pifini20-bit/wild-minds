@@ -13,9 +13,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import com.wildminds.liveengine.variant.CreatureVariant;
 import com.wildminds.liveengine.variant.CreatureVariants;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.data.RiderManual;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread.DragonListSpread;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.spread.DragonNotesSpread;
@@ -192,7 +192,7 @@ public class BookManager {
             List<CreatureVariant> seen = new ArrayList<>();
 
             for (String id : data.seenVariants()) {
-               ResourceLocation location = ResourceLocation.tryParse(id);
+               Identifier location = Identifier.tryParse(id);
                CreatureVariant variant = location == null ? null : CreatureVariants.get(location);
                if (variant != null && variant.type() == type.getEntityType()) {
                   seen.add(variant);

@@ -29,7 +29,7 @@ public class FaunaStateContext {
    }
 
    public void update() {
-      if (this.body.level().isClientSide() && this.body.isControlledByLocalInstance()) {
+      if (this.body.level().isClientSide() && this.body.liveengine$controlledHere()) {
          FaunaStateEvaluator.evaluate(this.body, this);
          this.body.setLayerTransportModeOrdinal(this.transportMode.ordinal());
          this.driveAnimations(this.body.getDispatcher());
@@ -98,7 +98,7 @@ public class FaunaStateContext {
    }
 
    public void syncWithServer() {
-      if (this.body.level().isClientSide() && this.body.isControlledByLocalInstance()) {
+      if (this.body.level().isClientSide() && this.body.liveengine$controlledHere()) {
          Vec3 v = this.body.getDeltaMovement();
          float q = 0.005F;
          float mx = Quantum.step((float)v.x, q);

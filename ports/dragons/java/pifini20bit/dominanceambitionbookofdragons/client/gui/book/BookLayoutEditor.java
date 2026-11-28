@@ -7,7 +7,7 @@ import java.util.Locale;
 import java.util.function.Predicate;
 import com.wildminds.liveengine.platform.Logs;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.slf4j.Logger;
 
 public class BookLayoutEditor {
@@ -113,11 +113,11 @@ public class BookLayoutEditor {
       return s != null ? s.scale : 1.0F;
    }
 
-   public void renderOverlay(GuiGraphics graphics, Font font, int leftX, int topY, int rpOffset, int mouseX, int mouseY) {
+   public void renderOverlay(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int rpOffset, int mouseX, int mouseY) {
       this.renderOverlay(graphics, font, leftX, topY, rpOffset, mouseX, mouseY, s -> true);
    }
 
-   public void renderOverlay(GuiGraphics graphics, Font font, int leftX, int topY, int rpOffset, int mouseX, int mouseY, Predicate<String> shown) {
+   public void renderOverlay(GuiGraphicsExtractor graphics, Font font, int leftX, int topY, int rpOffset, int mouseX, int mouseY, Predicate<String> shown) {
       if (ENABLED) {
          for (int i = 0; i < this.slots.size(); i++) {
             BookLayoutEditor.Slot slot = this.slots.get(i);

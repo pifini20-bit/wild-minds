@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.blaze3d.vertex.VertexFormatElement.Type;
 import com.mojang.blaze3d.vertex.VertexFormatElement.Usage;
-import com.wildminds.liveengine.compat.v20.FormatsImpl;
+import com.wildminds.liveengine.compat.v26.FormatsImpl;
 
 public final class Formats {
    public static final VertexFormatElement POSITION = FormatsImpl.POSITION;

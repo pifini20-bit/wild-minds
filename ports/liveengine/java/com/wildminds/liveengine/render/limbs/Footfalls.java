@@ -42,7 +42,7 @@ public final class Footfalls {
                   st.landedTick = tick;
                   double groundY = Double.isNaN(st.groundY) ? foot.y() : st.groundY;
                   Vec3 at = foot.toWorld(new Vec3(st.footTarget.x, groundY, st.footTarget.z));
-                  FootDust.footfall(body, at.x, at.y, at.z, vx, vz, stride);
+                  FootDust.footfall(body, at.x(), at.y, at.z(), vx, vz, stride);
                }
             }
          }

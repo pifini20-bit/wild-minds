@@ -1,4 +1,4 @@
-package com.wildminds.liveengine.compat.v20;
+package com.wildminds.liveengine.compat.v26;
 
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -15,10 +15,10 @@ public final class ModifiersImpl {
    public static void scaleFlyingSpeed(LivingEntity body, String name, double share, boolean on) {
       AttributeInstance speed = body.getAttribute(Attributes.FLYING_SPEED);
       if (speed != null) {
-         UUID id = UUID.nameUUIDFromBytes(("liveengine:" + name).getBytes(StandardCharsets.UTF_8));
+         net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.fromNamespaceAndPath("liveengine", name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_"));
          speed.removeModifier(id);
          if (on) {
-            speed.addTransientModifier(new AttributeModifier(id, name, share - 1.0, Operation.MULTIPLY_TOTAL));
+            speed.addTransientModifier(new AttributeModifier(id, share - 1.0, Operation.ADD_MULTIPLIED_TOTAL));
          }
       }
    }

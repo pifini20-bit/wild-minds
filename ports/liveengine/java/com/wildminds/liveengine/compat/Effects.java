@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import com.wildminds.liveengine.compat.v20.EffectsImpl;
+import com.wildminds.liveengine.compat.v26.EffectsImpl;
 import com.wildminds.liveengine.platform.registry.RegEntry;
 
 public final class Effects {

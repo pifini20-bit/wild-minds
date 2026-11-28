@@ -353,7 +353,7 @@ public class GripComponent implements IFaunaComponent {
       if (this.held != null) {
          this.place(s, attitude, size);
       } else if (this.deck != null) {
-         if (this.body.isControlledByLocalInstance()) {
+         if (this.body.liveengine$controlledHere()) {
             this.tether(s, this.rest(s, attitude, size).point(), size);
          }
       } else if (state == GripState.REACHING) {
@@ -577,15 +577,15 @@ public class GripComponent implements IFaunaComponent {
             pin.zO = pin.z;
             pin.yawO = pin.yaw;
          } else {
-            pin.xO = at.x;
+            pin.xO = at.x();
             pin.yO = at.y;
-            pin.zO = at.z;
+            pin.zO = at.z();
             pin.yawO = this.body.yBodyRot;
          }
 
-         pin.x = at.x;
+         pin.x = at.x();
          pin.y = at.y;
-         pin.z = at.z;
+         pin.z = at.z();
          pin.yaw = this.body.yBodyRot;
          Vec3 velocity = this.hang.velocity();
          pin.vx = velocity.x;
@@ -679,7 +679,7 @@ public class GripComponent implements IFaunaComponent {
             this.tellDeck(this.deckPart);
          }
 
-         if (this.body.isControlledByLocalInstance()) {
+         if (this.body.liveengine$controlledHere()) {
             this.tether(s, anchor, size);
          }
       }
@@ -1180,7 +1180,7 @@ public class GripComponent implements IFaunaComponent {
    public void save(CompoundTag tag) {
       UUID who = this.held != null ? this.held.getUUID() : this.claim;
       if (who != null) {
-         tag.putUUID("FaunaGrip", who);
+         tag.store("FaunaGrip", net.minecraft.core.UUIDUtil.CODEC, who);
          tag.putDouble("FaunaGripPullX", this.pull.x);
          tag.putDouble("FaunaGripPullY", this.pull.y);
          tag.putDouble("FaunaGripPullZ", this.pull.z);
@@ -1189,7 +1189,7 @@ public class GripComponent implements IFaunaComponent {
 
    @Override
    public void load(CompoundTag tag) {
-      this.claim = tag.hasUUID("FaunaGrip") ? tag.getUUID("FaunaGrip") : null;
+      this.claim = tag.read("FaunaGrip", net.minecraft.core.UUIDUtil.CODEC).isPresent() ? tag.read("FaunaGrip", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
       this.pull = this.claim == null
          ? Vec3.ZERO
          : new Vec3(tag.getDoubleOr("FaunaGripPullX", 0.0D), tag.getDoubleOr("FaunaGripPullY", 0.0D), tag.getDoubleOr("FaunaGripPullZ", 0.0D));

@@ -71,9 +71,9 @@ public final class SwimBubbles {
                               Vec3 at = (Vec3)nostrils.get(random.nextInt(nostrils.size()));
                               Particle bubble = SleepBubbleParticle.underWater(
                                  world,
-                                 at.x + (random.nextDouble() - 0.5) * 0.08,
+                                 at.x() + (random.nextDouble() - 0.5) * 0.08,
                                  at.y + (random.nextDouble() - 0.5) * 0.08,
-                                 at.z + (random.nextDouble() - 0.5) * 0.08,
+                                 at.z() + (random.nextDouble() - 0.5) * 0.08,
                                  out.x * 0.03 + (random.nextDouble() - 0.5) * 0.02,
                                  0.03 + random.nextDouble() * 0.03,
                                  out.z * 0.03 + (random.nextDouble() - 0.5) * 0.02

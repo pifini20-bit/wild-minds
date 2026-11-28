@@ -7,9 +7,9 @@ import java.util.UUID;
 import com.wildminds.liveengine.platform.event.ClientEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookCompass;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookRenderHelper;
@@ -31,7 +31,7 @@ public final class PinnedHud {
    private static final int SPLAT_LEFT = 2;
    private static final int INK = 4144959;
    private static final int FADED = 9075298;
-   private static final ResourceLocation SPLAT_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+   private static final Identifier SPLAT_TEXTURE = Identifier.fromNamespaceAndPath(
       "dominanceambitionbookofdragons", "textures/gui/book/paint_splat.png"
    );
    private static List<PinnedPlacesMessage.Place> places = List.of();
@@ -55,7 +55,7 @@ public final class PinnedHud {
       return places;
    }
 
-   private static void render(GuiGraphics graphics, float partialTick) {
+   private static void render(GuiGraphicsExtractor graphics, float partialTick) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.player != null && !mc.options.hideGui && !places.isEmpty() && !(mc.screen instanceof HudPlacesScreen)) {
          int[] box = box(graphics.guiWidth(), graphics.guiHeight(), places.size());
@@ -70,13 +70,13 @@ public final class PinnedHud {
       return new int[]{at[0], at[1], w, h};
    }
 
-   public static void draw(GuiGraphics graphics, Font font, int x, int y, List<PinnedPlacesMessage.Place> rows, float partialTick) {
+   public static void draw(GuiGraphicsExtractor graphics, Font font, int x, int y, List<PinnedPlacesMessage.Place> rows, float partialTick) {
       for (int i = 0; i < rows.size(); i++) {
          row(graphics, font, rows.get(i), x, y + i * 32, partialTick);
       }
    }
 
-   private static void row(GuiGraphics graphics, Font font, PinnedPlacesMessage.Place place, int x, int y, float partialTick) {
+   private static void row(GuiGraphicsExtractor graphics, Font font, PinnedPlacesMessage.Place place, int x, int y, float partialTick) {
       BookRenderHelper.renderStrip(graphics, x, y, 112, 30, 1);
       Vec3 at = target(place, partialTick);
       BookCompass.draw(graphics, x + 2, y + 2, 26, at, partialTick, 4144959, 9075298);
@@ -112,7 +112,7 @@ public final class PinnedHud {
          return body.getPosition(partialTick);
       } else {
          Minecraft mc = Minecraft.getInstance();
-         return place.known() && mc.player != null && place.dimension().equals(mc.player.level().dimension().location().toString())
+         return place.known() && mc.player != null && place.dimension().equals(mc.player.level().dimension().identifier().toString())
             ? new Vec3(place.x(), place.y(), place.z())
             : null;
       }
@@ -121,8 +121,8 @@ public final class PinnedHud {
    private static Component distance(Vec3 at, PinnedPlacesMessage.Place place) {
       Minecraft mc = Minecraft.getInstance();
       if (at != null && mc.player != null) {
-         double dx = at.x - mc.player.getX();
-         double dz = at.z - mc.player.getZ();
+         double dx = at.x() - mc.player.getX();
+         double dz = at.z() - mc.player.getZ();
          return Component.translatable("book.dominanceambitionbookofdragons.pinned.distance", new Object[]{(int)Math.round(Math.sqrt(dx * dx + dz * dz))});
       } else {
          return Component.translatable(

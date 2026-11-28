@@ -87,7 +87,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
          .add((random.nextFloat() - 0.5F) * 0.35F, (random.nextFloat() - 0.5F) * 0.35F, (random.nextFloat() - 0.5F) * 0.35F);
       PoseStack pose = context.poseStack();
       pose.pushPose();
-      pose.translate(at.x, at.y, at.z);
+      pose.translate(at.x(), at.y, at.z());
       Vector3f scale = pose.last().pose().getScale(new Vector3f());
       pose.scale(scale.x > 1.0E-4F ? 1.0F / scale.x : 1.0F, scale.y > 1.0E-4F ? 1.0F / scale.y : 1.0F, scale.z > 1.0E-4F ? 1.0F / scale.z : 1.0F);
       Arrow arrow = shown(((FaunaBase)context.animatable()).level());
@@ -138,7 +138,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
       float side = high ? 1.0F : -1.0F;
       switch (axis) {
          case 0:
-            at.x = high ? box[3] : box[0];
+            at.x() = high ? box[3] : box[0];
             normal.x = side;
             break;
          case 1:
@@ -146,7 +146,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
             normal.y = side;
             break;
          default:
-            at.z = high ? box[5] : box[2];
+            at.z() = high ? box[5] : box[2];
             normal.z = side;
       }
    }
