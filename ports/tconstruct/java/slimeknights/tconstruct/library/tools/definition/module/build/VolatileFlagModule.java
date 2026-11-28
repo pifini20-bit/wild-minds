@@ -1,0 +1,34 @@
+package slimeknights.tconstruct.library.tools.definition.module.build;
+
+import java.util.List;
+import net.minecraft.resources.Identifier;
+import slimeknights.mantle.data.loadable.Loadables;
+import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.tconstruct.library.module.HookProvider;
+import slimeknights.tconstruct.library.module.ModuleHook;
+import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
+import slimeknights.tconstruct.library.tools.definition.module.ToolModule;
+import slimeknights.tconstruct.library.tools.nbt.IToolContext;
+import slimeknights.tconstruct.library.tools.nbt.ToolDataNBT;
+
+public record VolatileFlagModule(Identifier flag) implements ToolModule, VolatileDataToolHook {
+   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.defaultHooks(ToolHooks.VOLATILE_DATA);
+   public static final RecordLoadable<VolatileFlagModule> LOADER = RecordLoadable.create(
+      Loadables.RESOURCE_LOCATION.requiredField("flag", VolatileFlagModule::flag), VolatileFlagModule::new
+   );
+
+   @Override
+   public RecordLoadable<VolatileFlagModule> getLoader() {
+      return LOADER;
+   }
+
+   @Override
+   public List<ModuleHook<?>> getDefaultHooks() {
+      return DEFAULT_HOOKS;
+   }
+
+   @Override
+   public void addVolatileData(IToolContext context, ToolDataNBT volatileData) {
+      volatileData.putBoolean(this.flag, true);
+   }
+}

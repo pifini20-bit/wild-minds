@@ -1,6 +1,6 @@
 # Gradle / Loom
 .gradle/
-build/
+/build/
 run/
 out/
 # IDEs
