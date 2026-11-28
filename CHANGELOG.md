@@ -236,3 +236,4 @@ Wild Minds 2.4.0 (`release/wildminds-2.4.0.jar`): five original building styles,
 - **In the game:** each style's homes and workshops are among its village style's houses, and growing villages build its homes, workshops, town and capital buildings.
 - **Tests:** 73 server game tests (two new: every style's buildings are read, in their own village style only, joined to its streets, homes with beds and no workstation, workshops with theirs alone; all 57 stand whole with door and beds) and ten client tests (one new: a street of each style, its town and capital buildings, and its shaped ones, photographed in the game).
   - The growing villages of the other tests build from the library's test builds only.
+  - The first client test hands its gift to the villager by name, as the family test does, since another villager may step into the player's sight line.
