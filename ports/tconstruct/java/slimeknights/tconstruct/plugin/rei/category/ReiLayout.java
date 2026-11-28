@@ -1,6 +1,6 @@
 package slimeknights.tconstruct.plugin.rei.category;
 
-import dev.architectury.hooks.fluid.forge.FluidStackHooksForge;
+import com.wildminds.port.neoforged.compat.rei.ReiFluids;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.entry.renderer.EntryRenderer;
@@ -159,7 +159,7 @@ public final class ReiLayout {
   /** Converts NeoForge fluids into a REI ingredient. */
   public static EntryIngredient fluidIngredient(List<FluidStack> fluids) {
     return EntryIngredients.from(fluids.stream().filter(stack -> !stack.isEmpty()).toList(),
-      stack -> EntryStacks.of(FluidStackHooksForge.fromForge(stack)));
+      stack -> EntryStacks.of(ReiFluids.fromForge(stack)));
   }
 
   /** Largest fluid amount among the ingredients, at least {@code minimum}; official uses this as the shared tank capacity. */
@@ -223,7 +223,7 @@ public final class ReiLayout {
 
     @Override
     public void render(EntryStack<dev.architectury.fluid.FluidStack> entry, GuiGraphics graphics, Rectangle bounds, int mouseX, int mouseY, float delta) {
-      FluidStack fluid = FluidStackHooksForge.toForge(entry.getValue());
+      FluidStack fluid = ReiFluids.toForge(entry.getValue());
       if (fluid.isEmpty() || bounds.width <= 0 || bounds.height <= 0) return;
       int height = bounds.height;
       if (capacity > 0) {
@@ -235,7 +235,7 @@ public final class ReiLayout {
 
     @Override
     public Tooltip getTooltip(EntryStack<dev.architectury.fluid.FluidStack> entry, TooltipContext context) {
-      FluidStack fluid = FluidStackHooksForge.toForge(entry.getValue());
+      FluidStack fluid = ReiFluids.toForge(entry.getValue());
       if (fluid.isEmpty()) return null;
       List<Component> lines = fluidTooltip(fluid, extra.apply(fluid));
       if (context.getFlag().isAdvanced()) {

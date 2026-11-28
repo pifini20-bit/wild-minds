@@ -5,14 +5,12 @@ import me.shedaniel.rei.api.common.entry.type.EntryTypeRegistry;
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry;
 import me.shedaniel.rei.api.common.entry.comparison.FluidComparatorRegistry;
 import me.shedaniel.rei.api.common.plugins.REICommonPlugin;
-import me.shedaniel.rei.forge.REIPluginCommon;
 import net.minecraft.core.registries.BuiltInRegistries;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.fluids.TinkerFluids;
 import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 
 /** Discovered only by REI. TConstruct's normal initialization never references optional viewer classes. */
-@REIPluginCommon
 public class TConstructREICommonPlugin implements REICommonPlugin {
   @Override
   public void registerEntryTypes(EntryTypeRegistry registry) {

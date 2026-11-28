@@ -171,7 +171,7 @@ public class TinkersClientTest implements FabricClientGameTest {
             context.waitTicks(5);
             boolean shown = context.computeOnClient(mc -> {
                try {
-                  return (Boolean) Class.forName("com.wildminds.test.tconstruct.TinkersChecks").getMethod("showJeiRecipes", ItemStack.class)
+                  return (Boolean) Class.forName("com.wildminds.test.tconstruct.TinkersJeiChecks").getMethod("showJeiRecipes", ItemStack.class)
                      .invoke(null, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tconstruct", "seared_melter"))));
                } catch (ReflectiveOperationException e) {
                   throw new RuntimeException(e);

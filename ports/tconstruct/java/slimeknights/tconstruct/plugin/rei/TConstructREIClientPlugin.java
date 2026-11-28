@@ -7,8 +7,6 @@ import me.shedaniel.rei.api.client.registry.entry.EntryRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.api.common.plugins.PluginManager;
-import me.shedaniel.rei.forge.REIPluginClient;
-import me.shedaniel.rei.impl.common.plugins.ReloadManagerImpl;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.crafting.RecipeMap;
@@ -49,7 +47,6 @@ import java.util.LinkedHashSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 
-@REIPluginClient
 public class TConstructREIClientPlugin implements REIClientPlugin {
   private static final AtomicBoolean LISTENING = new AtomicBoolean();
   private static final SmelteryDisplayGenerator.Recipes RECIPES = new SmelteryDisplayGenerator.Recipes();
@@ -260,7 +257,7 @@ public class TConstructREIClientPlugin implements REIClientPlugin {
     @Override
     public void render(EntryStack<dev.architectury.fluid.FluidStack> entry, me.shedaniel.rei.api.client.gui.compat.GuiGraphics graphics,
                        me.shedaniel.math.Rectangle bounds, int mouseX, int mouseY, float delta) {
-      com.wildminds.port.neoforged.neoforge.fluids.FluidStack fluid = dev.architectury.hooks.fluid.forge.FluidStackHooksForge.toForge(entry.getValue());
+      com.wildminds.port.neoforged.neoforge.fluids.FluidStack fluid = com.wildminds.port.neoforged.compat.rei.ReiFluids.toForge(entry.getValue());
       if (fluid.isEmpty()) return;
       ReiLayout.drawFluid(graphics, fluid, bounds.x, bounds.y, bounds.width, bounds.height);
     }
@@ -377,8 +374,8 @@ public class TConstructREIClientPlugin implements REIClientPlugin {
     if (registry == null) return;
     // Match REI's own display tick boundary: the task counter covers the gaps
     // between plugin phases, when manager flags alone are already false.
-    boolean reloadBusy = registry.isReloading() || PluginManager.areAnyReloading()
-      || ReloadManagerImpl.countRunningReloadTasks() > 0;
+    // Wild Minds: REI's ReloadManagerImpl (its runtime, not API) is not compiled against; the API's flags are used
+    boolean reloadBusy = registry.isReloading() || PluginManager.areAnyReloading();
     var snapshot = ClientRecipeCache.getSnapshot();
     boolean ready = Minecraft.getInstance().level != null && snapshot.recipes() != RecipeMap.EMPTY && MaterialRegistry.isFullyLoaded();
     // REI's tag filters need a connected world. Never refilter from a title-screen
