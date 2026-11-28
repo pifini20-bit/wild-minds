@@ -27,6 +27,7 @@
   "client": [
     "AbstractClientPlayerMixin",
     "BlockColorsMixin",
+    "EquipmentLayerRendererMixin",
     "FluidStateModelSetMixin",
     "LocalPlayerMixin",
     "ParticleResourcesMixin"

@@ -13,6 +13,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,6 +29,7 @@ public class TinkersClientTest implements FabricClientGameTest {
          "longbow", "crossbow", "pick_head", "tool_handle", "tool_binding", "large_plate", "repair_kit", "pattern", "ingot_cast",
          "seared_brick", "cobalt_ingot", "slimesteel_ingot", "pig_iron_ingot");
    private static volatile BlockPos origin;
+   private static final java.util.Map<EquipmentSlot, ItemStack> armor = new java.util.concurrent.ConcurrentHashMap<>();
 
    @Override
    public void runTest(ClientGameTestContext context) {
@@ -52,6 +55,14 @@ public class TinkersClientTest implements FabricClientGameTest {
             for (String tab : List.of("tools", "tool_parts")) {
                var found = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.fromNamespaceAndPath("tconstruct", tab));
                if (found != null) found.getDisplayItems().stream().limit(18).forEach(stack -> stacks.add(stack.copy()));
+            }
+            // and the first armor piece of each slot, anywhere in Tinkers' tabs
+            for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+               BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().stream()
+                     .filter(e -> e.getKey().identifier().getNamespace().equals("tconstruct"))
+                     .flatMap(e -> e.getValue().getDisplayItems().stream())
+                     .filter(stack -> { var eq = stack.get(DataComponents.EQUIPPABLE); return eq != null && eq.slot() == slot; })
+                     .findFirst().ifPresent(stack -> armor.put(slot, stack.copy()));
             }
             return stacks;
          });
@@ -79,6 +90,11 @@ public class TinkersClientTest implements FabricClientGameTest {
                   throw new RuntimeException(e);
                }
             }
+            // an armor stand in Tinkers' armor
+            var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, origin.getX() + 2.5, origin.getY(), origin.getZ() + 2.5);
+            stand.setYRot(180);
+            armor.forEach(stand::setItemSlot);
+            level.addFreshEntity(stand);
             p.getInventory().clearContent();
             for (int i = 0; i < ITEMS.size(); i++) {
                var item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tconstruct", ITEMS.get(i)));
