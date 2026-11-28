@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Rimehold cross hall",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    19,
+    33,
+    20
+  ],
+  "door": [
+    9,
+    1,
+    19
+  ],
+  "front": "south",
+  "look": "Rimehold",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill"
+}

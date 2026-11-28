@@ -45,8 +45,10 @@ public final class Status {
    }
 
    /** Its trade, as the game names it. */
-   static Component job(Villager v) {
-      return com.wildminds.job.Workshop.job(v);
+   public static Component job(Villager v) {
+      // (and its office at court, if it holds one)
+      String office = v.level() instanceof ServerLevel level ? com.wildminds.village.Crown.office(level, v) : null;
+      return office == null ? com.wildminds.job.Workshop.job(v) : com.wildminds.job.Workshop.job(v).copy().append(", " + office);
    }
 
    /** What it is doing, in a few words (from its brain's running behaviours, as the game's debug view reads them). */
@@ -103,6 +105,31 @@ public final class Status {
       Life.Event lost = Life.of(v).latest(Life.FRIEND_DIED, 1200L, level.getGameTime());
       if (lost != null) {
          return "Mourning " + lost.who();
+      }
+
+      String ceremony = com.wildminds.village.Crown.doing(v);
+      if (ceremony != null) {
+         return ceremony;
+      }
+
+      String eating = Meals.doing(v);
+      if (eating != null) {
+         return eating;
+      }
+
+      String family = Families.doing(v);
+      if (family != null) {
+         return family;
+      }
+
+      String market = com.wildminds.village.Market.doing(v);
+      if (market != null) {
+         return market;
+      }
+
+      String learning = com.wildminds.job.Apprentices.doing(v);
+      if (learning != null) {
+         return learning;
       }
 
       String building = com.wildminds.village.Growth.building(v);

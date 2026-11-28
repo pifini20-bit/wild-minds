@@ -3,7 +3,7 @@
   "id": "wildminds",
   "version": "${version}",
   "name": "Wild Minds",
-  "description": "Animals with minds of their own: herds that keep together, stampede and gather strays, tempers that differ from one animal to the next; and villagers who behave like people. Villagers talk in speech bubbles (drawn by the client, when it has the mod), and really make things at their workstations, take orders in chat, and include five new jobs (baker, carpenter, beekeeper, miner, lumberjack); the miner and lumberjack supply the others' ore and wood; at most two villagers per job in a village. Settings in config/wildminds.json or /wildminds. Includes Overgeared (StirDrem, MIT) and Immersive Smithing (Otectus, GPL-3.0), ported to Fabric 26.2.",
+  "description": "Animals with minds of their own: herds that keep together, stampede and gather strays, tempers that differ from one animal to the next; and villagers who behave like people. Villagers talk in speech bubbles (drawn by the client, when it has the mod), and really make things at their workstations, take orders in chat, and include five new jobs (baker, carpenter, beekeeper, miner, lumberjack); the miner and lumberjack supply the others' ore and wood; at most two villagers per job in a village. Villages are named settlements of five kingdoms; each kingdom's capital crowns a Sovereign who can knight players. Settings in config/wildminds.json or /wildminds. Includes Tinkers' Construct with Mantle (SlimeKnights, MIT), Overgeared (StirDrem, MIT) and Immersive Smithing (Otectus, GPL-3.0), ported to Fabric 26.2.",
   "authors": [
     "infinit"
   ],
@@ -44,9 +44,12 @@
     "overgeared",
     "immersive_smithing"
   ],
+  "suggests": {
+    "mr_epic_structuresvillages": "*"
+  },
   "contributors": [
+    "SlimeKnights (Tinkers' Construct and Mantle)",
     "StirDrem (Overgeared)",
-    "Otectus (Immersive Smithing)",
-    "SlimeKnights (Tinkers' Construct textures)"
+    "Otectus (Immersive Smithing)"
   ]
 }

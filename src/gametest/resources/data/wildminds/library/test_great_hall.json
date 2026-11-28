@@ -1,0 +1,27 @@
+{
+  "kind": "capital",
+  "title": "great hall",
+  "styles": [
+    "plains",
+    "taiga",
+    "snowy",
+    "savanna",
+    "desert"
+  ],
+  "weight": 2,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    13,
+    8,
+    12
+  ],
+  "door": [
+    6,
+    1,
+    0
+  ],
+  "front": "north",
+  "source": "test_great_hall.litematic",
+  "credit": "Wild Minds tests"
+}

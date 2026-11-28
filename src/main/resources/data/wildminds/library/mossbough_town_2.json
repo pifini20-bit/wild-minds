@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Mossbough watch tower",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    9,
+    27,
+    10
+  ],
+  "door": [
+    4,
+    1,
+    9
+  ],
+  "front": "south",
+  "look": "Mossbough",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+}

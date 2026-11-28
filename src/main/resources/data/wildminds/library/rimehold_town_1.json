@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Rimehold market hall",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    15,
+    27,
+    14
+  ],
+  "door": [
+    7,
+    1,
+    13
+  ],
+  "front": "south",
+  "look": "Rimehold",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill"
+}

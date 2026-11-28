@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Rimehold watch tower",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    9,
+    27,
+    10
+  ],
+  "door": [
+    4,
+    1,
+    9
+  ],
+  "front": "south",
+  "look": "Rimehold",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill"
+}

@@ -1,0 +1,24 @@
+{
+  "kind": "home",
+  "title": "Mossbough burrow cottage",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 3,
+  "beds": 2,
+  "trade": "",
+  "size": [
+    15,
+    16,
+    12
+  ],
+  "door": [
+    8,
+    1,
+    11
+  ],
+  "front": "south",
+  "look": "Mossbough",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+}

@@ -83,7 +83,7 @@ sourceSets {
 		// written as is (no template expansion: injected class names contain '$')
 		modJson.version = project.version
 		modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
-		modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json']
+		modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json', 'neoforgeport.inject.mixins.json']
 		// the ported NeoForge mods load before Wild Minds' own initializer (its jobs name their items)
 		modJson.entrypoints.main = ['com.wildminds.port.neoforged.Bootstrap'] + modJson.entrypoints.main
 		modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']
@@ -198,6 +198,11 @@ dependencies {
 	if (project.hasProperty("withJes")) {
 		runtimeOnly files("libs/JustEnoughStructures-fabric-26.2-1.2.0.jar")
 	}
+	// other mods to play alongside, for trying them out (never committed: their licences may not allow it):
+	// ./gradlew runClientGameTest -PextraMods=/path/one.jar,/path/two.jar
+	if (project.hasProperty("extraMods")) {
+		runtimeOnly files(project.property("extraMods").toString().split(","))
+	}
 }
 
 processResources {
@@ -275,3 +280,28 @@ jar {
 		rename { "LICENSE_neoforge" }
 	}
 }
+
+// Loom's interface injection only exists at compile time and in dev runs; in a real install the ported mods' extension
+// interfaces are added by the mixins tools/port/gen_injection_mixins.py writes. The build fails if the two disagree.
+tasks.register("checkInjectionMixins") {
+	def injected = file('ports/neoforge/injected_interfaces.json')
+	def config = file('ports/neoforge/resources/neoforgeport.inject.mixins.json')
+	def dir = file('ports/neoforge/java/com/wildminds/port/neoforged/mixin/inject')
+	inputs.files(injected, config)
+	inputs.dir(dir)
+	doLast {
+		def targets = new groovy.json.JsonSlurper().parse(injected).keySet().collect { it.replace('/', '.') } as Set
+		def covered = [] as Set
+		dir.eachFile { f ->
+			def m = (f.text =~ /@Mixin\(targets = "([^"]+)"/)
+			if (m.find()) covered << m.group(1)
+		}
+		def listed = new groovy.json.JsonSlurper().parse(config)
+		def names = (listed.mixins + listed.client) as Set
+		def files = dir.listFiles().findAll { it.name.endsWith('.java') }.collect { it.name - '.java' } as Set
+		if (targets != covered || names != files) {
+			throw new GradleException("Injected interfaces and their run time mixins disagree (missing: ${targets - covered}, extra: ${covered - targets}); run tools/port/gen_injection_mixins.py")
+		}
+	}
+}
+tasks.named("compileJava") { dependsOn "checkInjectionMixins" }

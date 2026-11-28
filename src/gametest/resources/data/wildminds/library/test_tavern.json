@@ -1,0 +1,27 @@
+{
+  "kind": "town",
+  "title": "tavern",
+  "styles": [
+    "plains",
+    "taiga",
+    "snowy",
+    "savanna",
+    "desert"
+  ],
+  "weight": 2,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    12,
+    6,
+    9
+  ],
+  "door": [
+    0,
+    1,
+    4
+  ],
+  "front": "west",
+  "source": "test_tavern.schem",
+  "credit": "Wild Minds tests"
+}

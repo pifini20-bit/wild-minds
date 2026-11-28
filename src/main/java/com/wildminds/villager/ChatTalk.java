@@ -128,6 +128,16 @@ public final class ChatTalk {
       // a moment's thought
       Speech.force(v, Net.THOUGHT, Component.literal("..."), 30, 0);
       Intents intent = Intents.of(norm);
+      if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby() && com.wildminds.job.Requests.handed(v, p, p.getMainHandItem())) {
+         // what it asked for, handed over (Requests): taken, paid for, thanked
+         return;
+      }
+
+      if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby() && com.wildminds.village.Growth.handed(v, p, p.getMainHandItem())) {
+         // wood or stone for the house it is building: taken, with thanks
+         return;
+      }
+
       if (intent == Intents.GIFT && !v.isSleeping() && !v.isBaby()) {
          // a gift, handed over for real (Gifts): its answer comes when it has it
          var held = p.getMainHandItem();
@@ -143,6 +153,40 @@ public final class ChatTalk {
       }
 
       if (!v.isSleeping() && !v.getBrain().isActive(Activity.PANIC) && s.rudeness < 3) {
+         // where it lives, its kingdom and who rules it; asked to knight them
+         String realm = com.wildminds.village.Realm.heard((ServerLevel)v.level(), v, norm);
+         if (realm == null) {
+            realm = com.wildminds.village.Crown.heard((ServerLevel)v.level(), v, p, norm);
+         }
+
+         if (realm == null) {
+            // whose land this is, how far it reaches; a plot of it, bought
+            realm = com.wildminds.village.Land.heard((ServerLevel)v.level(), v, p, norm);
+         }
+
+         if (realm != null) {
+            PENDING.add(new Pending(v, p, realm, now + 15L + Math.min(30L, realm.length() / 3L)));
+            s.history.add(new LocalModel.Line("user", text));
+            s.history.add(new LocalModel.Line("assistant", realm));
+            return;
+         }
+
+         // what it needs, when asked
+         String needs = com.wildminds.job.Requests.heard(v, norm);
+         if (needs != null) {
+            PENDING.add(new Pending(v, p, needs, now + 15L + Math.min(30L, needs.length() / 3L)));
+            return;
+         }
+
+         // its family, when asked
+         String family = Families.heard(v, norm);
+         if (family != null) {
+            PENDING.add(new Pending(v, p, family, now + 15L + Math.min(30L, family.length() / 3L)));
+            s.history.add(new LocalModel.Line("user", text));
+            s.history.add(new LocalModel.Line("assistant", family));
+            return;
+         }
+
          // its work: ordering something, what it makes, how an order is coming along (answered as it is, model or not)
          String work = com.wildminds.job.Orders.heard(v, p, text, norm);
          if (work != null) {
@@ -286,8 +330,9 @@ public final class ChatTalk {
    }
 
    /**
-    * Whom {@code p} is talking to: one called by name at the start ("Bram, ..." or "hey Bram ..."); else the one they look
-    * at; else one named anywhere in it; else the one they were talking with.
+    * Whom {@code p} is talking to: one called by name at the start ("Bram, ..." or "hey Bram ..."); else the Sovereign, near
+    * and called so ("Your Majesty, ..."); else the one they look at; else one named anywhere in it; else the one they were
+    * talking with.
     */
    static @Nullable Villager addressed(ServerPlayer p, String norm) {
       ServerLevel level = p.level();
@@ -310,6 +355,21 @@ public final class ChatTalk {
 
       if (called != null) {
          return called;
+      }
+
+      // "Your Majesty, ...": the Sovereign, if one is near
+      if (Intents.has(norm, "your majesty") || Intents.has(norm, "your grace") || Intents.has(norm, "my liege") || Intents.has(norm, "sovereign")) {
+         Villager sovereign = null;
+         for (Villager v : level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(NAME_REACH), Villager::isAlive)) {
+            String office = com.wildminds.village.Crown.office(level, v);
+            if (office != null && office.startsWith("Sovereign") && (sovereign == null || v.distanceTo(p) < sovereign.distanceTo(p))) {
+               sovereign = v;
+            }
+         }
+
+         if (sovereign != null) {
+            return sovereign;
+         }
       }
 
       // the one they are talking with, still in their sight line (others may step between): it keeps the conversation

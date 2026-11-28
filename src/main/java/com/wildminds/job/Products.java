@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.resources.Identifier;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
@@ -42,7 +43,7 @@ public final class Products {
     * {@code plural} for more than one; {@code words} other ways of asking for it.
     */
    public record Product(String key, String name, String plural, Supplier<ItemStack> make, int level, int ticks, int price,
-      List<Need> needs, List<String> words) {
+      List<Need> needs, List<String> words, String kind, String material, @Nullable Item brought) {
       /** How many one making gives. */
       public int each() {
          return this.make.get().getCount();
@@ -64,34 +65,44 @@ public final class Products {
    public record Trade(String job, String verb, SoundEvent sound, ParticleOptions particle, List<Product> products) {
    }
 
+   // ---- the smiths' materials (before the trades, which are made of them)
+
+   /** A material a smith works: how it is said, the start of its things' names, what it is, its level, price and time. */
+   public record Metal(String key, String said, String prefix, Item unit, int level, double price, double time) {
+   }
+
+   public static final Map<String, Metal> METALS = new LinkedHashMap<>();
+   static final Map<String, Integer> UNITS = Map.of("pickaxe", 3, "axe", 3, "shovel", 1, "hoe", 2, "sword", 2, "spear", 1, "helmet", 5,
+      "chestplate", 8, "leggings", 7, "boots", 4);
+   static final Map<String, Integer> HANDLES = Map.of("pickaxe", 2, "axe", 2, "shovel", 2, "hoe", 2, "sword", 1, "spear", 2);
+
+   static {
+      for (Metal m : List.of(
+         new Metal("stone", "stone", "stone", Items.COBBLESTONE, 1, 0.4, 0.6),
+         new Metal("chainmail", "chainmail", "chainmail", Items.IRON_NUGGET, 1, 0.8, 1.2),
+         new Metal("copper", "copper", "copper", Items.COPPER_INGOT, 1, 0.7, 0.85),
+         new Metal("iron", "iron", "iron", Items.IRON_INGOT, 1, 1.0, 1.0),
+         new Metal("gold", "golden", "golden", Items.GOLD_INGOT, 2, 1.1, 0.9),
+         new Metal("diamond", "diamond", "diamond", Items.DIAMOND, 4, 2.5, 1.5),
+         new Metal("netherite", "netherite", "netherite", Items.DIAMOND, 5, 2.5, 1.9))) {
+         METALS.put(m.key(), m);
+      }
+   }
+
    private static final Map<String, Trade> TRADES = new LinkedHashMap<>();
 
    static {
       String smith = "Forging";
+      List<String> metals = List.of("stone", "copper", "iron", "gold", "diamond", "netherite");
       trade("minecraft:armorer", "armourer", "Hammering", SoundEvents.VILLAGER_WORK_ARMORER, ParticleTypes.SMALL_FLAME,
-         p("iron_helmet", "iron helmet", Items.IRON_HELMET, 1, 1, 400, 4, n(Items.IRON_INGOT, 5)).also("helmet", "helm"),
-         p("iron_boots", "pair of iron boots", "pairs of iron boots", Items.IRON_BOOTS, 1, 1, 400, 3, n(Items.IRON_INGOT, 4)).also("iron boots", "boots"),
-         p("shield", "shield", Items.SHIELD, 1, 2, 400, 4, n(ItemTags.PLANKS, 6), n(Items.IRON_INGOT, 1)),
-         p("iron_leggings", "pair of iron leggings", "pairs of iron leggings", Items.IRON_LEGGINGS, 1, 2, 500, 6, n(Items.IRON_INGOT, 7))
-            .also("iron leggings", "leggings", "iron pants"),
-         p("iron_chestplate", "iron chestplate", Items.IRON_CHESTPLATE, 1, 3, 600, 7, n(Items.IRON_INGOT, 8)).also("chestplate", "breastplate", "armor", "armour"),
-         p("diamond_helmet", "diamond helmet", Items.DIAMOND_HELMET, 1, 4, 800, 12, n(Items.DIAMOND, 5)),
-         p("diamond_chestplate", "diamond chestplate", Items.DIAMOND_CHESTPLATE, 1, 5, 900, 16, n(Items.DIAMOND, 8)));
+         with(grid(List.of("helmet", "chestplate", "leggings", "boots"), List.of("chainmail", "copper", "iron", "gold", "diamond", "netherite")),
+            p("shield", "shield", Items.SHIELD, 1, 2, 400, 4, n(ItemTags.PLANKS, 6), n(Items.IRON_INGOT, 1))));
       trade("minecraft:weaponsmith", "weaponsmith", smith, SoundEvents.VILLAGER_WORK_WEAPONSMITH, ParticleTypes.SMALL_FLAME,
-         p("iron_sword", "iron sword", Items.IRON_SWORD, 1, 1, 400, 3, n(Items.IRON_INGOT, 2), n(Items.STICK, 1)).also("sword", "blade"),
-         p("iron_axe", "iron axe", Items.IRON_AXE, 1, 1, 400, 3, n(Items.IRON_INGOT, 3), n(Items.STICK, 2)).also("battle axe", "axe"),
-         p("iron_spear", "iron spear", Items.IRON_SPEAR, 1, 2, 400, 3, n(Items.IRON_INGOT, 1), n(Items.STICK, 2)).also("spear"),
-         p("diamond_sword", "diamond sword", Items.DIAMOND_SWORD, 1, 4, 800, 12, n(Items.DIAMOND, 2), n(Items.STICK, 1)),
-         p("diamond_axe", "diamond axe", Items.DIAMOND_AXE, 1, 5, 800, 14, n(Items.DIAMOND, 3), n(Items.STICK, 2)));
+         grid(List.of("sword", "axe", "spear"), metals));
       trade("minecraft:toolsmith", "toolsmith", smith, SoundEvents.VILLAGER_WORK_TOOLSMITH, ParticleTypes.SMALL_FLAME,
-         p("stone_pickaxe", "stone pickaxe", Items.STONE_PICKAXE, 1, 1, 240, 1, n(Items.COBBLESTONE, 3), n(Items.STICK, 2)).also("stone pick"),
-         p("iron_shovel", "iron shovel", Items.IRON_SHOVEL, 1, 1, 300, 2, n(Items.IRON_INGOT, 1), n(Items.STICK, 2)).also("shovel", "spade"),
-         p("shears", "pair of shears", "pairs of shears", Items.SHEARS, 1, 1, 240, 2, n(Items.IRON_INGOT, 2)).also("shears"),
-         p("iron_pickaxe", "iron pickaxe", Items.IRON_PICKAXE, 1, 2, 400, 4, n(Items.IRON_INGOT, 3), n(Items.STICK, 2)).also("pickaxe", "iron pick", "pick"),
-         p("iron_hoe", "iron hoe", Items.IRON_HOE, 1, 2, 300, 2, n(Items.IRON_INGOT, 2), n(Items.STICK, 2)).also("hoe"),
-         p("diamond_shovel", "diamond shovel", Items.DIAMOND_SHOVEL, 1, 4, 600, 8, n(Items.DIAMOND, 1), n(Items.STICK, 2)),
-         p("diamond_pickaxe", "diamond pickaxe", Items.DIAMOND_PICKAXE, 1, 5, 900, 16, n(Items.DIAMOND, 3), n(Items.STICK, 2)).also("diamond pick"),
-         p("ingot_cast", "ingot cast", SmithingBlocks.item("tconstruct:ingot_cast"), 1, 3, 500, 5, n(Items.GOLD_INGOT, 2)).also("cast", "gold cast"));
+         with(grid(List.of("pickaxe", "axe", "shovel", "hoe"), metals),
+            p("shears", "pair of shears", "pairs of shears", Items.SHEARS, 1, 1, 240, 2, n(Items.IRON_INGOT, 2)).also("shears"),
+            p("ingot_cast", "ingot cast", SmithingBlocks.item("tconstruct:ingot_cast"), 1, 3, 500, 5, n(Items.GOLD_INGOT, 2)).also("cast", "gold cast")));
       trade("minecraft:librarian", "librarian", "Binding books", SoundEvents.VILLAGER_WORK_LIBRARIAN, ParticleTypes.ENCHANT,
          p("book", "book", Items.BOOK, 1, 1, 300, 1, n(Items.PAPER, 3), n(Items.LEATHER, 1)),
          p("bookshelf", "bookshelf", "bookshelves", Items.BOOKSHELF, 1, 2, 500, 3, n(ItemTags.PLANKS, 6), n(Items.BOOK, 3)).also("shelf"),
@@ -216,6 +227,96 @@ public final class Products {
    private Products() {
    }
 
+   // ---- the smiths' grids: every kind of thing, in every material
+
+   /** Each of {@code kinds} in each of {@code metals} the game has (no stone helmets), with its price, time, materials and steps. */
+   private static P[] grid(List<String> kinds, List<String> metals) {
+      List<P> out = new ArrayList<>();
+      for (String kind : kinds) {
+         for (String mk : metals) {
+            Metal m = METALS.get(mk);
+            Identifier id = Identifier.withDefaultNamespace(m.prefix() + "_" + kind);
+            Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+            if (item == null) {
+               continue;
+            }
+
+            int units = UNITS.get(kind);
+            int handles = HANDLES.getOrDefault(kind, 0);
+            boolean pair = kind.equals("boots") || kind.equals("leggings");
+            String thing = m.said() + " " + kind;
+            String name = pair ? "pair of " + thing : thing;
+            String plural = pair ? "pairs of " + thing : plural(thing);
+            List<Need> needs = new ArrayList<>();
+            needs.add(new Need(m.unit(), null, m.key().equals("chainmail") ? units * 4 : units));
+            if (handles > 0) {
+               needs.add(new Need(Items.STICK, null, handles));
+            }
+
+            int price = (int)Math.max(1, Math.round(units * m.price() + (handles > 0 ? 1 : 0) + (m.key().equals("netherite") ? 6 : 0)));
+            int ticks = (int)Math.round((300 + units * 120) * m.time());
+            P made = new P(id.getPath(), name, plural, () -> new ItemStack(item), m.level(), ticks, price, needs.toArray(new Need[0]));
+            made.kind = kind;
+            made.material = m.key();
+            made.brought = m.key().equals("netherite") ? Items.NETHERITE_INGOT : null;
+            made.also(thing);
+            if (m.key().equals("gold")) {
+               made.also("gold " + kind);
+            }
+
+            if (m.key().equals("iron")) {
+               made.also(kind);
+               if (kind.equals("pickaxe")) {
+                  made.also("pick");
+               } else if (kind.equals("chestplate")) {
+                  made.also("armor", "armour", "breastplate");
+               } else if (kind.equals("leggings")) {
+                  made.also("pants", "iron pants");
+               } else if (kind.equals("sword")) {
+                  made.also("blade");
+               } else if (kind.equals("helmet")) {
+                  made.also("helm");
+               }
+            }
+
+            out.add(made);
+         }
+      }
+
+      return out.toArray(new P[0]);
+   }
+
+   private static P[] with(P[] grid, P... more) {
+      P[] out = java.util.Arrays.copyOf(grid, grid.length + more.length);
+      System.arraycopy(more, 0, out, grid.length, more.length);
+      return out;
+   }
+
+   /** The icon of a smith's material (its ingot, gem or stone). */
+   public static ItemStack materialIcon(String material) {
+      Metal m = METALS.get(material);
+      return m == null ? ItemStack.EMPTY : new ItemStack(material.equals("netherite") ? Items.NETHERITE_INGOT : material.equals("chainmail") ? Items.IRON_CHAIN : m.unit());
+   }
+
+   /** A smith's material, as people name it ("Gold"), or "". */
+   public static String materialName(String material) {
+      return material.isEmpty() ? "" : Character.toUpperCase(material.charAt(0)) + material.substring(1);
+   }
+
+   /** What {@code p} is made from, said ("2 iron ingots, 1 stick"). */
+   public static String madeFrom(Product p) {
+      List<String> out = new ArrayList<>();
+      for (Need n : p.needs()) {
+         String what = n.item() != null ? new ItemStack(n.item()).getHoverName().getString()
+            : n.tag() != null ? n.tag().location().getPath().replace('_', ' ') : "?";
+         what = what.toLowerCase(Locale.ROOT);
+         // ("3 iron ingots", "2 sticks"; a kind already plural, as "planks", "logs", kept)
+         out.add(n.count() + " " + (n.count() > 1 && n.item() != null && !what.endsWith("s") ? plural(what) : what));
+      }
+
+      return String.join(", ", out);
+   }
+
    // ---- the catalogue, built
 
    /** One thing being written into the catalogue (with {@link #also} for other ways of asking for it). */
@@ -229,6 +330,9 @@ public final class Products {
       final int price;
       final List<Need> needs;
       final List<String> words = new ArrayList<>();
+      String kind = "";
+      String material = "";
+      @Nullable Item brought;
 
       P(String key, String name, String plural, Supplier<ItemStack> make, int level, int ticks, int price, Need... needs) {
          this.key = key;
@@ -255,7 +359,8 @@ public final class Products {
             all.add(plural(w));
          }
 
-         return new Product(this.key, this.name, this.plural, this.make, this.level, this.ticks, this.price, this.needs, List.copyOf(all));
+         return new Product(this.key, this.name, this.plural, this.make, this.level, this.ticks, this.price, this.needs, List.copyOf(all),
+            this.kind.isEmpty() ? this.key : this.kind, this.material, this.brought);
       }
    }
 
@@ -403,7 +508,7 @@ public final class Products {
       return name + "s";
    }
 
-   static String article(String name) {
+   public static String article(String name) {
       return "aeiou".indexOf(Character.toLowerCase(name.charAt(0))) >= 0 ? "an" : "a";
    }
 

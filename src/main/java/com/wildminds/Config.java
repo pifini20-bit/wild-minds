@@ -42,6 +42,51 @@ public final class Config {
       public boolean growth = true;
       /** How fast a house goes up (1 as made; 2 twice as fast). */
       public double buildSpeed = 1.0;
+      /**
+       * The structure library (data/wildminds/library, made with tools/library.py from exported builds): its homes and
+       * workshops in new villages; growing villages build its homes for families, its workshops for trades they lack, its
+       * town buildings once they are towns, and a capital's hall.
+       */
+      public boolean library = true;
+      /**
+       * Territories: each settlement holds land about its bell, more as it grows (a hamlet 3 chunks each way, a village 5,
+       * a town 7, a city 10); players crossing are told; its people mind their buildings being broken; plots of it are for
+       * sale.
+       */
+      public boolean territories = true;
+      /** Where a road leaves a settlement's land, a border post: a fence post with a banner of its kingdom. */
+      public boolean borderPosts = true;
+      /** How far settlements' lands reach (1 as made; 2 twice as far). */
+      public double landSize = 1.0;
+      /** What a plot of a village's land costs, in emeralds (more in a town or a city, and in the capital; half for a knight). */
+      public int plotPrice = 6;
+      /**
+       * A villager whose work calls for a station its workshop lacks (a furnace, an anvil, water...) builds one by its
+       * workstation, in a village, from materials its village's suppliers bring.
+       */
+      public boolean smithies = true;
+      /**
+       * Market day: those with things ready set up stalls about the bell and sell them a quarter cheaper, from morning to
+       * mid-afternoon, every {@code marketEvery} days; a wandering trader may come to buy.
+       */
+      public boolean market = true;
+      /**
+       * Settlements and kingdoms: every village is named and belongs to a kingdom by its land (Aldermere, Thornwald,
+       * Whitecrest, Sunreach, Ambervale); a player coming into one sees its name.
+       */
+      public boolean kingdoms = true;
+      /**
+       * The crown: each kingdom's biggest settlement (with at least {@code crownMinimum} grown villagers) is its capital,
+       * and its most respected villager is crowned Sovereign there, with a Hand and a Commander; heirs succeed.
+       */
+      public boolean crown = true;
+      public int crownMinimum = 6;
+      /** The Sovereign decrees a feast or a market day now and then. */
+      public boolean decrees = true;
+      /** How well a player must stand with the Sovereign (its reputation of them) to be knighted. */
+      public int knightStanding = 20;
+      public int marketEvery = 7;
+      public boolean marketTraders = true;
    }
 
    /** Villagers' work: what they make at their workstations, orders players place with them, how many may share a trade. */
@@ -54,6 +99,16 @@ public final class Config {
       public boolean crafting = true;
       /** Players can ask them in chat to make something, for emeralds; they make it and hand it over. */
       public boolean orders = true;
+      /**
+       * Right-clicking a villager that makes things opens its workshop counter (players with Wild Minds): pick the kind of
+       * thing and its material, see how it is made, order it and watch it made. Sneak and right-click for its classic trades.
+       */
+      public boolean counter = true;
+      /**
+       * Children watch the village's workers at work and learn their trades (taking one up, they start as apprentices or
+       * journeymen); novices working near a master of their trade learn from them and rise in it.
+       */
+      public boolean apprentices = true;
       /** A chest or barrel by a workstation: they make things from what is in it, and put what they make in it. */
       public boolean useChests = true;
       /** How many things of their own each keeps ready to sell. */
@@ -81,6 +136,14 @@ public final class Config {
       public boolean mishaps = true;
       /** A player who crouches and uses the block a villager is working at lends a hand: the work goes quicker and better. */
       public boolean helping = true;
+      /**
+       * Villagers get better at their trade by working at it (each thing made, each haul, each house built), not only by
+       * trading: new work teaches more than the same again, a master beside them more still. They rise the game's own way,
+       * at most a level a day by their own work. Between jobs they now and then work a practice piece.
+       */
+      public boolean practice = true;
+      /** How fast they learn by their own work (1 as made: a novice in a day or so, a master in weeks). */
+      public double learning = 1.0;
    }
 
    /**
@@ -169,6 +232,15 @@ public final class Config {
       public boolean rememberAttackers = true;
       /** They mourn a neighbour who dies before them. */
       public boolean mourning = true;
+      /**
+       * Families: good friends court and marry at the bell (the village gathered), share a family name, and have
+       * children who know their parents; parents call their children home at dusk and run to them when they are hurt.
+       */
+      public boolean families = true;
+      /** Lunch and supper eaten together, from what the village's cooks have made; with none to be had, they go hungry. */
+      public boolean meals = true;
+      /** A villager short of a material nobody in its village brings asks players for it, and pays for it. */
+      public boolean requests = true;
       /** Each walks at their own pace: brisk or unhurried, by their temper. */
       public boolean personalPace = true;
       /** They speak: speech bubbles over their heads (drawn by players' clients that have Wild Minds). */

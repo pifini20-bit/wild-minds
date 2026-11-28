@@ -1,0 +1,24 @@
+{
+  "kind": "capital",
+  "title": "Mossbough bough keep",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "beds": 2,
+  "trade": "",
+  "size": [
+    23,
+    22,
+    16
+  ],
+  "door": [
+    11,
+    2,
+    15
+  ],
+  "front": "south",
+  "look": "Mossbough",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+}

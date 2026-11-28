@@ -39,11 +39,24 @@ public final class WildMinds implements ModInitializer {
       Memories.init();
       com.wildminds.job.Jobs.init();
       com.wildminds.village.Growth.init();
+      com.wildminds.village.Land.init();
+      // territories: a village's people mind its buildings being broken
+      net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
+         if (world instanceof net.minecraft.server.level.ServerLevel level && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.wildminds.village.Land.broke(level, sp, pos, state);
+         }
+      });
       com.wildminds.net.Net.register();
+      com.wildminds.job.Counter.register();
+      com.wildminds.job.Apprentices.init();
+      com.wildminds.job.Practice.init();
+      com.wildminds.villager.Families.init();
+      com.wildminds.village.Realm.init();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
          if (entity instanceof Villager v) {
             People.pace(v);
             com.wildminds.job.Workshop.loaded(v);
+            com.wildminds.villager.Families.born(level, v);
          } else if (entity instanceof net.minecraft.world.entity.item.ItemEntity item) {
             // dropped looking at a villager: a gift for them
             com.wildminds.villager.Gifts.dropped(item);
@@ -55,6 +68,10 @@ public final class WildMinds implements ModInitializer {
          if (taken > 0.0F && FaunaMind.of(entity) instanceof FaunaMind mind) {
             mind.hurtBy(source.getEntity() instanceof LivingEntity by ? by : null, taken);
          }
+
+         if (taken > 0.0F) {
+            com.wildminds.villager.Families.hurt(entity, source);
+         }
       });
       ServerLivingEntityEvents.AFTER_DEATH.register(WildMinds::mourn);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Status::tick);
@@ -64,15 +81,40 @@ public final class WildMinds implements ModInitializer {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.ChatTalk::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Gifts::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Workshop::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Counter::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Apprentices::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Practice::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Market::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Families::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.villager.Meals::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.job.Requests::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Realm::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+         if (s.getTickCount() % 10 == 0) {
+            com.wildminds.village.Crown.ceremonies(s);
+         }
+      });
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.village.Growth::tick);
       // the local language model: looked for (and its model downloaded, if allowed) as the world opens
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> com.wildminds.ai.LocalModel.check());
       // the workshops, among the houses of the game's villages (before any world is made)
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(com.wildminds.village.Workshops::addTo);
+      // the structure library: read, and its homes and workshops added to the villages (read again when the data is reloaded)
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(s -> {
+         com.wildminds.village.Library.load(s);
+         com.wildminds.village.Library.addTo(s);
+      });
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, resources, ok) -> {
+         if (ok) {
+            com.wildminds.village.Library.load(s);
+         }
+      });
       CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
          Commands.literal("wildminds")
             // (anyone: who is who in the village near them, and what they are about)
             .then(Commands.literal("village").executes(ctx -> com.wildminds.job.Ledger.show(ctx.getSource())))
+            .then(Commands.literal("kingdoms").executes(ctx -> com.wildminds.village.Realm.list(ctx.getSource())))
+            .then(Commands.literal("land").executes(ctx -> com.wildminds.village.Land.show(ctx.getSource())))
             .then(Commands.literal("ai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                .executes(WildMinds::aiStatus)
                .then(Commands.literal("check").executes(ctx -> {
@@ -136,6 +178,8 @@ public final class WildMinds implements ModInitializer {
       }
 
       Conversations.end((Villager)dead);
+      com.wildminds.villager.Families.died(level, (Villager)dead);
+      com.wildminds.village.Crown.died(level, (Villager)dead);
       LivingEntity killer = source.getEntity() instanceof LivingEntity k ? k : null;
       String name = com.wildminds.villager.Names.of((Villager)dead);
       for (Villager w : level.getEntitiesOfClass(Villager.class, dead.getBoundingBox().inflate(16.0), w -> w != dead && w.isAlive() && w.hasLineOfSight(dead))) {

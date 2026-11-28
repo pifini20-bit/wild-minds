@@ -43,6 +43,7 @@ public final class Supplies {
    /** A material a village's own supplier brings: how much a villager who uses it likes to keep, a haul, and its time. */
    public enum Supply {
       IRON("iron", Items.IRON_INGOT, Items.RAW_IRON, 8, 3, 400, 1),
+      COPPER("copper", Items.COPPER_INGOT, Items.RAW_COPPER, 6, 3, 400, 1),
       COAL("coal", Items.COAL, Items.COAL, 6, 4, 300, 1),
       STONE("stone", Items.COBBLESTONE, Items.COBBLESTONE, 16, 8, 300, 1),
       GOLD("gold", Items.GOLD_INGOT, Items.RAW_GOLD, 4, 2, 500, 2),
@@ -86,7 +87,7 @@ public final class Supplies {
 
       /** Whether it is dug as ore (a miner can go out to it where it lies open). */
       public boolean ore() {
-         return this == IRON || this == COAL || this == GOLD || this == REDSTONE || this == LAPIS || this == DIAMOND;
+         return this == IRON || this == COPPER || this == COAL || this == GOLD || this == REDSTONE || this == LAPIS || this == DIAMOND;
       }
 
       /** What its supplier is doing, getting it at its workstation. */
@@ -146,6 +147,8 @@ public final class Supplies {
             } else if (i == Items.IRON_NUGGET) {
                s = Supply.IRON;
                count = (count + 8) / 9;
+            } else if (i == Items.COPPER_INGOT) {
+               s = Supply.COPPER;
             } else if (i == Items.GOLD_INGOT) {
                s = Supply.GOLD;
             } else if (i == Items.GOLD_NUGGET) {
@@ -230,7 +233,7 @@ public final class Supplies {
    }
 
    /** Who brings {@code s} to {@code v}'s village ({@code v} itself, if it does), or null. */
-   static @Nullable Villager bringer(ServerLevel level, Villager v, Supply s) {
+   public static @Nullable Villager bringer(ServerLevel level, Villager v, Supply s) {
       if (brings(v, s)) {
          return v;
       }
@@ -245,9 +248,31 @@ public final class Supplies {
    }
 
    /** How much of {@code s} {@code v} has to work with (what it was brought; a supplier, what it carries too). */
-   static int have(Villager v, Supply s) {
+   public static int have(Villager v, Supply s) {
       Work w = Work.of(v);
       return w.supplies.getOrDefault(s.key(), 0) + (brings(v, s) ? w.carry.getOrDefault(s.key(), 0) : 0);
+   }
+
+   /** {@code v}, building a house, would have {@code n} of {@code s} brought for it (0: nothing more). */
+   public static void forHouse(Villager v, Supply s, int n) {
+      Work w = Work.of(v);
+      if (n <= 0) {
+         w.house.remove(s.key());
+      } else {
+         w.house.put(s.key(), n);
+      }
+   }
+
+   /** {@code v} got {@code n} of {@code s} (fetched itself, or handed it by a player). */
+   public static void add(Villager v, Supply s, int n) {
+      Work w = Work.of(v);
+      w.supplies.merge(s.key(), n, Integer::sum);
+      w.save();
+   }
+
+   /** Takes {@code n} of {@code s} from what {@code v} has (as far as it has it). */
+   public static void take(Villager v, Supply s, int n) {
+      use(v, s, n);
    }
 
    /** Takes {@code n} of {@code s} from what {@code v} has (as far as it has it). */
@@ -304,12 +329,14 @@ public final class Supplies {
 
    /** How much of {@code s} {@code v} would like to have: a store to work from, and what its orders take. */
    static int want(Villager v, Supply s) {
+      Work w = Work.of(v);
+      // (what it asked for, for a station it would build, or a house)
+      int wish = w.wish.getOrDefault(s.key(), 0) + w.house.getOrDefault(s.key(), 0);
       if (!uses(v).contains(s)) {
-         return 0;
+         return wish;
       }
 
-      Work w = Work.of(v);
-      int want = s.target;
+      int want = s.target + wish;
       Products.Trade trade = Products.of(v);
       for (Work.Order o : w.orders) {
          Products.Product p = Products.product(trade, o.product());
@@ -373,6 +400,14 @@ public final class Supplies {
    /** What a supplier, {@code v}, should get next: the material its village (itself too) is shortest of; null if none. */
    static @Nullable Supply next(ServerLevel level, Villager v) {
       List<Villager> all = village(level, v);
+      // what an order waits on comes first (orders come first)
+      for (Villager o : all) {
+         Wait wait = Work.of(o).waiting;
+         if (wait != null && brings(v, wait.supply()) && short_(o, wait.supply()) > Work.of(v).carry.getOrDefault(wait.supply().key(), 0)) {
+            return wait.supply();
+         }
+      }
+
       Supply best = null;
       int most = 0;
       for (Supply s : Supply.values()) {
@@ -395,6 +430,20 @@ public final class Supplies {
       return best;
    }
 
+   /** Those each supplier could not get to, and till when it leaves them be. */
+   private static final Map<Villager, Map<java.util.UUID, Long>> UNREACHABLE = new java.util.WeakHashMap<>();
+
+   /** {@code v} could not get to {@code to}: it takes its things to others for a couple of minutes. */
+   static void unreachable(Villager v, Villager to, long now) {
+      UNREACHABLE.computeIfAbsent(v, k -> new java.util.HashMap<>()).put(to.getUUID(), now + 2400L);
+   }
+
+   static boolean reachable(Villager v, Villager to, long now) {
+      Map<java.util.UUID, Long> m = UNREACHABLE.get(v);
+      Long until = m == null ? null : m.get(to.getUUID());
+      return until == null || now >= until;
+   }
+
    /** Whom a supplier, {@code v}, should take what it carries to: the one most short of it (the nearer, of equals). */
    static @Nullable Villager customer(ServerLevel level, Villager v) {
       Work w = Work.of(v);
@@ -404,7 +453,12 @@ public final class Supplies {
 
       Villager best = null;
       double score = 0.0;
+      long now = level.getGameTime();
       for (Villager o : village(level, v)) {
+         if (!reachable(v, o, now)) {
+            continue;
+         }
+
          int lack = 0;
          for (Map.Entry<String, Integer> e : w.carry.entrySet()) {
             Supply s = Supply.of(e.getKey());

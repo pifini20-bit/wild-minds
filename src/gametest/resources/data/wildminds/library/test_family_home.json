@@ -1,0 +1,27 @@
+{
+  "kind": "home",
+  "title": "family house",
+  "styles": [
+    "plains",
+    "taiga",
+    "snowy",
+    "savanna",
+    "desert"
+  ],
+  "weight": 2,
+  "beds": 2,
+  "trade": "",
+  "size": [
+    9,
+    6,
+    8
+  ],
+  "door": [
+    4,
+    1,
+    7
+  ],
+  "front": "south",
+  "source": "test_family_home.schem",
+  "credit": "Wild Minds tests"
+}

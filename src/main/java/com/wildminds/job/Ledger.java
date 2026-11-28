@@ -51,11 +51,16 @@ public final class Ledger {
       List<String> counts = new ArrayList<>();
       int limit = Config.get.jobs.limit;
       trades.forEach((job, n) -> counts.add(n + " " + job + (limit > 0 && n >= limit && !job.equals("Villager") && !job.equals("Nitwit") ? " (full)" : "")));
+      String realm = com.wildminds.village.Realm.said(level, BlockPos.containing(at));
+      if (!realm.isEmpty()) {
+         source.sendSuccess(() -> Component.literal(realm).withStyle(ChatFormatting.YELLOW), false);
+      }
+
       source.sendSuccess(() -> Component.literal("The village (" + all.size() + "): ").withStyle(ChatFormatting.GOLD)
          .append(Component.literal(String.join(", ", counts)).withStyle(ChatFormatting.GRAY)), false);
       for (var p : com.wildminds.village.Growth.projects(level)) {
          if (p.bell().closerToCenterThan(at, r + 16.0)) {
-            source.sendSuccess(() -> Component.literal("A new house is going up (" + p.stage() + "), "
+            source.sendSuccess(() -> Component.literal("A new house is going up (" + p.stage() + "), " + com.wildminds.village.Growth.forWhom(level, p) + ", "
                + (int)Math.sqrt(p.site().distToCenterSqr(at)) + " blocks away.").withStyle(ChatFormatting.AQUA), false);
          }
       }
@@ -80,7 +85,8 @@ public final class Ledger {
          .append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY))
          .append(Workshop.job(v).copy().withStyle(ChatFormatting.WHITE));
       if (!v.isBaby() && Products.of(v) != null) {
-         line.append(Component.literal(" (level " + v.getVillagerData().level() + ")").withStyle(ChatFormatting.DARK_GRAY));
+         String how = Practice.on() ? Practice.said(v) : "";
+         line.append(Component.literal(how.isEmpty() ? " (level " + v.getVillagerData().level() + ")" : " (" + how + ")").withStyle(ChatFormatting.DARK_GRAY));
       }
 
       line.append(Component.literal(": " + Status.doing(level, v)).withStyle(ChatFormatting.GRAY));
@@ -132,6 +138,16 @@ public final class Ledger {
 
       if (fine > 0) {
          extra.add(fine + " of fine make or better ready");
+      }
+
+      String request = Requests.ledger(v);
+      if (!request.isEmpty()) {
+         extra.add(request);
+      }
+
+      String family = com.wildminds.villager.Families.said(v);
+      if (!family.isEmpty()) {
+         extra.add(family);
       }
 
       if (!extra.isEmpty()) {

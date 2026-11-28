@@ -91,6 +91,7 @@ public final class Trips {
       sheep.setSheared(true);
       int wool = 1 + v.getRandom().nextInt(3);
       w.carry.merge(Supplies.Supply.WOOL.key(), wool, (a, b) -> Math.min(64, a + b));
+      Practice.did(level, v, "shearing", 0.9F, null);
       w.save();
       if (v.getRandom().nextInt(3) == 0) {
          Speech.say(v, Net.SPEECH, Component.literal(Workshop.ChatLines.pick(v.getRandom(), "There, nice and cool now.", "Good wool, this one.",
@@ -103,6 +104,7 @@ public final class Trips {
    // ---- the miner's ore
 
    private static final TagKey<Block> COAL = tag("coal_ores");
+   private static final TagKey<Block> COPPER = tag("copper_ores");
    private static final TagKey<Block> REDSTONE = tag("redstone_ores");
    private static final TagKey<Block> LAPIS = tag("lapis_ores");
    private static final TagKey<Block> DIAMOND = tag("diamond_ores");
@@ -116,6 +118,7 @@ public final class Trips {
       return switch (s) {
          case IRON -> state.is(BlockTags.IRON_ORES) ? 1 : 0;
          case COAL -> state.is(COAL) ? 2 : 0;
+         case COPPER -> state.is(COPPER) ? 2 : 0;
          case GOLD -> state.is(BlockTags.GOLD_ORES) ? 1 : 0;
          case REDSTONE -> state.is(REDSTONE) ? 4 : 0;
          case LAPIS -> state.is(LAPIS) ? 5 : 0;
@@ -275,6 +278,7 @@ public final class Trips {
          level.destroyBlockProgress(v.getId(), ore, -1);
          level.destroyBlock(ore, false);
          w.carry.merge(vein.supply().key(), got, (a, b) -> Math.min(64, a + b));
+         Practice.did(level, v, "dig:" + vein.supply().key(), 0.8F + vein.supply().level * 0.4F, null);
          w.oreAt++;
          w.chop = 0;
          w.save();

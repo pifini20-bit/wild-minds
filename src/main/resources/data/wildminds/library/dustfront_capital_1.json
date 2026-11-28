@@ -1,0 +1,24 @@
+{
+  "kind": "capital",
+  "title": "Dustfront governor's house",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "beds": 2,
+  "trade": "",
+  "size": [
+    23,
+    22,
+    16
+  ],
+  "door": [
+    11,
+    2,
+    15
+  ],
+  "front": "south",
+  "look": "Dustfront",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted"
+}

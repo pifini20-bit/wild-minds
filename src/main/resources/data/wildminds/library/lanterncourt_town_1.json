@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Lanterncourt tea house",
+  "styles": [
+    "savanna"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    19,
+    19,
+    16
+  ],
+  "door": [
+    9,
+    1,
+    15
+  ],
+  "front": "south",
+  "look": "Lanterncourt",
+  "source": "kit:lantern",
+  "credit": "5-story japanese pagoda, HouseBundleV1, JapaneseTree-converted, japanese estate (without wall), japanese farm house, japanese-castle, large japanese house, medium sized japanese house, small japanese, small japanese #3, small japanese #4, small japanese home-dojo, small japanese house"
+}

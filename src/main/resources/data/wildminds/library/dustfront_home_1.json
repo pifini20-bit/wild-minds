@@ -1,0 +1,24 @@
+{
+  "kind": "home",
+  "title": "Dustfront shack",
+  "styles": [
+    "desert"
+  ],
+  "weight": 3,
+  "beds": 2,
+  "trade": "",
+  "size": [
+    11,
+    16,
+    11
+  ],
+  "door": [
+    5,
+    1,
+    10
+  ],
+  "front": "south",
+  "look": "Dustfront",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted"
+}

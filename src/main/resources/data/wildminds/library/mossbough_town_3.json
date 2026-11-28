@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Mossbough twisting tower",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    10,
+    35,
+    11
+  ],
+  "door": [
+    4,
+    1,
+    10
+  ],
+  "front": "south",
+  "look": "Mossbough",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+}

@@ -234,14 +234,92 @@ public final class Steps {
 
    /** The steps of {@code trade}'s work (one, at its workstation, for a trade with none of its own). */
    public static List<Step> of(Products.Trade trade) {
-      List<Step> steps = STEPS.get(trade.job());
+      // (by its profession's id, as they are written down above: "minecraft:weaponsmith")
+      String id = Products.professionOf(trade);
+      String key = id != null ? id : trade.job();
+      List<Step> steps = STEPS.get(key);
       if (steps == null) {
          steps = List.of(s(trade.verb().toLowerCase(java.util.Locale.ROOT), Station.BENCH, MADE, trade.sound(), trade.particle(), 1,
             "You lend a hand.", ""));
-         STEPS.put(trade.job(), steps);
+         STEPS.put(key, steps);
       }
 
       return steps;
+   }
+
+   /** Each smith's thing's own steps, by trade and key (its material's way of working). */
+   private static final Map<String, List<Step>> BY_THING = new HashMap<>();
+
+   /**
+    * The steps {@code trade} makes {@code p} in: a smith's things after their material (stone knapped and bound; chainmail
+    * drawn, linked and riveted; diamonds cut and set; netherite fused at the fire; copper, iron and gold heated as such),
+    * and everything else as its trade works.
+    */
+   public static List<Step> of(Products.Trade trade, Products.Product p) {
+      if (p.material().isEmpty()) {
+         return of(trade);
+      }
+
+      return BY_THING.computeIfAbsent(trade.job() + "/" + p.key(), k -> material(of(trade), p));
+   }
+
+   private static List<Step> material(List<Step> base, Products.Product p) {
+      boolean armour = p.kind().equals("helmet") || p.kind().equals("chestplate") || p.kind().equals("leggings") || p.kind().equals("boots");
+      // what comes after the heat, the anvil and the water: the trade's own finishing (grinding the edge, hafting, riveting)
+      List<Step> tail = new ArrayList<>();
+      boolean anvil = false;
+      for (Step st : base) {
+         if (st.at() == Station.ANVIL && !anvil) {
+            anvil = true;
+         } else if (st.at() != Station.HEAT && st.at() != Station.WATER) {
+            tail.add(st);
+         }
+      }
+
+      List<Step> out = new ArrayList<>();
+      switch (p.material()) {
+         case "stone" -> {
+            out.add(s("knapping the stone", Station.TABLE, need(0), SoundEvents.STONE_HIT, ParticleTypes.CRIT, 3, "You hold the stone steady.",
+               "Shattered it. Another stone."));
+            out.add(s("binding the head on", Station.BENCH, MADE, SoundEvents.WOOL_PLACE, ParticleTypes.POOF, 2, "You pull the binding tight.",
+               "The binding slipped. Again."));
+            return List.copyOf(out);
+         }
+         case "chainmail" -> {
+            out.add(s("drawing the wire", Station.ANVIL, need(0), SoundEvents.CHAIN_PLACE, ParticleTypes.CRIT, 2, "You pull the wire through.",
+               "The wire snapped. Draw it again."));
+            out.add(s("linking the rings", Station.BENCH, MADE, SoundEvents.CHAIN_PLACE, ParticleTypes.CRIT, 4, "You hold the rings open.",
+               "Dropped a whole row. Again."));
+            out.add(s("riveting the rings shut", Station.ANVIL, MADE, SoundEvents.IRON_TRAPDOOR_CLOSE, ParticleTypes.CRIT, 2, "You hold the links steady.",
+               "A rivet split. Again..."));
+            return List.copyOf(out);
+         }
+         case "diamond", "netherite" -> {
+            out.add(s("cutting the diamonds", Station.GRINDSTONE, need(0), SoundEvents.GRINDSTONE_USE, ParticleTypes.CRIT, 3, "You turn the wheel.",
+               "Chipped one. Cut it again."));
+            out.add(s(armour ? "setting the plates" : "setting the head", Station.ANVIL, MADE, SoundEvents.SMITHING_TABLE_USE, ParticleTypes.ENCHANT, 3,
+               "You hold it steady with the tongs.", "One came loose. Set it again."));
+            if (p.material().equals("netherite")) {
+               out.add(s("fusing the netherite", Station.HEAT, tool(Items.NETHERITE_INGOT), SoundEvents.SMITHING_TABLE_USE, ParticleTypes.LAVA, 3,
+                  "You work the bellows hard.", "Not hot enough to take. Back in the fire."));
+               out.add(s("quenching", Station.WATER, MADE, SoundEvents.FIRE_EXTINGUISH, ParticleTypes.CLOUD, 1, "You pour fresh water in.",
+                  "It cracked in the water! Back to the fire."));
+            }
+
+            out.addAll(tail);
+            return List.copyOf(out);
+         }
+         default -> {
+            // copper, iron, gold: the trade's own way, its metal heated as itself
+            String metal = p.material().equals("gold") ? "gold" : p.material();
+            for (Step st : base) {
+               out.add(st.at() == Station.HEAT && st.doing().startsWith("heating the ")
+                  ? new Step("heating the " + metal, st.at(), st.held(), st.sound(), st.particle(), st.weight(), st.help(), st.oops()) : st);
+            }
+
+            return List.copyOf(out);
+         }
+      }
    }
 
    /** The step {@code progress} ticks of {@code total} into the work are at. */
@@ -312,6 +390,11 @@ public final class Steps {
       return best;
    }
 
+   /** What {@code v} knew of the stations about its workstation, forgotten (one was built). */
+   static void forget(Villager v) {
+      FOUND.remove(v);
+   }
+
    /** A station {@code v} could not get to: it is passed over a while. */
    static void unreachable(Villager v, BlockPos at) {
       Map<Station, Found> found = FOUND.get(v);
@@ -324,6 +407,18 @@ public final class Steps {
             e.setValue(new Found(null, v.level().getGameTime()));
          }
       }
+   }
+
+   /** The stations {@code steps} need that are missing about {@code site}. */
+   public static List<Station> missingFor(ServerLevel level, Villager v, BlockPos site, List<Step> steps) {
+      List<Station> out = new ArrayList<>();
+      for (Step s : steps) {
+         if (s.at() != Station.BENCH && !out.contains(s.at()) && station(level, v, site, s.at()) == null) {
+            out.add(s.at());
+         }
+      }
+
+      return out;
    }
 
    /** The stations {@code trade}'s work needs that are missing about {@code site} (for telling about the workshop). */

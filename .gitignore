@@ -10,3 +10,6 @@ out/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# the building kit: colours read from the game jar (made again as needed)
+tools/kit/colours.json

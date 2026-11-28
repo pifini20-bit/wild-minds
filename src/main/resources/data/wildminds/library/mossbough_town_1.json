@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Mossbough moot hall",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    17,
+    20,
+    14
+  ],
+  "door": [
+    8,
+    1,
+    13
+  ],
+  "front": "south",
+  "look": "Mossbough",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+}

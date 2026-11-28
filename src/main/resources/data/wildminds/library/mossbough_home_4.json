@@ -1,0 +1,24 @@
+{
+  "kind": "home",
+  "title": "Mossbough mushroom house",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 3,
+  "beds": 2,
+  "trade": "",
+  "size": [
+    13,
+    18,
+    14
+  ],
+  "door": [
+    6,
+    1,
+    13
+  ],
+  "front": "south",
+  "look": "Mossbough",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+}
