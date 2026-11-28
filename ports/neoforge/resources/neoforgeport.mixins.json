@@ -27,10 +27,16 @@
   "client": [
     "AbstractClientPlayerMixin",
     "BlockColorsMixin",
+    "EntityRenderDispatcherMixin",
     "EquipmentLayerRendererMixin",
     "FluidStateModelSetMixin",
+    "ItemInHandRendererMixin",
+    "LivingEntityRendererMixin",
     "LocalPlayerMixin",
-    "ParticleResourcesMixin"
+    "MinecraftInputMixin",
+    "ParticleResourcesMixin",
+    "ScreenEffectRendererMixin",
+    "SkullBlockRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

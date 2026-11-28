@@ -90,6 +90,8 @@ public final class ClientBootstrap implements ClientModInitializer {
             }
         });
         ModLoader.postModEvent(c -> new EntityRenderersEvent.RegisterLayerDefinitions());
+        ModLoader.postModEvent(c -> new EntityRenderersEvent.CreateSkullModels(com.wildminds.port.neoforged.compat.client.SkullModels.MODELS,
+                net.minecraft.client.renderer.blockentity.SkullBlockRenderer.SKIN_BY_TYPE));
         ModLoader.postModEvent(c -> new EntityRenderersEvent.RegisterRenderers());
         ModLoader.postModEvent(c -> new RegisterMenuScreensEvent(MenuScreens.SCREENS));
         ModLoader.postModEvent(c -> new RegisterKeyMappingsEvent(null) {
@@ -163,8 +165,58 @@ public final class ClientBootstrap implements ClientModInitializer {
         }
     }
 
+    /**
+     * NeoForge's client commands (built on CommandSourceStack) under Fabric's client commands: each root command the
+     * mods register runs in their own dispatcher, its arguments passed on as typed (Mantle's /mantle book commands).
+     */
+    private static void bridgeClientCommands() {
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((fabric, context) -> {
+            var neo = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+            NeoForge.EVENT_BUS.post(new com.wildminds.port.neoforged.neoforge.client.event.RegisterClientCommandsEvent(neo, context));
+            for (var root : neo.getRoot().getChildren()) {
+                String name = root.getName();
+                com.mojang.brigadier.Command<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> run = ctx -> {
+                    String input = ctx.getInput();
+                    return neo.execute(input.startsWith("/") ? input.substring(1) : input, clientSource(ctx.getSource()));
+                };
+                fabric.register(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal(name).executes(run)
+                        .then(net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument("arguments",
+                                com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(run)));
+            }
+        });
+    }
+
+    /** A command source for client commands: messages go to the player's chat. */
+    private static net.minecraft.commands.CommandSourceStack clientSource(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source) {
+        var player = source.getPlayer();
+        net.minecraft.commands.CommandSource chat = new net.minecraft.commands.CommandSource() {
+            @Override
+            public void sendSystemMessage(Component message) {
+                source.sendFeedback(message);
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+        return new net.minecraft.commands.CommandSourceStack(chat, player.position(), player.getRotationVector(), null,
+                net.minecraft.server.permissions.PermissionSet.ALL_PERMISSIONS, player.getName().getString(), player.getDisplayName(), null, player);
+    }
+
     private static void bridgeClientEvents() {
         bridgeHudLayers();
+        bridgeClientCommands();
         var bus = NeoForge.EVENT_BUS;
         ClientTickEvents.START_CLIENT_TICK.register(client -> bus.post(new ClientTickEvent.Pre()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> bus.post(new ClientTickEvent.Post()));

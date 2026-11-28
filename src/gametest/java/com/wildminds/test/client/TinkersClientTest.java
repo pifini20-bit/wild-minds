@@ -147,6 +147,14 @@ public class TinkersClientTest implements FabricClientGameTest {
          context.waitTicks(5);
          context.takeScreenshot("wildminds-tinkers-book-pages");
          context.runOnClient(mc -> mc.gui.setScreen(null));
+         context.waitTicks(5);
+         // Mantle's client command opens another book (NeoForge client commands under Fabric's)
+         context.runOnClient(mc -> mc.player.connection.sendCommand("mantle book open tconstruct:puny_smelting"));
+         context.waitTicks(20);
+         String commanded = context.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName());
+         if (!commanded.contains("Book")) throw new AssertionError("/mantle book open opens Puny Smelting (screen " + commanded + ")");
+         context.takeScreenshot("wildminds-tinkers-book-command");
+         context.runOnClient(mc -> mc.gui.setScreen(null));
       }
    }
 }
