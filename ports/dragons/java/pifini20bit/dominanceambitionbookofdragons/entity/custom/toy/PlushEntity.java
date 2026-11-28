@@ -289,7 +289,7 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
             away = away.normalize();
             double power = Math.min(2.0, Math.min(1.4, 0.35 + 0.06 * amount) / this.kind.mass());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.5).add(away.x * power, power * 0.45, away.z * power));
-            this.hasImpulse = true;
+            this.needsSync = true;
             this.tumbleAlong(away.x, away.z, power);
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.WOOL_HIT, SoundSource.NEUTRAL, 1.0F, 1.0F);
             this.squeak();

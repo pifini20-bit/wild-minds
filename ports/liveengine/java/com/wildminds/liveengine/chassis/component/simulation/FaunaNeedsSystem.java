@@ -88,7 +88,7 @@ public class FaunaNeedsSystem implements IFaunaComponent {
          }
       }
 
-      boolean canNaturalRegen = this.body.level().getGameRules().get(GameRules.RULE_NATURAL_REGENERATION);
+      boolean canNaturalRegen = this.body.level().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.NATURAL_HEALTH_REGENERATION);
       if (canNaturalRegen && this.shouldHeal()) {
          this.tickTimer++;
          if (this.tickTimer >= 40) {

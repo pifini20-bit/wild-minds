@@ -51,10 +51,10 @@ public record EmissionConfig(String shape, float radius, List<Float> spread, int
          case "line" -> this.sampleLine(direction, random);
          default -> Vec3.ZERO;
       };
-      float sx = this.spread.size() > 0 ? this.spread.get(0) : 0.0F;
+      float sx_54 = this.spread.size() > 0 ? this.spread.get(0) : 0.0F;
       float sy = this.spread.size() > 1 ? this.spread.get(1) : 0.0F;
       float sz = this.spread.size() > 2 ? this.spread.get(2) : 0.0F;
-      double jx = (random.nextDouble() - 0.5) * 2.0 * sx;
+      double jx = (random.nextDouble() - 0.5) * 2.0 * sx_54;
       double jy = (random.nextDouble() - 0.5) * 2.0 * sy;
       double r3 = random.nextDouble();
       Vec3[] frame = basis(direction);
@@ -83,13 +83,13 @@ public record EmissionConfig(String shape, float radius, List<Float> spread, int
          case "none" -> Vec3.ZERO;
          default -> fireDirection;
       };
-      Vec3 launch = axis.lengthSqr() < 1.0E-8 ? Vec3.ZERO : axis.normalize().scale(speed);
-      if (this.flare != 0.0F && "forward".equals(this.direction) && launch != Vec3.ZERO) {
+      Vec3 launch_86 = axis.lengthSqr() < 1.0E-8 ? Vec3.ZERO : axis.normalize().scale(speed);
+      if (this.flare != 0.0F && "forward".equals(this.direction) && launch_86 != Vec3.ZERO) {
          Vec3 fwd = axis.normalize();
          Vec3 radial = offset.subtract(fwd.scale(offset.dot(fwd)));
-         return radial.lengthSqr() < 1.0E-8 ? launch : launch.add(radial.normalize().scale(speed * this.flare));
+         return radial.lengthSqr() < 1.0E-8 ? launch_86 : launch_86.add(radial.normalize().scale(speed * this.flare));
       } else {
-         return launch;
+         return launch_86;
       }
    }
 

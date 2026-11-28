@@ -35,7 +35,7 @@ public final class Paralysis {
    }
 
    public static boolean mayTake(LivingEntity target) {
-      return target.getType().is(IMMUNE)
+      return target.getType().builtInRegistryHolder().is(IMMUNE)
          ? false
          : target.level().getGameTime() >= target.getPersistentData().getLongOr("dominanceambitionbookofdragons:paralysis_immune_until", 0L);
    }

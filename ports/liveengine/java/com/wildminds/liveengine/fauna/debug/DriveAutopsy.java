@@ -99,45 +99,45 @@ public final class DriveAutopsy {
                + " unreachable="
                + rep.unreachableAt(now, 200);
          case "rival":
-            Representation rep = RivalDrive.worstRival(context);
-            if (rep == null) {
+            Representation rep_102 = RivalDrive.worstRival(context);
+            if (rep_102 == null) {
                return "no rival elected: " + whyNoCandidate(context, RelationType.RIVAL);
             }
 
-            double distance = context.estimate(rep).distanceTo(context.position());
-            return "rep="
-               + shortId(rep.id())
+            double distance_107 = context.estimate(rep_102).distanceTo(context.position());
+            return "rep_102="
+               + shortId(rep_102.id())
                + " held="
-               + fmt(RivalDrive.held(context, rep))
+               + fmt(RivalDrive.held(context, rep_102))
                + " alarm="
-               + fmt(rep.alarm())
+               + fmt(rep_102.alarm())
                + " find="
-               + fmt(rep.find(now))
+               + fmt(rep_102.find(now))
                + " gradient="
-               + fmt(RivalDrive.gradientOf(context, rep))
+               + fmt(RivalDrive.gradientOf(context, rep_102))
                + " dist="
-               + fmt((float)distance)
+               + fmt((float)distance_107)
                + " settled="
-               + context.settledWith(rep.id())
+               + context.settledWith(rep_102.id())
                + " dispute="
-               + context.disputeOpenWith(rep.id());
+               + context.disputeOpenWith(rep_102.id());
          case "play":
-            Representation rep = PlayDrive.partner(context);
-            if (rep == null) {
+            Representation rep_125 = PlayDrive.partner(context);
+            if (rep_125 == null) {
                return "no partner: " + whyNoPartner(context);
             }
 
-            double distance = context.estimate(rep).distanceTo(context.position());
-            return "rep="
-               + shortId(rep.id())
+            double distance_130 = context.estimate(rep_125).distanceTo(context.position());
+            return "rep_125="
+               + shortId(rep_125.id())
                + " find="
-               + fmt(rep.find(now))
+               + fmt(rep_125.find(now))
                + " dist="
-               + fmt((float)distance)
+               + fmt((float)distance_130)
                + " playing="
-               + context.playingWith(rep.id())
+               + context.playingWith(rep_125.id())
                + " played="
-               + context.playedWith(rep.id());
+               + context.playedWith(rep_125.id());
          case "prey":
             return "hunger-side collapse; see the prey election on the panel";
          default:

@@ -272,11 +272,11 @@ public final class PaletteDraws {
       Map<String, Identifier> draws = new HashMap<>();
       Set<String> dormant = new HashSet<>();
       Map<String, Integer> unresolved = new HashMap<>();
-      if (tag.getTagType("Draws") != 12) {
+      if ((tag.get("Draws") == null ? 0 : tag.get("Draws").getId()) != 12) {
          return withChannels(new PaletteDraws(draws, dormant, unresolved), tag);
       } else {
          Locus[] locusValues = Locus.values();
-         long[] packedArray = tag.getLongArray("Draws");
+         long[] packedArray = tag.getLongArray("Draws").orElse(new long[0]);
 
          for (long packed : packedArray) {
             int locusOrdinal = (int)(packed >> 59 & 31L);

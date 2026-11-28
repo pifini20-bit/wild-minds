@@ -125,7 +125,7 @@ public final class HandHold {
          LocalPlayer player = mc.player;
          if (!(player != null && (mc.level == null ? null : mc.level.getEntity(body)) instanceof FaunaBase target)
             || !target.isAlive()
-            || mc.screen != null
+            || mc.gui.screen() != null
             || !standing(player)
             || !player.getMainHandItem().isEmpty()
             || modeOf(target) != mode

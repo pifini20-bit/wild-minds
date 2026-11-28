@@ -6,7 +6,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import com.wildminds.liveengine.fauna.api.SoundKind;
 
 public final class NoiseKind {
-   private static final Map<GameEvent, SoundKind> EVENTS = Map.ofEntries(
+   private static final Map<net.minecraft.core.Holder<GameEvent>, SoundKind> EVENTS = Map.ofEntries(
       Map.entry(GameEvent.ENTITY_DAMAGE, SoundKind.COMBAT),
       Map.entry(GameEvent.ENTITY_DIE, SoundKind.COMBAT),
       Map.entry(GameEvent.PROJECTILE_SHOOT, SoundKind.COMBAT),
@@ -31,11 +31,11 @@ public final class NoiseKind {
    }
 
    @Nullable
-   public static SoundKind classify(GameEvent event) {
+   public static SoundKind classify(net.minecraft.core.Holder<GameEvent> event) {
       return event == FaunaGameEvents.CALL.get() ? SoundKind.VOCAL : EVENTS.get(event);
    }
 
-   public static boolean isRelevant(GameEvent event) {
+   public static boolean isRelevant(net.minecraft.core.Holder<GameEvent> event) {
       return event == FaunaGameEvents.CALL.get() || EVENTS.containsKey(event);
    }
 }

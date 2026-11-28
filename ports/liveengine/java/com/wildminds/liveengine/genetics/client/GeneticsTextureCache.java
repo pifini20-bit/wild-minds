@@ -64,7 +64,7 @@ public class GeneticsTextureCache {
                return this.getFallbackTexture();
             } else {
                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-               DynamicTexture dynamicTexture = new DynamicTexture(composited);
+               DynamicTexture dynamicTexture = new DynamicTexture(() -> "liveengine", composited);
                Identifier resourceLocation = textureManager.register("genetics/" + cacheKey, dynamicTexture);
                this.store(cacheKey, new GeneticsTextureCache.CachedTexture(dynamicTexture, resourceLocation));
                LOGGER.debug("Composed and cached texture: {} ({} total in cache)", cacheKey, this.cache.size());
@@ -92,7 +92,7 @@ public class GeneticsTextureCache {
                return baseTexture;
             } else {
                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-               DynamicTexture dynamicTexture = new DynamicTexture(composited);
+               DynamicTexture dynamicTexture = new DynamicTexture(() -> "liveengine", composited);
                Identifier resourceLocation = textureManager.register("genetics/" + cacheKey, dynamicTexture);
                this.store(cacheKey, new GeneticsTextureCache.CachedTexture(dynamicTexture, resourceLocation));
                LOGGER.debug("Composed and cached nametag texture: {} ({} total in cache)", cacheKey, this.cache.size());

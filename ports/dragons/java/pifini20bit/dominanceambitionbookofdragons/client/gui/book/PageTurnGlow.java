@@ -156,7 +156,7 @@ public final class PageTurnGlow {
 
                      for (int px = 0; px < Math.min(29, image.getWidth()); px++) {
                         for (int py = 0; py < Math.min(28, image.getHeight()); py++) {
-                           int c = image.getPixelRGBA(px, py);
+                           int c = net.minecraft.util.ARGB.toABGR(image.getPixel(px, py));
                            if (c >>> 24 != 0) {
                               abgr[px][py] = c;
                               tones.merge(c & 16777215, 1, Integer::sum);
@@ -195,7 +195,7 @@ public final class PageTurnGlow {
 
                         for (int gx = 0; gx < 41; gx++) {
                            for (int gy = 0; gy < 40; gy++) {
-                              out.setPixelRGBA(gx, gy, 0);
+                              out.setPixelABGR(gx, gy, 0);
                               int px = gx - 6;
                               int pyxx = gy - 6;
                               boolean inside = px >= 0 && pyxx >= 0 && px < 29 && pyxx < 28;
@@ -203,7 +203,7 @@ public final class PageTurnGlow {
                                  int c = abgr[px][pyxx];
                                  int g = Math.round((c >> 8 & 0xFF) * 0.22F);
                                  int b = Math.round((c >> 16 & 0xFF) * 0.16F);
-                                 out.setPixelRGBA(gx, gy, Math.round(178.5F) << 24 | b << 16 | g << 8 | c & 0xFF);
+                                 out.setPixelABGR(gx, gy, Math.round(178.5F) << 24 | b << 16 | g << 8 | c & 0xFF);
                               } else if ((px >= 0 || !left) && (px < 29 || !right) && (pyxx >= 0 || !top) && (pyxx < 28 || !bottom)) {
                                  double near = Double.MAX_VALUE;
 
@@ -220,13 +220,13 @@ public final class PageTurnGlow {
 
                                     double t = Math.min(1.0, 1.0 - (d - 1.0) / 6.0);
                                     int alpha = (int)Math.round(t * t * 235.0);
-                                    out.setPixelRGBA(gx, gy, alpha << 24 | GLOW_RGB[2] << 16 | GLOW_RGB[1] << 8 | GLOW_RGB[0]);
+                                    out.setPixelABGR(gx, gy, alpha << 24 | GLOW_RGB[2] << 16 | GLOW_RGB[1] << 8 | GLOW_RGB[0]);
                                  }
                               }
                            }
                         }
 
-                        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(out));
+                        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "liveengine", out));
                         var42 = new PageTurnGlow.Glow(id, fold.stream().mapToInt(Integer::intValue).toArray());
                         break label306;
                      }

@@ -99,7 +99,7 @@ public class DragonRegistryEntry {
       entry.lastUpdateTime = tag.getLongOr("LastUpdate", 0L);
       entry.genetics = tag.getCompoundOrEmpty("Genetics");
       entry.tamedAt = tag.getLongOr("TamedAt", 0L);
-      entry.page = tag.getByteArray("Page");
+      entry.page = tag.getByteArray("Page").orElse(new byte[0]);
       entry.pageAt = tag.getLongOr("PageAt", 0L);
       return entry;
    }

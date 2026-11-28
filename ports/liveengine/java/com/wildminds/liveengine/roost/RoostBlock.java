@@ -36,12 +36,9 @@ public abstract class RoostBlock extends BaseEntityBlock {
       }
    }
 
-   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-      if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) {
-         RoostNetwork.removing(server, pos);
-      }
-
-      super.onRemove(state, level, pos, newState, movedByPiston);
+   protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+      RoostNetwork.removing(level, pos);
+      super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
    }
 
    public RenderShape getRenderShape(BlockState state) {

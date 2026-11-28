@@ -296,7 +296,7 @@ public final class RideClientEvents {
 
    private static void heldViewKeys(Minecraft mc, FaunaBase body) {
       RideKeys.Bound keys = RideKeys.of(body);
-      boolean viewDown = mc.screen == null && RideKeys.down(keys.freeCamera());
+      boolean viewDown = mc.gui.screen() == null && RideKeys.down(keys.freeCamera());
       if (viewDown != lastFreeCameraState) {
          lastFreeCameraState = viewDown;
          if (viewDown) {
@@ -307,7 +307,7 @@ public final class RideClientEvents {
       }
 
       freeView(mc, body);
-      boolean finsDown = mc.screen == null && RideKeys.down(keys.fins());
+      boolean finsDown = mc.gui.screen() == null && RideKeys.down(keys.fins());
       if (finsDown != lastFinsState) {
          lastFinsState = finsDown;
          FaunaNetwork.sendToServer(new ControlMessageFins(finsDown));
@@ -349,7 +349,7 @@ public final class RideClientEvents {
 
    public static void onMouseInput(int button, int action, int modifiers) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.player != null && mc.screen == null) {
+      if (mc.player != null && mc.gui.screen() == null) {
          if (mc.player.getVehicle() instanceof FaunaBase body
             && RideKeys.onMouse(RideKeys.of(body).primaryAbility(), button)
             && body.componentRegistry.get(IPrimaryAttackHandler.class) != null) {
@@ -370,7 +370,7 @@ public final class RideClientEvents {
    private static void struggle() {
       Minecraft mc = Minecraft.getInstance();
       boolean rodeo = mc.player != null && mc.player.getVehicle() instanceof FaunaBase mount && ClientQteState.tameCircleActiveFor(mount.getId());
-      boolean held = mc.player != null && mc.screen == null && (rodeo || Grip.held(mc.player));
+      boolean held = mc.player != null && mc.gui.screen() == null && (rodeo || Grip.held(mc.player));
       boolean up = held && mc.options.keyUp.isDown();
       boolean down = held && mc.options.keyDown.isDown();
       boolean left = held && mc.options.keyLeft.isDown();

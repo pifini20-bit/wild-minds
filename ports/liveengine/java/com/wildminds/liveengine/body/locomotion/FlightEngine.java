@@ -68,8 +68,8 @@ public class FlightEngine implements ModeEngine {
          boolean wasFalling = this.stalled || this.folded;
          this.updateStallAndFold(rider);
          this.updateRiderRotationDeadzone(rider, intent.forward(), intent.strafe());
-         if (this.body.hasImpulse) {
-            this.body.hasImpulse = false;
+         if (this.body.needsSync) {
+            this.body.needsSync = false;
          } else {
             Vec3 written = this.calculateTargetFlightVelocity(adjustedStrafe, adjustedForward);
             Vec3 dodge = rolls == null ? Vec3.ZERO : rolls.dodgeStep();

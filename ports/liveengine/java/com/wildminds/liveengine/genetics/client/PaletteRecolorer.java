@@ -47,7 +47,7 @@ public class PaletteRecolorer {
                      int[] pal = new int[6];
 
                      for (int x = 0; x < 6; x++) {
-                        pal[x] = img.getPixelRGBA(x, 0);
+                        pal[x] = net.minecraft.util.ARGB.toABGR(img.getPixel(x, 0));
                      }
 
                      PALETTE_CACHE.put(cacheKey, pal);
@@ -86,13 +86,13 @@ public class PaletteRecolorer {
 
       for (int y = 0; y < h; y++) {
          for (int x = 0; x < w; x++) {
-            int px = source.getPixelRGBA(x, y);
+            int px = net.minecraft.util.ARGB.toABGR(source.getPixel(x, y));
             int a = px >> 24 & 0xFF;
             int b = px >> 16 & 0xFF;
             int g = px >> 8 & 0xFF;
             int r = px & 0xFF;
             if (a == 0) {
-               out.setPixelRGBA(x, y, 0);
+               out.setPixelABGR(x, y, 0);
             } else {
                int[] selectedPalette = null;
                int value = 0;
@@ -111,18 +111,18 @@ public class PaletteRecolorer {
                }
 
                if (selectedPalette == null) {
-                  out.setPixelRGBA(x, y, px);
+                  out.setPixelABGR(x, y, px);
                } else {
                   int idx = grayToIndex6(value);
                   if (idx < 0) {
-                     out.setPixelRGBA(x, y, px);
+                     out.setPixelABGR(x, y, px);
                   } else {
                      int palColor = selectedPalette[idx];
                      int palAlpha = palColor >> 24 & 0xFF;
                      int outAlpha = Math.min(a, palAlpha);
                      int rgb = palColor & 16777215;
                      int outPx = outAlpha << 24 | rgb;
-                     out.setPixelRGBA(x, y, outPx);
+                     out.setPixelABGR(x, y, outPx);
                   }
                }
             }

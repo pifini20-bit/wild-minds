@@ -418,7 +418,7 @@ public class GripComponent implements IFaunaComponent {
                return false;
             }
 
-            if (entity instanceof Player && (this.body.getServer() == null || !this.body.getServer().isPvpAllowed())) {
+            if (entity instanceof Player && (this.body.level().getServer() == null || !this.body.level().getServer().isPvpAllowed())) {
                return false;
             }
          }

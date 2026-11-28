@@ -33,8 +33,8 @@ public class GeneticsNBT {
    public static Genotype load(CompoundTag tag, SpeciesGeneticsConfig config) {
       if (!tag.contains("Genotype")) {
          throw new IllegalStateException("NBT missing genotype data");
-      } else if (tag.getTagType("Genotype") == 7) {
-         return unpack(tag.getByteArray("Genotype"), config);
+      } else if ((tag.get("Genotype") == null ? 0 : tag.get("Genotype").getId()) == 7) {
+         return unpack(tag.getByteArray("Genotype").orElse(new byte[0]), config);
       } else {
          throw new IllegalStateException("Unknown Genotype NBT array format, expected ByteArrayTag");
       }
@@ -55,7 +55,7 @@ public class GeneticsNBT {
    }
 
    public static byte[] bytes(CompoundTag tag) {
-      return tag.getByteArray("Genotype");
+      return tag.getByteArray("Genotype").orElse(new byte[0]);
    }
 
    public static Genotype unpackAll(byte[] packed) {

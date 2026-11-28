@@ -10,12 +10,12 @@ import com.wildminds.liveengine.attack.data.impact.SlideImpact;
 
 public interface ImpactConfig {
    Map<String, Codec<? extends ImpactConfig>> REGISTRY = init();
-   Codec<ImpactConfig> CODEC = Codec.STRING.dispatch("type", ImpactConfig::type, key -> {
+   Codec<ImpactConfig> CODEC = Codec.STRING.<ImpactConfig>dispatch("type", ImpactConfig::type, key -> {
       Codec<? extends ImpactConfig> c = REGISTRY.get(key);
       if (c == null) {
          throw new IllegalArgumentException("Unknown impact type: " + key);
       } else {
-         return c;
+         return com.mojang.serialization.MapCodec.assumeMapUnsafe(c);
       }
    });
 

@@ -64,7 +64,7 @@ public class WaveDynamicTexture implements AutoCloseable {
          if (chunk.needsTextureClear) {
             for (int z = 0; z < this.size; z++) {
                for (int x = 0; x < this.size; x++) {
-                  this.image.setPixelRGBA(x, z, 0);
+                  this.image.setPixelABGR(x, z, 0);
                }
             }
 
@@ -94,7 +94,7 @@ public class WaveDynamicTexture implements AutoCloseable {
                      color = 0;
                   }
 
-                  this.image.setPixelRGBA(x, z, color);
+                  this.image.setPixelABGR(x, z, color);
                }
             }
 

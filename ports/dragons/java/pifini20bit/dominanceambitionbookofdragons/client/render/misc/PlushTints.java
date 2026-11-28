@@ -67,9 +67,9 @@ final class PlushTints {
 
                      for (int y = 0; y < height; y++) {
                         for (int x = 0; x < width; x++) {
-                           int pixel = wool.getPixelRGBA(x, y);
+                           int pixel = net.minecraft.util.ARGB.toABGR(wool.getPixel(x, y));
                            if (pixel >>> 24 != 0) {
-                              image.setPixelRGBA(
+                              image.setPixelABGR(
                                  x, y, abgr(pixel >>> 24, (pixel & 0xFF) * red / 255, (pixel >> 8 & 0xFF) * green / 255, (pixel >> 16 & 0xFF) * blue / 255)
                               );
                            }
@@ -94,17 +94,17 @@ final class PlushTints {
             } else {
                for (int y = 0; y < image.getHeight(); y++) {
                   for (int xx = 0; xx < image.getWidth(); xx++) {
-                     int pixel = image.getPixelRGBA(xx, y);
+                     int pixel = net.minecraft.util.ARGB.toABGR(image.getPixel(xx, y));
                      boolean white = pixel >>> 24 == 255 && (pixel & 0xFF) >= 250 && (pixel >> 8 & 0xFF) >= 250 && (pixel >> 16 & 0xFF) >= 250;
                      if (white) {
-                        image.setPixelRGBA(xx, y, abgr(255, red, green, blue));
+                        image.setPixelABGR(xx, y, abgr(255, red, green, blue));
                      }
                   }
                }
             }
 
             Identifier made = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "dynamic/plush/" + name);
-            Minecraft.getInstance().getTextureManager().register(made, new DynamicTexture(image));
+            Minecraft.getInstance().getTextureManager().register(made, new DynamicTexture(() -> "liveengine", image));
             var28 = made;
          }
 

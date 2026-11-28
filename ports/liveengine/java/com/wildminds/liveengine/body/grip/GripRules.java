@@ -61,7 +61,7 @@ public final class GripRules {
       Double listed = id == null ? null : r.byType.get(id);
       if (listed == null) {
          for (Entry<TagKey<EntityType<?>>, Double> tag : r.byTag.entrySet()) {
-            if (entity.getType().is(tag.getKey())) {
+            if (entity.getType().builtInRegistryHolder().is(tag.getKey())) {
                listed = tag.getValue();
                break;
             }
@@ -91,7 +91,7 @@ public final class GripRules {
          return true;
       } else {
          for (TagKey<EntityType<?>> tag : r.refusedTags) {
-            if (entity.getType().is(tag)) {
+            if (entity.getType().builtInRegistryHolder().is(tag)) {
                return true;
             }
          }

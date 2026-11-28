@@ -9,12 +9,12 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public interface MovementModifier {
-   Codec<MovementModifier> CODEC = Codec.STRING.dispatch("type", MovementModifier::type, key -> {
+   Codec<MovementModifier> CODEC = Codec.STRING.<MovementModifier>dispatch("type", MovementModifier::type, key -> {
       Codec<? extends MovementModifier> c = MovementModifier.Types.BY_NAME.get(key);
       if (c == null) {
          throw new IllegalArgumentException("Unknown movement modifier type: " + key);
       } else {
-         return c;
+         return com.mojang.serialization.MapCodec.assumeMapUnsafe(c);
       }
    });
 

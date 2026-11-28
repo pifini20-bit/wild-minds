@@ -536,13 +536,15 @@ public abstract class RoostBlockEntity extends BlockEntity {
       }
    }
 
-   protected void saveAdditional(CompoundTag tag) {
-      super.saveAdditional(tag);
+   protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+      super.saveAdditional(output);
+      CompoundTag tag = new CompoundTag();
       this.saveRoost(tag);
+      output.store("LiveEngine", CompoundTag.CODEC, tag);
    }
 
-   public void load(CompoundTag tag) {
-      super.load(tag);
-      this.loadRoost(tag);
+   protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+      super.loadAdditional(input);
+      this.loadRoost(input.read("LiveEngine", CompoundTag.CODEC).orElseGet(CompoundTag::new));
    }
 }

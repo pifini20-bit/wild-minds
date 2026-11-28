@@ -221,7 +221,7 @@ public class RiderManualSpread extends EditableBookSpread {
 
                   for (int r = 0; r < image.getHeight(); r++) {
                      for (int c = 0; c < image.getWidth(); c++) {
-                        mask[r][c] = image.getPixelRGBA(c, r) >>> 24 > 127;
+                        mask[r][c] = net.minecraft.util.ARGB.toABGR(image.getPixel(c, r)) >>> 24 > 127;
                      }
                   }
                } catch (Throwable var8) {

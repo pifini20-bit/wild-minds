@@ -65,7 +65,7 @@ public final class FaunaSoundHelper {
 
    private static void playAtRange(FaunaBase body, SoundEvent sound, SoundConfig config) {
       if (!body.isSilent() && body.level() instanceof ServerLevel level) {
-         Holder var5 = Holder.direct(SoundEvent.createFixedRangeEvent(sound.getLocation(), config.range()));
+         Holder var5 = Holder.direct(SoundEvent.createFixedRangeEvent(sound.location(), config.range()));
          level.playSeededSound(
             null,
             body.getX(),

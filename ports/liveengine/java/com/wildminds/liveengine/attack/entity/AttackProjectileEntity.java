@@ -75,7 +75,8 @@ public class AttackProjectileEntity extends ThrowableProjectile {
    public AttackProjectileEntity(
       EntityType<? extends ThrowableProjectile> type, Level level, LivingEntity owner, Identifier attackId, float chargeScale, int emitterIndex
    ) {
-      super(type, owner, level);
+      super(type, owner.getX(), owner.getEyeY() - 0.1F, owner.getZ(), level);
+      this.setOwner(owner);
       this.entityData.set(DATA_ATTACK_ID, attackId.toString());
       this.entityData.set(DATA_CHARGE_SCALE, chargeScale);
       this.entityData.set(DATA_EMITTER_INDEX, emitterIndex);
@@ -104,7 +105,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
          if (DATA_DELAY.equals(key)) {
             this.delayTicks = (Integer)this.entityData.get(DATA_DELAY);
          } else if (DATA_LAUNCH_OFFSET.equals(key) && this.getOwner() != null) {
-            Vector3f offset = (Vector3f)this.entityData.get(DATA_LAUNCH_OFFSET);
+            Vector3f offset = new Vector3f(this.entityData.get(DATA_LAUNCH_OFFSET));
             Vec3 drawn = this.getOwner().position().add(offset.x(), offset.y(), offset.z());
             this.drawShift = drawn.subtract(this.position());
             this.setPos(drawn.x, drawn.y, drawn.z);
@@ -113,10 +114,6 @@ public class AttackProjectileEntity extends ThrowableProjectile {
             this.zo = this.zOld = drawn.z;
          }
       }
-   }
-
-   public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
-      super.lerpTo(x + this.drawShift.x, y + this.drawShift.y, z + this.drawShift.z, yRot, xRot, steps, teleport);
    }
 
    public int getSlideBouncesRemaining() {
@@ -260,7 +257,7 @@ public class AttackProjectileEntity extends ThrowableProjectile {
    private void holdAtMouth() {
       Entity owner = this.getOwner();
       if (owner != null) {
-         Vector3f offset = (Vector3f)this.entityData.get(DATA_LAUNCH_OFFSET);
+         Vector3f offset = new Vector3f(this.entityData.get(DATA_LAUNCH_OFFSET));
          this.setPos(owner.getX() + offset.x(), owner.getY() + offset.y(), owner.getZ() + offset.z());
       }
    }

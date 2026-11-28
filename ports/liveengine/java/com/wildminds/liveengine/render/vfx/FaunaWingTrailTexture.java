@@ -60,7 +60,7 @@ public class FaunaWingTrailTexture implements AutoCloseable {
             }
 
             int color = alpha << 24 | r << 16 | g << 8 | b;
-            this.image.setPixelRGBA(x, y, color);
+            this.image.setPixelABGR(x, y, color);
          }
       }
 

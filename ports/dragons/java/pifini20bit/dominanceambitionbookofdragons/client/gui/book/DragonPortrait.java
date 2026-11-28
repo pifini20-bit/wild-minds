@@ -106,7 +106,7 @@ public final class DragonPortrait {
             Minecraft mc = Minecraft.getInstance();
             Identifier texture = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "portrait/" + uuid);
             mc.getTextureManager().release(texture);
-            mc.getTextureManager().register(texture, new DynamicTexture(image));
+            mc.getTextureManager().register(texture, new DynamicTexture(() -> "liveengine", image));
             DragonPortrait.Picture picture = new DragonPortrait.Picture(texture, key);
             PICTURES.put(uuid, picture);
             return picture;

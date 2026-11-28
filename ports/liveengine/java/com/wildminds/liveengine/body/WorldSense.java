@@ -31,7 +31,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
@@ -629,7 +628,7 @@ public final class WorldSense {
    }
 
    private static float itemMenace(Item item) {
-      if (item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem) {
+      if (item.getDefaultInstance().is(net.minecraft.tags.ItemTags.SWORDS) || item instanceof AxeItem || item instanceof TridentItem) {
          return 0.5F;
       } else if (item instanceof ShieldItem) {
          return 0.25F;

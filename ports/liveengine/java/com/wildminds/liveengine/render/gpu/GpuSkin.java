@@ -124,8 +124,8 @@ public final class GpuSkin {
                shown = true;
                break;
             case FEEDBACK:
-               int texture = paletteFor(entityId, mesh);
-               shown = texture >= 0 && SkinnedFeedback.draw(mesh, type, d.root, d.rootNormal, texture, packedLight, packedOverlay, red, green, blue, alpha);
+               int texture_127 = paletteFor(entityId, mesh);
+               shown = texture_127 >= 0 && SkinnedFeedback.draw(mesh, type, d.root, d.rootNormal, texture_127, packedLight, packedOverlay, red, green, blue, alpha);
                break;
             default:
                shown = false;

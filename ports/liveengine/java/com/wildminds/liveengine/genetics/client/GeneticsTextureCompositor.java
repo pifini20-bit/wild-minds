@@ -280,7 +280,7 @@ public class GeneticsTextureCompositor {
    private void clearToTransparent(NativeImage image) {
       for (int y = 0; y < image.getHeight(); y++) {
          for (int x = 0; x < image.getWidth(); x++) {
-            image.setPixelRGBA(x, y, 0);
+            image.setPixelABGR(x, y, 0);
          }
       }
    }
@@ -291,8 +291,8 @@ public class GeneticsTextureCompositor {
 
       for (int y = 0; y < height; y++) {
          for (int x = 0; x < width; x++) {
-            int srcColor = src.getPixelRGBA(x, y);
-            int dstColor = dst.getPixelRGBA(x, y);
+            int srcColor = net.minecraft.util.ARGB.toABGR(src.getPixel(x, y));
+            int dstColor = net.minecraft.util.ARGB.toABGR(dst.getPixel(x, y));
             int srcA = srcColor >> 24 & 0xFF;
             int srcB = srcColor >> 16 & 0xFF;
             int srcG = srcColor >> 8 & 0xFF;
@@ -303,13 +303,13 @@ public class GeneticsTextureCompositor {
             int dstR = dstColor & 0xFF;
             if (srcA != 0) {
                if (srcA == 255) {
-                  dst.setPixelRGBA(x, y, srcColor);
+                  dst.setPixelABGR(x, y, srcColor);
                } else {
                   float sA = srcA / 255.0F;
                   float dA = dstA / 255.0F;
                   float oA = sA + dA * (1.0F - sA);
                   if (oA < 0.001F) {
-                     dst.setPixelRGBA(x, y, 0);
+                     dst.setPixelABGR(x, y, 0);
                   } else {
                      int outR = (int)((srcR * sA + dstR * dA * (1.0F - sA)) / oA);
                      int outG = (int)((srcG * sA + dstG * dA * (1.0F - sA)) / oA);
@@ -320,7 +320,7 @@ public class GeneticsTextureCompositor {
                      outB = Math.min(255, Math.max(0, outB));
                      outA = Math.min(255, Math.max(0, outA));
                      int outColor = outA << 24 | outB << 16 | outG << 8 | outR;
-                     dst.setPixelRGBA(x, y, outColor);
+                     dst.setPixelABGR(x, y, outColor);
                   }
                }
             }
@@ -355,7 +355,7 @@ public class GeneticsTextureCompositor {
 
       for (int y = 0; y < h; y++) {
          for (int x = 0; x < w; x++) {
-            int px = image.getPixelRGBA(x, y);
+            int px = net.minecraft.util.ARGB.toABGR(image.getPixel(x, y));
             int a = px >> 24 & 0xFF;
             if (a != 0) {
                int r = px & 0xFF;

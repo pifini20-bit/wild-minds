@@ -110,13 +110,13 @@ public final class BookDepth {
 
                         for (int y = 0; y < book.getHeight(); y++) {
                            for (int x = 0; x < book.getWidth(); x++) {
-                              int layer = layer(depth.getPixelRGBA(x, y));
-                              front.setPixelRGBA(x, y, layer >= 1 && layer <= d ? book.getPixelRGBA(x, y) : 0);
+                              int layer = layer(net.minecraft.util.ARGB.toABGR(depth.getPixel(x, y)));
+                              front.setPixelABGR(x, y, layer >= 1 && layer <= d ? net.minecraft.util.ARGB.toABGR(book.getPixel(x, y)) : 0);
                            }
                         }
 
                         Identifier tex = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "book_front_" + d);
-                        mc.getTextureManager().register(tex, new DynamicTexture(front));
+                        mc.getTextureManager().register(tex, new DynamicTexture(() -> "liveengine", front));
                         FRONT.put(d, tex);
                      }
 
@@ -126,12 +126,12 @@ public final class BookDepth {
                         for (int y = 0; y < book.getHeight(); y++) {
                            for (int x = 0; x < book.getWidth(); x++) {
                               boolean onSide = side == 0 ? x < 192 : x >= 192;
-                              sheet.setPixelRGBA(x, y, onSide && layer(depth.getPixelRGBA(x, y)) == 1 ? book.getPixelRGBA(x, y) : 0);
+                              sheet.setPixelABGR(x, y, onSide && layer(net.minecraft.util.ARGB.toABGR(depth.getPixel(x, y))) == 1 ? net.minecraft.util.ARGB.toABGR(book.getPixel(x, y)) : 0);
                            }
                         }
 
                         Identifier tex = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "book_sheet_" + side);
-                        mc.getTextureManager().register(tex, new DynamicTexture(sheet));
+                        mc.getTextureManager().register(tex, new DynamicTexture(() -> "liveengine", sheet));
                         SHEETS[side] = tex;
                      }
                   } catch (Throwable var10) {

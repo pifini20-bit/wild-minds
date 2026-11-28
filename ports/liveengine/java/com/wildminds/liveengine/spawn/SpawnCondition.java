@@ -314,7 +314,7 @@ public interface SpawnCondition {
 
       @Override
       public boolean test(SpawnContext c) {
-         return this.phases.contains(c.level().getMoonPhase());
+         return this.phases.contains(c.(int) (level().getOverworldClockTime() / 24000L % 8L));
       }
    }
 

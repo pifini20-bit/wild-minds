@@ -38,7 +38,7 @@ public final class LightScribeData extends SavedData {
    public static LightScribeData load(CompoundTag tag) {
       LightScribeData data = new LightScribeData();
 
-      for (long pos : tag.getLongArray("lit")) {
+      for (long pos : tag.getLongArray("lit").orElse(new long[0])) {
          data.lit.add(pos);
       }
 

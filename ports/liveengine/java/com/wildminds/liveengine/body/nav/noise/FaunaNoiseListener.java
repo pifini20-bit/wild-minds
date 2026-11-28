@@ -90,7 +90,7 @@ public class FaunaNoiseListener implements IFaunaComponent, VibrationSystem {
    public void load(CompoundTag tag) {
       if (tag.contains("noise_listener")) {
          Data.CODEC
-            .parse(new Dynamic(NbtOps.INSTANCE, tag.getCompoundOrEmpty("noise_listener")))
+            .parse(NbtOps.INSTANCE, tag.getCompoundOrEmpty("noise_listener"))
             .resultOrPartial(e -> {})
             .ifPresent(data -> this.vibrationData = data);
       }
@@ -140,7 +140,7 @@ public class FaunaNoiseListener implements IFaunaComponent, VibrationSystem {
          return kind != SoundKind.VOCAL || source instanceof FaunaBase;
       }
 
-      public boolean isValidVibration(GameEvent event, Context context) {
+      public boolean isValidVibration(net.minecraft.core.Holder<GameEvent> event, Context context) {
          if (!NoiseKind.isRelevant(event)) {
             return false;
          } else {
@@ -156,16 +156,16 @@ public class FaunaNoiseListener implements IFaunaComponent, VibrationSystem {
             } else if (source instanceof Player player && player.isCreative()) {
                return false;
             } else {
-               return source.dampensVibrations() ? false : event != GameEvent.STEP || !source.isShiftKeyDown();
+               return source.dampensVibrations() ? false : !event.is(GameEvent.STEP) || !source.isShiftKeyDown();
             }
          }
       }
 
-      public boolean canReceiveVibration(ServerLevel level, BlockPos pos, GameEvent event, Context ctx) {
+      public boolean canReceiveVibration(ServerLevel level, BlockPos pos, net.minecraft.core.Holder<GameEvent> event, Context ctx) {
          return !this.body.isNoAi() && !this.body.isDeadOrDying() && !this.body.isRemoved() && level.getWorldBorder().isWithinBounds(pos);
       }
 
-      public void onReceiveVibration(ServerLevel level, BlockPos pos, GameEvent event, @Nullable Entity entity, @Nullable Entity projectileOwner, float distance) {
+      public void onReceiveVibration(ServerLevel level, BlockPos pos, net.minecraft.core.Holder<GameEvent> event, @Nullable Entity entity, @Nullable Entity projectileOwner, float distance) {
          if (!this.body.isDeadOrDying()) {
             FaunaMind mind = this.body.faunaMind();
             if (mind != null) {
@@ -176,7 +176,7 @@ public class FaunaNoiseListener implements IFaunaComponent, VibrationSystem {
                   UUID sourceId = source != null ? source.getUUID() : null;
                   Kind made = source != null ? this.body.kindOf(source) : null;
                   boolean heard = this.body.hear(new HeardSound(kind, position, sourceId, mind.age(), distance, made));
-                  if (heard && event == GameEvent.CONTAINER_OPEN && source instanceof Player) {
+                  if (heard && event.is(GameEvent.CONTAINER_OPEN) && source instanceof Player) {
                      mind.perception().post(this.body, new ContainerOpened(sourceId, pos.immutable()));
                   }
                }
