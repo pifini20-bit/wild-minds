@@ -96,6 +96,8 @@ public final class Bootstrap implements ModInitializer {
 
         // entity attributes (NeoForge: EntityAttributeCreationEvent; Fabric keeps them in its default attribute registry)
         Map<EntityType<? extends LivingEntity>, AttributeSupplier> attributes = new HashMap<>();
+        // NeoForge biome modifiers (ore, geodes, slime spawns) through Fabric's biome API, now that entity types exist
+        com.wildminds.port.neoforged.neoforge.common.world.BiomeModifierLoader.load();
         ModLoader.postModEvent(c -> new EntityAttributeCreationEvent(attributes));
         attributes.forEach((type, supplier) -> FabricDefaultAttributeRegistry.register(type, supplier));
         // NeoForge: EntityAttributeModificationEvent adds attributes to existing types (Tinkers adds its own to every living entity)

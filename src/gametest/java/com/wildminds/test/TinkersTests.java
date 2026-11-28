@@ -151,6 +151,34 @@ public class TinkersTests {
       helper.succeed();
    }
 
+   @GameTest(environment = "wildminds-test:work", maxTicks = 200)
+   public void tinkersWorldGenerationIsInTheBiomesAndItsIslandsPlace(GameTestHelper helper) throws Exception {
+      var access = helper.getLevel().registryAccess();
+      var biomes = access.lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+      java.util.function.BiPredicate<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>, String> hasFeature = (biome, feature) ->
+         biomes.getOrThrow(biome).value().getGenerationSettings().features().stream().flatMap(set -> set.stream())
+            .anyMatch(f -> f.unwrapKey().map(k -> k.identifier().equals(tc(feature))).orElse(false));
+      HerdTests.check(helper, hasFeature.test(net.minecraft.world.level.biome.Biomes.PLAINS, "earth_geode"), "plains have earth slime geodes");
+      HerdTests.check(helper, hasFeature.test(net.minecraft.world.level.biome.Biomes.PLAINS, "sky_geode"), "plains have sky slime geodes");
+      HerdTests.check(helper, !hasFeature.test(net.minecraft.world.level.biome.Biomes.OCEAN, "sky_geode"), "oceans have no sky slime geodes");
+      HerdTests.check(helper, hasFeature.test(net.minecraft.world.level.biome.Biomes.NETHER_WASTES, "cobalt_ore_small"), "the nether has cobalt ore");
+      var skySlime = BuiltInRegistries.ENTITY_TYPE.getValue(tc("sky_slime"));
+      HerdTests.check(helper, biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS).value().getMobSettings()
+         .getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap().stream().anyMatch(spawn -> spawn.value().type() == skySlime), "sky slimes spawn in the plains");
+      var structures = access.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+      for (String island : java.util.List.of("earth_slime_island", "sky_slime_island", "clay_island", "blood_island", "end_slime_island")) {
+         HerdTests.check(helper, structures.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, tc(island))).isPresent(),
+            "structure tconstruct:" + island + " is registered");
+      }
+      // an earth slime island placed here, as the /place command does
+      var server = helper.getLevel().getServer();
+      BlockPos at = helper.absolutePos(new BlockPos(1, 40, 1));
+      int placed = server.getCommands().getDispatcher().execute("place structure tconstruct:earth_slime_island " + at.getX() + " " + at.getY() + " " + at.getZ(),
+         server.createCommandSourceStack().withSuppressedOutput().withLevel(helper.getLevel()));
+      HerdTests.check(helper, placed > 0, "an earth slime island places");
+      helper.succeed();
+   }
+
    /** Runs a check from src/gametest-tconstruct (compiled only with the port). */
    static void checks(String name, GameTestHelper helper) throws Exception {
       try {
