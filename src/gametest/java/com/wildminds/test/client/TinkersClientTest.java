@@ -108,6 +108,17 @@ public class TinkersClientTest implements FabricClientGameTest {
          context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, mc.player.position().add(BLOCKS.size() - 3, -1.0, 5.0)));
          context.waitTicks(10);
          context.takeScreenshot("wildminds-tinkers-storage-blocks");
+         // with Jade (-PwithJade): looking at the fuel tank of molten gold, Jade shows Tinkers' tank tooltip
+         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jade")) {
+            BlockPos tank = origin.offset(-BLOCKS.size() + 1 + BLOCKS.indexOf("seared_fuel_tank") * 2, 0, 5);
+            server.runOnServer(s -> s.getPlayerList().getPlayers().get(0).teleportTo(tank.getX() + 0.5, tank.getY(), tank.getZ() - 1.5));
+            context.waitTicks(5);
+            context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(tank)));
+            context.waitTicks(20);
+            context.takeScreenshot("wildminds-tinkers-jade-tank");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().get(0).teleportTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5));
+            context.waitTicks(5);
+         }
          context.setScreen(() -> context.computeOnClient(mc -> new InventoryScreen(mc.player)));
          context.waitTicks(10);
          context.takeScreenshot("wildminds-tinkers-inventory");

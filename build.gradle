@@ -34,11 +34,9 @@ sourceSets {
 		resources.srcDir 'ports/tconstruct/generated'
 		resources.srcDir 'ports/tconstruct/generated-client'
 		// recipe viewer, Jade, JSON Things, Crafting Tweaks and Apotheosis plugins: later
-		// Tinkers' plugins for other mods: JEI's is ported (JEI has a Fabric 26.2 build); the rest are for mods that
-		// have none (Apotheosis, Crafting Tweaks, JSON Things) or not ported yet (Jade, REI)
+		// Tinkers' plugins for other mods: JEI's, Jade's and Crafting Tweaks' are ported (those mods have Fabric 26.2
+		// builds); Apotheosis and JSON Things have none, and REI's is not ported yet
 		java.exclude 'slimeknights/tconstruct/plugin/apotheosis/**'
-		java.exclude 'slimeknights/tconstruct/plugin/craftingtweaks/**'
-		java.exclude 'slimeknights/tconstruct/plugin/jade/**'
 		java.exclude 'slimeknights/tconstruct/plugin/jsonthings/**'
 		java.exclude 'slimeknights/tconstruct/plugin/rei/**'
 		// data generation (NeoForge datagen) isn't ported: the mods ship the data it generated
@@ -92,6 +90,8 @@ sourceSets {
 		modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']
 		// Tinkers' and Mantle's JEI plugins (JEI on Fabric finds plugins through this entrypoint; @JeiPlugin is NeoForge's)
 		modJson.entrypoints.jei_mod_plugin = ['slimeknights.mantle.plugin.jei.JEIPlugin', 'slimeknights.tconstruct.plugin.jei.TConstructJEIPlugin']
+		// Tinkers' Jade plugin (Jade on Fabric finds plugins through this entrypoint)
+		modJson.entrypoints.jade = ['slimeknights.tconstruct.plugin.jade.TConstructJadePlugin']
 		modJsonDir.mkdirs()
 		new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
 		// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
@@ -122,6 +122,11 @@ fabricApi {
 }
 
 repositories {
+	// Jade and Crafting Tweaks (for Tinkers' plugins), and REI: Modrinth's maven, compiled against, not bundled
+	maven {
+		url = "https://api.modrinth.com/maven"
+		content { includeGroup "maven.modrinth" }
+	}
 	// JEI (MIT), for Tinkers' and Mantle's JEI plugins: compiled against its API, not bundled
 	maven {
 		url = "https://maven.blamejared.com"
@@ -135,6 +140,11 @@ repositories {
 dependencies {
 	compileOnly "mezz.jei:jei-26.2-common-api:${project.jei_version}"
 	compileOnly "mezz.jei:jei-26.2-fabric-api:${project.jei_version}"
+	compileOnly("maven.modrinth:jade:${project.jade_version}") { transitive = false }
+	compileOnly("maven.modrinth:crafting-tweaks:${project.crafting_tweaks_version}") { transitive = false }
+	if (project.hasProperty("withJade")) {
+		runtimeOnly "maven.modrinth:jade:${project.jade_version}"
+	}
 	// in the client test with -PwithJei
 	if (project.hasProperty("withJei")) {
 		runtimeOnly "mezz.jei:jei-26.2-fabric:${project.jei_version}"

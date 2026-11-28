@@ -110,7 +110,10 @@ public class TConstruct {
       TinkerClient.onConstruct();
     }
 
-    // Wild Minds: the Crafting Tweaks and JSON Things plugins (NeoForge mods) are not ported
+    // Crafting Tweaks' buttons on the crafting station (its Fabric build); the JSON Things plugin is not ported (no Fabric build)
+    if (ModList.get().isLoaded("craftingtweaks")) {
+      slimeknights.tconstruct.plugin.craftingtweaks.CraftingTweaksPlugin.onConstruct();
+    }
 
   }
 
