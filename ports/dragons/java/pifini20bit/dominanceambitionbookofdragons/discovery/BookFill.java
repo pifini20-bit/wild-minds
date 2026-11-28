@@ -29,7 +29,7 @@ public final class BookFill {
       CommonEvents.COMMANDS
          .register(
             (CommandRegistration)(dispatcher, context) -> dispatcher.register(
-               (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("dragonbook").requires(source -> source.hasPermission(2)))
+               (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("dragonbook").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS)))
                   .then(
                      ((LiteralArgumentBuilder)Commands.literal("fill")
                            .then(

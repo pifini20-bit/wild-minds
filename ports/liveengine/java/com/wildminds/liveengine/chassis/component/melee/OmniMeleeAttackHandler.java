@@ -440,7 +440,7 @@ public class OmniMeleeAttackHandler implements IMeleeAttackHandler {
                      } else if (combat != null) {
                         float baseDamage = (float)this.body.getAttributeValue(Attributes.ATTACK_DAMAGE);
                         float scaledDamage = config.damage().orElse(baseDamage * config.damageMultiplier());
-                        boolean hit = living.hurt(this.body.damageSources().mobAttack(this.body), scaledDamage);
+                        boolean hit = living.level() instanceof net.minecraft.server.level.ServerLevel hurtLevel$hit && living.hurtServer(hurtLevel$hit, this.body.damageSources().mobAttack(this.body), scaledDamage);
                         if (hit) {
                            float kbYaw = this.body.getYRot() * (float) (Math.PI / 180.0);
                            living.knockback(config.knockback(), Mth.sin(kbYaw), -Mth.cos(kbYaw));

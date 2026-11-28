@@ -15,7 +15,7 @@ public final class Decks {
 
    @Nullable
    public static Object of(Entity body) {
-      if (!body.level().isClientSide() && !body.isPassenger() && body.liveengine$controlledHere()) {
+      if (!body.level().isClientSide() && !body.isPassenger() && body.isLocalInstanceAuthoritative()) {
          Object under = SubLevels.under(body);
          if (under == null && body instanceof Decks.Standing standing) {
             Vec3 place = standing.subLevelPlace();

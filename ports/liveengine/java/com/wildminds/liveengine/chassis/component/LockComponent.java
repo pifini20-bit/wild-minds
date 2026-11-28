@@ -53,7 +53,7 @@ public class LockComponent implements IFaunaComponent {
       if (lock == null) {
          return null;
       } else if (body.level().isClientSide() && !body.liveengine$controlledHere()) {
-         Vector3f seen = body.getData(FaunaBase.DATA_RIDER_VIEW);
+         org.joml.Vector3fc seen = body.getData(FaunaBase.DATA_RIDER_VIEW);
          return seen.z() > 0.5F ? new float[]{seen.x(), seen.y()} : null;
       } else {
          return lock.fresh() ? new float[]{lock.viewYaw, lock.viewPitch} : null;
@@ -86,7 +86,7 @@ public class LockComponent implements IFaunaComponent {
 
    private void publishView() {
       Vector3f want = this.fresh() ? new Vector3f(this.viewYaw, this.viewPitch, 1.0F) : NO_VIEW;
-      if (!this.body.<Vector3f>getData(FaunaBase.DATA_RIDER_VIEW).equals(want)) {
+      if (!this.body.<org.joml.Vector3fc>getData(FaunaBase.DATA_RIDER_VIEW).equals(want)) {
          this.body.setData(FaunaBase.DATA_RIDER_VIEW, new Vector3f(want));
       }
    }

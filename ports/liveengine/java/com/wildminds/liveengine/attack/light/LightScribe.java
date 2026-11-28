@@ -122,7 +122,7 @@ public final class LightScribe {
       for (LightLedger.Removed removed : this.ledger.drainChunk(pos.x(), pos.z())) {
          BlockPos at = BlockPos.of(removed.pos());
          if (chunk.getBlockState(at).is(Blocks.LIGHT)) {
-            chunk.setBlockState(at, airOf(removed.entry()), false);
+            chunk.setBlockState(at, airOf(removed.entry()), 0);
          }
 
          data.remove(removed.pos());

@@ -89,7 +89,7 @@ public final class Grip {
                   }
 
                   living.walkAnimation.setSpeed(0.0F);
-                  living.walkAnimation.update(0.0F, 1.0F);
+                  living.walkAnimation.update(0.0F, 1.0F, 1.0F);
                }
             }
          }

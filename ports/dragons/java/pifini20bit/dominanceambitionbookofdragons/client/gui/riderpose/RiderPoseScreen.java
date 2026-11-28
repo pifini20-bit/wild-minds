@@ -121,7 +121,7 @@ public class RiderPoseScreen extends Screen {
       this.addRenderableWidget(Button.builder(Component.literal("reload from disk"), b -> {
          Minecraft mc = Minecraft.getInstance();
          if (mc.player != null) {
-            mc.player.displayClientMessage(Component.literal(RiderPoser.reload(this.species)), false);
+            mc.player.sendSystemMessage(Component.literal(RiderPoser.reload(this.species)));
          }
 
          this.onClose();

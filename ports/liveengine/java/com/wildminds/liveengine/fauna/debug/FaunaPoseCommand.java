@@ -28,7 +28,7 @@ public final class FaunaPoseCommand {
 
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       dispatcher.register(
-         (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("fauna").requires(source -> source.hasPermission(2)))
+         (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("fauna").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS)))
             .then(
                Commands.literal("force")
                   .then(

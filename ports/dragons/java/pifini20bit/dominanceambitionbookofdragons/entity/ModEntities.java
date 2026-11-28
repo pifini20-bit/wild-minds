@@ -32,76 +32,76 @@ public class ModEntities {
       () -> Builder.of(NightfuryEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.9F, 1.8F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "nightfury").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "nightfury")))
    );
    public static final RegEntry<EntityType<DeadlynadderEntity>> DEADLYNADDER = ENTITY_TYPES.register(
       "deadlynadder",
       () -> Builder.of(DeadlynadderEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 2.8F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "deadlynadder").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "deadlynadder")))
    );
    public static final RegEntry<EntityType<SkrillEntity>> SKRILL = ENTITY_TYPES.register(
       "skrill",
       () -> Builder.of(SkrillEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 2.5F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "skrill").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "skrill")))
    );
    public static final RegEntry<EntityType<MonstrousnightmareEntity>> MONSTROUSNIGHTMARE = ENTITY_TYPES.register(
       "monstrousnightmare",
       () -> Builder.of(MonstrousnightmareEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 2.0F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "monstrousnightmare").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "monstrousnightmare")))
    );
    public static final RegEntry<EntityType<GronckleEntity>> GRONCKLE = ENTITY_TYPES.register(
       "gronckle",
       () -> Builder.of(GronckleEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 1.8F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "gronckle").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "gronckle")))
    );
    public static final RegEntry<EntityType<HideousZipplebackEntity>> HIDEOUS_ZIPPLEBACK = ENTITY_TYPES.register(
       "hideous_zippleback",
       () -> Builder.of(HideousZipplebackEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(1.8F, 1.8F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hideous_zippleback").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hideous_zippleback")))
    );
    public static final RegEntry<EntityType<WhisperingDeathEntity>> WHISPERING_DEATH = ENTITY_TYPES.register(
       "whispering_death",
       () -> Builder.of(WhisperingDeathEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.9F, 1.3F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "whispering_death").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "whispering_death")))
    );
    public static final RegEntry<EntityType<TerribleTerrorEntity>> TERRIBLE_TERROR = ENTITY_TYPES.register(
       "terrible_terror",
       () -> Builder.of(TerribleTerrorEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.33F, 0.7F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "terrible_terror").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "terrible_terror")))
    );
    public static final RegEntry<EntityType<HobgobblerEntity>> HOBGOBBLER = ENTITY_TYPES.register(
       "hobgobbler",
       () -> Builder.of(HobgobblerEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.8F, 1.1F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hobgobbler").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hobgobbler")))
    );
    public static final RegEntry<EntityType<SpeedStingerEntity>> SPEED_STINGER = ENTITY_TYPES.register(
       "speed_stinger",
       () -> Builder.of(SpeedStingerEntity::new, MobCategory.CREATURE)
          .clientTrackingRange(16)
          .sized(0.6F, 1.5F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "speed_stinger").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "speed_stinger")))
    );
    public static final RegEntry<EntityType<HooliganDrifterEntity>> HOOLIGAN_DRIFTER = ENTITY_TYPES.register(
       "hooligan_drifter",
       () -> Builder.of(HooliganDrifterEntity::new, MobCategory.CREATURE)
          .sized(0.6F, 1.95F)
-         .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hooligan_drifter").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hooligan_drifter")))
    );
    public static final RegEntry<EntityType<SpikeProjectile>> SPIKE_PROJECTILE = ENTITY_TYPES.register(
       "spike_projectile",

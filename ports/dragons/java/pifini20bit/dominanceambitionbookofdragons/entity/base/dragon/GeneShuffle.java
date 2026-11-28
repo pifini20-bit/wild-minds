@@ -34,7 +34,7 @@ public final class GeneShuffle {
       CommonEvents.COMMANDS
          .register(
             (CommandRegistration)(dispatcher, context) -> dispatcher.register(
-               (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("geneshuffle").requires(source -> source.hasPermission(2)))
+               (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("geneshuffle").requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS)))
                      .then(Commands.literal("stop").executes(ctx -> {
                         SHUFFLED.clear();
                         ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal("Gene shuffle stopped"), false);

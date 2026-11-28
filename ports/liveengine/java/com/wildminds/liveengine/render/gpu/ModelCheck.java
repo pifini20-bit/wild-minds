@@ -42,7 +42,7 @@ public final class ModelCheck {
 
          LocalPlayer player = Minecraft.getInstance().player;
          if (player != null) {
-            player.displayClientMessage(Component.literal(message), false);
+            player.sendSystemMessage(Component.literal(message));
          }
       }
    }

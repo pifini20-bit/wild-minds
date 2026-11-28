@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
 public final class Notices {
-   private static final Notices.Sink ACTION_BAR = (who, line) -> who.displayClientMessage(line, true);
+   private static final Notices.Sink ACTION_BAR = (who, line) -> who.sendOverlayMessage(line);
    private static volatile Notices.Sink sink = ACTION_BAR;
 
    private Notices() {

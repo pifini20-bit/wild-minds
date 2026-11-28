@@ -14,11 +14,11 @@ public final class FaunaEntities {
    public static final Registrar<EntityType<?>> ENTITY_TYPES = Services.registries().create(Registries.ENTITY_TYPE, "liveengine");
    public static final RegEntry<EntityType<AttackProjectileEntity>> ATTACK_PROJECTILE = ENTITY_TYPES.register(
       "attack_projectile",
-      () -> Builder.of(AttackProjectileEntity::new, MobCategory.MISC)
+      () -> Builder.<AttackProjectileEntity>of(AttackProjectileEntity::new, MobCategory.MISC)
          .sized(0.5F, 0.5F)
          .updateInterval(1)
          .clientTrackingRange(16)
-         .build(Identifier.fromNamespaceAndPath("liveengine", "attack_projectile").toString())
+         .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("liveengine", "attack_projectile")))
    );
 
    public static void register() {

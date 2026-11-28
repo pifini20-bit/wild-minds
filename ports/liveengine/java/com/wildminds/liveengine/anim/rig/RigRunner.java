@@ -71,7 +71,7 @@ public final class RigRunner {
             RigPass pass = registry.get(namex);
             if (pass != null) {
                this.write.beginPass(namex);
-               PerfClock.Section clock = PASS_CLOCKS.computeIfAbsent(pass, p -> PerfClock.client("rig." + name));
+               PerfClock.Section clock = PASS_CLOCKS.computeIfAbsent(pass, p -> PerfClock.client("rig." + namex));
                long start = clock.start();
                pass.solve(frame);
                clock.end(start);

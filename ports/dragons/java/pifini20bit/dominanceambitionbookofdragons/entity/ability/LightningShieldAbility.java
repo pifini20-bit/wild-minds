@@ -115,7 +115,7 @@ public class LightningShieldAbility extends AbstractFaunaAbility {
    public void onTick(FaunaBase dragon) {
       if (this.active) {
          if (!dragon.level().isClientSide()) {
-            if (dragon.isInWaterRainOrBubble()) {
+            if (dragon.isInWaterOrRain()) {
                this.onDeactivate(dragon);
                return;
             }

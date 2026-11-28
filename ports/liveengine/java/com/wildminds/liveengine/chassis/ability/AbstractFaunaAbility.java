@@ -28,7 +28,7 @@ public abstract class AbstractFaunaAbility implements FaunaAbility {
    public boolean canActivate(FaunaBase body) {
       if (body.getSyncedIsFeatureCrippled(CrippledFeature.SECONDARY_ABILITY)) {
          return false;
-      } else if (!this.worksWet() && body.isInWaterRainOrBubble()) {
+      } else if (!this.worksWet() && body.isInWaterOrRain()) {
          return false;
       } else if (this.getRemainingCooldown() > 0) {
          return false;

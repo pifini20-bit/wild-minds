@@ -8,7 +8,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements.SpawnPredicate;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.item.trading.VillagerTrades.ItemListing;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class GameRegistrar {
@@ -33,5 +32,12 @@ public final class GameRegistrar {
    @FunctionalInterface
    public interface TradeSink {
       void add(VillagerProfession var1, int var2, ItemListing var3);
+   }
+
+   /** A trade a villager may offer (1.20.1's VillagerTrades.ItemListing; 26.2's trades are data, see the Dragons port). */
+   @FunctionalInterface
+   public interface ItemListing {
+      @javax.annotation.Nullable
+      net.minecraft.world.item.trading.MerchantOffer getOffer(net.minecraft.world.entity.Entity trader, net.minecraft.util.RandomSource random);
    }
 }

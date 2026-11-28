@@ -25,9 +25,10 @@ public final class PerchMemory {
       if (server.getTickCount() % 100 == 0) {
          for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             CompoundTag data = player.getPersistentData();
-            CompoundTag pet = new CompoundTag();
-            if (player.getFirstPassenger() instanceof FaunaBase perched && perched.saveAsPassenger(pet)) {
-               data.put("liberanimalium:perched", pet);
+            net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+               net.minecraft.util.ProblemReporter.DISCARDING, player.registryAccess());
+            if (player.getFirstPassenger() instanceof FaunaBase perched && perched.saveAsPassenger(out)) {
+               data.put("liberanimalium:perched", out.buildResult());
             } else {
                data.remove("liberanimalium:perched");
             }
@@ -45,8 +46,10 @@ public final class PerchMemory {
          CompoundTag pet = data.getCompoundOrEmpty("liberanimalium:perched");
          data.remove("liberanimalium:perched");
          ServerLevel level = player.level();
-         Entity body = EntityType.loadEntityRecursive(pet, level, loaded -> {
-            loaded.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+         Entity body = EntityType.loadEntityRecursive(
+            net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, player.registryAccess(), pet),
+            level, net.minecraft.world.entity.EntitySpawnReason.LOAD, loaded -> {
+            loaded.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
             return loaded;
          });
          if (body != null && level.getEntity(body.getUUID()) == null) {

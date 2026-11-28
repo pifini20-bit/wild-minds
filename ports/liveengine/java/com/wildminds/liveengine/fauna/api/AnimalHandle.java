@@ -207,7 +207,7 @@ public interface AnimalHandle {
    double nearestPlayerDistance(double var1);
 
    default double simulationRange() {
-      return SectionPos.sectionToBlockCoord(this.level().getServer().getPlayerList().getSimulationDistance());
+      return SectionPos.sectionToBlockCoord(((net.minecraft.world.entity.Entity) this).level().getServer().getPlayerList().getSimulationDistance());
    }
 
    void applyMove(MoveIntent var1);

@@ -71,7 +71,7 @@ public class SelfImmolationAbility extends AbstractFaunaAbility {
             this.onDeactivate(dragon);
          } else {
             if (!dragon.level().isClientSide()) {
-               if (dragon.isInWaterRainOrBubble()) {
+               if (dragon.isInWaterOrRain()) {
                   this.onDeactivate(dragon);
                   return;
                }

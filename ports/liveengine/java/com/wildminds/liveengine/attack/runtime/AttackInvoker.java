@@ -158,7 +158,7 @@ public class AttackInvoker {
                AttackParticleOptions options = new AttackParticleOptions(attackId, emitterIndex, scale, seed);
 
                for (ServerPlayer playerx : viewers) {
-                  level.sendParticles(playerx, options, true, at.x(), at.y, at.z(), 0, velocity.x, velocity.y, velocity.z, 1.0);
+                  level.sendParticles(playerx, options, true, false, at.x(), at.y, at.z(), 0, velocity.x, velocity.y, velocity.z, 1.0);
                }
             }
          }

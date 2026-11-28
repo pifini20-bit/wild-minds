@@ -38,7 +38,10 @@ public final class PacksImpl {
 
    @Nullable
    public static Pack create(String id, Component title, boolean required, ResourcesSupplier resources, PackType type, Position position, PackSource source) {
-      return Pack.readMetaAndCreate(new PackLocationInfo(id, title, source, Optional.empty()), resources, type, new PackSelectionConfig(required, position, false));
+      // a built-in pack of the engine's own: its metadata is known, not read from a pack.mcmeta
+      return new Pack(new PackLocationInfo(id, title, source, Optional.empty()), resources,
+         new Pack.Metadata(title, net.minecraft.server.packs.repository.PackCompatibility.COMPATIBLE, net.minecraft.world.flag.FeatureFlagSet.of(), java.util.List.of()),
+         new PackSelectionConfig(required, position, false));
    }
 
    public static void discover(Path folder, BiConsumer<Path, ResourcesSupplier> found) throws IOException {

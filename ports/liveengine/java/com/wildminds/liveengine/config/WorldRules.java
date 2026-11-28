@@ -44,7 +44,7 @@ public final class WorldRules {
    }
 
    private static boolean griefing(Level level) {
-      return level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
+      return ((net.minecraft.server.level.ServerLevel) level).getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
    }
 
    public static boolean mayGrabPlayers() {

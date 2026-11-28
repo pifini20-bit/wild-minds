@@ -292,7 +292,7 @@ public final class AnimSignals {
       registerBool("on_ground", Entity::onGround);
       registerBool("in_water", Entity::isInWater);
       registerBool("is_in_air", d -> !d.onGround() && !d.isInWater());
-      registerScalar("fall_distance", d -> d.fallDistance);
+      registerScalar("fall_distance", d -> (float) d.fallDistance);
       registerScalar("health_frac", d -> d.getMaxHealth() > 0.0F ? d.getHealth() / d.getMaxHealth() : 0.0F);
       registerScalar("throttle", FaunaBase::getThrottleLevel);
       registerScalar("wind_gust", d -> {

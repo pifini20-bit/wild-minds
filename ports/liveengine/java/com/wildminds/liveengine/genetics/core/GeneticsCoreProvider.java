@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PackResources.ResourceOutput;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -83,10 +82,13 @@ public class GeneticsCoreProvider implements PackResources {
    }
 
    @Nullable
-   public <T> T getMetadataSection(@NotNull MetadataSectionSerializer<T> deserializer) {
-      return (T)(deserializer.getMetadataSectionName().equals("pack")
-         ? new PackMetadataSection(title(this.namespace), SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES))
-         : null);
+   public <T> T getMetadataSection(@NotNull net.minecraft.server.packs.metadata.MetadataSectionType<T> type) {
+      return null;
+   }
+
+   public net.minecraft.server.packs.PackLocationInfo location() {
+      return new net.minecraft.server.packs.PackLocationInfo(packId(this.namespace), title(this.namespace),
+         net.minecraft.server.packs.repository.PackSource.BUILT_IN, java.util.Optional.empty());
    }
 
    @NotNull

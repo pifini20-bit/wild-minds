@@ -34,7 +34,7 @@ public class DragonDebugTameStick extends Item {
          return InteractionResult.PASS;
       } else if (dragon.isTame()) {
          String owner = dragon.getOwner() != null ? dragon.getOwner().getName().getString() : "owner offline";
-         player.displayClientMessage(Component.literal("§6[DEBUG] Already tamed by: §f" + owner), true);
+         player.sendOverlayMessage(Component.literal("§6[DEBUG] Already tamed by: §f" + owner));
          return InteractionResult.SUCCESS;
       } else {
          UUID id = player.getUUID();

@@ -19,8 +19,8 @@ public class LeadComponent implements IFaunaComponent {
       if (holder != null && !(this.body.distanceTo(holder) <= 6.0)) {
          this.body
             .level()
-            .playSound(null, this.body.getX(), this.body.getY(), this.body.getZ(), SoundEvents.LEASH_KNOT_BREAK, this.body.getSoundSource(), 1.0F, 1.0F);
-         this.body.dropLeash(true, true);
+            .playSound(null, this.body.getX(), this.body.getY(), this.body.getZ(), SoundEvents.LEAD_BREAK, this.body.getSoundSource(), 1.0F, 1.0F);
+         this.body.dropLeash();
       }
    }
 }

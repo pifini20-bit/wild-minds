@@ -32,10 +32,10 @@ public final class NoiseKind {
 
    @Nullable
    public static SoundKind classify(net.minecraft.core.Holder<GameEvent> event) {
-      return event == FaunaGameEvents.CALL.get() ? SoundKind.VOCAL : EVENTS.get(event);
+      return event.value() == FaunaGameEvents.CALL.get() ? SoundKind.VOCAL : EVENTS.get(event);
    }
 
    public static boolean isRelevant(net.minecraft.core.Holder<GameEvent> event) {
-      return event == FaunaGameEvents.CALL.get() || EVENTS.containsKey(event);
+      return event.value() == FaunaGameEvents.CALL.get() || EVENTS.containsKey(event);
    }
 }

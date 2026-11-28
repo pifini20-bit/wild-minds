@@ -31,7 +31,7 @@ public class SlideEffect implements ImpactEffect {
          }
 
          BlockHitResult blockHit = (BlockHitResult)hit;
-         Vec3 faceNormal = SubLevels.turnOut(projectile.level(), Vec3.atCenterOf(blockHit.getBlockPos()), Vec3.atLowerCornerOf(blockHit.getDirection().getNormal()));
+         Vec3 faceNormal = SubLevels.turnOut(projectile.level(), Vec3.atCenterOf(blockHit.getBlockPos()), Vec3.atLowerCornerOf(blockHit.getDirection().getUnitVec3i()));
          Vec3 velocity = projectile.getDeltaMovement();
          double dot = velocity.dot(faceNormal);
          if (dot < -0.05) {

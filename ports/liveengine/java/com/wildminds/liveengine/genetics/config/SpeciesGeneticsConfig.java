@@ -51,14 +51,10 @@ public class SpeciesGeneticsConfig {
       }
 
       this.enabledOptionalLayers = Collections.unmodifiableSet(
-         EnumSet.copyOf(
-            (Collection<? extends SpeciesGeneticsConfig.OptionalLayer>)(builder.enabledOptionalLayers.isEmpty()
-               ? EnumSet.noneOf(SpeciesGeneticsConfig.OptionalLayer.class)
-               : builder.enabledOptionalLayers)
-         )
+         builder.enabledOptionalLayers.isEmpty() ? EnumSet.noneOf(SpeciesGeneticsConfig.OptionalLayer.class) : EnumSet.copyOf(builder.enabledOptionalLayers)
       );
       this.disabledLayers = Collections.unmodifiableSet(
-         EnumSet.copyOf((Collection<? extends GeneticsLayer>)(builder.disabledLayers.isEmpty() ? EnumSet.noneOf(GeneticsLayer.class) : builder.disabledLayers))
+         builder.disabledLayers.isEmpty() ? EnumSet.noneOf(GeneticsLayer.class) : EnumSet.copyOf(builder.disabledLayers)
       );
       this.modifierConfig = builder.modifierConfig;
       this.locusModifierConfigs = Collections.unmodifiableMap(new EnumMap<>(builder.locusModifierConfigs));

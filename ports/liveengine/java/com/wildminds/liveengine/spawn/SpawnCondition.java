@@ -314,7 +314,7 @@ public interface SpawnCondition {
 
       @Override
       public boolean test(SpawnContext c) {
-         return this.phases.contains(c.(int) (level().getOverworldClockTime() / 24000L % 8L));
+         return this.phases.contains((int) (c.level().getOverworldClockTime() / 24000L % 8L));
       }
    }
 
@@ -642,7 +642,7 @@ public interface SpawnCondition {
          if (this.tag) {
             return structures.getStructureWithPieceAt(c.pos(), TagKey.create(Registries.STRUCTURE, this.id)).isValid();
          } else {
-            Structure structure = (Structure)c.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).get(this.id);
+            Structure structure = c.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(this.id);
             return structure != null && structures.getStructureWithPieceAt(c.pos(), structure).isValid();
          }
       }
@@ -712,7 +712,7 @@ public interface SpawnCondition {
          Biome biome = (Biome)c.level().getBiome(c.pos()).value();
          return !this.range.holds(biome.getBaseTemperature())
             ? false
-            : this.precipitation.isEmpty() || biome.getPrecipitationAt(c.pos()).name().toLowerCase(Locale.ROOT).equals(this.precipitation);
+            : this.precipitation.isEmpty() || biome.getPrecipitationAt(c.pos(), c.level().getSeaLevel()).name().toLowerCase(Locale.ROOT).equals(this.precipitation);
       }
    }
 

@@ -409,9 +409,9 @@ public final class FaunaSpawner {
          return false;
       } else {
          for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-            BlockPos home = player.getRespawnPosition();
+            BlockPos home = player.getRespawnConfig() == null ? null : player.getRespawnConfig().respawnData().pos();
             if (home != null
-               && player.getRespawnDimension() == level.dimension()
+               && player.getRespawnConfig() != null && player.getRespawnConfig().respawnData().dimension() == level.dimension()
                && guard.guards(point.x, point.z, home.getX() + 0.5, home.getZ() + 0.5)) {
                return true;
             }

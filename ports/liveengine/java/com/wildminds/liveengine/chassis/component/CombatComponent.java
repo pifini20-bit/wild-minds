@@ -75,7 +75,7 @@ public class CombatComponent implements IFaunaComponent {
          DamageSource source = this.body.damageSources().mobAttack(this.body);
          attackDamage = Melee.damage(this.body, pEntity, source, attackDamage);
          knockback = Melee.knockback(this.body, pEntity, source, knockback);
-         boolean flag = pEntity.hurt(source, attackDamage);
+         boolean flag = pEntity.level() instanceof net.minecraft.server.level.ServerLevel hurtLevel$flag && pEntity.hurtServer(hurtLevel$flag, source, attackDamage);
          if (flag) {
             if (knockback > 0.0F && pEntity instanceof LivingEntity living) {
                living.knockback(

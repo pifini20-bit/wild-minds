@@ -27,6 +27,6 @@ public final class LockedRecipes {
    }
 
    public static boolean mayCraft(ServerPlayer player, Identifier recipe) {
-      return !locked(recipe) || player.getRecipeBook().contains(recipe);
+      return !locked(recipe) || player.getRecipeBook().contains(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, recipe));
    }
 }

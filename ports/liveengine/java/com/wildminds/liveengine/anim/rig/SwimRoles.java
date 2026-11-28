@@ -260,7 +260,7 @@ public final class SwimRoles {
       out.keySet().retainAll(shape.moved());
       out.keySet().removeIf(bonex -> {
          String nx = bonex.toLowerCase(Locale.ROOT);
-         return shape.still().stream().anyMatch(w -> n.contains(w.toLowerCase(Locale.ROOT)));
+         return shape.still().stream().anyMatch(w -> nx.contains(w.toLowerCase(Locale.ROOT)));
       });
       return out;
    }
