@@ -12,6 +12,15 @@ public final class EnumProxy<T extends Enum<T>> {
     private final Class<T> enumClass;
     private final List<Object> parameters;
     private T enumValue;
+    /** Wild Minds: the shim cannot add enum constants; the names mods gave them ("tconstruct:table") map to the fallback. */
+    private static final java.util.Map<String, Enum<?>> ALIASES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The constant a mod's extension name stands for, if one was declared. */
+    @org.jetbrains.annotations.Nullable
+    public static <E extends Enum<E>> E alias(Class<E> enumClass, String name) {
+        Enum<?> value = ALIASES.get(enumClass.getName() + "/" + name);
+        return value == null ? null : enumClass.cast(value);
+    }
 
     public EnumProxy(Class<T> enumClass, Object... parameters) {
         this(enumClass, Arrays.asList(parameters));
@@ -38,6 +47,9 @@ public final class EnumProxy<T extends Enum<T>> {
                 }
             }
             enumValue = found;
+            for (Object parameter : parameters) {
+                if (parameter instanceof String s && s.indexOf(':') > 0) ALIASES.putIfAbsent(enumClass.getName() + "/" + s, found);
+            }
         }
         return enumValue;
     }

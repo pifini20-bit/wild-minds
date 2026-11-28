@@ -30,6 +30,12 @@ public abstract class SortedReloadListenerEvent extends Event {
     private final Map<PreparableReloadListener, Identifier> keys = new IdentityHashMap<>();
     private final MutableGraph<PreparableReloadListener> graph = GraphBuilder.directed().nodeOrder(ElementOrder.insertion()).build();
     private final PreparableReloadListener lastVanilla;
+    private final List<java.util.Map.Entry<Identifier, Identifier>> externalDependencies = new java.util.ArrayList<>();
+
+    /** Wild Minds: dependencies naming a listener outside this event (first must run before second). */
+    public List<java.util.Map.Entry<Identifier, Identifier>> getExternalDependencies() {
+        return externalDependencies;
+    }
 
     @ApiStatus.Internal
     protected SortedReloadListenerEvent(List<PreparableReloadListener> vanillaListeners, NameLookup lookup) {
@@ -46,7 +52,8 @@ public abstract class SortedReloadListenerEvent extends Event {
             this.graph.putEdge(prev, listener);
         }
 
-        this.lastVanilla = vanillaListeners.getLast();
+        // Wild Minds: the client half is posted without vanilla's listeners
+        this.lastVanilla = vanillaListeners.isEmpty() ? null : vanillaListeners.getLast();
     }
 
     /**
@@ -83,6 +90,11 @@ public abstract class SortedReloadListenerEvent extends Event {
      * @see {@link VanillaServerListeners} for the keys of vanilla server listeners.
      */
     public void addDependency(Identifier first, Identifier second) {
+        // Wild Minds: dependencies on listeners this event does not know (vanilla's on the client) are kept aside
+        if (!this.registry.containsKey(first) || !this.registry.containsKey(second)) {
+            this.externalDependencies.add(java.util.Map.entry(first, second));
+            return;
+        }
         this.graph.putEdge(this.getOrThrow(first), this.getOrThrow(second));
     }
 

@@ -84,6 +84,8 @@ public abstract class ToolTableScreen<T extends BlockEntity, C extends TabbedCon
       assert this.minecraft != null;
       assert this.minecraft.level != null;
       this.armorStandPreview = new ArmorStand(this.minecraft.level, 0.0D, 0.0D, 0.0D);
+      // Wild Minds: 26.2 entities need an id before rendering (vanilla gives client-only preview entities one too)
+      this.armorStandPreview.setId(-1);
       this.armorStandPreview.setNoBasePlate(true);
       this.armorStandPreview.setShowArms(true);
       this.armorStandPreview.yBodyRot = 210.0F;

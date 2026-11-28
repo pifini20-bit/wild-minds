@@ -21,6 +21,8 @@ public enum DisplayContextLoadable implements IdentifierLoadable<ItemDisplayCont
     return Arrays.stream(ItemDisplayContext.values())
       .filter(value -> value.getSerializedName().equals(name.getPath()) || value.getSerializedName().equals(name.toString()))
       .findFirst()
+      // Wild Minds: extension contexts (no new constants on Fabric) stand for their fallback
+      .or(() -> java.util.Optional.ofNullable(com.wildminds.port.neoforged.fml.common.asm.enumextension.EnumProxy.alias(ItemDisplayContext.class, name.toString())))
       .orElseThrow(() -> new JsonSyntaxException("Unable to parse " + key + " as an ItemDisplayContext: " + name));
   }
 

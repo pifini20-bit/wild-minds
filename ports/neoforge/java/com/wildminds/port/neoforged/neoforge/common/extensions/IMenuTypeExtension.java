@@ -21,7 +21,11 @@ public interface IMenuTypeExtension<T> {
      * @see IPlayerExtension#openMenu(MenuProvider, Consumer)
      */
     static <T extends AbstractContainerMenu> MenuType<T> create(IContainerFactory<T> factory) {
-        return new MenuType<>(factory, FeatureFlags.DEFAULT_FLAGS);
+        // Wild Minds: Fabric's extended menu type carries the server's extra data (as bytes) to the client
+        return new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<T, byte[]>(
+                (windowId, inventory, data) -> factory.create(windowId, inventory,
+                        new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.wrappedBuffer(data), inventory.player.registryAccess())),
+                net.minecraft.network.codec.ByteBufCodecs.BYTE_ARRAY);
     }
 
     @SuppressWarnings("unchecked")

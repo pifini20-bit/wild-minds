@@ -24,7 +24,8 @@
       "com.wildminds.test.client.VillageClientTest",
       "com.wildminds.test.client.SmithingClientTest",
       "com.wildminds.test.client.PortsClientTest",
-      "com.wildminds.test.client.ImmersiveSmithingClientTest"
+      "com.wildminds.test.client.ImmersiveSmithingClientTest",
+      "com.wildminds.test.client.TinkersClientTest"
     ],
     "main": [
       "com.wildminds.test.QuietWorld"

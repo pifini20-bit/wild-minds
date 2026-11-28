@@ -1,0 +1,96 @@
+package com.wildminds.test.client;
+
+import com.wildminds.test.SmithingTests;
+import java.util.List;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The Tinkers' Construct port on the client (only with -Ptconstruct, skipped otherwise): its workshop blocks and
+ * smeltery parts before the player, its tools and parts in the hotbar and inventory, and its station screens.
+ */
+public class TinkersClientTest implements FabricClientGameTest {
+   private static final List<String> BLOCKS = List.of("crafting_station", "part_builder", "tinker_station", "tinkers_anvil",
+         "seared_heater", "seared_melter", "seared_table", "seared_basin", "seared_fuel_tank", "smeltery_controller", "seared_bricks");
+   private static final List<String> ITEMS = List.of("pickaxe", "sledge_hammer", "mattock", "broad_axe", "sword", "cleaver", "dagger",
+         "longbow", "crossbow", "pick_head", "tool_handle", "tool_binding", "large_plate", "repair_kit", "pattern", "ingot_cast",
+         "seared_brick", "cobalt_ingot", "slimesteel_ingot", "pig_iron_ingot");
+   private static volatile BlockPos origin;
+
+   @Override
+   public void runTest(ClientGameTestContext context) {
+      String only = System.getProperty("wildminds.only");
+      if (only != null && !only.contains(this.getClass().getSimpleName()) || !BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath("tconstruct", "pickaxe"))) {
+         return;
+      }
+      context.getInput().resizeWindow(1280, 720);
+      try (TestSingleplayerContext world = context.worldBuilder().create()) {
+         TestServerContext server = world.getServer();
+         server.runCommand("gamerule advance_time false");
+         server.runCommand("time set 2500");
+         server.runCommand("gamerule spawn_mobs false");
+         server.runCommand("kill @e[type=!player]");
+         server.runCommand("gamerule show_advancement_messages false");
+         server.runCommand("tp @a 0.5 ~ 0.5 0 15");
+         context.waitTicks(20);
+         world.getConnection().waitForChunksRender();
+         // tools and parts with materials, as Tinkers' creative tabs list them
+         List<ItemStack> made = context.computeOnClient(mc -> {
+            CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
+            List<ItemStack> stacks = new java.util.ArrayList<>();
+            for (String tab : List.of("tools", "tool_parts")) {
+               var found = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.fromNamespaceAndPath("tconstruct", tab));
+               if (found != null) found.getDisplayItems().stream().limit(18).forEach(stack -> stacks.add(stack.copy()));
+            }
+            return stacks;
+         });
+         server.runOnServer(s -> {
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            ServerLevel level = (ServerLevel) p.level();
+            origin = p.blockPosition();
+            for (int i = 0; i < BLOCKS.size(); i++) {
+               var block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("tconstruct", BLOCKS.get(i)));
+               level.setBlock(origin.offset(-BLOCKS.size() + 1 + i * 2, 0, 5), block.defaultBlockState(), 3);
+            }
+            p.getInventory().clearContent();
+            for (int i = 0; i < ITEMS.size(); i++) {
+               var item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tconstruct", ITEMS.get(i)));
+               p.getInventory().setItem(i, new ItemStack(item));
+            }
+            for (int i = 0; i < Math.min(made.size(), 36); i++) p.getInventory().setItem(i, made.get(i));
+         });
+         context.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, mc.player.position().add(0.0, 0.0, 5.0)));
+         context.waitTicks(30);
+         context.takeScreenshot("wildminds-tinkers-blocks");
+         context.setScreen(() -> context.computeOnClient(mc -> new InventoryScreen(mc.player)));
+         context.waitTicks(10);
+         context.takeScreenshot("wildminds-tinkers-inventory");
+         context.setScreen(() -> null);
+         for (int i = 0; i < 4; i++) {
+            int k = i;
+            server.runOnServer(s -> {
+               ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+               p.closeContainer();
+               SmithingTests.use(p, origin.offset(-BLOCKS.size() + 1 + k * 2, 0, 5), ItemStack.EMPTY, false);
+            });
+            context.waitTicks(10);
+            boolean open = context.computeOnClient(mc -> mc.player.containerMenu != mc.player.inventoryMenu);
+            if (!open) throw new AssertionError("the " + BLOCKS.get(i) + " opens its screen");
+            context.takeScreenshot("wildminds-tinkers-" + BLOCKS.get(i));
+            context.runOnClient(mc -> mc.player.closeContainer());
+            context.waitTicks(5);
+         }
+      }
+   }
+}

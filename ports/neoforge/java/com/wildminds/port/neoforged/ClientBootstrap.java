@@ -60,6 +60,9 @@ public final class ClientBootstrap implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         long start = System.nanoTime();
+        // client configs before the first resource reload (Tinkers' texture loaders read them)
+        com.wildminds.port.neoforged.fml.config.ConfigTracker.INSTANCE.loadConfigs(com.wildminds.port.neoforged.fml.config.ModConfig.Type.CLIENT,
+                com.wildminds.port.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
         ClientExtensionsManager.init();
         ModLoader.postModEvent(c -> new RegisterItemModelsEvent(ItemModels.ID_MAPPER));
         ModLoader.postModEvent(c -> new RegisterSelectItemModelPropertyEvent(SelectItemModelProperties.ID_MAPPER));
@@ -84,7 +87,13 @@ public final class ClientBootstrap implements ClientModInitializer {
         // reload listeners: Fabric's client resource loader (NeoForge's ordering between them is not kept)
         AddClientReloadListenersEvent reload = new AddClientReloadListenersEvent();
         ModLoader.postModEvent(c -> reload);
-        reload.getRegistry().forEach((id, listener) -> ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(id, listener));
+        ResourceLoader resources = ResourceLoader.get(PackType.CLIENT_RESOURCES);
+        reload.getRegistry().forEach(resources::registerReloadListener);
+        var keys = reload.getNameLookup();
+        for (var edge : reload.getGraph().edges()) resources.addListenerOrdering(keys.apply(edge.source()), keys.apply(edge.target()));
+        for (var dependency : reload.getExternalDependencies()) {
+            resources.addListenerOrdering(fabricListenerKey(dependency.getKey()), fabricListenerKey(dependency.getValue()));
+        }
 
         // client bound payloads: those registered so far, then any later ones at once
         PayloadRegistrar.CLIENT_HANDLERS.forEach(ClientBootstrap::registerHandler);
@@ -92,8 +101,24 @@ public final class ClientBootstrap implements ClientModInitializer {
         PayloadRegistrar.clientRegistration = ClientBootstrap::registerHandler;
 
         bridgeClientEvents();
-        ModLoader.postModEvent(c -> new FMLClientSetupEvent(c, DeferredWorkQueue.INSTANCE));
+        // NeoForge runs client setup once Minecraft is constructed (fonts, game renderer and so on exist)
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client ->
+                ModLoader.postModEvent(c -> new FMLClientSetupEvent(c, DeferredWorkQueue.INSTANCE)));
         LOGGER.info("Set up the ported NeoForge mods' client side ({} reload listeners) in {} ms", reload.getRegistry().size(), (System.nanoTime() - start) / 1_000_000);
+    }
+
+    /** NeoForge's key for a vanilla client listener (VanillaClientListeners) as Fabric's (ResourceReloaderKeys.Client, same field name). */
+    private static net.minecraft.resources.Identifier fabricListenerKey(net.minecraft.resources.Identifier key) {
+        try {
+            for (var field : com.wildminds.port.neoforged.neoforge.client.resources.VanillaClientListeners.class.getFields()) {
+                if (key.equals(field.get(null))) {
+                    return (net.minecraft.resources.Identifier) net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys.Client.class.getField(field.getName()).get(null);
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("No Fabric reload listener key for {}", key);
+        }
+        return key;
     }
 
     private static void bridgeClientEvents() {

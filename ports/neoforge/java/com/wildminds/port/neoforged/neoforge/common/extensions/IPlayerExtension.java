@@ -67,7 +67,9 @@ public interface IPlayerExtension {
      * @return The window ID of the opened GUI, or empty if the GUI could not be opened
      */
     default OptionalInt openMenu(@Nullable MenuProvider menuProvider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
-        return OptionalInt.empty();
+        // Wild Minds: the extra data goes to the client through Fabric's extended menu provider
+        if (!(this instanceof net.minecraft.server.level.ServerPlayer player) || menuProvider == null) return OptionalInt.empty();
+        return player.openMenu(new com.wildminds.port.neoforged.neoforge.network.ExtraDataMenuProvider(menuProvider, extraDataWriter));
     }
 
     /**
