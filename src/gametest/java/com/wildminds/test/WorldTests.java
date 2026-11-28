@@ -5,6 +5,8 @@ import com.wildminds.village.Library;
 import com.wildminds.village.Realm;
 import com.wildminds.village.Routes;
 import com.wildminds.village.Wilds;
+import com.wildminds.world.Storyteller;
+import com.wildminds.world.Telling;
 import com.wildminds.world.WorldEvents;
 import com.wildminds.world.WorldMinds;
 import com.wildminds.worldengine.Behavior;
@@ -21,6 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
@@ -223,7 +226,9 @@ public class WorldTests {
                lining += state.is(Blocks.BLACKSTONE) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.OBSIDIAN) ? 1 : 0;
             }
 
-            check(helper, iron == 1, "star-iron at its heart: " + iron);
+            Telling t = WorldMinds.told(mind, Drives.STAR);
+            check(helper, iron >= 1 && iron <= 2, "star-iron at its heart: " + iron + " (" + t + ")");
+            check(helper, h.name().equals(t.name()) && !h.name().isEmpty(), "it has a name of its own: " + h.name());
             check(helper, lining >= 12, "in a crater lined with blackstone and magma: " + lining);
             String news = WorldMinds.news(mind, h.at().offset(20, 0, 0));
             check(helper, news != null && news.contains("falling star") && news.contains("west"), "and those near tell of it: " + news);
@@ -251,8 +256,11 @@ public class WorldTests {
       mind.permits = Drives.QUIET::equals;
       Representation r = mind.look(p);
       check(helper, mind.force(Drives.MIGRATION, r), "a migration begins: " + mind.describe());
-      List<Horse> herd = level.getEntitiesOfClass(Horse.class, new AABB(c).inflate(70.0, 16.0, 70.0), h -> h.entityTags().contains(WorldEvents.MIGRANT));
-      check(helper, herd.size() >= 4 && herd.size() <= 6, "a herd of wild horses (the plains'), 4 to 6: " + herd.size());
+      List<Mob> herd = level.getEntitiesOfClass(Mob.class, new AABB(c).inflate(70.0, 16.0, 70.0), h -> h.entityTags().contains(WorldEvents.MIGRANT));
+      Telling told = WorldMinds.told(mind, Drives.MIGRATION);
+      check(helper, herd.size() == told.whole("size") && herd.stream().allMatch(h -> BuiltInRegistries.ENTITY_TYPE.getKey(h.getType()).toString().equals(told.kind())),
+         "a herd of the plains' (" + told + "), as many as it was drawn: " + herd.size());
+      check(helper, List.of("minecraft:horse", "minecraft:donkey", "minecraft:sheep").contains(told.kind()), "of what the plains have: " + told.kind());
       double startOut = herd.stream().mapToDouble(h -> h.distanceTo(p)).average().orElse(0.0);
       check(helper, startOut > 36.0, "it comes into sight some way off: " + startOut);
       every(helper, 1, 410, mind::tick);
@@ -272,12 +280,12 @@ public class WorldTests {
 
          try {
             // its end: those out of everyone's sight have passed on, those in sight stay, animals like any other
-            Horse near = herd.getFirst();
+            Mob near = herd.getFirst();
             near.snapTo(p.getX() + 3, p.getY(), p.getZ());
             mind.reset();
             check(helper, near.isAlive() && !near.entityTags().contains(WorldEvents.MIGRANT) && FaunaMind.of(near).bound() == null,
                "one in sight stays, no longer bound");
-            List<Horse> far = herd.stream().filter(h -> h != near && h.distanceTo(p) >= 40.0).toList();
+            List<Mob> far = herd.stream().filter(h -> h != near && h.distanceTo(p) >= 40.0).toList();
             check(helper, far.stream().noneMatch(Entity::isAlive), "those out of sight passed on: " + far.size());
          } finally {
             herd.forEach(Entity::discard);
@@ -408,15 +416,19 @@ public class WorldTests {
       check(helper, camp.centre().equals(r.site(Drives.CAMP)), "the world sees the camp near them: " + r);
       check(helper, mind.force(Drives.RAID, r), "a raid begins: " + mind.describe());
       List<UUID> band = Wilds.camp(level, town).guards();
-      check(helper, band.size() == 4, "the camp's bandits gathered to march, four near a town: " + band.size());
-      double from = band.stream().mapToDouble(id -> level.getEntity(id).position().distanceTo(Vec3.atCenterOf(bell))).average().orElse(0.0);
+      Telling told = WorldMinds.told(mind, Drives.RAID);
+      check(helper, band.size() == Math.max(4, told.whole("band")), "the camp's bandits gathered, four near a town, more come if more are to march ("
+         + told + "): " + band.size());
+      check(helper, !told.flag("chief") || band.stream().map(level::getEntity).anyMatch(e -> e != null && e.getCustomName() != null
+         && e.getCustomName().getString().equals(told.name())), "a chief at their head, by name, if it was drawn so: " + told.name());
+      double from = band.stream().mapToDouble(id -> level.getEntity(id).position().distanceTo(Vec3.atCenterOf(bell))).min().orElse(0.0);
       every(helper, 1, 690, mind::tick);
       int[] stage = new int[1];
       HerdTests.poll(helper, 20, 680, () -> {
          switch (stage[0]) {
             case 0 -> {
                double now = band.stream().map(level::getEntity).filter(e -> e != null && e.isAlive())
-                  .mapToDouble(e -> e.position().distanceTo(Vec3.atCenterOf(bell))).average().orElse(from);
+                  .mapToDouble(e -> e.position().distanceTo(Vec3.atCenterOf(bell))).min().orElse(from);
                if (now < from - 20.0) {
                   check(helper, band.stream().map(level::getEntity).allMatch(e -> e instanceof AbstractIllager), "bandits, on the march: " + now + " from " + from);
                   // slain
@@ -427,7 +439,7 @@ public class WorldTests {
             default -> {
                if (Wilds.camp(level, town) == null && !mind.holds(Drives.RAID)) {
                   try {
-                     check(helper, mind.history().stream().anyMatch(h -> h.what().equals(Drives.RAID) && h.said().contains("marching on " + town.name())),
+                     check(helper, mind.history().stream().anyMatch(h -> h.what().equals(Drives.RAID) && h.said().contains(town.name())),
                         "it is remembered: " + mind.history());
                      String news = WorldMinds.news(mind, bell);
                      check(helper, news != null && news.contains("saw them off"), "and the town tells of it: " + news);
@@ -500,12 +512,76 @@ public class WorldTests {
       helper.succeed();
    }
 
+   /** Its lines for every moment, with what is filled as they are said, and none of their {placeholders} left over. */
+   static String said(Telling t) {
+      StringBuilder out = new StringBuilder();
+      for (String moment : Storyteller.MOMENTS.get(t.event)) {
+         String line = t.line(moment, "dir", "east", "from", "north", "to", "Brookdale", "where", "about 40 blocks to the west");
+         if (line.isEmpty() || line.contains("{")) {
+            return null;
+         }
+
+         out.append(line).append(' ');
+      }
+
+      return out.toString();
+   }
+
+   @GameTest(environment = "wildminds-test:world", maxTicks = 20)
+   public void theWorldsEventsAreDrawnEachTheirOwnWithinTheirBoundsAndByItsTemper(GameTestHelper helper) {
+      ServerLevel level = helper.getLevel();
+      ServerPlayer p = TestPlayers.inLevel(helper, GameType.CREATIVE, 0.5, 2.0, 0.5, "chronicler");
+      WorldMind even = WorldMinds.fresh(level, EVEN);
+      Representation r = even.look(p);
+      for (String event : Drives.EVENTS) {
+         java.util.Set<String> names = new java.util.HashSet<>();
+         java.util.Set<String> tellings = new java.util.HashSet<>();
+         for (int i = 0; i < 40; i++) {
+            BlockPos at = p.blockPosition().offset(i * 37, 0, -i * 11);
+            Telling t = Storyteller.draw(even, event, r, at);
+            check(helper, t.toString().equals(Storyteller.draw(even, event, r, at).toString()), "the same world, time and place, the same telling: " + t);
+            for (Map.Entry<String, double[]> b : Storyteller.BOUNDS.get(event).entrySet()) {
+               double v = t.num(b.getKey());
+               check(helper, v >= b.getValue()[0] && v <= b.getValue()[1], event + "'s " + b.getKey() + " within its bounds: " + v);
+            }
+
+            String said = said(t);
+            check(helper, said != null, event + " has a line for each of its moments, all filled: " + t);
+            names.add(t.name() + "|" + t.kind());
+            tellings.add(said);
+         }
+
+         check(helper, tellings.size() >= 3, event + " is told more ways than one: " + tellings);
+         check(helper, event.equals(Drives.CARAVAN) || names.size() >= 8, event + " is given names of its own: " + names);
+      }
+
+      // the world's temper leans on how its events go: a wrathful world's storms are longer and thunder more, its bandits more
+      WorldMind wrathful = WorldMinds.fresh(level, new float[] {1.0F, 0.5F, 0.5F, 0.5F, 0.5F, 0.0F});
+      WorldMind gentle = WorldMinds.fresh(level, new float[] {0.0F, 0.5F, 0.5F, 0.5F, 0.5F, 0.0F});
+      double[] sums = new double[6];
+      for (int i = 0; i < 40; i++) {
+         BlockPos at = p.blockPosition().offset(i * 53, 0, i * 7);
+         Telling w = Storyteller.draw(wrathful, Drives.STORM, r, at);
+         Telling g = Storyteller.draw(gentle, Drives.STORM, r, at);
+         sums[0] += w.num("minutes");
+         sums[1] += g.num("minutes");
+         sums[2] += w.num("thunder");
+         sums[3] += g.num("thunder");
+         sums[4] += Storyteller.draw(wrathful, Drives.RAID, r, at).num("band");
+         sums[5] += Storyteller.draw(gentle, Drives.RAID, r, at).num("band");
+      }
+
+      check(helper, sums[0] > sums[1] + 40 && sums[2] > sums[3] + 10 && sums[4] > sums[5] + 20, "a wrathful world's storms last longer and thunder more, "
+         + "and more bandits march: " + java.util.Arrays.toString(sums));
+      helper.succeed();
+   }
+
    @GameTest(environment = "wildminds-test:world", maxTicks = 20)
    public void whatTheWorldRemembersIsSavedAndComesBack(GameTestHelper helper) {
       UUID id = UUID.randomUUID();
       WorldMinds.Saved saved = new WorldMinds.Saved(Map.of(Reservoirs.TENSION, 0.75F, Reservoirs.WONDER, 0.25F),
          List.of(new WorldMinds.Known(id, "wanderer", 0.5F, 36000L, 1200L)),
-         List.of(new WorldMinds.Past(Drives.STAR, "wanderer", new BlockPos(10, 70, -20), 1000L, "A falling star came down.")));
+         List.of(new WorldMinds.Past(Drives.STAR, "wanderer", new BlockPos(10, 70, -20), 1000L, "A falling star came down.", "the Ember of Haybury")));
       var tag = WorldMinds.Saved.CODEC.encodeStart(NbtOps.INSTANCE, saved).getOrThrow();
       WorldMinds.Saved back = WorldMinds.Saved.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
       check(helper, back.equals(saved), "it comes back as it was: " + back);

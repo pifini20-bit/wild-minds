@@ -138,7 +138,8 @@ public final class WorldEvents {
    static final class Storm implements Behavior {
       private long began;
       private boolean thunder;
-      private boolean struck;
+      private int strokes;
+      private int struck;
 
       @Override
       public boolean start(WorldMind mind, Drive drive) {
@@ -147,34 +148,33 @@ public final class WorldEvents {
             return false;
          }
 
-         float wrath = mind.trait(Trait.WRATH);
-         RandomSource r = level.getRandom();
-         int lasts = 3600 + (int)(6000.0F * wrath) + r.nextInt(2400);
-         this.thunder = wrath > 0.35F || r.nextFloat() < 0.3F;
+         BlockPos at = level.players().isEmpty() ? level.getRespawnData().pos() : level.players().getFirst().blockPosition();
+         Telling t = WorldMinds.telling(mind, drive, at);
+         int lasts = t.whole("minutes") * 1200 + level.getRandom().nextInt(1200);
+         this.thunder = t.flag("thunder");
+         this.strokes = this.thunder ? t.whole("strokes") : 0;
+         this.struck = 0;
          this.began = mind.now();
-         this.struck = false;
          level.getServer().setWeatherParameters(0, lasts, true, this.thunder);
-         String said = this.thunder ? "Thunder rolls in from far off: a storm is breaking over the land." : "Dark clouds gather, and the rain begins.";
-         BlockPos at = level.getRespawnData().pos();
+         String said = t.line("begin");
          for (ServerPlayer p : level.players()) {
-            at = p.blockPosition();
             if (Config.get.world.announce) {
                p.sendSystemMessage(quiet(said));
             }
          }
 
-         mind.happened(Drives.STORM, null, at, said);
+         mind.happened(Drives.STORM, null, at, said, t.name());
          return true;
       }
 
       @Override
       public void tick(WorldMind mind, Drive drive) {
-         // (a thunderstorm opens with a stroke of lightning in the distance, near someone out under the sky: seen, harmless)
-         if (!this.thunder || this.struck || mind.now() - this.began < 60L) {
+         // (a thunderstorm opens with strokes of lightning in the distance, near someone out under the sky: seen, harmless)
+         if (this.struck >= this.strokes || mind.now() - this.began < 60L + 200L * this.struck) {
             return;
          }
 
-         this.struck = true;
+         this.struck++;
          ServerLevel level = mind.level();
          List<ServerPlayer> out = level.players().stream().filter(p -> !p.isSpectator() && level.canSeeSky(p.blockPosition().above())).toList();
          if (out.isEmpty()) {
@@ -195,7 +195,7 @@ public final class WorldEvents {
 
       @Override
       public boolean over(WorldMind mind, Drive drive) {
-         return mind.now() - this.began >= 200L;
+         return mind.now() - this.began >= Math.max(200L, 80L + 200L * this.strokes);
       }
    }
 
@@ -206,6 +206,8 @@ public final class WorldEvents {
       private BlockPos bell = BlockPos.ZERO;
       private BlockPos camp = BlockPos.ZERO;
       private long began;
+      private @Nullable Telling told;
+      private String from = "";
 
       @Override
       public boolean start(WorldMind mind, Drive drive) {
@@ -218,9 +220,17 @@ public final class WorldEvents {
             return false;
          }
 
-         List<Mob> band = Wilds.raiders(level, f);
-         if (band.isEmpty()) {
+         List<Mob> gathered = Wilds.raiders(level, f);
+         if (gathered.isEmpty()) {
             return false;
+         }
+
+         Telling t = WorldMinds.telling(mind, drive, s.bell());
+         // (as many as it is told march: those about the fire, and more come to join them if it wants more; the rest stay)
+         int want = Math.max(1, t.whole("band"));
+         List<Mob> band = new ArrayList<>(gathered.subList(0, Math.min(want, gathered.size())));
+         if (want > gathered.size()) {
+            band.addAll(Wilds.reinforce(level, Wilds.campAt(level, site), want - gathered.size()));
          }
 
          this.raiders.clear();
@@ -228,18 +238,28 @@ public final class WorldEvents {
          this.bell = s.bell();
          this.camp = f.centre();
          this.began = mind.now();
-         String from = compass(this.bell, this.camp);
-         String said = "Bandits from the camp to the " + from + " are marching on " + s.name() + "!";
+         this.told = t;
+         this.from = compass(this.bell, this.camp);
+         if (!t.flag("chief")) {
+            // (no chief leads them: what is said of "him" is said of them all)
+            t.name = "the bandits";
+         } else if (!t.name().isEmpty()) {
+            // a chief at their head, by name (a vindicator, if one marches)
+            Mob chief = band.stream().filter(m -> m.getType() == EntityTypes.VINDICATOR).findFirst().orElse(band.getFirst());
+            chief.setCustomName(Component.literal(t.name()));
+            chief.setCustomNameVisible(true);
+         }
+
+         String said = t.line("begin", "from", this.from);
          tell(level, this.bell, 192.0, loud(said, ChatFormatting.RED));
          level.playSound(null, this.bell.getX() + 0.5, this.bell.getY() + 1.0, this.bell.getZ() + 0.5, SoundEvents.RAID_HORN, SoundSource.HOSTILE, 8.0F, 1.0F);
          Villager v = level.getNearestEntity(Villager.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(), null,
             this.bell.getX(), this.bell.getY(), this.bell.getZ(), new AABB(this.bell).inflate(48.0));
          if (v != null) {
-            Speech.force(v, Net.SHOUT, Component.literal(v.getRandom().nextBoolean() ? "Bandits! Bandits from the " + from + "!" : "To arms! The bandits are coming!"),
-               80, 0);
+            Speech.force(v, Net.SHOUT, Component.literal(t.line("cry", "from", this.from)), 80, 0);
          }
 
-         mind.happened(Drives.RAID, r, this.bell, said);
+         mind.happened(Drives.RAID, r, this.bell, said, t.flag("chief") ? t.name() : "");
          return true;
       }
 
@@ -281,17 +301,20 @@ public final class WorldEvents {
 
       @Override
       public void stop(WorldMind mind, Drive drive) {
+         ServerLevel level = mind.level();
+         List<Mob> left = this.band(level);
+         if (this.told != null && !this.raiders.isEmpty()) {
+            tell(level, this.bell, 192.0, loud(this.told.line(left.isEmpty() ? "won" : "fled", "from", this.from), left.isEmpty() ? ChatFormatting.GOLD
+               : ChatFormatting.GRAY));
+         }
+
          // (those left fall back to their camp)
-         for (Mob m : this.band(mind.level())) {
+         for (Mob m : left) {
             m.getNavigation().moveTo(this.camp.getX() + 0.5, this.camp.getY(), this.camp.getZ() + 0.5, 1.0);
          }
 
          this.raiders.clear();
-      }
-
-      /** Tests: its bandits. */
-      List<UUID> raiders() {
-         return this.raiders;
+         this.told = null;
       }
    }
 
@@ -327,6 +350,8 @@ public final class WorldEvents {
       private final List<UUID> herd = new ArrayList<>();
       private Vec3 dest = Vec3.ZERO;
       private long began;
+      private @Nullable Telling told;
+      private @Nullable UUID watcher;
 
       @Override
       public boolean start(WorldMind mind, Drive drive) {
@@ -353,21 +378,35 @@ public final class WorldEvents {
             return false;
          }
 
-         // (bound past them, to the far side: by them some sixteen blocks off, not through them)
+         Telling t = WorldMinds.telling(mind, drive, from);
+         this.told = t;
+         // (bound past them, to the far side: by them some way off, as it is told, not through them)
          Vec3 across = new Vec3(-Math.cos(a), 0.0, -Math.sin(a));
-         Vec3 side = new Vec3(-across.z, 0.0, across.x).scale(rand.nextBoolean() ? 16.0 : -16.0);
+         Vec3 side = new Vec3(-across.z, 0.0, across.x).scale(rand.nextBoolean() ? t.num("side") : -t.num("side"));
          this.dest = p.position().add(side).add(across.scale(56.0));
-         Herd kind = herdFor(level, from);
-         int n = kind.least() + rand.nextInt(kind.most() - kind.least() + 1);
+         // (what it is told passes, if it is an animal; else what the land has)
+         net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(t.kind());
+         EntityType<?> type = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+         if (type == null || !(type.create(level, EntitySpawnReason.EVENT) instanceof Mob)) {
+            Herd h = herdFor(level, from);
+            type = h.type();
+            t.kind = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+         }
+
+         int n = Math.max(1, t.whole("size"));
          this.herd.clear();
          for (int i = 0; i < n; i++) {
-            Mob m = kind.type().create(level, EntitySpawnReason.EVENT);
-            if (m == null) {
+            if (!(type.create(level, EntitySpawnReason.EVENT) instanceof Mob m)) {
                continue;
             }
 
             m.snapTo(from.getX() + 0.5 + rand.nextGaussian() * 2.0, from.getY() + 1, from.getZ() + 0.5 + rand.nextGaussian() * 2.0, rand.nextFloat() * 360.0F, 0.0F);
             m.finalizeSpawn(level, level.getCurrentDifficultyAt(from), EntitySpawnReason.EVENT, null);
+            // (young among them, as it is told: never the first two, who lead)
+            if (m instanceof net.minecraft.world.entity.AgeableMob young) {
+               young.setAge(i >= 2 && rand.nextDouble() < t.num("young") ? -24000 : 0);
+            }
+
             m.addTag(MIGRANT);
             level.addFreshEntity(m);
             this.herd.add(m.getUUID());
@@ -382,9 +421,10 @@ public final class WorldEvents {
          }
 
          this.began = mind.now();
-         String said = kind.said() + " is passing, to the " + compass(p.blockPosition(), from) + ".";
+         this.watcher = p.getUUID();
+         String said = t.line("begin", "dir", compass(p.blockPosition(), from));
          tell(level, p.blockPosition(), 96.0, quiet(said));
-         mind.happened(Drives.MIGRATION, r, from, kind.said() + " passed by.");
+         mind.happened(Drives.MIGRATION, r, from, Storyteller.capital(Storyteller.herdOf(t.kind())) + " passed by.", t.name());
          return true;
       }
 
@@ -437,6 +477,12 @@ public final class WorldEvents {
       @Override
       public void stop(WorldMind mind, Drive drive) {
          ServerLevel level = mind.level();
+         ServerPlayer w = this.watcher == null ? null : level.getServer().getPlayerList().getPlayer(this.watcher);
+         if (this.told != null && w != null && Config.get.world.announce && !this.members(level).isEmpty()) {
+            w.sendSystemMessage(quiet(this.told.line("gone")));
+         }
+
+         this.told = null;
          for (Mob m : this.members(level)) {
             FaunaMind fm = FaunaMind.of(m);
             if (fm != null) {
@@ -486,11 +532,16 @@ public final class WorldEvents {
 
    static final class Star implements Behavior {
       static final int FALL = 60;
+      /** Its trail, as it is told (white, sparkling, blue soul-fire, flame). */
+      static final ParticleOptions[] TRAILS = {ParticleTypes.END_ROD, ParticleTypes.FIREWORK, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME};
       private BlockPos site = BlockPos.ZERO;
       private Vec3 from = Vec3.ZERO;
       private long began;
       private boolean landed;
       private @Nullable Representation about;
+      private @Nullable Telling told;
+      /** Its crater's reach (blocks out from its heart): 2 for a small star, 4 for a great one. */
+      private int radius = 3;
 
       @Override
       public boolean start(WorldMind mind, Drive drive) {
@@ -501,13 +552,15 @@ public final class WorldEvents {
             return false;
          }
 
+         Telling t = WorldMinds.telling(mind, drive, p.blockPosition());
+         int radius = 1 + Mth.clamp(t.whole("size"), 1, 3);
          RandomSource rand = level.getRandom();
          BlockPos found = null;
          for (int i = 0; i < 16 && found == null; i++) {
             double a = rand.nextDouble() * Math.PI * 2.0;
             double d = 36.0 + rand.nextDouble() * 36.0;
             BlockPos g = ground(level, Mth.floor(p.getX() + Math.cos(a) * d), Mth.floor(p.getZ() + Math.sin(a) * d));
-            if (g != null && (!Realm.on() || Realm.at(level, g) == null) && untouched(level, g, 4)) {
+            if (g != null && (!Realm.on() || Realm.at(level, g) == null) && untouched(level, g, radius + 1)) {
                found = g;
             }
          }
@@ -517,12 +570,14 @@ public final class WorldEvents {
          }
 
          this.site = found;
+         this.radius = radius;
          double a = rand.nextDouble() * Math.PI * 2.0;
          this.from = Vec3.atCenterOf(found).add(Math.cos(a) * 90.0, 110.0, Math.sin(a) * 90.0);
          this.began = mind.now();
          this.landed = false;
          this.about = r;
-         tell(level, found, 256.0, quiet("A light streaks across the night sky..."));
+         this.told = t;
+         tell(level, found, 256.0, quiet(t.line("begin")));
          return true;
       }
 
@@ -532,7 +587,8 @@ public final class WorldEvents {
          long t = mind.now() - this.began;
          if (t <= FALL) {
             Vec3 at = this.from.lerp(Vec3.atCenterOf(this.site), t / (double)FALL);
-            show(level, ParticleTypes.END_ROD, at, 8, 0.4, 0.0);
+            ParticleOptions trail = TRAILS[Mth.clamp(this.told == null ? 0 : this.told.whole("trail"), 0, TRAILS.length - 1)];
+            show(level, trail, at, 6 + 2 * this.radius, 0.1 * this.radius + 0.1, 0.0);
             show(level, ParticleTypes.FIREWORK, at, 3, 0.2, 0.02);
          }
 
@@ -541,7 +597,7 @@ public final class WorldEvents {
          }
 
          if (this.landed && t % 10L == 0L) {
-            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.site.getX() + 0.5, this.site.getY() + 0.5, this.site.getZ() + 0.5, 2, 0.4, 0.2, 0.4, 0.01);
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.site.getX() + 0.5, this.site.getY() + 0.5, this.site.getZ() + 0.5, this.radius, 0.4, 0.2, 0.4, 0.01);
          }
       }
 
@@ -556,17 +612,20 @@ public final class WorldEvents {
          this.landed = true;
          ServerLevel level = mind.level();
          RandomSource rand = level.getRandom();
-         BlockPos heart = this.site;
-         if (Config.get.world.craters && untouched(level, this.site, 3)) {
-            // a bowl three across each way, lined with blackstone, magma and a little obsidian
-            for (int dx = -3; dx <= 3; dx++) {
-               for (int dz = -3; dz <= 3; dz++) {
+         Telling t = this.told == null ? Storyteller.draw(mind, Drives.STAR, this.about, this.site) : this.told;
+         int r = this.radius;
+         int bowl = r * r + 1;
+         BlockPos heart;
+         if (Config.get.world.craters && untouched(level, this.site, r)) {
+            // a bowl as wide as the star was great, lined with blackstone, magma and a little obsidian
+            for (int dx = -r; dx <= r; dx++) {
+               for (int dz = -r; dz <= r; dz++) {
                   int d2 = dx * dx + dz * dz;
-                  if (d2 > 10) {
+                  if (d2 > bowl) {
                      continue;
                   }
 
-                  int depth = (int)Math.floor(Math.sqrt(10 - d2) * 0.7);
+                  int depth = (int)Math.floor(Math.sqrt(bowl - d2) * 0.7);
                   BlockPos col = this.site.offset(dx, 0, dz);
                   for (int y = -depth + 1; y <= 3; y++) {
                      level.setBlock(col.above(y), Blocks.AIR.defaultBlockState(), 3);
@@ -579,28 +638,33 @@ public final class WorldEvents {
                }
             }
 
-            heart = this.site.below((int)Math.floor(Math.sqrt(10) * 0.7));
+            heart = this.site.below((int)Math.floor(Math.sqrt(bowl) * 0.7));
             level.setBlock(heart.below(), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
          } else {
             heart = this.site.above();
          }
 
-         // star-iron at its heart; now and then a richer find beside it
+         // star-iron at its heart (more of it in a rich one); and, the richer it is, the likelier a finer find beside it
+         double richness = t.num("richness");
          level.setBlock(heart, Blocks.RAW_IRON_BLOCK.defaultBlockState(), 3);
-         float luck = rand.nextFloat() * (1.5F - 0.5F * mind.trait(Trait.WHIMSY));
+         if (richness > 0.66 && r >= 3) {
+            level.setBlock(heart.above(), Blocks.RAW_IRON_BLOCK.defaultBlockState(), 3);
+         }
+
+         double luck = rand.nextDouble() * (1.4 - 0.8 * richness);
          BlockPos beside = heart.relative(net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(rand));
-         if (luck < 0.08F) {
+         if (luck < 0.08) {
             level.setBlock(beside, Blocks.ANCIENT_DEBRIS.defaultBlockState(), 3);
-         } else if (luck < 0.35F) {
+         } else if (luck < 0.35) {
             level.setBlock(beside, Blocks.RAW_GOLD_BLOCK.defaultBlockState(), 3);
-         } else if (luck < 0.55F && level.getBlockState(beside.above()).isAir()) {
+         } else if (luck < 0.55 && level.getBlockState(beside.above()).isAir()) {
             level.setBlock(beside.above(), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 3);
          }
 
          Vec3 c = Vec3.atCenterOf(this.site);
          show(level, ParticleTypes.EXPLOSION_EMITTER, c, 1, 0.0, 0.0);
-         show(level, ParticleTypes.LAVA, c, 20, 1.0, 0.0);
-         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 6.0F, 0.6F);
+         show(level, ParticleTypes.LAVA, c, 6 * r, 0.3 * r, 0.0);
+         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 2.0F + 2.0F * r, 0.9F - 0.1F * r);
          for (ServerPlayer p : level.players()) {
             if (p.blockPosition().closerThan(this.site, 256.0)) {
                if (!p.blockPosition().closerThan(this.site, 96.0)) {
@@ -608,12 +672,12 @@ public final class WorldEvents {
                }
 
                if (Config.get.world.announce) {
-                  p.sendSystemMessage(loud("...and falls to earth, to the " + compass(p.blockPosition(), this.site) + "!", ChatFormatting.AQUA));
+                  p.sendSystemMessage(loud(t.line("landed", "dir", compass(p.blockPosition(), this.site)), ChatFormatting.AQUA));
                }
             }
          }
 
-         mind.happened(Drives.STAR, this.about, this.site, "A falling star came down.");
+         mind.happened(Drives.STAR, this.about, this.site, "A falling star came down.", t.name());
       }
 
       @Override
@@ -626,20 +690,19 @@ public final class WorldEvents {
          if (!this.landed) {
             this.land(mind);
          }
-      }
 
-      /** Tests: where it lands. */
-      BlockPos site() {
-         return this.site;
+         this.told = null;
       }
    }
 
    // ---- harvest
 
    static final class Harvest implements Behavior {
-      static final int REACH = 48;
       private final List<BlockPos> crops = new ArrayList<>();
       private long began;
+      private BlockPos bell = BlockPos.ZERO;
+      private int strength = 1;
+      private @Nullable Telling told;
 
       @Override
       public boolean start(WorldMind mind, Drive drive) {
@@ -650,9 +713,11 @@ public final class WorldEvents {
             return false;
          }
 
+         Telling t = WorldMinds.telling(mind, drive, bell);
+         int reach = t.whole("reach");
          this.crops.clear();
-         for (int x = bell.getX() - REACH; x <= bell.getX() + REACH; x++) {
-            for (int z = bell.getZ() - REACH; z <= bell.getZ() + REACH; z++) {
+         for (int x = bell.getX() - reach; x <= bell.getX() + reach; x++) {
+            for (int z = bell.getZ() - reach; z <= bell.getZ() + reach; z++) {
                if (!level.hasChunk(x >> 4, z >> 4)) {
                   continue;
                }
@@ -671,17 +736,18 @@ public final class WorldEvents {
          }
 
          this.began = mind.now();
-         String name = r.settlementName().isEmpty() ? "the village" : r.settlementName();
-         String said = "The land is kind to " + name + ": its crops are coming up fast.";
+         this.bell = bell;
+         this.strength = Math.max(1, t.whole("strength"));
+         this.told = t;
+         String said = t.line("begin");
          tell(level, bell, 128.0, loud(said, ChatFormatting.GREEN));
          Villager v = level.getNearestEntity(Villager.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(), null, bell.getX(),
             bell.getY(), bell.getZ(), new AABB(bell).inflate(48.0));
          if (v != null) {
-            Speech.force(v, Net.SHOUT, Component.literal(v.getRandom().nextBoolean() ? "Look at the fields! What a harvest!" : "The crops! They're coming up before our eyes!"),
-               80, 0);
+            Speech.force(v, Net.SHOUT, Component.literal(t.line("cry")), 80, 0);
          }
 
-         mind.happened(Drives.HARVEST, r, bell, said);
+         mind.happened(Drives.HARVEST, r, bell, said, t.name());
          return true;
       }
 
@@ -701,7 +767,8 @@ public final class WorldEvents {
                continue;
             }
 
-            BlockState grown = c.getStateForAge(c.getAge(s) + 1);
+            // (as strongly as it is told: a stage at a time, or more)
+            BlockState grown = c.getStateForAge(Math.min(c.getMaxAge(), c.getAge(s) + this.strength));
             level.setBlock(at, grown, 2);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.0);
             if (c.isMaxAge(grown)) {
@@ -713,6 +780,15 @@ public final class WorldEvents {
       @Override
       public boolean over(WorldMind mind, Drive drive) {
          return this.crops.isEmpty() || mind.now() - this.began > 1200L;
+      }
+
+      @Override
+      public void stop(WorldMind mind, Drive drive) {
+         if (this.told != null && this.crops.isEmpty()) {
+            tell(mind.level(), this.bell, 128.0, loud(this.told.line("end"), ChatFormatting.GREEN));
+         }
+
+         this.told = null;
       }
    }
 
@@ -739,7 +815,12 @@ public final class WorldEvents {
 
          Realm.Settlement a = Realm.byId(level, road.route().from());
          Realm.Settlement b = Realm.byId(level, road.route().to());
-         mind.happened(Drives.CARAVAN, r, road.at(), "A caravan set out on the road" + (a == null || b == null ? "." : " between " + a.name() + " and " + b.name() + "."));
+         Telling t = WorldMinds.telling(mind, drive, road.at());
+         // (bound the way it walks: its name says so)
+         String to = m.getCustomName() == null ? "" : m.getCustomName().getString().replaceFirst("^Caravan for ", "");
+         String said = t.line("begin", "to", to.isEmpty() ? (b == null ? "the next town" : b.name()) : to);
+         tell(level, road.at(), 96.0, quiet(said));
+         mind.happened(Drives.CARAVAN, r, road.at(), said + (a == null || b == null ? "" : " (between " + a.name() + " and " + b.name() + ")"));
          return true;
       }
 

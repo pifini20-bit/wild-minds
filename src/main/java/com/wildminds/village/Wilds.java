@@ -482,6 +482,40 @@ public final class Wilds {
       return out;
    }
 
+   /**
+    * {@code n} more bandits come to {@code camp} (a raid that wants more than sat about its fire), about its fire, and are
+    * its own: the camp is cleared only once they too are dead. Those that came.
+    */
+   public static List<Mob> reinforce(ServerLevel level, @Nullable Feature camp, int n) {
+      List<Feature> all = new ArrayList<>(features(level));
+      int i = camp == null ? -1 : all.indexOf(camp);
+      if (i < 0 || n <= 0 || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
+         return List.of();
+      }
+
+      Feature f = all.get(i);
+      List<Mob> came = new ArrayList<>();
+      for (int k = 0; k < n; k++) {
+         Mob m = (k % 3 == 2 ? EntityTypes.VINDICATOR : EntityTypes.PILLAGER).create(level, EntitySpawnReason.EVENT);
+         if (m == null) {
+            continue;
+         }
+
+         double a = Math.PI * 2.0 * (k + 0.5) / n;
+         m.snapTo(f.centre().getX() + 0.5 + Math.cos(a) * 4.0, f.centre().getY(), f.centre().getZ() + 0.5 + Math.sin(a) * 4.0, 0.0F, 0.0F);
+         m.finalizeSpawn(level, level.getCurrentDifficultyAt(m.blockPosition()), EntitySpawnReason.EVENT, null);
+         m.setPersistenceRequired();
+         level.addFreshEntity(m);
+         came.add(m);
+      }
+
+      List<UUID> guards = new ArrayList<>(f.guards());
+      came.forEach(m -> guards.add(m.getUUID()));
+      all.set(i, f.with(f.cleared(), guards));
+      save(level, all);
+      return came;
+   }
+
    /** Tests: every landmark, camp and ruin of the world forgotten (not unbuilt). */
    public static void forgetAll(ServerLevel level) {
       save(level, List.of());

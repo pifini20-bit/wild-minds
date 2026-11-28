@@ -56,6 +56,12 @@ public final class Config {
       public boolean caravans = true;
       /** Players near are told of what happens (a storm breaking, bandits on the march, a star falling). */
       public boolean announce = true;
+      /**
+       * The local language model (the ai settings: Ollama by default) tells the world's events: it gives each its shape
+       * (within the bounds the world's own drawing keeps to), a name and its words. Asked ahead, as an event builds. Without
+       * the model, or with this off, the world draws and tells them itself.
+       */
+      public boolean ai = true;
       /** The world's temper, set instead of drawn from its seed: each side 0 to 1, or -1 for drawn. */
       public WorldTemper temper = new WorldTemper();
    }

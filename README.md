@@ -12,6 +12,34 @@ The animal behaviour runs on the **Live Engine**, the creature engine of your Dr
 
 The **World Engine** (2.8, `com.wildminds.worldengine`) is a modified copy of the Live Engine that gives the world itself a mind, in charge of the events that happen in it (see below).
 
+## Procedural events, told by a local AI (2.9)
+
+The World Engine's events are now drawn fresh each time, so no two are quite alike, and a local language model can tell them.
+
+**Drawn, not fixed.** Before an event happens, the world draws how it will go. It uses the world's seed, the time and whom and where it's about, and leans on its temper. Each event has its own shape, always within the same bounds:
+
+- **Storms** last two to ten minutes, thunder or not, and open with up to four distant strokes of lightning. A wrathful world's last longer and thunder more.
+- **Raids** send two to six bandits. If more march than sat by the fire, more come to the camp to join them, and the camp is cleared only when they're dead too. In a wrathful world a named chief often leads them, with a nametag ("Wulfric the Red").
+- **Migrations** bring three to eight animals of what the land has: horses, donkeys or wild sheep on the plains, llamas in the hills, a wolf pack or rabbits in the forest, and so on. Some are young, and the herd passes nearer or further off.
+- **Falling stars** come in three sizes (craters two to four blocks out), with a trail of white, sparkle, blue soul-fire or flame. The bigger and richer ones hold more star-iron and more often a rarer find. A whimsical world's are bigger and richer.
+- **Harvests** grow the crops one to three stages at a time, out to 24 to 56 blocks from the bell. A merciful world's are stronger.
+- **Caravans** carry their kingdom's goods: grain and wool in Aldermere, timber and furs in Thornwald, spices and glass in Sunreach, and so on.
+
+Each event also gets a name of its own (the Grey Downpour, the Ember of Haybury, the Duskmane herd, the Golden Rising) and its own words for each moment, from a grammar: "Bandits, Grimald Ironjaw at their head, come down on Oakhollow from the north!" Villagers asked for news use the name: "Did you see the falling star? The Pale Star, they're calling it."
+
+**Told by your local model.** If the language model villagers use for chat is running (the `ai` settings: Ollama by default, which Wild Minds downloads its model for, or any OpenAI-style server), the world asks it to tell each event: its name, its words, and its shape. It asks *ahead*: once an event starts building, the world foresees it, draws it and sends the model the facts (what it is, where, the time and weather, the world's temper, what's happened lately), its draft and its bounds. By the time the event begins, the model's telling is usually ready, and the event goes as the model told it. Everything the model answers is checked:
+
+- A name or line that's too long, or drops a placeholder like the direction a star fell, is left as the world drew it.
+- Words copied from the prompt are taken out, and a direction the model wrote itself goes back to the game's.
+- A chief it renames is called by the new name in every line.
+- A herd the land doesn't have is refused, along with what was said about it.
+- What kind of event it is (a thunderstorm or rain, a chief or none) stays the world's choice.
+- Every number is kept within its bounds, so the model can make a storm long or a star great, but never past what the world allows.
+
+If an event starts before the model has answered, it can still supply the words for what's left to come. The model is asked one telling at a time, and given up to three minutes, since nobody is waiting on it. Tried with the default `llama3.2` on a four-core processor with no graphics card, each telling took 3 to 11 seconds, and all twelve tried were used. Nothing leaves your machine.
+
+Without a model, or with `world.ai` off, the world draws and tells its events itself, as above. Villagers talking through the model also know what the world has done nearby lately ("Lately, near here: a falling star (the Pale Star) came down, about 60 blocks to the north-east"), so they can talk about it. `/wildminds world` shows what the world foresees and whether the model has told it.
+
 ## The World Engine: a world with a mind of its own (2.8)
 
 The world now thinks the way the animals do. It has a temper, it knows the players in it, its needs build up, and its drives bid against each other. Its drives are events, and the strongest one happens.
@@ -662,6 +690,7 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `world.harvests` | `true` | Those having a hard time are sent a boon: their settlement's crops come up |
 | `world.caravans` | `true` | The world sets the caravans out (`false`: they set out by the clock) |
 | `world.announce` | `true` | Players near are told of what happens |
+| `world.ai` | `true` | The local language model (the `ai` settings) names, words and shapes the world's events, within their bounds; off (or no model): the world tells them itself |
 | `world.temper.wrath` (and `mercy`, `restlessness`, `whimsy`, `order`, `caprice`) | `-1` | The world's temper: `-1` drawn from its seed, or set from 0 to 1 |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
@@ -691,14 +720,15 @@ All of these need operator rights except `/wildminds village`, `/wildminds kingd
 - `/wildminds map` (anyone): the realm's map, a thousand blocks about you (as the Realm Map item shows it).
 - `/wildminds kingdoms` (anyone): every kingdom, its settlements and capital, its Sovereign, Hand, Commander and knights.
 - `/wildminds mind`: show the mind of the nearest creature that has one: its personality, what it is doing, how strongly it wants each thing, its needs, how afraid it is and how much of that fear came from its herd, and how it feels about each creature it knows.
-- `/wildminds world`: show the world's mind: its temper, what it is doing and about whom, how strongly it wants each event (and which are resting), its pressures, the players it knows and how each has fared, and what has happened lately and where.
+- `/wildminds world`: show the world's mind: its temper, what it is doing and about whom, how strongly it wants each event (and which are resting), its pressures, the players it knows and how each has fared, what has happened lately and where, and what it foresees (drawn ahead, and whether the model has told it).
 - `/wildminds world start <event>`: start an event now, about you (`storm`, `raid`, `migration`, `star`, `harvest` or `caravan`), if it can happen where you are.
 
 Villager changes apply right away to the villagers nearby. The animal list applies to animals as they load.
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build`. That also runs the 98 server game tests, which cover:
+The project builds on its own with `./gradlew build`. That also runs the 100 server game tests, which cover:
+- procedural events (2.9): every event drawn forty ways stays within its bounds, has a line for each of its moments with nothing left unfilled, is told more ways than one and given names of its own, and is drawn the same again for the same world, time and place; a wrathful world's storms last longer and thunder more, and more bandits march; and against a stand-in Ollama server, with no model the world tells a harvest itself, unasked, and with one it asks the model ahead (for JSON, with the facts and its draft), uses its name and words, keeps its shape within bounds (a strength of 7 kept to 3), and the harvest begun goes as the model told it; a line that drops its placeholder, a name of numbers and a number out of bounds are left as drawn; and the mistakes a real `llama3.2` made are put right (the prompt's words copied in, a direction written outright, a chief renamed with the old name left in a line) or left out (a thunderstorm made rain, a llama on the plains);
 - the World Engine (2.8): the world's temper is its seed's, and a side may be set; a pressure built high wins the world, its event spends it and runs its course without being begun again, then it ends, rests, and the world is quiet; no raid comes to newcomers still in their grace, nor to someone having a hard time, but to someone faring well and long in the world; a falling star lands 30 to 80 blocks off in the wild, leaving one block of star-iron in a crater lined with blackstone and magma, and villagers near tell of it; a herd of wild horses comes into sight on the plains, each with a Live Engine mind bound past the player, heads that way, and when it's over those out of sight have passed on and one in sight stays, no longer bound; a settlement's wheat comes up to full; a town's camp sends its four bandits marching on it, and once they're dead the camp is cleared and the town tells of it; the world sets a caravan out on a hamlet's road; and what the world remembers comes back from its save as it was. They run in an environment of their own (`wildminds-test:world`), apart from the realm's tests, whose camps and roads they would share;
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;

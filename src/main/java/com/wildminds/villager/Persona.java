@@ -41,6 +41,9 @@ public final class Persona {
          s.append(com.wildminds.village.Realm.persona(level, v));
       }
 
+      // what the world has done about here lately (the World Engine): it may tell of it
+      s.append(com.wildminds.world.WorldMinds.persona(level, v.blockPosition()));
+
       if (com.wildminds.job.Practice.on()) {
          String practice = com.wildminds.job.Practice.persona(v);
          if (!practice.isEmpty()) {

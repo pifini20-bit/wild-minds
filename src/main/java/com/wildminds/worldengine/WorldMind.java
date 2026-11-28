@@ -52,8 +52,8 @@ public final class WorldMind {
    /** Whether a road lies near anyone (trade builds). */
    public boolean roadNear;
 
-   /** Something that happened: what, about whom (their name; "" for no one), where, when. */
-   public record Happening(String what, String who, BlockPos at, long when, String said) {
+   /** Something that happened: what, about whom (their name; "" for no one), where, when, how it was told, and its name ("" if none). */
+   public record Happening(String what, String who, BlockPos at, long when, String said, String name) {
    }
 
    /**
@@ -198,8 +198,13 @@ public final class WorldMind {
 
    /** Something happened (an event says so as it happens): remembered, and those near it marked as having had it. */
    public void happened(String what, @Nullable Representation about, BlockPos at, String said) {
+      this.happened(what, about, at, said, "");
+   }
+
+   /** The same, with the name it was given ("the Ember of Haybury"). */
+   public void happened(String what, @Nullable Representation about, BlockPos at, String said, String name) {
       long now = this.now();
-      Happening h = new Happening(what, about == null ? "" : about.name, at.immutable(), now, said);
+      Happening h = new Happening(what, about == null ? "" : about.name, at.immutable(), now, said, name);
       this.history.addFirst(h);
       while (this.history.size() > HISTORY) {
          this.history.removeLast();
@@ -320,7 +325,8 @@ public final class WorldMind {
       }
 
       for (Happening h : this.history) {
-         out.add(String.format(Locale.ROOT, "  %s ago: %s%s at %d %d %d", ago(now - h.when()), h.what(), h.who().isEmpty() ? "" : " (" + h.who() + ")",
+         out.add(String.format(Locale.ROOT, "  %s ago: %s%s%s at %d %d %d", ago(now - h.when()), h.what(), h.name().isEmpty() ? "" : " \"" + h.name() + "\"",
+            h.who().isEmpty() ? "" : " (" + h.who() + ")",
             h.at().getX(), h.at().getY(), h.at().getZ()));
       }
 
@@ -330,6 +336,23 @@ public final class WorldMind {
    static String ago(long ticks) {
       long s = Math.max(0L, ticks / 20L);
       return s < 120L ? s + "s" : s < 7200L ? s / 60L + "m" : s / 3600L + "h";
+   }
+
+   /** The event most wanted now, of those not resting, if its bid is at least {@code least} (what the world foresees). */
+   public @Nullable Drive leading(float least) {
+      long now = this.now();
+      Drive best = null;
+      float most = least;
+      List<Drive> drives = this.arbiter.drives();
+      for (int i = 0; i < drives.size(); i++) {
+         Drive d = drives.get(i);
+         if (!d.yields() && d != this.running && !this.arbiter.resting(i, now) && this.arbiter.scoreOf(i) >= most) {
+            most = this.arbiter.scoreOf(i);
+            best = d;
+         }
+      }
+
+      return best;
    }
 
    /** The bid of {@code drive} now (smoothed), for tests. */

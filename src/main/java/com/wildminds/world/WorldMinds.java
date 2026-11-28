@@ -10,6 +10,7 @@ import com.wildminds.WildMinds;
 import com.wildminds.village.Realm;
 import com.wildminds.village.Routes;
 import com.wildminds.village.Wilds;
+import com.wildminds.worldengine.Drive;
 import com.wildminds.worldengine.Drives;
 import com.wildminds.worldengine.Representation;
 import com.wildminds.worldengine.Reservoirs;
@@ -54,13 +55,14 @@ public final class WorldMinds {
    }
 
    /** Something that happened. */
-   public record Past(String what, String who, BlockPos at, long when, String said) {
+   public record Past(String what, String who, BlockPos at, long when, String said, String name) {
       static final Codec<Past> CODEC = RecordCodecBuilder.create(i -> i.group(
          Codec.STRING.fieldOf("what").forGetter(Past::what),
          Codec.STRING.optionalFieldOf("who", "").forGetter(Past::who),
          BlockPos.CODEC.fieldOf("at").forGetter(Past::at),
          Codec.LONG.fieldOf("when").forGetter(Past::when),
-         Codec.STRING.optionalFieldOf("said", "").forGetter(Past::said)
+         Codec.STRING.optionalFieldOf("said", "").forGetter(Past::said),
+         Codec.STRING.optionalFieldOf("name", "").forGetter(Past::name)
       ).apply(i, Past::new));
    }
 
@@ -80,6 +82,13 @@ public final class WorldMinds {
    private static final Map<WorldMind, float[]> TEMPERS = new java.util.WeakHashMap<>();
    /** Tests only: when set, no event begins of its own accord (the tests begin those they want). */
    public static boolean QUIET = false;
+   /** What each mind foresees it will do (its tellings, drawn ahead, by event), and the telling of each event as it was last told. */
+   private static final Map<WorldMind, Map<String, Telling>> FORESEEN = new java.util.WeakHashMap<>();
+   private static final Map<WorldMind, Map<String, Telling>> TOLD = new java.util.WeakHashMap<>();
+   /** How long a telling drawn ahead keeps (ticks): ten minutes. */
+   static final long KEEPS = 12000L;
+   /** How strongly an event must be wanted for the world to foresee it (the quiet holds against a bid of 0.104). */
+   static final float FORESEE = 0.05F;
 
    private WorldMinds() {
    }
@@ -180,9 +189,71 @@ public final class WorldMinds {
       }
 
       mind.tick();
+      if (mind.age() % WorldMind.THINK_EVERY == 2L) {
+         foresee(mind);
+      }
+
       if (mind.age() % 200L == 7L) {
          keep(mind);
       }
+   }
+
+   // ---- its tellings
+
+   /**
+    * How {@code drive}'s event goes, now it begins, about its subject at {@code at}: as the world foresaw it (the same
+    * event about the same one, lately drawn), or drawn now, the model asked for it as it goes.
+    */
+   public static Telling telling(WorldMind mind, Drive drive, BlockPos at) {
+      Representation r = drive.subject();
+      UUID about = r == null ? null : r.id();
+      Map<String, Telling> f = FORESEEN.get(mind);
+      Telling t = f == null ? null : f.remove(drive.id());
+      if (t == null || !java.util.Objects.equals(t.about, about) || mind.now() - t.drawn > KEEPS) {
+         t = Storyteller.draw(mind, drive.id(), r, at);
+         Bard.imagine(mind, t);
+      }
+
+      t.begun = true;
+      TOLD.computeIfAbsent(mind, k -> new java.util.HashMap<>()).put(drive.id(), t);
+      return t;
+   }
+
+   /** The world foresees what it is about to do: the event most wanted is drawn ahead, and the model asked to tell it. */
+   static void foresee(WorldMind mind) {
+      Drive d = mind.leading(FORESEE);
+      if (d == null || d.needsASubject() && d.subject() == null) {
+         return;
+      }
+
+      Representation r = d.subject();
+      Telling t = FORESEEN.getOrDefault(mind, Map.of()).get(d.id());
+      if (t != null && java.util.Objects.equals(t.about, r == null ? null : r.id()) && mind.now() - t.drawn <= KEEPS) {
+         // (foreseen already: the model asked, if it was busy before)
+         Bard.imagine(mind, t);
+         return;
+      }
+
+      BlockPos at = r != null ? r.pos() : mind.knowledge().present().stream().findFirst().map(Representation::pos).orElse(mind.level().getRespawnData().pos());
+      foresee(mind, d.id(), r, at);
+   }
+
+   /** {@code event} about {@code r} at {@code at} foreseen now (drawn, and the model asked to tell it); the telling. */
+   public static Telling foresee(WorldMind mind, String event, @Nullable Representation r, BlockPos at) {
+      Telling t = Storyteller.draw(mind, event, r, at);
+      FORESEEN.computeIfAbsent(mind, k -> new java.util.HashMap<>()).put(event, t);
+      Bard.imagine(mind, t);
+      return t;
+   }
+
+   /** What {@code mind} foresees of {@code event}, if anything (tests). */
+   public static @Nullable Telling foreseen(WorldMind mind, String event) {
+      return FORESEEN.getOrDefault(mind, Map.of()).get(event);
+   }
+
+   /** How {@code event} went the last time {@code mind} brought it about (tests, and what villagers are told). */
+   public static @Nullable Telling told(WorldMind mind, String event) {
+      return TOLD.getOrDefault(mind, Map.of()).get(event);
    }
 
    /** What it sees of {@code p}: where they are, and the places near them. */
@@ -254,7 +325,7 @@ public final class WorldMinds {
       }
 
       for (Past h : saved.history()) {
-         mind.remember(new WorldMind.Happening(h.what(), h.who(), h.at(), h.when(), h.said()));
+         mind.remember(new WorldMind.Happening(h.what(), h.who(), h.at(), h.when(), h.said(), h.name()));
       }
    }
 
@@ -272,7 +343,7 @@ public final class WorldMinds {
 
       List<Past> history = new ArrayList<>();
       for (WorldMind.Happening h : mind.history()) {
-         history.add(new Past(h.what(), h.who(), h.at(), h.when(), h.said()));
+         history.add(new Past(h.what(), h.who(), h.at(), h.when(), h.said(), h.name()));
       }
 
       mind.level().setAttached(MIND, new Saved(pressures, known, history));
@@ -317,32 +388,33 @@ public final class WorldMinds {
 
          String where = "about " + Math.max(10L, Math.round(Math.sqrt(at.distSqr(h.at())) / 10.0) * 10L) + " blocks to the "
             + WorldEvents.compass(at, h.at());
-         switch (h.what()) {
-            case Drives.STAR -> {
-               return "Did you see the falling star? It came down " + where + ". They say there's star-iron where they land.";
-            }
-            case Drives.RAID -> {
-               Realm.Settlement s = Realm.at(level, h.at());
-               return "Bandits came at us from their camp! " + (s == null || Wilds.camp(level, s) == null ? "Someone saw them off, thank goodness."
-                  : "They'll be back, mark my words.");
-            }
-            case Drives.MIGRATION -> {
-               return h.said().replace(" passed by.", "") + " went by, " + where + ". A fine sight!";
-            }
-            case Drives.HARVEST -> {
-               return "Have you seen the fields? The crops came up overnight, near enough. Somebody up there likes us.";
-            }
-            case Drives.STORM -> {
-               if (now - h.when() < 12000L) {
-                  return "That storm! I've never heard thunder like it.";
-               }
-            }
-            default -> {
-            }
+         Realm.Settlement s = Drives.RAID.equals(h.what()) ? Realm.at(level, h.at()) : null;
+         String said = Storyteller.news(h, where, now - h.when(), s == null || Wilds.camp(level, s) == null);
+         if (said != null) {
+            return said;
          }
       }
 
       return null;
+   }
+
+   /** For a villager's persona (the language model's): what the world has done near {@code at} lately, in a sentence; "" if nothing. */
+   public static String persona(ServerLevel level, BlockPos at) {
+      WorldMind mind = on() ? of(level) : null;
+      if (mind == null) {
+         return "";
+      }
+
+      List<String> said = new ArrayList<>();
+      for (WorldMind.Happening h : mind.history()) {
+         String s = mind.now() - h.when() <= 48000L && h.at().closerThan(at, 320.0) ? Storyteller.summary(h) : null;
+         if (s != null && said.size() < 3) {
+            long blocks = Math.max(10L, Math.round(Math.sqrt(at.distSqr(h.at())) / 10.0) * 10L);
+            said.add(s + (Drives.STORM.equals(h.what()) ? "" : ", about " + blocks + " blocks to the " + WorldEvents.compass(at, h.at())));
+         }
+      }
+
+      return said.isEmpty() ? "" : "Lately, near here: " + String.join("; ", said) + ".\n";
    }
 
    // ---- /wildminds world
@@ -366,6 +438,12 @@ public final class WorldMinds {
 
       source.sendSuccess(() -> Component.translatable("commands.wildminds.world.of"), false);
       for (String line : mind.describe()) {
+         source.sendSuccess(() -> Component.translatable("commands.wildminds.mind.line", line), false);
+      }
+
+      // what it foresees, drawn ahead (and whether the model has told it)
+      for (Telling t : FORESEEN.getOrDefault(mind, Map.of()).values()) {
+         String line = "foresees: " + t + (Bard.on() ? "" : " (no model)");
          source.sendSuccess(() -> Component.translatable("commands.wildminds.mind.line", line), false);
       }
 
