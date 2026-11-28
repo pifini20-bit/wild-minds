@@ -126,6 +126,27 @@ public class TinkersClientTest implements FabricClientGameTest {
             context.runOnClient(mc -> mc.player.closeContainer());
             context.waitTicks(5);
          }
+         // Tinkers' book: Materials and You, opened from the hand
+         server.runOnServer(s -> s.getPlayerList().getPlayers().get(0).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+            new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tconstruct", "materials_and_you")))));
+         context.waitTicks(5);
+         context.runOnClient(mc -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND));
+         context.waitTicks(20);
+         String book = context.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName());
+         if (!book.contains("Book")) throw new AssertionError("the book opens its screen (screen " + book + ")");
+         context.takeScreenshot("wildminds-tinkers-book");
+         // a few pages in (the book screen's own nextPage, by reflection: Mantle's classes are the port's)
+         context.runOnClient(mc -> {
+            try {
+               var next = mc.gui.screen().getClass().getMethod("nextPage");
+               for (int i = 0; i < 3; i++) next.invoke(mc.gui.screen());
+            } catch (ReflectiveOperationException e) {
+               throw new RuntimeException(e);
+            }
+         });
+         context.waitTicks(5);
+         context.takeScreenshot("wildminds-tinkers-book-pages");
+         context.runOnClient(mc -> mc.gui.setScreen(null));
       }
    }
 }
