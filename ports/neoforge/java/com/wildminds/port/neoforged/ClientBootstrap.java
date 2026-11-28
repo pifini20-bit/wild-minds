@@ -135,7 +135,36 @@ public final class ClientBootstrap implements ClientModInitializer {
         return key;
     }
 
+    /** NeoForge's vanilla GUI layer names and Fabric's names for the same HUD elements. */
+    private static final String[][] HUD_LAYERS = {
+            {"CAMERA_OVERLAYS", "MISC_OVERLAYS"}, {"CROSSHAIR", "CROSSHAIR"}, {"HOTBAR", "HOTBAR"}, {"PLAYER_HEALTH", "HEALTH_BAR"},
+            {"ARMOR_LEVEL", "ARMOR_BAR"}, {"FOOD_LEVEL", "FOOD_BAR"}, {"VEHICLE_HEALTH", "MOUNT_HEALTH"}, {"AIR_LEVEL", "AIR_BAR"},
+            {"CONTEXTUAL_INFO_BAR", "INFO_BAR"}, {"EXPERIENCE_LEVEL", "EXPERIENCE_LEVEL"}, {"SELECTED_ITEM_NAME", "HELD_ITEM_TOOLTIP"},
+            {"SPECTATOR_TOOLTIP", "SPECTATOR_TOOLTIP"}, {"EFFECTS", "MOB_EFFECTS"}, {"BOSS_OVERLAY", "BOSS_BAR"}, {"SLEEP_OVERLAY", "SLEEP"},
+            {"DEMO_OVERLAY", "DEMO_TIMER"}, {"SCOREBOARD_SIDEBAR", "SCOREBOARD"}, {"OVERLAY_MESSAGE", "OVERLAY_MESSAGE"},
+            {"TITLE", "TITLE_AND_SUBTITLE"}, {"CHAT", "CHAT"}, {"TAB_LIST", "PLAYER_LIST"}, {"SUBTITLE_OVERLAY", "SUBTITLES"}};
+
+    /** Each vanilla HUD element posts NeoForge's {@code RenderGuiLayerEvent.Pre} (cancelling skips it) and {@code Post}. */
+    private static void bridgeHudLayers() {
+        for (String[] names : HUD_LAYERS) {
+            try {
+                var neoName = (net.minecraft.resources.Identifier) com.wildminds.port.neoforged.neoforge.client.gui.VanillaGuiLayers.class.getField(names[0]).get(null);
+                var fabricName = (net.minecraft.resources.Identifier) net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.class.getField(names[1]).get(null);
+                net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.replaceElement(fabricName, element -> (graphics, delta) -> {
+                    com.wildminds.port.neoforged.neoforge.client.gui.GuiLayer layer = element::extractRenderState;
+                    var bus = NeoForge.EVENT_BUS;
+                    if (bus.post(new com.wildminds.port.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre(graphics, delta, neoName, layer)).isCanceled()) return;
+                    element.extractRenderState(graphics, delta);
+                    bus.post(new com.wildminds.port.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post(graphics, delta, neoName, layer));
+                });
+            } catch (ReflectiveOperationException e) {
+                LOGGER.warn("No HUD element for NeoForge's GUI layer {}", names[0]);
+            }
+        }
+    }
+
     private static void bridgeClientEvents() {
+        bridgeHudLayers();
         var bus = NeoForge.EVENT_BUS;
         ClientTickEvents.START_CLIENT_TICK.register(client -> bus.post(new ClientTickEvent.Pre()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> bus.post(new ClientTickEvent.Post()));
