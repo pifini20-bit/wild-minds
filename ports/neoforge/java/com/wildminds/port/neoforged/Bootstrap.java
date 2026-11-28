@@ -70,6 +70,7 @@ public final class Bootstrap implements ModInitializer {
         // NeoForge's own registries exist before any mod registers into them
         NeoForgeRegistries.INGREDIENT_TYPES.key();
         IngredientTypeSerializers.init();
+        com.wildminds.port.neoforged.neoforge.common.world.NoneModifiers.register();
 
         ModLoader.load(NeoForgeMod.MOD_ID, "NeoForge (port)", "26.1.2", NeoForgeMod.class, "com/wildminds/port/neoforged/neoforge/");
         ModLoader.load("mantle", "Mantle", "1.12.3", slimeknights.mantle.Mantle.class, "slimeknights/mantle/");
