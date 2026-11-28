@@ -179,6 +179,44 @@ public class TinkersTests {
       helper.succeed();
    }
 
+   @GameTest(environment = "wildminds-test:work", maxTicks = 200)
+   public void tinkersGadgetsWork(GameTestHelper helper) {
+      ServerLevel level = helper.getLevel();
+      var player = TestPlayers.inLevel(helper, net.minecraft.world.level.GameType.SURVIVAL, 1.5, 2, 1.5);
+      // a glow ball thrown at the ground leaves a glow (on the stone the player stands on)
+      level.setBlock(helper.absolutePos(new BlockPos(1, 1, 1)), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+      player.setXRot(90);
+      ItemStack glowBall = new ItemStack(BuiltInRegistries.ITEM.getValue(tc("glow_ball")), 4);
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, glowBall);
+      glowBall.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+      HerdTests.check(helper, glowBall.getCount() == 3, "throwing a glow ball uses one up");
+      // a pig picked up with a piggyback pack rides on the player
+      var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(2, 2, 1));
+      ItemStack pack = new ItemStack(BuiltInRegistries.ITEM.getValue(tc("piggy_backpack")));
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pack);
+      pack.interactLivingEntity(player, pig, net.minecraft.world.InteractionHand.MAIN_HAND);
+      HerdTests.check(helper, pig.getVehicle() != null, "the piggyback pack puts the pig on the player's back (riding " + pig.getVehicle() + ")");
+      // a thrown quartz shuriken hurts a zombie in front
+      var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 4));
+      float health = zombie.getHealth();
+      player.setXRot(0);
+      player.setYRot(0);
+      ItemStack shuriken = new ItemStack(BuiltInRegistries.ITEM.getValue(tc("quartz_shuriken")), 4);
+      player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, shuriken);
+      shuriken.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+      var glow = BuiltInRegistries.BLOCK.getValue(tc("glow"));
+      helper.succeedWhen(() -> {
+         HerdTests.check(helper, zombie.getHealth() < health, "the shuriken hurts the zombie (health " + zombie.getHealth() + ")");
+         boolean found = false;
+         for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(-1, 0, -1)), helper.absolutePos(new BlockPos(4, 4, 4)))) {
+            if (level.getBlockState(pos).is(glow)) found = true;
+         }
+         var balls = level.getEntities(BuiltInRegistries.ENTITY_TYPE.getValue(tc("glow_ball")), e -> true);
+         HerdTests.check(helper, found, "the glow ball left a glow (balls " + balls.stream().map(e -> e.position().toString()).toList()
+            + ", player at " + player.position() + ", origin " + helper.absolutePos(BlockPos.ZERO) + ")");
+      });
+   }
+
    /** Runs a check from src/gametest-tconstruct (compiled only with the port). */
    static void checks(String name, GameTestHelper helper) throws Exception {
       try {
