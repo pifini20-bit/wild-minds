@@ -1026,6 +1026,15 @@ public final class Growth {
       }
    }
 
+   /** Sites whose trees were felled (not saved: felling again finds none). */
+   private static final java.util.Set<BlockPos> CLEARED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+   /** The box {@code plan}'s blocks fill. */
+   static net.minecraft.world.level.levelgen.structure.BoundingBox box(List<StructureTemplate.StructureBlockInfo> plan) {
+      return net.minecraft.world.level.levelgen.structure.BoundingBox.encapsulatingPositions(plan.stream().map(StructureTemplate.StructureBlockInfo::pos)
+         .toList()).orElseThrow();
+   }
+
    /** How far towards the next block each house is (not saved), and what its builder is about, said (for its status). */
    private static final Map<BlockPos, Float> PACE = new HashMap<>();
    private static final Map<BlockPos, String> ABOUT = new HashMap<>();
@@ -1087,7 +1096,17 @@ public final class Growth {
    /** The builder places the next block (or, at the start, a run of the air that clears the site), as its materials allow. */
    static Project step(ServerLevel level, Project p, long now) {
       List<StructureTemplate.StructureBlockInfo> plan = plan(level, p);
+      if (p.placed() == 0 && Blend.on() && !plan.isEmpty() && CLEARED.add(p.site())) {
+         // (the trees where it goes felled first)
+         Blend.clear(level, box(plan), p.site().getY());
+      }
+
       if (p.placed() >= plan.size()) {
+         if (Blend.on() && !plan.isEmpty()) {
+            // (done: settled into the land about it)
+            Blend.settle(level, box(plan), p.site().getY(), Blend.Kind.HOUSE, c -> false, level.getRandom());
+         }
+
          Villager b = builder(level, p);
          if (b != null) {
             say(level, b, pick(b, "There! A fine new house.", "Done! Who wants to see inside?", "Finished. Not bad, if I say so myself."), 100);

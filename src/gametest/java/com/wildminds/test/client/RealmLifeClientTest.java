@@ -32,6 +32,8 @@ import net.minecraft.world.phys.Vec3;
 public class RealmLifeClientTest implements FabricClientGameTest {
    static final List<String> LOOKS = StyleClientTest.LOOKS;
    static final List<String> ROLES = List.of("shrine", "inn", "guildhall", "temple", "manor");
+   static final int[] BORDERS = new int[2];
+   static final int[] LONELY = new int[2];
 
    static void check(boolean ok, String what) {
       if (!ok) {
@@ -127,6 +129,23 @@ public class RealmLifeClientTest implements FabricClientGameTest {
          server.runCommand("tp @a 44.5 -47 " + (cz + 27.5) + " 180 28");
          settle(context, world);
          context.takeScreenshot("wildminds-realm-camps");
+         for (String kind : List.of(Library.CAMP, Library.RUIN)) {
+            int bz = Library.CAMP.equals(kind) ? 15000 : 15200;
+            server.runOnServer(s -> {
+               ServerLevel level = s.overworld();
+               Library.Entry e = Library.every().stream().filter(o -> o.name().startsWith("hearthwood_") && o.kind().equals(kind)).findFirst().orElseThrow();
+               for (int side = 0; side < 2; side++) {
+                  int cx = side * 64;
+                  hill(level, cx, bz);
+                  put(level, e, cx, bz, side == 1);
+               }
+            });
+            for (int side = 0; side < 2; side++) {
+               server.runCommand("tp @a " + (side * 64 - 3.5) + " -46 " + (bz + 24.5) + " 180 26");
+               settle(context, world);
+               context.takeScreenshot("wildminds-blend-" + kind + (side == 0 ? "-before" : "-after"));
+            }
+         }
       }
    }
 
@@ -164,6 +183,97 @@ public class RealmLifeClientTest implements FabricClientGameTest {
       }
 
       return x;
+   }
+
+   /** How many separate patches (of a kingdom, joined side to side) {@code grid} holds. */
+   static int patches(Realm.Kingdom[][] grid) {
+      int n = grid.length;
+      boolean[][] seen = new boolean[n][n];
+      int count = 0;
+      for (int i = 0; i < n; i++) {
+         for (int j = 0; j < n; j++) {
+            if (seen[i][j] || grid[i][j] == null) {
+               continue;
+            }
+
+            count++;
+            java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+            todo.add(new int[] {i, j});
+            seen[i][j] = true;
+            while (!todo.isEmpty()) {
+               int[] c = todo.poll();
+               for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                  int a = c[0] + d[0];
+                  int b = c[1] + d[1];
+                  if (a >= 0 && b >= 0 && a < n && b < n && !seen[a][b] && grid[a][b] == grid[c[0]][c[1]]) {
+                     seen[a][b] = true;
+                     todo.add(new int[] {a, b});
+                  }
+               }
+            }
+         }
+      }
+
+      return count;
+   }
+
+   /** A hillside rising eastward about ({@code cx}, {@code cz}), up to seven blocks, a tree or two on it. */
+   static void hill(ServerLevel level, int cx, int cz) {
+      for (int x = -30; x <= 30; x++) {
+         for (int z = -26; z <= 26; z++) {
+            // (rising eastward, falling away at its sides and its far end, as a hill does)
+            double fade = Math.max(0.0, Math.min(1.0, (26 - Math.abs(z)) / 10.0)) * Math.max(0.0, Math.min(1.0, (30 - x) / 8.0));
+            int rise = (int)Math.round(rise(x) * fade);
+            for (int y = 1; y <= rise; y++) {
+               level.setBlock(new BlockPos(cx + x, -61 + y, cz + z), (y == rise ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 2);
+            }
+         }
+      }
+
+      for (int[] t : new int[][] {{-4, -3}, {5, 4}, {-14, 12}}) {
+         int x = cx + t[0];
+         int z = cz + t[1];
+         int base = -60 + rise(t[0]);
+         for (int y = 0; y < 5; y++) {
+            level.setBlock(new BlockPos(x, base + y, z), Blocks.OAK_LOG.defaultBlockState(), 2);
+         }
+
+         for (BlockPos p : BlockPos.betweenClosed(x - 2, base + 3, z - 2, x + 2, base + 5, z + 2)) {
+            if (level.getBlockState(p).isAir() && p.distManhattan(new BlockPos(x, base + 4, z)) <= 3) {
+               level.setBlock(p, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1), 2);
+            }
+         }
+      }
+   }
+
+   static int rise(int x) {
+      return Math.max(0, Math.min(7, (x + 12) / 3));
+   }
+
+   /** {@code e} set down with its ground layer half way up the hill: as it was set down before, or settled into the land. */
+   static void put(ServerLevel level, Library.Entry e, int cx, int cz, boolean settled) {
+      StructureTemplate t = level.getStructureManager().get(e.template(e.styles().getFirst())).orElseThrow();
+      int groundY = -61 + rise(0);
+      BlockPos origin = new BlockPos(cx - e.door().getX(), groundY - e.door().getY(), cz - e.door().getZ());
+      StructurePlaceSettings settings = new StructurePlaceSettings();
+      var box = t.getBoundingBox(settings, origin);
+      if (settled) {
+         com.wildminds.village.Blend.clear(level, box, groundY);
+      }
+
+      t.placeInWorld(level, origin, origin, settings, level.getRandom(), 2);
+      if (settled) {
+         java.util.Set<Long> hollow = new java.util.HashSet<>();
+         for (StructureTemplate.StructureBlockInfo b : ((com.finndog.moogs_structures.mixins.structures.TemplateAccessor)t).moogs_structures_getPalettes()
+            .getFirst().blocks()) {
+            if (b.pos().getY() < e.door().getY()) {
+               hollow.add(BlockPos.asLong(origin.getX() + b.pos().getX(), 0, origin.getZ() + b.pos().getZ()));
+            }
+         }
+
+         com.wildminds.village.Blend.settle(level, box, groundY, Library.RUIN.equals(e.kind()) ? com.wildminds.village.Blend.Kind.RUIN
+            : com.wildminds.village.Blend.Kind.CAMP, hollow::contains, net.minecraft.util.RandomSource.create(11L));
+      }
    }
 
    static void quiet(TestServerContext server) {
@@ -258,13 +368,64 @@ public class RealmLifeClientTest implements FabricClientGameTest {
 
                   int c = RealmMap.country(level.getBiome(at));
                   if (c > 0) {
-                     Realm.Settlement o = Realm.foundAs(level, at, Realm.Kingdom.values()[c - 1]);
+                     Realm.Settlement o = Realm.foundAs(level, at, kingdom(level, at));
                      Realm.rank(level, o.id(), ranks[n % ranks.length]);
                      n++;
                   }
                }
             }
 
+            // (how whole the kingdoms are: of the places about the town where villages grow, a place every 128 blocks, how
+            // often two within 600 blocks of each other are of the same kingdom; by the kind of village each grows, as
+            // before, and by country)
+            List<BlockPos> spots = new ArrayList<>();
+            for (int i = -16; i < 16; i++) {
+               for (int j = -16; j < 16; j++) {
+                  BlockPos c0 = new BlockPos(bell.getX() + i * 128, 70, bell.getZ() + j * 128);
+                  if (com.wildminds.village.Regions.of(level.getBiome(c0)) != null) {
+                     spots.add(c0);
+                  }
+               }
+            }
+
+            int pairs = 0;
+            int sameBiome = 0;
+            int sameCountry = 0;
+            for (int i = 0; i < spots.size(); i++) {
+               for (int j = i + 1; j < spots.size(); j++) {
+                  BlockPos a = spots.get(i);
+                  BlockPos b = spots.get(j);
+                  if (a.distSqr(b) <= 600.0 * 600.0) {
+                     pairs++;
+                     sameBiome += com.wildminds.village.Regions.of(level.getBiome(a)) == com.wildminds.village.Regions.of(level.getBiome(b)) ? 1 : 0;
+                     sameCountry += com.wildminds.village.Regions.at(level, a) == com.wildminds.village.Regions.at(level, b) ? 1 : 0;
+                  }
+               }
+            }
+
+            // (and how many are lonely: none of their kingdom within 600 blocks)
+            int lonelyBiome = 0;
+            int lonelyCountry = 0;
+            for (BlockPos a : spots) {
+               boolean kinB = false;
+               boolean kinC = false;
+               for (BlockPos b : spots) {
+                  if (a != b && a.distSqr(b) <= 600.0 * 600.0) {
+                     kinB |= com.wildminds.village.Regions.of(level.getBiome(a)) == com.wildminds.village.Regions.of(level.getBiome(b));
+                     kinC |= com.wildminds.village.Regions.at(level, a) == com.wildminds.village.Regions.at(level, b);
+                  }
+               }
+
+               lonelyBiome += kinB ? 0 : 1;
+               lonelyCountry += kinC ? 0 : 1;
+            }
+
+            LONELY[0] = lonelyBiome;
+            LONELY[1] = lonelyCountry;
+            int byBiome = pairs == 0 ? 0 : sameBiome * 100 / pairs;
+            int byCountry = pairs == 0 ? 0 : sameCountry * 100 / pairs;
+            BORDERS[0] = byBiome;
+            BORDERS[1] = byCountry;
             Wilds.Feature camp = Wilds.features(level).stream().filter(f -> f.kind().equals(Library.CAMP)).findFirst().orElse(null);
             Wilds.Feature ruin = Wilds.features(level).stream().filter(f -> f.kind().equals(Library.RUIN)).findFirst().orElse(null);
             Wilds.Feature mark = Wilds.features(level).stream().filter(f -> f.kind().equals(Library.LANDMARK)).findFirst().orElse(null);
@@ -272,6 +433,10 @@ public class RealmLifeClientTest implements FabricClientGameTest {
             return new Object[] {bell, placed, camp, ruin, mark, road, n, k.said};
          });
          BlockPos bell = (BlockPos)made[0];
+         System.out.println("[realm] places for villages within 600 blocks of each other of the same kingdom: " + BORDERS[0] + "% by biome, " + BORDERS[1]
+            + "% by country; places with none of their kingdom within 600 blocks: " + LONELY[0] + " by biome, " + LONELY[1] + " by country");
+         check(BORDERS[1] > BORDERS[0] && LONELY[1] * 2 <= LONELY[0], "a kingdom's places lie together: " + BORDERS[1] + "% of near places of one kingdom, not "
+            + BORDERS[0] + "%; " + LONELY[1] + " lonely, not " + LONELY[0]);
          Wilds.Feature camp = (Wilds.Feature)made[2];
          Wilds.Feature ruin = (Wilds.Feature)made[3];
          Routes.Route road = (Routes.Route)made[5];
@@ -374,7 +539,12 @@ public class RealmLifeClientTest implements FabricClientGameTest {
       return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
    }
 
+   /** The kingdom a settlement founded at {@code at} would be of (as the game founds them: its country's). */
    static Realm.Kingdom kingdom(ServerLevel level, BlockPos at) {
+      if (com.wildminds.village.Regions.on()) {
+         return com.wildminds.village.Regions.at(level, at);
+      }
+
       int c = RealmMap.country(level.getBiome(at));
       return c > 0 ? Realm.Kingdom.values()[c - 1] : Realm.Kingdom.ALDERMERE;
    }

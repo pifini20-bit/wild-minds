@@ -10,6 +10,28 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## Kingdoms of a piece, and buildings that belong to the land (2.8)
+
+**Kingdoms hold whole countries.** Before, a settlement was of the kingdom whose kind of village its own patch of land grows, so each kingdom was a scatter of every plains, taiga or desert patch across the world, the kingdoms mixed together. Now the world is laid out in kingdom heartlands, each about two thousand blocks across, with borders that wander as rivers and hills do. Each heartland is the kingdom whose villages its land mostly grows, and neighbouring heartlands of one kingdom run together into a single country. A settlement founded is of the country it stands in, so a kingdom's villages, towns and cities lie together. A desert village inside Aldermere's country is Aldermere's; it builds like the land about it, in sandstone. The same world always gives the same countries. Because a kingdom's settlements are near each other, its towns find the neighbours they need and its roads join them up.
+
+- The realm's map shows each kingdom's country as one coloured land, edged in brown ink where it meets another, with the kingdom's name lettered on each sizeable piece of it.
+- Crossing a border out in the wild is told too ("Over the border: the wild of Thornwald"), and `/wildminds land` says whose country the wild you're in belongs to.
+- `villages.kingdomSize` makes the countries bigger or smaller. With `villages.kingdomRegions` off, kingdoms go by each patch of land, as before.
+
+![The kingdoms' countries on the realm's map](docs/wildminds-2.8-map.jpg)
+
+**Buildings settle into the land.** What villages build (houses, workshops, homesteads, halls), and the landmarks, camps and ruins about them, no longer look set down on the ground:
+- **Trees in the way are felled whole,** trunk and crown, instead of being cut through or left poking through a roof. Where a hillside rises over the floor, the hill is cut back to it.
+- **The footing goes down to the ground** in the land's own earth (sand and sandstone in the desert) wherever the ground falls away underneath. It never runs out into the void, and never fills a ruin's crypt.
+- **The ground is sloped to meet it.** It's built up where the land falls away and cut down where it rises, easing back to the land's own lie a few blocks out, with the land's own top laid over it. Only natural ground is touched, never a road, a field or someone's wall.
+- **Its ground is the land's:** a camp's floor or a yard's grass turns to sand in the desert, and its edges are ragged rather than a hard rectangle.
+- **The land's own plants grow about it:** grass, flowers and wildflowers on the plains; ferns, podzol and berry bushes in the taiga; leaf litter in forests; dry grass and dead bushes in the desert; tall grass on the savanna. A bush or two stands against its walls, and snow lies on it and around it where snow falls.
+- **Ruins look old:** mossy and cracked stone, and vines up the walls where vines grow. Landmarks get a little moss too.
+
+![The same camp and ruin on a hillside: set down as before (left), and settled into it (right)](docs/wildminds-2.8-blend.jpg)
+
+Turn it off with `villages.blend`.
+
 ## The realm: farms, roads, the wilds and the map (2.7)
 
 A capital doesn't come from nowhere. A settlement now grows only on what's beneath it, roads join each one to a greater one of its kingdom, the country about them has its landmarks, bandit camps and ruins, and a map shows it all.
@@ -624,6 +646,9 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `villages.maxCities` | `3` | The most cities a kingdom has |
 | `villages.tradeRoutes` | `true` | Roads between each settlement and the nearest greater one of its kingdom, and caravans on them |
 | `villages.wilds` | `true` | Landmarks, bandit camps and ruins about settlements |
+| `villages.kingdomRegions` | `true` | Kingdoms hold whole countries: a settlement is of the country it stands in, not of its own patch of land |
+| `villages.kingdomSize` | `1.0` | How big the kingdoms' countries are (2: twice as wide) |
+| `villages.blend` | `true` | What villages build, and the landmarks, camps and ruins, settle into the land: trees felled, footings, sloped ground, the land's plants, snow, weathered ruins |
 | `villages.library` | `true` | The structure library: its homes and workshops in new villages; growing villages build its homes, workshops for missing trades, town buildings and a capital's hall |
 
 Each player also has their own client settings in `config/wildminds-client.json`:
@@ -658,7 +683,7 @@ Villager changes apply right away to the villagers nearby. The animal list appli
 
 ## Building and testing
 
-The project builds on its own with `./gradlew build`. That also runs the 89 server game tests, which cover:
+The project builds on its own with `./gradlew build`. That also runs the 91 server game tests, which cover:
 - herds, stampedes, startling, strays, food holders and tamed animals;
 - each villager behaviour, and the settings;
 - names, a trade being thanked and remembered, grief, wolves frightening sheep, grazing, drinking, a wolf's fury for her pup, an animal's "!", and memories surviving a reload;
@@ -675,6 +700,7 @@ The project builds on its own with `./gradlew build`. That also runs the 89 serv
 - the structure library, with four test builds (`tools/fixtures.py` writes them as a builder would export them, one in each format the importer reads, and runs them through it; they're only in the tests): it's read, each build made in all five styles (sandstone in the desert) with its doorstep joined to the streets; its homes and workshops are among the game's village houses, its town and capital buildings aren't; a capital builds its Sovereign the hall, then, a town, its tavern, and then wants for nothing more; a village of five with nobody of a trade builds that trade's workshop, with its workstation in it, and a traveller comes for the work;
 - natural progress: a novice baker gets better by baking, with no trade at all, rises to apprentice the game's own way (it glows, has an apprentice's trades and remembers it), and doesn't rise again the same day however much more it knows; a toolsmith with its shelf full works a practice piece between jobs and is the better for it, with nothing added to its shelf; newlyweds with no home get one built, by a carpenter who waits for the lumberjack's wood, with the couple lending a hand, and move in, each to a bed of it (a second bed put in for them);
 - settlements and the crown: a bell is a named settlement of its land's kingdom (a hamlet, village, town or city by how many live there), another bell of the same town is of it and a far one is not, a player coming in is shown it, and its villagers say where they live; a capital of seven crowns its master smith Sovereign at the bell with a Hand and a Commander, its status tag says so, anyone says who rules, a stranger asking to be knighted is told to serve first while a friend of the crown is knighted and pays less after, and when the Sovereign dies the Hand is crowned and a market day decreed opens the capital's market;
+- kingdoms and the land (2.8): a camp set down half way up a hillside, a tree where it goes, has the tree felled whole (crown too), its floor carried down to the ground everywhere, the ground beside it level with its floor and easing away with no step over two, and grass and flowers about it; a place's country is the same every time, the land about it mostly the same country, and a settlement founded there is of it;
 - the realm (2.7): a hamlet without farms is held back from being a village, and with two farmers' composters may be one; a town wants three farms and two settlements of its kingdom about it, a city four farms and two towns about it, and not past the kingdom's cities; every kingdom has a homestead (a house of two beds, a watered field of sixteen farmland or more, a composter), a shrine, inn, guildhall, temple and manor, landmarks, a camp with a fire and a chest, a ruin with one spawner and a chest; a hamlet of four with no farms votes for a homestead of its own style first, a family of two to work it (and without the pyramid doesn't); a hamlet's road is planned to the town, none back, laid all the way leg by leg as a dirt path, a caravan sets out with two laden pack donkeys on leads, and the map shows both by rank, the road, the bell in Aldermere's held land on the plains, and comes to the client as sent; a town's camp is set beyond its land and its ruin further out, its people warn of the camp and the ruin, the bandits (four, near a town) gather when a player comes, die, and the camp is cleared, the ruin's spawner broken and it lies quiet, and its people say so;
 - villages: a road to a new house goes round a wall through its gap, bridges a stream in planks and is laid as a dirt path; each village style's houses include the five workshops; a workshop placed over a drop stands on its stone footings carried down to the ground; a village with a spare workstation, nobody jobless and no spare bed votes, builds a cottage with its door toward the bell, lays a path to it, and a newcomer comes;
 - Tinkers' Construct: its blocks, items and fluids are registered and its materials, modifiers and recipes load from data; a melter over a heater burning coal melts an iron ingot; the molten iron runs through a faucet into an ingot cast on a casting table and comes out an iron ingot; a tinker station puts an iron pick head, tool handle and tool binding together into an iron pickaxe, which mines stone much faster than a hand, harvests iron ore, hurts a zombie, wears as it does, and kills it, the zombie dropping its loot; and gunpowder brews a glass bottle into a splash bottle; villagers' smiths count the mods' lit smelteries, melters and forges as fire and their anvils as anvils, and the toolsmith and mason make Tinkers' ingot casts and seared bricks; Tinkers' geodes, cobalt ore and slimes are in the right biomes, its islands are registered and an earth slime island places; and a glow ball leaves a glow, a piggyback pack carries a pig and a shuriken hurts a zombie;

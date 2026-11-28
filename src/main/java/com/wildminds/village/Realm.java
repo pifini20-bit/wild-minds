@@ -373,7 +373,7 @@ public final class Realm {
          }
       }
 
-      Kingdom k = kingdom(level, bell);
+      Kingdom k = Regions.on() ? Regions.at(level, bell) : kingdom(level, bell);
       Settlement s = new Settlement(UUID.randomUUID(), bell.immutable(), name(level, k, bell), k.key, level.getOverworldClockTime() / 24000L, "");
       List<Settlement> all = new ArrayList<>(settlements(level));
       all.add(s);

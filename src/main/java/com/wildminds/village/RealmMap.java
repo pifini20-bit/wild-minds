@@ -29,8 +29,8 @@ import net.minecraft.world.level.biome.Biomes;
 
 /**
  * The realm's map: the land about a player as a kingdom's mapmaker would draw it. Sea and rivers, mountains, forests, sand
- * and snow; each kingdom's country (the land of its kind, where its settlements are found) washed in its colour, the land
- * its settlements hold coloured deeper; its settlements by their rank, the capital crowned; the trade routes laid so far;
+ * and snow; each kingdom's country ({@link Regions}) washed in its colour and named, the land its settlements hold coloured
+ * deeper; its settlements by their rank, the capital crowned; the trade routes laid so far;
  * camps, ruins and landmarks. Opened with the Realm Map (a compass and paper) or /wildminds map; drawn by the client.
  */
 public final class RealmMap {
@@ -177,7 +177,7 @@ public final class RealmMap {
             BlockPos pos = new BlockPos(x, Math.max(level.getSeaLevel(), at.getY()), z);
             Holder<Biome> b = level.getBiome(pos);
             byte land = land(b);
-            int kingdom = land == WATER ? 0 : country(b);
+            int kingdom = land == WATER ? 0 : Regions.on() ? Regions.at(level, x, z).ordinal() + 1 : country(b);
             boolean held = false;
             if (Land.on() && land != WATER) {
                Realm.Settlement s = Land.at(level, new BlockPos(x, at.getY(), z));
@@ -248,7 +248,7 @@ public final class RealmMap {
       return PLAIN;
    }
 
-   /** The kingdom whose country the land is (1-5, by the kingdoms' order), by its biome: where its villages are found; 0 none. */
+   /** The kingdom whose kind of village the land grows (1-5, by the kingdoms' order), by its biome; 0 none. */
    public static int country(Holder<Biome> b) {
       if (b.is(BiomeTags.HAS_VILLAGE_DESERT)) {
          return Realm.Kingdom.SUNREACH.ordinal() + 1;

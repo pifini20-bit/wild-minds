@@ -139,7 +139,7 @@ public final class RealmMapScreen extends Screen {
          return land;
       }
 
-      return blend(land, KINGDOM[k - 1], (c & 64) != 0 ? 0.55F : 0.2F);
+      return blend(land, KINGDOM[k - 1], (c & 64) != 0 ? 0.6F : 0.34F);
    }
 
    // ---- drawing
@@ -165,9 +165,12 @@ public final class RealmMapScreen extends Screen {
       int s = this.side;
       g.centeredText(this.font, this.title, l + s / 2, t - 12, INK);
       this.land(g);
+      this.reserved.clear();
+      this.countries(g);
       this.roads(g);
       this.marks(g);
       String tip = this.places(g, mouseX, mouseY);
+      this.names(g);
       this.you(g);
       this.compass(g, l + s - 14, t + 14);
       this.legend(g, l, t + s + 5);
@@ -223,13 +226,14 @@ public final class RealmMapScreen extends Screen {
          }
       }
 
-      // coasts and borders, where a cell meets another of another kind
+      // coasts and borders, where a cell meets another of another kind; and where each kingdom's country lies
       for (int y = t; y < t + s; y += step) {
          for (int x = l; x < l + s; x += step) {
             int here = this.cell(this.blockX(x + step / 2.0), this.blockZ(y + step / 2.0));
             if (here < 0) {
                continue;
             }
+
 
             int right = x + step < l + s ? this.cell(this.blockX(x + step * 1.5), this.blockZ(y + step / 2.0)) : here;
             int below = y + step < t + s ? this.cell(this.blockX(x + step / 2.0), this.blockZ(y + step * 1.5)) : here;
@@ -269,7 +273,137 @@ public final class RealmMapScreen extends Screen {
          }
       }
 
+      // the border between two kingdoms' countries, in brown ink
+      if (!wa && (a >> 3 & 7) != (b >> 3 & 7) && (a >> 3 & 7) > 0 && (b >> 3 & 7) > 0) {
+         return 0xFF7A5634;
+      }
+
       return 0;
+   }
+
+   /** Where the kingdoms' names are written (settlements' names keep off them): x, y, width, kingdom. */
+   final List<int[]> reserved = new ArrayList<>();
+
+   /** The kingdoms' names, on their labels, over all else on the land. */
+   void names(GuiGraphicsExtractor g) {
+      for (int[] r : this.reserved) {
+         int k = r[3];
+         String name = Realm.Kingdom.values()[k].said.toUpperCase(java.util.Locale.ROOT);
+         int x0 = r[0] + 1;
+         int y0 = r[1] + 1;
+         int w = r[2] - 2;
+         g.fill(x0 - 1, y0 - 1, x0 + w + 1, y0 + 13, darker(KINGDOM[k], 0.5F));
+         g.fill(x0, y0, x0 + w, y0 + 12, 0xF2EFE3C2);
+         g.text(this.font, name, x0 + 4, y0 + 2, INK, false);
+      }
+   }
+
+   /**
+    * Each kingdom's name on its country, as a mapmaker letters it: in capitals, on a label, about the middle of each
+    * sizeable piece of it on the map (a kingdom whose land is in two pieces here is named on each).
+    */
+   void countries(GuiGraphicsExtractor g) {
+      int l = this.left;
+      int t = this.top;
+      int s = this.side;
+      double bpp = this.blocksPerPixel();
+      int step = Math.max(1, (int)Math.floor(RealmMap.CELL / bpp));
+      int gw = (s + step - 1) / step;
+      int[] grid = new int[gw * gw];
+      int land = 0;
+      for (int gy = 0; gy < gw; gy++) {
+         for (int gx = 0; gx < gw; gx++) {
+            int c = this.cell(this.blockX(l + gx * step + step / 2.0), this.blockZ(t + gy * step + step / 2.0));
+            int k = c >= 0 && (c & 7) != RealmMap.WATER ? c >> 3 & 7 : 0;
+            grid[gy * gw + gx] = k >= 1 && k <= KINGDOM.length ? k : 0;
+            land += grid[gy * gw + gx] > 0 ? 1 : 0;
+         }
+      }
+
+      boolean[] seen = new boolean[grid.length];
+      List<int[]> pieces = new ArrayList<>();
+      java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>();
+      List<Integer> members = new ArrayList<>();
+      for (int i = 0; i < grid.length; i++) {
+         if (seen[i] || grid[i] == 0) {
+            continue;
+         }
+
+         // (one piece of a kingdom's land: its cells joined side to side)
+         int k = grid[i];
+         members.clear();
+         seen[i] = true;
+         todo.add(i);
+         long sx = 0;
+         long sy = 0;
+         while (!todo.isEmpty()) {
+            int c = todo.poll();
+            members.add(c);
+            sx += c % gw;
+            sy += c / gw;
+            int cx = c % gw;
+            int cy = c / gw;
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+               int nx = cx + d[0];
+               int ny = cy + d[1];
+               int n = ny * gw + nx;
+               if (nx >= 0 && ny >= 0 && nx < gw && ny < gw && !seen[n] && grid[n] == k) {
+                  seen[n] = true;
+                  todo.add(n);
+               }
+            }
+         }
+
+         if (members.size() < Math.max(12, land / 25)) {
+            continue;
+         }
+
+         // (its middle; if that is not its own land, the cell of it nearest the middle)
+         double mx = (double)sx / members.size();
+         double my = (double)sy / members.size();
+         int best = members.getFirst();
+         double bd = Double.MAX_VALUE;
+         for (int c : members) {
+            double d = (c % gw - mx) * (c % gw - mx) + (c / gw - my) * (c / gw - my);
+            if (d < bd) {
+               bd = d;
+               best = c;
+            }
+         }
+
+         pieces.add(new int[] {members.size(), k, l + (best % gw) * step + step / 2, t + (best / gw) * step + step / 2});
+      }
+
+      // (the biggest pieces lettered first; a smaller one's name only where there is room for it)
+      pieces.sort((a, b) -> Integer.compare(b[0], a[0]));
+      Minecraft mc = Minecraft.getInstance();
+      int px = this.screenX(mc.player != null ? mc.player.getX() : this.data.px());
+      int py = this.screenY(mc.player != null ? mc.player.getZ() : this.data.pz());
+      for (int[] piece : pieces) {
+         int k = piece[1] - 1;
+         String name = Realm.Kingdom.values()[k].said.toUpperCase(java.util.Locale.ROOT);
+         int w = this.font.width(name) + 8;
+         int x0 = Mth.clamp(piece[2] - w / 2, l + 2, l + s - w - 2);
+         int y0 = Mth.clamp(piece[3] - 6, t + 2, t + s - 14);
+         // (not over where you stand: a little below you, or above near the bottom)
+         if (px >= x0 - 8 && px <= x0 + w + 8 && py >= y0 - 10 && py <= y0 + 22) {
+            y0 = Mth.clamp(py + 24 + 12 < t + s ? py + 24 : py - 36, t + 2, t + s - 14);
+         }
+
+         boolean room = true;
+         for (int[] o : this.reserved) {
+            if (x0 - 1 < o[0] + o[2] + 4 && o[0] < x0 + w + 5 && y0 - 1 < o[1] + 18 && o[1] < y0 + 17) {
+               room = false;
+               break;
+            }
+         }
+
+         if (!room) {
+            continue;
+         }
+
+         this.reserved.add(new int[] {x0 - 1, y0 - 1, w + 2, k});
+      }
    }
 
    /** The trade routes, dotted along their roads: dark where laid all the way, faint where still being laid. */
@@ -395,7 +529,7 @@ public final class RealmMapScreen extends Screen {
       }
 
       labels.sort((a, b) -> Integer.compare(b[0], a[0]));
-      List<int[]> written = new ArrayList<>();
+      List<int[]> written = new ArrayList<>(this.reserved);
       for (int[] lb : labels) {
          boolean clear = true;
          for (int[] o : written) {

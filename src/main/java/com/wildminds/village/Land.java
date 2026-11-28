@@ -373,7 +373,9 @@ public final class Land {
 
       Realm.Settlement s = at(level, p.blockPosition());
       Plot plot = s == null ? null : plot(level, p.blockPosition());
-      String[] now = {s == null ? "" : s.id().toString(), s == null ? "" : s.realm().key, plot != null && plot.owner().equals(p.getUUID()) ? "own" : ""};
+      // (in the wild, whose country it is: the kingdoms hold the land between their settlements too)
+      Realm.Kingdom country = s != null ? s.realm() : Regions.on() ? Regions.at(level, p.blockPosition()) : null;
+      String[] now = {s == null ? "" : s.id().toString(), country == null ? "" : country.key, plot != null && plot.owner().equals(p.getUUID()) ? "own" : ""};
       String[] was = WHERE.put(p.getUUID(), now);
       if (was == null || java.util.Arrays.equals(was, now)) {
          return;
@@ -384,9 +386,12 @@ public final class Land {
          said = Component.literal("Your land, in " + s.name()).withStyle(ChatFormatting.GREEN);
       } else if (s == null && !was[0].isEmpty()) {
          Realm.Settlement left = Realm.byId(level, UUID.fromString(was[0]));
-         said = Component.literal("Leaving " + (left == null ? "the settled lands" : left.name() + "'s land") + ": the wild").withStyle(ChatFormatting.GRAY);
+         said = Component.literal("Leaving " + (left == null ? "the settled lands" : left.name() + "'s land") + ": the wild"
+            + (country == null ? "" : " of " + country.said)).withStyle(ChatFormatting.GRAY);
       } else if (s != null && !was[1].isEmpty() && !was[1].equals(now[1])) {
          said = Component.literal("Over the border, into " + s.realm().full()).withStyle(s.realm().colour);
+      } else if (s == null && was[0].isEmpty() && country != null && !was[1].isEmpty() && !was[1].equals(now[1])) {
+         said = Component.literal("Over the border: the wild of " + country.said).withStyle(country.colour);
       }
 
       if (said != null) {
@@ -656,7 +661,9 @@ public final class Land {
          }
 
          Realm.Settlement nearest = near;
-         source.sendSuccess(() -> Component.literal("The wild: nobody's land.").withStyle(ChatFormatting.GRAY).append(nearest == null ? Component.empty()
+         Realm.Kingdom country = Regions.on() ? Regions.at(level, at) : null;
+         source.sendSuccess(() -> Component.literal("The wild: nobody's land" + (country == null ? "." : ", in " + country.full() + "'s country."))
+            .withStyle(ChatFormatting.GRAY).append(nearest == null ? Component.empty()
             : Component.literal(" The nearest settlement is " + nearest.name() + ", " + (int)Math.sqrt(nearest.bell().distSqr(at)) + " blocks "
             + direction(at, nearest.bell()) + ".").withStyle(ChatFormatting.DARK_GRAY)), false);
          return 0;

@@ -75,6 +75,19 @@ public final class Config {
       /** Each settlement a landmark, or a danger near it (a bandit camp); each town a ruin out in the wild, over a crypt. */
       public boolean wilds = true;
       /**
+       * Kingdoms hold countries of their own (2.8), each whole, not a scatter of every patch of their kind of land: a
+       * settlement is of the kingdom whose country it stands in. Off: of the kingdom whose kind of village its own patch grows.
+       */
+      public boolean kingdomRegions = true;
+      /** How big the kingdoms' countries are: 1, heartlands about two thousand blocks across (2: twice as wide). */
+      public double kingdomSize = 1.0;
+      /**
+       * What villages build, and the landmarks, camps and ruins about them, settle into the land (2.8): trees in the way
+       * cleared, footings carried down in the ground's own earth and stone, the ground sloped up or down to meet them, the
+       * land's own grass, flowers, ferns, snow or sand about them; ruins mossy and cracked.
+       */
+      public boolean blend = true;
+      /**
        * A villager whose work calls for a station its workshop lacks (a furnace, an anvil, water...) builds one by its
        * workstation, in a village, from materials its village's suppliers bring.
        */

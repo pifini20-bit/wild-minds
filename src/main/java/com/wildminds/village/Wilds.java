@@ -193,7 +193,30 @@ public final class Wilds {
                continue;
             }
 
-            t.placeInWorld(level, origin, origin, new StructurePlaceSettings(), r, 2);
+            StructurePlaceSettings settings = new StructurePlaceSettings();
+            net.minecraft.world.level.levelgen.structure.BoundingBox box = t.getBoundingBox(settings, origin);
+            int groundY = origin.getY() + e.door().getY();
+            if (Blend.on()) {
+               Blend.clear(level, box, groundY);
+            }
+
+            t.placeInWorld(level, origin, origin, settings, r, 2);
+            if (Blend.on()) {
+               // (settled into the land; not filled in under it where it has a crypt of its own)
+               java.util.Set<Long> hollow = new java.util.HashSet<>();
+               for (StructureTemplate.StructureBlockInfo b : ((com.finndog.moogs_structures.mixins.structures.TemplateAccessor)t)
+                  .moogs_structures_getPalettes().getFirst().blocks()) {
+                  if (b.pos().getY() < e.door().getY()) {
+                     hollow.add(BlockPos.asLong(origin.getX() + b.pos().getX(), 0, origin.getZ() + b.pos().getZ()));
+                  }
+               }
+
+               Blend.settle(level, box, groundY, switch (kind) {
+                  case Library.CAMP -> Blend.Kind.CAMP;
+                  case Library.RUIN -> Blend.Kind.RUIN;
+                  default -> Blend.Kind.LANDMARK;
+               }, hollow::contains, r);
+            }
             BlockPos centre = new BlockPos(cx, origin.getY() + e.door().getY() + 1, cz);
             if (Library.RUIN.equals(kind)) {
                List<StructureTemplate.StructureBlockInfo> spawners = t.filterBlocks(origin, new StructurePlaceSettings(), Blocks.SPAWNER);
@@ -237,7 +260,7 @@ public final class Wilds {
          hi = Math.max(hi, y);
       }
 
-      if (hi - lo > 3 || Math.abs(lo - s.bell().getY()) > 40 || lo - groundAt <= level.getMinY()) {
+      if (hi - lo > (Blend.on() ? 5 : 3) || Math.abs(lo - s.bell().getY()) > 40 || lo - groundAt <= level.getMinY()) {
          // (too steep, too far up or down, or what it has below ground, a ruin's crypt, would be under the world)
          return null;
       }
