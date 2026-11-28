@@ -78,7 +78,8 @@ sourceSets {
 		// fabric.mod.json plus the NeoForge shim's injected interfaces (which vanilla classes NeoForge makes implement which
 		// extension interfaces): written to a folder Loom reads first, so src/main/resources/fabric.mod.json stays the one
 		// hand-edited copy
-		def modJsonDir = file("${buildDir}/generated/tconstruct-modjson")
+		// (in .gradle/, not build/: it's written while the build is configured, so a `clean` in the same run would delete it)
+		def modJsonDir = file("${rootDir}/.gradle/generated/tconstruct-modjson")
 		def modJson = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json'))
 		// written as is (no template expansion: injected class names contain '$')
 		modJson.version = project.version
@@ -106,9 +107,9 @@ sourceSets {
 }
 
 loom {
-	accessWidenerPath = file("${buildDir}/generated/tconstruct-modjson/wildminds.accesswidener")
+	accessWidenerPath = file("${rootDir}/.gradle/generated/tconstruct-modjson/wildminds.accesswidener")
 	// the generated fabric.mod.json (with the NeoForge shim's injected interfaces) is the one Loom reads
-	fabricModJsonPath = file("${buildDir}/generated/tconstruct-modjson/fabric.mod.json")
+	fabricModJsonPath = file("${rootDir}/.gradle/generated/tconstruct-modjson/fabric.mod.json")
 }
 
 fabricApi {
