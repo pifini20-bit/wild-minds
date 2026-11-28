@@ -44,14 +44,17 @@ public class VillageTests {
 
       BlockPos from = c.offset(-12, 0, 0);
       BlockPos bell = c.offset(12, 0, 0);
-      java.util.List<BlockPos> way = com.wildminds.village.Roads.find(level, from, bell, from, 0);
+      java.util.List<BlockPos> way = com.wildminds.village.Roads.find(level, from, bell, from, 0, pos -> true);
       check(helper, way.size() >= 2, "a way is found (" + way.size() + " steps; from " + from.getY() + " height there "
          + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, from.getX() + 1, from.getZ())
          + " block " + level.getBlockState(from.east()) + ", at the bell " + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bell.getX(), bell.getZ()) + ")");
       check(helper, way.stream().noneMatch(w -> w.getX() == c.getX() && w.getZ() - c.getZ() <= 10), "round the wall, through its gap: "
          + way.stream().filter(w -> w.getX() == c.getX()).map(w -> w.getZ() - c.getZ()).toList());
       check(helper, way.getLast().closerThan(bell, 3.5), "to the bell (" + helper.relativePos(way.getLast()) + ")");
-      int laid = com.wildminds.village.Roads.lay(level, way, "plains");
+      int laid = com.wildminds.village.Roads.lay(level, way, "plains", pos -> true);
+      // and given only a strip of ground the wall's gap lies outside, no way is found: a road never leaves its ground
+      check(helper, com.wildminds.village.Roads.find(level, from, bell, from, 0, pos -> Math.abs(pos.getZ() - c.getZ()) <= 5).isEmpty(),
+         "no road found outside the ground given (the gap is beyond it)");
       int paths = 0;
       int planks = 0;
       for (BlockPos p : BlockPos.betweenClosed(c.offset(-14, 0, -14), c.offset(14, 0, 14))) {

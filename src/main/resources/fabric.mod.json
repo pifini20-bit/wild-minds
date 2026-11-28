@@ -35,6 +35,9 @@
     "fabric-api": "*",
     "moogs_structures": ">=3.4.2"
   },
+  "conflicts": {
+    "moogs_paths": "*"
+  },
   "recommends": {
     "justenoughstructures": ">=1.2.0"
   },

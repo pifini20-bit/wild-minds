@@ -1454,15 +1454,20 @@ public final class Growth {
    /** The last house built for each bell (tests). */
    static final Map<BlockPos, Project> LAST = new HashMap<>();
 
-   /** A road from its door to the bell (Roads: a way found round the village's buildings), laid in the village's style. */
+   /**
+    * A road from its door to the bell (Roads: a way found round the village's buildings), laid in the village's style,
+    * and only on the village's own ground: within its land (territories) and not far from its bell, so no road is ever
+    * laid out in the wild.
+    */
    static Project path(ServerLevel level, Project p) {
       BlockPos from = door(level, p);
       int laid = 0;
       try {
+         java.util.function.Predicate<BlockPos> inside = villageGround(level, p.bell(), from);
          // (the new house itself read as level ground: its roof is no cliff to go round)
-         List<BlockPos> way = Roads.find(level, from, p.bell(), p.site(), 4);
+         List<BlockPos> way = Roads.find(level, from, p.bell(), p.site(), 4, inside);
          if (way.size() >= 2) {
-            laid = Roads.lay(level, way, p.style());
+            laid = Roads.lay(level, way, p.style(), inside);
          }
 
          if (laid == 0) {
@@ -1476,6 +1481,29 @@ public final class Growth {
       LAID.put(p.site(), laid);
       LAST.put(p.bell(), p);
       return p.with(p.placed(), ARRIVE, p.builder());
+   }
+
+   /**
+    * The ground a road to {@code door} may be laid on: not much further from the bell than the door is (a little room to
+    * go round a house), and, where villages have land, the land of the village the bell rings for. Never the wild.
+    */
+   static java.util.function.Predicate<BlockPos> villageGround(ServerLevel level, BlockPos bell, BlockPos door) {
+      double reach = Math.max(16.0, Math.sqrt(door.distSqr(bell)) * 1.5 + 8.0);
+      Realm.Settlement town = Land.on() ? Land.at(level, bell) : null;
+      return pos -> {
+         double dx = pos.getX() - bell.getX();
+         double dz = pos.getZ() - bell.getZ();
+         if (dx * dx + dz * dz > reach * reach) {
+            return false;
+         }
+
+         if (town == null) {
+            return true;
+         }
+
+         Realm.Settlement here = Land.at(level, pos);
+         return here != null && here.id().equals(town.id());
+      };
    }
 
    /** A trodden path (one wide) along {@code waypoints}, on the grass or dirt there; how many blocks it took. */

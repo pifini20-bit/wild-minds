@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -18,7 +19,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * The road from a new house's door to its village's bell: a way found over the ground (steps of at most one block, round
  * buildings, along the village's streets where they go its way, across water where it must), then laid three wide in the
- * village's style: a dirt path, smooth sandstone in the desert, and a plank bridge over water.
+ * village's style: a dirt path, smooth sandstone in the desert, and a plank bridge over water. A road never leaves the
+ * ground it is given ({@code inside}: the village's own), neither in the way found nor in what is laid.
  */
 public final class Roads {
    /** How far round the two ends the way may go looking. */
@@ -34,7 +36,7 @@ public final class Roads {
     * empty list if there is none. Within {@code open} blocks of {@code openAround} the ground counts as level at its height
     * (a house just built there is no obstacle to its own road).
     */
-   public static List<BlockPos> find(ServerLevel level, BlockPos from, BlockPos to, BlockPos openAround, int open) {
+   public static List<BlockPos> find(ServerLevel level, BlockPos from, BlockPos to, BlockPos openAround, int open, Predicate<BlockPos> inside) {
       int minX = Math.min(from.getX(), to.getX()) - MARGIN;
       int minZ = Math.min(from.getZ(), to.getZ()) - MARGIN;
       int maxX = Math.max(from.getX(), to.getX()) + MARGIN;
@@ -77,7 +79,7 @@ public final class Roads {
                }
 
                float step = step(level, heights, h, nx, nz, from, to, openAround, open);
-               if (step < 0) {
+               if (step < 0 || !inside.test(new BlockPos(nx, height(level, heights, nx, nz, openAround, open), nz))) {
                   continue;
                }
 
@@ -109,7 +111,7 @@ public final class Roads {
     * Lays the road along {@code way} in {@code style} (a village style: plains, desert, savanna, snowy, taiga...); how many
     * blocks it changed.
     */
-   public static int lay(ServerLevel level, List<BlockPos> way, String style) {
+   public static int lay(ServerLevel level, List<BlockPos> way, String style, Predicate<BlockPos> inside) {
       RandomSource random = level.getRandom();
       BlockState path = "desert".equals(style) ? Blocks.SMOOTH_SANDSTONE.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState();
       BlockState bridge = (switch (style) {
@@ -139,6 +141,10 @@ public final class Roads {
          }
 
          BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+         if (!inside.test(top)) {
+            continue;
+         }
+
          BlockState ground = level.getBlockState(top);
          BlockState lay;
          if (ground.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && ground.getFluidState().isSource()) {
