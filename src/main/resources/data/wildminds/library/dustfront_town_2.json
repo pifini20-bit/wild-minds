@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Dustfront saloon",
+  "styles": [
+    "desert"
+  ],
+  "weight": 1,
+  "beds": 4,
+  "trade": "",
+  "size": [
+    15,
+    19,
+    13
+  ],
+  "door": [
+    7,
+    1,
+    12
+  ],
+  "front": "south",
+  "look": "Dustfront",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted"
+}

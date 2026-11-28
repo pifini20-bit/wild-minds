@@ -1,0 +1,24 @@
+{
+  "kind": "workshop",
+  "title": "Rimehold armorer's workshop",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 2,
+  "beds": 1,
+  "trade": "minecraft:armorer",
+  "size": [
+    13,
+    27,
+    12
+  ],
+  "door": [
+    6,
+    1,
+    11
+  ],
+  "front": "south",
+  "look": "Rimehold",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill"
+}

@@ -18,6 +18,7 @@
       "com.wildminds.test.CounterTests",
       "com.wildminds.test.LifeTests",
       "com.wildminds.test.RealmTests",
+      "com.wildminds.test.StyleTests",
       "com.wildminds.test.ProgressTests",
       "com.wildminds.test.LibraryTests",
       "com.wildminds.test.TerritoryTests"
@@ -31,7 +32,8 @@
       "com.wildminds.test.client.FamilyClientTest",
       "com.wildminds.test.client.RealmClientTest",
       "com.wildminds.test.client.ProgressClientTest",
-      "com.wildminds.test.client.TerritoryClientTest"
+      "com.wildminds.test.client.TerritoryClientTest",
+      "com.wildminds.test.client.StyleClientTest"
     ],
     "main": [
       "com.wildminds.test.QuietWorld"

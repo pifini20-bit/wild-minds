@@ -1,0 +1,24 @@
+{
+  "kind": "workshop",
+  "title": "Dustfront leatherworker's workshop",
+  "styles": [
+    "desert"
+  ],
+  "weight": 2,
+  "beds": 0,
+  "trade": "minecraft:leatherworker",
+  "size": [
+    13,
+    17,
+    13
+  ],
+  "door": [
+    6,
+    1,
+    12
+  ],
+  "front": "south",
+  "look": "Dustfront",
+  "source": "kit:dust",
+  "credit": "Durtaf, MAPA, Saloon, orchibuilds, wereHouses-converted"
+}

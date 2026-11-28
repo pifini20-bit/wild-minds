@@ -59,6 +59,8 @@ public final class Library {
    public static final String TOWN = "town";
    public static final String CAPITAL = "capital";
    private static volatile List<Entry> ENTRIES = List.of();
+   /** Tests only: when set, only the buildings whose names it holds of are built from (the game's villages still have all). */
+   public static @Nullable Predicate<String> ONLY = null;
 
    private Library() {
    }
@@ -109,7 +111,17 @@ public final class Library {
    }
 
    public static List<Entry> all() {
-      return on() ? ENTRIES : List.of();
+      if (!on()) {
+         return List.of();
+      }
+
+      Predicate<String> only = ONLY;
+      return only == null ? ENTRIES : ENTRIES.stream().filter(e -> only.test(e.name())).toList();
+   }
+
+   /** Every building of the library, whatever the tests allow. */
+   public static List<Entry> every() {
+      return ENTRIES;
    }
 
    public static @Nullable Entry byName(String name) {

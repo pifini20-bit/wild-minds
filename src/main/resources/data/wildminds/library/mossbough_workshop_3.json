@@ -1,0 +1,24 @@
+{
+  "kind": "workshop",
+  "title": "Mossbough leatherworker's workshop",
+  "styles": [
+    "taiga"
+  ],
+  "weight": 2,
+  "beds": 0,
+  "trade": "minecraft:leatherworker",
+  "size": [
+    13,
+    16,
+    12
+  ],
+  "door": [
+    6,
+    1,
+    11
+  ],
+  "front": "south",
+  "look": "Mossbough",
+  "source": "kit:moss",
+  "credit": "MAPA, fantasyhouse2, house2, moss_cottage"
+}

@@ -211,3 +211,24 @@ Wild Minds 2.3.0 (`release/wildminds-2.3.0.jar`): territories (`village/Land`).
   - Border posts are set only by the tests that ask for them.
   - The family client test's smith now gets a name no villager nearby shares. Two were once both Ulric, and the nearer one was handed the iron.
   - What a player was last told on crossing is forgotten when they log out. The territory client test read one left over from the test before it.
+
+## 2.4.0
+
+**Asked:** "ok i uploaded some fuilding files to git what i want u to do is break them down and create some original stiles from them so esentialy use them as assets" (after Bloxelizer and Build It turned out to block scripts, the builds were downloaded by hand and uploaded)
+
+Wild Minds 2.4.0 (`release/wildminds-2.4.0.jar`): five original building styles, one for each kingdom, made from the uploaded builds by a new building kit (`tools/kit/`).
+
+- **The uploads:** moved out of the repository's root into `sources/builds/`, untouched, with `CREDITS.md` listing each and who made it where the files say.
+- **Reading:** the kit reads what they came as: Sponge schematics, Litematica files, an old MCEdit schematic (its numeric block ids put into names), three saved worlds (their builds found in the region files), zips and a rar. Blocks of other mods and old names become the game's own.
+- **Breaking down:** each upload is parted into buildings, props and trees, the showcase plates, terrain and boxes taken away. Each building's walls are found and cut into bays: the spans between its posts and beams, or about its windows, with their shutters, sills and flower boxes. Its materials are noted by part. That gives 977 bays from 323 buildings, and 57 props.
+- **The styles:**
+  - Hearthwood (Aldermere, plains): timber frames over stone, jettied upper floors, brick roofs.
+  - Mossbough (Thornwald, taiga): dark oak and pale oak lattice, mossy roofs, vines and arbours.
+  - Rimehold (Whitecrest, snowy): white calcite, slate roofs, stepped stone gables.
+  - Dustfront (Sunreach, desert): false fronts and covered boardwalks.
+  - Lanterncourt (Ambervale, savanna): flared hipped roofs over decks with red railings, a pagoda palace.
+- **What each style has:** two homes, three workshops (each with its trade's workstation and no other job site), two town buildings and a capital's: 40 buildings in all.
+- **How they're composed:** each building repeats one window and one panel from its style's family of uploads, made over in the style's materials and symmetric about its door. The style's own roofs, porches, chimneys and towers are added, and it is fitted out inside (beds, table and chair, chest, workstation, ladders, lanterns).
+- **In the game:** each style's homes and workshops are among its village style's houses, and growing villages build its homes, workshops, town and capital buildings.
+- **Tests:** 73 server game tests (two new: every style's buildings are read, in their own village style only, joined to its streets, homes with beds and no workstation, workshops with theirs alone; each style's family house and capital stand whole with door and beds) and ten client tests (one new: a street of each style, and its town and capital buildings, photographed in the game).
+  - The growing villages of the other tests build from the library's test builds only.

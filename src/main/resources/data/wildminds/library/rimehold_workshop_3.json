@@ -1,0 +1,24 @@
+{
+  "kind": "workshop",
+  "title": "Rimehold librarian's workshop",
+  "styles": [
+    "snowy"
+  ],
+  "weight": 2,
+  "beds": 0,
+  "trade": "minecraft:librarian",
+  "size": [
+    13,
+    22,
+    12
+  ],
+  "door": [
+    6,
+    1,
+    11
+  ],
+  "front": "south",
+  "look": "Rimehold",
+  "source": "kit:rime",
+  "credit": "MAPA, Small House Pack 2_0, survival lighthouse, windmill"
+}

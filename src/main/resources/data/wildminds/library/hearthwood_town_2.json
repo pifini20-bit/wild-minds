@@ -1,0 +1,24 @@
+{
+  "kind": "town",
+  "title": "Hearthwood guildhall",
+  "styles": [
+    "plains"
+  ],
+  "weight": 1,
+  "beds": 0,
+  "trade": "",
+  "size": [
+    9,
+    27,
+    10
+  ],
+  "door": [
+    4,
+    1,
+    9
+  ],
+  "front": "south",
+  "look": "Hearthwood",
+  "source": "kit:hearth",
+  "credit": "Durtaf, MAPA, Small House Pack, house_pack, large_house, medievalcity, porthouse, widndspiremill"
+}
