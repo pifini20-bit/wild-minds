@@ -13,6 +13,27 @@ import net.minecraft.client.renderer.rendertype.RenderType;
  */
 public final class RecordedBuffers implements MultiBufferSource {
    private final Map<RenderType, Recorder> byType = new LinkedHashMap<>();
+   private final java.util.List<java.util.function.BiConsumer<SubmitNodeCollector, net.minecraft.client.renderer.state.level.CameraRenderState>> later =
+      new java.util.ArrayList<>();
+   private net.minecraft.client.renderer.state.level.CameraRenderState camera;
+
+   /**
+    * Something 26.2 only draws by submitting (an item, another entity), with the pose it is drawn at now: run when this
+    * is submitted.
+    */
+   public static void submitLater(MultiBufferSource buffers, PoseStack at, Job job) {
+      if (buffers instanceof RecordedBuffers recorded) {
+         PoseStack copy = new PoseStack();
+         copy.last().pose().set(at.last().pose());
+         copy.last().normal().set(at.last().normal());
+         recorded.later.add((collector, camera) -> job.submit(copy, collector, camera));
+      }
+   }
+
+   @FunctionalInterface
+   public interface Job {
+      void submit(PoseStack pose, SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.CameraRenderState camera);
+   }
 
    @Override
    public VertexConsumer getBuffer(RenderType type) {
@@ -20,7 +41,11 @@ public final class RecordedBuffers implements MultiBufferSource {
    }
 
    /** Submits what was drawn (and forgets it). */
-   public void submit(SubmitNodeCollector collector) {
+   public void submit(SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+      for (var job : this.later) {
+         job.accept(collector, camera);
+      }
+      this.later.clear();
       if (this.byType.isEmpty()) {
          return;
       }

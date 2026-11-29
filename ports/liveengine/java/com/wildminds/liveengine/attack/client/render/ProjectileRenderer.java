@@ -184,7 +184,7 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
    }
 
    private void renderBillboard(AttackProjectileEntity entity, BillboardRender cfg, EmitterSim sim, float pPartialTicks, QuadSink sink) {
-      Quaternionf cameraRot = ClientFrame.billboard(Minecraft.getInstance().gameRenderer.getMainCamera());
+      Quaternionf cameraRot = ClientFrame.billboard(Minecraft.getInstance().gameRenderer.mainCamera());
       if (cfg.spin()) {
          cameraRot.rotateZ(entity.getId() * 1.7F + (entity.tickCount + pPartialTicks) * 0.15F);
       }
@@ -232,7 +232,7 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
       float baseSize = cfg.size().isEmpty() ? 0.25F : cfg.size().get(0);
       float size = ParticleSim.shrinkSize(baseSize, sim, temperature) * ParticleSim.growScale(flightTime, sim.growInTicks());
       float spin = entity.getId() * 1.7F + (entity.tickCount + pPartialTicks) * 0.15F;
-      Quaternionf rotation = ClientFrame.billboard(Minecraft.getInstance().gameRenderer.getMainCamera()).rotateZ(spin);
+      Quaternionf rotation = ClientFrame.billboard(Minecraft.getInstance().gameRenderer.mainCamera()).rotateZ(spin);
       int packed = cfg.emissive() ? 15728880 : LevelRenderer.getLightColor(entity.level(), entity.blockPosition());
       int uLight = packed & 65535;
       int vLight = packed >> 16 & 65535;

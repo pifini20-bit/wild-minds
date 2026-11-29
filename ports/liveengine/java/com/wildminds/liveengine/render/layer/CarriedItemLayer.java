@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import com.wildminds.liveengine.compat.client.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +53,7 @@ public class CarriedItemLayer<T extends FaunaBase> implements FaunaLayer<T>, Bon
       CarrySpec carry = context.animatable() instanceof FaunaBase body ? carryOf(body) : CarrySpec.DEFAULT;
       if (carry.bone() == null) {
          if (context.animatable() instanceof FaunaBase bodyx) {
-            into.addAll(BoneNames.matching(context.skeleton(), headKey(bodyx), name -> isHead(body, name)));
+            into.addAll(BoneNames.matching(context.skeleton(), headKey(bodyx), name -> isHead(bodyx, name)));
          } else {
             into.addAll(BoneNames.matching(context.skeleton(), "head", CarriedItemLayer::isHead));
          }
@@ -93,10 +92,12 @@ public class CarriedItemLayer<T extends FaunaBase> implements FaunaLayer<T>, Bon
             float sz = scaled.z() > 1.0E-4F ? carry.scale() / scaled.z() : carry.scale();
             poseStack.scale(sx, sy, sz);
             MultiBufferSource buffers = context.multiBufferSource();
-            ItemRenderer items = Minecraft.getInstance().getItemRenderer();
-            items.renderStatic(
-               carried, ItemDisplayContext.GROUND, context.packedLight(), OverlayTexture.NO_OVERLAY, poseStack, buffers, body.level(), body.getId()
-            );
+            int light = context.packedLight();
+            com.wildminds.liveengine.compat.client.RecordedBuffers.submitLater(buffers, poseStack, (pose, collector, camera) -> {
+               net.minecraft.client.renderer.item.ItemStackRenderState item = new net.minecraft.client.renderer.item.ItemStackRenderState();
+               Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, carried, ItemDisplayContext.GROUND, body.level(), body, body.getId());
+               item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
+            });
             poseStack.popPose();
          }
       }

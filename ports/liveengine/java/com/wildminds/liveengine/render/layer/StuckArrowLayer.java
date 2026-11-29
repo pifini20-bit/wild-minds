@@ -98,7 +98,10 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
          arrow.yRotO = arrow.getYRot();
          arrow.xRotO = arrow.getXRot();
          arrow.setPos(((FaunaBase)context.animatable()).position());
-         Minecraft.getInstance().getEntityRenderDispatcher().render(arrow, 0.0, 0.0, 0.0, 0.0F, 0.0F, pose, context.multiBufferSource(), context.packedLight());
+         net.minecraft.client.renderer.entity.state.EntityRenderState drawn = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(arrow, 1.0F);
+         drawn.lightCoords = context.packedLight();
+         com.wildminds.liveengine.compat.client.RecordedBuffers.submitLater(context.multiBufferSource(), pose,
+            (at, collector, camera) -> Minecraft.getInstance().getEntityRenderDispatcher().submit(drawn, camera, 0.0, 0.0, 0.0, at, collector));
       }
 
       pose.popPose();
@@ -138,7 +141,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
       float side = high ? 1.0F : -1.0F;
       switch (axis) {
          case 0:
-            at.x() = high ? box[3] : box[0];
+            at.x = high ? box[3] : box[0];
             normal.x = side;
             break;
          case 1:
@@ -146,7 +149,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
             normal.y = side;
             break;
          default:
-            at.z() = high ? box[5] : box[2];
+            at.z = high ? box[5] : box[2];
             normal.z = side;
       }
    }
@@ -160,7 +163,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
 
    private static Arrow shown(Level level) {
       if (shown == null || shown.level() != level) {
-         shown = (Arrow)EntityType.ARROW.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+         shown = (Arrow)net.minecraft.world.entity.EntityTypes.ARROW.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
       }
 
       return shown;

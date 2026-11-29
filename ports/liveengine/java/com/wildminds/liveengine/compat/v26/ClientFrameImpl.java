@@ -11,19 +11,19 @@ public final class ClientFrameImpl {
    }
 
    public static float partialTick() {
-      return Minecraft.getInstance().getPartialTick();
+      return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
    }
 
    public static float frameTime() {
-      return Minecraft.getInstance().getFrameTime();
+      return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
    }
 
    public static float frameDeltaTicks() {
-      return Minecraft.getInstance().getDeltaFrameTime();
+      return Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
    }
 
    public static Matrix3f inverseViewRotation() {
-      return RenderSystem.getInverseViewRotationMatrix();
+      return new Matrix3f().set(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
    }
 
    public static Quaternionf billboard(Camera camera) {

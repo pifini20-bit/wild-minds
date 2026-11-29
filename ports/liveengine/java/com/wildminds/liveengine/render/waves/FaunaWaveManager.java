@@ -159,7 +159,7 @@ public class FaunaWaveManager {
       if (level == null) {
          return budget;
       } else {
-         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+         Vec3 camera = mc.gameRenderer.mainCamera().position();
          if (Math.abs(chunk.x - (Mth.floor(camera.x) >> 4)) <= 3 && Math.abs(chunk.z - (Mth.floor(camera.z) >> 4)) <= 3) {
             int size = 64;
 

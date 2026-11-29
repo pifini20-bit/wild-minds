@@ -63,7 +63,7 @@ public final class RigLod {
       if (mc.player != null && entity.hasPassenger(mc.player)) {
          return RigLod.Rung.FULL;
       } else {
-         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+         Vec3 camera = mc.gameRenderer.mainCamera().position();
          double d2 = entity.getBoundingBox().getCenter().distanceToSqr(camera);
          return rungFor(Math.sqrt(d2), was);
       }

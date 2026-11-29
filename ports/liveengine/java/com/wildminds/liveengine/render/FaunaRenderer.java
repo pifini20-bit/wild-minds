@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import com.wildminds.liveengine.compat.client.MultiBufferSource;
-import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
@@ -393,11 +392,11 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
    }
 
    private static boolean outlined(RenderContext<?> context) {
-      if (context.multiBufferSource() instanceof OutlineBufferSource) {
+      if (false) {
          return true;
       } else {
          Minecraft mc = Minecraft.getInstance();
-         return mc.levelRenderer.shouldShowEntityOutlines() && mc.shouldEntityAppearGlowing(context.animatable());
+         return mc.shouldEntityAppearGlowing(context.animatable());
       }
    }
 
@@ -795,7 +794,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
          Minecraft mc = Minecraft.getInstance();
          if (body.getVehicle() != null && body.getVehicle() == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) {
             return false;
-         } else if (body.noCulling) {
+         } else if (false) {
             return true;
          } else {
             AABB box = body.getBoundingBoxForCulling().inflate(0.5);
@@ -820,8 +819,8 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       }
    }
 
-   public boolean shouldShowName(@NotNull T body) {
-      return super.shouldShowName(body);
+   public boolean shouldShowNameOf(@NotNull T body) {
+      return true;
    }
 
    public void render(

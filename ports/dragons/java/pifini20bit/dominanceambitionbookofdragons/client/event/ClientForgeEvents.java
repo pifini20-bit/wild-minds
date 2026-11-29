@@ -149,7 +149,7 @@ public class ClientForgeEvents {
             RenderSystem.lineWidth(2.0F);
             RenderSystem.disableDepthTest();
             Camera camera = event.getCamera();
-            Vec3 camPos = camera.getPosition();
+            Vec3 camPos = camera.position();
             PoseStack poseStack = event.getPoseStack();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             BufferBuilder buffer = Meshes.immediate(Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);

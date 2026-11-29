@@ -10,19 +10,19 @@ public final class VertsImpl {
    }
 
    public static void posColor(VertexConsumer c, Matrix4f m, float x, float y, float z, float r, float g, float b, float a) {
-      c.vertex(m, x, y, z).color(r, g, b, a).endVertex();
+      c.addVertex(m, x, y, z).setColor(r, g, b, a);
    }
 
    public static void posTexColor(VertexConsumer c, Matrix4f m, float x, float y, float z, float u, float v, float r, float g, float b, float a) {
-      c.vertex(m, x, y, z).uv(u, v).color(r, g, b, a).endVertex();
+      c.addVertex(m, x, y, z).setUv(u, v).setColor(r, g, b, a);
    }
 
    public static void posColorNormal(VertexConsumer c, Pose p, float x, float y, float z, float r, float g, float b, float a, float nx, float ny, float nz) {
-      c.vertex(p.pose(), x, y, z).color(r, g, b, a).normal(p.normal(), nx, ny, nz).endVertex();
+      c.addVertex(p, x, y, z).setColor(r, g, b, a).setNormal(p, nx, ny, nz);
    }
 
    public static void particle(VertexConsumer c, float x, float y, float z, float u, float v, float r, float g, float b, float a, int lightU, int lightV) {
-      c.vertex(x, y, z).uv(u, v).color(r, g, b, a).uv2(lightU, lightV).endVertex();
+      c.addVertex(x, y, z).setUv(u, v).setColor(r, g, b, a).setUv2(lightU, lightV);
    }
 
    public static void entity(
@@ -46,7 +46,8 @@ public final class VertsImpl {
       float ny,
       float nz
    ) {
-      c.vertex(m, x, y, z).color(r, g, b, a).uv(u, v).overlayCoords(overlayU, overlayV).uv2(lightU, lightV).normal(n, nx, ny, nz).endVertex();
+      org.joml.Vector3f nn = n.transform(new org.joml.Vector3f(nx, ny, nz)).normalize();
+      c.addVertex(m, x, y, z).setColor(r, g, b, a).setUv(u, v).setUv1(overlayU, overlayV).setUv2(lightU, lightV).setNormal(nn.x, nn.y, nn.z);
    }
 
    public static void entity(
@@ -68,12 +69,13 @@ public final class VertsImpl {
       float ny,
       float nz
    ) {
-      c.vertex(m, x, y, z).color(r, g, b, a).uv(u, v).overlayCoords(overlay).uv2(light).normal(n, nx, ny, nz).endVertex();
+      org.joml.Vector3f nn = n.transform(new org.joml.Vector3f(nx, ny, nz)).normalize();
+      c.addVertex(m, x, y, z).setColor(r, g, b, a).setUv(u, v).setOverlay(overlay).setLight(light).setNormal(nn.x, nn.y, nn.z);
    }
 
    public static void entity(
       VertexConsumer c, float x, float y, float z, float r, float g, float b, float a, float u, float v, int overlay, int light, float nx, float ny, float nz
    ) {
-      c.vertex(x, y, z, r, g, b, a, u, v, overlay, light, nx, ny, nz);
+      c.addVertex(x, y, z, net.minecraft.util.ARGB.colorFromFloat(a, r, g, b), u, v, overlay, light, nx, ny, nz);
    }
 }

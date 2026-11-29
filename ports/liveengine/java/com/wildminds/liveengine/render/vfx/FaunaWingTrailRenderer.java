@@ -20,7 +20,7 @@ public class FaunaWingTrailRenderer {
          Identifier dynamicLoc = FaunaWingTrailTexture.getInstance().getResourceLocation();
          VertexConsumer lineVertexConsumer = vertexConsumerProvider.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.beaconBeam(dynamicLoc, true));
          int light = 15728640;
-         Vec3 pos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+         Vec3 pos = Minecraft.getInstance().gameRenderer.mainCamera().position();
          Matrix3f matrix = matrices.normal();
          int head = trail.getHeadIndex();
          int capacity = trail.getCapacity();

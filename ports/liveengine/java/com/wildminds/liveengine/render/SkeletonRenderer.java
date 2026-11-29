@@ -44,7 +44,21 @@ import com.wildminds.liveengine.mixin.BufferBuilderAccessor;
 import com.wildminds.liveengine.mixin.OutlineGeneratorAccessor;
 import com.wildminds.liveengine.mixin.VertexPairAccessor;
 
-public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<T> {
+public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<T, SkeletonRenderer.State> {
+   private static final org.slf4j.Logger LOGGER = com.wildminds.liveengine.platform.Logs.get();
+   private static final java.util.Set<String> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+   /**
+    * 26.2 renders an entity from a state extracted beforehand; the engine draws from the entity itself, so the state
+    * carries it (with the frame's partial tick, its light and its yaw) to {@link #submit}.
+    */
+   public static class State extends net.minecraft.client.renderer.entity.state.EntityRenderState {
+      public Entity entity;
+      public float partialTick;
+      public int light;
+      public float yaw;
+   }
+
    protected final List<FaunaLayer<T>> layers;
    protected final RenderContext<T> context;
    protected final Matrix4f entityRenderTranslations = new Matrix4f();
@@ -65,6 +79,45 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       this.layers = new ArrayList<>(layers);
       this.context = this.createContext();
    }
+
+   @Override
+   public State createRenderState() {
+      return new State();
+   }
+
+   @Override
+   public void extractRenderState(T entity, State state, float partialTick) {
+      super.extractRenderState(entity, state, partialTick);
+      state.entity = entity;
+      state.partialTick = partialTick;
+      state.light = this.getPackedLightCoords(entity, partialTick);
+      state.yaw = entity.getYRot(partialTick);
+   }
+
+   /** The engine's drawing (1.20.1's render) into recorded buffers, submitted as custom geometry; then vanilla's name tag and leash. */
+   @Override
+   @SuppressWarnings("unchecked")
+   public void submit(State state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector,
+      net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+      if (state.entity != null) {
+         com.wildminds.liveengine.compat.client.RecordedBuffers buffers = new com.wildminds.liveengine.compat.client.RecordedBuffers();
+         poseStack.pushPose();
+         try {
+            this.render((T) state.entity, state.yaw, state.partialTick, poseStack, buffers, state.light);
+            buffers.submit(collector, camera);
+         } catch (Throwable t) {
+            if (FAILED.add(state.entity.getType().toString())) {
+               LOGGER.error("[Render] {} could not be drawn", state.entity.getType(), t);
+            }
+         } finally {
+            poseStack.popPose();
+         }
+      }
+      super.submit(state, poseStack, collector, camera);
+   }
+
+   /** The entity's texture (1.20.1's EntityRenderer had it; 26.2's renderers keep it on their state). */
+   public abstract Identifier getTextureLocation(T entity);
 
    protected RenderContext<T> createContext() {
       return new RenderContext<>(this);
@@ -200,10 +253,6 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
 
    protected void renderFinal(RenderContext<T> context) {
       T entity = context.animatable();
-      super.render(entity, 0.0F, context.partialTick(), context.poseStack(), context.multiBufferSource(), context.packedLight());
-      if (entity instanceof Mob mob && mob.getLeashHolder() != null) {
-         this.leash(mob, context.partialTick(), context.poseStack(), context.multiBufferSource(), mob.getLeashHolder());
-      }
    }
 
    protected void renderModel(RenderContext<T> context, boolean isReRender) {
@@ -297,7 +346,7 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
             poseStack.mulPose(Axis.YP.rotationDegrees(bed != null ? bedAngle(bed) : rotationYaw));
             poseStack.mulPose(Axis.ZP.rotationDegrees(deathMaxRotation));
             poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
-         } else if (LivingEntityRenderer.isEntityUpsideDown(living)) {
+         } else if (("Dinnerbone".equals(living.getName().getString()) || "Grumm".equals(living.getName().getString()))) {
             poseStack.translate(0.0F, (entity.getBbHeight() + 0.1F) / nativeScale, 0.0F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
          }
@@ -467,101 +516,4 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       this.boneDepth = slot;
    }
 
-   public boolean shouldShowName(@NotNull T entity) {
-      double range = entity.isDiscrete() ? 32.0 : 64.0;
-      if (!(entity instanceof LivingEntity)) {
-         return false;
-      } else if (this.entityRenderDispatcher.distanceToSqr(entity) >= range * range) {
-         return false;
-      } else if (!(entity instanceof Mob) || entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity) {
-         Minecraft minecraft = Minecraft.getInstance();
-         LocalPlayer player = Objects.requireNonNull(minecraft.player);
-         boolean visible = !entity.isInvisibleTo(player);
-         Team team = entity.getTeam();
-         if (team == null) {
-            return Minecraft.renderNames() && entity != minecraft.getCameraEntity() && visible && !entity.isVehicle();
-         } else {
-            Team playerTeam = player.getTeam();
-
-            return switch (team.getNameTagVisibility()) {
-               case ALWAYS -> visible;
-               case NEVER -> false;
-               case HIDE_FOR_OTHER_TEAMS -> playerTeam == null ? visible : team.isAlliedTo(playerTeam) && (team.canSeeFriendlyInvisibles() || visible);
-               case HIDE_FOR_OWN_TEAM -> playerTeam == null ? visible : !team.isAlliedTo(playerTeam) && visible;
-               default -> throw new IncompatibleClassChangeError();
-            };
-         }
-      } else {
-         return false;
-      }
-   }
-
-   private <E extends Entity> void leash(Mob mob, float partialTick, PoseStack poseStack, MultiBufferSource buffers, E holder) {
-      poseStack.pushPose();
-      Vec3 hold = holder.getRopeHoldPosition(partialTick);
-      double turn = Mth.lerp(partialTick, mob.yBodyRotO, mob.yBodyRot) * (float) (Math.PI / 180.0) + (Math.PI / 2);
-      Vec3 offset = mob.getLeashOffset(partialTick);
-      double dx = Math.cos(turn) * offset.z + Math.sin(turn) * offset.x;
-      double dz = Math.sin(turn) * offset.z - Math.cos(turn) * offset.x;
-      double x = Mth.lerp(partialTick, mob.xo, mob.getX()) + dx;
-      double y = Mth.lerp(partialTick, mob.yo, mob.getY()) + offset.y;
-      double z = Mth.lerp(partialTick, mob.zo, mob.getZ()) + dz;
-      poseStack.translate(dx, offset.y, dz);
-      float fx = (float)(hold.x - x);
-      float fy = (float)(hold.y - y);
-      float fz = (float)(hold.z - z);
-      VertexConsumer consumer = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.leash());
-      Matrix4f matrix = poseStack.last().pose();
-      float scale = Mth.invSqrt(fx * fx + fz * fz) * 0.025F / 2.0F;
-      float sz = fz * scale;
-      float sx = fx * scale;
-      BlockPos from = BlockPos.containing(mob.getEyePosition(partialTick));
-      BlockPos to = BlockPos.containing(holder.getEyePosition(partialTick));
-      int blockFrom = this.getBlockLightLevel(mob, from);
-      int blockTo = holder.isOnFire() ? 15 : holder.level().getBrightness(LightLayer.BLOCK, to);
-      int skyFrom = mob.level().getBrightness(LightLayer.SKY, from);
-      int skyTo = mob.level().getBrightness(LightLayer.SKY, to);
-
-      for (int i = 0; i <= 24; i++) {
-         leashPair(consumer, matrix, fx, fy, fz, blockFrom, blockTo, skyFrom, skyTo, 0.025F, 0.025F, sz, sx, i, false);
-      }
-
-      for (int i = 24; i >= 0; i--) {
-         leashPair(consumer, matrix, fx, fy, fz, blockFrom, blockTo, skyFrom, skyTo, 0.025F, 0.0F, sz, sx, i, true);
-      }
-
-      poseStack.popPose();
-   }
-
-   private static void leashPair(
-      VertexConsumer consumer,
-      Matrix4f matrix,
-      float x,
-      float y,
-      float z,
-      int blockFrom,
-      int blockTo,
-      int skyFrom,
-      int skyTo,
-      float width,
-      float lift,
-      float sz,
-      float sx,
-      int index,
-      boolean reverse
-   ) {
-      float along = index / 24.0F;
-      int block = (int)Mth.lerp(along, blockFrom, blockTo);
-      int sky = (int)Mth.lerp(along, skyFrom, skyTo);
-      int light = LightCoordsUtil.pack(block, sky);
-      float shade = index % 2 == (reverse ? 1 : 0) ? 0.7F : 1.0F;
-      float r = 0.5F * shade;
-      float g = 0.4F * shade;
-      float b = 0.3F * shade;
-      float px = x * along;
-      float py = y > 0.0F ? y * along * along : y - y * (1.0F - along) * (1.0F - along);
-      float pz = z * along;
-      consumer.vertex(matrix, px - sz, py + lift, pz + sx).color(r, g, b, 1.0F).uv2(light).endVertex();
-      consumer.vertex(matrix, px + sz, py + width - lift, pz - sx).color(r, g, b, 1.0F).uv2(light).endVertex();
-   }
 }

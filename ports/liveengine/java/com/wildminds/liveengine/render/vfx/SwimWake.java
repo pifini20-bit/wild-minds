@@ -46,7 +46,7 @@ public final class SwimWake {
 
    private static void step(Level level, FaunaBase body) {
       int id = body.getId();
-      Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+      Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
       if (body.distanceToSqr(camera) > 9216.0) {
          LAST.remove(id);
       } else {

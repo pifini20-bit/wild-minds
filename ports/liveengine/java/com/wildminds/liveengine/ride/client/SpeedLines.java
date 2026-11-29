@@ -47,7 +47,7 @@ public final class SpeedLines {
       float tau = target > strength ? 0.3F : 0.6F;
       strength = strength + (target - strength) * Ease.lag(frameDelta, tau);
       Minecraft mc = Minecraft.getInstance();
-      Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+      Vec3 camera = mc.gameRenderer.mainCamera().position();
       Vec3 v = body.getDeltaMovement();
       double speed = v.length();
       Vec3 dir = speed > 1.0E-4 ? v.scale(1.0 / speed) : Vec3.ZERO;

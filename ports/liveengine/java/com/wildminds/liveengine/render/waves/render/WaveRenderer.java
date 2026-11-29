@@ -59,7 +59,7 @@ public class WaveRenderer {
       Minecraft mc = Minecraft.getInstance();
       ClientLevel level = mc.level;
       TextureManager textureManager = mc.getTextureManager();
-      Vec3 camPos = camera.getPosition();
+      Vec3 camPos = camera.position();
       float partialTick = ClientFrame.partialTick();
       BufferSource buffers = mc.renderBuffers().bufferSource();
       MutableBlockPos samplePos = new MutableBlockPos();

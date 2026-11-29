@@ -175,11 +175,11 @@ public final class RideCamera {
    @Nullable
    private static Entity pick(Minecraft mc, FaunaBase body) {
       if (mc.level != null && mc.player != null) {
-         Camera camera = mc.gameRenderer.getMainCamera();
+         Camera camera = mc.gameRenderer.mainCamera();
          if (!camera.isInitialized()) {
             return null;
          } else {
-            Vec3 origin = camera.getPosition();
+            Vec3 origin = camera.position();
             Vec3 look = new Vec3(camera.getLookVector());
             Entity best = null;
             double bestAngle = 30.0;
@@ -213,9 +213,9 @@ public final class RideCamera {
 
    @Nullable
    public static double[] project(Vec3 point, int w, int h) {
-      Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+      Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
       if (camera.isInitialized() && h > 0) {
-         Vec3 rel = point.subtract(camera.getPosition());
+         Vec3 rel = point.subtract(camera.position());
          double z = rel.dot(new Vec3(camera.getLookVector()));
          double x = -rel.dot(new Vec3(camera.getLeftVector()));
          double y = rel.dot(new Vec3(camera.getUpVector()));
