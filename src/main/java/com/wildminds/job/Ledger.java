@@ -136,6 +136,12 @@ public final class Ledger {
          }
       }
 
+      for (Work.Order order : w.orders()) {
+         for (int grade : order.grades()) {
+            if (grade >= Quality.FINE.ordinal()) fine++;
+         }
+      }
+
       if (fine > 0) {
          extra.add(fine + " of fine make or better ready");
       }

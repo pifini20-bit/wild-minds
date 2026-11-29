@@ -293,7 +293,7 @@ public final class Orders {
          w.stock.values().removeIf(n -> n <= 0);
          w.save();
          if (toHand) {
-            hand(v, p, product, times, extras);
+            hand(v, p, product, times, extras, List.of());
          } else {
             Workshop.give(v, p, product, times, extras);
          }
@@ -308,7 +308,7 @@ public final class Orders {
          w.fresh();
       }
 
-      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring, extras, List.copyOf(given)));
+      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring, extras, List.copyOf(given), List.of()));
       w.save();
       boolean night = v.getBrain().isActive(Activity.REST);
       return new Result(Placed.MADE, night ? pick(r, "Deal! First thing in the morning, I'll start on it.", "Deal. I'll get to it tomorrow, it's late.")
@@ -317,10 +317,10 @@ public final class Orders {
    }
 
    /** {@code times} makings of {@code product}, from {@code v} straight into {@code p}'s inventory (what does not fit, at their feet). */
-   static void hand(Villager v, ServerPlayer p, Products.Product product, int times, Extras extras) {
+   static void hand(Villager v, ServerPlayer p, Products.Product product, int times, Extras extras, List<Integer> grades) {
       Work w = Work.of(v);
       for (int i = 0; i < times; i++) {
-         Quality q = w.takeMade(product.key());
+         Quality q = w.deliveryGrade(product.key(), i, times, grades);
          ItemStack s = Config.get.jobs.quality ? q.apply((ServerLevel)v.level(), v, product.make().get()) : product.make().get();
          s = extras.apply((ServerLevel)v.level(), s);
          if (!p.getInventory().add(s)) {

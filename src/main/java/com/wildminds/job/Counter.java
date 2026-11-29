@@ -323,7 +323,7 @@ public final class Counter {
          Work.Order o = it.next();
          Products.Product product = o.ready() && o.player().equals(p.getUUID()) ? Products.product(trade, o.product()) : null;
          if (product != null) {
-            Orders.hand(v, p, product, o.times(), o.extras());
+            Orders.hand(v, p, product, o.times(), o.extras(), o.grades());
             got.add(product.some(o.times()));
             it.remove();
          }

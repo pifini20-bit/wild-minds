@@ -330,3 +330,7 @@ Wild Minds 2.8.0 (`release/wildminds-2.8.0.jar`):
 ## 2.10.0
 
 Based on 2.8.0. Removed Tinkers' Construct, Overgeared and Immersive Smithing, along with Mantle and the NeoForge compatibility layer used by the ports. Toolsmiths no longer offer ingot casts and masons no longer offer seared bricks.
+
+## 2.11.0
+
+Custom orders can yield Legendary, Mythic and Existence-class work. Weapons and armour gain enchantments above their normal caps, and exceptional baked food grants regeneration and, on the two highest grades, absorption. Mythic and Existence-class drops survive fire and lava. Existence-class gear never wears out.

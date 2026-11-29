@@ -647,7 +647,7 @@ public final class Workshop {
       RandomSource r = v.getRandom();
       Work.Order current = w.current();
       Quality q = Config.get.jobs.quality ? Quality.roll(v, w.allTicks == 0 ? 1.0 : (double)w.rightTicks / w.allTicks, w.helped, w.mishaps,
-         current == null ? 0.0 : current.extras().quality(), r) : Quality.COMMON;
+         current, r) : Quality.COMMON;
       ItemStack made = q.apply(level, v, p.make().get());
       String said = null;
       if (w.helped > 0) {
@@ -697,11 +697,10 @@ public final class Workshop {
                Supplies.used(v, p);
             }
 
-            w.made(p.key(), q);
             for (int i = 0; i < w.orders.size(); i++) {
                Work.Order o = w.orders.get(i);
                if (!o.ready() && o.product().equals(p.key())) {
-                  Work.Order now = o.made();
+                  Work.Order now = o.made(q);
                   w.orders.set(i, now);
                   if (now.ready()) {
                      READY.put(v, level.getGameTime());
@@ -726,10 +725,11 @@ public final class Workshop {
 
       if (q.ordinal() >= Quality.SUPERIOR.ordinal() && made.getMaxStackSize() == 1) {
          // proud of it
-         said = q == Quality.MASTERWORK ? ChatLines.pick(r, "A masterwork! Look at that " + p.name() + "!", "My best " + p.name() + " yet!",
+         said = q.ordinal() > Quality.MASTERWORK.ordinal() ? q.said + " work! Look at that " + p.name() + "!"
+            : q == Quality.MASTERWORK ? ChatLines.pick(r, "A masterwork! Look at that " + p.name() + "!", "My best " + p.name() + " yet!",
             "Now THAT is a " + p.name() + ".") : ChatLines.pick(r, "Oh, that came out well.", "A fine " + p.name() + ", if I say so myself.");
          level.sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, site.getX() + 0.5, site.getY() + 1.2, site.getZ() + 0.5,
-            q == Quality.MASTERWORK ? 24 : 8, 0.3, 0.3, 0.3, 0.2);
+            q.ordinal() >= Quality.MASTERWORK.ordinal() ? 24 : 8, 0.3, 0.3, 0.3, 0.2);
       } else if (q == Quality.CRUDE && made.getMaxStackSize() == 1) {
          said = ChatLines.pick(r, "Hm. Rough, but it'll do.", "Not my best work.", "Don't tell anyone I made that one.");
       }
@@ -1111,7 +1111,7 @@ public final class Workshop {
             if (d < HAND && v.hasLineOfSight(p)) {
                Products.Product product = Products.product(Products.of(v), o.product());
                if (product != null) {
-                  give(v, p, product, o.times(), o.extras());
+                  give(v, p, product, o.times(), o.extras(), o.grades());
                   ChatLines.say(v, ChatLines.pick(v.getRandom(), "Here you are, " + o.name() + ": " + product.some(o.times()) + ". Made it myself!",
                      "There you go! " + cap(product.some(o.times())) + ". Enjoy!", "All yours, " + o.name() + ". Thanks for the work!"));
                }
@@ -1154,12 +1154,16 @@ public final class Workshop {
 
    /** As above, with what else they asked for worked into each (Extras). */
    public static void give(Villager v, ServerPlayer to, Products.Product p, int times, Extras extras) {
+      give(v, to, p, times, extras, List.of());
+   }
+
+   private static void give(Villager v, ServerPlayer to, Products.Product p, int times, Extras extras, List<Integer> grades) {
       ServerLevel level = (ServerLevel)v.level();
       Vec3 from = v.getEyePosition().add(0.0, -0.3, 0.0);
       Vec3 at = to.position().add(0.0, 0.6, 0.0);
       Work w = Work.of(v);
       for (int i = 0; i < times; i++) {
-         Quality q = w.takeMade(p.key());
+         Quality q = w.deliveryGrade(p.key(), i, times, grades);
          ItemStack s = Config.get.jobs.quality ? q.apply(level, v, p.make().get()) : p.make().get();
          s = extras.apply(level, s);
          Vec3 throwV = at.subtract(from).scale(0.1).add(0.0, 0.15, 0.0);

@@ -10,6 +10,20 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.11.0 · Exceptional commissions
+
+[Download Wild Minds 2.11.0](release/wildminds-2.11.0.jar). A custom order can exceed Masterwork. An experienced villager, the right stations, help and master's care improve the odds. Each batch earns its grade when the villager finishes it.
+
+| Grade | Equipment | Baker's food, when eaten | Stackable order bonus |
+| --- | --- | --- | --- |
+| Legendary | Double durability, Unbreaking II | Regeneration I for 8 seconds | +3 |
+| Mythic | 2.5× durability, Unbreaking III | Regeneration I for 8 seconds and Absorption I for 60 seconds | +4 |
+| Existence-class | Never loses durability | Regeneration II for 8 seconds and Absorption II for 60 seconds | +5 |
+
+Eligible melee weapons gain Sharpness VI, VII or VIII. Bows gain Power VI–VIII, crossbows gain Piercing V–VII and armour gains Protection V–VII. These bonuses come with the grade. The counter's requested enchantment and engraving still apply.
+
+All three grades glint and carry the maker's mark. Dropped Mythic and Existence-class items survive fire and lava. Batch bonuses stop at the stack limit. Eat a commissioned cake in hand for its effects. Placing it produces an ordinary cake block.
+
 ## 2.10.0
 
 [Download Wild Minds 2.10.0](release/wildminds-2.10.0.jar). This version removes the bundled Tinkers' Construct, Overgeared and Immersive Smithing mods. Back up existing worlds before upgrading because blocks and items from those mods are no longer available.
@@ -330,7 +344,7 @@ Right-click a villager who makes things and its **workshop counter** opens in pl
 - Ordering in chat still works ("can you make me a diamond pickaxe?"), with the same prices, steps and netherite rule.
 
 **Work in steps, at real stations.** Every trade works step by step, each step at its own station near the workstation (within 6 blocks). A smith heats the metal at a furnace, blast furnace, campfire or lava, hammers it on an anvil, quenches it in water or a water cauldron, and grinds it at a grindstone. A baker kneads at a crafting table, then proves, bakes and cools at the oven. A librarian sorts the pages, cuts the boards at a crafting table, binds, and letters the spine at a lectern. A cleric grinds, steeps in a cauldron, simmers over a fire and bottles, and every other trade has its own steps. The villager walks to each station in turn, holding the material or the thing taking shape, with that step's sounds and sparks, smoke or steam. Without the station a step calls for, it makes do at its workstation, a third slower and with rougher results. It says so, and `/wildminds village` lists what each workshop is missing. So put an anvil, a furnace and a water cauldron by your smiths.
-- **Quality.** What it makes comes out crude, common, fine, superior or a masterwork, depending on the maker's skill, whether it had the right stations, its mood, any help it got and any mishaps. Better tools, weapons and armour last longer (a masterwork also gets Unbreaking) and carry the maker's mark ("Fine work by Hester, Weaponsmith"). Things that stack come out a few more to the batch. When you collect, you get the best of what is ready.
+- **Quality.** What it makes comes out crude, common, fine, superior or a masterwork, with three higher grades for custom orders, depending on the maker's skill, whether it had the right stations, its mood, any help it got and any mishaps. Better tools, weapons and armour last longer (a masterwork also gets Unbreaking) and carry the maker's mark ("Fine work by Hester, Weaponsmith"). Things that stack come out a few more to the batch. When you collect, you get the best of what is ready.
 - **Mishaps.** Now and then a blade warps, bread burns or a seam goes crooked. The villager grumbles and does that step again. This happens less with skill and more when making do.
 - **Lend a hand.** Crouch and use (with an empty hand) the block a villager is working at, and you help with the step: you work the bellows, hold the plate steady, stir the quench. The work goes quicker and comes out better, the villager likes you more, and you earn a little experience.
 - Turn these off one by one with `jobs.steps`, `jobs.quality`, `jobs.mishaps` and `jobs.helping`.
@@ -601,7 +615,7 @@ The settings are in `config/wildminds.json`. The file is created with the defaul
 | `jobs.orders` | `true` | Players can order things in chat |
 | `jobs.counter` | `true` | Right-clicking a villager who makes things opens its workshop counter (sneak for the classic trades) |
 | `jobs.steps` | `true` | Work goes step by step, each step at its own station near the workstation (or making do, slower) |
-| `jobs.quality` | `true` | What they make comes out crude, common, fine, superior or a masterwork |
+| `jobs.quality` | `true` | What they make comes out crude, common, fine, superior or a masterwork, with higher grades for custom orders |
 | `jobs.mishaps` | `true` | Now and then something goes wrong and a step is done again |
 | `jobs.helping` | `true` | Crouch and use the block a villager is working at to lend a hand |
 | `jobs.practice` | `true` | Villagers get better at their trade by working at it (and practise between jobs); a level a day at most |

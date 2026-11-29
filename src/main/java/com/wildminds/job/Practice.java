@@ -119,6 +119,9 @@ public final class Practice {
          case FINE -> 1.1F;
          case SUPERIOR -> 1.25F;
          case MASTERWORK -> 1.5F;
+         case LEGENDARY -> 1.75F;
+         case MYTHIC -> 2.0F;
+         case EXISTENCE -> 2.5F;
          default -> 1.0F;
       };
       float gained = base * newness * teacher * made * knack(v) * hardness(v.getVillagerData().level()) * (float)Config.get.jobs.learning;

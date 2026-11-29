@@ -359,7 +359,7 @@ public final class CounterScreen extends Screen {
       this.careButton.setMessage(Component.literal("Care: " + com.wildminds.job.Extras.CARE[this.care]));
       this.careButton.setTooltip(Tooltip.create(Component.literal(switch (this.care) {
          case 0 -> "A quick job: cheaper and faster, but rougher work.";
-         case 2 -> "A master's care: dearer and slower, but more likely fine or masterwork.";
+         case 2 -> "A master's care: dearer and slower. Improves the chance of Legendary, Mythic or Existence-class work.";
          default -> "Its usual care.";
       })));
       Enchant e = this.enchantPick > 0 ? enchants.get(this.enchantPick - 1) : null;

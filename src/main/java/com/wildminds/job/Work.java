@@ -27,9 +27,9 @@ public final class Work {
     * of their own they handed over (given back if it is called off).
     */
    public record Order(UUID player, String name, String product, int times, int done, int paid, int brought, Extras extras,
-      List<net.minecraft.world.item.ItemStack> given) {
+      List<net.minecraft.world.item.ItemStack> given, List<Integer> grades) {
       public Order(UUID player, String name, String product, int times, int done, int paid, int brought) {
-         this(player, name, product, times, done, paid, brought, Extras.NONE, List.of());
+         this(player, name, product, times, done, paid, brought, Extras.NONE, List.of(), List.of());
       }
 
       static final Codec<Order> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -41,15 +41,18 @@ public final class Work {
          Codec.INT.fieldOf("paid").forGetter(Order::paid),
          Codec.INT.optionalFieldOf("brought", 0).forGetter(Order::brought),
          Extras.CODEC.optionalFieldOf("extras", Extras.NONE).forGetter(Order::extras),
-         net.minecraft.world.item.ItemStack.CODEC.listOf().optionalFieldOf("given", List.of()).forGetter(Order::given)
+         net.minecraft.world.item.ItemStack.CODEC.listOf().optionalFieldOf("given", List.of()).forGetter(Order::given),
+         Codec.INT.listOf().optionalFieldOf("grades", List.of()).forGetter(Order::grades)
       ).apply(i, Order::new));
 
       public boolean ready() {
          return this.done >= this.times;
       }
 
-      Order made() {
-         return new Order(this.player, this.name, this.product, this.times, this.done + 1, this.paid, this.brought, this.extras, this.given);
+      Order made(Quality grade) {
+         var updated = new ArrayList<>(grades);
+         updated.add(grade.ordinal());
+         return new Order(this.player, this.name, this.product, this.times, this.done + 1, this.paid, this.brought, this.extras, this.given, List.copyOf(updated));
       }
    }
 
@@ -224,6 +227,12 @@ public final class Work {
       }
 
       return Quality.of(l.remove(best));
+   }
+
+   // Older saves pooled grades by product. Newly finished batches belong to their order.
+   Quality deliveryGrade(String key, int batch, int times, List<Integer> grades) {
+      int index = batch - (times - grades.size());
+      return index < 0 ? takeMade(key) : Quality.of(grades.get(index));
    }
 
    public List<Order> orders() {

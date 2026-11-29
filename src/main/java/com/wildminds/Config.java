@@ -157,7 +157,7 @@ public final class Config {
        * hammers it at an anvil, quenches it in water...); without the station, they make do at the workstation, slower.
        */
       public boolean steps = true;
-      /** What they make comes out crude, common, fine, superior or a masterwork, as their skill, workshop and luck allow. */
+      /** Crafted quality ranges from crude to masterwork, and up to Existence-class on commissions, as their skill, workshop and luck allow. */
       public boolean quality = true;
       /** Now and then something goes wrong (a blade warps, bread burns) and a step is done again. */
       public boolean mishaps = true;

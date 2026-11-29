@@ -16,6 +16,7 @@
       "com.wildminds.test.JobTests",
       "com.wildminds.test.VillageTests",
       "com.wildminds.test.CounterTests",
+      "com.wildminds.job.CommissionQualityTests",
       "com.wildminds.test.LifeTests",
       "com.wildminds.test.RealmTests",
       "com.wildminds.test.StyleTests",

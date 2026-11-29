@@ -153,9 +153,9 @@ public record Extras(boolean own, int care, String enchant, int level, int dye, 
       if (this.dye >= 0) {
          DyeColor c = DyeColor.byId(this.dye);
          if (out.is(ItemTags.WOOL)) {
-            out = new ItemStack(Items.WOOL.pick(c), out.getCount());
+            out = out.transmuteCopy(Items.WOOL.pick(c), out.getCount());
          } else if (out.is(ItemTags.WOOL_CARPETS)) {
-            out = new ItemStack(Items.CARPET.pick(c), out.getCount());
+            out = out.transmuteCopy(Items.CARPET.pick(c), out.getCount());
          } else if (out.is(ItemTags.BEDS)) {
             out = out.transmuteCopy(Items.BED.pick(c), out.getCount());
          } else if (out.is(Items.SHIELD)) {
