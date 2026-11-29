@@ -22,6 +22,12 @@
     "fabric.BlockItemMixin"
   ],
   "client": [
+    "ClientBlockChangeMixin",
+    "ClientLevelHeldMixin",
+    "GameRendererMixin",
+    "HeldRenderMixin",
+    "MountMessageMixin",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

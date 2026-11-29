@@ -36,7 +36,7 @@ public abstract class ElytraLayerRiderMixin {
       float headPitch,
       CallbackInfo ci
    ) {
-      EntityModel<? extends LivingEntity> model = ((ElytraLayer)this).getParentModel();
+      EntityModel<? extends LivingEntity> model = ((ElytraLayer)(Object)this).getParentModel();
       if (model instanceof RiderPosedModel posed && posed.liberanimalium$riderPosed() && model instanceof HumanoidModel<?> humanoid) {
          humanoid.body.translateAndRotate(poseStack);
       }

@@ -118,14 +118,14 @@ public final class BookTabs {
       if (tab.dragonClass() != null) {
          ClassProgress.drawIcon(graphics, tab.dragonClass(), x, y, size);
       } else if ("TRACKED".equals(tab.key())) {
-         graphics.pose().pushPose();
-         graphics.pose().translate(x, y, 0.0F);
-         graphics.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
-         graphics.renderItem(PAINTBALL, 0, 0);
-         graphics.pose().popPose();
+         graphics.pose().pushMatrix();
+         graphics.pose().translate((float) (x), (float) (y));
+         graphics.pose().scale((float) (size / 16.0F), (float) (size / 16.0F));
+         graphics.item(PAINTBALL, 0, 0);
+         graphics.pose().popMatrix();
          RenderSystem.clear(256, Minecraft.ON_OSX);
       } else {
-         graphics.blit("ALBUM".equals(tab.key()) ? ALBUM_ICON : MANUAL_ICON, x, y, size, size, 0.0F, 0.0F, 16, 16, 16, 16);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, "ALBUM".equals(tab.key()) ? ALBUM_ICON : MANUAL_ICON, x, y, (float) (0.0F), (float) (0.0F), size, size, 16, 16, 16, 16);
       }
    }
 
@@ -256,9 +256,9 @@ public final class BookTabs {
             int cutRight = right ? clip[0] + clip[2] : Math.max(clip[0] + clip[2], artX + 34);
             graphics.enableScissor(cutLeft, clip[1], cutRight, clip[1] + clip[3]);
             if (right) {
-               graphics.blit(picture, artX, artY, 34, 20, 34.0F, v, -34, 20, 34, sheetH);
+               graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, picture, artX, artY, (float) (34.0F), (float) (v), 34, 20, -34, 20, 34, sheetH);
             } else {
-               graphics.blit(picture, artX, artY, 34, 20, 0.0F, v, 34, 20, 34, sheetH);
+               graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, picture, artX, artY, (float) (0.0F), (float) (v), 34, 20, 34, 20, 34, sheetH);
             }
 
             BookLayoutEditor.Slot icon = EDITOR.get(box + "_ICON");

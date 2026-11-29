@@ -156,7 +156,7 @@ public final class RiderHud {
             y -= 2;
          }
 
-         guiGraphics.blit(GUI_ICONS, x, y, containerU, healthY, 9, 9);
+         guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GUI_ICONS, x, y, (float) (containerU), (float) (healthY), 9, 9, 256, 256);
 
          int baseHeartU = switch (heartTypeIndex) {
             case 1 -> 88;
@@ -171,7 +171,7 @@ public final class RiderHud {
 
          int fill = fill(health, i, 10);
          if (fill > 0) {
-            guiGraphics.blit(GUI_ICONS, x, y, baseHeartU + (fill == 1 ? 9 : 0), healthY, 9, 9);
+            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GUI_ICONS, x, y, (float) (baseHeartU + (fill == 1 ? 9 : 0)), (float) (healthY), 9, 9, 256, 256);
          }
       }
    }
@@ -200,11 +200,11 @@ public final class RiderHud {
          }
 
          int containerU = hungerEffect ? 25 : 16;
-         guiGraphics.blit(GUI_ICONS, x, y, containerU, hungerY, 9, 9);
+         guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GUI_ICONS, x, y, (float) (containerU), (float) (hungerY), 9, 9, 256, 256);
          int baseFoodU = hungerEffect ? 88 : 52;
          int fill = fill(hunger, i, 10);
          if (fill > 0) {
-            guiGraphics.blit(GUI_ICONS, x, y, baseFoodU + (fill == 1 ? 9 : 0), hungerY, 9, 9);
+            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GUI_ICONS, x, y, (float) (baseFoodU + (fill == 1 ? 9 : 0)), (float) (hungerY), 9, 9, 256, 256);
          }
       }
    }
@@ -246,9 +246,9 @@ public final class RiderHud {
       GuiGraphicsExtractor guiGraphics, int x, int y, int cooldownTicks, int maxCooldownTicks, boolean isSelected, Identifier icon, int charges
    ) {
       int size = 22;
-      guiGraphics.blit(ABILITY_BACKING, x, y, 0.0F, 0.0F, size, size, size, size);
+      guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ABILITY_BACKING, x, y, (float) (0.0F), (float) (0.0F), size, size, size, size);
       if (icon != null) {
-         guiGraphics.blit(icon, x + 3, y + 3, 0.0F, 0.0F, 16, 16, 16, 16);
+         guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, icon, x + 3, y + 3, (float) (0.0F), (float) (0.0F), 16, 16, 16, 16);
       }
 
       if (isSelected) {
@@ -268,7 +268,7 @@ public final class RiderHud {
       if (charges >= 0) {
          Font font = Minecraft.getInstance().font;
          String count = String.valueOf(charges);
-         guiGraphics.drawString(font, count, x + size - 2 - font.width(count), y + size - 10, -1, true);
+         guiGraphics.text(font, count, x + size - 2 - font.width(count), y + size - 10, -1, true);
       }
    }
 
@@ -299,6 +299,6 @@ public final class RiderHud {
          guiGraphics.fill(fillX, fillY, fillX + currentFillWidth, fillY + fillHeight, color);
       }
 
-      guiGraphics.blit(STAMINA_BAR, baseX, baseY, 0.0F, 0.0F, textureWidth, textureHeight, textureWidth, textureHeight);
+      guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, STAMINA_BAR, baseX, baseY, (float) (0.0F), (float) (0.0F), textureWidth, textureHeight, textureWidth, textureHeight);
    }
 }

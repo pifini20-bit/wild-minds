@@ -72,7 +72,7 @@ public class BookRenderHelper {
 
    public static void drawCenteredText(GuiGraphicsExtractor graphics, Font font, Component text, int centerX, int y, int color) {
       Component title = BookText.title(text);
-      graphics.drawString(font, title, centerX - font.width(title) / 2, y, color, false);
+      graphics.text(font, title, centerX - font.width(title) / 2, y, color, false);
    }
 
    public static boolean isMouseOver(double mouseX, double mouseY, int x, int y, int width, int height) {
@@ -80,15 +80,15 @@ public class BookRenderHelper {
    }
 
    public static void renderBookBackground(GuiGraphicsExtractor graphics, int leftX, int topY) {
-      graphics.blit(BOOK_BG_TEXTURE, leftX, topY, 0.0F, 0.0F, 384, 256, 384, 256);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, BOOK_BG_TEXTURE, leftX, topY, (float) (0.0F), (float) (0.0F), 384, 256, 384, 256);
    }
 
    public static void renderOverlayTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int w, int h) {
-      graphics.blit(texture, x, y, 0.0F, 0.0F, w, h, w, h);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, (float) (0.0F), (float) (0.0F), w, h, w, h);
    }
 
    public static void renderUnderline(GuiGraphicsExtractor graphics, int x, int y) {
-      graphics.blit(UNDERLINE_TEXTURE, x, y, 0.0F, 0.0F, 159, 11, 159, 11);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, UNDERLINE_TEXTURE, x, y, (float) (0.0F), (float) (0.0F), 159, 11, 159, 11);
    }
 
    public static void renderPanel(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
@@ -138,15 +138,15 @@ public class BookRenderHelper {
          px -= (px >= x ? 1 : -1) * back;
          py -= (py + h / 2 >= y ? 1 : -1) * back / 2;
          int ink = Math.max(8, Math.round(shown * 255.0F)) << 24 | color & 16777215;
-         graphics.pose().pushPose();
-         graphics.pose().translate(0.0F, 0.0F, 400.0F);
+         graphics.pose().pushMatrix();
+         graphics.pose().translate((float) (0.0F), (float) (0.0F));
          renderStrip(graphics, px, py, w, h, 3, shown);
 
          for (int i = 0; i < wrapped.size(); i++) {
-            graphics.drawString(font, wrapped.get(i), px + 6, py + 6 + i * pitch, ink, false);
+            graphics.text(font, wrapped.get(i), px + 6, py + 6 + i * pitch, ink, false);
          }
 
-         graphics.pose().popPose();
+         graphics.pose().popMatrix();
          return new int[]{px, py, w, h};
       }
    }
@@ -194,24 +194,24 @@ public class BookRenderHelper {
       int bottom = Math.min(third, h - top);
       int innerW = w - left - right;
       int innerH = h - top - bottom;
-      graphics.blit(texture, x, y, 0.0F, 0.0F, left, top, size, size);
-      graphics.blit(texture, x + w - right, y, size - right, 0.0F, right, top, size, size);
-      graphics.blit(texture, x, y + h - bottom, 0.0F, size - bottom, left, bottom, size, size);
-      graphics.blit(texture, x + w - right, y + h - bottom, size - right, size - bottom, right, bottom, size, size);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, (float) (0.0F), (float) (0.0F), left, top, size, size);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + w - right, y, (float) (size - right), (float) (0.0F), right, top, size, size);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y + h - bottom, (float) (0.0F), (float) (size - bottom), left, bottom, size, size);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + w - right, y + h - bottom, (float) (size - right), (float) (size - bottom), right, bottom, size, size);
 
       for (int dx = 0; dx < innerW; dx += third) {
          int span = Math.min(third, innerW - dx);
-         graphics.blit(texture, x + left + dx, y, third, 0.0F, span, top, size, size);
-         graphics.blit(texture, x + left + dx, y + h - bottom, third, size - bottom, span, bottom, size, size);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + left + dx, y, (float) (third), (float) (0.0F), span, top, size, size);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + left + dx, y + h - bottom, (float) (third), (float) (size - bottom), span, bottom, size, size);
       }
 
       for (int dy = 0; dy < innerH; dy += third) {
          int span = Math.min(third, innerH - dy);
-         graphics.blit(texture, x, y + top + dy, 0.0F, third, left, span, size, size);
-         graphics.blit(texture, x + w - right, y + top + dy, size - right, third, right, span, size, size);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y + top + dy, (float) (0.0F), (float) (third), left, span, size, size);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + w - right, y + top + dy, (float) (size - right), (float) (third), right, span, size, size);
 
          for (int dx = 0; dx < innerW; dx += third) {
-            graphics.blit(texture, x + left + dx, y + top + dy, third, third, Math.min(third, innerW - dx), span, size, size);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + left + dx, y + top + dy, (float) (third), (float) (third), Math.min(third, innerW - dx), span, size, size);
          }
       }
    }
@@ -229,7 +229,7 @@ public class BookRenderHelper {
       if (size[0] > 0 && size[1] > 0) {
          RenderSystem.enableBlend();
          RenderSystem.defaultBlendFunc();
-         graphics.blit(texture, x + (w - size[0]) / 2, y + (h - size[1]) / 2, 0.0F, 0.0F, size[0], size[1], size[0], size[1]);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + (w - size[0]) / 2, y + (h - size[1]) / 2, (float) (0.0F), (float) (0.0F), size[0], size[1], size[0], size[1]);
          RenderSystem.disableBlend();
       }
    }
@@ -281,11 +281,11 @@ public class BookRenderHelper {
    }
 
    public static void renderIndexArrow(GuiGraphicsExtractor graphics, int x, int y) {
-      graphics.blit(INDEX_ARROW_TEXTURE, x, y, 0.0F, 0.0F, 20, 20, 20, 20);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INDEX_ARROW_TEXTURE, x, y, (float) (0.0F), (float) (0.0F), 20, 20, 20, 20);
    }
 
    public static void renderPageTurnLarge(GuiGraphicsExtractor graphics, int x, int y, boolean isLeft, boolean hovered) {
-      graphics.blit(pageTurn(isLeft, hovered), x, y, 0.0F, 0.0F, 29, 28, 29, 28);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pageTurn(isLeft, hovered), x, y, (float) (0.0F), (float) (0.0F), 29, 28, 29, 28);
    }
 
    public static Identifier pageTurn(boolean isLeft, boolean hovered) {
@@ -297,25 +297,25 @@ public class BookRenderHelper {
       RenderSystem.defaultBlendFunc();
       int cap = Math.min(5, h / 2);
       int run = 143;
-      graphics.blit(SCROLL_BAR, x, y, 0.0F, 0.0F, 3, cap, 3, 153);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCROLL_BAR, x, y, (float) (0.0F), (float) (0.0F), 3, cap, 3, 153);
 
       for (int dy = cap; dy < h - cap; dy += run) {
-         graphics.blit(SCROLL_BAR, x, y + dy, 0.0F, 5.0F, 3, Math.min(run, h - cap - dy), 3, 153);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCROLL_BAR, x, y + dy, (float) (0.0F), (float) (5.0F), 3, Math.min(run, h - cap - dy), 3, 153);
       }
 
-      graphics.blit(SCROLL_BAR, x, y + h - cap, 0.0F, 153 - cap, 3, cap, 3, 153);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCROLL_BAR, x, y + h - cap, (float) (0.0F), (float) (153 - cap), 3, cap, 3, 153);
       int notchY = y + Math.round((h - 6) * Math.max(0.0F, Math.min(1.0F, share)));
-      graphics.blit(SCROLL_NOTCH, x + -2, notchY, 0.0F, 0.0F, 7, 6, 7, 6);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCROLL_NOTCH, x + -2, notchY, (float) (0.0F), (float) (0.0F), 7, 6, 7, 6);
       RenderSystem.disableBlend();
    }
 
    public static void renderScaledTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int renderW, int renderH, int texW, int texH) {
       if (texW != 0 && texH != 0 && renderW != 0 && renderH != 0) {
-         graphics.pose().pushPose();
-         graphics.pose().translate(x, y, 0.0F);
-         graphics.pose().scale((float)renderW / texW, (float)renderH / texH, 1.0F);
-         graphics.blit(texture, 0, 0, 0.0F, 0.0F, texW, texH, texW, texH);
-         graphics.pose().popPose();
+         graphics.pose().pushMatrix();
+         graphics.pose().translate((float) (x), (float) (y));
+         graphics.pose().scale((float) ((float)renderW / texW), (float) ((float)renderH / texH));
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, 0, 0, (float) (0.0F), (float) (0.0F), texW, texH, texW, texH);
+         graphics.pose().popMatrix();
       }
    }
 }

@@ -15,7 +15,7 @@ public abstract class PlayerDismountMixin {
       cancellable = true
    )
    private void liberanimalium$shiftIsNotADismountOnAMount(CallbackInfoReturnable<Boolean> cir) {
-      Player self = (Player)this;
+      Player self = (Player)(Object)this;
       if (self.getVehicle() instanceof FaunaBase) {
          cir.setReturnValue(false);
       }

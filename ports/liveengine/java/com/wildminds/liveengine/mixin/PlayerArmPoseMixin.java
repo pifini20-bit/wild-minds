@@ -22,7 +22,7 @@ public abstract class PlayerArmPoseMixin {
    private void liberanimalium$touchGesture(AbstractClientPlayer player, CallbackInfo ci) {
       if (!(TouchEase.step(player, ClientFrame.partialTick()) <= 0.0F)) {
          ArmPose pose = TouchGestures.REACHING_POSE;
-         PlayerModel<AbstractClientPlayer> model = (PlayerModel<AbstractClientPlayer>)((PlayerRenderer)this).getModel();
+         PlayerModel<AbstractClientPlayer> model = (PlayerModel<AbstractClientPlayer>)((PlayerRenderer)(Object)this).getModel();
          if (player.getMainArm() == HumanoidArm.RIGHT) {
             model.rightArmPose = pose;
          } else {

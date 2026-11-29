@@ -17,7 +17,7 @@ public abstract class ClientBlockChangeMixin {
    )
    private void liberanimalium$recordChange(BlockPos pos, BlockState state, boolean moving, CallbackInfoReturnable<BlockState> cir) {
       if (cir.getReturnValue() != null) {
-         if (((LevelChunk)this).getLevel().isClientSide()) {
+         if (((LevelChunk)(Object)this).getLevel().isClientSide()) {
             BlockChanges.record(pos.getX(), pos.getY(), pos.getZ());
          }
       }

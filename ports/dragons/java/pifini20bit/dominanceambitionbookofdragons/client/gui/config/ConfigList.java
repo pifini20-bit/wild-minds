@@ -199,9 +199,9 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
          int centre = ConfigList.this.width / 2;
          int room = ConfigList.this.width - 28;
          int y = this.note == null ? top + height - 9 - 1 : top + height - 9 - 1 - 10;
-         graphics.drawCenteredString(ConfigList.this.minecraft.font, this.fit(this.title, room), centre, y, 16777215);
+         graphics.centeredText(ConfigList.this.minecraft.font, this.fit(this.title, room), centre, y, 16777215);
          if (this.note != null) {
-            graphics.drawCenteredString(ConfigList.this.minecraft.font, this.fit(this.note, room), centre, y + 11, 10526880);
+            graphics.centeredText(ConfigList.this.minecraft.font, this.fit(this.note, room), centre, y + 11, 10526880);
          }
       }
 

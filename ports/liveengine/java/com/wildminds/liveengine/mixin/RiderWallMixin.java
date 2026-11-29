@@ -15,7 +15,7 @@ public abstract class RiderWallMixin {
       cancellable = true
    )
    private void liberanimalium$riderIsNotInWall(CallbackInfoReturnable<Boolean> cir) {
-      if (((Entity)this).getVehicle() instanceof FaunaBase) {
+      if (((Entity)(Object)this).getVehicle() instanceof FaunaBase) {
          cir.setReturnValue(false);
       }
    }

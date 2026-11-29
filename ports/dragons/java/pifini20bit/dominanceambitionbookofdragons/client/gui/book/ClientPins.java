@@ -56,7 +56,7 @@ public final class ClientPins {
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, pinned ? 1.0F : (hovered ? 0.75F : 0.3F));
-      graphics.blit(PIN, x, y, 0.0F, 0.0F, 8, 8, 8, 8);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PIN, x, y, (float) (0.0F), (float) (0.0F), 8, 8, 8, 8);
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
       RenderSystem.disableBlend();
    }

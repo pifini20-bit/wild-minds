@@ -39,7 +39,7 @@ public final class Reticles {
          RenderSystem.setShaderColor((argb >> 16 & 0xFF) / 255.0F * a, (argb >> 8 & 0xFF) / 255.0F * a, (argb & 0xFF) / 255.0F * a, 1.0F);
          if (mask == null) {
             int half = size / 2;
-            g.blit(texture(style), x - half, y - half, 0.0F, 0.0F, size, size, size, size);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture(style), x - half, y - half, (float) (0.0F), (float) (0.0F), size, size, size, size);
          } else {
             spans(g, mask, x - r, y - r);
          }
@@ -63,7 +63,7 @@ public final class Reticles {
                   col++;
                }
 
-               g.blit(WHITE, left + start, top + row, col - start, 1, 0.0F, 0.0F, 1, 1, 1, 1);
+               g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, WHITE, left + start, top + row, (float) (0.0F), (float) (0.0F), col - start, 1, 1, 1, 1, 1);
             }
          }
       }

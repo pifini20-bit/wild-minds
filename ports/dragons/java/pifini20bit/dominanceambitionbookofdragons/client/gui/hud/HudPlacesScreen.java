@@ -54,15 +54,15 @@ public class HudPlacesScreen extends Screen {
       return box;
    }
 
-   public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       this.renderBackground(graphics);
       this.drawElements(graphics, partialTick);
-      super.render(graphics, mouseX, mouseY, partialTick);
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    private void drawElements(GuiGraphicsExtractor graphics, float partialTick) {
-      graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 16777215);
-      graphics.drawCenteredString(this.font, Component.translatable("dominanceambitionbookofdragons.config.pinned.drag"), this.width / 2, 26, 10526880);
+      graphics.centeredText(this.font, this.title, this.width / 2, 12, 16777215);
+      graphics.centeredText(this.font, Component.translatable("dominanceambitionbookofdragons.config.pinned.drag"), this.width / 2, 26, 10526880);
 
       for (HudPlacesScreen.Element element : HudPlacesScreen.Element.values()) {
          int[] box = this.box(element);
@@ -80,8 +80,11 @@ public class HudPlacesScreen extends Screen {
       }
    }
 
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
-      if (super.mouseClicked(mouseX, mouseY, button)) {
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event$, boolean doubleClick$) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
+      if (super.mouseClicked(event$, doubleClick$)) {
          return true;
       } else if (button != 0) {
          return false;
@@ -104,9 +107,12 @@ public class HudPlacesScreen extends Screen {
       }
    }
 
-   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+   public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event$, double dragX, double dragY) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
       if (this.dragged == null) {
-         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+         return super.mouseDragged(event$, dragX, dragY);
       } else {
          this.dragX = (int)Math.round(mouseX - this.grabX);
          this.dragY = (int)Math.round(mouseY - this.grabY);
@@ -114,9 +120,12 @@ public class HudPlacesScreen extends Screen {
       }
    }
 
-   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+   public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event$) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
       if (this.dragged == null) {
-         return super.mouseReleased(mouseX, mouseY, button);
+         return super.mouseReleased(event$);
       } else {
          int[] box = this.box(this.dragged);
          this.dragged.place().drop(this.width, this.height, box[0], box[1], box[2], box[3]);

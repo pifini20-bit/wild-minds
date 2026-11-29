@@ -35,6 +35,6 @@ public final class CardRenderer {
 
    public static void drawCenteredText(GuiGraphicsExtractor g, Font font, String text, int x, int y, int w, int color, boolean shadow) {
       int textW = font.width(text);
-      g.drawString(font, text, x + (w - textW) / 2, y, color, shadow);
+      g.text(font, text, x + (w - textW) / 2, y, color, shadow);
    }
 }

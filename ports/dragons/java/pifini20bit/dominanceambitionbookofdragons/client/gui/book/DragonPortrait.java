@@ -77,7 +77,7 @@ public final class DragonPortrait {
       } else {
          RenderSystem.enableBlend();
          RenderSystem.defaultBlendFunc();
-         graphics.blit(picture.texture(), px, py, size, size, 0.0F, 0.0F, 128, 128, 128, 128);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, picture.texture(), px, py, (float) (0.0F), (float) (0.0F), size, size, 128, 128, 128, 128);
          RenderSystem.disableBlend();
       }
    }

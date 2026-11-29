@@ -160,11 +160,11 @@ public final class NotesPad {
          String text = this.pages.get(page);
          List<int[]> lines = lines(font, text, pw);
          int pitch = BookText.line(font);
-         graphics.pose().pushPose();
-         graphics.pose().translate(x, y, 0.0F);
-         graphics.pose().scale(scale, scale, 1.0F);
+         graphics.pose().pushMatrix();
+         graphics.pose().translate((float) (x), (float) (y));
+         graphics.pose().scale((float) (scale), (float) (scale));
          if (text.isEmpty() && page != this.focus) {
-            graphics.drawString(font, BookText.of(Component.translatable("book.dominanceambitionbookofdragons.notes.hint")), 0, 0, 8421504, false);
+            graphics.text(font, BookText.of(Component.translatable("book.dominanceambitionbookofdragons.notes.hint")), 0, 0, 8421504, false);
          }
 
          int cursor = page == this.focus ? this.helper.getCursorPos() : -1;
@@ -181,7 +181,7 @@ public final class NotesPad {
                break;
             }
 
-            graphics.drawString(font, BookText.of(Component.literal(shown)), 0, ly, color, false);
+            graphics.text(font, BookText.of(Component.literal(shown)), 0, ly, color, false);
             if (cursor >= start && cursor <= start + shown.length()) {
                caretX = font.width(BookText.of(Component.literal(text.substring(start, cursor))));
                caretY = ly;
@@ -195,7 +195,7 @@ public final class NotesPad {
             graphics.fill(caretX, caretY - 1, caretX + 1, caretY + pitch - 1, 0xFF000000 | color);
          }
 
-         graphics.pose().popPose();
+         graphics.pose().popMatrix();
       }
    }
 }

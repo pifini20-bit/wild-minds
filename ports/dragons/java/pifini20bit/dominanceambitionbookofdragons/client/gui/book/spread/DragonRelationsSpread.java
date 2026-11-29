@@ -176,7 +176,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
          int ry = y + i * 18;
          int ty = ry + (18 - 9) / 2 + 1;
          if (line.empty() != null) {
-            graphics.drawString(font, BookText.of(Component.translatable(line.empty())), x, ty, 9075298, false);
+            graphics.text(font, BookText.of(Component.translatable(line.empty())), x, ty, 9075298, false);
          } else if (line.rule()) {
             BookRenderHelper.renderNative(graphics, UNDERLINE, x, ry - 4, w, 18);
          } else if (line.who() == null) {
@@ -198,8 +198,8 @@ public class DragonRelationsSpread extends EditableBookSpread {
             Component word = BookText.of(standing(a));
             int wordW = font.width(word);
             Component name = fit(font, DragonNames.shown(a.name()).getString(), w - icon - 4 - wordW - 6);
-            graphics.drawString(font, name, x + icon + 4, ty, 4144959, false);
-            graphics.drawString(font, word, x + w - wordW, ty, 4144959, false);
+            graphics.text(font, name, x + icon + 4, ty, 4144959, false);
+            graphics.text(font, word, x + w - wordW, ty, 4144959, false);
          }
       }
 
@@ -210,7 +210,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
 
    private void heading(GuiGraphicsExtractor graphics, Font font, int group, int x, int y, int w) {
       Component title = BookText.title(Component.translatable(GROUP_TITLES[group]));
-      graphics.drawString(font, title, x + (w - font.width(title)) / 2, y, 2039583, false);
+      graphics.text(font, title, x + (w - font.width(title)) / 2, y, 2039583, false);
    }
 
    private static Component fit(Font font, String text, int width) {
@@ -249,7 +249,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
 
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      graphics.blit(SERPENT, x, y, 0.0F, 0.0F, 152, 150, 152, 150);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SERPENT, x, y, (float) (0.0F), (float) (0.0F), 152, 150, 152, 150);
 
       for (int i = 0; i < BARS.length; i++) {
          int left = x + 36;
@@ -264,7 +264,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
          }
 
          Component word = BookText.of(side(i, WELL_SIDE[i] > 0));
-         graphics.drawString(font, word, left + (w - font.width(word)) / 2, top - 15, 4144959, false);
+         graphics.text(font, word, left + (w - font.width(word)) / 2, top - 15, 4144959, false);
          if (!BookLayoutEditor.ENABLED && BookRenderHelper.isMouseOver(mouseX, mouseY, left - 3, top - 15 - 2, w + 6, 28)) {
             this.hoveredBar = i;
             this.hoveredReading = reading(i, held[i], now[i], leansHigh(held[i], now[i]));
@@ -287,7 +287,7 @@ public class DragonRelationsSpread extends EditableBookSpread {
    }
 
    private static void notch(GuiGraphicsExtractor graphics, Identifier picture, int w, int at, int top) {
-      graphics.blit(picture, at - w / 2, top - 2, 0.0F, 0.0F, w, 13, w, 13);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, picture, at - w / 2, top - 2, (float) (0.0F), (float) (0.0F), w, 13, w, 13);
    }
 
    private static Component side(int bar, boolean high) {

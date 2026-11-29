@@ -36,17 +36,17 @@ public final class CreatureIcon {
    public static void draw(GuiGraphicsExtractor graphics, String kind, int x, int y, int size) {
       DragonType dragon = dragon(kind);
       if (dragon != null) {
-         graphics.blit(DragonListSpread.head(dragon), x, y, size, size, 0.0F, 0.0F, 64, 64, 64, 64);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, DragonListSpread.head(dragon), x, y, (float) (0.0F), (float) (0.0F), size, size, 64, 64, 64, 64);
       } else {
          ItemStack stack = "minecraft:player".equals(kind) ? PLAYER_HEAD : item(kind);
          if (stack.isEmpty()) {
-            graphics.blit(mob(kind), x, y, size, size, 0.0F, 0.0F, 16, 16, 16, 16);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, mob(kind), x, y, (float) (0.0F), (float) (0.0F), size, size, 16, 16, 16, 16);
          } else {
-            graphics.pose().pushPose();
-            graphics.pose().translate(x, y, 0.0F);
-            graphics.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
-            graphics.renderItem(stack, 0, 0);
-            graphics.pose().popPose();
+            graphics.pose().pushMatrix();
+            graphics.pose().translate((float) (x), (float) (y));
+            graphics.pose().scale((float) (size / 16.0F), (float) (size / 16.0F));
+            graphics.item(stack, 0, 0);
+            graphics.pose().popMatrix();
          }
       }
    }

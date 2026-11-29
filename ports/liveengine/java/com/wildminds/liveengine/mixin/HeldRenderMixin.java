@@ -52,7 +52,7 @@ public abstract class HeldRenderMixin {
             liberanimalium$TURN.set(at.around(drawnYaw));
 
             try {
-               ((EntityRenderDispatcher)this)
+               ((EntityRenderDispatcher)(Object)this)
                   .render(
                      entity,
                      at.feet().x - camX,

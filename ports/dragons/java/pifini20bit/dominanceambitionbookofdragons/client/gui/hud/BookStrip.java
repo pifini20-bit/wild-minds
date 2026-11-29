@@ -150,8 +150,8 @@ public final class BookStrip {
       int pitch = BookText.line(font);
       int w = strip.w;
       int h = strip.h;
-      graphics.pose().pushPose();
-      graphics.pose().translate(0.0F, 0.0F, 200.0F);
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (0.0F), (float) (0.0F));
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
       RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 0.35F);
@@ -167,12 +167,12 @@ public final class BookStrip {
          }
 
          for (FormattedCharSequence row : strip.blocks.get(b)) {
-            graphics.drawString(font, row, x + (w - font.width(row)) / 2, ty, 4144959, false);
+            graphics.text(font, row, x + (w - font.width(row)) / 2, ty, 4144959, false);
             ty += pitch;
          }
       }
 
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
    }
 
    private static int height(List<List<FormattedCharSequence>> blocks, int pitch) {

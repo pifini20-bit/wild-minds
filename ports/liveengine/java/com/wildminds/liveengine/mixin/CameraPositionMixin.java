@@ -219,7 +219,7 @@ public abstract class CameraPositionMixin {
             double dx = this.forwards.x() * leanZ + this.up.x() * leanY + this.left.x() * leanX;
             double dy = this.forwards.y() * leanZ + this.up.y() * leanY + this.left.y() * leanX;
             double dz = this.forwards.z() * leanZ + this.up.z() * leanY + this.left.z() * leanX;
-            Vec3 at = ((Camera)this).getPosition();
+            Vec3 at = ((Camera)(Object)this).getPosition();
             this.setPosition(new Vec3(at.x() + dx, at.y + dy, at.z() + dz));
          }
       }

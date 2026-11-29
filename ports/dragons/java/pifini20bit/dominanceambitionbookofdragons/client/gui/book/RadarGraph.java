@@ -81,11 +81,11 @@ public final class RadarGraph {
 
          for (int i = 0; i < n && i < labels.size(); i++) {
             float[] box = shape.label(font, labels.get(i), i);
-            graphics.pose().pushPose();
-            graphics.pose().translate(box[0], box[1], 0.0F);
-            graphics.pose().scale(labelScale, labelScale, 1.0F);
-            graphics.drawString(font, BookText.of(labels.get(i)), 0, 0, ink, false);
-            graphics.pose().popPose();
+            graphics.pose().pushMatrix();
+            graphics.pose().translate((float) (box[0]), (float) (box[1]));
+            graphics.pose().scale((float) (labelScale), (float) (labelScale));
+            graphics.text(font, BookText.of(labels.get(i)), 0, 0, ink, false);
+            graphics.pose().popMatrix();
          }
       }
    }

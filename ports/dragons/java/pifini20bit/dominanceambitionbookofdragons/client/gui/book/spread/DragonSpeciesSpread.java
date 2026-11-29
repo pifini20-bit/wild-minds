@@ -159,7 +159,7 @@ public class DragonSpeciesSpread extends EditableBookSpread {
       );
       this.renderStats(graphics, font, leftX + this.ex("LP_STATS_TEXT", 36), topY + this.ey("LP_STATS_TEXT", 47), tier);
       int dye = ClassProgress.dye(SpeciesFacts.progress(this.type));
-      graphics.blit(TEX_BANNER, this.sx("LP_CLASS_BANNER", leftX), this.sy("LP_CLASS_BANNER", topY), dye * 22, 0.0F, 20, 34, 130, 34);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEX_BANNER, this.sx("LP_CLASS_BANNER", leftX), this.sy("LP_CLASS_BANNER", topY), (float) (dye * 22), (float) (0.0F), 20, 34, 130, 34);
       ClassProgress.drawIcon(graphics, this.dragonClass(), this.sx("LP_CLASS", leftX), this.sy("LP_CLASS", topY), this.ew("LP_CLASS", 16));
       if (BookNews.unread(this.type)) {
          this.seen = true;
@@ -168,7 +168,7 @@ public class DragonSpeciesSpread extends EditableBookSpread {
       }
 
       FaunaWeightClass weightClass = SpeciesGameplayRegistry.weightOf(this.type.getSerializedName());
-      graphics.drawString(
+      graphics.text(
          font,
          BookText.of(
             Component.translatable(
@@ -196,9 +196,9 @@ public class DragonSpeciesSpread extends EditableBookSpread {
          int ty = baseY + i * 13;
          if (tier >= 2) {
             char grade = DragonStatGrader.grade(this.type, attr);
-            graphics.drawString(font, BookText.literal(attr.name() + ": " + grade), baseX, ty, DragonStatGrader.gradeColor(grade), false);
+            graphics.text(font, BookText.literal(attr.name() + ": " + grade), baseX, ty, DragonStatGrader.gradeColor(grade), false);
          } else {
-            graphics.drawString(font, BookText.literal(attr.name() + ": ???"), baseX, ty, 8421504, false);
+            graphics.text(font, BookText.literal(attr.name() + ": ???"), baseX, ty, 8421504, false);
          }
       }
    }

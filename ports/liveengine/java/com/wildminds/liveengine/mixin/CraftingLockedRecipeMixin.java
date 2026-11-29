@@ -16,10 +16,10 @@ public abstract class CraftingLockedRecipeMixin {
       method = {"slotChangedCraftingGrid"},
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/world/inventory/ResultContainer;setRecipeUsed(Lnet/minecraft/world/level/Level;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/crafting/Recipe;)Z"
+         target = "Lnet/minecraft/world/inventory/ResultContainer;setRecipeUsed(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/crafting/RecipeHolder;)Z"
       )
    )
-   private static boolean liberanimalium$lockedRecipe(ResultContainer result, Level level, ServerPlayer player, Recipe<?> recipe) {
-      return LockedRecipes.mayCraft(player, recipe.getId()) && result.setRecipeUsed(level, player, recipe);
+   private static boolean liberanimalium$lockedRecipe(ResultContainer result, ServerPlayer player, net.minecraft.world.item.crafting.RecipeHolder<?> recipe) {
+      return LockedRecipes.mayCraft(player, recipe.id().identifier()) && result.setRecipeUsed(player, recipe);
    }
 }

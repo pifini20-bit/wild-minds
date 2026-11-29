@@ -351,7 +351,10 @@ public class RiderPoseScreen extends Screen {
       };
    }
 
-   public boolean mouseClicked(double mx, double my, int button) {
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event$, boolean doubleClick$) {
+      double mx = event$.x();
+      double my = event$.y();
+      int button = event$.button();
       if (this.view == RiderPoseScreen.View.ORBIT && !inPanel(mx, my)) {
          this.orbiting = true;
          return true;
@@ -366,27 +369,33 @@ public class RiderPoseScreen extends Screen {
 
             return true;
          } else {
-            return super.mouseClicked(mx, my, button);
+            return super.mouseClicked(event$, doubleClick$);
          }
       }
    }
 
-   public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+   public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event$, double dx, double dy) {
+      double mx = event$.x();
+      double my = event$.y();
+      int button = event$.button();
       if (this.orbiting) {
          PoseView.turn(dx * 0.5, dy * 0.5);
          return true;
       } else {
-         return super.mouseDragged(mx, my, button, dx, dy);
+         return super.mouseDragged(event$, dx, dy);
       }
    }
 
-   public boolean mouseReleased(double mx, double my, int button) {
+   public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event$) {
+      double mx = event$.x();
+      double my = event$.y();
+      int button = event$.button();
       this.orbiting = false;
-      return super.mouseReleased(mx, my, button);
+      return super.mouseReleased(event$);
    }
 
-   public boolean mouseScrolled(double mx, double my, double delta) {
-      return super.mouseScrolled(mx, my, delta) ? true : this.zoom(mx, my, delta);
+   public boolean mouseScrolled(double mx, double my, double scrollX$, double delta) {
+      return super.mouseScrolled(mx, my, 0.0, delta) ? true : this.zoom(mx, my, delta);
    }
 
    private boolean zoom(double mx, double my, double delta) {
@@ -402,10 +411,10 @@ public class RiderPoseScreen extends Screen {
       return mx >= 8.0 && mx < 472.0 && my >= 8.0 && my < 258.0;
    }
 
-   public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
       g.fill(8, 8, 472, 258, -1342177280);
       boolean clean = this.profile.report().isEmpty();
-      g.drawString(
+      g.text(
          this.font,
          "RIDER POSE - " + this.species + (clean ? "" : "   (" + this.profile.report().size() + " report line(s): /riderpose report)"),
          14,
@@ -415,7 +424,7 @@ public class RiderPoseScreen extends Screen {
       this.drawReadout(g, 50);
       List<String> items = this.listItems();
       String selected = this.selectedItem();
-      g.drawString(
+      g.text(
          this.font,
          this.tab == RiderPoseScreen.Tab.POSE ? "bones (● posed)" : (this.tab == RiderPoseScreen.Tab.SPRINGS ? "springs (live)" : "channels (live)"),
          14,
@@ -431,21 +440,21 @@ public class RiderPoseScreen extends Screen {
             g.fill(14, y - 1, 154, y + 11 - 1, 1728053077);
          }
 
-         g.drawString(this.font, item, 16, y, sel ? 16777215 : 13421772);
+         g.text(this.font, item, 16, y, sel ? 16777215 : 13421772);
          String v = this.listValue(item);
-         g.drawString(this.font, v, 152 - this.font.width(v), y, 8969727);
+         g.text(this.font, v, 152 - this.font.width(v), y, 8969727);
       }
 
       if (items.size() > 11) {
-         g.drawString(this.font, "+" + (items.size() - 11) + " more (edit the file)", 16, 191, 8947848);
+         g.text(this.font, "+" + (items.size() - 11) + " more (edit the file)", 16, 191, 8947848);
       }
 
       if (items.isEmpty()) {
-         g.drawString(this.font, this.tab == RiderPoseScreen.Tab.SPRINGS ? "none - declare springs in the file" : "none", 16, 70, 8947848);
+         g.text(this.font, this.tab == RiderPoseScreen.Tab.SPRINGS ? "none - declare springs in the file" : "none", 16, 70, 8947848);
       }
 
       if (this.expression != null) {
-         g.drawString(
+         g.text(
             this.font,
             this.tab == RiderPoseScreen.Tab.SPRINGS ? "target (" + this.springName + "):" : "expression (" + this.channelKey + "):",
             164,
@@ -455,7 +464,7 @@ public class RiderPoseScreen extends Screen {
       }
 
       if (this.tab == RiderPoseScreen.Tab.CHANNELS && this.channelKey != null) {
-         g.drawString(
+         g.text(
             this.font,
             this.channelKey + " adds " + fmt(RiderAnimator.channel(playerId(), this.channelKey)) + (this.channelKey.contains(".r") ? "°" : " px") + " now",
             164,
@@ -464,14 +473,14 @@ public class RiderPoseScreen extends Screen {
          );
       }
 
-      g.drawString(this.font, this.clip(this.status, 448), 14, 224, 11184810);
-      super.render(g, mouseX, mouseY, partialTick);
+      g.text(this.font, this.clip(this.status, 448), 14, 224, 11184810);
+      super.extractRenderState(g, mouseX, mouseY, partialTick);
    }
 
    private void drawReadout(GuiGraphicsExtractor g, int y) {
       int id = playerId();
       if (!RiderAnimator.posed(id)) {
-         g.drawString(this.font, "not posed - the rider is drawn in third person only", 14, y, 16746632);
+         g.text(this.font, "not posed - the rider is drawn in third person only", 14, y, 16746632);
       } else {
          String line = "blend "
             + fmt(RiderAnimator.weight(id))
@@ -487,7 +496,7 @@ public class RiderPoseScreen extends Screen {
             + fmt(RiderAnimator.var(id, Var.GRAVITY_RIGHT))
             + "  speed "
             + fmt(RiderAnimator.var(id, Var.SPEED));
-         g.drawString(this.font, this.clip(line, 448), 14, y, 8969727);
+         g.text(this.font, this.clip(line, 448), 14, y, 8969727);
       }
    }
 
@@ -557,7 +566,7 @@ public class RiderPoseScreen extends Screen {
          this.set.accept(this.snap(this.min + this.value * (this.max - this.min)));
       }
 
-      public boolean mouseScrolled(double mx, double my, double delta) {
+      public boolean mouseScrolled(double mx, double my, double scrollX$, double delta) {
          if (!this.isMouseOver(mx, my)) {
             return false;
          } else {

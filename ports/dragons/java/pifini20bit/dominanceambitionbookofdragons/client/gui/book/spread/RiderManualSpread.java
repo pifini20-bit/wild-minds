@@ -116,7 +116,7 @@ public class RiderManualSpread extends EditableBookSpread {
             return 0;
          } else {
             for (int i = 0; i < lines.size(); i++) {
-               graphics.drawString(font, lines.get(i), textX, textY + i * pitch, 4144959, false);
+               graphics.text(font, lines.get(i), textX, textY + i * pitch, 4144959, false);
             }
 
             return end - y;
@@ -126,11 +126,11 @@ public class RiderManualSpread extends EditableBookSpread {
 
    private static int item(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
       float scale = 0.75F;
-      graphics.pose().pushPose();
-      graphics.pose().translate(x, y, 0.0F);
-      graphics.pose().scale(scale, scale, 1.0F);
-      graphics.renderItem(stack, 0, 0);
-      graphics.pose().popPose();
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (x), (float) (y));
+      graphics.pose().scale((float) (scale), (float) (scale));
+      graphics.item(stack, 0, 0);
+      graphics.pose().popMatrix();
       return x + 12;
    }
 
@@ -163,7 +163,7 @@ public class RiderManualSpread extends EditableBookSpread {
       int w = font.width(text) + 4;
       int h = 11;
       box(graphics, x, y, w, h);
-      graphics.drawString(font, text, x + 2, y + (h - BookText.line(font)) / 2 + 1, 10035230, false);
+      graphics.text(font, text, x + 2, y + (h - BookText.line(font)) / 2 + 1, 10035230, false);
       return x + w;
    }
 
@@ -251,7 +251,7 @@ public class RiderManualSpread extends EditableBookSpread {
 
    private static int word(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y) {
       Component shown = BookText.of(text);
-      graphics.drawString(font, shown, x, y + (12 - BookText.line(font)) / 2 + 1, 10035230, false);
+      graphics.text(font, shown, x, y + (12 - BookText.line(font)) / 2 + 1, 10035230, false);
       return x + font.width(shown);
    }
 

@@ -144,8 +144,8 @@ public final class PageTurn {
       Matrix4f flat = graphics.pose().last().pose();
       still(flat, stillLeft, leftX, topY);
       still(flat, stillRight, leftX, topY);
-      graphics.pose().pushPose();
-      graphics.pose().translate(0.0F, 0.0F, 300.0F);
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (0.0F), (float) (0.0F));
       Matrix4f matrix = graphics.pose().last().pose();
 
       for (double angle : angles) {
@@ -164,7 +164,7 @@ public final class PageTurn {
          }
       }
 
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
       RenderSystem.enableCull();
       RenderSystem.disableBlend();
    }

@@ -75,7 +75,7 @@ public final class PageTurnGlow {
       RenderSystem.defaultBlendFunc();
       if (glow.texture() != null) {
          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, strength);
-         graphics.blit(glow.texture(), x - 6, y - 6, 0.0F, 0.0F, 41, 40, 41, 40);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, glow.texture(), x - 6, y - 6, (float) (0.0F), (float) (0.0F), 41, 40, 41, 40);
          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
       }
 

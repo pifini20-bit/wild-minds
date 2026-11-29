@@ -287,20 +287,20 @@ public final class ChainWatch {
          }
 
          g.fill(x0 - 2, y - 2, x0 + panelW + 2, y + rows * lineH + 2, -1072689136);
-         g.drawString(font, "CHAIN WATCH  " + watchedName + "  LOD " + rung, x0, y, -12192, false);
+         g.text(font, "CHAIN WATCH  " + watchedName + "  LOD " + rung, x0, y, -12192, false);
          y += lineH;
-         g.drawString(font, "last 10 s  |  /rig chain watch off  |  " + csvRows + " rows to file", x0, y, -7303024, false);
+         g.text(font, "last 10 s  |  /rig chain watch off  |  " + csvRows + " rows to file", x0, y, -7303024, false);
          y += lineH;
          if (CHAINS.isEmpty()) {
-            g.drawString(font, "no chain has stepped yet (is it in view and inside the chain LOD?)", x0, y, -32640, false);
+            g.text(font, "no chain has stepped yet (is it in view and inside the chain LOD?)", x0, y, -32640, false);
          } else {
             for (Entry<String, ChainWatch.History> e : CHAINS.entrySet()) {
                ChainWatch.History h = e.getValue();
                ChainWatch.Stats st = ChainWatch.Stats.of(h, 200);
                y += 2;
-               g.drawString(font, e.getKey(), x0, y, -1, false);
+               g.text(font, e.getKey(), x0, y, -1, false);
                String head = String.format(Locale.ROOT, "bounce %d  flips %d  move<=%.2f  step %.0fus", st.bounces, st.flips, st.maxMove, st.stepMicros);
-               g.drawString(font, head, x0 + font.width(e.getKey()) + 6, y, st.bounces + st.flips > 0 ? -40864 : -8323200, false);
+               g.text(font, head, x0 + font.width(e.getKey()) + 6, y, st.bounces + st.flips > 0 ? -40864 : -8323200, false);
                y += lineH;
                String tail = String.format(
                   Locale.ROOT,
@@ -312,11 +312,11 @@ public final class ChainWatch {
                   st.sleepShare * 100.0,
                   st.clipMax
                );
-               g.drawString(font, tail, x0, y, st.overShare + st.insideShare > 0.01 ? -20384 : -5197648, false);
+               g.text(font, tail, x0, y, st.overShare + st.insideShare > 0.01 ? -20384 : -5197648, false);
                y += lineH;
-               g.drawString(font, " #", x0, y, -9408400, false);
-               g.drawString(font, "height, last 6 s", x0 + labelW, y, -9408400, false);
-               g.drawString(font, " bnc flp move dev/cap  in", x0 + labelW + traceW + 2, y, -9408400, false);
+               g.text(font, " #", x0, y, -9408400, false);
+               g.text(font, "height, last 6 s", x0 + labelW, y, -9408400, false);
+               g.text(font, " bnc flp move dev/cap  in", x0 + labelW + traceW + 2, y, -9408400, false);
                y += lineH;
                ChainWatch.Step[] s = last(h, Math.max(120, 200) + 2);
                int n = s.length == 0 ? 0 : s[s.length - 1].particles.length;
@@ -331,7 +331,7 @@ public final class ChainWatch {
    }
 
    private static void drawRow(GuiGraphicsExtractor g, Font font, ChainWatch.Step[] s, int i, int x0, int y, int labelW, int traceW, int lineH) {
-      g.drawString(font, String.format(Locale.ROOT, "%2d", i), x0, y, -5197648, false);
+      g.text(font, String.format(Locale.ROOT, "%2d", i), x0, y, -5197648, false);
       int tx = x0 + labelW;
       g.fill(tx, y, tx + traceW, y + lineH - 1, 1090519039);
       int from = Math.max(0, s.length - traceW);
@@ -398,7 +398,7 @@ public final class ChainWatch {
 
       String nums = String.format(Locale.ROOT, " %3d %3d %4.2f %3.0f/%2.0f %4.2f", bounces, flips, move, dev, cap, now == null ? 0.0 : now.inside);
       int colour = bounces + flips > 0 ? -40864 : (over + in > 0 ? -20384 : -5197648);
-      g.drawString(font, nums, tx + traceW + 2, y, colour, false);
+      g.text(font, nums, tx + traceW + 2, y, colour, false);
    }
 
    static final class History {

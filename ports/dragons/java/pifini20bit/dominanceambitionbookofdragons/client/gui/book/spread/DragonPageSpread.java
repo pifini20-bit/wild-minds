@@ -315,7 +315,7 @@ public class DragonPageSpread extends EditableBookSpread {
       String word = whereWord(page, at);
       if (word != null) {
          Component line = BookText.of(Component.translatable("book.dominanceambitionbookofdragons.dragon.where." + word));
-         graphics.drawString(font, line, x + (size - font.width(line)) / 2, y + size + 1, 9075298, false);
+         graphics.text(font, line, x + (size - font.width(line)) / 2, y + size + 1, 9075298, false);
       }
    }
 
@@ -348,7 +348,7 @@ public class DragonPageSpread extends EditableBookSpread {
 
       for (int i = 0; i < lines.size(); i++) {
          Component line = BookText.of(lines.get(i));
-         graphics.drawString(font, line, cx - font.width(line) / 2, y + i * pitch, 4144959, false);
+         graphics.text(font, line, cx - font.width(line) / 2, y + i * pitch, 4144959, false);
       }
    }
 
@@ -381,10 +381,10 @@ public class DragonPageSpread extends EditableBookSpread {
          String glyph = this.bondOpen ? "-" : "+";
          int gx = panel[0] + panel[2] - 6 - font.width(glyph);
          int gy = panel[1] + 6;
-         graphics.pose().pushPose();
-         graphics.pose().translate(0.0F, 0.0F, 401.0F);
-         graphics.drawString(font, glyph, gx, gy, 4144959, false);
-         graphics.pose().popPose();
+         graphics.pose().pushMatrix();
+         graphics.pose().translate((float) (0.0F), (float) (0.0F));
+         graphics.text(font, glyph, gx, gy, 4144959, false);
+         graphics.pose().popMatrix();
          this.bondToggle = new int[]{gx - 3, gy - 3, font.width(glyph) + 6, 9 + 4};
       }
    }
@@ -549,8 +549,8 @@ public class DragonPageSpread extends EditableBookSpread {
          int color = known ? DragonStatGrader.gradeColor(grade) : 9075298;
          int cx = x + i / 3 * half;
          int cy = y + i % 3 * pitch;
-         graphics.drawString(font, BookText.literal(STATS[i]), cx, cy, 4144959, false);
-         graphics.drawString(font, BookText.literal(String.valueOf(grade)), cx + 30, cy, color, false);
+         graphics.text(font, BookText.literal(STATS[i]), cx, cy, 4144959, false);
+         graphics.text(font, BookText.literal(String.valueOf(grade)), cx + 30, cy, color, false);
       }
    }
 
@@ -576,17 +576,17 @@ public class DragonPageSpread extends EditableBookSpread {
                if (states[i] != null) {
                   int ry = y + i * pitch;
                   RenderSystem.enableBlend();
-                  graphics.blit(NEED_ICONS, x, ry - 1, i * 9, 0.0F, 9, 9, 9 * keys.length, 9);
+                  graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, NEED_ICONS, x, ry - 1, (float) (i * 9), (float) (0.0F), 9, 9, 9 * keys.length, 9);
                   RenderSystem.disableBlend();
-                  graphics.drawString(font, BookText.of(Component.translatable("book.dominanceambitionbookofdragons.dragon." + keys[i])), textX, ry, 4144959, false);
+                  graphics.text(font, BookText.of(Component.translatable("book.dominanceambitionbookofdragons.dragon." + keys[i])), textX, ry, 4144959, false);
                   Component word = BookText.of(Component.translatable("book.dominanceambitionbookofdragons.need." + states[i].word()));
                   int wordX = textX + labelW + 8;
-                  graphics.drawString(font, word, wordX, ry, STATE_COLORS[states[i].level()], false);
+                  graphics.text(font, word, wordX, ry, STATE_COLORS[states[i].level()], false);
                   if (i == 0 && page.injury().weaker() > 0.0F) {
                      Component weaker = BookText.of(
                         Component.translatable("book.dominanceambitionbookofdragons.injury.short", new Object[]{percent(page.injury().weaker())})
                      );
-                     graphics.drawString(font, weaker, wordX + font.width(word) + 4, ry, STATE_COLORS[states[i].level()], false);
+                     graphics.text(font, weaker, wordX + font.width(word) + 4, ry, STATE_COLORS[states[i].level()], false);
                   }
                }
             }
@@ -680,7 +680,7 @@ public class DragonPageSpread extends EditableBookSpread {
       this.drawBacking(graphics, x, y, w, h);
       Component label = BookText.of(Component.translatable("book.dominanceambitionbookofdragons.dragon.open"));
       boolean near = this.near();
-      graphics.drawString(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, near ? 4144959 : 9075298, false);
+      graphics.text(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, near ? 4144959 : 9075298, false);
       if (near && !BookLayoutEditor.ENABLED && BookRenderHelper.isMouseOver(mouseX, mouseY, x, y, w, h)) {
          graphics.fill(x, y, x + w, y + h, 822083583);
       }
@@ -763,7 +763,7 @@ public class DragonPageSpread extends EditableBookSpread {
       int h = this.eh(slot, 16);
       this.drawBacking(graphics, x, y, w, h);
       Component label = BookText.of(Component.translatable(armed ? "book.dominanceambitionbookofdragons.dragon.sure" : key));
-      graphics.drawString(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, !live ? 9075298 : (armed ? 10035230 : 4144959), false);
+      graphics.text(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, !live ? 9075298 : (armed ? 10035230 : 4144959), false);
       if (live && !BookLayoutEditor.ENABLED && BookRenderHelper.isMouseOver(mouseX, mouseY, x, y, w, h)) {
          graphics.fill(x, y, x + w, y + h, 822083583);
       }
@@ -777,11 +777,11 @@ public class DragonPageSpread extends EditableBookSpread {
          graphics.fill(x, y, x + size, y + size, 822083583);
       }
 
-      graphics.pose().pushPose();
-      graphics.pose().translate(x, y, 0.0F);
-      graphics.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
-      graphics.renderItem(NAME_TAG, 0, 0);
-      graphics.pose().popPose();
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (x), (float) (y));
+      graphics.pose().scale((float) (size / 16.0F), (float) (size / 16.0F));
+      graphics.item(NAME_TAG, 0, 0);
+      graphics.pose().popMatrix();
    }
 
    @Override
@@ -881,7 +881,9 @@ public class DragonPageSpread extends EditableBookSpread {
    }
 
    @Override
-   public boolean charTyped(char character, int modifiers) {
+   public boolean charTyped(net.minecraft.client.input.CharacterEvent event$) {
+      char character = (char) event$.codepoint();
+      int modifiers = 0;
       if (this.naming == null) {
          return false;
       } else {

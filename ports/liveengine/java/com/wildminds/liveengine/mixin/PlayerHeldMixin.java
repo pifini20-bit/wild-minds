@@ -14,7 +14,7 @@ public abstract class PlayerHeldMixin {
       at = {@At("TAIL")}
    )
    private void liberanimalium$heldPassesThrough(CallbackInfo ci) {
-      Player self = (Player)this;
+      Player self = (Player)(Object)this;
       if (Grip.held(self)) {
          self.noPhysics = true;
       }

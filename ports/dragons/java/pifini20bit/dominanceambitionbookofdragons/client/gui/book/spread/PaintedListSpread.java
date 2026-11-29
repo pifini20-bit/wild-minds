@@ -151,7 +151,7 @@ public class PaintedListSpread extends EditableBookSpread {
          splat(graphics, row, x + 5 - 2, cy - 11);
          DragonType type = type(row);
          if (type != null) {
-            graphics.blit(DragonListSpread.head(type), x + 8, cy - 8, 16, 16, 0.0F, 0.0F, 64, 64, 64, 64);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, DragonListSpread.head(type), x + 8, cy - 8, (float) (0.0F), (float) (0.0F), 16, 16, 64, 64, 64, 64);
          }
 
          int ink = row.on() ? 4144959 : 9075298;
@@ -167,8 +167,8 @@ public class PaintedListSpread extends EditableBookSpread {
          ClientPins.draw(graphics, pinX, pinY, ClientPins.pinned(row.dragon()), overPin);
          int textW = pinX - textX - 3;
          Component name = type == null ? Component.literal(row.species()) : Component.translatable(type.getEntityType().getDescriptionId());
-         graphics.drawString(font, fit(font, name.getString(), textW), textX, cy - 9, ink, false);
-         graphics.drawString(font, fit(font, state(row).getString(), textW), textX, cy + 1, 9075298, false);
+         graphics.text(font, fit(font, name.getString(), textW), textX, cy - 9, ink, false);
+         graphics.text(font, fit(font, state(row).getString(), textW), textX, cy + 1, 9075298, false);
          Vec3 target = target(row, partialTick);
          BookCompass.drawNeedle(graphics, compassX, cy - 13, 26, target, partialTick, ink, 9075298);
       }
@@ -184,7 +184,7 @@ public class PaintedListSpread extends EditableBookSpread {
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
       RenderSystem.setShaderColor((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, row.on() ? 1.0F : 0.45F);
-      graphics.blit(SPLAT_TEXTURE, x, y, 0.0F, 0.0F, 22, 22, 22, 22);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SPLAT_TEXTURE, x, y, (float) (0.0F), (float) (0.0F), 22, 22, 22, 22);
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
       RenderSystem.disableBlend();
    }
@@ -305,11 +305,11 @@ public class PaintedListSpread extends EditableBookSpread {
          int right = panel[0] + panel[2] - 6;
          this.yes = new int[]{x - 2, y - 2, font.width(remove) + 4, 9 + 3};
          this.no = new int[]{right - font.width(keep) - 2, y - 2, font.width(keep) + 4, 9 + 3};
-         graphics.pose().pushPose();
-         graphics.pose().translate(0.0F, 0.0F, 401.0F);
+         graphics.pose().pushMatrix();
+         graphics.pose().translate((float) (0.0F), (float) (0.0F));
          answer(graphics, font, remove, this.yes, 10035230, mouseX, mouseY);
          answer(graphics, font, keep, this.no, 4144959, mouseX, mouseY);
-         graphics.pose().popPose();
+         graphics.pose().popMatrix();
       }
    }
 
@@ -318,7 +318,7 @@ public class PaintedListSpread extends EditableBookSpread {
          graphics.fill(box[0], box[1], box[0] + box[2], box[1] + box[3], 822083583);
       }
 
-      graphics.drawString(font, text, box[0] + 2, box[1] + 2, colour, false);
+      graphics.text(font, text, box[0] + 2, box[1] + 2, colour, false);
    }
 
    @Override

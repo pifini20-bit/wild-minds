@@ -64,13 +64,13 @@ public class IndexSpread extends EditableBookSpread {
       }
 
       int[] album = this.albumRow(leftX, topY);
-      graphics.blit(MY_DRAGONS, album[0], album[1] + 1, 0.0F, 0.0F, 16, 16, 16, 16);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, MY_DRAGONS, album[0], album[1] + 1, (float) (0.0F), (float) (0.0F), 16, 16, 16, 16);
       this.line(graphics, font, album, Component.translatable("book.dominanceambitionbookofdragons.chapter.album"), mouseX, mouseY);
       int[] manual = this.manualRow(leftX, topY);
-      graphics.blit(MANUAL, manual[0], manual[1] + 1, 0.0F, 0.0F, 16, 16, 16, 16);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, MANUAL, manual[0], manual[1] + 1, (float) (0.0F), (float) (0.0F), 16, 16, 16, 16);
       this.line(graphics, font, manual, Component.translatable("book.dominanceambitionbookofdragons.chapter.manual"), mouseX, mouseY);
       int[] painted = this.paintedRow(leftX, topY);
-      graphics.renderItem(PAINTED, painted[0], painted[1] + 1);
+      graphics.item(PAINTED, painted[0], painted[1] + 1);
       this.line(graphics, font, painted, Component.translatable("book.dominanceambitionbookofdragons.chapter.painted"), mouseX, mouseY);
       this.renderAccessButton(graphics, font, leftX, topY, mouseX, mouseY);
       this.renderEditorOverlay(graphics, font, leftX, topY, mouseX, mouseY);
@@ -81,7 +81,7 @@ public class IndexSpread extends EditableBookSpread {
          graphics.fill(row[0] - 2, row[1], row[0] + row[2] + 2, row[1] + row[3], 553648127);
       }
 
-      graphics.drawString(font, BookText.of(name), row[0] + 16 + 4, row[1] + 5, 4144959, false);
+      graphics.text(font, BookText.of(name), row[0] + 16 + 4, row[1] + 5, 4144959, false);
    }
 
    private int[] classRow(int index, int leftX, int topY) {
@@ -107,7 +107,7 @@ public class IndexSpread extends EditableBookSpread {
       int h = this.eh("LP_ACCESS", 16);
       this.drawBacking(graphics, x, y, w, h);
       Component label = BookText.literal("Aa");
-      graphics.drawString(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, 4144959, false);
+      graphics.text(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, 4144959, false);
       if (!BookLayoutEditor.ENABLED && BookRenderHelper.isMouseOver(mouseX, mouseY, x, y, w, h)) {
          graphics.fill(x, y, x + w, y + h, 553648127);
          this.drawPanel(graphics, font, List.of(Component.translatable("book.dominanceambitionbookofdragons.accessibility")), mouseX, mouseY, 160, 4144959);

@@ -299,10 +299,10 @@ public class DragonConfigScreen extends Screen {
       this.list.setScrollAmount(scroll);
    }
 
-   public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       this.renderBackground(graphics);
-      super.render(graphics, mouseX, mouseY, partialTick);
-      graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 16777215);
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      graphics.centeredText(this.font, this.title, this.width / 2, 12, 16777215);
    }
 
    public void onClose() {

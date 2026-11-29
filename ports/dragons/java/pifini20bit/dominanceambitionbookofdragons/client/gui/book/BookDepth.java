@@ -68,7 +68,7 @@ public final class BookDepth {
       if (tex == null) {
          return false;
       } else {
-         graphics.blit(tex, leftX, topY, 0.0F, 0.0F, 384, 256, 384, 256);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, leftX, topY, (float) (0.0F), (float) (0.0F), 384, 256, 384, 256);
          return true;
       }
    }
@@ -81,7 +81,7 @@ public final class BookDepth {
 
          Identifier tex = FRONT.get(Math.min(depth, 7));
          if (tex != null) {
-            graphics.blit(tex, leftX, topY, 0.0F, 0.0F, 384, 256, 384, 256);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, leftX, topY, (float) (0.0F), (float) (0.0F), 384, 256, 384, 256);
          }
       }
    }

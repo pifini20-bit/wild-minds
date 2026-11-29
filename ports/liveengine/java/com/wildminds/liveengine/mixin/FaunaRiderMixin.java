@@ -54,7 +54,7 @@ public abstract class FaunaRiderMixin {
                   float seatOffsetX = seat.x();
                   float seatOffsetY = seat.y();
                   float seatOffsetZ = seat.z();
-                  Vec3 renderOffset = ((PlayerRenderer)this).getRenderOffset(player, partialTick);
+                  Vec3 renderOffset = ((PlayerRenderer)(Object)this).getRenderOffset(player, partialTick);
                   float toBodyX = (float)(
                      Mth.lerp(partialTick, body.xOld, body.getX())
                         - Mth.lerp(partialTick, player.xOld, player.getX())

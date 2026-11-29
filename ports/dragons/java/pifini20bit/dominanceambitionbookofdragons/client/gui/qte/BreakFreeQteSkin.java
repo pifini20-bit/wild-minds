@@ -42,11 +42,11 @@ public final class BreakFreeQteSkin implements QteSkin {
          g.fill(x, y0, x + cell, y0 + height, edge);
          g.fill(x + 1, y0 + 1, x + cell - 1, y0 + height - 1, -14412528);
          String arrow = ARROWS[Mth.clamp((int)s.get(3 + i), 0, ARROWS.length - 1)];
-         g.pose().pushPose();
-         g.pose().translate(x + cell / 2.0F, y0 + 3 + 2.0F, 0.0F);
-         g.pose().scale(2.0F, 2.0F, 1.0F);
-         g.drawString(font, arrow, -font.width(arrow) / 2, 0, colour, true);
-         g.pose().popPose();
+         g.pose().pushMatrix();
+         g.pose().translate((float) (x + cell / 2.0F), (float) (y0 + 3 + 2.0F));
+         g.pose().scale((float) (2.0F), (float) (2.0F));
+         g.text(font, arrow, -font.width(arrow) / 2, 0, colour, true);
+         g.pose().popMatrix();
       }
    }
 }

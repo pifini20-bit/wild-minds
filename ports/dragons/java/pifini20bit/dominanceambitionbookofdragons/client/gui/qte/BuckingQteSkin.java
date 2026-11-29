@@ -46,7 +46,7 @@ public final class BuckingQteSkin implements QteSkin {
 
    public static void drawFrame(GuiGraphicsExtractor g, int x, int y) {
       RenderSystem.enableBlend();
-      g.blit(SHEET, x, y, 0.0F, 0.0F, 137, 146, 148, 146);
+      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SHEET, x, y, (float) (0.0F), (float) (0.0F), 137, 146, 148, 146);
       RenderSystem.disableBlend();
    }
 
@@ -70,7 +70,7 @@ public final class BuckingQteSkin implements QteSkin {
       bar(g, "BAR_BOTTOM", soul, SOUL, leftX, topY);
       int fx = leftX + EDITOR.getX("FRAME");
       int fy = topY + EDITOR.getY("FRAME");
-      g.blit(SHEET, fx, fy, 0.0F, 0.0F, 137, 146, 148, 146);
+      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SHEET, fx, fy, (float) (0.0F), (float) (0.0F), 137, 146, 148, 146);
       int ax = leftX + EDITOR.getX("ARENA");
       int ay = topY + EDITOR.getY("ARENA");
       int aw = EDITOR.getW("ARENA");
@@ -81,7 +81,7 @@ public final class BuckingQteSkin implements QteSkin {
       int roll = Mth.murmurHash3Mixer((int)(System.currentTimeMillis() / 40L));
       int cx = ax + aw / 2 + Math.round(Mth.clamp(iconX, -1.0F, 1.0F) * radius + shake * ((roll & 65535) / 32767.5F - 1.0F));
       int cy = ay + ah / 2 - Math.round(Mth.clamp(iconY, -1.0F, 1.0F) * radius + shake * ((roll >>> 16) / 32767.5F - 1.0F));
-      g.blit(SHEET, cx - 5, cy - 5, 137.0F, 135.0F, 11, 11, 148, 146);
+      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SHEET, cx - 5, cy - 5, (float) (137.0F), (float) (135.0F), 11, 11, 148, 146);
       RenderSystem.disableBlend();
       if (skewLetter >= 0) {
          String letterText = RideKeys.moveKeyName(skewLetter);
@@ -118,11 +118,11 @@ public final class BuckingQteSkin implements QteSkin {
       float scale = Math.max(1.0F, (float)Math.floor(h / 9.0F));
       long time = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() : System.currentTimeMillis() / 50L;
       int colour = time / 4L % 2L == 0L ? -8090 : -1;
-      g.pose().pushPose();
-      g.pose().translate(x + w / 2.0F, y + (h - 9.0F * scale) / 2.0F + scale, 0.0F);
-      g.pose().scale(scale, scale, 1.0F);
-      g.drawString(font, letter, -font.width(letter) / 2, 0, colour, true);
-      g.pose().popPose();
+      g.pose().pushMatrix();
+      g.pose().translate((float) (x + w / 2.0F), (float) (y + (h - 9.0F * scale) / 2.0F + scale));
+      g.pose().scale((float) (scale), (float) (scale));
+      g.text(font, letter, -font.width(letter) / 2, 0, colour, true);
+      g.pose().popMatrix();
    }
 
    private static void pips(GuiGraphicsExtractor g, float progress, int leftX, int topY) {

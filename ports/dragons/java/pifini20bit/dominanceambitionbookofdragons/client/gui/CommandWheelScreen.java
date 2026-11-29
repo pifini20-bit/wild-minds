@@ -73,7 +73,7 @@ public class CommandWheelScreen extends Screen {
       return mods;
    }
 
-   public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
       if (this.dragon != null && this.dragon.isAlive()) {
          float now = this.currentTime(partialTick);
          float frameDt = this.lastFrameTime < 0.0F ? 0.05F : Math.max(0.0F, now - this.lastFrameTime);
@@ -165,7 +165,7 @@ public class CommandWheelScreen extends Screen {
          int by = y + 6 + liftY;
          Modifier backModifier = otherModifier(stance, frontModifier);
          g.setColor(0.5F, 0.5F, 0.5F, 1.0F);
-         g.blit(getCardTexture(backModifier), bx, by, 0.0F, 0.0F, 84, 100, 84, 100);
+         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, getCardTexture(backModifier), bx, by, (float) (0.0F), (float) (0.0F), 84, 100, 84, 100);
          g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
          this.renderFrontCard(g, x, y + liftY, stance, frontModifier, isActive);
       }
@@ -174,7 +174,7 @@ public class CommandWheelScreen extends Screen {
    private void renderFrontCard(GuiGraphicsExtractor g, int x, int y, Stance stance, Modifier modifier, boolean isActive) {
       int w = 84;
       int h = 100;
-      g.blit(getCardTexture(modifier), x, y, 0.0F, 0.0F, w, h, w, h);
+      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, getCardTexture(modifier), x, y, (float) (0.0F), (float) (0.0F), w, h, w, h);
       int textPrimary = -1;
       int accent = isActive ? -11162 : -5592372;
       CardRenderer.drawCenteredText(g, this.font, stance.name(), x, y + 4, w, isActive ? -15066592 : textPrimary, true);
@@ -194,7 +194,7 @@ public class CommandWheelScreen extends Screen {
       int iy = Math.round(y);
       float brightness = 0.5F + 0.5F * frontness;
       g.setColor(brightness, brightness, brightness, 1.0F);
-      g.blit(getCardTexture(modifier), ix, iy, 0.0F, 0.0F, w, h, w, h);
+      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, getCardTexture(modifier), ix, iy, (float) (0.0F), (float) (0.0F), w, h, w, h);
       g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
       if (drawText) {
          int textPrimary = -1;
@@ -214,9 +214,12 @@ public class CommandWheelScreen extends Screen {
       return t < 0.5F ? 4.0F * t * t * t : 1.0F - (float)Math.pow(-2.0F * t + 2.0F, 3.0) / 2.0F;
    }
 
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event$, boolean doubleClick$) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
       if (button != 0 && button != 1) {
-         return super.mouseClicked(mouseX, mouseY, button);
+         return super.mouseClicked(event$, doubleClick$);
       } else if (this.hoverIndex < 0) {
          return false;
       } else {
@@ -235,7 +238,10 @@ public class CommandWheelScreen extends Screen {
       }
    }
 
-   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+   public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event$) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
       if (button == 1) {
          if (this.hoverIndex >= 0) {
             Stance clicked = Stance.values()[this.hoverIndex];
@@ -249,7 +255,7 @@ public class CommandWheelScreen extends Screen {
          this.onClose();
          return true;
       } else {
-         return super.mouseReleased(mouseX, mouseY, button);
+         return super.mouseReleased(event$);
       }
    }
 

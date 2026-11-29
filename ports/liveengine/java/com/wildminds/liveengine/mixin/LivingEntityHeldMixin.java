@@ -17,7 +17,7 @@ public abstract class LivingEntityHeldMixin {
       cancellable = true
    )
    private void liberanimalium$heldIsNotPushed(CallbackInfoReturnable<Boolean> cir) {
-      if (Grip.held((Entity)this)) {
+      if (Grip.held((Entity)(Object)this)) {
          cir.setReturnValue(false);
       }
    }
@@ -28,7 +28,7 @@ public abstract class LivingEntityHeldMixin {
       cancellable = true
    )
    private void liberanimalium$heldPushesNothing(CallbackInfo ci) {
-      if (Grip.held((Entity)this)) {
+      if (Grip.held((Entity)(Object)this)) {
          ci.cancel();
       }
    }

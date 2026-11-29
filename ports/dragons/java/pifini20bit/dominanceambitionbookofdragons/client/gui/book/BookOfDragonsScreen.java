@@ -65,9 +65,9 @@ public class BookOfDragonsScreen extends Screen {
       ClientPaintedDragons.ask();
    }
 
-   public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       this.drawBook(graphics, mouseX, mouseY, partialTick);
-      super.render(graphics, mouseX, mouseY, partialTick);
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
 
    private void drawBook(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
@@ -104,12 +104,12 @@ public class BookOfDragonsScreen extends Screen {
       }
 
       this.renderPageTurnArrows(graphics, leftX, topY, mx, my);
-      graphics.pose().pushPose();
-      graphics.pose().translate(0.0F, 0.0F, 600.0F);
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (0.0F), (float) (0.0F));
       this.renderIndexButton(graphics, leftX, topY, mx, my);
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
       this.renderHandName(graphics, leftX, topY);
-      this.tabs.renderTooltip(graphics, this.font, mx, my);
+      this.tabs.setTooltipForNextFrame(graphics, this.font, mx, my);
       if (BookLayoutEditor.ENABLED) {
          ARROW_EDITOR.renderOverlay(graphics, this.font, leftX, topY, 0, mx, my);
          BookTabs.EDITOR.renderOverlay(graphics, this.font, leftX, topY, 0, mx, my, BookTabs::shows);
@@ -163,7 +163,7 @@ public class BookOfDragonsScreen extends Screen {
 
    private void renderHandName(GuiGraphicsExtractor graphics, int leftX, int topY) {
       if (Util.getMillis() - this.handShownAt <= 2000L) {
-         graphics.drawCenteredString(this.font, BookText.name(), leftX + 192, topY + 256 + 4, 16777215);
+         graphics.centeredText(this.font, BookText.name(), leftX + 192, topY + 256 + 4, 16777215);
       }
    }
 
@@ -211,7 +211,10 @@ public class BookOfDragonsScreen extends Screen {
       }
    }
 
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event$, boolean doubleClick$) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
       if (this.closing()) {
          return true;
       } else {
@@ -254,27 +257,33 @@ public class BookOfDragonsScreen extends Screen {
                }
             }
 
-            return this.bookManager.getCurrent().mouseClicked(mouseX, mouseY, button, leftX, topY) ? true : super.mouseClicked(mouseX, mouseY, button);
+            return this.bookManager.getCurrent().mouseClicked(mouseX, mouseY, button, leftX, topY) ? true : super.mouseClicked(event$, doubleClick$);
          } else {
             return true;
          }
       }
    }
 
-   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+   public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event$, double dragX, double dragY) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
       int leftX = this.bookX();
       int topY = this.bookY();
       if (!BookLayoutEditor.ENABLED
          || !ARROW_EDITOR.mouseDragged(mouseX, mouseY, leftX, topY, 0) && !BookTabs.EDITOR.mouseDragged(mouseX, mouseY, leftX, topY, 0)) {
          return this.bookManager.getCurrent().mouseDragged(mouseX, mouseY, button, dragX, dragY, leftX, topY)
             ? true
-            : super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+            : super.mouseDragged(event$, dragX, dragY);
       } else {
          return true;
       }
    }
 
-   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+   public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event$) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      int button = event$.button();
       if (BookLayoutEditor.ENABLED) {
          ARROW_EDITOR.mouseReleased();
          BookTabs.EDITOR.mouseReleased();
@@ -283,10 +292,13 @@ public class BookOfDragonsScreen extends Screen {
       int leftX = this.bookX();
       int topY = this.bookY();
       this.bookManager.getCurrent().mouseReleased(mouseX, mouseY, button, leftX, topY);
-      return super.mouseReleased(mouseX, mouseY, button);
+      return super.mouseReleased(event$);
    }
 
-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+   public boolean keyPressed(net.minecraft.client.input.KeyEvent event$) {
+      int keyCode = event$.key();
+      int scanCode = event$.scancode();
+      int modifiers = event$.modifiers();
       if (keyCode == 76 && (modifiers & 2) != 0 && BookLayoutStore.editable()) {
          BookLayoutEditor.ENABLED = !BookLayoutEditor.ENABLED;
          return true;
@@ -305,17 +317,19 @@ public class BookOfDragonsScreen extends Screen {
             this.bookManager.dumpAllEditors();
             return true;
          } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(event$);
          }
       }
    }
 
-   public boolean charTyped(char character, int modifiers) {
-      return this.bookManager.getCurrent().charTyped(character, modifiers) ? true : super.charTyped(character, modifiers);
+   public boolean charTyped(net.minecraft.client.input.CharacterEvent event$) {
+      char character = (char) event$.codepoint();
+      int modifiers = 0;
+      return this.bookManager.getCurrent().charTyped(character, modifiers) ? true : super.charTyped(event$);
    }
 
-   public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-      return this.scrolled(mouseX, mouseY, delta) ? true : super.mouseScrolled(mouseX, mouseY, delta);
+   public boolean mouseScrolled(double mouseX, double mouseY, double scrollX$, double delta) {
+      return this.scrolled(mouseX, mouseY, delta) ? true : super.mouseScrolled(mouseX, mouseY, 0.0, delta);
    }
 
    private boolean scrolled(double mouseX, double mouseY, double amount) {

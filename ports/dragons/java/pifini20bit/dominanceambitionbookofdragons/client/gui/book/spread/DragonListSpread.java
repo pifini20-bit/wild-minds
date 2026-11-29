@@ -115,7 +115,7 @@ public class DragonListSpread extends EditableBookSpread {
          DragonType type = typeOf(record);
          int y = row[1] + (row[3] - 32) / 2 - lift;
          if (type != null) {
-            graphics.blit(head(type), row[0] - lift, y, 32, 32, 0.0F, 0.0F, 64, 64, 64, 64);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, head(type), row[0] - lift, y, (float) (0.0F), (float) (0.0F), 32, 32, 64, 64, 64, 64);
             ClassProgress.drawIcon(graphics, ClassProgress.classOf(type), row[0] + row[2] - 16 - 3 - lift, row[1] + (row[3] - 16) / 2 - lift, 16);
          }
 
@@ -136,7 +136,7 @@ public class DragonListSpread extends EditableBookSpread {
             text = text.substring(0, text.length() - 1);
          }
 
-         graphics.drawString(font, name, nameX, row[1] + (row[3] - 7) / 2 - lift, bondColor(record), false);
+         graphics.text(font, name, nameX, row[1] + (row[3] - 7) / 2 - lift, bondColor(record), false);
       }
    }
 

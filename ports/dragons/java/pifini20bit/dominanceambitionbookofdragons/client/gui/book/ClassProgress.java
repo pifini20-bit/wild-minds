@@ -89,7 +89,7 @@ public final class ClassProgress {
    public static void drawIcon(GuiGraphicsExtractor graphics, DragonClass dragonClass, int x, int y, int size) {
       int index = ORDER.indexOf(dragonClass);
       if (index >= 0) {
-         graphics.blit(ICONS, x, y, size, size, index * 128, 0.0F, 128, 128, 128 * ORDER.size(), 128);
+         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICONS, x, y, (float) (index * 128), (float) (0.0F), size, size, 128, 128, 128 * ORDER.size(), 128);
       }
    }
 }

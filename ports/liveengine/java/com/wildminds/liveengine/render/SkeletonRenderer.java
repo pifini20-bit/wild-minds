@@ -40,9 +40,6 @@ import com.wildminds.liveengine.anim.core.rig.Rig;
 import com.wildminds.liveengine.anim.core.rig.RigCube;
 import com.wildminds.liveengine.anim.core.rig.Skeleton;
 import com.wildminds.liveengine.compat.Verts;
-import com.wildminds.liveengine.mixin.BufferBuilderAccessor;
-import com.wildminds.liveengine.mixin.OutlineGeneratorAccessor;
-import com.wildminds.liveengine.mixin.VertexPairAccessor;
 
 public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<T, SkeletonRenderer.State> {
    private static final org.slf4j.Logger LOGGER = com.wildminds.liveengine.platform.Logs.get();
@@ -443,18 +440,9 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       return closed(buffer) ? source.getBuffer(type) : buffer;
    }
 
+   /** 26.2: the engine draws into recorded buffers, which never close mid-draw. */
    protected static boolean closed(VertexConsumer buffer) {
-      if (buffer instanceof BufferBuilder builder) {
-         return !building(builder);
-      } else if (buffer instanceof OutlineGeneratorAccessor outline) {
-         return closed(outline.liberanimalium$delegate());
-      } else {
-         return !(buffer instanceof VertexPairAccessor pair) ? false : closed(pair.liberanimalium$first()) || closed(pair.liberanimalium$second());
-      }
-   }
-
-   protected static boolean building(BufferBuilder builder) {
-      return !(builder instanceof BufferBuilderAccessor access && !access.liberanimalium$building());
+      return false;
    }
 
    protected void renderCube(RenderContext<T> context, RigCube cube) {

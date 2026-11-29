@@ -30,27 +30,27 @@ public class FlightDebugHUD {
                int color = 16777215;
                int headerColor = 5635925;
                int warnColor = 16733525;
-               guiGraphics.drawString(mc.font, "=== 3D FLIGHT DEBUG ===", x, y, headerColor);
+               guiGraphics.text(mc.font, "=== 3D FLIGHT DEBUG ===", x, y, headerColor);
                y += 12;
-               guiGraphics.drawString(mc.font, String.format("Body  P:%.1f  Y:%.1f", body.getXRot(), body.getYRot()), x, y, color);
+               guiGraphics.text(mc.font, String.format("Body  P:%.1f  Y:%.1f", body.getXRot(), body.getYRot()), x, y, color);
                y += 10;
                if (var16 != null) {
                   float roll = var16.getRoll(partialTick);
-                  guiGraphics.drawString(
+                  guiGraphics.text(
                      mc.font, String.format("Roll: %.1f  isRolling: %s", roll, var16.isRolling()), x, y, var16.isRolling() ? headerColor : warnColor
                   );
                } else {
-                  guiGraphics.drawString(mc.font, "RotComp: NULL", x, y, warnColor);
+                  guiGraphics.text(mc.font, "RotComp: NULL", x, y, warnColor);
                }
 
                y += 10;
-               guiGraphics.drawString(mc.font, String.format("Player  P:%.1f  Y:%.1f", mc.player.getXRot(), mc.player.getYRot()), x, y, color);
+               guiGraphics.text(mc.font, String.format("Player  P:%.1f  Y:%.1f", mc.player.getXRot(), mc.player.getYRot()), x, y, color);
                y += 10;
                float cameraRoll = FaunaCameraState.getCurrentRoll();
-               guiGraphics.drawString(mc.font, String.format("CamState Roll: %.1f", cameraRoll), x, y, color);
+               guiGraphics.text(mc.font, String.format("CamState Roll: %.1f", cameraRoll), x, y, color);
                y += 10;
                double speed = body.getDeltaMovement().length();
-               guiGraphics.drawString(mc.font, String.format("Speed: %.3f", speed), x, y, color);
+               guiGraphics.text(mc.font, String.format("Speed: %.3f", speed), x, y, color);
                y += 10;
                LocomotionOrchestrator orch = body.getLocomotionOrchestrator();
                WallHitTransition hit = orch.activeWallHit();
@@ -63,10 +63,10 @@ public class FlightDebugHUD {
                   + body.getTransportMode()
                   + "  branch:"
                   + body.lastTravelBranch();
-               guiGraphics.drawString(mc.font, ride, x, y, color);
+               guiGraphics.text(mc.font, ride, x, y, color);
                y += 10;
                if (hit != null) {
-                  guiGraphics.drawString(
+                  guiGraphics.text(
                      mc.font,
                      String.format(
                         "WallHit  sev:%.2f  hold:%d/%d  %s  %s  heading:%.0f",

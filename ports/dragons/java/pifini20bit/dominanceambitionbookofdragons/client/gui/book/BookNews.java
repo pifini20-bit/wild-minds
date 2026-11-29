@@ -51,7 +51,7 @@ public final class BookNews {
    }
 
    public static void draw(GuiGraphicsExtractor graphics, int x, int y, int size) {
-      graphics.blit(SPHERE, x, y, size, size, 0.0F, 0.0F, 8, 8, 8, 8);
+      graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SPHERE, x, y, (float) (0.0F), (float) (0.0F), size, size, 8, 8, 8, 8);
    }
 
    private static DragonDiscoveryData data() {

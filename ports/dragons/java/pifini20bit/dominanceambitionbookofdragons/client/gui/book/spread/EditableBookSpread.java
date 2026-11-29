@@ -62,11 +62,11 @@ public abstract class EditableBookSpread implements IBookSpread {
       String title = side + "TITLE";
       float scale = Math.max(0.9F, TITLES.getScale(title));
       Component shown = BookText.title(text);
-      graphics.pose().pushPose();
-      graphics.pose().translate(pageX + TITLES.getX(title) + TITLES.getW(title) / 2, topY + TITLES.getY(title), 0.0F);
-      graphics.pose().scale(scale, scale, 1.0F);
-      graphics.drawString(font, shown, -font.width(shown) / 2, 0, 2039583, false);
-      graphics.pose().popPose();
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (pageX + TITLES.getX(title) + TITLES.getW(title) / 2), (float) (topY + TITLES.getY(title)));
+      graphics.pose().scale((float) (scale), (float) (scale));
+      graphics.text(font, shown, -font.width(shown) / 2, 0, 2039583, false);
+      graphics.pose().popMatrix();
       if (underline) {
          String line = side + "LINE";
          BookRenderHelper.renderUnderline(graphics, pageX + TITLES.getX(line), topY + TITLES.getY(line), TITLES.getW(line), TITLES.getH(line));
@@ -120,9 +120,9 @@ public abstract class EditableBookSpread implements IBookSpread {
       int width = Math.max(8, Math.round(this.ew(slot, 100) / scale));
       int height = Math.round(slotHeight / scale);
       int pitch = BookText.line(font);
-      graphics.pose().pushPose();
-      graphics.pose().translate(x, y, 0.0F);
-      graphics.pose().scale(scale, scale, 1.0F);
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (x), (float) (y));
+      graphics.pose().scale((float) (scale), (float) (scale));
       int dy = 0;
 
       for (Component line : lines) {
@@ -131,12 +131,12 @@ public abstract class EditableBookSpread implements IBookSpread {
                break;
             }
 
-            graphics.drawString(font, part, 0, dy, color, false);
+            graphics.text(font, part, 0, dy, color, false);
             dy += pitch;
          }
       }
 
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
       return Math.round(dy * scale);
    }
 
@@ -172,11 +172,11 @@ public abstract class EditableBookSpread implements IBookSpread {
       int cx = this.sx(slot, leftX) + this.ew(slot, 0) / 2;
       int y = this.sy(slot, topY);
       Component title = BookText.title(text);
-      graphics.pose().pushPose();
-      graphics.pose().translate(cx, y, 0.0F);
-      graphics.pose().scale(scale, scale, 1.0F);
-      graphics.drawString(font, title, -font.width(title) / 2, 0, color, false);
-      graphics.pose().popPose();
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (cx), (float) (y));
+      graphics.pose().scale((float) (scale), (float) (scale));
+      graphics.text(font, title, -font.width(title) / 2, 0, color, false);
+      graphics.pose().popMatrix();
    }
 
    protected void drawBacking(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
@@ -192,15 +192,15 @@ public abstract class EditableBookSpread implements IBookSpread {
       int x = this.sx(slot, leftX);
       int y = this.sy(slot, topY);
       int per = Math.max(1, Math.round(this.ew(slot, 16) / (17.0F * scale)));
-      graphics.pose().pushPose();
-      graphics.pose().translate(x, y, 0.0F);
-      graphics.pose().scale(scale, scale, 1.0F);
+      graphics.pose().pushMatrix();
+      graphics.pose().translate((float) (x), (float) (y));
+      graphics.pose().scale((float) (scale), (float) (scale));
 
       for (int i = 0; i < items.size(); i++) {
-         graphics.renderItem(items.get(i), i % per * 17, i / per * 17);
+         graphics.item(items.get(i), i % per * 17, i / per * 17);
       }
 
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
    }
 
    @Override

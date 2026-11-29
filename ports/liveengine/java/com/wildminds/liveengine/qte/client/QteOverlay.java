@@ -51,19 +51,19 @@ public final class QteOverlay {
       int cell = (int)(font.width("↑") * 2.5F) + 6;
       int x = (sw - cell * length) / 2;
       int y = sh / 2 + 40;
-      g.pose().pushPose();
+      g.pose().pushMatrix();
 
       for (int i = 0; i < length; i++) {
          int dir = Math.max(0, Math.min(ARROWS.length - 1, (int)s.get(3 + i)));
          int colour = mistake ? -44976 : (i < pressed ? -11468944 : (i == pressed ? -1 : -8355712));
-         g.pose().pushPose();
-         g.pose().translate(x + i * cell, y, 0.0F);
-         g.pose().scale(2.5F, 2.5F, 1.0F);
-         g.drawString(font, ARROWS[dir], 0, 0, colour, true);
-         g.pose().popPose();
+         g.pose().pushMatrix();
+         g.pose().translate((float) (x + i * cell), (float) (y));
+         g.pose().scale((float) (2.5F), (float) (2.5F));
+         g.text(font, ARROWS[dir], 0, 0, colour, true);
+         g.pose().popMatrix();
       }
 
-      g.pose().popPose();
+      g.pose().popMatrix();
    }
 
    private static void tameCircle(GuiGraphicsExtractor g, QteRenderState s, int sw, int sh) {
@@ -92,11 +92,11 @@ public final class QteOverlay {
             Font font = Minecraft.getInstance().font;
             long time = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() : 0L;
             int colour = time / 4L % 2L == 0L ? -8090 : -1;
-            g.pose().pushPose();
-            g.pose().translate(cx, cy, 0.0F);
-            g.pose().scale(3.0F, 3.0F, 1.0F);
-            g.drawCenteredString(font, letter, 0, -9 / 2, colour);
-            g.pose().popPose();
+            g.pose().pushMatrix();
+            g.pose().translate((float) (cx), (float) (cy));
+            g.pose().scale((float) (3.0F), (float) (3.0F));
+            g.centeredText(font, letter, 0, -9 / 2, colour);
+            g.pose().popMatrix();
          }
 
          int pips = Math.max(1, 5);
@@ -115,26 +115,14 @@ public final class QteOverlay {
    }
 
    private static void tcBlit(GuiGraphicsExtractor g, QteAtlas.Region r, int x, int y, int w, int h) {
-      g.blit(TameCircleAtlas.SHEET, x, y, w, h, r.u(), r.v(), r.w(), r.h(), 256, 128);
+      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TameCircleAtlas.SHEET, x, y, (float) (r.u()), (float) (r.v()), w, h, r.w(), r.h(), 256, 128);
    }
 
    private static void tcMeter(GuiGraphicsExtractor g, int x, int y, int h, float fill, QteAtlas.Region fillRegion) {
       tcBlit(g, TameCircleAtlas.BAR_FRAME, x, y - 2, TameCircleAtlas.BAR_FRAME.w(), TameCircleAtlas.BAR_FRAME.h());
       int fillH = Math.round(Math.min(h, fillRegion.h()) * Mth.clamp(fill, 0.0F, 1.0F));
       if (fillH > 0) {
-         g.blit(
-            TameCircleAtlas.SHEET,
-            x + 2,
-            y + (h - fillH),
-            fillRegion.w(),
-            fillH,
-            fillRegion.u(),
-            fillRegion.v() + fillRegion.h() - fillH,
-            fillRegion.w(),
-            fillH,
-            256,
-            128
-         );
+         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TameCircleAtlas.SHEET, x + 2, y + (h - fillH), (float) (fillRegion.u()), (float) (fillRegion.v() + fillRegion.h() - fillH), fillRegion.w(), fillH, fillRegion.w(), fillH, 256, 128);
       }
    }
 }

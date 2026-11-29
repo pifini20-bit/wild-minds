@@ -36,7 +36,7 @@ public abstract class CapeLayerRiderMixin {
       float headPitch,
       CallbackInfo ci
    ) {
-      PlayerModel<AbstractClientPlayer> model = (PlayerModel<AbstractClientPlayer>)((CapeLayer)this).getParentModel();
+      PlayerModel<AbstractClientPlayer> model = (PlayerModel<AbstractClientPlayer>)((CapeLayer)(Object)this).getParentModel();
       if (model instanceof RiderPosedModel posed && posed.liberanimalium$riderPosed()) {
          model.body.translateAndRotate(poseStack);
       }
@@ -51,7 +51,7 @@ public abstract class CapeLayerRiderMixin {
       require = 0
    )
    private boolean liberanimalium$noCrouchUnderAPose(AbstractClientPlayer player) {
-      PlayerModel<AbstractClientPlayer> model = (PlayerModel<AbstractClientPlayer>)((CapeLayer)this).getParentModel();
+      PlayerModel<AbstractClientPlayer> model = (PlayerModel<AbstractClientPlayer>)((CapeLayer)(Object)this).getParentModel();
       return model instanceof RiderPosedModel posed && posed.liberanimalium$riderPosed() ? false : player.isCrouching();
    }
 }

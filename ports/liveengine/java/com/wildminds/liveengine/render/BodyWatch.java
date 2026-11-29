@@ -451,16 +451,16 @@ public final class BodyWatch {
          int y = 4;
          int height = lineH * 5 + 4 * (34 + lineH + 2);
          g.fill(x0 - 2, y - 2, x0 + panelW + 2, y + height + 2, -1072689136);
-         g.drawString(font, "BODY WATCH  " + watchedName, x0, y, -12192, false);
+         g.text(font, "BODY WATCH  " + watchedName, x0, y, -12192, false);
          y += lineH;
-         g.drawString(font, "per frame  |  /rig body watch off  |  " + csvRows + " rows to file", x0, y, -7303024, false);
+         g.text(font, "per frame  |  /rig body watch off  |  " + csvRows + " rows to file", x0, y, -7303024, false);
          y += lineH;
          BodyWatch.Frame[] all = last(600);
          if (all.length == 0) {
-            g.drawString(font, "not drawn yet (is it in view?)", x0, y, -32640, false);
+            g.text(font, "not drawn yet (is it in view?)", x0, y, -32640, false);
          } else {
             BodyWatch.Stats st = BodyWatch.Stats.of(all);
-            g.drawString(
+            g.text(
                font,
                String.format(
                   Locale.ROOT,
@@ -480,7 +480,7 @@ public final class BodyWatch {
             );
             y += lineH;
             BodyWatch.Frame now = all[all.length - 1];
-            g.drawString(
+            g.text(
                font,
                String.format(
                   Locale.ROOT,
@@ -510,7 +510,7 @@ public final class BodyWatch {
    }
 
    private static int trace(GuiGraphicsExtractor g, Font font, BodyWatch.Frame[] s, int x0, int y, String label, int which, int lineH) {
-      g.drawString(font, label, x0, y, -1, false);
+      g.text(font, label, x0, y, -1, false);
       y += lineH;
       g.fill(x0, y, x0 + 180, y + 34, 1090519039);
       int mid = y + 17;
@@ -558,7 +558,7 @@ public final class BodyWatch {
       }
 
       String range = lo > hi ? " - " : String.format(Locale.ROOT, "%+.2f .. %+.2f", lo, hi);
-      g.drawString(font, range, x0 + 180 + 4, mid - lineH / 2, -5197648, false);
+      g.text(font, range, x0 + 180 + 4, mid - lineH / 2, -5197648, false);
       return y + 34 + 2;
    }
 

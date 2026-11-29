@@ -141,7 +141,7 @@ public class BookLayoutEditor {
                }
 
                if (hov || sel) {
-                  graphics.drawString(font, slot.label, ax + 2, ay + 2, -1, true);
+                  graphics.text(font, slot.label, ax + 2, ay + 2, -1, true);
                }
             }
          }
@@ -151,13 +151,13 @@ public class BookLayoutEditor {
             String scale = s.scaleStep >= 1.0F ? "depth=" + Math.round(s.scale) : String.format(Locale.ROOT, "scale=%.2f", s.scale);
             String info = String.format(Locale.ROOT, "%s  x=%d y=%d w=%d h=%d %s %s", s.name, s.x, s.y, s.w, s.h, scale, s.rightPage ? "[RP]" : "[LP]");
             graphics.fill(leftX, topY - 14, leftX + font.width(info) + 6, topY - 2, -872415232);
-            graphics.drawString(font, info, leftX + 3, topY - 12, -256, false);
+            graphics.text(font, info, leftX + 3, topY - 12, -256, false);
          }
 
          String hint = "§e[LAYOUT EDITOR]§r  drag=move  corner=resize  wheel=text size  saved on release  Ctrl+F=font  Ctrl+L=off";
          int hy = topY + 256 + 3;
          graphics.fill(leftX, hy, leftX + font.width(hint) + 6, hy + 11, -872415232);
-         graphics.drawString(font, hint, leftX + 3, hy + 2, -3355444, false);
+         graphics.text(font, hint, leftX + 3, hy + 2, -3355444, false);
       }
    }
 
