@@ -1,19 +1,20 @@
 package pifini20bit.dominanceambitionbookofdragons.item.custom;
 
+import net.minecraft.world.InteractionResult;
+
 import com.wildminds.liveengine.compat.StackData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.Level;
 import pifini20bit.dominanceambitionbookofdragons.entity.projectile.PaintballEntity;
 
-public class PaintballItem extends Item implements DyeableLeatherItem {
+public class PaintballItem extends Item {
    private static final int UNDYED = 16383998;
    private final boolean glow;
 

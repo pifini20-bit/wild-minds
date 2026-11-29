@@ -37,7 +37,7 @@ import org.joml.Vector3f;
 import pifini20bit.dominanceambitionbookofdragons.config.ModClientConfig;
 
 public class PlushEntity extends LivingEntity implements RigOnlyBody {
-   private static final EntityDataAccessor<Quaternionf> ORIENTATION = SynchedEntityData.defineId(PlushEntity.class, EntityDataSerializers.QUATERNION);
+   private static final EntityDataAccessor<org.joml.Quaternionfc> ORIENTATION = SynchedEntityData.defineId(PlushEntity.class, EntityDataSerializers.QUATERNION);
    private static final EntityDataAccessor<Byte> COLOR = SynchedEntityData.defineId(PlushEntity.class, EntityDataSerializers.BYTE);
    private static final double GRAVITY = 0.08;
    private static final double AIR_DRAG = 0.98;
@@ -82,7 +82,7 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
    public PlushEntity(EntityType<? extends PlushEntity> type, Level level) {
       super(type, level);
       this.kind = PlushKind.of(type);
-      this.setMaxUpStep(1.0F);
+      this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1.0F);
    }
 
    public PlushKind kind() {
@@ -355,12 +355,12 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       if (this.kind.dyeable()
          && !player.isShiftKeyDown()
          && held.getItem() instanceof DyeItem dye
-         && dye.getDyeColor() != this.color()
-         && PlushSkins.takes(this.kind, dye.getDyeColor())) {
+         && dye.getDefaultInstance().get(net.minecraft.core.component.DataComponents.DYE) != this.color()
+         && PlushSkins.takes(this.kind, dye.getDefaultInstance().get(net.minecraft.core.component.DataComponents.DYE))) {
          if (this.level().isClientSide()) {
             return InteractionResult.SUCCESS;
          } else {
-            this.color(dye.getDyeColor());
+            this.color(dye.getDefaultInstance().get(net.minecraft.core.component.DataComponents.DYE));
             if (!player.isCreative()) {
                held.shrink(1);
             }

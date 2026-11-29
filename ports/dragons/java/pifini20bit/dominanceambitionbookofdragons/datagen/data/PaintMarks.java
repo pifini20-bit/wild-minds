@@ -176,7 +176,7 @@ public final class PaintMarks {
          ListTag painters = new ListTag();
 
          for (UUID painter : mark.painters) {
-            painters.add(NbtUtils.createUUID(painter));
+            painters.add(new net.minecraft.nbt.IntArrayTag(net.minecraft.core.UUIDUtil.uuidToIntArray(painter)));
          }
 
          tag.put("Painters", painters);
@@ -207,7 +207,7 @@ public final class PaintMarks {
          ListTag painters = tag.getListOrEmpty("Painters");
 
          for (int p = 0; p < painters.size(); p++) {
-            mark.painters.add(NbtUtils.loadUUID(painters.get(p)));
+            mark.painters.add(net.minecraft.core.UUIDUtil.uuidFromIntArray(((net.minecraft.nbt.IntArrayTag) (painters.get(p))).getAsIntArray()));
          }
 
          if (!mark.painters.isEmpty() || "taken_off".equals(mark.ended)) {

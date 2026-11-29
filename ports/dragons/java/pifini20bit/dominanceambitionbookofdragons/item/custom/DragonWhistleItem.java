@@ -22,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -38,7 +37,7 @@ import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonNames;
 import pifini20bit.dominanceambitionbookofdragons.network.Strip;
 import pifini20bit.dominanceambitionbookofdragons.sound.ModSounds;
 
-public class DragonWhistleItem extends Item implements DyeableLeatherItem {
+public class DragonWhistleItem extends Item {
    private static final String TAG_BOUND_DRAGON_UUID = "BoundDragonUUID";
    private static final String TAG_BOUND_DRAGON_NAME = "BoundDragonName";
    private static final String TAG_DRAGON_POS_X = "DragonPosX";
@@ -153,7 +152,7 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
                   whistle(level, player);
                   WhistleStable.Call call = WhistleStable.call(server, (ServerLevel)level, id);
                   WhistleStable.tell(server, call, this.getBoundDragonName(stack));
-                  player.getCooldowns().addCooldown(this, 100);
+                  player.getCooldowns().addCooldown(this.getDefaultInstance(), 100);
                   player.startUsingItem(hand);
                   return InteractionResult.CONSUME;
                }
@@ -230,7 +229,7 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
             ResourceKey<Level> dimensionKey = ResourceKey.create(Registries.DIMENSION, Identifier.parse(tag.getStringOr("DragonDimension", "")));
             ServerLevel targetLevel = ((ServerLevel)level).getServer().getLevel(dimensionKey);
             if (targetLevel != null) {
-               ChunkPos chunkPos = new ChunkPos(savedPos);
+               ChunkPos chunkPos = ChunkPos.containing(savedPos);
                CHUNK_TICKETS.force(targetLevel, savedPos, chunkPos.x(), chunkPos.z(), false, true);
             }
 

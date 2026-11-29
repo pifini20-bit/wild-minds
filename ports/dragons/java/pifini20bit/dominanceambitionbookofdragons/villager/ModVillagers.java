@@ -24,12 +24,14 @@ public class ModVillagers {
    public static final RegEntry<VillagerProfession> HOOLIGAN = VILLAGER_PROFESSIONS.register(
       "hooligan",
       () -> new VillagerProfession(
-         "hooligan",
+         net.minecraft.network.chat.Component.translatable("entity.minecraft.villager.dominanceambitionbookofdragons.hooligan"),
          holder -> holder.value() == VIKING_POI.get(),
          holder -> holder.value() == VIKING_POI.get(),
          ImmutableSet.of(),
          ImmutableSet.of(),
-         SoundEvents.VILLAGER_WORK_WEAPONSMITH
+         SoundEvents.VILLAGER_WORK_WEAPONSMITH,
+         // 26.2's trades are data (trade sets): the hooligan's map trades are offered by the Hooligan Drifter
+         new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>()
       )
    );
 

@@ -1116,7 +1116,7 @@ public final class SpeciesFacts {
                   String key = "book.dominanceambitionbookofdragons.strip.ask." + act;
                   String own = key + "." + species;
                   SpeciesGameplayProfile g = SpeciesGameplayRegistry.getProfile(species);
-                  return StripText.style(I18n.exists(own) ? own : key, who, step(stage, g), fancy(dragon, g));
+                  return StripText.style(net.minecraft.locale.Language.getInstance().has(own) ? own : key, who, step(stage, g), fancy(dragon, g));
                }
             }
 

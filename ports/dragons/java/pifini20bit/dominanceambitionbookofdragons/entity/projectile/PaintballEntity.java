@@ -26,7 +26,7 @@ public class PaintballEntity extends ThrowableItemProjectile {
    }
 
    public PaintballEntity(Level level, LivingEntity thrower) {
-      super((EntityType)ModEntities.PAINTBALL.get(), thrower, level);
+      super((EntityType)ModEntities.PAINTBALL.get(), thrower, level, new ItemStack((net.minecraft.world.level.ItemLike) ModItems.PAINTBALL.get()));
    }
 
    protected Item getDefaultItem() {
@@ -65,7 +65,7 @@ public class PaintballEntity extends ThrowableItemProjectile {
          for (int i = 0; i < 10; i++) {
             this.level()
                .addParticle(
-                  new DustParticleOptions(colour, 1.2F),
+                  new DustParticleOptions(rgb, 1.2F),
                   this.getX(),
                   this.getY(),
                   this.getZ(),

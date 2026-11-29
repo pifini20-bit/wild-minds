@@ -1,5 +1,7 @@
 package pifini20bit.dominanceambitionbookofdragons.item.custom;
 
+import net.minecraft.world.InteractionResult;
+
 import java.util.List;
 import com.wildminds.liveengine.compat.StackData;
 import net.minecraft.ChatFormatting;

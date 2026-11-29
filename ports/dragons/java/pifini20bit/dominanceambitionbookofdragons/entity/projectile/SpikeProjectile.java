@@ -29,7 +29,7 @@ public class SpikeProjectile extends AbstractArrow {
 
    public void tick() {
       super.tick();
-      if (this.level().isClientSide() && !this.inGround) {
+      if (this.level().isClientSide() && !this.isInGround()) {
          Vec3 v = this.getDeltaMovement();
          this.level()
             .addParticle(
@@ -44,7 +44,7 @@ public class SpikeProjectile extends AbstractArrow {
       }
    }
 
-   protected ItemStack getPickupItem() {
+   protected ItemStack getDefaultPickupItem() {
       return ItemStack.EMPTY;
    }
 

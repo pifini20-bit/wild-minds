@@ -6,6 +6,6 @@ import pifini20bit.dominanceambitionbookofdragons.client.gui.book.BookOfDragonsS
 
 public class BookOfDragonsClientHelper {
    public static void openBookScreen(UUID dragonUUID) {
-      Minecraft.getInstance().setScreen(new BookOfDragonsScreen(dragonUUID));
+      Minecraft.getInstance().gui.setScreen(new BookOfDragonsScreen(dragonUUID));
    }
 }

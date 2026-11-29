@@ -37,7 +37,7 @@ public class RenameDragonMessage {
          if (player != null) {
             DragonBase dragon = null;
 
-            for (ServerLevel level : player.server.getAllLevels()) {
+            for (ServerLevel level : player.level().getServer().getAllLevels()) {
                if (level.getEntity(message.dragonUUID) instanceof DragonBase found) {
                   dragon = found;
                }

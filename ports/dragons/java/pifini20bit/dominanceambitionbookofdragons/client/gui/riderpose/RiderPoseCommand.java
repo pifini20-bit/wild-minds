@@ -41,7 +41,7 @@ public final class RiderPoseCommand {
                               String species = RiderPoser.speciesOf(dragon);
                               RiderPoseProfile profile = RiderPoser.profileFor(species);
                               Minecraft mc = Minecraft.getInstance();
-                              mc.tell(() -> mc.setScreen(new RiderPoseScreen(species, profile)));
+                              mc.tell(() -> mc.gui.setScreen(new RiderPoseScreen(species, profile)));
                               return 1;
                            }
                         }))

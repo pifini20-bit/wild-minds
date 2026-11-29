@@ -48,7 +48,7 @@ public final class BondUnlocks {
       if (profile != null) {
          for (Entry<String, Integer> gate : profile.drives().gates().entrySet()) {
             String key = "book.dominanceambitionbookofdragons.bond.unlock.gate." + gate.getKey();
-            if (I18n.exists(key)) {
+            if (net.minecraft.locale.Language.getInstance().has(key)) {
                out.add(new BondUnlocks.Unlock(gate.getValue(), Component.translatable(key, new Object[]{keyName(gate.getKey())})));
             }
          }

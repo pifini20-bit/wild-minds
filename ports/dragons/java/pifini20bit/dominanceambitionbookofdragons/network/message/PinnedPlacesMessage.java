@@ -96,7 +96,7 @@ public class PinnedPlacesMessage {
                known ? at.getX() + 0.5 : 0.0,
                known ? at.getY() : 0.0,
                known ? at.getZ() + 0.5 : 0.0,
-               known ? entry.getDimension().location().toString() : ""
+               known ? entry.getDimension().identifier().toString() : ""
             );
          }
       } else {

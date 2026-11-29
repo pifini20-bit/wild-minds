@@ -12,14 +12,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import org.slf4j.Logger;
 import pifini20bit.dominanceambitionbookofdragons.block.ModBlocks;
 
-public class DragonSpawnProcessor extends StructureProcessor {
+public class DragonSpawnProcessor implements StructureProcessor {
    private static final Logger LOGGER = Logs.get();
-   public static final Codec<DragonSpawnProcessor> CODEC = RecordCodecBuilder.create(
+   public static final com.mojang.serialization.MapCodec<DragonSpawnProcessor> CODEC = RecordCodecBuilder.mapCodec(
       instance -> instance.group(Codec.STRING.optionalFieldOf("archetype", "cliff").forGetter(p -> p.archetype)).apply(instance, DragonSpawnProcessor::new)
    );
    private final String archetype;
@@ -37,7 +36,7 @@ public class DragonSpawnProcessor extends StructureProcessor {
       LevelReader level, BlockPos pos, BlockPos pivot, StructureBlockInfo ignored, StructureBlockInfo blockInfo, StructurePlaceSettings settings
    ) {
       BlockState state = blockInfo.state();
-      if (state.is(Blocks.WHITE_WOOL)) {
+      if (state.is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE))) {
          LOGGER.debug("=== ROOST CONTROLLER PLACEMENT === Archetype: {} at worldPos: {}", this.archetype, blockInfo.pos());
          BlockState controllerState = ((Block)ModBlocks.ROOST_CONTROLLER.get()).defaultBlockState();
          CompoundTag beTag = new CompoundTag();
@@ -50,7 +49,8 @@ public class DragonSpawnProcessor extends StructureProcessor {
       }
    }
 
-   protected StructureProcessorType<?> getType() {
-      return (StructureProcessorType<?>)ModStructureProcessors.DRAGON_SPAWN.get();
+   @Override
+   public com.mojang.serialization.MapCodec<? extends StructureProcessor> codec() {
+      return CODEC;
    }
 }

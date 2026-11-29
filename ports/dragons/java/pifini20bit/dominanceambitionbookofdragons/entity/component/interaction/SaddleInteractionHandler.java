@@ -26,7 +26,7 @@ public class SaddleInteractionHandler implements IFaunaInteractionHandler {
             if (itemstack.is(Items.SADDLE) && !inventory.isSaddled() && dragon.isTame() && isOwner) {
                inventory.getInventory().setItem(0, itemstack.split(1));
                inventory.updateEquipment();
-               dragon.playSound(SoundEvents.HORSE_SADDLE, 1.0F, 1.0F);
+               dragon.playSound(SoundEvents.HORSE_SADDLE.value(), 1.0F, 1.0F);
                return InteractionResult.SUCCESS;
             } else if (itemstack.is(Items.CHEST) && !inventory.hasChest() && dragon.isTame() && isOwner && dragon.bondLevel(player.getUUID()) >= 5
                )

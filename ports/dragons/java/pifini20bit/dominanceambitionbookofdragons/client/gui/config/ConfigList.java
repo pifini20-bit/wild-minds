@@ -45,7 +45,7 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
    }
 
    public ConfigList(Minecraft minecraft, int width, int height, int top, int bottom) {
-      super(minecraft, width, height, top, bottom, 25);
+      super(minecraft, width, bottom - top, top, 25);
       this.centerListVertically = false;
    }
 
@@ -179,7 +179,7 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
    @Nullable
    private static Tooltip tooltip(String key) {
       String tipKey = key + ".tooltip";
-      return I18n.exists(tipKey) ? Tooltip.create(Component.translatable(tipKey)) : null;
+      return net.minecraft.locale.Language.getInstance().has(tipKey) ? Tooltip.create(Component.translatable(tipKey)) : null;
    }
 
    public abstract static class Entry extends net.minecraft.client.gui.components.ContainerObjectSelectionList.Entry<ConfigList.Entry> {
@@ -195,7 +195,12 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
          this.note = note;
       }
 
-      public void render(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {
+      public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+         int index = 0;
+         int top = this.getContentY();
+         int left = this.getContentX();
+         int width = this.getContentWidth();
+         int height = this.getContentHeight();
          int centre = ConfigList.this.width / 2;
          int room = ConfigList.this.width - 28;
          int y = this.note == null ? top + height - 9 - 1 : top + height - 9 - 1 - 10;
@@ -272,12 +277,15 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
          }
       }
 
-      public void render(
-         GuiGraphicsExtractor graphics, int index, int top, int leftEdge, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick
-      ) {
+      public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+         int index = 0;
+         int top = this.getContentY();
+         int leftEdge = this.getContentX();
+         int width = this.getContentWidth();
+         int height = this.getContentHeight();
          for (AbstractWidget widget : this.widgets) {
             widget.setY(top);
-            widget.render(graphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
          }
       }
 
@@ -299,11 +307,14 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
          widget.setWidth(ConfigList.this.getRowWidth());
       }
 
-      public void render(
-         GuiGraphicsExtractor graphics, int index, int top, int leftEdge, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick
-      ) {
+      public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+         int index = 0;
+         int top = this.getContentY();
+         int leftEdge = this.getContentX();
+         int width = this.getContentWidth();
+         int height = this.getContentHeight();
          this.widget.setY(top);
-         this.widget.render(graphics, mouseX, mouseY, partialTick);
+         this.widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
       }
 
       public List<? extends GuiEventListener> children() {

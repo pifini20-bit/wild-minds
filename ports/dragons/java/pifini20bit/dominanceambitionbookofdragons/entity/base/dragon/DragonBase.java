@@ -193,7 +193,7 @@ public abstract class DragonBase extends FaunaBase {
    }
 
    private boolean carriesTreasure(ServerPlayer player) {
-      for (ItemStack stack : player.getInventory().items) {
+      for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
          if (!stack.isEmpty() && this.treasures(stack)) {
             return true;
          }
@@ -649,7 +649,7 @@ public abstract class DragonBase extends FaunaBase {
    public void equipSaddle(@org.jetbrains.annotations.Nullable SoundSource pSource) {
       this.setSaddled(true);
       if (pSource != null) {
-         this.level().playSound(null, this, SoundEvents.HORSE_SADDLE, pSource, 0.5F, 1.0F);
+         this.level().playSound(null, this, SoundEvents.HORSE_SADDLE.value(), pSource, 0.5F, 1.0F);
       }
    }
 

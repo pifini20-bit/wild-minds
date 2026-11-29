@@ -19,7 +19,7 @@ public class ModCreativeModeTabs {
    public static final List<Supplier<? extends ItemLike>> EXTRA = new CopyOnWriteArrayList<>();
    public static final RegEntry<CreativeModeTab> BOOK_OF_DRAGONS_TAB = CREATIVE_MODE_TABS.register(
       "dominanceambitionbookofdragons_tab",
-      () -> CreativeModeTab.builder()
+      () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
          .icon(() -> new ItemStack((ItemLike)ModItems.RATTLE_STAFF.get()))
          .title(Component.translatable("creativetab.dominanceambitionbookofdragons_tab"))
          .displayItems((pParameters, pOutput) -> {

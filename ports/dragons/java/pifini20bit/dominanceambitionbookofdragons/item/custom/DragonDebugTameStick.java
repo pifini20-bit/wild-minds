@@ -26,7 +26,7 @@ public class DragonDebugTameStick extends Item {
    }
 
    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-      if (!player.hasPermissions(2)) {
+      if (!player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
          return InteractionResult.PASS;
       } else if (player.level().isClientSide()) {
          return InteractionResult.SUCCESS;

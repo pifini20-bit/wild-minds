@@ -6,7 +6,7 @@ public class ModAdvancementTriggers {
    public static DragonTrigger DRAGON;
 
    public static void register() {
-      DRAGON = (DragonTrigger)CriteriaTriggers.register(new DragonTrigger());
+      DRAGON = CriteriaTriggers.register("dominanceambitionbookofdragons:dragon", new DragonTrigger());
       DragonMilestones.init();
    }
 }

@@ -63,7 +63,7 @@ public class DragonRegistryEntry {
       tag.putInt("PosX", this.lastKnownPos.getX());
       tag.putInt("PosY", this.lastKnownPos.getY());
       tag.putInt("PosZ", this.lastKnownPos.getZ());
-      tag.putString("Dimension", this.dimension.location().toString());
+      tag.putString("Dimension", this.dimension.identifier().toString());
       tag.putLong("LastUpdate", this.lastUpdateTime);
       tag.putFloat("Health", this.health);
       tag.putFloat("MaxHealth", this.maxHealth);

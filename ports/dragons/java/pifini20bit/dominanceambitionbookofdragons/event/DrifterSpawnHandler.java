@@ -128,7 +128,7 @@ public class DrifterSpawnHandler {
          int y = level.getHeight(Types.WORLD_SURFACE, x, z);
          BlockPos pos = new BlockPos(x, y, z);
          boolean isValid = Entities.spawnsOnGround(level, pos, (EntityType)ModEntities.HOOLIGAN_DRIFTER.get());
-         if (isValid && level.getBlockState(pos.below()).isSolidRender(level, pos.below())) {
+         if (isValid && level.getBlockState(pos.below()).isSolidRender()) {
             spawnPos = pos;
             break;
          }
@@ -143,7 +143,7 @@ public class DrifterSpawnHandler {
             Entities.finalizeSpawn(drifter, level, level.getCurrentDifficultyAt(spawnPos), EntitySpawnReason.EVENT);
             drifter.setDespawnDelay(48000);
             drifter.setWanderTarget(playerPos);
-            drifter.restrictTo(playerPos, 16);
+            drifter.setHomeTo(playerPos, 16);
             drifter.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
             drifter.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
             level.addFreshEntity(drifter);

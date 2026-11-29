@@ -31,9 +31,9 @@ public class PlushItem extends Item {
    private final PlushKind kind;
    public static final DispenseItemBehavior DISPENSE = new DefaultDispenseItemBehavior() {
       protected ItemStack execute(BlockSource source, ItemStack stack) {
-         ServerLevel level = source.getLevel();
-         BlockPos from = source.getPos();
-         Direction facing = (Direction)source.getBlockState().getValue(DispenserBlock.FACING);
+         ServerLevel level = source.level();
+         BlockPos from = source.pos();
+         Direction facing = (Direction)source.state().getValue(DispenserBlock.FACING);
          BlockPos at = from.relative(facing);
          if (stack.getItem() instanceof PlushItem item && level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
             PlushEntity plush = (PlushEntity)item.toy.get().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);

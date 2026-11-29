@@ -261,7 +261,7 @@ public class CommandWheelScreen extends Screen {
 
    public void onClose() {
       if (this.minecraft != null) {
-         this.minecraft.setScreen(null);
+         this.minecraft.gui.setScreen(null);
       }
    }
 

@@ -1,50 +1,30 @@
 package pifini20bit.dominanceambitionbookofdragons.advancement;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import java.util.ArrayList;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.advancements.predicates.ContextAwarePredicate;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.NotNull;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayProfile;
 import com.wildminds.liveengine.body.gameplay.SpeciesGameplayRegistry;
-import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
-import net.minecraft.advancements.predicates.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.DeserializationContext;
-import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+/**
+ * The dragon advancements' trigger ({@code dominanceambitionbookofdragons:dragon}): an event ("tamed", "fed"...),
+ * optionally of a dragon type or class, or of one whose favourite foods include one of {@code favorite_food}.
+ */
 public class DragonTrigger extends SimpleCriterionTrigger<DragonTrigger.TriggerInstance> {
    private static final String ANY = "any";
-   private static final Identifier ID = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "dragon");
 
    @NotNull
-   public Identifier getId() {
-      return ID;
-   }
-
-   @NotNull
-   protected DragonTrigger.TriggerInstance createInstance(
-      @NotNull JsonObject json, @NotNull ContextAwarePredicate player, @NotNull DeserializationContext context
-   ) {
-      List<String> foods = new ArrayList<>();
-      if (json.has("favorite_food")) {
-         for (JsonElement food : GsonHelper.getAsJsonArray(json, "favorite_food")) {
-            foods.add(food.getAsString());
-         }
-      }
-
-      return new DragonTrigger.TriggerInstance(
-         player,
-         GsonHelper.getAsString(json, "event"),
-         GsonHelper.getAsString(json, "dragon_type", "any"),
-         GsonHelper.getAsString(json, "dragon_class", "any"),
-         List.copyOf(foods)
-      );
+   @Override
+   public Codec<DragonTrigger.TriggerInstance> codec() {
+      return TriggerInstance.CODEC;
    }
 
    public void trigger(ServerPlayer player, String event, @Nullable String species, @Nullable String dragonClass) {
@@ -57,43 +37,26 @@ public class DragonTrigger extends SimpleCriterionTrigger<DragonTrigger.TriggerI
       this.trigger(player, instance -> instance.matches(event, species, dragonClass, loves));
    }
 
-   private static boolean matches(
-      String wantEvent,
-      String wantType,
-      String wantClass,
-      List<String> wantFood,
-      String event,
-      @Nullable String species,
-      @Nullable String dragonClass,
-      Set<String> loves
-   ) {
-      if (!wantEvent.equals(event)) {
-         return false;
-      } else if (!wantType.equals("any") && !wantType.equalsIgnoreCase(species)) {
-         return false;
-      } else {
-         return !wantFood.isEmpty() && wantFood.stream().noneMatch(loves::contains)
-            ? false
-            : wantClass.equals("any") || wantClass.equalsIgnoreCase(dragonClass);
-      }
-   }
-
-   public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-      private final String event;
-      private final String dragonType;
-      private final String dragonClass;
-      private final List<String> favoriteFood;
-
-      public TriggerInstance(ContextAwarePredicate player, String event, String dragonType, String dragonClass, List<String> favoriteFood) {
-         super(DragonTrigger.ID, player);
-         this.event = event;
-         this.dragonType = dragonType;
-         this.dragonClass = dragonClass;
-         this.favoriteFood = favoriteFood;
-      }
+   public record TriggerInstance(Optional<ContextAwarePredicate> player, String event, String dragonType, String dragonClass, List<String> favoriteFood)
+      implements SimpleCriterionTrigger.SimpleInstance {
+      public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(i -> i.group(
+            ContextAwarePredicate.CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+            Codec.STRING.fieldOf("event").forGetter(TriggerInstance::event),
+            Codec.STRING.optionalFieldOf("dragon_type", ANY).forGetter(TriggerInstance::dragonType),
+            Codec.STRING.optionalFieldOf("dragon_class", ANY).forGetter(TriggerInstance::dragonClass),
+            Codec.STRING.listOf().optionalFieldOf("favorite_food", List.of()).forGetter(TriggerInstance::favoriteFood))
+         .apply(i, TriggerInstance::new));
 
       public boolean matches(String event, @Nullable String species, @Nullable String dragonClass, Set<String> loves) {
-         return DragonTrigger.matches(this.event, this.dragonType, this.dragonClass, this.favoriteFood, event, species, dragonClass, loves);
+         if (!this.event.equals(event)) {
+            return false;
+         } else if (!this.dragonType.equals(ANY) && !this.dragonType.equalsIgnoreCase(species)) {
+            return false;
+         } else if (!this.favoriteFood.isEmpty() && this.favoriteFood.stream().noneMatch(loves::contains)) {
+            return false;
+         } else {
+            return this.dragonClass.equals(ANY) || this.dragonClass.equalsIgnoreCase(dragonClass);
+         }
       }
    }
 }

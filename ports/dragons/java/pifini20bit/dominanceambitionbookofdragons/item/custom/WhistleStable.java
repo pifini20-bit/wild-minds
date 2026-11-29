@@ -71,7 +71,7 @@ public final class WhistleStable {
          } else {
             if (!REACHING.containsKey(id)) {
                BlockPos at = entry.getLastKnownPos();
-               level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(at), 2, at);
+               level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(at), 2);
                REACHING.put(id, new WhistleStable.Reach(player.getUUID(), level.dimension(), entry.getCustomName(), level.getGameTime() + 200L));
             }
 
@@ -132,8 +132,10 @@ public final class WhistleStable {
          grip.release(Release.DROP);
       }
 
-      CompoundTag body = new CompoundTag();
-      if (dragon.getOwnerUUID() != null && dragon.save(body)) {
+      net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+         net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+      CompoundTag body = null;
+      if (dragon.getOwnerUUID() != null && dragon.save(out) && (body = out.buildResult()) != null) {
          DragonRegistryData.get(level.getServer()).store(new DragonRegistryData.Stored(dragon.getUUID(), dragon.getOwnerUUID(), DragonNames.of(dragon), body));
          dragon.remove(RemovalReason.CHANGED_DIMENSION);
          DragonBase out = release(player, level, dragon.getUUID());
@@ -149,7 +151,7 @@ public final class WhistleStable {
       DragonRegistryData.Stored kept = registry.take(id);
       if (kept == null) {
          return null;
-      } else if (EntityType.loadEntityRecursive(kept.body(), level, entity -> entity) instanceof DragonBase dragon) {
+      } else if (EntityType.loadEntityRecursive(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), kept.body()), level, net.minecraft.world.entity.EntitySpawnReason.LOAD, entity -> entity) instanceof DragonBase dragon) {
          Vec3 at = behind(dragon, player, level);
          dragon.snapTo(at.x(), at.y, at.z(), player.getYRot(), 0.0F);
          dragon.setDeltaMovement(Vec3.ZERO);

@@ -91,7 +91,7 @@ public class SaveNotesMessage {
                      return;
                   }
 
-                  DiscoveryStore.get(player).ifPresent(data -> data.setDragonNotes(dragon, message.pages));
+                  DiscoveryStore.get(player).ifPresent(data -> data.setDragonNotes(dragonx, message.pages));
                   break;
                case RELATION:
                   int at = message.id.indexOf(47);

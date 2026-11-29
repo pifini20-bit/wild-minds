@@ -53,12 +53,16 @@ public class ValueSlider extends AbstractSliderButton {
       return this.value * (this.maxValue - this.minValue) + this.minValue;
    }
 
-   public void onClick(double mouseX, double mouseY) {
-      this.snapTo(mouseX);
+   public void onClick(net.minecraft.client.input.MouseButtonEvent event$, boolean doubleClick$) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      this.moveTo(mouseX);
    }
 
-   protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-      this.snapTo(mouseX);
+   protected void onDrag(net.minecraft.client.input.MouseButtonEvent event$, double dragX, double dragY) {
+      double mouseX = event$.x();
+      double mouseY = event$.y();
+      this.moveTo(mouseX);
    }
 
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {

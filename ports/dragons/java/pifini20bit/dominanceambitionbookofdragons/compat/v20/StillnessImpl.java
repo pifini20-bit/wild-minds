@@ -11,13 +11,12 @@ public final class StillnessImpl {
    }
 
    public static void addTo(MobEffect effect, String key) {
-      Operation total = Operation.MULTIPLY_TOTAL;
+      Operation total = Operation.ADD_MULTIPLIED_TOTAL;
       effect.addAttributeModifier(Attributes.MOVEMENT_SPEED, uuid(key, "movement_speed"), -1.0, total);
       effect.addAttributeModifier(Attributes.FLYING_SPEED, uuid(key, "flying_speed"), -1.0, total);
    }
 
-   private static String uuid(String key, String attribute) {
-      String name = "dominanceambitionbookofdragons:" + key + "/" + attribute;
-      return UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)).toString();
+   private static net.minecraft.resources.Identifier uuid(String key, String attribute) {
+      return net.minecraft.resources.Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", (key + "/" + attribute).toLowerCase(java.util.Locale.ROOT));
    }
 }

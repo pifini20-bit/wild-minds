@@ -91,7 +91,7 @@ public class RattlestaffItem extends Item {
       }
    }
 
-   public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+   public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
       if (entity instanceof Player player) {
          if (!level.isClientSide()) {
             int useDuration = this.getUseDuration(stack) - timeLeft;
@@ -132,7 +132,7 @@ public class RattlestaffItem extends Item {
                      0.5F,
                      isHoldCommand ? 0.7F : 1.0F
                   );
-                  player.getCooldowns().addCooldown(this, 20);
+                  player.getCooldowns().addCooldown(this.getDefaultInstance(), 20);
                }
             }
          }
@@ -434,13 +434,13 @@ public class RattlestaffItem extends Item {
    public void appendHoverText(ItemStack pStack, net.minecraft.world.item.Item.TooltipContext pLevel, net.minecraft.world.item.component.TooltipDisplay display$, java.util.function.Consumer<Component> adder$, TooltipFlag pIsAdvanced) {
       List<Component> pTooltipComponents = new java.util.ArrayList<>();
       try {
-         this.appendHoverText$(pStack, pTooltipComponents, pIsAdvanced);
+         this.appendHoverText$(pLevel.level(), pStack, pTooltipComponents, pIsAdvanced);
       } finally {
          pTooltipComponents.forEach(adder$);
       }
    }
 
-   private void appendHoverText$(ItemStack pStack, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+   private void appendHoverText$(@javax.annotation.Nullable Level pLevel, ItemStack pStack, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
       List<UUID> boundDragons = this.getBoundDragons(pStack);
       if (boundDragons.isEmpty()) {
          pTooltipComponents.add(Component.translatable("item.dominanceambitionbookofdragons.rattlestaff.tooltip.all_dragons").withStyle(ChatFormatting.GRAY));

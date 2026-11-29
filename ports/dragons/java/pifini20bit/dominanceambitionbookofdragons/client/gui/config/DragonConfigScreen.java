@@ -129,7 +129,7 @@ public class DragonConfigScreen extends Screen {
             public AbstractWidget build(int x, int width) {
                return Button.builder(
                      Component.translatable("dominanceambitionbookofdragons.config.hud.move"),
-                     button -> DragonConfigScreen.this.minecraft.setScreen(new HudPlacesScreen(DragonConfigScreen.this))
+                     button -> DragonConfigScreen.this.minecraft.gui.setScreen(new HudPlacesScreen(DragonConfigScreen.this))
                   )
                   .bounds(x, 0, width, 20)
                   .build();
@@ -250,7 +250,7 @@ public class DragonConfigScreen extends Screen {
             public AbstractWidget build(int x, int width) {
                return Button.builder(
                      Component.translatable("dominanceambitionbookofdragons.config.styles.open"),
-                     button -> DragonConfigScreen.this.minecraft.setScreen(new DragonStylesScreen(DragonConfigScreen.this))
+                     button -> DragonConfigScreen.this.minecraft.gui.setScreen(new DragonStylesScreen(DragonConfigScreen.this))
                   )
                   .bounds(x, 0, width, 20)
                   .build();
@@ -271,7 +271,7 @@ public class DragonConfigScreen extends Screen {
             public AbstractWidget build(int x, int width) {
                return Button.builder(
                      Component.translatable("dominanceambitionbookofdragons.config.wind.open"),
-                     button -> DragonConfigScreen.this.minecraft.setScreen(new WindCompatScreen(DragonConfigScreen.this))
+                     button -> DragonConfigScreen.this.minecraft.gui.setScreen(new WindCompatScreen(DragonConfigScreen.this))
                   )
                   .bounds(x, 0, width, 20)
                   .build();
@@ -308,6 +308,6 @@ public class DragonConfigScreen extends Screen {
    public void onClose() {
       ConfigList.saveChanged(ModClientConfig.SPEC, this.clientBefore);
       ConfigList.saveChanged(ModCommonConfig.SPEC, this.commonBefore);
-      this.minecraft.setScreen(this.parent);
+      this.minecraft.gui.setScreen(this.parent);
    }
 }

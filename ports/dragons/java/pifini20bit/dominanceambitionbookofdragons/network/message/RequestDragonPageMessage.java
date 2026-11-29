@@ -27,7 +27,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import pifini20bit.dominanceambitionbookofdragons.datagen.data.DragonRegistryData;
@@ -186,7 +185,7 @@ public class RequestDragonPageMessage {
       if (entry.getLastKnownPos() != null && entry.getDimension() != null) {
          BlockPos at = entry.getLastKnownPos();
          return new DragonPageMessage.Where(
-            !kept, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, entry.getDimension().location().toString(), kept
+            !kept, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, entry.getDimension().identifier().toString(), kept
          );
       } else {
          return new DragonPageMessage.Where(false, 0.0, 0.0, 0.0, "", kept);
@@ -303,7 +302,7 @@ public class RequestDragonPageMessage {
    }
 
    private static String nameOf(DragonBase d, UUID id, String typeKey, Map<UUID, String> keptNames) {
-      MinecraftServer server = d.getServer();
+      MinecraftServer server = d.level().getServer();
       if (server != null) {
          ServerPlayer player = server.getPlayerList().getPlayer(id);
          if (player != null) {
@@ -317,10 +316,9 @@ public class RequestDragonPageMessage {
             }
          }
 
-         GameProfileCache profiles = server.getProfileCache();
-         GameProfile profile = profiles == null ? null : (GameProfile)profiles.get(id).orElse(null);
-         if (profile != null) {
-            return profile.getName();
+         java.util.Optional<net.minecraft.server.players.NameAndId> profile = server.services().nameToIdCache().get(id);
+         if (profile.isPresent()) {
+            return profile.get().name();
          }
       }
 

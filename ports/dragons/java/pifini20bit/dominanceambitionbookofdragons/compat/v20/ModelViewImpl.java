@@ -8,12 +8,12 @@ public final class ModelViewImpl {
    }
 
    public static void pushIdentity() {
-      PoseStack stack = RenderSystem.getModelViewStack();
-      stack.pushPose();
-      stack.setIdentity();
+      org.joml.Matrix4fStack stack = RenderSystem.getModelViewStack();
+      stack.pushMatrix();
+      stack.identity();
    }
 
    public static void pop() {
-      RenderSystem.getModelViewStack().popPose();
+      RenderSystem.getModelViewStack().popMatrix();
    }
 }
