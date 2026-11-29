@@ -4,8 +4,6 @@
     "wildminds:joinery_bench",
     "wildminds:honey_extractor",
     "wildminds:ore_sluice",
-    "wildminds:chopping_block",
-    "overgeared:drafting_table",
-    "immersive_smithing:smiths_trough"
+    "wildminds:chopping_block"
   ]
 }

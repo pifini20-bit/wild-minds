@@ -7,11 +7,7 @@ License as published by the Free Software Foundation, version 3 of the License.
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
 warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License below for details.
 
-Wild Minds is GPL-3.0 from 1.10.0 on, because it includes Immersive Smithing (Otectus, GPL-3.0). Versions up to 1.9.1
-were released under the MIT License (kept in LICENSE.MIT-before-1.10). Parts it includes under their own licenses:
-  - ports/immersive_smithing: Immersive Smithing by Otectus, GPL-3.0 (ports/immersive_smithing/LICENSE)
-  - ports/overgeared: Overgeared by StirDrem, MIT (ports/overgeared/LICENSE)
-  - textures from Tinkers' Construct by SlimeKnights, MIT (src/main/resources/assets/wildminds/textures/LICENSE_tconstruct.txt)
+Wild Minds 2.10.0 is licensed under GPL-3.0-only. Earlier releases retain their original licenses.
 
 ----------------------------------------------------------------------------------------------------------------------
 

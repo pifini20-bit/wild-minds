@@ -38,8 +38,8 @@ public final class Steps {
       BENCH("its workstation", s -> false),
       HEAT("a furnace, forge or fire", s -> s.is(Blocks.FURNACE) || s.is(Blocks.BLAST_FURNACE) || s.is(Blocks.SMOKER) || s.is(Blocks.LAVA_CAULDRON)
          || s.getFluidState().is(FluidTags.LAVA) || (s.is(BlockTags.CAMPFIRES) && s.getValue(CampfireBlock.LIT))
-         || s.is(Workstations.BREAD_OVEN) || SmithingBlocks.heat(s)),
-      ANVIL("an anvil", s -> s.is(BlockTags.ANVIL) || SmithingBlocks.anvil(s)),
+         || s.is(Workstations.BREAD_OVEN)),
+      ANVIL("an anvil", s -> s.is(BlockTags.ANVIL)),
       WATER("water", s -> s.is(Blocks.WATER_CAULDRON) || (s.getFluidState().is(FluidTags.WATER) && s.getFluidState().isSource())),
       CAULDRON("a cauldron", s -> s.is(BlockTags.CAULDRONS)),
       TABLE("a crafting table", s -> s.is(Blocks.CRAFTING_TABLE) || s.is(Workstations.JOINERY_BENCH)),

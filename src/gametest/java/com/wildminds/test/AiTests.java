@@ -37,7 +37,7 @@ public class AiTests {
    }
 
    static void restore() {
-      use("ollama", "http://127.0.0.1:11434", "llama3.2", "");
+      use("off", "", "", "");
    }
 
    static List<String> answers(GameTestHelper helper, Villager v, int until) {

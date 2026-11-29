@@ -1,8 +1,0 @@
-{
-  "parent": "block/wall_inventory",
-  "textures": {
-    "wall": "tconstruct:block/smeltery/seared/bricks",
-    "layer0": "tconstruct:block/smeltery/seared/bricks",
-    "particle": "tconstruct:block/smeltery/seared/bricks"
-  }
-}

@@ -1,7 +1,0 @@
-{
-  "parent": "tconstruct:block/template/cube_all_14",
-  "textures": {
-    "all": "tconstruct:block/storage/slimesteel_steel",
-    "particle": "tconstruct:block/storage/slimesteel"
-  }
-}

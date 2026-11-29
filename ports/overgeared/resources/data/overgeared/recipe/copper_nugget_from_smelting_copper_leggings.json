@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "cookingtime": 200,
-  "experience": 0.1,
-  "ingredient": "minecraft:copper_leggings",
-  "result": {
-    "id": "minecraft:copper_nugget"
-  }
-}

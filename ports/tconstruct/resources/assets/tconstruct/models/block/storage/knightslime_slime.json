@@ -1,7 +1,0 @@
-{
-  "parent": "block/cube_all",
-  "textures": {
-    "all": "tconstruct:block/storage/knightslime_slime",
-    "particle": "tconstruct:block/storage/knightslime"
-  }
-}

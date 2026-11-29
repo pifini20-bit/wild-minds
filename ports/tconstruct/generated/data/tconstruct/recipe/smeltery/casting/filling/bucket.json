@@ -1,6 +1,0 @@
-{
-  "type": "tconstruct:table_filling",
-  "container": "minecraft:bucket",
-  "fluid_amount": 1000,
-  "id": "tconstruct:smeltery/casting/filling/bucket"
-}

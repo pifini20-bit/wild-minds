@@ -26,6 +26,8 @@ public final class QuietWorld implements ModInitializer {
       com.wildminds.village.Library.ONLY = name -> name.startsWith("test_");
       com.wildminds.village.Routes.ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
       com.wildminds.village.Wilds.ONLY = java.util.concurrent.ConcurrentHashMap.newKeySet();
+      // Scripted chat tests use the built-in replies even when the host runs Ollama.
+      ServerLifecycleEvents.SERVER_STARTING.register(server -> com.wildminds.Config.get.ai.provider = "off");
       ServerLifecycleEvents.SERVER_STARTED.register(server -> {
          server.overworld().getGameRules().set(GameRules.SPAWN_MOBS, false, server);
          // (the test world is kept from one run to the next: what was being built in it last time is forgotten)

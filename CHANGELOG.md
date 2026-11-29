@@ -327,3 +327,6 @@ Wild Minds 2.8.0 (`release/wildminds-2.8.0.jar`):
 - 91 server game tests (new: `BlendTests`) and the full client suite pass, and a real Fabric 26.2 server starts with the jar. The realm's client test also photographs a camp and a ruin on identical hillsides, set down as before and settled in, and measures how much a kingdom's places lie together over 4096 blocks of land about its town: of places where villages grow within 600 blocks of each other, 89% are of the same kingdom by country against 72% by biome, and no place is the only one of its kingdom within 600 blocks (one was, by biome).
 - Test runs on this machine: the village-growth tests (two villages building at once) sometimes stall or time out when run together. The same happens with the released 2.7.0 code, so it isn't caused by this update.
 
+## 2.10.0
+
+Based on 2.8.0. Removed Tinkers' Construct, Overgeared and Immersive Smithing, along with Mantle and the NeoForge compatibility layer used by the ports. Toolsmiths no longer offer ingot casts and masons no longer offer seared bricks.

@@ -9,106 +9,16 @@ base {
 	archivesName = project.archives_base_name
 }
 
-// One source set for everything (Wild Minds' common code, its client in src/client, and the ported mods): the Forge
-// mods were written against the whole game, and the interfaces the port injects into vanilla classes (IForgeItem...)
-// name client types. Client classes still load only on the client.
-sourceSets {
-	main {
-		java.srcDir 'src/client/java'
-		resources.srcDir 'src/client/resources'
-		java.srcDir 'ports/overgeared/java'
-		resources.srcDir 'ports/overgeared/resources'
-		java.srcDir 'ports/immersive_smithing/java'
-		resources.srcDir 'ports/immersive_smithing/resources'
-		// Tinkers' Construct and Mantle (ports/tconstruct: Myrlin's Tinkers' Construct 3.12.4, ports/mantle: Continuum
-		// Mantle 1.12.3, both MIT ports to NeoForge 26.1.2) run on a NeoForge shim (ports/neoforge, NeoForge's own LGPL-2.1
-		// classes where they stand alone, relocated to com.wildminds.port.neoforged). They are ported in stages; until a
-		// stage worked they were only compiled with -Ptconstruct; now they are always part of the jar
-		java.srcDir 'ports/neoforge/java'
-		resources.srcDir 'ports/neoforge/resources'
-		java.srcDir 'ports/mantle/java'
-		resources.srcDir 'ports/mantle/resources'
-		resources.srcDir 'ports/mantle/generated'
-		java.srcDir 'ports/tconstruct/java'
-		resources.srcDir 'ports/tconstruct/resources'
-		resources.srcDir 'ports/tconstruct/generated'
-		resources.srcDir 'ports/tconstruct/generated-client'
-		// recipe viewer, Jade, JSON Things, Crafting Tweaks and Apotheosis plugins: later
-		// Tinkers' plugins for other mods: JEI's, REI's, Jade's and Crafting Tweaks' are ported (those mods have Fabric
-		// 26.2 builds); Apotheosis and JSON Things have none
-		java.exclude 'slimeknights/tconstruct/plugin/apotheosis/**'
-		java.exclude 'slimeknights/tconstruct/plugin/jsonthings/**'
-		// data generation (NeoForge datagen) isn't ported: the mods ship the data it generated
-		java.exclude 'slimeknights/mantle/datagen/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/common/data/**/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/gadgets/data/**/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/shared/data/**/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/smeltery/data/**/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/tables/data/**/*Provider.java'
-		// tools/data/sprite stays: the part and material sprite lists back the texture generating command
-		java.exclude 'slimeknights/tconstruct/tools/data/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/tools/data/material/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/tools/data/client/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/world/data/**/*Provider.java'
-		// fluids/data/FluidTextureProvider stays: its texture rules are also used at runtime (client fluid models)
-		java.exclude 'slimeknights/tconstruct/fluids/data/FluidBlockstateModelProvider.java'
-		java.exclude 'slimeknights/tconstruct/fluids/data/FluidBucketModelProvider.java'
-		java.exclude 'slimeknights/tconstruct/fluids/data/FluidTooltipProvider.java'
-		java.exclude 'slimeknights/mantle/data/BuiltinRegistryTagProvider.java'
-		java.exclude 'slimeknights/mantle/recipe/data/*Builder.java'
-		java.exclude 'slimeknights/mantle/recipe/data/I*RecipeHelper.java'
-		java.exclude 'slimeknights/mantle/recipe/crafting/*Builder.java'
-		java.exclude 'slimeknights/tconstruct/shared/command/subcommand/GenerateMeltingRecipesCommand.java'
-		java.exclude 'slimeknights/tconstruct/**/*RecipeBuilder.java'
-		java.exclude 'slimeknights/tconstruct/**/*ConsumerBuilder.java'
-		java.exclude 'slimeknights/mantle/recipe/cooking/CookingRecipeBuilder.java'
-		java.exclude 'slimeknights/tconstruct/tables/recipe/TinkerStationPartSwappingBuilder.java'
-		java.exclude 'slimeknights/tconstruct/library/recipe/fuel/MeltingFuelBuilder.java'
-		java.exclude 'slimeknights/tconstruct/library/recipe/partbuilder/recycle/*RecycleBuilder.java'
-		java.exclude 'slimeknights/mantle/loot/AbstractLootTableInjectionProvider.java'
-		java.exclude 'slimeknights/mantle/data/datamap/*Provider.java'
-		java.exclude 'slimeknights/tconstruct/common/data/DatagenComponentBootstrap.java'
-		java.exclude 'slimeknights/tconstruct/library/data/*.java'
-		java.exclude 'slimeknights/tconstruct/library/data/tinkering/**'
-		java.exclude 'slimeknights/tconstruct/library/data/material/**'
-		java.exclude 'slimeknights/tconstruct/library/data/recipe/I*Helper.java'
-		java.exclude 'slimeknights/tconstruct/library/data/recipe/CostTagAppender.java'
-		java.exclude 'slimeknights/tconstruct/library/data/recipe/SmelteryRecipeBuilder.java'
-		java.exclude 'slimeknights/tconstruct/world/data/StructureRepalleter.java'
-		// fabric.mod.json plus the NeoForge shim's injected interfaces (which vanilla classes NeoForge makes implement which
-		// extension interfaces): written to a folder Loom reads first, so src/main/resources/fabric.mod.json stays the one
-		// hand-edited copy
-		def modJsonDir = file("${buildDir}/generated/tconstruct-modjson")
-		def modJson = new groovy.json.JsonSlurper().parse(file('src/main/resources/fabric.mod.json'))
-		// written as is (no template expansion: injected class names contain '$')
-		modJson.version = project.version
-		modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
-		modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json', 'neoforgeport.inject.mixins.json']
-		// the ported NeoForge mods load before Wild Minds' own initializer (its jobs name their items)
-		modJson.entrypoints.main = ['com.wildminds.port.neoforged.Bootstrap'] + modJson.entrypoints.main
-		modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']
-		// Tinkers' and Mantle's JEI plugins (JEI on Fabric finds plugins through this entrypoint; @JeiPlugin is NeoForge's)
-		modJson.entrypoints.jei_mod_plugin = ['slimeknights.mantle.plugin.jei.JEIPlugin', 'slimeknights.tconstruct.plugin.jei.TConstructJEIPlugin']
-		// Tinkers' Jade plugin (Jade on Fabric finds plugins through this entrypoint)
-		modJson.entrypoints.jade = ['slimeknights.tconstruct.plugin.jade.TConstructJadePlugin']
-		// Tinkers' REI plugins (REI on Fabric finds plugins through these entrypoints)
-		modJson.entrypoints.rei_client = ['slimeknights.tconstruct.plugin.rei.TConstructREIClientPlugin']
-		modJson.entrypoints.rei_common = ['slimeknights.tconstruct.plugin.rei.TConstructREICommonPlugin']
-		modJsonDir.mkdirs()
-		new File(modJsonDir, 'fabric.mod.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(modJson))
-		// the same for the access widener: Wild Minds' entries plus the ported mods' (ports/neoforge/ports.accesswidener)
-		new File(modJsonDir, 'wildminds.accesswidener').text = file('src/main/resources/wildminds.accesswidener').text + '\n' + file('ports/neoforge/ports.accesswidener').text
-		resources.srcDirs = [modJsonDir] + resources.srcDirs
-		resources.exclude 'META-INF/neoforge.mods.toml'
-		resources.exclude 'META-INF/accesstransformer.cfg'
-		resources.exclude 'META-INF/enumextensions.json'
-	}
-}
-
 loom {
-	accessWidenerPath = file("${buildDir}/generated/tconstruct-modjson/wildminds.accesswidener")
-	// the generated fabric.mod.json (with the NeoForge shim's injected interfaces) is the one Loom reads
-	fabricModJsonPath = file("${buildDir}/generated/tconstruct-modjson/fabric.mod.json")
+	// common code in src/main, the client's (its bubbles) in src/client
+	splitEnvironmentSourceSets()
+
+	mods {
+		"wildminds" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
 }
 
 fabricApi {
@@ -123,74 +33,11 @@ fabricApi {
 	}
 }
 
-repositories {
-	// REI and what its API needs (Architectury, Cloth's math), for Tinkers' REI plugin: compiled against, not bundled
-	maven {
-		url = "https://maven.shedaniel.me"
-		content {
-			includeGroup "me.shedaniel"
-			includeGroup "me.shedaniel.cloth"
-		}
-	}
-	maven {
-		url = "https://maven.architectury.dev"
-		content { includeGroup "dev.architectury" }
-	}
-	// Jade and Crafting Tweaks (for Tinkers' plugins), and REI: Modrinth's maven, compiled against, not bundled
-	maven {
-		url = "https://api.modrinth.com/maven"
-		content { includeGroup "maven.modrinth" }
-	}
-	// JEI (MIT), for Tinkers' and Mantle's JEI plugins: compiled against its API, not bundled
-	maven {
-		url = "https://maven.blamejared.com"
-		content {
-			includeGroup "mezz.jei"
-			includeGroupByRegex 'net\\.mezzdev.*'
-		}
-	}
-}
-
 dependencies {
-	compileOnly "mezz.jei:jei-26.2-common-api:${project.jei_version}"
-	compileOnly "mezz.jei:jei-26.2-fabric-api:${project.jei_version}"
-	compileOnly("maven.modrinth:jade:${project.jade_version}") { transitive = false }
-	compileOnly("maven.modrinth:crafting-tweaks:${project.crafting_tweaks_version}") { transitive = false }
-	compileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}"
-	compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${project.rei_version}"
-	compileOnly("dev.architectury:architectury-fabric:21.0.2") { transitive = false }
-	compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
-	if (project.hasProperty("withRei")) {
-		runtimeOnly("maven.modrinth:rei:${project.rei_version}+fabric") { transitive = false }
-		runtimeOnly("maven.modrinth:architectury-api:21.2.14+fabric") { transitive = false }
-		runtimeOnly("maven.modrinth:cloth-config:26.2.155+fabric") { transitive = false }
-	}
-	if (project.hasProperty("withJade")) {
-		runtimeOnly "maven.modrinth:jade:${project.jade_version}"
-	}
-	// in the client test with -PwithJei
-	if (project.hasProperty("withJei")) {
-		runtimeOnly "mezz.jei:jei-26.2-fabric:${project.jei_version}"
-	}
-	compileOnly "com.google.code.findbugs:jsr305:3.0.2"
-	// The Forge shim's event bus resolves lambda listeners' event types as Forge does (typetools, Apache-2.0, bundled)
-	implementation "net.jodah:typetools:0.6.3"
-	include "net.jodah:typetools:0.6.3"
-	// NeoForge's config specs (the NeoForge shim) are TOML files read with night-config (MIT, bundled)
-	implementation "com.electronwill.night-config:core:3.8.3"
-	implementation "com.electronwill.night-config:toml:3.8.3"
-	include "com.electronwill.night-config:core:3.8.3"
-	include "com.electronwill.night-config:toml:3.8.3"
-	compileOnly "com.google.errorprone:error_prone_annotations:2.36.0"
-	// Mantle and Tinkers' Construct use Lombok
-	compileOnly "org.projectlombok:lombok:1.18.42"
-	annotationProcessor "org.projectlombok:lombok:1.18.42"
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	// FinnDog's Moog's Structure Lib (LGPL-3.0; installed beside Wild Minds, not bundled into it): its pool accessor and
-	// pillar processor, for the workshop houses in villages and the houses villages build. (Roads to new houses are Wild
-	// Minds' own since 2.6; Moog's Paths is no longer needed.)
+	// Moog's Structure Lib supplies village structure processors.
 	implementation files("libs/MoogsStructureLib-fabric-26.2-3.4.2.jar")
 	// Just Enough Structures: no API is used; it runs beside Wild Minds in the client test (its structure browser shows
 	// the workshops in the villages they are found in)
@@ -205,28 +52,12 @@ dependencies {
 }
 
 processResources {
-	// the generated fabric.mod.json (first resource folder, version written in) wins over src/main/resources'
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	def version = project.version
 	inputs.property "version", version
 
-	// the NeoForge ports' data writes custom ingredients with NeoForge's type key; Fabric's ingredient codec reads
-	// fabric:type (the shim registers each NeoForge ingredient type as a Fabric serializer under the same id)
-	filesMatching("data/**/*.json") {
-		filter { line -> line.replace('"neoforge:ingredient_type"', '"fabric:type"') }
+	filesMatching("fabric.mod.json") {
+		expand "version": version
 	}
-	// and models name their loader with NeoForge's "loader" key, Fabric's model deserializers read "fabric:type"
-	filesMatching(["assets/tconstruct/blockstates/**/*.json", "assets/mantle/blockstates/**/*.json"]) {
-		filter { line -> line.replaceAll(/"type"(\s*):/, '"fabric:type"$1:') }
-	}
-	filesMatching("assets/*/models/**/*.json") {
-		filter { line -> line.replaceAll(/"loader"(\s*):/, '"fabric:type"$1:') }
-	}
-}
-
-// the game tests also get src/gametest-tconstruct (checks using the Tinkers' port's classes)
-afterEvaluate {
-	sourceSets.gametest.java.srcDir 'src/gametest-tconstruct/java'
 }
 
 // Some client tests only, by class name: ./gradlew runClientGameTest -Ponly=BubbleClientTest
@@ -250,7 +81,7 @@ if (project.hasProperty("testFilter")) {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = "UTF-8"
-	it.options.compilerArgs += ["-Xlint:all", "-Xlint:-classfile", "-Xmaxerrs", "5000"]
+	it.options.compilerArgs += ["-Xlint:all", "-Xlint:-classfile"]
 }
 
 java {
@@ -262,45 +93,4 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_wildminds" }
 	}
-	from("ports/overgeared/LICENSE") {
-		rename { "LICENSE_overgeared" }
-	}
-	from("ports/immersive_smithing/LICENSE") {
-		rename { "LICENSE_immersive_smithing" }
-	}
-	from("ports/tconstruct/LICENSE") {
-		rename { "LICENSE_tconstruct" }
-	}
-	from("ports/mantle/LICENSE") {
-		rename { "LICENSE_mantle" }
-	}
-	// the NeoForge shim: NeoForge's own classes (LGPL-2.1), relocated
-	from("ports/neoforge/LICENSE") {
-		rename { "LICENSE_neoforge" }
-	}
 }
-
-// Loom's interface injection only exists at compile time and in dev runs; in a real install the ported mods' extension
-// interfaces are added by the mixins tools/port/gen_injection_mixins.py writes. The build fails if the two disagree.
-tasks.register("checkInjectionMixins") {
-	def injected = file('ports/neoforge/injected_interfaces.json')
-	def config = file('ports/neoforge/resources/neoforgeport.inject.mixins.json')
-	def dir = file('ports/neoforge/java/com/wildminds/port/neoforged/mixin/inject')
-	inputs.files(injected, config)
-	inputs.dir(dir)
-	doLast {
-		def targets = new groovy.json.JsonSlurper().parse(injected).keySet().collect { it.replace('/', '.') } as Set
-		def covered = [] as Set
-		dir.eachFile { f ->
-			def m = (f.text =~ /@Mixin\(targets = "([^"]+)"/)
-			if (m.find()) covered << m.group(1)
-		}
-		def listed = new groovy.json.JsonSlurper().parse(config)
-		def names = (listed.mixins + listed.client) as Set
-		def files = dir.listFiles().findAll { it.name.endsWith('.java') }.collect { it.name - '.java' } as Set
-		if (targets != covered || names != files) {
-			throw new GradleException("Injected interfaces and their run time mixins disagree (missing: ${targets - covered}, extra: ${covered - targets}); run tools/port/gen_injection_mixins.py")
-		}
-	}
-}
-tasks.named("compileJava") { dependsOn "checkInjectionMixins" }

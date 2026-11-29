@@ -22,7 +22,6 @@
       "com.wildminds.test.ProgressTests",
       "com.wildminds.test.LibraryTests",
       "com.wildminds.test.TerritoryTests",
-      "com.wildminds.test.TinkersTests",
       "com.wildminds.test.RealmLifeTests",
       "com.wildminds.test.BlendTests"
     ],
@@ -37,9 +36,6 @@
       "com.wildminds.test.client.ProgressClientTest",
       "com.wildminds.test.client.TerritoryClientTest",
       "com.wildminds.test.client.StyleClientTest",
-      "com.wildminds.test.client.PortsClientTest",
-      "com.wildminds.test.client.ImmersiveSmithingClientTest",
-      "com.wildminds.test.client.TinkersClientTest",
       "com.wildminds.test.client.RealmLifeClientTest"
     ],
     "main": [
