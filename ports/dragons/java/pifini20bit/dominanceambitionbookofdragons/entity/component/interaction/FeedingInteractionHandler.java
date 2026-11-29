@@ -18,7 +18,7 @@ public class FeedingInteractionHandler implements IFaunaInteractionHandler {
       ItemStack itemstack = player.getItemInHand(hand);
       if (dragon instanceof DragonBase picky && picky.isDislikedFood(itemstack)) {
          picky.refuse(player, itemstack);
-         return InteractionResult.sidedSuccess(dragon.level().isClientSide());
+         return InteractionResult.SUCCESS;
       } else if (!dragon.isFood(itemstack)) {
          return InteractionResult.PASS;
       } else if ((!dragon.isTame() || dragon.isEstranged()) && !beggingAt(dragon, player)) {

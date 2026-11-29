@@ -71,15 +71,9 @@ public final class PageTurnGlow {
 
       float wave = 0.5F + 0.5F * (float)Math.sin(now % 1100L / 1100.0 * 2.0 * Math.PI);
       float strength = 0.4F + 0.6F * wave * wave;
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
       if (glow.texture() != null) {
-         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, strength);
          graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, glow.texture(), x - 6, y - 6, (float) (0.0F), (float) (0.0F), 41, 40, 41, 40);
-         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
       }
-
-      RenderSystem.disableBlend();
       this.embers(graphics, this.embers.get(side), side, glow.fold(), x, y, dt);
    }
 

@@ -261,9 +261,9 @@ public class RiderPoseScreen extends Screen {
 
    private void stepped(int x, int y, String label, double min, double max, double step, double wheel, String unit, DoubleSupplier get, DoubleConsumer set) {
       RiderPoseScreen.ValueSlider s = new RiderPoseScreen.ValueSlider(x + 26, y, 190, 16, label, min, max, step, wheel, unit, get, set);
-      this.addRenderableWidget(Button.builder(Component.literal("−"), b -> s.nudge(-wheel * (hasShiftDown() ? 10 : 1))).bounds(x, y, 22, 16).build());
+      this.addRenderableWidget(Button.builder(Component.literal("−"), b -> s.nudge(-wheel * (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 10 : 1))).bounds(x, y, 22, 16).build());
       this.sliders.add((RiderPoseScreen.ValueSlider)this.addRenderableWidget(s));
-      this.addRenderableWidget(Button.builder(Component.literal("+"), b -> s.nudge(wheel * (hasShiftDown() ? 10 : 1))).bounds(x + 30 + 190, y, 22, 16).build());
+      this.addRenderableWidget(Button.builder(Component.literal("+"), b -> s.nudge(wheel * (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 10 : 1))).bounds(x + 30 + 190, y, 22, 16).build());
    }
 
    private void plain(int x, int y, int w, String label, double min, double max, double step, String unit, DoubleSupplier get, DoubleConsumer set) {
@@ -570,7 +570,7 @@ public class RiderPoseScreen extends Screen {
          if (!this.isMouseOver(mx, my)) {
             return false;
          } else {
-            this.nudge(Math.signum(delta) * this.wheel * (Screen.hasShiftDown() ? 10 : 1));
+            this.nudge(Math.signum(delta) * this.wheel * (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 10 : 1));
             return true;
          }
       }

@@ -45,9 +45,7 @@ public final class BuckingQteSkin implements QteSkin {
    }
 
    public static void drawFrame(GuiGraphicsExtractor g, int x, int y) {
-      RenderSystem.enableBlend();
       g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SHEET, x, y, (float) (0.0F), (float) (0.0F), 137, 146, 148, 146);
-      RenderSystem.disableBlend();
    }
 
    public static int areaLeft(int screenWidth) {
@@ -65,7 +63,6 @@ public final class BuckingQteSkin implements QteSkin {
       float soul = s.get(3);
       int skewLetter = Math.round(s.get(5));
       float skewProgress = s.get(6);
-      RenderSystem.enableBlend();
       bar(g, "BAR_TOP", tame, TAME, leftX, topY);
       bar(g, "BAR_BOTTOM", soul, SOUL, leftX, topY);
       int fx = leftX + EDITOR.getX("FRAME");
@@ -82,7 +79,6 @@ public final class BuckingQteSkin implements QteSkin {
       int cx = ax + aw / 2 + Math.round(Mth.clamp(iconX, -1.0F, 1.0F) * radius + shake * ((roll & 65535) / 32767.5F - 1.0F));
       int cy = ay + ah / 2 - Math.round(Mth.clamp(iconY, -1.0F, 1.0F) * radius + shake * ((roll >>> 16) / 32767.5F - 1.0F));
       g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SHEET, cx - 5, cy - 5, (float) (137.0F), (float) (135.0F), 11, 11, 148, 146);
-      RenderSystem.disableBlend();
       if (skewLetter >= 0) {
          String letterText = RideKeys.moveKeyName(skewLetter);
          if (letterText != null) {

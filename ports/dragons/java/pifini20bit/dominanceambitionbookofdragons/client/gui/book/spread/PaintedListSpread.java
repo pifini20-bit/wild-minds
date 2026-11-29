@@ -181,12 +181,7 @@ public class PaintedListSpread extends EditableBookSpread {
 
    private static void splat(GuiGraphicsExtractor graphics, PaintedDragonsMessage.Row row, int x, int y) {
       int rgb = row.rgb();
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.setShaderColor((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, row.on() ? 1.0F : 0.45F);
       graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SPLAT_TEXTURE, x, y, (float) (0.0F), (float) (0.0F), 22, 22, 22, 22);
-      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      RenderSystem.disableBlend();
    }
 
    private static Component fit(Font font, String text, int width) {

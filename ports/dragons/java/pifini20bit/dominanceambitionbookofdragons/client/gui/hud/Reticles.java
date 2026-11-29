@@ -34,18 +34,12 @@ public final class Reticles {
       boolean[][] mask = SHAPES.contains(style) ? mask(style, r) : null;
       if (mask != null || texture(style) != null) {
          float a = (argb >>> 24 & 0xFF) / 255.0F;
-         RenderSystem.enableBlend();
-         RenderSystem.blendFuncSeparate(SourceFactor.ONE_MINUS_DST_COLOR, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ONE, DestFactor.ZERO);
-         RenderSystem.setShaderColor((argb >> 16 & 0xFF) / 255.0F * a, (argb >> 8 & 0xFF) / 255.0F * a, (argb & 0xFF) / 255.0F * a, 1.0F);
          if (mask == null) {
             int half = size / 2;
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture(style), x - half, y - half, (float) (0.0F), (float) (0.0F), size, size, size, size);
          } else {
             spans(g, mask, x - r, y - r);
          }
-
-         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-         RenderSystem.defaultBlendFunc();
       }
    }
 

@@ -35,7 +35,7 @@ public class GiveDragonMessage {
             ServerPlayer player = context.sender();
             DragonBase dragon = ReleaseDragonMessage.ownedNear(player, message.dragonUUID);
             if (dragon != null) {
-               MinecraftServer server = player.getServer();
+               MinecraftServer server = player.level().getServer();
                ServerPlayer to = server == null ? null : server.getPlayerList().getPlayer(message.recipientUUID);
                double reach = 20.0;
                if (to != null && to != player && !to.isSpectator() && to.level() == player.level() && !(to.distanceToSqr(player) > reach * reach)) {

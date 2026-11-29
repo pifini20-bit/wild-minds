@@ -123,7 +123,7 @@ public final class BookTabs {
          graphics.pose().scale((float) (size / 16.0F), (float) (size / 16.0F));
          graphics.item(PAINTBALL, 0, 0);
          graphics.pose().popMatrix();
-         RenderSystem.clear(256, Minecraft.ON_OSX);
+         RenderSystem.clear(256, (net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
       } else {
          graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, "ALBUM".equals(tab.key()) ? ALBUM_ICON : MANUAL_ICON, x, y, (float) (0.0F), (float) (0.0F), size, size, 16, 16, 16, 16);
       }

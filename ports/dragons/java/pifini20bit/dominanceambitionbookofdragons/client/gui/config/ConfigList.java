@@ -27,11 +27,11 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
-import com.wildminds.port.forge.common.ForgeConfigSpec;
-import com.wildminds.port.forge.common.ForgeConfigSpec.BooleanValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.ConfigValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.DoubleValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.EnumValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.EnumValue;
 
 public final class ConfigList extends ContainerObjectSelectionList<ConfigList.Entry> {
    private static final int FULL_WIDTH = 310;
@@ -150,7 +150,7 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
       };
    }
 
-   public static Map<List<String>, Object> read(ForgeConfigSpec spec) {
+   public static Map<List<String>, Object> read(ModConfigSpec spec) {
       Map<List<String>, Object> values = new HashMap<>();
       if (spec.isLoaded()) {
          read(spec.getValues(), values);
@@ -170,7 +170,7 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
       }
    }
 
-   public static void saveChanged(ForgeConfigSpec spec, Map<List<String>, Object> before) {
+   public static void saveChanged(ModConfigSpec spec, Map<List<String>, Object> before) {
       if (spec.isLoaded() && !read(spec).equals(before)) {
          spec.save();
       }

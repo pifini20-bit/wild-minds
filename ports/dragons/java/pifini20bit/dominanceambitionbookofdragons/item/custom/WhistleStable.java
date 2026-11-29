@@ -151,7 +151,7 @@ public final class WhistleStable {
          return null;
       } else if (EntityType.loadEntityRecursive(kept.body(), level, entity -> entity) instanceof DragonBase dragon) {
          Vec3 at = behind(dragon, player, level);
-         dragon.moveTo(at.x(), at.y, at.z(), player.getYRot(), 0.0F);
+         dragon.snapTo(at.x(), at.y, at.z(), player.getYRot(), 0.0F);
          dragon.setDeltaMovement(Vec3.ZERO);
          if (!level.tryAddFreshEntityWithPassengers(dragon)) {
             registry.store(kept);

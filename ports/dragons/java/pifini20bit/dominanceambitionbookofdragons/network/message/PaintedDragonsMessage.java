@@ -23,7 +23,7 @@ public class PaintedDragonsMessage {
    }
 
    public static PaintedDragonsMessage of(ServerPlayer player) {
-      MinecraftServer server = player.getServer();
+      MinecraftServer server = player.level().getServer();
       long now = player.level().getGameTime();
       List<PaintedDragonsMessage.Row> rows = new ArrayList<>();
       if (server != null) {

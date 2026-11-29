@@ -20,7 +20,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeableLeatherItem;
@@ -96,14 +95,14 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
       }
    }
 
-   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+   public InteractionResult use(Level level, Player player, InteractionHand hand) {
       ItemStack stack = player.getItemInHand(hand);
       if (level.isClientSide()) {
          if (!player.isShiftKeyDown() && this.hasBoundDragon(stack)) {
             player.startUsingItem(hand);
          }
 
-         return InteractionResultHolder.success(stack);
+         return InteractionResult.SUCCESS;
       } else {
          ServerPlayer server = (ServerPlayer)player;
          this.forgetForcedChunk(stack, level);
@@ -127,12 +126,12 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
                }
             }
 
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
          } else {
             UUID id = this.getBoundDragonUUID(stack);
             if (id == null) {
                say(player, "tooltip.unbound", ChatFormatting.GRAY);
-               return InteractionResultHolder.fail(stack);
+               return InteractionResult.FAIL;
             } else {
                DragonBase live = WhistleStable.find(server.getServer(), id);
                DragonRegistryEntry entry = registry.getDragon(id);
@@ -146,17 +145,17 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
                if (!mine) {
                   this.clearBoundDragon(stack);
                   say(player, "not_yours", ChatFormatting.RED);
-                  return InteractionResultHolder.fail(stack);
+                  return InteractionResult.FAIL;
                } else if (!this.isValidSummonLocation(level, player)) {
                   say(player, "not_outside", ChatFormatting.RED);
-                  return InteractionResultHolder.fail(stack);
+                  return InteractionResult.FAIL;
                } else {
                   whistle(level, player);
                   WhistleStable.Call call = WhistleStable.call(server, (ServerLevel)level, id);
                   WhistleStable.tell(server, call, this.getBoundDragonName(stack));
                   player.getCooldowns().addCooldown(this, 100);
                   player.startUsingItem(hand);
-                  return InteractionResultHolder.consume(stack);
+                  return InteractionResult.CONSUME;
                }
             }
          }
@@ -245,7 +244,16 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
       }
    }
 
-   public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
+   public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, net.minecraft.world.item.component.TooltipDisplay display$, java.util.function.Consumer<Component> adder$, TooltipFlag isAdvanced) {
+      List<Component> tooltipComponents = new java.util.ArrayList<>();
+      try {
+         this.appendHoverText$(stack, tooltipComponents, isAdvanced);
+      } finally {
+         tooltipComponents.forEach(adder$);
+      }
+   }
+
+   private void appendHoverText$(ItemStack stack, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
       if (this.hasBoundDragon(stack)) {
          String dragonName = this.getBoundDragonName(stack);
          if (dragonName != null) {
@@ -262,7 +270,5 @@ public class DragonWhistleItem extends Item implements DyeableLeatherItem {
       } else {
          tooltipComponents.add(Component.translatable("item.dominanceambitionbookofdragons.dragon_whistle.tooltip.unbound").withStyle(ChatFormatting.GRAY));
       }
-
-      super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
    }
 }

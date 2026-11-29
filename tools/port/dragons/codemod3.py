@@ -24,7 +24,6 @@ def rewrite(s):
     s = s.replace('.isNaturalSpawningAllowed(', '.canSpawnEntitiesInChunk(')
     s = re.sub(r'\.getDayTime\(\)', '.getOverworldClockTime()', s)
     s = re.sub(r'\(\(LongTag\)(\w+)\)\.getAsLong\(\)', r'((LongTag)\1).longValue()', s)
-    s = re.sub(r'\.getOwnerUUID\(\)', '.ownerUuid()', s)
     return s
 for root in sys.argv[1:]:
     for dp, dn, fn in os.walk(root):

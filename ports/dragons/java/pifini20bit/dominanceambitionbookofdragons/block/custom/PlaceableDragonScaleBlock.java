@@ -72,7 +72,7 @@ public class PlaceableDragonScaleBlock extends Block {
                }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
          }
       }
 

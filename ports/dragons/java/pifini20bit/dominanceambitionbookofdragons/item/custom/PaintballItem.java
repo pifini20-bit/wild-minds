@@ -5,7 +5,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
@@ -31,7 +30,7 @@ public class PaintballItem extends Item implements DyeableLeatherItem {
       return StackData.dyeTint(stack, 16383998) & 16777215;
    }
 
-   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+   public InteractionResult use(Level level, Player player, InteractionHand hand) {
       ItemStack stack = player.getItemInHand(hand);
       level.playSound(
          null,
@@ -55,6 +54,6 @@ public class PaintballItem extends Item implements DyeableLeatherItem {
          stack.shrink(1);
       }
 
-      return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+      return InteractionResult.SUCCESS;
    }
 }

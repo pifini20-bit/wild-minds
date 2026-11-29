@@ -87,7 +87,6 @@ public final class RiderHud {
          boolean damageFlash = gameTime - lastDamageTime < 10L;
          boolean regenBounce = gameTime - lastRegenTime < 10L;
          boolean lowHealth = currentHealth <= dragon.getMaxHealth() * 0.2F;
-         RenderSystem.enableBlend();
          renderHealthBar(guiGraphics, dragon, var13, screenHeight, damageFlash, regenBounce, lowHealth, gameTime);
          renderHungerBar(guiGraphics, dragon, var13, screenHeight, gameTime);
          renderPrimaryAttack(guiGraphics, dragon, var13, screenHeight);
@@ -95,7 +94,6 @@ public final class RiderHud {
          renderStaminaBar(guiGraphics, dragon, var13, screenHeight);
          renderLock(guiGraphics, dragon, var13, screenHeight, partialTick);
          renderReticles(guiGraphics, var13, screenHeight);
-         RenderSystem.disableBlend();
       } else {
          lastHealth = -1.0F;
       }

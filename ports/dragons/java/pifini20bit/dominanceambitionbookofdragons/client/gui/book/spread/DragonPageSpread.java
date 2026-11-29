@@ -575,9 +575,7 @@ public class DragonPageSpread extends EditableBookSpread {
             for (int i = 0; i < keys.length; i++) {
                if (states[i] != null) {
                   int ry = y + i * pitch;
-                  RenderSystem.enableBlend();
                   graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, NEED_ICONS, x, ry - 1, (float) (i * 9), (float) (0.0F), 9, 9, 9 * keys.length, 9);
-                  RenderSystem.disableBlend();
                   graphics.text(font, BookText.of(Component.translatable("book.dominanceambitionbookofdragons.dragon." + keys[i])), textX, ry, 4144959, false);
                   Component word = BookText.of(Component.translatable("book.dominanceambitionbookofdragons.need." + states[i].word()));
                   int wordX = textX + labelW + 8;

@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -52,11 +51,11 @@ public class DragonRoostMapItem extends Item {
       }
    }
 
-   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+   public InteractionResult use(Level level, Player player, InteractionHand hand) {
       ItemStack itemStack = player.getItemInHand(hand);
       if (level.isClientSide()) {
          player.playSound(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1.0F, 1.0F);
-         return InteractionResultHolder.consume(itemStack);
+         return InteractionResult.CONSUME;
       } else if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
          ItemStack mapStack = createFilledMapForStructure(serverLevel, player.blockPosition(), this.targetStructureTag, this.roostName(), this.mapColor, 200);
          if (!mapStack.isEmpty()) {
@@ -65,25 +64,33 @@ public class DragonRoostMapItem extends Item {
             }
 
             if (itemStack.isEmpty()) {
-               return InteractionResultHolder.success(mapStack);
+               return InteractionResult.SUCCESS;
             } else {
                if (!player.getInventory().add(mapStack)) {
                   player.drop(mapStack, false);
                }
 
-               return InteractionResultHolder.consume(itemStack);
+               return InteractionResult.CONSUME;
             }
          } else {
             Strip.say(player, Component.translatable("item.dominanceambitionbookofdragons.roost_map.fail").withStyle(ChatFormatting.RED));
-            return InteractionResultHolder.fail(itemStack);
+            return InteractionResult.FAIL;
          }
       } else {
-         return InteractionResultHolder.pass(itemStack);
+         return InteractionResult.PASS;
       }
    }
 
-   public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-      super.appendHoverText(stack, level, tooltip, flag);
+   public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, net.minecraft.world.item.component.TooltipDisplay display$, java.util.function.Consumer<Component> adder$, TooltipFlag flag) {
+      List<Component> tooltip = new java.util.ArrayList<>();
+      try {
+         this.appendHoverText$(stack, tooltip, flag);
+      } finally {
+         tooltip.forEach(adder$);
+      }
+   }
+
+   private void appendHoverText$(ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
       tooltip.add(Component.translatable("item.dominanceambitionbookofdragons.roost_map.tooltip", new Object[]{this.roostName()}).withStyle(ChatFormatting.GRAY));
       tooltip.add(Component.translatable("item.dominanceambitionbookofdragons.roost_map.instruction").withStyle(ChatFormatting.BLUE));
    }

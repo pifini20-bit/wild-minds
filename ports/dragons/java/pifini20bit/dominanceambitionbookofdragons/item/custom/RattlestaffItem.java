@@ -34,7 +34,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -78,17 +77,17 @@ public class RattlestaffItem extends Item {
       return ItemUseAnimation.BOW;
    }
 
-   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+   public InteractionResult use(Level level, Player player, InteractionHand hand) {
       ItemStack itemStack = player.getItemInHand(hand);
       if (hand == InteractionHand.OFF_HAND) {
-         return InteractionResultHolder.pass(itemStack);
+         return InteractionResult.PASS;
       } else {
          if (level.isClientSide()) {
             ClientForgeEvents.startRattlestaffAnimation(player.getUUID());
          }
 
          player.startUsingItem(hand);
-         return InteractionResultHolder.consume(itemStack);
+         return InteractionResult.CONSUME;
       }
    }
 
@@ -432,7 +431,16 @@ public class RattlestaffItem extends Item {
       });
    }
 
-   public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+   public void appendHoverText(ItemStack pStack, net.minecraft.world.item.Item.TooltipContext pLevel, net.minecraft.world.item.component.TooltipDisplay display$, java.util.function.Consumer<Component> adder$, TooltipFlag pIsAdvanced) {
+      List<Component> pTooltipComponents = new java.util.ArrayList<>();
+      try {
+         this.appendHoverText$(pStack, pTooltipComponents, pIsAdvanced);
+      } finally {
+         pTooltipComponents.forEach(adder$);
+      }
+   }
+
+   private void appendHoverText$(ItemStack pStack, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
       List<UUID> boundDragons = this.getBoundDragons(pStack);
       if (boundDragons.isEmpty()) {
          pTooltipComponents.add(Component.translatable("item.dominanceambitionbookofdragons.rattlestaff.tooltip.all_dragons").withStyle(ChatFormatting.GRAY));
@@ -441,7 +449,7 @@ public class RattlestaffItem extends Item {
             Component.translatable("item.dominanceambitionbookofdragons.rattlestaff.tooltip.bound_count", new Object[]{boundDragons.size()})
                .withStyle(ChatFormatting.GOLD)
          );
-         if (!pIsAdvanced.isAdvanced() && !Screen.hasShiftDown()) {
+         if (!pIsAdvanced.isAdvanced() && !net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
             pTooltipComponents.add(
                Component.translatable("item.dominanceambitionbookofdragons.rattlestaff.tooltip.hold_shift")
                   .withStyle(new ChatFormatting[]{ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC})
@@ -486,7 +494,6 @@ public class RattlestaffItem extends Item {
          Component.translatable("item.dominanceambitionbookofdragons.rattlestaff.tooltip.shift_bind")
             .withStyle(new ChatFormatting[]{ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC})
       );
-      super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced);
    }
 
    public static final class Hand implements HandPose {

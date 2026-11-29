@@ -26,8 +26,8 @@ public class RemovePaintedMessage {
    public static void handle(RemovePaintedMessage message, PacketContext context) {
       context.enqueueWork(() -> {
          ServerPlayer player = context.sender();
-         if (player != null && player.getServer() != null) {
-            DragonRegistryData.get(player.getServer()).painted().letGo(message.dragon, player.getUUID());
+         if (player != null && player.level().getServer() != null) {
+            DragonRegistryData.get(player.level().getServer()).painted().letGo(message.dragon, player.getUUID());
             boolean pinned = DiscoveryStore.get(player).map(data -> data.isPinned(message.dragon)).orElse(false);
             if (pinned) {
                DiscoveryStore.get(player).ifPresent(data -> data.setPinned(message.dragon, false));

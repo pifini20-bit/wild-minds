@@ -46,7 +46,7 @@ public class PinnedPlacesMessage {
    }
 
    public static void send(ServerPlayer player) {
-      MinecraftServer server = player.getServer();
+      MinecraftServer server = player.level().getServer();
       if (server != null) {
          List<UUID> pinned = DiscoveryStore.get(player).map(data -> data.pinned()).orElse(List.of());
          DragonRegistryData registry = DragonRegistryData.get(server);

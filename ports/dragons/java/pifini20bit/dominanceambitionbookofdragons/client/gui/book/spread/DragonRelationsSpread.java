@@ -246,9 +246,6 @@ public class DragonRelationsSpread extends EditableBookSpread {
       for (int i = 0; i < BARS.length; i++) {
          wash(graphics, i, held[i], x + 36, y + SLOT_Y[i], SLOT_W[i]);
       }
-
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
       graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SERPENT, x, y, (float) (0.0F), (float) (0.0F), 152, 150, 152, 150);
 
       for (int i = 0; i < BARS.length; i++) {
@@ -270,8 +267,6 @@ public class DragonRelationsSpread extends EditableBookSpread {
             this.hoveredReading = reading(i, held[i], now[i], leansHigh(held[i], now[i]));
          }
       }
-
-      RenderSystem.disableBlend();
       if (a.secondsAgo() >= 0) {
          this.drawText(graphics, font, "RP_SEEN", List.of(seen(a.secondsAgo())), 9075298, leftX, topY);
       }

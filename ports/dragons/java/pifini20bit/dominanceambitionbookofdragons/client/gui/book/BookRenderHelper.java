@@ -173,17 +173,10 @@ public class BookRenderHelper {
    }
 
    public static void renderStrip(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int shadow, float alpha) {
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
       if (shadow > 0) {
-         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 0.35F * alpha);
          renderPanel(graphics, x + shadow, y + shadow, w, h);
       }
-
-      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
       renderPanel(graphics, x, y, w, h);
-      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      RenderSystem.disableBlend();
    }
 
    public static void renderPanel(GuiGraphicsExtractor graphics, Identifier texture, int size, int x, int y, int w, int h) {
@@ -227,10 +220,7 @@ public class BookRenderHelper {
    public static void renderNative(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int w, int h) {
       int[] size = SIZES.computeIfAbsent(texture, BookRenderHelper::measure);
       if (size[0] > 0 && size[1] > 0) {
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
          graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x + (w - size[0]) / 2, y + (h - size[1]) / 2, (float) (0.0F), (float) (0.0F), size[0], size[1], size[0], size[1]);
-         RenderSystem.disableBlend();
       }
    }
 
@@ -293,8 +283,6 @@ public class BookRenderHelper {
    }
 
    public static void renderScrollBar(GuiGraphicsExtractor graphics, int x, int y, int h, float share) {
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
       int cap = Math.min(5, h / 2);
       int run = 143;
       graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCROLL_BAR, x, y, (float) (0.0F), (float) (0.0F), 3, cap, 3, 153);
@@ -306,7 +294,6 @@ public class BookRenderHelper {
       graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCROLL_BAR, x, y + h - cap, (float) (0.0F), (float) (153 - cap), 3, cap, 3, 153);
       int notchY = y + Math.round((h - 6) * Math.max(0.0F, Math.min(1.0F, share)));
       graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SCROLL_NOTCH, x + -2, notchY, (float) (0.0F), (float) (0.0F), 7, 6, 7, 6);
-      RenderSystem.disableBlend();
    }
 
    public static void renderScaledTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int renderW, int renderH, int texW, int texH) {

@@ -143,15 +143,9 @@ public class ClientForgeEvents {
       if (event.getStage() == RenderStage.AFTER_PARTICLES) {
          Minecraft mc = Minecraft.getInstance();
          if (roostDebugEnabled && mc.level != null) {
-            RenderSystem.enableDepthTest();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.lineWidth(2.0F);
-            RenderSystem.disableDepthTest();
             Camera camera = event.getCamera();
             Vec3 camPos = camera.position();
             PoseStack poseStack = event.getPoseStack();
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             BufferBuilder buffer = Meshes.immediate(Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
 
             for (Entity entity : mc.level.entitiesForRendering()) {
@@ -186,8 +180,6 @@ public class ClientForgeEvents {
             }
 
             Meshes.draw(buffer);
-            RenderSystem.enableDepthTest();
-            RenderSystem.disableBlend();
          }
       }
    }

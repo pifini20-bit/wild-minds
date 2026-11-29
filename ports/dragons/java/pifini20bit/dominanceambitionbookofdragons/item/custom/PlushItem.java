@@ -63,8 +63,16 @@ public class PlushItem extends Item {
       return super.getName(stack).copy().withStyle(this.kind.dragon() ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE);
    }
 
-   public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-      super.appendHoverText(stack, level, tooltip, flag);
+   public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, net.minecraft.world.item.component.TooltipDisplay display$, java.util.function.Consumer<Component> adder$, TooltipFlag flag) {
+      List<Component> tooltip = new java.util.ArrayList<>();
+      try {
+         this.appendHoverText$(stack, tooltip, flag);
+      } finally {
+         tooltip.forEach(adder$);
+      }
+   }
+
+   private void appendHoverText$(ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
       tooltip.add(this.description());
    }
 

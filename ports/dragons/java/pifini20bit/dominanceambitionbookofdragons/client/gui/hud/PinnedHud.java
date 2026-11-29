@@ -84,12 +84,7 @@ public final class PinnedHud {
       int cy = y + 15;
       if (place.rgb() >= 0) {
          int rgb = place.rgb();
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.setShaderColor((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, 1.0F);
          graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SPLAT_TEXTURE, iconX + -3 - 2, cy - 11, (float) (0.0F), (float) (0.0F), 22, 22, 22, 22);
-         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-         RenderSystem.disableBlend();
       }
 
       DragonType type = type(place.species());

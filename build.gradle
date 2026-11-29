@@ -79,6 +79,8 @@ sourceSets {
 		// ports/dragons/PORT.md): only compiled with -Pdragons until a stage works
 		if (project.hasProperty('dragons')) {
 			java.srcDir 'ports/liveengine/java'
+			resources.srcDir 'ports/liveengine/resources'
+			resources.exclude 'liveengine.forge-original.mixins.json'
 			java.exclude 'com/wildminds/liveengine/platform/forge/**'
 			// the engine's own GL skinning (transform feedback, instancing): not ported; render/cpu skins on the CPU
 			java.exclude 'com/wildminds/liveengine/render/gpu/**'
@@ -90,6 +92,9 @@ sourceSets {
 			java.exclude 'com/wildminds/liveengine/ride/touch/TouchHandRenderer.java'
 			if (project.property('dragons') != 'engine') {
 				java.srcDir 'ports/dragons/java'
+				resources.srcDir 'ports/dragons/resources'
+				// Forge datagen isn't ported: the mod ships the data it generated
+				java.exclude 'pifini20bit/dominanceambitionbookofdragons/datagen/*Provider.java'
 				java.exclude 'pifini20bit/dominanceambitionbookofdragons/platform/forge/**'
 			}
 		}
@@ -102,7 +107,7 @@ sourceSets {
 		// written as is (no template expansion: injected class names contain '$')
 		modJson.version = project.version
 		modJson.custom = (modJson.custom ?: [:]) + ['loom:injected_interfaces': new groovy.json.JsonSlurper().parse(file('ports/neoforge/injected_interfaces.json'))]
-		modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json', 'neoforgeport.inject.mixins.json']
+		modJson.mixins = modJson.mixins + ['neoforgeport.mixins.json', 'neoforgeport.inject.mixins.json'] + (project.hasProperty('dragons') ? ['liveengine.mixins.json'] : [])
 		// the ported NeoForge mods load before Wild Minds' own initializer (its jobs name their items)
 		modJson.entrypoints.main = ['com.wildminds.port.neoforged.Bootstrap'] + modJson.entrypoints.main
 		modJson.entrypoints.client = (modJson.entrypoints.client ?: []) + ['com.wildminds.port.neoforged.ClientBootstrap']

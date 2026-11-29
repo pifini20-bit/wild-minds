@@ -49,7 +49,7 @@ public class ServerForgeEvents {
                if (serverLevel.getRandom().nextDouble() < 0.0025) {
                   SkrillEntity skrill = (SkrillEntity)((EntityType)ModEntities.SKRILL.get()).create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
                   if (skrill != null) {
-                     skrill.moveTo(lightning.getX(), lightning.getY(), lightning.getZ(), serverLevel.getRandom().nextFloat() * 360.0F, 0.0F);
+                     skrill.snapTo(lightning.getX(), lightning.getY(), lightning.getZ(), serverLevel.getRandom().nextFloat() * 360.0F, 0.0F);
                      Entities.finalizeSpawn(skrill, serverLevel, serverLevel.getCurrentDifficultyAt(skrill.blockPosition()), EntitySpawnReason.EVENT);
                      serverLevel.addFreshEntity(skrill);
                   }

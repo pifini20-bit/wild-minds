@@ -138,9 +138,6 @@ public final class PageTurn {
       }
 
       graphics.flush();
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.disableCull();
       Matrix4f flat = graphics.pose().last().pose();
       still(flat, stillLeft, leftX, topY);
       still(flat, stillRight, leftX, topY);
@@ -165,8 +162,6 @@ public final class PageTurn {
       }
 
       graphics.pose().popMatrix();
-      RenderSystem.enableCull();
-      RenderSystem.disableBlend();
    }
 
    public void close() {
@@ -205,8 +200,6 @@ public final class PageTurn {
    private static void still(Matrix4f matrix, PageTurn.Face face, int leftX, int topY) {
       if (face.texture() != 0) {
          int spine = leftX + 192;
-         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-         RenderSystem.setShaderTexture(0, face.texture());
          BufferBuilder buffer = Meshes.immediate(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          double outer = face.right() ? spine + 192 : spine - 192;
          double[][] corners = new double[][]{{spine, topY}, {spine, topY + 256}, {outer, topY + 256}, {outer, topY}};
@@ -253,8 +246,6 @@ public final class PageTurn {
       Matrix4f matrix, PageTurn.Face face, boolean frontSide, double[][] x, double[][] z, double[][] lean, double seg, boolean forward, int leftX, int topY
    ) {
       if (face.texture() != 0) {
-         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-         RenderSystem.setShaderTexture(0, face.texture());
          BufferBuilder buffer = Meshes.immediate(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
          for (int r = 0; r < 8; r++) {
@@ -307,7 +298,6 @@ public final class PageTurn {
          double sign = forward == onLiftingSide ? 1.0 : -1.0;
          float far = (float)(spine + sign * reach);
          float alpha = (float)(0.3F * lift);
-         RenderSystem.setShader(GameRenderer::getPositionColorShader);
          BufferBuilder buffer = Meshes.immediate(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
          float top = topY + 3;
          float bottom = topY + 229;
@@ -351,9 +341,9 @@ public final class PageTurn {
             int w = PageTurn.pictureWidth();
             int h = PageTurn.pictureHeight();
             if (picture == null) {
-               picture = new TextureTarget(w, h, false, Minecraft.ON_OSX);
+               picture = new TextureTarget(w, h, false, (net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
             } else if (picture.width != w || picture.height != h) {
-               picture.resize(w, h, Minecraft.ON_OSX);
+               picture.resize(w, h, (net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
             }
 
             this.capture(picture, spread);
@@ -366,7 +356,7 @@ public final class PageTurn {
       private void capture(TextureTarget picture, IBookSpread spread) {
          this.graphics.flush();
          picture.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-         picture.clear(Minecraft.ON_OSX);
+         picture.clear((net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
          picture.bindWrite(true);
          Matrix4f screen = new Matrix4f(RenderSystem.getProjectionMatrix());
          VertexSorting sorting = RenderSystem.getVertexSorting();

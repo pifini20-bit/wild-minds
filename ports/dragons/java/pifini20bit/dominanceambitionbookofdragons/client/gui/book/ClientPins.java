@@ -53,12 +53,7 @@ public final class ClientPins {
    }
 
    public static void draw(GuiGraphicsExtractor graphics, int x, int y, boolean pinned, boolean hovered) {
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, pinned ? 1.0F : (hovered ? 0.75F : 0.3F));
       graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PIN, x, y, (float) (0.0F), (float) (0.0F), 8, 8, 8, 8);
-      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      RenderSystem.disableBlend();
    }
 
    private static DragonDiscoveryData record() {

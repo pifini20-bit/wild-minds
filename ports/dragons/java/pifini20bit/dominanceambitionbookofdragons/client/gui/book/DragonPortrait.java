@@ -75,10 +75,7 @@ public final class DragonPortrait {
       if (picture == null) {
          BookRenderHelper.renderScaledTexture(graphics, speciesPortrait(type), px, py, size, size, 128, 128);
       } else {
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
          graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, picture.texture(), px, py, (float) (0.0F), (float) (0.0F), size, size, 128, 128, 128, 128);
-         RenderSystem.disableBlend();
       }
    }
 
@@ -241,9 +238,9 @@ public final class DragonPortrait {
    }
 
    private static NativeImage captureUnclipped(Minecraft mc, ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, Identifier skin) {
-      TextureTarget target = new TextureTarget(128, 128, true, Minecraft.ON_OSX);
+      TextureTarget target = new TextureTarget(128, 128, true, (net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
       target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-      target.clear(Minecraft.ON_OSX);
+      target.clear((net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
       target.bindWrite(true);
       RenderSystem.backupProjectionMatrix();
       RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, 128.0F, 128.0F, 0.0F, -1000.0F, 1000.0F), VertexSorting.ORTHOGRAPHIC_Z);

@@ -54,11 +54,11 @@ public class ValueSlider extends AbstractSliderButton {
    }
 
    public void onClick(double mouseX, double mouseY) {
-      this.moveTo(mouseX);
+      this.snapTo(mouseX);
    }
 
    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-      this.moveTo(mouseX);
+      this.snapTo(mouseX);
    }
 
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {

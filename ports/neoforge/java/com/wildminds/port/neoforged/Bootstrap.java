@@ -75,6 +75,10 @@ public final class Bootstrap implements ModInitializer {
         ModLoader.load(NeoForgeMod.MOD_ID, "NeoForge (port)", "26.1.2", NeoForgeMod.class, "com/wildminds/port/neoforged/neoforge/");
         ModLoader.load("mantle", "Mantle", "1.12.3", slimeknights.mantle.Mantle.class, "slimeknights/mantle/");
         ModLoader.load("tconstruct", "Tinkers' Construct", "3.12.4", slimeknights.tconstruct.TConstruct.class, "slimeknights/tconstruct/");
+        // the Live Engine (Dragons Library) and Dragons, when built in (-Pdragons): ported Forge mods on their own platform layer
+        loadIfPresent("liveengine", "Live Engine", "1.3", "com.wildminds.liveengine.platform.fabric.LiveEngineMod", "com/wildminds/liveengine/");
+        loadIfPresent("dominanceambitionbookofdragons", "Dragons", "1.4.2", "pifini20bit.dominanceambitionbookofdragons.platform.fabric.BookOfDragonsMod",
+                "pifini20bit/dominanceambitionbookofdragons/");
         ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.STARTUP, FMLPaths.CONFIGDIR.get());
         ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.COMMON, FMLPaths.CONFIGDIR.get());
 
@@ -131,6 +135,16 @@ public final class Bootstrap implements ModInitializer {
         NeoForge.EVENT_BUS.start();
         ModLoader.postModEvent(c -> new FMLLoadCompleteEvent(c, DeferredWorkQueue.INSTANCE));
         LOGGER.info("Loaded the ported NeoForge mods ({}) in {} ms", ModLoader.mods().size(), (System.nanoTime() - start) / 1_000_000);
+    }
+
+    private static void loadIfPresent(String modId, String name, String version, String modClass, String packagePrefix) {
+        Class<?> c;
+        try {
+            c = Class.forName(modClass, false, Bootstrap.class.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            return;
+        }
+        ModLoader.load(modId, name, version, c, packagePrefix);
     }
 
     /** {@code OnDatapackSyncEvent} for one player (joining) or all, then the recipe types it asked for to each of them. */

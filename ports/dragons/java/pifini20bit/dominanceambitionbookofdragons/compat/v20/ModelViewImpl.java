@@ -11,11 +11,9 @@ public final class ModelViewImpl {
       PoseStack stack = RenderSystem.getModelViewStack();
       stack.pushPose();
       stack.setIdentity();
-      RenderSystem.applyModelViewMatrix();
    }
 
    public static void pop() {
       RenderSystem.getModelViewStack().popPose();
-      RenderSystem.applyModelViewMatrix();
    }
 }

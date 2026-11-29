@@ -15,8 +15,16 @@ public class FireproofScalemailItem extends Item {
       super(properties);
    }
 
-   public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-      super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
+   public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, net.minecraft.world.item.component.TooltipDisplay display$, java.util.function.Consumer<Component> adder$, TooltipFlag isAdvanced) {
+      List<Component> tooltipComponents = new java.util.ArrayList<>();
+      try {
+         this.appendHoverText$(stack, tooltipComponents, isAdvanced);
+      } finally {
+         tooltipComponents.forEach(adder$);
+      }
+   }
+
+   private void appendHoverText$(ItemStack stack, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
       tooltipComponents.add(Component.translatable("item.dominanceambitionbookofdragons.fireproof_scalemail.description").withStyle(ChatFormatting.GOLD));
       tooltipComponents.add(Component.translatable("item.dominanceambitionbookofdragons.fireproof_scalemail.properties").withStyle(ChatFormatting.GRAY));
       tooltipComponents.add(Component.translatable("item.dominanceambitionbookofdragons.fireproof_scalemail.crafting_hint").withStyle(ChatFormatting.BLUE));

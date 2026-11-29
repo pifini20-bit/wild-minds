@@ -4,18 +4,18 @@ import java.util.Collection;
 import java.util.List;
 import java.util.TreeSet;
 import com.wildminds.liveengine.platform.Services;
-import com.wildminds.port.forge.common.ForgeConfigSpec;
-import com.wildminds.port.forge.common.ForgeConfigSpec.BooleanValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.Builder;
-import com.wildminds.port.forge.common.ForgeConfigSpec.ConfigValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.DoubleValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.EnumValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.IntValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.Builder;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.EnumValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.IntValue;
 import org.apache.commons.lang3.tuple.Pair;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.hud.Reticles;
 
 public class ModClientConfig {
-   public static final ForgeConfigSpec SPEC;
+   public static final ModConfigSpec SPEC;
    public static final ModClientConfig INSTANCE;
    public final EnumValue<ModClientConfig.SprintMode> sprintMode;
    public final BooleanValue readableBookFont;
@@ -326,9 +326,9 @@ public class ModClientConfig {
    }
 
    static {
-      Pair<ModClientConfig, ForgeConfigSpec> pair = new Builder().configure(ModClientConfig::new);
+      Pair<ModClientConfig, ModConfigSpec> pair = new Builder().configure(ModClientConfig::new);
       INSTANCE = (ModClientConfig)pair.getLeft();
-      SPEC = (ForgeConfigSpec)pair.getRight();
+      SPEC = (ModConfigSpec)pair.getRight();
    }
 
    public static enum CameraPerspective {

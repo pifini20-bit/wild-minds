@@ -1,13 +1,13 @@
 package pifini20bit.dominanceambitionbookofdragons.config;
 
-import com.wildminds.port.forge.common.ForgeConfigSpec;
-import com.wildminds.port.forge.common.ForgeConfigSpec.BooleanValue;
-import com.wildminds.port.forge.common.ForgeConfigSpec.Builder;
-import com.wildminds.port.forge.common.ForgeConfigSpec.DoubleValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.Builder;
+import com.wildminds.port.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class ModCommonConfig {
-   public static final ForgeConfigSpec SPEC;
+   public static final ModConfigSpec SPEC;
    public static final ModCommonConfig INSTANCE;
    public final BooleanValue qteTapAssist;
    public final BooleanValue dragonsSetFire;
@@ -166,8 +166,8 @@ public class ModCommonConfig {
    }
 
    static {
-      Pair<ModCommonConfig, ForgeConfigSpec> pair = new Builder().configure(ModCommonConfig::new);
+      Pair<ModCommonConfig, ModConfigSpec> pair = new Builder().configure(ModCommonConfig::new);
       INSTANCE = (ModCommonConfig)pair.getLeft();
-      SPEC = (ForgeConfigSpec)pair.getRight();
+      SPEC = (ModConfigSpec)pair.getRight();
    }
 }

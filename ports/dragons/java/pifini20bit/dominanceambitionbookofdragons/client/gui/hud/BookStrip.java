@@ -152,13 +152,8 @@ public final class BookStrip {
       int h = strip.h;
       graphics.pose().pushMatrix();
       graphics.pose().translate((float) (0.0F), (float) (0.0F));
-      RenderSystem.enableBlend();
-      RenderSystem.defaultBlendFunc();
-      RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 0.35F);
       BookRenderHelper.renderPanel(graphics, x + 3, y + 3, w, h);
-      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
       BookRenderHelper.renderPanel(graphics, x, y, w, h);
-      RenderSystem.disableBlend();
       int ty = y + 7;
 
       for (int b = 0; b < strip.blocks.size(); b++) {
