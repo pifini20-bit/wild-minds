@@ -1,9 +1,0 @@
-{
-  "remove": [
-    "minecraft:obsidian",
-    "minecraft:crying_obsidian"
-  ],
-  "values": [
-    "#minecraft:incorrect_for_iron_tool"
-  ]
-}

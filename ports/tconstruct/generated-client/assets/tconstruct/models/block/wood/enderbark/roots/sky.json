@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/mangrove_roots",
-  "textures": {
-    "particle": "#side",
-    "side": "tconstruct:block/wood/enderbark/roots/sky",
-    "top": "tconstruct:block/wood/enderbark/roots/sky_top"
-  }
-}

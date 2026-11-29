@@ -1,6 +1,0 @@
-{
-  "parent": "immersive_smithing:item/tongs",
-  "textures": {
-    "layer0": "immersive_smithing:item/diamond_smithing_tongs"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "parent": "tconstruct:block/template/channel/inventory",
-  "textures": {
-    "texture": "tconstruct:block/foundry/scorched/stone_side",
-    "layer0": "tconstruct:block/foundry/scorched/stone_side",
-    "particle": "tconstruct:block/foundry/scorched/stone_side"
-  }
-}

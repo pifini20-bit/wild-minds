@@ -1,7 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "tconstruct:block/slime/foliage/tall_grass",
-    "particle": "tconstruct:block/slime/foliage/tall_grass"
-  }
-}

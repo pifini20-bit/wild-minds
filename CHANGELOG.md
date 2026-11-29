@@ -238,45 +238,6 @@ Wild Minds 2.4.0 (`release/wildminds-2.4.0.jar`): five original building styles,
   - The growing villages of the other tests build from the library's test builds only.
   - The first client test hands its gift to the villager by name, as the family test does, since another villager may step into the player's sight line.
 
-## The smithing line (released apart: 1.8.0 to 1.10.0)
-
-While the releases above went on from 1.7.0, Wild Minds' own smithing was built on a branch of its own, and released there under the numbers 1.8.0 to 1.10.0 (its jars are in `release/smithing-line/`). It is kept here as it was released. Its own smithing was replaced, in 1.10.0 there and so in 2.5.0 here, by the real Tinkers' Construct, Overgeared and Immersive Smithing.
-
-**Asked:** "Another Claude code agent is overhauling the job trading what I want u to do is overhaul the jobs them self and make them really intecat and detailed also after that make a whole blacksmithing system inspired and build apon tinker's construct for the player" / "here take these two as well make the mod fabric 26.2 of course" (Overgeared and Immersive Smithing)
-
-Wild Minds 1.7.0 (`release/wildminds-1.7.0.jar`):
-- **Jobs in steps:** every trade's work goes in steps, each at a station near the workstation (a furnace or fire, an anvil, water, a grindstone, a cauldron, a crafting table, a lectern, a loom...), walked to in turn, or made do at the workstation (slower, rougher). Quality (crude to masterwork: durability, Unbreaking, the maker's mark, bigger batches), mishaps, players lending a hand (crouch and use the block being worked at), villagers talking a watcher through the work, and the workshop's missing stations in `/wildminds village`. Settings `jobs.steps`, `jobs.quality`, `jobs.mishaps`, `jobs.helping`.
-- **Smithing**, after Tinkers' Construct, Immersive Smithing and Overgeared (their ideas, none of their code): modular tools (pickaxe, hatchet, shovel, broadsword, three-by-three hammer) from parts of twelve materials with traits, levels and ten modifiers, never breaking away; a part builder and a tool station; a multiblock smeltery (seared bricks, controller, tanks, drains) that melts, alloys (rose gold, amethyst bronze, steel, slimesteel, netherite) and pours through faucets into casting tables and basins, gold casts made round the thing itself; and forging by hand: a smith's forge with bellows and heat colours, tongs, smithing and stone anvils with a timed strike bar and heavy blows, hammer tiers, quenching in a cauldron on the hiss, polishing and refining at a grindstone, forge and anvil scores and the maker's name carried into the tools. Shown with the game's display entities, so no client code was needed; every texture drawn by `tools/smithing_textures.py`, every model and recipe written by `tools/smithing_data.py`.
-- Villager smiths use smith's forges, smelteries and smithing anvils as their stations; masons make seared bricks and toolsmiths ingot casts.
-- 50 server game tests (three new: the smeltery melting, alloying and casting; the tool station; an iron pick head forged by hand, quenched and polished) and a new client test that photographs a smithy and a smeltery.
-
-### 1.8.0 (smithing line)
-
-**Asked:** "Make it much much closer to tinker's also make way better models"
-
-Wild Minds 1.8.0 (`release/smithing-line/wildminds-1.8.0.jar`):
-- **Tinkers' Construct 3's tools and parts:** eleven tools (pickaxe, sledge hammer, mattock, pickadze, excavator, hand axe, broad axe, kama, dagger, sword, cleaver) from eleven parts (pick head, small axe head, small blade, adze head, hammer head, broad axe head, broad blade, large plate, tool handle, tough handle, tool binding), with their stats worked out as in Tinkers' 3 (heads averaged, handles multiplying, bindings adding) and their own work: three by three by the face struck, whole trees felled, crops harvested and replanted, shearing, beheading, stripping, paths, tilling. Broad tools take a tool forge. Upgrade and ability slots; a new ability, expanded. Two new alloys, pig iron (tasty) and hepatizon (insatiable), and what goes into them (clay, blood, obsidian, quartz).
-- **Screens as in Tinkers':** the part builder (blank patterns, part buttons drawn in the material, a material stats panel), the tool station and tool forge (tool buttons, the parts shown where they go, a stats panel), the smeltery (melting slots with heat bars, the molten metals in layers to click, the fuel gauge); the smeltery is a container hoppers can feed.
-- **Molten metals are fluids:** eighteen of them, each with its own animated still and flowing surface and its own bucket; they flow like lava and burn; buckets fill from and pour into the smeltery; the smeltery's pool, the faucet's stream and the metal in a cast all show the metal's glowing, churning surface.
-- **Much better models and textures:** every part and every tool layer drawn in each of fourteen materials, each with its own look (wood grain, stone speckles, flint chips, bone, metals' shine, amethyst facets, slimesteel bubbles...), chosen by the tool's own materials; broken tools without their heads; many-part block models: the tank (seared posts, glass, the lava showing within), the faucet with its flange, the casting table's sunken well and legs, the deep casting basin, stout wooden tables, the tool forge on iron legs, the smith's forge's coal bed sunk in its rim; seared stone, cobblestone and glass.
-- 51 server game tests (new: the part builder; the tool station and tool forge, materials in order, broad tools, the mattock, a broken tool mended); the client test photographs the smithy, each screen, the smeltery pouring through a faucet and from above, and a pool of molten gold.
-
-### 1.9.0 (smithing line)
-
-**Asked:** "And make 200+ items with cross combinations and if U find a way make it compatible with any mod"
-
-Wild Minds 1.9.0 (`release/smithing-line/wildminds-1.9.0.jar`):
-- **206 items**, and tens of thousands of tool combinations (any material in any part): six more tools (scythe, vein hammer, rapier, katana, frying pan, battlesign), five more parts (tough binding, wide guard, hand guard, pan, sign plate), **plate armour** (helmet, chestplate, leggings, boots from plating and maille, worn in its material's colours), casts in gold, sand and red sand for every shape (sand casts used up in one casting, red sand for the hottest metals), nuggets and blocks of the alloys, seared pavers, tiles, fancy and triangle bricks, stairs and slabs.
-- **Thirty-six materials**: cactus, paper, prismarine, end stone, netherrack, blaze and obsidian from the game; and ten other mods' metals (tin, silver, lead, nickel, aluminium, zinc, platinum, osmium, uranium, cobalt) with five alloys (bronze, brass, electrum, invar, constantan), each with a fluid, bucket, traits and its own look. Eleven new traits (prickly, writable, aquadynamic, alien, hellish, autosmelt, duritae, lightweight, holy, heavy, radiant).
-- **Works with any mod** that uses the common `c:` tags: its ingots, nuggets, blocks, raw ores, ores and dusts melt (ores into twice the metal), molten metal casts into its own items, its metal tools and armour melt down by their names, and its metals' materials show up only when it is installed. Materials (`wildminds:materials/*`) and smeltery walls (`wildminds:smeltery_walls`) are tags any mod or data pack can add to.
-- 53 server game tests (new: over two hundred items, another mod's tin melting and casting, armour and the new tools); the client test shows armour stands in plate armour.
-
-### 1.9.1 (smithing line)
-
-**Asked:** "Wtf are those textures search the net for better textures"
-
-Wild Minds 1.9.1 (`release/smithing-line/wildminds-1.9.1.jar`): the smithing textures are now Tinkers' Construct's own art (SlimeKnights, MIT licence, notice kept in `assets/wildminds/textures/LICENSE_tconstruct.txt`): every tool part and tool layer coloured in each of the thirty-six materials by Tinkers' own palettes and sprite variants (`tools/tinkers_textures.py` does what Tinkers' does as the game runs), its gold, sand and red sand casts, alloy ingots, nuggets and blocks, seared bricks, stone, cobblestone, pavers, tiles, fancy and triangle bricks and glass, the smeltery controller (animated when lit), drain, fuel tank (the lava shows through its window), casting table and basin, the part builder's and tool station's tops and sides, the molten metals (Tinkers' animated surfaces, tinted), its bucket, and plate armour as worn. 53 server game tests pass; the client test's screenshots show it all.
-
 ## 2.5.0
 
 **Asked:** "Port tinker's construct and overgeared to 26.2 for this mod but what about immersive smithing?" Then chose: relicense to GPL-3.0 and port Immersive Smithing too; merge everything into Wild Minds; remove Wild Minds' own overlapping smithing.

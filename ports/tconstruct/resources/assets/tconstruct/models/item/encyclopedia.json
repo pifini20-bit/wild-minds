@@ -1,7 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "tconstruct:item/encyclopedia",
-    "particle": "tconstruct:item/encyclopedia"
-  }
-}

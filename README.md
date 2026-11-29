@@ -62,18 +62,6 @@ Turn the pyramid off with `villages.pyramid` (settlements then rise by their peo
 
 The pyramid, the roads between settlements, the landmarks and the parchment map were inspired by a fantasy-settlement chart and a hand-drawn kingdoms map the user shared. Only the ideas were used: no names, text or art from them.
 
-## Smithing: Tinkers' Construct, Overgeared and Immersive Smithing (2.5)
-
-Wild Minds carries three smithing mods, ported to Fabric 26.2 and merged into its jar (each keeps its own code, namespace and licence):
-
-- **Tinkers' Construct** (SlimeKnights, MIT) with its library **Mantle** (SlimeKnights, MIT): tools put together from parts in a part builder, tinker station and tinkers' anvil, materials with their own stats and traits, modifiers, the seared melter and heater, the smeltery, casting tables and basins, faucets, molten metals as fluids, plate, slime and travelers' armour, and its creative tabs. The port starts from Myrlin's Tinkers' Construct 3.12.4 and Continuum Mantle 1.12.3 (MIT ports to NeoForge 26.1.2), in `ports/tconstruct` and `ports/mantle`. They run on a small NeoForge layer in `ports/neoforge`: NeoForge's own classes (LGPL-2.1, relocated to `com.wildminds.port.neoforged`), its patches to the game redone as mixins and Fabric events, and its mod loading done by `com.wildminds.port.neoforged.Bootstrap`. Everything of Tinkers' is in: its books (Materials and You, Puny Smelting and the rest), its world generation (slime islands, slime geodes, cobalt ore in the Nether, sky and ender slimes), its gadgets, and its plugins for **JEI**, **REI**, **Jade** and **Crafting Tweaks** (they work when those mods are installed; Wild Minds does not bring them). Its plugins for Apotheosis and JSON Things are left out: those mods have no Fabric 26.2 build.
-- **Overgeared** (StirDrem, MIT), in `ports/overgeared`: tiered smithing anvils with a timing game for each blow, quality from Poor to Masterwork, alloy and casting furnaces.
-- **Immersive Smithing** (Otectus, GPL-3.0), in `ports/immersive_smithing`: metal heated at a smith's forge, carried in tongs and shaped at a smith's anvil.
-
-**Villagers use them too.** A smeltery, melter or heater, Overgeared's furnaces and Immersive Smithing's forge count as their fire, and any of the mods' anvils as their anvil, in the steps of their own work (see below). A toolsmith can make Tinkers' ingot casts and a mason seared bricks.
-
-Wild Minds' own smithing (its own tools, parts, materials, smeltery and hand forging, written after these mods) was removed in 2.5 now that the real mods are here. Its blocks and items are gone from worlds that had them.
-
 ## Kingdom styles (2.4)
 
 Each kingdom now builds in a style of its own, and its villages are made in it too. The styles are new, made by Wild Minds' building kit (`tools/kit/`) from the builds uploaded to `sources/builds/`. The kit breaks those builds down into parts, then puts the parts together into new buildings by each style's rules. No building is a copy of one of the uploads.
