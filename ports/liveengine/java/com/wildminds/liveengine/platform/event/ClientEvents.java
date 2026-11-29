@@ -25,7 +25,6 @@ public final class ClientEvents {
    public static final Event<Consumer<ClientServices.RendererSink>> ENTITY_RENDERERS = new Event<>(Consumer.class);
    public static final Event<Consumer<ClientServices.ParticleSink>> PARTICLE_PROVIDERS = new Event<>(Consumer.class);
    public static final Event<Consumer<ClientServices.KeySink>> KEY_MAPPINGS = new Event<>(Consumer.class);
-   public static final Event<Consumer<ClientServices.ShaderSink>> SHADERS = new Event<>(Consumer.class);
    public static final Event<Consumer<ClientServices.ItemColorSink>> ITEM_COLORS = new Event<>(Consumer.class);
    public static final Event<Consumer<ClientServices.MenuScreenSink>> MENU_SCREENS = new Event<>(Consumer.class);
    public static final Event<Consumer<ClientServices.ItemPropertySink>> ITEM_PROPERTIES = new Event<>(Consumer.class);

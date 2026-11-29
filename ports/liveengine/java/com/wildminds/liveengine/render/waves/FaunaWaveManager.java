@@ -382,7 +382,7 @@ public class FaunaWaveManager {
 
    public List<WaveSimulationChunk> getVisibleChunks(Camera camera) {
       this.renderList.clear();
-      BlockPos camPos = camera.getEntity().blockPosition();
+      BlockPos camPos = camera.entity().blockPosition();
       int camChunkX = camPos.getX() >> 4;
       int camChunkZ = camPos.getZ() >> 4;
       ObjectIterator var5 = this.activeChunks.values().iterator();

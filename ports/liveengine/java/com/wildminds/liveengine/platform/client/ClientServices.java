@@ -5,15 +5,12 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.io.IOException;
 import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
-import net.minecraft.client.particle.ParticleEngine.SpriteParticleRegistration;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.particle.ParticleResources.SpriteParticleRegistration;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.Identifier;
@@ -30,6 +27,19 @@ public interface ClientServices {
    KeyMapping key(String var1, KeyContext var2, Type var3, int var4, String var5);
 
    ArmPose armPose(String var1, boolean var2, ArmPoses.Transform var3);
+
+   /** 1.20.1's ItemColor (26.2 tints items from their item model's tint sources). */
+   @FunctionalInterface
+   public interface ItemColor {
+      int getColor(net.minecraft.world.item.ItemStack stack, int tintIndex);
+   }
+
+   /** 1.20.1's ClampedItemPropertyFunction (26.2 item models read properties from data). */
+   @FunctionalInterface
+   public interface ClampedItemPropertyFunction {
+      float call(net.minecraft.world.item.ItemStack stack, @javax.annotation.Nullable net.minecraft.client.multiplayer.ClientLevel level,
+         @javax.annotation.Nullable net.minecraft.world.entity.LivingEntity entity, int seed);
+   }
 
    @FunctionalInterface
    public interface ItemColorSink {
@@ -68,9 +78,4 @@ public interface ClientServices {
       <T extends Entity> void registerEntityRenderer(EntityType<? extends T> var1, EntityRendererProvider<T> var2);
    }
 
-   public interface ShaderSink {
-      ResourceProvider getResourceProvider();
-
-      void registerShader(Identifier var1, VertexFormat var2, Consumer<ShaderInstance> var3) throws IOException;
-   }
 }

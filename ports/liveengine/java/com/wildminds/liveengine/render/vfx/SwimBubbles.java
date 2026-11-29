@@ -62,7 +62,7 @@ public final class SwimBubbles {
                            nostrils.add(PerEntityHeadMatrixExtractor.resolveMouthPosition(body));
                         }
 
-                        nostrils.removeIf(atx -> !level.getFluidState(BlockPos.containing(atx)).is(FluidTags.WATER));
+                        nostrils.removeIf(atx -> !level.getFluidState(BlockPos.containing((net.minecraft.core.Position) atx)).is(FluidTags.WATER));
                         if (!nostrils.isEmpty()) {
                            RandomSource random = body.getRandom();
                            Vec3 out = Vec3.directionFromRotation(body.getXRot(), body.getYHeadRot());

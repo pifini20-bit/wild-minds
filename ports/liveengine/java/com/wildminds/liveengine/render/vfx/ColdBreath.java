@@ -32,7 +32,7 @@ public final class ColdBreath {
             if ((level.getGameTime() + body.getId() * 7L) % period(body) == 0L) {
                Vec3 mouth = PerEntityHeadMatrixExtractor.resolveMouthPosition(body);
                BlockPos at = BlockPos.containing(mouth);
-               if (((Biome)level.getBiome(at).value()).coldEnoughToSnow(at)) {
+               if (((Biome)level.getBiome(at).value()).coldEnoughToSnow(at, level.getSeaLevel())) {
                   if (!level.getFluidState(at).isSource() && !body.isUnderWater()) {
                      OmniAttackHandler breath = body.componentRegistry.get(OmniAttackHandler.class);
                      if (breath != null) {

@@ -64,7 +64,7 @@ public final class RiderAnimator {
       return RiderPoses.seat(species(body));
    }
 
-   public static boolean apply(PlayerModel<?> model, LivingEntity entity, float netHeadYaw, float headPitch) {
+   public static boolean apply(PlayerModel model, LivingEntity entity, float netHeadYaw, float headPitch) {
       if (handPass) {
          return false;
       } else if (!(entity instanceof AbstractClientPlayer player)) {
@@ -90,12 +90,12 @@ public final class RiderAnimator {
                write(s.out[p], parts[p]);
             }
 
-            model.hat.copyFrom(model.head);
-            model.jacket.copyFrom(model.body);
-            model.rightSleeve.copyFrom(model.rightArm);
-            model.leftSleeve.copyFrom(model.leftArm);
-            model.rightPants.copyFrom(model.rightLeg);
-            model.leftPants.copyFrom(model.leftLeg);
+            model.hat.loadPose(model.head.storePose());
+            model.jacket.loadPose(model.body.storePose());
+            model.rightSleeve.loadPose(model.rightArm.storePose());
+            model.leftSleeve.loadPose(model.leftArm.storePose());
+            model.rightPants.loadPose(model.rightLeg.storePose());
+            model.leftPants.loadPose(model.leftLeg.storePose());
             return true;
          }
       }
@@ -376,7 +376,7 @@ public final class RiderAnimator {
       }
    }
 
-   private static ModelPart[] parts(PlayerModel<?> m) {
+   private static ModelPart[] parts(PlayerModel m) {
       return new ModelPart[]{m.body, m.head, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
    }
 

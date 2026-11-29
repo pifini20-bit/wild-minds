@@ -41,27 +41,26 @@ public class WaveRenderer {
    private final float[] sky = new float[4];
    private static final PerfClock.Section CLOCK = PerfClock.client("waves.draw");
 
-   public void render(PoseStack poseStack, Camera camera) {
+   public void render(PoseStack poseStack, Camera camera, com.wildminds.liveengine.compat.client.MultiBufferSource buffers) {
       FaunaWaveManager manager = FaunaWaveManager.getInstance();
       List<WaveSimulationChunk> chunks = manager.getVisibleChunks(camera);
       if (!chunks.isEmpty()) {
          long clock = CLOCK.start();
 
          try {
-            this.draw(poseStack, camera, manager, chunks);
+            this.draw(poseStack, camera, manager, chunks, buffers);
          } finally {
             CLOCK.end(clock);
          }
       }
    }
 
-   private void draw(PoseStack poseStack, Camera camera, FaunaWaveManager manager, List<WaveSimulationChunk> chunks) {
+   private void draw(PoseStack poseStack, Camera camera, FaunaWaveManager manager, List<WaveSimulationChunk> chunks, com.wildminds.liveengine.compat.client.MultiBufferSource buffers) {
       Minecraft mc = Minecraft.getInstance();
       ClientLevel level = mc.level;
       TextureManager textureManager = mc.getTextureManager();
       Vec3 camPos = camera.position();
       float partialTick = ClientFrame.partialTick();
-      BufferSource buffers = mc.renderBuffers().bufferSource();
       MutableBlockPos samplePos = new MutableBlockPos();
       Matrix4f matrix = poseStack.last().pose();
       Matrix3f normal = poseStack.last().normal();
@@ -122,7 +121,6 @@ public class WaveRenderer {
                      }
                   }
 
-                  buffers.endBatch(type);
                }
             }
          }
@@ -193,7 +191,7 @@ public class WaveRenderer {
          for (int up = 1; up <= 4; up++) {
             pos.set(x, Math.min(top, surfaceY + up), z);
             if (!level.getBlockState(pos).canOcclude()) {
-               int light = LevelRenderer.getLightColor(level, pos);
+               int light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, pos);
                this.block[k] = LightCoordsUtil.block(light);
                this.sky[k] = LightCoordsUtil.sky(light);
                return;

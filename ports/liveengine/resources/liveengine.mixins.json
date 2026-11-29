@@ -25,7 +25,6 @@
     "ClientBlockChangeMixin",
     "ClientLevelHeldMixin",
     "GameRendererMixin",
-    "HeldRenderMixin",
     "MountMessageMixin",
     "MouseHandlerMixin"
   ],

@@ -17,7 +17,7 @@ public final class RiderPoseLoader extends SimpleJsonResourceReloadListener<com.
    private static final Logger LOGGER = Logs.get("RiderPoseLoader");
 
    public RiderPoseLoader() {
-      super(new Gson(), "rider_poses");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("rider_poses"));
    }
 
    protected void apply(Map<Identifier, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {

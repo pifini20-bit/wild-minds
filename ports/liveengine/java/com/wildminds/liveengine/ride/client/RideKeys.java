@@ -55,7 +55,7 @@ public final class RideKeys {
    }
 
    public static boolean onMouse(KeyMapping key, int button) {
-      return key != null && key.matchesMouse(button);
+      return key != null && key.matchesMouse(new net.minecraft.client.input.MouseButtonEvent(0.0, 0.0, new net.minecraft.client.input.MouseButtonInfo(button, 0)));
    }
 
    public record Bound(

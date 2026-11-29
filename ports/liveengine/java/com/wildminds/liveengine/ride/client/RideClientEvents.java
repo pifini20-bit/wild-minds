@@ -407,12 +407,12 @@ public final class RideClientEvents {
 
    public static void onRenderGuiOverlay(GuiGraphicsExtractor guiGraphics, float partialTick) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.player != null && !mc.options.hideGui && mc.player.getVehicle() instanceof FaunaBase ridden && ridden.isQteActive()) {
+      if (mc.player != null && !mc.gui.hud.isHidden() && mc.player.getVehicle() instanceof FaunaBase ridden && ridden.isQteActive()) {
          QteOverlay.render(guiGraphics, ridden.getId(), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
       }
 
       FaunaBase holder = mc.player == null ? null : Grip.holderOf(mc.player);
-      if (holder != null && !mc.options.hideGui) {
+      if (holder != null && !mc.gui.hud.isHidden()) {
          QteOverlay.render(guiGraphics, holder.getId(), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
       }
 

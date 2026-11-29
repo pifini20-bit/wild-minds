@@ -1,9 +1,8 @@
 package com.wildminds.liveengine.ride.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -15,7 +14,6 @@ import org.joml.Matrix4f;
 import com.wildminds.liveengine.anim.core.limb.Ease;
 import com.wildminds.liveengine.body.physics.PhysicsSheet;
 import com.wildminds.liveengine.chassis.FaunaBase;
-import com.wildminds.liveengine.compat.Meshes;
 import com.wildminds.liveengine.compat.Verts;
 import com.wildminds.liveengine.config.RideSettings;
 import com.wildminds.liveengine.platform.event.StageContext;
@@ -98,15 +96,9 @@ public final class SpeedLines {
 
    public static void render(StageContext event) {
       if (!STREAKS.isEmpty()) {
-         Vec3 camera = event.getCamera().getPosition();
+         Vec3 camera = event.getCamera().position();
          Matrix4f matrix = event.getPoseStack().last().pose();
-         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-         RenderSystem.enableBlend();
-         RenderSystem.defaultBlendFunc();
-         RenderSystem.enableDepthTest();
-         RenderSystem.depthMask(false);
-         RenderSystem.disableCull();
-         BufferBuilder buffer = Meshes.immediate(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+         VertexConsumer buffer = event.buffers().getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads());
 
          for (SpeedLines.Streak s : STREAKS) {
             float fade = Mth.sin((float) Math.PI * Mth.clamp(s.age / s.life, 0.0F, 1.0F));
@@ -124,15 +116,10 @@ public final class SpeedLines {
                }
             }
          }
-
-         Meshes.draw(buffer);
-         RenderSystem.enableCull();
-         RenderSystem.depthMask(true);
-         RenderSystem.disableBlend();
       }
    }
 
-   private static void ribbon(BufferBuilder buffer, Matrix4f matrix, Vec3 camera, Vec3 from, Vec3 to, Vec3 width, float alphaFrom, float alphaTo) {
+   private static void ribbon(VertexConsumer buffer, Matrix4f matrix, Vec3 camera, Vec3 from, Vec3 to, Vec3 width, float alphaFrom, float alphaTo) {
       Vec3 a = from.subtract(camera);
       Vec3 b = to.subtract(camera);
       Verts.posColor(

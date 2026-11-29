@@ -16,8 +16,9 @@ public class FaunaWingTrailTexture implements AutoCloseable {
 
    private FaunaWingTrailTexture() {
       this.image = new NativeImage(64, 16, false);
-      this.texture = new DynamicTexture(this.image);
-      this.resourceLocation = Minecraft.getInstance().getTextureManager().register("fauna_wing_trail_dynamic", this.texture);
+      this.texture = new DynamicTexture(() -> "liveengine", this.image);
+      this.resourceLocation = net.minecraft.resources.Identifier.fromNamespaceAndPath("liveengine", ("fauna_wing_trail_dynamic").toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
+      Minecraft.getInstance().getTextureManager().register(this.resourceLocation, this.texture);
       this.updateTexture();
    }
 

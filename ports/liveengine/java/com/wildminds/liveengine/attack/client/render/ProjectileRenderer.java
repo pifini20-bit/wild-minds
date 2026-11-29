@@ -34,7 +34,7 @@ import com.wildminds.liveengine.body.anim.data.PerEntityHeadMatrixExtractor;
 import com.wildminds.liveengine.chassis.FaunaBase;
 import com.wildminds.liveengine.compat.ClientFrame;
 
-public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
+public class ProjectileRenderer extends com.wildminds.liveengine.compat.client.LegacyEntityRenderer<AttackProjectileEntity> {
    private final Context context;
 
    public ProjectileRenderer(Context ctx) {
@@ -81,8 +81,6 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
                } else if (emitter.render() instanceof PixelQuadRender cfg) {
                   this.renderPixelQuad(entity, cfg, sim, pEntityYaw, pPartialTicks, sink);
                }
-
-               super.render(entity, pEntityYaw, pPartialTicks, pPoseStack, pBuffer, pPackedLight);
             }
          }
       }
@@ -191,7 +189,7 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
 
       int flightTime = entity.getFlightTime();
       float t = sim.lifetimeTicks() <= 0 ? 0.0F : Math.min(1.0F, (float)flightTime / sim.lifetimeTicks());
-      int packed = cfg.litAt(t) ? 15728880 : LevelRenderer.getLightColor(entity.level(), entity.blockPosition());
+      int packed = cfg.litAt(t) ? 15728880 : net.minecraft.util.LightCoordsUtil.getLightCoords(entity.level(), entity.blockPosition());
       int uLight = packed & 65535;
       int vLight = packed >> 16 & 65535;
       float baseSize = cfg.size().isEmpty() ? 0.5F : cfg.size().get(0);
@@ -233,7 +231,7 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
       float size = ParticleSim.shrinkSize(baseSize, sim, temperature) * ParticleSim.growScale(flightTime, sim.growInTicks());
       float spin = entity.getId() * 1.7F + (entity.tickCount + pPartialTicks) * 0.15F;
       Quaternionf rotation = ClientFrame.billboard(Minecraft.getInstance().gameRenderer.mainCamera()).rotateZ(spin);
-      int packed = cfg.emissive() ? 15728880 : LevelRenderer.getLightColor(entity.level(), entity.blockPosition());
+      int packed = cfg.emissive() ? 15728880 : net.minecraft.util.LightCoordsUtil.getLightCoords(entity.level(), entity.blockPosition());
       int uLight = packed & 65535;
       int vLight = packed >> 16 & 65535;
       BlendMode blend = "additive".equals(cfg.blend()) ? BlendMode.ADDITIVE : BlendMode.ALPHA;

@@ -1,10 +1,9 @@
 package com.wildminds.liveengine.debug.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import com.wildminds.liveengine.compat.Meshes;
 import com.wildminds.liveengine.compat.Verts;
 import com.wildminds.liveengine.platform.event.ClientEvents;
 import com.wildminds.liveengine.platform.event.RenderStage;
@@ -61,17 +59,12 @@ public final class LegReachDebugRenderer {
          if (mc.level == null) {
             LINES.clear();
          } else {
-            Vec3 cam = event.getCamera().getPosition();
+            Vec3 cam = event.getCamera().position();
             PoseStack poseStack = event.getPoseStack();
             poseStack.pushPose();
             poseStack.translate(-cam.x, -cam.y, -cam.z);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableDepthTest();
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            RenderSystem.lineWidth(2.0F);
             Matrix4f matrix = poseStack.last().pose();
-            BufferBuilder buffer = Meshes.immediate(Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
+            VertexConsumer buffer = event.buffers().getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
 
             for (List<LegReachDebugRenderer.Line> lines : LINES.values()) {
                for (LegReachDebugRenderer.Line l : lines) {
@@ -79,11 +72,7 @@ public final class LegReachDebugRenderer {
                   Verts.posColor(buffer, matrix, (float)l.b().x, (float)l.b().y, (float)l.b().z, l.r(), l.g(), l.bl(), 1.0F);
                }
             }
-
-            Meshes.draw(buffer);
             poseStack.popPose();
-            RenderSystem.enableDepthTest();
-            RenderSystem.disableBlend();
             LINES.clear();
          }
       }

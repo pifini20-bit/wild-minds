@@ -189,7 +189,8 @@ public class WingWashParticle extends CpuSheetParticle {
    }
 
    private int blockTint(BlockState state, BlockPos pos) {
-      return Minecraft.getInstance().getBlockColors().getColor(state, this.level, pos, 0);
+      net.minecraft.client.color.block.BlockTintSource tint = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
+      return tint == null ? -1 : tint.colorInWorld(state, this.level, pos);
    }
 
    private void tint(int rgb) {

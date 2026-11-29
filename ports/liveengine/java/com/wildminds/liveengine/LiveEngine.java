@@ -47,10 +47,8 @@ import com.wildminds.liveengine.render.vfx.SleepBubbleParticle;
 import com.wildminds.liveengine.render.vfx.WaterSprayParticle;
 import com.wildminds.liveengine.render.vfx.WingWashParticle;
 import com.wildminds.liveengine.ride.client.RideClientEvents;
-import com.wildminds.liveengine.ride.render.RideHandRenderer;
 import com.wildminds.liveengine.ride.render.RiderPoseLoader;
 import com.wildminds.liveengine.ride.touch.HandHold;
-import com.wildminds.liveengine.ride.touch.TouchHandRenderer;
 import com.wildminds.liveengine.sound.FaunaSoundLoader;
 import com.wildminds.liveengine.spawn.FaunaSpawner;
 import com.wildminds.liveengine.spawn.SpawnLog;
@@ -96,9 +94,7 @@ public final class LiveEngine {
          BodyWatch.clientInit();
          ChainWatch.clientInit();
          RideClientEvents.clientInit();
-         TouchHandRenderer.clientInit();
          HandHold.clientInit();
-         RideHandRenderer.clientInit();
       }
    }
 

@@ -1,12 +1,8 @@
 package com.wildminds.liveengine.attack.client.particle;
 
-import com.mojang.blaze3d.opengl.GlStateManager.DestFactor;
-import com.mojang.blaze3d.opengl.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;

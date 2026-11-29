@@ -174,12 +174,8 @@ public final class HandHold {
       LocalPlayer player = mc.player;
       if (player != null && mc.gameMode != null && mc.hitResult instanceof EntityHitResult hit) {
          Entity var5 = hit.getEntity();
-         InteractionResult result = mc.gameMode.interactAt(player, var5, hit, InteractionHand.MAIN_HAND);
-         if (!result.consumesAction()) {
-            result = mc.gameMode.interact(player, var5, InteractionHand.MAIN_HAND);
-         }
-
-         if (result.consumesAction() && result.shouldSwing()) {
+         InteractionResult result = mc.gameMode.interact(player, var5, hit, InteractionHand.MAIN_HAND);
+         if (result instanceof InteractionResult.Success success && success.swingSource() == InteractionResult.SwingSource.CLIENT) {
             player.swing(InteractionHand.MAIN_HAND);
          }
       }

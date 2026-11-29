@@ -12,6 +12,7 @@ public final class StageContext {
    private final float partialTick;
    private final Camera camera;
    private final Frustum frustum;
+   private com.wildminds.liveengine.compat.client.MultiBufferSource buffers;
 
    public StageContext(RenderStage stage, PoseStack poseStack, Matrix4f projectionMatrix, float partialTick, Camera camera, Frustum frustum) {
       this.stage = stage;
@@ -40,6 +41,16 @@ public final class StageContext {
 
    public Camera getCamera() {
       return this.camera;
+   }
+
+   /** What to draw into at this stage (26.2: recorded, then submitted with the level's geometry). */
+   public com.wildminds.liveengine.compat.client.MultiBufferSource buffers() {
+      return this.buffers;
+   }
+
+   public StageContext withBuffers(com.wildminds.liveengine.compat.client.MultiBufferSource buffers) {
+      this.buffers = buffers;
+      return this;
    }
 
    public Frustum getFrustum() {

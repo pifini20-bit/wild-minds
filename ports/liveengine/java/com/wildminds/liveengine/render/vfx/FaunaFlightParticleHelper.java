@@ -126,7 +126,7 @@ public class FaunaFlightParticleHelper {
    ) {
       Vec3 endPos = startPos.add(0.0, -maxDistance, 0.0);
       Fluid fluidMode = surfaceType == FaunaFlightParticleHelper.SurfaceType.WATER ? Fluid.SOURCE_ONLY : Fluid.NONE;
-      ClipContext context = new ClipContext(startPos, endPos, Block.COLLIDER, fluidMode, null);
+      ClipContext context = new ClipContext(startPos, endPos, Block.COLLIDER, fluidMode, net.minecraft.world.phys.shapes.CollisionContext.empty());
       BlockHitResult hitResult = level.clip(context);
       if (hitResult.getType() == Type.BLOCK) {
          BlockPos hitPos = hitResult.getBlockPos();

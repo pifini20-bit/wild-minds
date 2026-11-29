@@ -70,7 +70,7 @@ public final class RiderHud {
    public static void render(GuiGraphicsExtractor guiGraphics, float partialTick) {
       Minecraft mc = Minecraft.getInstance();
       Player player = mc.player;
-      if (player != null && !mc.options.hideGui && player.getVehicle() instanceof DragonBase dragon) {
+      if (player != null && !mc.gui.hud.isHidden() && player.getVehicle() instanceof DragonBase dragon) {
          int var13 = mc.getWindow().getGuiScaledWidth();
          int screenHeight = mc.getWindow().getGuiScaledHeight();
          float currentHealth = dragon.getHealth();

@@ -19,9 +19,10 @@ public class WaveDynamicTexture implements AutoCloseable {
    public WaveDynamicTexture(int chunkX, int chunkY, int chunkZ, int size, TextureManager textureManager) {
       this.size = size;
       this.image = new NativeImage(size, size, false);
-      this.texture = new DynamicTexture(this.image);
+      this.texture = new DynamicTexture(() -> "liveengine", this.image);
       String id = "fauna_water_" + chunkX + "_" + chunkY + "_" + chunkZ;
-      this.resourceLocation = textureManager.register(id, this.texture);
+      this.resourceLocation = net.minecraft.resources.Identifier.fromNamespaceAndPath("liveengine", (id).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
+      textureManager.register(this.resourceLocation, this.texture);
    }
 
    public Identifier getResourceLocation() {

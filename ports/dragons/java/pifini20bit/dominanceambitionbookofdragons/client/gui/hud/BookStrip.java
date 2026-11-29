@@ -84,7 +84,7 @@ public final class BookStrip {
          if (age > 7700L) {
             LINES.clear();
             reading = null;
-         } else if (!mc.options.hideGui && !(mc.gui.screen() instanceof HudPlacesScreen)) {
+         } else if (!mc.gui.hud.isHidden() && !(mc.gui.screen() instanceof HudPlacesScreen)) {
             int screenW = mc.getWindow().getGuiScaledWidth();
             int screenH = mc.getWindow().getGuiScaledHeight();
             BookStrip.Strip strip = lay(mc.font, LINES, screenW, screenH);

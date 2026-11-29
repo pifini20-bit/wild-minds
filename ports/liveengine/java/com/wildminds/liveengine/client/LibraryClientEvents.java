@@ -62,7 +62,7 @@ public final class LibraryClientEvents {
             waveRenderer = new WaveRenderer();
          }
 
-         waveRenderer.render(event.getPoseStack(), event.getCamera());
+         waveRenderer.render(event.getPoseStack(), event.getCamera(), event.buffers());
       }
 
       if (event.getStage() == RenderStage.AFTER_PARTICLES) {

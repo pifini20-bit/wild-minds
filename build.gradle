@@ -84,7 +84,10 @@ sourceSets {
 			java.exclude 'com/wildminds/liveengine/render/gpu/**'
 			// rider poses on 1.20.1's player renderer (26.2 draws players from an AvatarRenderState): redone with riding
 			['CapeLayerRiderMixin', 'ElytraLayerRiderMixin', 'ElytraModelRiderMixin', 'FaunaRiderMixin', 'PlayerArmPoseMixin',
-			 'PlayerModelRiderPoseMixin', 'RiderHandGuardMixin', 'SableHeldCollisionMixin', 'CameraRollMixin', 'CameraPositionMixin'].each { java.exclude "com/wildminds/liveengine/mixin/${it}.java" }
+			 'PlayerModelRiderPoseMixin', 'RiderHandGuardMixin', 'SableHeldCollisionMixin', 'CameraRollMixin', 'CameraPositionMixin', 'HeldRenderMixin'].each { java.exclude "com/wildminds/liveengine/mixin/${it}.java" }
+			// first-person rider hands on 1.20.1's player renderer: with riding
+			java.exclude 'com/wildminds/liveengine/ride/render/RideHandRenderer.java'
+			java.exclude 'com/wildminds/liveengine/ride/touch/TouchHandRenderer.java'
 			if (project.property('dragons') != 'engine') {
 				java.srcDir 'ports/dragons/java'
 				java.exclude 'pifini20bit/dominanceambitionbookofdragons/platform/forge/**'

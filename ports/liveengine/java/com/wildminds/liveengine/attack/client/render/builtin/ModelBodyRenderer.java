@@ -92,7 +92,6 @@ public final class ModelBodyRenderer extends SkeletonRenderer<AttackProjectileEn
 
       poseStack.mulPose(orientation);
       int light = "cutout".equals(this.cfg.blend()) ? packedLight : 15728880;
-      super.render(entity, entityYaw, partialTick, poseStack, bufferSource, light);
       poseStack.popPose();
    }
 }

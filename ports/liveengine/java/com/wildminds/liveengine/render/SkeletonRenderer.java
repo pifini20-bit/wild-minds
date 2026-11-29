@@ -41,21 +41,7 @@ import com.wildminds.liveengine.anim.core.rig.RigCube;
 import com.wildminds.liveengine.anim.core.rig.Skeleton;
 import com.wildminds.liveengine.compat.Verts;
 
-public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<T, SkeletonRenderer.State> {
-   private static final org.slf4j.Logger LOGGER = com.wildminds.liveengine.platform.Logs.get();
-   private static final java.util.Set<String> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-   /**
-    * 26.2 renders an entity from a state extracted beforehand; the engine draws from the entity itself, so the state
-    * carries it (with the frame's partial tick, its light and its yaw) to {@link #submit}.
-    */
-   public static class State extends net.minecraft.client.renderer.entity.state.EntityRenderState {
-      public Entity entity;
-      public float partialTick;
-      public int light;
-      public float yaw;
-   }
-
+public abstract class SkeletonRenderer<T extends Entity> extends com.wildminds.liveengine.compat.client.LegacyEntityRenderer<T> {
    protected final List<FaunaLayer<T>> layers;
    protected final RenderContext<T> context;
    protected final Matrix4f entityRenderTranslations = new Matrix4f();
@@ -76,45 +62,6 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       this.layers = new ArrayList<>(layers);
       this.context = this.createContext();
    }
-
-   @Override
-   public State createRenderState() {
-      return new State();
-   }
-
-   @Override
-   public void extractRenderState(T entity, State state, float partialTick) {
-      super.extractRenderState(entity, state, partialTick);
-      state.entity = entity;
-      state.partialTick = partialTick;
-      state.light = this.getPackedLightCoords(entity, partialTick);
-      state.yaw = entity.getYRot(partialTick);
-   }
-
-   /** The engine's drawing (1.20.1's render) into recorded buffers, submitted as custom geometry; then vanilla's name tag and leash. */
-   @Override
-   @SuppressWarnings("unchecked")
-   public void submit(State state, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector,
-      net.minecraft.client.renderer.state.level.CameraRenderState camera) {
-      if (state.entity != null) {
-         com.wildminds.liveengine.compat.client.RecordedBuffers buffers = new com.wildminds.liveengine.compat.client.RecordedBuffers();
-         poseStack.pushPose();
-         try {
-            this.render((T) state.entity, state.yaw, state.partialTick, poseStack, buffers, state.light);
-            buffers.submit(collector, camera);
-         } catch (Throwable t) {
-            if (FAILED.add(state.entity.getType().toString())) {
-               LOGGER.error("[Render] {} could not be drawn", state.entity.getType(), t);
-            }
-         } finally {
-            poseStack.popPose();
-         }
-      }
-      super.submit(state, poseStack, collector, camera);
-   }
-
-   /** The entity's texture (1.20.1's EntityRenderer had it; 26.2's renderers keep it on their state). */
-   public abstract Identifier getTextureLocation(T entity);
 
    protected RenderContext<T> createContext() {
       return new RenderContext<>(this);

@@ -57,7 +57,7 @@ public final class PinnedHud {
 
    private static void render(GuiGraphicsExtractor graphics, float partialTick) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.player != null && !mc.options.hideGui && !places.isEmpty() && !(mc.gui.screen() instanceof HudPlacesScreen)) {
+      if (mc.player != null && !mc.gui.hud.isHidden() && !places.isEmpty() && !(mc.gui.screen() instanceof HudPlacesScreen)) {
          int[] box = box(graphics.guiWidth(), graphics.guiHeight(), places.size());
          draw(graphics, mc.font, box[0], box[1], places, partialTick);
       }

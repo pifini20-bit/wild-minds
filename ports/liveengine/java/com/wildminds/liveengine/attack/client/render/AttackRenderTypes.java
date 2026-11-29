@@ -1,38 +1,15 @@
 package com.wildminds.liveengine.attack.client.render;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.RenderStateShard.TextureStateShard;
-import net.minecraft.client.renderer.RenderType.CompositeState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
-public final class AttackRenderTypes extends RenderType {
-   private static final Map<Identifier, RenderType> ADDITIVE_EMISSIVE = new HashMap<>();
-
-   private AttackRenderTypes(
-      String name, VertexFormat format, Mode mode, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, Runnable setupState, Runnable clearState
-   ) {
-      super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
+/** The attacks' render types on 26.2 (1.20.1's additive emissive type is vanilla's emissive translucent one here). */
+public final class AttackRenderTypes {
+   private AttackRenderTypes() {
    }
 
    public static RenderType additiveEmissive(Identifier texture) {
-      return ADDITIVE_EMISSIVE.computeIfAbsent(texture, AttackRenderTypes::makeAdditiveEmissive);
-   }
-
-   private static RenderType makeAdditiveEmissive(Identifier texture) {
-      CompositeState state = CompositeState.builder()
-         .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-         .setTextureState(new TextureStateShard(texture, false, false))
-         .setTransparencyState(LIGHTNING_TRANSPARENCY)
-         .setCullState(NO_CULL)
-         .setLightmapState(LIGHTMAP)
-         .setOverlayState(OVERLAY)
-         .setWriteMaskState(COLOR_WRITE)
-         .createCompositeState(false);
-      return create("liberanimalium_additive_emissive", DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 256, false, true, state);
+      return RenderTypes.entityTranslucentEmissive(texture);
    }
 }

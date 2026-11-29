@@ -101,7 +101,7 @@ public class StuckArrowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
          net.minecraft.client.renderer.entity.state.EntityRenderState drawn = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(arrow, 1.0F);
          drawn.lightCoords = context.packedLight();
          com.wildminds.liveengine.compat.client.RecordedBuffers.submitLater(context.multiBufferSource(), pose,
-            (at, collector, camera) -> Minecraft.getInstance().getEntityRenderDispatcher().submit(drawn, camera, 0.0, 0.0, 0.0, at, collector));
+            (arrowPose, collector, camera) -> Minecraft.getInstance().getEntityRenderDispatcher().submit(drawn, camera, 0.0, 0.0, 0.0, arrowPose, collector));
       }
 
       pose.popPose();

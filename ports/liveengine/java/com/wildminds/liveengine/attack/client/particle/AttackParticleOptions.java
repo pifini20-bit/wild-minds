@@ -8,7 +8,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Locale;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.particles.ParticleOptions.Deserializer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
@@ -27,31 +26,8 @@ public class AttackParticleOptions implements ParticleOptions {
          .apply(instance, AttackParticleOptions::new)
    );
    public static final Codec<AttackParticleOptions> CODEC = MAP_CODEC.codec();
-   public static final Deserializer<AttackParticleOptions> DESERIALIZER = new Deserializer<AttackParticleOptions>() {
-      public AttackParticleOptions fromCommand(ParticleType<AttackParticleOptions> pParticleType, StringReader pReader) throws CommandSyntaxException {
-         pReader.expect(' ');
-         Identifier id = Identifier.read(pReader);
-         pReader.expect(' ');
-         int index = pReader.readInt();
-         float scale = 1.0F;
-         long seed = 0L;
-         if (pReader.canRead() && pReader.peek() == ' ') {
-            pReader.skip();
-            scale = pReader.readFloat();
-         }
-
-         if (pReader.canRead() && pReader.peek() == ' ') {
-            pReader.skip();
-            seed = pReader.readLong();
-         }
-
-         return new AttackParticleOptions(id, index, scale, seed);
-      }
-
-      public AttackParticleOptions fromNetwork(ParticleType<AttackParticleOptions> pParticleType, FriendlyByteBuf pBuffer) {
-         return AttackParticleOptions.read(pBuffer);
-      }
-   };
+   public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, AttackParticleOptions> STREAM_CODEC =
+      net.minecraft.network.codec.StreamCodec.of((buf, options) -> write(buf, options), buf -> read(buf));
 
    public AttackParticleOptions(Identifier attackId, int emitterIndex) {
       this(attackId, emitterIndex, 1.0F, 0L);
@@ -84,12 +60,8 @@ public class AttackParticleOptions implements ParticleOptions {
       return this.seed;
    }
 
-   public ParticleType<?> getType() {
+   public ParticleType<AttackParticleOptions> getType() {
       return FaunaParticles.ATTACK_PARTICLE_TYPE.get();
-   }
-
-   public void writeToNetwork(FriendlyByteBuf pBuffer) {
-      write(pBuffer, this);
    }
 
    public static void write(FriendlyByteBuf buffer, AttackParticleOptions options) {
@@ -101,17 +73,5 @@ public class AttackParticleOptions implements ParticleOptions {
 
    public static AttackParticleOptions read(FriendlyByteBuf buffer) {
       return new AttackParticleOptions(buffer.readIdentifier(), buffer.readVarInt(), buffer.readFloat(), buffer.readLong());
-   }
-
-   public String writeToString() {
-      return String.format(
-         Locale.ROOT,
-         "%s %s %d %.3f %d",
-         FaunaParticles.ATTACK_PARTICLE_TYPE.id().toString(),
-         this.attackId.toString(),
-         this.emitterIndex,
-         this.scale,
-         this.seed
-      );
    }
 }

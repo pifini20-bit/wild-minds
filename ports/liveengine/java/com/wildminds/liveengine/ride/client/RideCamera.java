@@ -180,7 +180,7 @@ public final class RideCamera {
             return null;
          } else {
             Vec3 origin = camera.position();
-            Vec3 look = new Vec3(camera.getLookVector());
+            Vec3 look = new Vec3(camera.forwardVector());
             Entity best = null;
             double bestAngle = 30.0;
 
@@ -216,9 +216,9 @@ public final class RideCamera {
       Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
       if (camera.isInitialized() && h > 0) {
          Vec3 rel = point.subtract(camera.position());
-         double z = rel.dot(new Vec3(camera.getLookVector()));
-         double x = -rel.dot(new Vec3(camera.getLeftVector()));
-         double y = rel.dot(new Vec3(camera.getUpVector()));
+         double z = rel.dot(new Vec3(camera.forwardVector()));
+         double x = -rel.dot(new Vec3(camera.leftVector()));
+         double y = rel.dot(new Vec3(camera.upVector()));
          if (z < 0.05) {
             return new double[]{w * 0.5 - Math.signum(x) * w, h * 0.5 + Math.signum(y) * h, 0.0};
          } else {

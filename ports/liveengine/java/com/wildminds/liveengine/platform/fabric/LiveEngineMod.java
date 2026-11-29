@@ -19,6 +19,9 @@ public final class LiveEngineMod {
       FaunaEffects.register();
       FaunaGameEvents.register();
       FabricCommonBridge.init(modBus);
+      if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+         FabricClientBridge.init(modBus);
+      }
       modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(LiveEngine::setup));
       LiveEngine.init();
    }
