@@ -1,4 +1,4 @@
-package com.wildminds.liveengine.render.gpu;
+package com.wildminds.liveengine.render.cpu;
 
 public final class IrisQuad {
    private IrisQuad() {

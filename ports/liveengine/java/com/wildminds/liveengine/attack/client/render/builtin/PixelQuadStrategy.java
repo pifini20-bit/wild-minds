@@ -16,7 +16,7 @@ import com.wildminds.liveengine.compat.Verts;
 public class PixelQuadStrategy implements RenderStrategy {
    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("liveengine", "textures/particle/white_pixel.png");
    private static final RenderType ADDITIVE = AttackRenderTypes.additiveEmissive(TEXTURE);
-   private static final RenderType ALPHA = RenderType.entityTranslucentEmissive(TEXTURE);
+   private static final RenderType ALPHA = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(TEXTURE);
    public static final PixelQuadStrategy INSTANCE = new PixelQuadStrategy();
 
    @Override

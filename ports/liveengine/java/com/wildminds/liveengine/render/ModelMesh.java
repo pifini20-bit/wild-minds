@@ -13,7 +13,7 @@ import com.wildminds.liveengine.anim.core.rig.Bone;
 import com.wildminds.liveengine.anim.core.rig.RigCube;
 import com.wildminds.liveengine.anim.core.rig.Skeleton;
 import com.wildminds.liveengine.anim.rig.BoneMatrices;
-import com.wildminds.liveengine.render.gpu.IrisQuad;
+import com.wildminds.liveengine.render.cpu.IrisQuad;
 
 public final class ModelMesh {
    public static final int OUT_PER_QUAD = 15;

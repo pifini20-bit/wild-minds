@@ -18,7 +18,6 @@ import com.wildminds.liveengine.genetics.PaletteDraws;
 import com.wildminds.liveengine.genetics.config.SpeciesGeneticsConfig;
 import com.wildminds.liveengine.genetics.config.SpeciesGeneticsConfigRegistry;
 import com.wildminds.liveengine.platform.Logs;
-import com.wildminds.liveengine.render.gpu.SpeciesTextureArrays;
 
 public class GeneticsTextureCache {
    private static final Logger LOGGER = Logs.get("GeneticsCache");
@@ -220,7 +219,6 @@ public class GeneticsTextureCache {
       }
 
       public void closeAndRelease() {
-         SpeciesTextureArrays.forget(this.resourceLocation);
          this.texture.close();
          Minecraft.getInstance().getTextureManager().release(this.resourceLocation);
       }

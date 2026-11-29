@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.util.Mth;
@@ -95,7 +95,7 @@ public abstract class FaunaRiderMixin {
 
    @Unique
    private static void liberanimalium$renderDebugMarkers(PoseStack poseStack, MultiBufferSource buffer, float pivotOffset) {
-      VertexConsumer lineConsumer = buffer.getBuffer(RenderType.debugLineStrip(2.0));
+      VertexConsumer lineConsumer = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
       float size = 0.1F;
       poseStack.pushPose();
       poseStack.translate(0.0F, -pivotOffset, 0.0F);

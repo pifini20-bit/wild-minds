@@ -45,7 +45,7 @@ public class PlushRenderer extends RiggedRenderer<PlushEntity> {
    }
 
    protected RenderType baseRenderType(PlushEntity plush) {
-      return RenderType.entityCutoutNoCull(this.getTextureLocation(plush));
+      return net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(this.getTextureLocation(plush));
    }
 
    protected void preRenderEntry(RenderContext<PlushEntity> context) {

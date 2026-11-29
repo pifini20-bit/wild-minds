@@ -31,7 +31,7 @@ import com.wildminds.liveengine.render.CompiledBodies.Body;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
@@ -253,7 +253,7 @@ public final class DragonPortrait {
       NativeImage var10;
       try {
          BufferSource buffers = mc.renderBuffers().bufferSource();
-         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
+         VertexConsumer out = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(skin));
          emit(out, mesh, palette, head, view);
          buffers.endBatch();
          NativeImage image = new NativeImage(128, 128, false);

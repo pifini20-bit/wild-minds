@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
@@ -88,7 +88,7 @@ public class MuzzleGlowLayer<T extends FaunaBase> implements FaunaLayer<T>, Bone
    }
 
    private void drawOverlay(RenderContext<T> context, MuzzleGlowLayer.Frame f) {
-      RenderType renderType = RenderType.entityTranslucentEmissive(f.muzzle.glowTexture().get());
+      RenderType renderType = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(f.muzzle.glowTexture().get());
       RenderType prevType = context.renderType();
       VertexConsumer prevBuffer = context.vertexConsumer();
       int prevLight = context.packedLight();

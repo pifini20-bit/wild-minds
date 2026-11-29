@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
@@ -33,7 +33,6 @@ import com.wildminds.liveengine.attack.entity.AttackProjectileEntity;
 import com.wildminds.liveengine.body.anim.data.PerEntityHeadMatrixExtractor;
 import com.wildminds.liveengine.chassis.FaunaBase;
 import com.wildminds.liveengine.compat.ClientFrame;
-import com.wildminds.liveengine.render.gpu.FaunaShaders;
 
 public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
    private final Context context;
@@ -197,7 +196,7 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
       int vLight = packed >> 16 & 65535;
       float baseSize = cfg.size().isEmpty() ? 0.5F : cfg.size().get(0);
       float size = cfg.curves().size().isPresent() ? baseSize * cfg.curves().sizeAt(t, 1.0F) : baseSize * ParticleSim.growScale(flightTime, sim.growInTicks());
-      float alpha = cfg.curves().alphaAt(t) * entity.getSlideAlpha() * (FaunaShaders.packActive() ? cfg.shaderAlpha() : 1.0F);
+      float alpha = cfg.curves().alphaAt(t) * entity.getSlideAlpha();
       BlendMode blend = "additive".equals(cfg.blend()) ? BlendMode.ADDITIVE : BlendMode.ALPHA;
       RenderInput input = new RenderInput(
          0.0F,
@@ -238,7 +237,7 @@ public class ProjectileRenderer extends EntityRenderer<AttackProjectileEntity> {
       int uLight = packed & 65535;
       int vLight = packed >> 16 & 65535;
       BlendMode blend = "additive".equals(cfg.blend()) ? BlendMode.ADDITIVE : BlendMode.ALPHA;
-      float alpha = band.alpha() * entity.getSlideAlpha() * (FaunaShaders.packActive() ? cfg.shaderAlpha() : 1.0F);
+      float alpha = band.alpha() * entity.getSlideAlpha();
       RenderInput input = new RenderInput(
          0.0F,
          0.0F,

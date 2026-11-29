@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -67,7 +67,7 @@ public class LightningBoltRenderer {
          ACTIVE_STRIKES.put(ownerUUID, strike);
       }
 
-      VertexConsumer consumer = buffer.getBuffer(RenderType.lightning());
+      VertexConsumer consumer = buffer.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lightning());
       Matrix4f matrix = poseStack.last().pose();
       float baseWidth = 0.3F;
       float[] transparentOuter = new float[]{outerColor[0], outerColor[1], outerColor[2], outerColor[3] * 0.35F};

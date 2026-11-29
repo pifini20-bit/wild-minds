@@ -13,10 +13,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import com.wildminds.liveengine.render.gpu.GpuParticles;
-import com.wildminds.liveengine.render.gpu.GpuSheetParticle;
+import com.wildminds.liveengine.render.cpu.CpuSheetParticle;
 
-public class WingWashParticle extends GpuSheetParticle {
+public class WingWashParticle extends CpuSheetParticle {
    private static final float DUST_LIFT = 0.35F;
    private static final float DEBRIS_LIFT = 0.15F;
    private static final double WALL_REACH = 0.75;
@@ -185,8 +184,8 @@ public class WingWashParticle extends GpuSheetParticle {
       }
    }
 
-   public ParticleRenderType getRenderType() {
-      return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+   protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
+      return net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT;
    }
 
    private int blockTint(BlockState state, BlockPos pos) {
@@ -220,8 +219,8 @@ public class WingWashParticle extends GpuSheetParticle {
          this.sprites = sprites;
       }
 
-      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-         return GpuParticles.adopt(new WingWashParticle(level, x, y, z, xd, yd, zd, this.sprites, false));
+      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, net.minecraft.util.RandomSource random$) {
+         return (new WingWashParticle(level, x, y, z, xd, yd, zd, this.sprites, false));
       }
    }
 
@@ -232,8 +231,8 @@ public class WingWashParticle extends GpuSheetParticle {
          this.sprites = sprites;
       }
 
-      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-         return GpuParticles.adopt(new WingWashParticle(level, x, y, z, xd, yd, zd, this.sprites, true));
+      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, net.minecraft.util.RandomSource random$) {
+         return (new WingWashParticle(level, x, y, z, xd, yd, zd, this.sprites, true));
       }
    }
 }

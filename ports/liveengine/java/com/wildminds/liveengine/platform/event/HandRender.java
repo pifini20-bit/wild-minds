@@ -1,7 +1,7 @@
 package com.wildminds.liveengine.platform.event;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.world.InteractionHand;
 
 public final class HandRender {

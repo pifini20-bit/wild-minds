@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -52,18 +52,6 @@ import com.wildminds.liveengine.chassis.component.ranged.OmniAttackHandler;
 import com.wildminds.liveengine.genetics.GeneticsSpawner;
 import com.wildminds.liveengine.genetics.client.GeneticsTextureCache;
 import com.wildminds.liveengine.platform.Logs;
-import com.wildminds.liveengine.render.gpu.BonePaletteTexture;
-import com.wildminds.liveengine.render.gpu.FaunaShaders;
-import com.wildminds.liveengine.render.gpu.GpuSkin;
-import com.wildminds.liveengine.render.gpu.LayeredConsumer;
-import com.wildminds.liveengine.render.gpu.ModelBatches;
-import com.wildminds.liveengine.render.gpu.ModelFeedback;
-import com.wildminds.liveengine.render.gpu.ModelSkin;
-import com.wildminds.liveengine.render.gpu.ModelTables;
-import com.wildminds.liveengine.render.gpu.SkinnedFeedback;
-import com.wildminds.liveengine.render.gpu.SkinnedMesh;
-import com.wildminds.liveengine.render.gpu.SpeciesBatches;
-import com.wildminds.liveengine.render.gpu.SpeciesTextureArrays;
 import com.wildminds.liveengine.render.layer.BoneAudience;
 import com.wildminds.liveengine.render.layer.BoneNames;
 import com.wildminds.liveengine.render.layer.CarriedItemLayer;
@@ -165,7 +153,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
    }
 
    protected RenderType baseRenderType(T body) {
-      return RenderType.entityTranslucent(getTextureLocationCached(body));
+      return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(getTextureLocationCached(body));
    }
 
    protected Rig rigFor(T body) {
@@ -229,18 +217,8 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       layered.layer = -1;
       layered.vanillaChoice = null;
       RenderType chosen = super.renderType(animatable, texture, bufferSource, partialTick, defaultRenderType, alpha);
-      boolean plain = chosen == RenderType.entityTranslucent(texture) && alpha >= 1.0F && !animatable.isInvisible();
-      boolean hurt = chosen == RenderType.entityCutoutNoCull(texture);
-      if ((plain || hurt) && GpuSkin.enabled() && FaunaShaders.available() && !FaunaShaders.packActive() && !(bufferSource instanceof OutlineBufferSource)) {
-         String species = animatable.animSpeciesId();
-         int found = SpeciesTextureArrays.layerFor(species, texture);
-         if (found >= 0) {
-            layered.layer = found;
-            layered.vanillaChoice = plain ? FaunaRenderTypes.translucent(texture) : chosen;
-            return plain ? FaunaRenderTypes.speciesTranslucent(species) : FaunaRenderTypes.speciesCutout(species);
-         }
-      }
-
+      boolean plain = chosen == net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture) && alpha >= 1.0F && !animatable.isInvisible();
+      boolean hurt = chosen == net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
       if (plain) {
          return FaunaRenderTypes.translucent(texture);
       } else {
@@ -337,21 +315,6 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       }
    }
 
-   private GpuSkin.Decline wantsGpu(RenderContext<T> context, boolean isReRender) {
-      if (isReRender) {
-         return GpuSkin.Decline.RE_RENDER;
-      } else {
-         T body = (T)context.animatable();
-         if (body == null) {
-            return GpuSkin.Decline.NO_MODEL;
-         } else {
-            return context.multiBufferSource() instanceof OutlineBufferSource
-               ? GpuSkin.Decline.OUTLINE
-               : GpuSkin.why(body.getId(), context.skeleton(), context.renderType());
-         }
-      }
-   }
-
    protected void handleAnimation(ClipAnimator<T> animator, T animatable, float partialTick) {
       Skeleton model = animator.skeleton();
       boolean evaluated = PoseInterpolator.evaluate(animatable, model, partialTick);
@@ -392,9 +355,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       if (!this.compiledActive) {
          if (this.depth == 0 && !this.gpuAsked) {
             this.gpuAsked = true;
-            GpuSkin.Decline why = this.wantsGpu(context, isReRender);
-            GpuSkin.note(why);
-            this.gpuActive = why == GpuSkin.Decline.NONE;
+            this.gpuActive = false;
          }
 
          if (this.gpuActive && this.depth == 0) {
@@ -436,7 +397,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
          return true;
       } else {
          Minecraft mc = Minecraft.getInstance();
-         return !FaunaShaders.shadowPass() && mc.levelRenderer.shouldShowEntityOutlines() && mc.shouldEntityAppearGlowing(context.animatable());
+         return mc.levelRenderer.shouldShowEntityOutlines() && mc.shouldEntityAppearGlowing(context.animatable());
       }
    }
 
@@ -454,39 +415,20 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       List<Model> worn = wornModels(body);
       Rig rig = context.skeleton().rig();
       int layer = context instanceof FaunaRenderer.LayeredContext<?> layered ? layered.layer() : -1;
-      boolean drew = ModelSkin.draw(
-         body,
-         context.partialTick(),
-         model,
-         worn,
-         rig,
-         context.renderType(),
-         stack,
-         context.packedLight(),
-         context.packedOverlay(),
-         context.red(),
-         context.green(),
-         context.blue(),
-         context.alpha(),
-         isReRender ? -1 : layer
-      );
-      if (drew) {
-         GpuSkin.note(GpuSkin.Decline.NONE);
-      }
-
-      if (!isReRender && outlined(context)) {
-         ModelSkin.outline(
-            body,
-            context.partialTick(),
-            model,
-            worn,
-            rig,
-            RenderType.outline(getTextureLocationCached(body)),
-            stack,
-            context.packedLight(),
-            context.packedOverlay(),
-            context.multiBufferSource()
-         );
+      BonePalettes.Frame frame = BonePalettes.frame(body.getId());
+      if (frame != null && frame.pose().length == model.bones()) {
+         Matrix4f rootPose = new Matrix4f(stack.last().pose());
+         Matrix3f rootNormal = new Matrix3f(stack.last().normal());
+         VertexConsumer out = context.multiBufferSource().getBuffer(context.renderType());
+         int argb = net.minecraft.util.ARGB.colorFromFloat(context.alpha(), context.red(), context.green(), context.blue());
+         com.wildminds.liveengine.render.cpu.ModelCpuSkin.draw(model, frame,
+            com.wildminds.liveengine.render.membrane.MembraneProfiles.heights(body, context.partialTick(), model, rig, frame), rootPose, rootNormal, out,
+            context.packedLight(), context.packedOverlay(), argb);
+         for (Model piece : worn) {
+            com.wildminds.liveengine.render.cpu.ModelCpuSkin.draw(piece, frame,
+               com.wildminds.liveengine.render.membrane.MembraneProfiles.heights(body, context.partialTick(), piece, rig, frame), rootPose, rootNormal, out,
+               context.packedLight(), context.packedOverlay(), argb);
+         }
       }
    }
 
@@ -498,7 +440,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
          Matrix4f rootPose = new Matrix4f(stack.last().pose());
          Matrix3f rootNormal = new Matrix3f(stack.last().normal());
          BoneMatrices layout = frame.layout();
-         boolean[] reachable = GpuSkin.reachableMask(layout);
+         boolean[] reachable = com.wildminds.liveengine.render.cpu.ModelCpuSkin.reachableMask(layout);
          long layers = LAYERS_FLAT.start();
 
          try {
@@ -533,7 +475,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
          Matrix4f rootPose = new Matrix4f(stack.last().pose());
          Matrix3f rootNormal = new Matrix3f(stack.last().normal());
          BoneMatrices layout = frame.layout();
-         boolean[] reachable = GpuSkin.reachableMask(layout);
+         boolean[] reachable = com.wildminds.liveengine.render.cpu.ModelCpuSkin.reachableMask(layout);
          long layers = LAYERS_FLAT.start();
 
          try {
@@ -555,34 +497,7 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
             LAYERS_FLAT.end(layers);
          }
 
-         int layer = context instanceof FaunaRenderer.LayeredContext<?> layered ? layered.layer() : -1;
-         return GpuSkin.draw(
-            body.getId(),
-            model,
-            context.renderType(),
-            stack,
-            context.packedLight(),
-            context.packedOverlay(),
-            context.red(),
-            context.green(),
-            context.blue(),
-            context.alpha(),
-            layer
-         );
-      }
-   }
-
-   @Override
-   protected VertexConsumer refresh(VertexConsumer buffer, MultiBufferSource source, RenderType type) {
-      if (buffer instanceof LayeredConsumer layered) {
-         if (building(layered.builder())) {
-            return layered;
-         } else {
-            VertexConsumer fresh = source.getBuffer(type);
-            return (VertexConsumer)(fresh instanceof BufferBuilder builder ? new LayeredConsumer(builder, layered.layer()) : fresh);
-         }
-      } else {
-         return super.refresh(buffer, source, type);
+         return false;
       }
    }
 
@@ -810,15 +725,6 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       CompiledBodies.clear();
       generation++;
       BoneMatrices.clear();
-      SkinnedMesh.clear();
-      BonePaletteTexture.release();
-      SpeciesTextureArrays.release();
-      SpeciesBatches.release();
-      SkinnedFeedback.releaseOutputs();
-      ModelFeedback.releaseOutputs();
-      ModelBatches.release();
-      ModelTables.clear();
-      GpuSkin.clear();
       BoneNames.clear();
       BonePalettes.clear();
       ModelMesh.clear();
@@ -840,7 +746,6 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
       PoseInterpolator.forget(id);
       BonePalettes.forget(id);
       CompiledBodies.forget(id);
-      GpuSkin.forget(id);
       if (memoEntity == body) {
          memoEntity = null;
       }
@@ -1170,22 +1075,9 @@ public class FaunaRenderer<T extends FaunaBase> extends SkeletonRenderer<T> {
          RenderType renderType,
          VertexConsumer consumer
       ) {
-         if (consumer == null && FaunaRenderTypes.isSpecies(renderType) && SpeciesBatches.deferring()) {
-            consumer = SpeciesBatches.consumer(renderType, this.layer);
-         }
-
          long start = FaunaRenderer.FLUSH.start();
          super.populate(animatable, skeleton, buffers, packedLight, partialTick, poseStack, renderType, consumer);
          FaunaRenderer.FLUSH.end(start);
-         if (FaunaRenderTypes.isSpecies(this.renderType()) && !(this.vertexConsumer() instanceof LayeredConsumer)) {
-            if (this.vertexConsumer() instanceof BufferBuilder builder) {
-               this.setVertexConsumer(new LayeredConsumer(builder, this.layer));
-            } else {
-               this.layer = -1;
-               this.setRenderType(this.vanillaChoice);
-               this.setVertexConsumer(buffers.getBuffer(this.vanillaChoice));
-            }
-         }
       }
    }
 

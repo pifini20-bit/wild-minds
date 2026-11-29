@@ -3,7 +3,7 @@ package com.wildminds.liveengine.render.vfx;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -18,7 +18,7 @@ public class FaunaWingTrailRenderer {
       if (count >= 2) {
          FaunaWingTrailTexture.getInstance().tick();
          Identifier dynamicLoc = FaunaWingTrailTexture.getInstance().getResourceLocation();
-         VertexConsumer lineVertexConsumer = vertexConsumerProvider.getBuffer(RenderType.beaconBeam(dynamicLoc, true));
+         VertexConsumer lineVertexConsumer = vertexConsumerProvider.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.beaconBeam(dynamicLoc, true));
          int light = 15728640;
          Vec3 pos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
          Matrix3f matrix = matrices.normal();

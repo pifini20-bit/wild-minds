@@ -19,7 +19,6 @@ import com.wildminds.liveengine.render.DetachedBodies;
 import com.wildminds.liveengine.render.FaunaProceduralAnimator;
 import com.wildminds.liveengine.render.FaunaRenderer;
 import com.wildminds.liveengine.render.RigLod;
-import com.wildminds.liveengine.render.gpu.FaunaShaders;
 import com.wildminds.liveengine.render.vfx.SwimWake;
 import com.wildminds.liveengine.render.waves.FaunaWaveManager;
 import com.wildminds.liveengine.render.waves.render.WaveRenderer;
@@ -58,7 +57,7 @@ public final class LibraryClientEvents {
    }
 
    public static void onRenderLevelStage(StageContext event) {
-      if (event.getStage() == RenderStage.AFTER_TRANSLUCENT_BLOCKS && !FaunaShaders.shadowPass()) {
+      if (event.getStage() == RenderStage.AFTER_TRANSLUCENT_BLOCKS) {
          if (waveRenderer == null) {
             waveRenderer = new WaveRenderer();
          }

@@ -70,7 +70,7 @@ public class NightmareImmolationLayer<T extends FaunaBase> implements FaunaLayer
       if (entity instanceof MonstrousnightmareEntity nightmare && nightmare.isSelfImmolating()) {
          Skeleton coat = this.coat(entity);
          if (coat != null) {
-            RenderType type = RenderType.entityTranslucentEmissive(COAT_TEXTURE);
+            RenderType type = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(COAT_TEXTURE);
             float r = context.red();
             float g = context.green();
             float b = context.blue();

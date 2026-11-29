@@ -42,8 +42,6 @@ import com.wildminds.liveengine.platform.event.ClientEvents;
 import com.wildminds.liveengine.platform.event.CommonEvents;
 import com.wildminds.liveengine.render.BodyWatch;
 import com.wildminds.liveengine.render.ChainWatch;
-import com.wildminds.liveengine.render.gpu.FaunaShaders;
-import com.wildminds.liveengine.render.gpu.SpeciesBatches;
 import com.wildminds.liveengine.render.nametag.NametagSkinManager;
 import com.wildminds.liveengine.render.vfx.SleepBubbleParticle;
 import com.wildminds.liveengine.render.vfx.WaterSprayParticle;
@@ -97,8 +95,6 @@ public final class LiveEngine {
          LiveEngine.ClientPerf.clientInit();
          BodyWatch.clientInit();
          ChainWatch.clientInit();
-         FaunaShaders.clientInit();
-         SpeciesBatches.clientInit();
          RideClientEvents.clientInit();
          TouchHandRenderer.clientInit();
          HandHold.clientInit();

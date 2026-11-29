@@ -1,7 +1,6 @@
 package pifini20bit.dominanceambitionbookofdragons.client.particle;
 
-import com.wildminds.liveengine.render.gpu.GpuParticles;
-import com.wildminds.liveengine.render.gpu.GpuSheetParticle;
+import com.wildminds.liveengine.render.cpu.CpuSheetParticle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -9,7 +8,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 
-public class JacketFlameParticle extends GpuSheetParticle {
+public class JacketFlameParticle extends CpuSheetParticle {
    private static final int ALL_FRAMES = 8;
    private static final int FIRE_FRAMES = 6;
    private static final int SOOT_FROM = 5;
@@ -49,8 +48,8 @@ public class JacketFlameParticle extends GpuSheetParticle {
       }
    }
 
-   public ParticleRenderType getRenderType() {
-      return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+   protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
+      return net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT;
    }
 
    protected int getLightColor(float partialTick) {
@@ -64,8 +63,8 @@ public class JacketFlameParticle extends GpuSheetParticle {
          this.sprites = sprites;
       }
 
-      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
-         return GpuParticles.adopt(new JacketFlameParticle(level, x, y, z, this.sprites));
+      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz, net.minecraft.util.RandomSource random$) {
+         return (new JacketFlameParticle(level, x, y, z, this.sprites));
       }
    }
 }

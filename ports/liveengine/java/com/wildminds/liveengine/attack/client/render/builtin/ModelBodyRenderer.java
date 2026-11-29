@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.resources.Identifier;
@@ -61,8 +61,8 @@ public final class ModelBodyRenderer extends SkeletonRenderer<AttackProjectileEn
 
       return switch (var2) {
          case "additive" -> AttackRenderTypes.additiveEmissive(texture);
-         case "cutout", "glow" -> RenderType.entityCutoutNoCull(texture);
-         default -> RenderType.entityTranslucentEmissive(texture);
+         case "cutout", "glow" -> net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
+         default -> net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(texture);
       };
    }
 

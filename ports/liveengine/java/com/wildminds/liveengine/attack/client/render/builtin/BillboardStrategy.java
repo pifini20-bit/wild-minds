@@ -30,7 +30,7 @@ public class BillboardStrategy implements RenderStrategy {
    public void emit(QuadSink sink, RenderInput in) {
       RenderType renderType = in.blend() == BlendMode.ADDITIVE
          ? AttackRenderTypes.additiveEmissive(this.texture)
-         : (this.selfLit ? RenderType.entityTranslucentEmissive(this.texture) : RenderType.entityTranslucent(this.texture));
+         : (this.selfLit ? net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(this.texture) : net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(this.texture));
       sink.poseStack().pushPose();
       sink.poseStack().mulPose(in.rotation());
       Matrix4f matrix = sink.poseStack().last().pose();

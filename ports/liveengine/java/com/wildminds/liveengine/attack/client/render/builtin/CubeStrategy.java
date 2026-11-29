@@ -14,7 +14,7 @@ import com.wildminds.liveengine.compat.Verts;
 
 public class CubeStrategy implements RenderStrategy {
    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("liveengine", "textures/particle/white_pixel.png");
-   private static final RenderType RENDER_TYPE = RenderType.entityTranslucentEmissive(TEXTURE);
+   private static final RenderType RENDER_TYPE = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(TEXTURE);
    public static final CubeStrategy INSTANCE = new CubeStrategy();
 
    @Override

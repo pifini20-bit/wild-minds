@@ -43,11 +43,9 @@ import com.wildminds.liveengine.attack.sim.BreathParticle;
 import com.wildminds.liveengine.attack.sim.BreathStepper;
 import com.wildminds.liveengine.config.WindSettings;
 import com.wildminds.liveengine.interop.Winds;
-import com.wildminds.liveengine.render.gpu.FaunaShaders;
-import com.wildminds.liveengine.render.gpu.GpuParticle;
-import com.wildminds.liveengine.render.gpu.GpuParticles;
+import com.wildminds.liveengine.render.cpu.CpuParticle;
 
-public class AttackParticle extends GpuParticle {
+public class AttackParticle extends CpuParticle {
    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("liveengine", "textures/particle/white_pixel.png");
    private final BreathParticle state;
    private final boolean additive;
@@ -180,12 +178,12 @@ public class AttackParticle extends GpuParticle {
    }
 
    @Override
-   protected void write(GpuParticles.Quad quad) {
+   protected void write(CpuParticle.Quad quad) {
       if (!(this.state.delay >= 1.0F)) {
          BreathStepper.BreathQuad q = BreathStepper.quad(this.state, 1.0F);
          if (!(q.size() <= 0.0F) && !(q.a() <= 0.0F)) {
             BreathStepper.BreathSpan span = BreathStepper.span(this.state);
-            int light = this.getLightColor(1.0F);
+            int light = this.getLightCoords(1.0F);
             boolean lit = this.sprite != null ? this.sprite.litAt(this.state.lifeFraction()) : this.emissive;
             int uLight = lit ? 240 : light & 65535;
             int vLight = light >> 16 & 65535;
@@ -203,7 +201,7 @@ public class AttackParticle extends GpuParticle {
                }
             }
 
-            float a = q.a() * (FaunaShaders.packActive() ? this.shaderAlpha : 1.0F);
+            float a = q.a();
             boolean flat = this.sprite != null && this.sprite.flat();
             quad.move(span.px(), span.py(), span.pz(), span.x(), span.y(), span.z())
                .size(q.size() / 2.0F, q.size() / 2.0F)
@@ -221,12 +219,12 @@ public class AttackParticle extends GpuParticle {
       }
    }
 
-   public ParticleRenderType getRenderType() {
-      if (this.sprite != null) {
-         return this.additive ? AttackParticle.RenderTypes.SHEET_ADDITIVE : AttackParticle.RenderTypes.SHEET_ALPHA;
-      } else {
-         return this.additive ? AttackParticle.RenderTypes.ADDITIVE : AttackParticle.RenderTypes.ALPHA;
-      }
+   private static final Layer OWN_TEXTURE = new Layer(true, AttackParticle.TEXTURE, net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_PARTICLE);
+
+   // (1.20.1 also drew additive kinds; 26.2's particle layers here are all alpha-blended for now)
+   @Override
+   protected Layer getLayer() {
+      return this.sprite != null ? Layer.TRANSLUCENT : OWN_TEXTURE;
    }
 
    public static class Provider implements ParticleProvider<AttackParticleOptions> {
@@ -234,8 +232,7 @@ public class AttackParticle extends GpuParticle {
       }
 
       public Particle createParticle(
-         AttackParticleOptions options, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
-      ) {
+         AttackParticleOptions options, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random$) {
          AttackDefinition def = AttackManager.getInstance().getAttack(options.getAttackId());
          if (def == null) {
             return null;
@@ -245,7 +242,7 @@ public class AttackParticle extends GpuParticle {
             if (index >= 0 && index < emitters.size()) {
                if (emitters.get(index) instanceof VisualEmitter visual) {
                   boolean var20 = def.impact().stream().anyMatch(i -> i instanceof ExtinguishImpact);
-                  return GpuParticles.adopt(
+                  return (
                      new AttackParticle(
                         level, x, y, z, xSpeed, ySpeed, zSpeed, visual, index, var20, options.getScale(), options.getSeed(), options.getAttackId()
                      )
@@ -257,45 +254,6 @@ public class AttackParticle extends GpuParticle {
                return null;
             }
          }
-      }
-   }
-
-   static final class RenderTypes {
-      static final ParticleRenderType ADDITIVE = build(DestFactor.ONE, "ADDITIVE", AttackParticle.TEXTURE);
-      static final ParticleRenderType ALPHA = build(DestFactor.ONE_MINUS_SRC_ALPHA, "ALPHA", AttackParticle.TEXTURE);
-      static final Identifier PARTICLE_ATLAS = Identifier.withDefaultNamespace("textures/atlas/particles.png");
-      static final ParticleRenderType SHEET_ADDITIVE = build(DestFactor.ONE, "SHEET_ADDITIVE", PARTICLE_ATLAS);
-      static final ParticleRenderType SHEET_ALPHA = build(DestFactor.ONE_MINUS_SRC_ALPHA, "SHEET_ALPHA", PARTICLE_ATLAS);
-
-      static ParticleRenderType build(final DestFactor dstFactor, final String name, final Identifier texture) {
-         return new ParticleRenderType() {
-            private boolean sitOut;
-
-            public void begin(BufferBuilder bufferBuilder, TextureManager textureManager) {
-               this.sitOut = GpuParticles.irisOpaquePhase();
-               RenderSystem.depthMask(false);
-               RenderSystem.setShaderTexture(0, texture);
-               RenderSystem.enableBlend();
-               RenderSystem.blendFunc(SourceFactor.SRC_ALPHA, dstFactor);
-               bufferBuilder.begin(Mode.QUADS, DefaultVertexFormat.PARTICLE);
-            }
-
-            public void end(Tesselator tesselator) {
-               if (this.sitOut) {
-                  tesselator.getBuilder().end().release();
-               } else {
-                  tesselator.end();
-               }
-
-               RenderSystem.disableBlend();
-               RenderSystem.depthMask(true);
-            }
-
-            @Override
-            public String toString() {
-               return "BREATH_" + name;
-            }
-         };
       }
    }
 

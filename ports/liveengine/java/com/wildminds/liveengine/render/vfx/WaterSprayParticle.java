@@ -9,10 +9,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.material.FluidState;
-import com.wildminds.liveengine.render.gpu.GpuParticles;
-import com.wildminds.liveengine.render.gpu.GpuSheetParticle;
+import com.wildminds.liveengine.render.cpu.CpuSheetParticle;
 
-public class WaterSprayParticle extends GpuSheetParticle {
+public class WaterSprayParticle extends CpuSheetParticle {
    private static final float ALPHA = 0.8F;
    private static final float FADE_FROM = 0.7F;
 
@@ -52,8 +51,8 @@ public class WaterSprayParticle extends GpuSheetParticle {
       }
    }
 
-   public ParticleRenderType getRenderType() {
-      return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+   protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
+      return net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT;
    }
 
    public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -63,8 +62,8 @@ public class WaterSprayParticle extends GpuSheetParticle {
          this.sprites = sprites;
       }
 
-      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-         return GpuParticles.adopt(new WaterSprayParticle(level, x, y, z, xd, yd, zd, this.sprites));
+      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, net.minecraft.util.RandomSource random$) {
+         return (new WaterSprayParticle(level, x, y, z, xd, yd, zd, this.sprites));
       }
    }
 }

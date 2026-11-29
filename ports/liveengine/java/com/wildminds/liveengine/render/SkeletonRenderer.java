@@ -13,7 +13,7 @@ import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.wildminds.liveengine.compat.client.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -98,7 +98,7 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
    }
 
    protected RenderType baseRenderType(T entity) {
-      return RenderType.entityCutout(this.getTextureLocation(entity));
+      return net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(this.getTextureLocation(entity));
    }
 
    public void render(
@@ -160,15 +160,15 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       boolean glowing = Minecraft.getInstance().shouldEntityAppearGlowing(entity);
       boolean hurt = entity instanceof LivingEntity living && (living.hurtTime > 1 || living.isDeadOrDying());
       if (visible && !glowing && hurt) {
-         return base != RenderType.entityTranslucentCull(texture) && base != RenderType.entityTranslucent(texture) ? base : RenderType.entityCutoutNoCull(texture);
+         return base != net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture) && base != net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture) ? base : net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
       } else if (visible && alpha < 1.0F) {
-         return RenderType.entityTranslucent(texture);
+         return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture);
       } else if (translucent) {
-         return RenderType.entityTranslucent(texture);
+         return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture);
       } else if (visible) {
          return base;
       } else {
-         return glowing ? RenderType.outline(texture) : null;
+         return glowing ? net.minecraft.client.renderer.rendertype.RenderTypes.outline(texture) : null;
       }
    }
 
@@ -510,7 +510,7 @@ public abstract class SkeletonRenderer<T extends Entity> extends EntityRenderer<
       float fx = (float)(hold.x - x);
       float fy = (float)(hold.y - y);
       float fz = (float)(hold.z - z);
-      VertexConsumer consumer = buffers.getBuffer(RenderType.leash());
+      VertexConsumer consumer = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.leash());
       Matrix4f matrix = poseStack.last().pose();
       float scale = Mth.invSqrt(fx * fx + fz * fz) * 0.025F / 2.0F;
       float sz = fz * scale;

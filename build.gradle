@@ -80,6 +80,8 @@ sourceSets {
 		if (project.hasProperty('dragons')) {
 			java.srcDir 'ports/liveengine/java'
 			java.exclude 'com/wildminds/liveengine/platform/forge/**'
+			// the engine's own GL skinning (transform feedback, instancing): not ported; render/cpu skins on the CPU
+			java.exclude 'com/wildminds/liveengine/render/gpu/**'
 			if (project.property('dragons') != 'engine') {
 				java.srcDir 'ports/dragons/java'
 				java.exclude 'pifini20bit/dominanceambitionbookofdragons/platform/forge/**'

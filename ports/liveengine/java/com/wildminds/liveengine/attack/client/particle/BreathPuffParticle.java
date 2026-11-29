@@ -6,10 +6,9 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
-import com.wildminds.liveengine.render.gpu.GpuParticles;
-import com.wildminds.liveengine.render.gpu.GpuSheetParticle;
+import com.wildminds.liveengine.render.cpu.CpuSheetParticle;
 
-public class BreathPuffParticle extends GpuSheetParticle {
+public class BreathPuffParticle extends CpuSheetParticle {
    public static final float ALPHA = 0.32F;
    private final SpriteSet sprites;
 
@@ -39,8 +38,8 @@ public class BreathPuffParticle extends GpuSheetParticle {
       this.quadSize += 0.00375F;
    }
 
-   public ParticleRenderType getRenderType() {
-      return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+   protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
+      return net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT;
    }
 
    public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -50,8 +49,8 @@ public class BreathPuffParticle extends GpuSheetParticle {
          this.sprites = sprites;
       }
 
-      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-         return GpuParticles.adopt(new BreathPuffParticle(level, x, y, z, xd, yd, zd, this.sprites));
+      public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, net.minecraft.util.RandomSource random$) {
+         return (new BreathPuffParticle(level, x, y, z, xd, yd, zd, this.sprites));
       }
    }
 }
