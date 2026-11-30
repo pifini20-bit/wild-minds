@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /**
@@ -53,6 +54,30 @@ public enum Quality {
 
    public static Quality of(int i) {
       return values()[Math.max(0, Math.min(values().length - 1, i))];
+   }
+
+   private static final String GRADE_KEY = "wildminds_production_grade";
+
+   public void stamp(ItemStack stack) {
+      var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+      data.putString(GRADE_KEY, name());
+      stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+   }
+
+   public static Quality on(ItemStack stack) {
+      var data = stack.get(DataComponents.CUSTOM_DATA);
+      if (data != null) {
+         String grade = data.copyTag().getStringOr(GRADE_KEY, "");
+         for (Quality q : values()) if (q.name().equals(grade)) return q;
+      }
+      // Older releases recorded the maker's grade in the inscription.
+      for (var line : stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
+         String mark = line.getString();
+         for (Quality q : values()) if (mark.startsWith(q.said + " work by ")) return q;
+         if (mark.startsWith("Master-tempered by ")) return MASTERWORK;
+         if (mark.startsWith("Well-tempered by ")) return SUPERIOR;
+      }
+      return COMMON;
    }
 
    /** "a fine", "a masterwork". */
@@ -92,6 +117,7 @@ public enum Quality {
 
    /** {@code made}, as it comes from {@code v}'s hands at this quality. */
    ItemStack apply(ServerLevel level, Villager v, ItemStack made) {
+      if (this != COMMON) stamp(made);
       boolean exceptional = ordinal() >= LEGENDARY.ordinal();
       if (exceptional) {
          made.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);

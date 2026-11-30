@@ -1,6 +1,7 @@
 package com.wildminds.client;
 
 import com.wildminds.smithing.Rune;
+import com.wildminds.job.Quality;
 import com.wildminds.smithing.RuneEngraving;
 import java.util.List;
 import java.util.Locale;
@@ -58,11 +59,13 @@ public final class EngravingScreen extends Screen {
       }
       back = button("<",x+8,y+145,24,() -> { page--; refresh(); });
       next = button(">",x+119,y+145,24,() -> { page++; refresh(); });
-      button("Cut · 1 amethyst",x+8,y+183,150,() -> {
+      var grade = Quality.on(gear);
+      int chance = RuneEngraving.successPercent(grade, marks.size());
+      button(grade.said + " · " + chance + "% · 1 amethyst",x+8,y+183,204,() -> {
          ClientPlayNetworking.send(new RuneEngraving.Cut(token,first,second));
          onClose();
       });
-      button("Cancel",x+164,y+183,126,this::onClose);
+      button("Cancel",x+216,y+183,74,this::onClose);
       refresh();
    }
    private void selectRole(boolean firstRole) {
@@ -90,7 +93,7 @@ public final class EngravingScreen extends Screen {
       }
       back.active = page > 0;
       next.active = (page+1)*choices.length < matches.size();
-      preview = gear.copy();
+      preview = gear.copyWithCount(1);
       RuneEngraving.preview(preview,first,second);
    }
    @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float tick) {
@@ -98,7 +101,13 @@ public final class EngravingScreen extends Screen {
       g.fill(x,y,x+298,y+206,0xff211f29);
       g.item(preview,x+8,y+5);
       g.text(font,title,x+29,y+9,0xfff1dcaa,false);
-      g.text(font, RuneEngraving.marks(preview).size()+" / "+RuneEngraving.limit(gear)+" runes",x+204,y+9,0xffe7c6ff,false);
+      var chain = RuneEngraving.marks(preview);
+      for (int i=0; i<chain.size(); i++) {
+         int id = chain.get(i);
+         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,RuneInlay.TEXTURE,
+            x+118+16*i,y+5,(id%16)*16f,(id/16)*16f,16,16,256,256);
+      }
+      g.text(font, chain.size()+" / "+RuneEngraving.LIMIT+" runes",x+204,y+9,0xffe7c6ff,false);
       g.text(font,(page+1)+" / "+Math.max(1,(matches.size()+7)/8),x+55,y+150,0xffe7c6ff,false);
       g.text(font,choosingFirst ? "Choose the leading rune" : "Choose the following rune",x+153,y+150,0xffe7c6ff,false);
       g.text(font,Rune.ALL.get(first).effect(true,link),x+8,y+169,0xffc4e4d4,false);

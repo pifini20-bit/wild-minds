@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.15.0
+
+All items can hold five runes. Right-click the engraving anvil with the item in your main hand and amethyst in your off hand. A successful cut on a stack engraves one item and returns the rest. The opening pair succeeds automatically. Runes three, four and five get harder, and a higher production grade improves the odds shown before each cut. Each valid attempt costs one shard in survival. A failed cut preserves the item and its existing runes. Existing six-rune items keep all six and are full. The inscription follows the item model. The anvil’s amethyst pulses on a 2.4-second loop, with orbiting sparks at idle, a ring of light on success and a violet fizzle on failure.
+
 ## 2.14.0
 
 * Added a craftable engraving anvil, 100 enchanting-alphabet runes and 9,900 ordered opening pairs.

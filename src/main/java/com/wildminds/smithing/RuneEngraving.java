@@ -1,6 +1,8 @@
 package com.wildminds.smithing;
 
 import java.util.List;
+import com.wildminds.job.Quality;
+import java.util.function.IntSupplier;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.Registry;
@@ -42,14 +44,12 @@ public final class RuneEngraving {
          DataComponentType.<List<Integer>>builder()
             .persistent(Codec.intRange(0, 99).listOf(2, 6)).build());
 
-   public static boolean weapon(ItemStack stack) {
-      return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.BOW_ENCHANTABLE) || stack.is(ItemTags.CROSSBOW_ENCHANTABLE)
-         || stack.is(ItemTags.MELEE_WEAPON_ENCHANTABLE)
-         || stack.is(Items.TRIDENT) || stack.is(Items.MACE) || stack.is(ItemTags.SPEARS);
-   }
-   public static int limit(ItemStack stack) { return weapon(stack) ? 5 : 6; }
-   public static boolean eligible(ItemStack stack) {
-      return stack.getMaxDamage() > 0 && stack.getMaxStackSize() == 1;
+   public static final int LIMIT = 5;
+
+   /** The opening pair always takes. Each occupied link makes the next cut harder. */
+   public static int successPercent(Quality grade, int occupied) {
+      if (occupied >= LIMIT) return 0;
+      return 100 - Math.max(0, occupied - 1) * (25 - 3 * grade.ordinal());
    }
 
    public static List<Integer> marks(ItemStack stack) {
@@ -106,9 +106,9 @@ public final class RuneEngraving {
          if (hand != InteractionHand.MAIN_HAND || !level.getBlockState(pos).is(EngravingAnvil.BLOCK) || player.isSpectator()) return InteractionResult.PASS;
          if (player instanceof ServerPlayer smith && level.mayInteract(smith, pos)) {
             var item = smith.getMainHandItem();
-            if (!eligible(item) || !smith.getOffhandItem().is(Items.AMETHYST_SHARD)) {
-               smith.sendOverlayMessage(Component.literal("Hold equipment in your main hand and amethyst in your off hand."));
-            } else if (marks(item).size() >= limit(item)) {
+            if (item.isEmpty() || !smith.getOffhandItem().is(Items.AMETHYST_SHARD)) {
+               smith.sendOverlayMessage(Component.literal("Hold an item in your main hand and amethyst in your off hand."));
+            } else if (marks(item).size() >= LIMIT) {
                smith.sendOverlayMessage(Component.literal("All rune slots are filled."));
             } else if (smith.mayBuild() && ServerPlayNetworking.canSend(smith, Open.TYPE)) {
                ServerPlayNetworking.send(smith, new Open(begin(smith, pos)));
@@ -125,6 +125,10 @@ public final class RuneEngraving {
    }
 
    static void finish(ServerPlayer smith, Cut cut) {
+      finish(smith, cut, () -> smith.getRandom().nextInt(100));
+   }
+
+   static void finish(ServerPlayer smith, Cut cut, IntSupplier roll) {
       Session session = SESSIONS.get(smith);
       if (session == null || cut.token != session.token) return;
       SESSIONS.remove(smith);
@@ -132,11 +136,21 @@ public final class RuneEngraving {
       if (smith.level() != session.level || !smith.isAlive() || !smith.mayBuild() || smith.isSpectator()
          || !smith.isWithinBlockInteractionRange(session.pos, 0) || !smith.level().mayInteract(smith, session.pos)
          || !smith.level().getBlockState(session.pos).is(EngravingAnvil.BLOCK)
-         || !eligible(gear) || !smith.getOffhandItem().is(Items.AMETHYST_SHARD) || session.slot != smith.getInventory().getSelectedSlot()
+         || gear.isEmpty() || !smith.getOffhandItem().is(Items.AMETHYST_SHARD) || session.slot != smith.getInventory().getSelectedSlot()
          || !ItemStack.isSameItemSameComponents(gear, session.original)) return;
       var old = marks(gear);
       if (!Rune.valid(cut.first) || !Rune.valid(cut.second) || cut.first == cut.second || old.contains(cut.second)
-         || old.size() >= limit(gear) || (!old.isEmpty() && cut.first != old.getLast())) return;
+         || old.size() >= LIMIT || (!old.isEmpty() && cut.first != old.getLast())) return;
+      if (!smith.isCreative()) smith.getOffhandItem().shrink(1);
+      if (roll.getAsInt() >= successPercent(Quality.on(gear), old.size())) {
+         var pos = session.pos;
+         smith.level().sendParticles(ParticleTypes.WITCH, pos.getX()+.5, pos.getY()+1, pos.getZ()+.5, 7, .12,.06,.12,0);
+         smith.level().playSound(null,pos,SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.7F,.55F);
+         smith.inventoryMenu.broadcastChanges();
+         smith.sendOverlayMessage(Component.literal("The cut failed. Your item and its runes are intact."));
+         return;
+      }
+      ItemStack remainder = gear.getCount() > 1 ? gear.split(gear.getCount() - 1) : ItemStack.EMPTY;
       var first = Rune.ALL.get(cut.first);
       var second = Rune.ALL.get(cut.second);
       int link = Math.max(0, old.size() - 1);
@@ -155,10 +169,16 @@ public final class RuneEngraving {
       var lines = new ArrayList<>(gear.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
       lines.add(Component.empty().append(first.glyph()).append(" ").append(second.glyph()).append("  " + first.name() + " + " + second.name()));
       gear.set(DataComponents.LORE, new ItemLore(lines));
-      if (!smith.isCreative()) smith.getOffhandItem().shrink(1);
+      if (!remainder.isEmpty()) smith.getInventory().placeItemBackInInventory(remainder);
       smith.inventoryMenu.broadcastChanges();
       var pos = session.pos;
       smith.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.1F);
+      for (int i = 0; i < 12; i++) {
+         double angle = i * Math.PI / 6;
+         double dx = Math.cos(angle), dz = Math.sin(angle);
+         smith.level().sendParticles(ParticleTypes.END_ROD, pos.getX()+.5+.25*dx, pos.getY()+1.04,
+            pos.getZ()+.5+.25*dz, 0, dx*.035, .05, dz*.035, 1);
+      }
       smith.level().sendParticles(ParticleTypes.ENCHANT, pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,12,.2,.15,.2,.2);
       smith.sendOverlayMessage(Component.literal(first.name() + " + " + second.name() + " engraved"));
    }

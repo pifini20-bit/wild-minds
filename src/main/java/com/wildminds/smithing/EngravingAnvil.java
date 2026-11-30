@@ -31,6 +31,14 @@ public final class EngravingAnvil extends HorizontalDirectionalBlock {
          .setId(ResourceKey.create(Registries.ITEM, ID)).useBlockDescriptionPrefix()));
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(out -> out.insertAfter(Items.ANVIL, item));
    }
+   @Override public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+      double phase = (level.getGameTime() + pos.asLong() % 100) * Math.PI / 40;
+      double x = pos.getX() + .5 + .30 * Math.cos(phase);
+      double z = pos.getZ() + .5 + .30 * Math.sin(phase);
+      level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, x, pos.getY()+1.04, z,
+         -.012*Math.sin(phase), .012, .012*Math.cos(phase));
+   }
+
    @Override protected MapCodec<EngravingAnvil> codec() { return CODEC; }
    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(FACING); }
    @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) { return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()); }

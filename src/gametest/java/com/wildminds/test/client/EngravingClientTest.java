@@ -35,8 +35,9 @@ public final class EngravingClientTest implements FabricClientGameTest {
          double before = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getAttributeValue(Attributes.ATTACK_DAMAGE));
          server.runOnServer(s -> {
             var p = s.getPlayerList().getPlayers().getFirst();
-            var pos = p.blockPosition().east();
+            var pos = p.blockPosition().north(2);
             p.level().setBlockAndUpdate(pos,EngravingAnvil.BLOCK.defaultBlockState());
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(pos).add(0,.3,0));
             var hit = new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false);
             UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,hit);
          });
@@ -63,6 +64,26 @@ public final class EngravingClientTest implements FabricClientGameTest {
                throw new AssertionError("The selected blade mark, cost and damage must agree");
             }
          });
+         context.waitTicks(12);
+         context.takeScreenshot("wildminds-anvil-and-inlay");
+         context.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.Screen(
+               net.minecraft.network.chat.Component.literal("Rune inlays")) {
+            @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mx, int my, float tick) {
+               var samples = java.util.List.of(Items.IRON_SWORD,Items.BREAD,Items.STONE);
+               g.fill(0,0,width,height,0xff231e29);
+               for (int i=0; i<samples.size(); i++) {
+                  var item = new ItemStack(samples.get(i));
+                  item.set(RuneEngraving.MARKS,java.util.List.of(10,99,20,33,66));
+                  g.pose().pushMatrix();
+                  g.pose().translate(width/2f-130+92*i,height/2f-40);
+                  g.pose().scale(5f,5f);
+                  g.item(item,0,0);
+                  g.pose().popMatrix();
+               }
+            }
+         }));
+         context.waitTicks(3);
+         context.takeScreenshot("wildminds-five-rune-items");
       }
    }
    private static void press(EngravingScreen screen, String suffix) {

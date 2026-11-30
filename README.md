@@ -10,6 +10,10 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.15.0 · Engraving odds
+
+[Download Wild Minds 2.15.0](release/wildminds-2.15.0.jar). All items can hold five runes. Right-click the engraving anvil with the item in your main hand and amethyst in your off hand. A successful cut on a stack engraves one item and returns the rest. The opening pair succeeds automatically. Runes three, four and five get harder, and a higher production grade improves the odds shown before each cut. Each valid attempt costs one shard in survival. A failed cut preserves the item and its existing runes. Existing six-rune items keep all six and are full. The inscription follows the item model. The anvil’s amethyst pulses on a 2.4-second loop, with orbiting sparks at idle, a ring of light on success and a violet fizzle on failure.
+
 ## 2.14.0 · The engraving anvil
 
 [Download Wild Minds 2.14.0](release/wildminds-2.14.0.jar). Craft the engraving anvil with a regular anvil between two copper ingots and an amethyst shard directly above it. Place the station, hold a single piece of durable equipment in your main hand and amethyst shards in your off hand, then use the station.
