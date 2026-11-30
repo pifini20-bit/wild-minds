@@ -77,10 +77,28 @@ public final class RuneEngraving {
 
    private static Identifier id(String path) { return Identifier.fromNamespaceAndPath("wildminds", path); }
 
-   public record Open(long token) implements CustomPacketPayload {
+   public record Open(long token, BlockPos pos) implements CustomPacketPayload {
       public static final Type<Open> TYPE = new Type<>(id("engrave_open"));
-      static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.of((b,p) -> b.writeLong(p.token), b -> new Open(b.readLong()));
+      static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.of((b,p) -> { b.writeLong(p.token); b.writeBlockPos(p.pos); }, b -> new Open(b.readLong(),b.readBlockPos()));
       @Override public Type<Open> type() { return TYPE; }
+   }
+
+   public record Workpiece(BlockPos pos, int smith, int slot, ItemStack sword, int ticks) implements CustomPacketPayload {
+      public static final Type<Workpiece> TYPE = new Type<>(id("anvil_workpiece"));
+      static final StreamCodec<RegistryFriendlyByteBuf, Workpiece> CODEC = StreamCodec.of((b,p) -> {
+         b.writeBlockPos(p.pos); b.writeVarInt(p.smith); b.writeVarInt(p.slot);
+         ItemStack.STREAM_CODEC.encode(b,p.sword); b.writeVarInt(p.ticks);
+      }, b -> new Workpiece(b.readBlockPos(),b.readVarInt(),b.readVarInt(),ItemStack.STREAM_CODEC.decode(b),b.readVarInt()));
+      @Override public Type<Workpiece> type() { return TYPE; }
+   }
+
+   private static void showSword(ServerPlayer smith, BlockPos pos, ItemStack item, int ticks) {
+      if (!item.is(ItemTags.SWORDS)) return;
+      var packet = new Workpiece(pos,smith.getId(),smith.getInventory().getSelectedSlot(),item.copyWithCount(1),ticks);
+      for (var viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(smith.level(),pos)) {
+         if (viewer.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= 64*64 && ServerPlayNetworking.canSend(viewer,Workpiece.TYPE))
+            ServerPlayNetworking.send(viewer,packet);
+      }
    }
 
    public record Cut(long token, int first, int second) implements CustomPacketPayload {
@@ -97,6 +115,7 @@ public final class RuneEngraving {
 
    public static void init() {
       EngravingAnvil.init();
+      PayloadTypeRegistry.clientboundPlay().register(Workpiece.TYPE, Workpiece.CODEC);
       PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
       PayloadTypeRegistry.serverboundPlay().register(Cut.TYPE, Cut.CODEC);
       ServerPlayNetworking.registerGlobalReceiver(Cut.TYPE, (packet, ctx) -> finish(ctx.player(), packet));
@@ -110,7 +129,7 @@ public final class RuneEngraving {
             } else if (marks(item).size() >= LIMIT) {
                smith.sendOverlayMessage(Component.literal("All rune slots are filled."));
             } else if (smith.mayBuild() && ServerPlayNetworking.canSend(smith, Open.TYPE)) {
-               ServerPlayNetworking.send(smith, new Open(begin(smith, pos)));
+               ServerPlayNetworking.send(smith, new Open(begin(smith, pos), pos));
             }
          }
          return InteractionResult.SUCCESS;
@@ -143,6 +162,7 @@ public final class RuneEngraving {
       if (!smith.isCreative()) smith.getOffhandItem().shrink(1);
       if (roll.getAsInt() >= successPercent(Quality.on(gear), old.size())) {
          var pos = session.pos;
+         showSword(smith,pos,gear,26);
          smith.level().sendParticles(EngravingAnvil.FRACTURE, pos.getX()+.5, pos.getY()+.94, pos.getZ()+.5, 1, 0,0,0,0);
          smith.level().playSound(null,pos,SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.7F,.55F);
          smith.inventoryMenu.broadcastChanges();
@@ -172,6 +192,7 @@ public final class RuneEngraving {
       smith.inventoryMenu.broadcastChanges();
       var pos = session.pos;
       smith.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.1F);
+      showSword(smith,pos,gear,40);
       smith.level().sendParticles(EngravingAnvil.SEAL, pos.getX()+.5,pos.getY()+.94,pos.getZ()+.5,1,0,0,0,0);
       smith.sendOverlayMessage(Component.literal(first.name() + " + " + second.name() + " engraved"));
    }

@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.16.1 · Sword on the anvil
+
+While choosing runes, the sword lies flat between the copper jaws. Nearby players see the sword beneath the crystal graver during the cut. It reappears in hand when the animation finishes.
+
 ## 2.16.0 · The engraving projection
 
 A crystal graver spirals down through two counter-rotating seals above the anvil. A successful cut releases six rising facets. A failed cut collapses the seal and scatters broken crystal. Small motes drift above the plate between cuts.

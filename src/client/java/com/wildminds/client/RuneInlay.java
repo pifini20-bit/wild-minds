@@ -52,6 +52,7 @@ final class RuneInlay implements SpecialModelRenderer<List<Integer>> {
          var overlay = new SpecialModelWrapper<>(new RuneInlay(handheld,path.endsWith("_sword"),min,max),
             ModelRenderProperties.fromResolvedModel(baker,template,textures),transform);
          return (state, gear, resolver, display, level, owner, seed) -> {
+            if (AnvilSword.hideInHand(gear,display,owner)) return;
             base.update(state,gear,resolver,display,level,owner,seed);
             if (gear.has(RuneEngraving.MARKS)) overlay.update(state,gear,resolver,display,level,owner,seed);
          };

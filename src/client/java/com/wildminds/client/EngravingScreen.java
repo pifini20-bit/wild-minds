@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 public final class EngravingScreen extends Screen {
    private final ItemStack gear;
    private final long token;
+   final net.minecraft.core.BlockPos station;
    private final List<Integer> marks;
    private final Button[] choices = new Button[8];
    private List<Rune> matches = Rune.ALL;
@@ -25,10 +26,11 @@ public final class EngravingScreen extends Screen {
    private EditBox search;
    private ItemStack preview;
 
-   EngravingScreen(ItemStack gear, long token) {
+   EngravingScreen(ItemStack gear, long token, net.minecraft.core.BlockPos station) {
       super(Component.literal("Engraving Anvil"));
       this.gear = gear.copy();
       this.token = token;
+      this.station = station;
       marks = RuneEngraving.marks(gear);
       first = marks.isEmpty() ? 0 : marks.getLast();
       second = Rune.ALL.stream().mapToInt(Rune::id).filter(id -> id != first && !marks.contains(id)).findFirst().orElseThrow();
@@ -117,5 +119,7 @@ public final class EngravingScreen extends Screen {
       g.text(font,Rune.ALL.get(second).effect(false,link),x+152,y+169,0xffc4e4d4,false);
       super.extractRenderState(g,mx,my,tick);
    }
+   ItemStack selectedSword() { return preview == null ? gear : preview; }
+
    @Override public boolean isPauseScreen() { return false; }
 }

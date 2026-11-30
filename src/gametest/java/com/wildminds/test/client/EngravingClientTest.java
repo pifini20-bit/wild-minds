@@ -36,8 +36,11 @@ public final class EngravingClientTest implements FabricClientGameTest {
          server.runOnServer(s -> {
             var p = s.getPlayerList().getPlayers().getFirst();
             var pos = p.blockPosition().north(2);
-            p.level().setBlockAndUpdate(pos,EngravingAnvil.BLOCK.defaultBlockState());
-            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(pos).add(0,.3,0));
+            p.level().setBlockAndUpdate(pos,EngravingAnvil.BLOCK.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.EAST));
+            var footing = p.blockPosition();
+            p.teleportTo(p.getX()+.35,footing.getY()+1,p.getZ());
+            p.level().setBlockAndUpdate(footing,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(pos).add(0,.75,0));
             var hit = new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false);
             UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,hit);
          });
@@ -60,6 +63,7 @@ public final class EngravingClientTest implements FabricClientGameTest {
          context.takeScreenshot("engraving-seal-opening");
          context.waitTicks(6);
          context.takeScreenshot("engraving-graver-tracing");
+         context.runOnClient(mc -> checkHand(mc,true));
          server.runOnServer(s -> {
             var p = s.getPlayerList().getPlayers().getFirst();
             if (p.getOffhandItem().getCount() != 1 || !RuneEngraving.marks(p.getMainHandItem()).equals(java.util.List.of(10,99))
@@ -73,11 +77,12 @@ public final class EngravingClientTest implements FabricClientGameTest {
          context.takeScreenshot("engraving-seal-release");
          server.runOnServer(s -> {
             var p = s.getPlayerList().getPlayers().getFirst();
-            var pos = p.blockPosition().north(2);
+            var pos = p.blockPosition().below().north(2);
             p.level().sendParticles(EngravingAnvil.FRACTURE,pos.getX()+.5,pos.getY()+.94,pos.getZ()+.5,1,0,0,0,0);
          });
          context.waitTicks(18);
          context.takeScreenshot("engraving-fractured-seal");
+         context.runOnClient(mc -> checkHand(mc,false));
          context.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.Screen(
                net.minecraft.network.chat.Component.literal("Rune inlays")) {
             @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mx, int my, float tick) {
@@ -98,6 +103,13 @@ public final class EngravingClientTest implements FabricClientGameTest {
          context.takeScreenshot("wildminds-five-rune-items");
       }
    }
+   private static void checkHand(net.minecraft.client.Minecraft mc, boolean onAnvil) {
+      var model = new net.minecraft.client.renderer.item.ItemStackRenderState();
+      mc.getItemModelResolver().updateForLiving(model,mc.player.getMainHandItem(),
+         net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,mc.player);
+      if (model.isEmpty() != onAnvil) throw new AssertionError("Sword must appear in only one place during a cut");
+   }
+
    private static void press(EngravingScreen screen, String suffix) {
       ((Button)screen.children().stream().filter(w -> w instanceof Button b && b.visible && b.active &&
          b.getMessage().getString().endsWith(suffix)).findFirst().orElseThrow()).onPress(null);

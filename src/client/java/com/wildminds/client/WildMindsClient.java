@@ -22,10 +22,11 @@ public final class WildMindsClient implements ClientModInitializer {
    @Override
    public void onInitializeClient() {
       ClientConfig.load();
+      AnvilSword.init();
       RuneInlay.init();
       EngravingProjection.init();
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.smithing.RuneEngraving.Open.TYPE, (p, ctx) -> ctx.client().execute(() -> {
-         if (ctx.client().player != null) ctx.client().gui.setScreen(new EngravingScreen(ctx.client().player.getMainHandItem(), p.token()));
+         if (ctx.client().player != null) ctx.client().gui.setScreen(new EngravingScreen(ctx.client().player.getMainHandItem(), p.token(), p.pos()));
       }));
       ClientPlayNetworking.registerGlobalReceiver(Net.Say.TYPE, (payload, context) -> context.client().execute(() -> Bubbles.said(payload)));
       ClientPlayNetworking.registerGlobalReceiver(Net.Status.TYPE, (payload, context) -> context.client().execute(() -> Bubbles.status(payload)));
