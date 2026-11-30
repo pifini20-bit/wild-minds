@@ -32,6 +32,7 @@
       "com.wildminds.test.client.JobsClientTest",
       "com.wildminds.test.client.VillageClientTest",
       "com.wildminds.test.client.CounterClientTest",
+      "com.wildminds.test.client.EngravingClientTest",
       "com.wildminds.test.client.VillageLifeClientTest",
       "com.wildminds.test.client.FamilyClientTest",
       "com.wildminds.test.client.RealmClientTest",

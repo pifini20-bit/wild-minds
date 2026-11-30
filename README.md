@@ -10,6 +10,25 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.13.0 · Engraving a blade
+
+[Download Wild Minds 2.13.0](release/wildminds-2.13.0.jar). Hold a sword in your main hand and an amethyst shard in your off hand. Crouch and use the sword while looking into the air. Choose the first and second glyph on the engraving screen to preview their marks on the blade. **Cut into blade** spends one shard in survival and sets the pair permanently. Cancel to keep the shard.
+
+| Glyph pair | Inscription | Effect while wielding the sword |
+| --- | --- | --- |
+| Wind + Edge | Gale | 12% faster attack speed |
+| Wind + Guard | Slipstream | 5% faster movement |
+| Stone + Edge | Cleave | +1.5 attack damage |
+| Stone + Guard | Bulwark | +2 armour |
+
+The marks use the enchanting-table alphabet and are visible in hand and in inventory. All seven vanilla sword materials support engraving, including player-forged and commissioned swords with their standard models. Each blade takes one pair. Existing enchantments, engravings in the lore, maker's marks and temper survive the cut.
+
+### Lucky commissions
+
+With workshop quality enabled, the villager remembers the customer's Luck level when a chat or counter order is paid for. Lucky orders are made fresh, even if the shelf has stock. Each higher level improves the quality roll. Maximum Luck guarantees **Existence-class for every batch**, even if the effect ends before delivery.
+
+To try maximum Luck in Java Edition, use `/effect give @s minecraft:luck 600 255 true` before placing an order.
+
 ## 2.12.0 · Player smithing
 
 [Download Wild Minds 2.12.0](release/wildminds-2.12.0.jar).

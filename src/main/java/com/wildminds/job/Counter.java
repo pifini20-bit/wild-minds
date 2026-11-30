@@ -179,7 +179,7 @@ public final class Counter {
       String doing = com.wildminds.villager.Status.doing((ServerLevel)v.level(), v);
       String waiting = Workshop.waiting(v);
       return new CounterNet.Live(v.getId(), v.getVillagerData().level(), making, percent, stage, within, doing == null ? "" : doing, waiting == null ? "" : waiting,
-         new HashMap<>(w.stock), jobs, s.said);
+         Orders.commissionLuck(p) > 0 ? Map.of() : new HashMap<>(w.stock), jobs, s.said);
    }
 
    /** The name of {@code x}'s enchantment ("Efficiency"), or "". */

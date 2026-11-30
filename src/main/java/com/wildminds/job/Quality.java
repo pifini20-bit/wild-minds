@@ -65,6 +65,7 @@ public enum Quality {
     * done at the right station, the hands lent, its mood, and the mishaps.
     */
    static Quality roll(Villager v, double stations, int helped, int mishaps, Work.Order order, RandomSource r) {
+      if (order != null && order.luckLevel() == 256) return EXISTENCE;
       double care = order == null ? 0 : order.extras().quality();
       int skill = Math.max(1, v.getVillagerData().level());
       double score = care + 0.55 + (skill - 1) * 0.55 + (stations - 0.5) * 1.4 + Math.min(3, helped) * 0.25 - mishaps * 0.4 + r.nextGaussian() * 0.75;
@@ -76,6 +77,7 @@ public enum Quality {
          }
       }
 
+      if (order != null) score += 0.5 * Math.log1p(order.luckLevel()) / Math.log(2);
       return grade(score, order != null);
    }
 

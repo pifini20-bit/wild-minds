@@ -338,3 +338,9 @@ Custom orders can yield Legendary, Mythic and Existence-class work. Weapons and 
 ## 2.12.0
 
 Players can forge copper, iron and gold equipment at a smithing table, lit furnace, anvil and water cauldron. A craftable smith's hammer selects patterns and strikes the metal. Billets keep their hammer marks as they cool. The rhythm of the smith's blows determines the finished piece's durability.
+
+## 2.13.0
+
+Use an amethyst shard to engrave two glyphs into a sword. The blade preview and finished item show the chosen glyphs. Four pairings affect attack speed, movement, damage or armour while the sword is wielded.
+
+A customer's Luck now improves every batch of a new workshop commission. Maximum Luck guarantees Existence-class.

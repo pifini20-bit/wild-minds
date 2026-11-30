@@ -146,7 +146,7 @@ public final class Orders {
       }
 
       int stocked = w.stock.getOrDefault(product.key(), 0);
-      boolean ready = stocked >= times;
+      boolean ready = commissionLuck(p) == 0 && stocked >= times;
       if (!ready && w.orders.size() >= MAX_ORDERS) {
          return pick(r, "I've got my hands full with orders. Come back a bit later?", "Sorry, I'm swamped. Ask me again once I've caught up.");
       }
@@ -194,6 +194,11 @@ public final class Orders {
       return r.line();
    }
 
+   static int commissionLuck(ServerPlayer buyer) {
+      var luck = buyer.getEffect(MobEffects.LUCK);
+      return Config.get.jobs.quality && luck != null ? Math.clamp((long)luck.getAmplifier() + 1, 0, 256) : 0;
+   }
+
    /** How placing an order went: to be made, handed over from the shelf, or why not. */
    public enum Placed {
       MADE,
@@ -237,7 +242,8 @@ public final class Orders {
          return new Result(Placed.UNSKILLED, pick(r, "I'm not skilled enough for that yet.", cap(product.plural()) + " take a more practised hand than mine, for now."));
       }
 
-      boolean shelf = !extras.own() && w.stock.getOrDefault(product.key(), 0) >= times;
+      int luck = commissionLuck(p);
+      boolean shelf = luck == 0 && !extras.own() && w.stock.getOrDefault(product.key(), 0) >= times;
       if (!shelf && w.orders.size() >= MAX_ORDERS) {
          return new Result(Placed.FULL, pick(r, "I've got my hands full with orders. Come back a bit later?", "Sorry, I'm swamped. Ask me again once I've caught up."));
       }
@@ -308,7 +314,7 @@ public final class Orders {
          w.fresh();
       }
 
-      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring, extras, List.copyOf(given), List.of()));
+      w.orders.add(new Work.Order(p.getUUID(), name, product.key(), times, 0, price, bring, extras, List.copyOf(given), List.of(), luck));
       w.save();
       boolean night = v.getBrain().isActive(Activity.REST);
       return new Result(Placed.MADE, night ? pick(r, "Deal! First thing in the morning, I'll start on it.", "Deal. I'll get to it tomorrow, it's late.")
@@ -534,7 +540,7 @@ public final class Orders {
       // a knight of its kingdom: a tenth off
       each *= com.wildminds.village.Crown.discount(v, buyer);
       // market day: what is ready on its shelf, a quarter off
-      if (com.wildminds.village.Market.selling(v) && Work.of(v).stock.getOrDefault(p.key(), 0) >= times) {
+      if (com.wildminds.village.Market.selling(v) && commissionLuck(buyer) == 0 && Work.of(v).stock.getOrDefault(p.key(), 0) >= times) {
          each *= 0.75;
       }
 

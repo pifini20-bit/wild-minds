@@ -27,9 +27,9 @@ public final class Work {
     * of their own they handed over (given back if it is called off).
     */
    public record Order(UUID player, String name, String product, int times, int done, int paid, int brought, Extras extras,
-      List<net.minecraft.world.item.ItemStack> given, List<Integer> grades) {
+      List<net.minecraft.world.item.ItemStack> given, List<Integer> grades, int luckLevel) {
       public Order(UUID player, String name, String product, int times, int done, int paid, int brought) {
-         this(player, name, product, times, done, paid, brought, Extras.NONE, List.of(), List.of());
+         this(player, name, product, times, done, paid, brought, Extras.NONE, List.of(), List.of(), 0);
       }
 
       static final Codec<Order> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -42,7 +42,8 @@ public final class Work {
          Codec.INT.optionalFieldOf("brought", 0).forGetter(Order::brought),
          Extras.CODEC.optionalFieldOf("extras", Extras.NONE).forGetter(Order::extras),
          net.minecraft.world.item.ItemStack.CODEC.listOf().optionalFieldOf("given", List.of()).forGetter(Order::given),
-         Codec.INT.listOf().optionalFieldOf("grades", List.of()).forGetter(Order::grades)
+         Codec.INT.listOf().optionalFieldOf("grades", List.of()).forGetter(Order::grades),
+         Codec.intRange(0, 256).optionalFieldOf("luck_level", 0).forGetter(Order::luckLevel)
       ).apply(i, Order::new));
 
       public boolean ready() {
@@ -52,7 +53,7 @@ public final class Work {
       Order made(Quality grade) {
          var updated = new ArrayList<>(grades);
          updated.add(grade.ordinal());
-         return new Order(this.player, this.name, this.product, this.times, this.done + 1, this.paid, this.brought, this.extras, this.given, List.copyOf(updated));
+         return new Order(this.player, this.name, this.product, this.times, this.done + 1, this.paid, this.brought, this.extras, this.given, List.copyOf(updated), luckLevel);
       }
    }
 

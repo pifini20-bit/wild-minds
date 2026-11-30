@@ -13,6 +13,42 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 public class CommissionQualityTests {
+   @GameTest(environment = "minecraft:default")
+   public void maximumLuckStaysWithEveryCommissionedBatch(GameTestHelper test) {
+      var level = test.getLevel();
+      var baker = test.spawn(EntityTypes.VILLAGER, 1, 2, 1);
+      baker.setVillagerData(baker.getVillagerData().withProfession(level.registryAccess(), Workstations.BAKER));
+      var buyer = com.wildminds.test.TestPlayers.inLevel(test, net.minecraft.world.level.GameType.SURVIVAL, 1, 2, 2, "LuckyPatron");
+      buyer.getInventory().add(new ItemStack(Items.EMERALD, 8));
+      buyer.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.LUCK, 20, 255));
+      var trade = Products.of(baker);
+      var bread = Products.product(trade, "bread");
+      var work = Work.of(baker);
+      work.stock.put("bread", 2);
+      var placed = Orders.place(level, baker, buyer, bread, 2, 2, true);
+      test.assertTrue(placed.placed() == Orders.Placed.MADE && work.stock.get("bread") == 2, "Fresh batches even with shelf stock");
+      var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+      var encoded = Work.Order.CODEC.encodeStart(ops, work.orders.getFirst()).getOrThrow();
+      work.orders.set(0, Work.Order.CODEC.parse(ops, encoded).getOrThrow());
+      buyer.removeEffect(MobEffects.LUCK);
+      for (int i = 0; i < 2; i++) {
+         work.source = Work.Source.ORDER;
+         work.making = "bread";
+         work.mishaps = 10;
+         Workshop.finish(level, baker, baker.blockPosition(), trade, bread, work);
+      }
+      var order = work.orders.getFirst();
+      test.assertTrue(order.grades().equals(java.util.List.of(Quality.EXISTENCE.ordinal(), Quality.EXISTENCE.ordinal())), "Every batch reaches Existence");
+      Orders.hand(baker, buyer, bread, 2, order.extras(), order.grades());
+      int delivered = buyer.getInventory().clearOrCountMatchingItems(s -> s.is(Items.BREAD) && s.has(DataComponents.DEATH_PROTECTION), 0, buyer.inventoryMenu.getCraftSlots());
+      test.assertTrue(delivered == 2 * (bread.each() + 5), "Both Existence batches delivered after Luck expires");
+      var oldSave = encoded.getAsJsonObject();
+      oldSave.remove("luck_level");
+      test.assertTrue(Work.Order.CODEC.parse(ops, oldSave).getOrThrow().luckLevel() == 0, "Older orders keep their original odds");
+      baker.discard();
+      test.succeed();
+   }
+
    @GameTest(environment = "wildminds-test:day")
    public void exceptionalCommissionRewards(GameTestHelper test) {
       var level = test.getLevel();
