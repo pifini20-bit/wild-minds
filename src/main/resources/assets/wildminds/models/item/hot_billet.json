@@ -1,0 +1,7 @@
+{
+  "parent": "wildminds:item/billet",
+  "textures": {
+    "metal": "minecraft:block/shroomlight",
+    "particle": "#metal"
+  }
+}

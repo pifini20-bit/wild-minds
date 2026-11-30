@@ -1,4 +1,6 @@
 {
+  "item.wildminds.smiths_hammer": "Smith's Hammer",
+  "item.wildminds.billet": "Smithing billet",
   "commands.wildminds.reloaded": "Wild Minds: settings read again; villagers about have their ways set anew",
   "commands.wildminds.unknown": "Wild Minds has no setting %s (or that value does not suit it)",
   "commands.wildminds.value": "%s = %s",

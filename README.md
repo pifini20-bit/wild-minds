@@ -10,6 +10,18 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.12.0 · Player smithing
+
+[Download Wild Minds 2.12.0](release/wildminds-2.12.0.jar).
+
+Craft a smith's hammer with two iron ingots side by side and a stick directly below either ingot.
+
+1. Crouch-use a **smithing table with the hammer** to see the first pattern. Use it again to cycle through pickaxe, axe, shovel, hoe, sword, helmet, chestplate, leggings and boots. The table shows the cost.
+2. Crouch-use the table with **copper, iron or gold ingots in your main hand**. Carry the sticks shown for the handle. You receive one billet and pay the normal material cost.
+3. Crouch-use a **lit furnace or blast furnace** with the billet. The metal glows orange for 12 seconds. Carry it to any anvil.
+4. Put the hammer in your **off hand** and hold the billet in your main hand. Crouch-use the **anvil** to strike. Listen to the ring and aim for one blow per second. A brighter ring and more sparks signal a clean hit. If the billet cools, heat it again. It keeps every completed blow, including between play sessions.
+5. Once the shape is set, crouch-use a **water cauldron** while the billet is hot. Quenching uses one level of water and finishes the piece with your maker's mark. At least half clean blows grant 20% extra durability. A perfect run grants 35%.
+
 ## 2.11.0 · Exceptional commissions
 
 [Download Wild Minds 2.11.0](release/wildminds-2.11.0.jar). A custom order can exceed Masterwork. An experienced villager, the right stations, help and master's care improve the odds. Each batch earns its grade when the villager finishes it.

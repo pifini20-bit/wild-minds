@@ -38,6 +38,7 @@ public final class WildMinds implements ModInitializer {
       Config.load();
       Memories.init();
       com.wildminds.job.Jobs.init();
+      com.wildminds.smithing.PlayerSmithing.init();
       com.wildminds.village.Growth.init();
       com.wildminds.village.Land.init();
       com.wildminds.village.Routes.init();

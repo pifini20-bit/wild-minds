@@ -334,3 +334,7 @@ Based on 2.8.0. Removed Tinkers' Construct, Overgeared and Immersive Smithing, a
 ## 2.11.0
 
 Custom orders can yield Legendary, Mythic and Existence-class work. Weapons and armour gain enchantments above their normal caps, and exceptional baked food grants regeneration and, on the two highest grades, absorption. Mythic and Existence-class drops survive fire and lava. Existence-class gear never wears out.
+
+## 2.12.0
+
+Players can forge copper, iron and gold equipment at a smithing table, lit furnace, anvil and water cauldron. A craftable smith's hammer selects patterns and strikes the metal. Billets keep their hammer marks as they cool. The rhythm of the smith's blows determines the finished piece's durability.
