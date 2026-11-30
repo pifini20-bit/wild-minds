@@ -23,10 +23,10 @@ import org.joml.Vector3fc;
 
 /** Bake the item's own model, then draw its saved inscription on the two faces. */
 final class RuneInlay implements SpecialModelRenderer<List<Integer>> {
-   private final boolean diagonal;
+   private final boolean diagonal, blade;
    private final Vector3f min, max;
-   private RuneInlay(boolean diagonal, Vector3f min, Vector3f max) {
-      this.diagonal = diagonal; this.min = min; this.max = max;
+   private RuneInlay(boolean diagonal, boolean blade, Vector3f min, Vector3f max) {
+      this.diagonal = diagonal; this.blade = blade; this.min = min; this.max = max;
    }
 
    static void init() {
@@ -49,7 +49,7 @@ final class RuneInlay implements SpecialModelRenderer<List<Integer>> {
          }
          if (!min.isFinite()) { min.set(0,0,.46875f); max.set(1,1,.53125f); }
          var transform = source == null ? context.transformation() : Transformation.compose(context.transformation(),source.transformation());
-         var overlay = new SpecialModelWrapper<>(new RuneInlay(handheld,min,max),
+         var overlay = new SpecialModelWrapper<>(new RuneInlay(handheld,path.endsWith("_sword"),min,max),
             ModelRenderProperties.fromResolvedModel(baker,template,textures),transform);
          return (state, gear, resolver, display, level, owner, seed) -> {
             base.update(state,gear,resolver,display,level,owner,seed);
@@ -75,7 +75,16 @@ final class RuneInlay implements SpecialModelRenderer<List<Integer>> {
          pose.translate(cx,cy,side > 0 ? max.z+.002f : min.z-.002f);
          if (diagonal) pose.mulPose(Axis.ZP.rotationDegrees(45));
          if (side < 0) pose.mulPose(Axis.YP.rotationDegrees(180));
-         nodes.submitCustomGeometry(pose,RenderTypes.entityCutout(TEXTURE),(matrix,vertices) -> {
+         if (blade) {
+            float unit = Math.min(width,height);
+            nodes.submitCustomGeometry(pose,RenderTypes.entityCutout(BLADE_TEXTURE),(matrix,vertices) -> {
+               // Cell 100 is the paired vine and crescent at the shoulder of the blade.
+               etching(vertices,matrix,100,side*(-.075f)*unit,side*.19f*unit,light,overlay);
+               for (int i=0; i<marks.size(); i++) {
+                  etching(vertices,matrix,marks.get(i),side*(.072f+.095f*i)*unit,.098f*unit,light,overlay);
+               }
+            });
+         } else nodes.submitCustomGeometry(pose,RenderTypes.entityCutout(TEXTURE),(matrix,vertices) -> {
             for (int i=0; i<marks.size(); i++) {
                int row = i/columns, count = Math.min(columns,marks.size()-row*columns);
                float x = diagonal ? side*(i+.5f)*step : (i%columns-(count-1)*.5f)*step;
@@ -85,6 +94,17 @@ final class RuneInlay implements SpecialModelRenderer<List<Integer>> {
          });
          pose.popPose();
       }
+   }
+
+   static final Identifier BLADE_TEXTURE = Identifier.fromNamespaceAndPath("wildminds","textures/item/blade_etchings.png");
+   private static void etching(VertexConsumer vertices, PoseStack.Pose pose, int id, float x, float size, int light, int overlay) {
+      float u = (id%16)/16f, v = (id/16)/8f, r = Math.abs(size)/2;
+      float u2 = u+1/16f;
+      if (size < 0) { float swap = u; u = u2; u2 = swap; }
+      corner(vertices,pose,x-r,r,u,v,light,overlay);
+      corner(vertices,pose,x-r,-r,u,v+1/8f,light,overlay);
+      corner(vertices,pose,x+r,-r,u2,v+1/8f,light,overlay);
+      corner(vertices,pose,x+r,r,u2,v,light,overlay);
    }
 
    static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("wildminds","textures/item/rune_inlays.png");

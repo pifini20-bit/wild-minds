@@ -104,7 +104,10 @@ public final class EngravingScreen extends Screen {
       var chain = RuneEngraving.marks(preview);
       for (int i=0; i<chain.size(); i++) {
          int id = chain.get(i);
-         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,RuneInlay.TEXTURE,
+         if (gear.is(net.minecraft.tags.ItemTags.SWORDS)) {
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,RuneInlay.BLADE_TEXTURE,
+               x+118+16*i,y+5,(id%16)*64f,(id/16)*64f,16,16,64,64,1024,512);
+         } else g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,RuneInlay.TEXTURE,
             x+118+16*i,y+5,(id%16)*16f,(id/16)*16f,16,16,256,256);
       }
       g.text(font, chain.size()+" / "+RuneEngraving.LIMIT+" runes",x+204,y+9,0xffe7c6ff,false);

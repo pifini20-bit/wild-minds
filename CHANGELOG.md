@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.15.1 · Blade etchings
+
+Engraved swords now carry twin curling vines and a crescent near the guard. Each chosen rune adds a dark, fine-lined character along the blade, in the order it was cut.
+
 ## 2.15.0
 
 All items can hold five runes. Right-click the engraving anvil with the item in your main hand and amethyst in your off hand. A successful cut on a stack engraves one item and returns the rest. The opening pair succeeds automatically. Runes three, four and five get harder, and a higher production grade improves the odds shown before each cut. Each valid attempt costs one shard in survival. A failed cut preserves the item and its existing runes. Existing six-rune items keep all six and are full. The inscription follows the item model. The anvil’s amethyst pulses on a 2.4-second loop, with orbiting sparks at idle, a ring of light on success and a violet fizzle on failure.
