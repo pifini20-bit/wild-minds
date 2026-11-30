@@ -15,7 +15,6 @@ import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -144,7 +143,7 @@ public final class RuneEngraving {
       if (!smith.isCreative()) smith.getOffhandItem().shrink(1);
       if (roll.getAsInt() >= successPercent(Quality.on(gear), old.size())) {
          var pos = session.pos;
-         smith.level().sendParticles(ParticleTypes.WITCH, pos.getX()+.5, pos.getY()+1, pos.getZ()+.5, 7, .12,.06,.12,0);
+         smith.level().sendParticles(EngravingAnvil.FRACTURE, pos.getX()+.5, pos.getY()+.94, pos.getZ()+.5, 1, 0,0,0,0);
          smith.level().playSound(null,pos,SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.7F,.55F);
          smith.inventoryMenu.broadcastChanges();
          smith.sendOverlayMessage(Component.literal("The cut failed. Your item and its runes are intact."));
@@ -173,13 +172,7 @@ public final class RuneEngraving {
       smith.inventoryMenu.broadcastChanges();
       var pos = session.pos;
       smith.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.1F);
-      for (int i = 0; i < 12; i++) {
-         double angle = i * Math.PI / 6;
-         double dx = Math.cos(angle), dz = Math.sin(angle);
-         smith.level().sendParticles(ParticleTypes.END_ROD, pos.getX()+.5+.25*dx, pos.getY()+1.04,
-            pos.getZ()+.5+.25*dz, 0, dx*.035, .05, dz*.035, 1);
-      }
-      smith.level().sendParticles(ParticleTypes.ENCHANT, pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,12,.2,.15,.2,.2);
+      smith.level().sendParticles(EngravingAnvil.SEAL, pos.getX()+.5,pos.getY()+.94,pos.getZ()+.5,1,0,0,0,0);
       smith.sendOverlayMessage(Component.literal(first.name() + " + " + second.name() + " engraved"));
    }
 }

@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.16.0 · The engraving projection
+
+A crystal graver spirals down through two counter-rotating seals above the anvil. A successful cut releases six rising facets. A failed cut collapses the seal and scatters broken crystal. Small motes drift above the plate between cuts.
+
 ## 2.15.1 · Blade etchings
 
 Engraved swords now carry twin curling vines and a crescent near the guard. Each chosen rune adds a dark, fine-lined character along the blade, in the order it was cut.

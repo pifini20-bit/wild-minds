@@ -23,6 +23,7 @@ public final class WildMindsClient implements ClientModInitializer {
    public void onInitializeClient() {
       ClientConfig.load();
       RuneInlay.init();
+      EngravingProjection.init();
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.smithing.RuneEngraving.Open.TYPE, (p, ctx) -> ctx.client().execute(() -> {
          if (ctx.client().player != null) ctx.client().gui.setScreen(new EngravingScreen(ctx.client().player.getMainHandItem(), p.token()));
       }));

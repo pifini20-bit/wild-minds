@@ -26,17 +26,22 @@ public final class EngravingAnvil extends HorizontalDirectionalBlock {
       super(properties);
       registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
    }
+   public static final net.minecraft.core.particles.SimpleParticleType WISP = effect("engraving_idle");
+   public static final net.minecraft.core.particles.SimpleParticleType SEAL = effect("engraving_seal");
+   public static final net.minecraft.core.particles.SimpleParticleType FRACTURE = effect("engraving_fracture");
+
+   private static net.minecraft.core.particles.SimpleParticleType effect(String path) {
+      return Registry.register(BuiltInRegistries.PARTICLE_TYPE,Identifier.fromNamespaceAndPath("wildminds",path),
+         net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
+   }
+
    static void init() {
       var item = Registry.register(BuiltInRegistries.ITEM, ID, new BlockItem(BLOCK, new Item.Properties()
          .setId(ResourceKey.create(Registries.ITEM, ID)).useBlockDescriptionPrefix()));
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(out -> out.insertAfter(Items.ANVIL, item));
    }
    @Override public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
-      double phase = (level.getGameTime() + pos.asLong() % 100) * Math.PI / 40;
-      double x = pos.getX() + .5 + .30 * Math.cos(phase);
-      double z = pos.getZ() + .5 + .30 * Math.sin(phase);
-      level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, x, pos.getY()+1.04, z,
-         -.012*Math.sin(phase), .012, .012*Math.cos(phase));
+      if (random.nextInt(3)==0) level.addParticle(WISP,pos.getX()+.5,pos.getY()+.94,pos.getZ()+.5,0,0,0);
    }
 
    @Override protected MapCodec<EngravingAnvil> codec() { return CODEC; }

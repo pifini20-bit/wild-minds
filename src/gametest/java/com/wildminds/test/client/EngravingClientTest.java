@@ -56,7 +56,10 @@ public final class EngravingClientTest implements FabricClientGameTest {
             var screen = (EngravingScreen)mc.gui.screen();
             press(screen,"amethyst");
          });
-         context.waitTicks(10);
+         context.waitTicks(5);
+         context.takeScreenshot("engraving-seal-opening");
+         context.waitTicks(6);
+         context.takeScreenshot("engraving-graver-tracing");
          server.runOnServer(s -> {
             var p = s.getPlayerList().getPlayers().getFirst();
             if (p.getOffhandItem().getCount() != 1 || !RuneEngraving.marks(p.getMainHandItem()).equals(java.util.List.of(10,99))
@@ -66,6 +69,15 @@ public final class EngravingClientTest implements FabricClientGameTest {
          });
          context.waitTicks(12);
          context.takeScreenshot("wildminds-anvil-and-inlay");
+         context.waitTicks(5);
+         context.takeScreenshot("engraving-seal-release");
+         server.runOnServer(s -> {
+            var p = s.getPlayerList().getPlayers().getFirst();
+            var pos = p.blockPosition().north(2);
+            p.level().sendParticles(EngravingAnvil.FRACTURE,pos.getX()+.5,pos.getY()+.94,pos.getZ()+.5,1,0,0,0,0);
+         });
+         context.waitTicks(18);
+         context.takeScreenshot("engraving-fractured-seal");
          context.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.Screen(
                net.minecraft.network.chat.Component.literal("Rune inlays")) {
             @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mx, int my, float tick) {

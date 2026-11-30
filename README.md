@@ -10,6 +10,10 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.16.0 · The engraving projection
+
+[Download Wild Minds 2.16.0](release/wildminds-2.16.0.jar). A crystal graver spirals down through two counter-rotating seals above the anvil. A successful cut releases six rising facets. A failed cut collapses the seal and scatters broken crystal. Small motes drift above the plate between cuts.
+
 ## 2.15.1 · Blade etchings
 
 [Download Wild Minds 2.15.1](release/wildminds-2.15.1.jar). Engraved swords now carry twin curling vines and a crescent near the guard. Each chosen rune adds a dark, fine-lined character along the blade, in the order it was cut.
