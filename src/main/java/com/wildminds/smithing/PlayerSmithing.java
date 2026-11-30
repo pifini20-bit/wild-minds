@@ -105,13 +105,14 @@ public final class PlayerSmithing {
          Component.literal("Metals and gems awaken different attunements.").withStyle(ChatFormatting.DARK_PURPLE),
          Component.literal("At the anvil: billet in main hand, hammer in off hand.").withStyle(ChatFormatting.GRAY))))));
    private static final Identifier HOT_MODEL = Identifier.fromNamespaceAndPath("wildminds", "hot_billet");
+   private static final Identifier SHAPED_MODEL = Identifier.fromNamespaceAndPath("wildminds", "shaped_billet");
    public static final Item BILLET = Registry.register(BuiltInRegistries.ITEM, KEY, new Item(new Item.Properties().setId(KEY).stacksTo(1)) {
       @Override
       public void inventoryTick(ItemStack stack, ServerLevel level, net.minecraft.world.entity.Entity carrier, net.minecraft.world.entity.EquipmentSlot slot) {
          if (!HOT_MODEL.equals(stack.get(DataComponents.ITEM_MODEL))) return;
          var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
          if (!hot(data, level.getGameTime())) {
-            stack.set(DataComponents.ITEM_MODEL, KEY.identifier());
+            stack.set(DataComponents.ITEM_MODEL, data.getIntOr("blows", 0) > 0 ? SHAPED_MODEL : KEY.identifier());
             save(stack, data, "Cold billet. Reheat at a lit furnace");
          }
       }
@@ -121,15 +122,21 @@ public final class PlayerSmithing {
 
    public static void init() {
       UseBlockCallback.EVENT.register(PlayerSmithing::use);
+      SmithingTableNet.init();
       net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
          .register(out -> out.accept(HAMMER));
    }
 
    private static InteractionResult use(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
-      if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.mayBuild() || player.isSpectator()) return InteractionResult.PASS;
+      if (hand != InteractionHand.MAIN_HAND || !player.mayBuild() || player.isSpectator()) return InteractionResult.PASS;
       BlockPos pos = hit.getBlockPos();
-      ItemStack held = player.getMainHandItem();
       BlockState state = world.getBlockState(pos);
+      if (state.is(Blocks.SMITHING_TABLE) && !player.isShiftKeyDown()) {
+         if (player instanceof ServerPlayer smith && world instanceof ServerLevel level && level.mayInteract(smith, pos)) SmithingTableNet.open(smith, pos);
+         return InteractionResult.SUCCESS;
+      }
+      if (!player.isShiftKeyDown()) return InteractionResult.PASS;
+      ItemStack held = player.getMainHandItem();
       boolean table = state.is(Blocks.SMITHING_TABLE) && (held.is(HAMMER) || MATERIALS.containsKey(held.getItem()));
       boolean furnace = state.is(Blocks.FURNACE) || state.is(Blocks.BLAST_FURNACE);
       if (!table && !(held.is(BILLET) && (furnace || state.is(BlockTags.ANVIL) || state.is(Blocks.CAULDRON) || state.is(Blocks.WATER_CAULDRON)))) {
@@ -140,6 +147,28 @@ public final class PlayerSmithing {
          else work(level, smith, pos, held, state, furnace);
       }
       return InteractionResult.SUCCESS;
+   }
+
+   static List<String> formNames() { return java.util.Arrays.stream(Pattern.values()).map(p -> title(p.display())).toList(); }
+   static int selectedIndex(Player player) { return SELECTED.getOrDefault(player, Pattern.PICKAXE).ordinal(); }
+   static void select(Player player, int index) { SELECTED.put(player, Pattern.values()[index]); }
+   static String heldMaterialName(Player player) {
+      Material material = MATERIALS.get(player.getMainHandItem().getItem());
+      return material == null ? "No usable metal or gem held" : material.forgeName;
+   }
+   static List<String> previews(Player player) {
+      Material material = MATERIALS.get(player.getMainHandItem().getItem());
+      return java.util.Arrays.stream(Pattern.values()).map(pattern -> "Cost: " + (material == null ? pattern.cost() : pattern.cost(material))
+         + " · " + (material == null ? "Choose an ingot or gem" : material.gift)
+         + (pattern.formGift.isEmpty() ? "" : " · " + pattern.formGift)).toList();
+   }
+   static void beginFromTable(ServerLevel level, ServerPlayer smith, BlockPos pos) {
+      ItemStack held = smith.getMainHandItem();
+      if (!MATERIALS.containsKey(held.getItem())) {
+         hint(smith, "Hold iron, copper, gold, diamond, or netherite to cut a billet.");
+         return;
+      }
+      start(level, smith, pos, held);
    }
 
    private static void start(ServerLevel level, ServerPlayer smith, BlockPos pos, ItemStack held) {
@@ -227,6 +256,7 @@ public final class PlayerSmithing {
          smith.swing(InteractionHand.OFF_HAND, true);
          data.putInt("blows", ++blows);
          data.putLong("struck", now);
+         if (blows == pattern.blows()) billet.set(DataComponents.ITEM_MODEL, SHAPED_MODEL);
          String next = blows == pattern.blows() ? "Quench in a water cauldron" : "Aim for one blow per second";
          save(billet, data, blows + "/" + pattern.blows() + " blows. " + next);
          level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7F, clean ? 1.25F : 0.85F);

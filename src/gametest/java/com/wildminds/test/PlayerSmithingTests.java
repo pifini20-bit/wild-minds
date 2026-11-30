@@ -84,7 +84,7 @@ public class PlayerSmithingTests {
       level.setBlockAndUpdate(water, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
       var smith = TestPlayers.inLevel(test, GameType.SURVIVAL, 1, 3, 1, "Smith");
       smith.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT, 4));
-      test.assertTrue(use(smith, table) == InteractionResult.PASS, "Ordinary use opens the smithing table");
+      test.assertTrue(use(smith, table) == InteractionResult.SUCCESS, "Ordinary use is claimed by the custom forge planner");
       smith.setShiftKeyDown(true);
       smith.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PlayerSmithing.HAMMER));
       use(smith, table);

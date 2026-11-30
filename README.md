@@ -10,6 +10,10 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.18.0 · The Wild Forge
+
+[Download Wild Minds 2.18.0](release/wildminds-2.18.0.jar). The smithing table opens a custom forge-planning screen where you can browse forms and preview each form's material cost and magical attunement. Forge progression now shows the shaped billet after its final anvil blow, alongside the heated and cold states.
+
 ## 2.17.0 · The mythic forge
 
 [Download Wild Minds 2.17.0](release/wildminds-2.17.0.jar). Player smiths can now shape glaives, warhammers, arcane staves and aegises, beyond ordinary vanilla forms. Iron, copper, gold, diamond and netherite awaken different magical attunements; clean hammerwork still earns a stronger temper. The billet keeps its material and form between stations, and the finished relic bears its forge-name, maker and powers.

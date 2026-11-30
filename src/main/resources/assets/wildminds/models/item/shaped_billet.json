@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal": "minecraft:block/iron_block",
+    "particle": "#metal"
+  },
+  "elements": [
+    {
+      "from": [1, 5, 6], "to": [15, 10, 10],
+      "faces": {
+        "up": {"texture":"#metal"}, "down": {"texture":"#metal"},
+        "north": {"texture":"#metal"}, "south": {"texture":"#metal"},
+        "east": {"texture":"#metal"}, "west": {"texture":"#metal"}
+      }
+    },
+    {
+      "from": [5, 4, 5], "to": [11, 11, 11],
+      "faces": {
+        "up": {"texture":"#metal"}, "down": {"texture":"#metal"},
+        "north": {"texture":"#metal"}, "south": {"texture":"#metal"},
+        "east": {"texture":"#metal"}, "west": {"texture":"#metal"}
+      }
+    },
+    {
+      "from": [2, 7, 5], "to": [14, 8, 11],
+      "faces": {
+        "up": {"texture":"minecraft:block/cut_copper"}, "down": {"texture":"#metal"},
+        "north": {"texture":"minecraft:block/cut_copper"}, "south": {"texture":"minecraft:block/cut_copper"},
+        "east": {"texture":"#metal"}, "west": {"texture":"#metal"}
+      }
+    }
+  ],
+  "display": {
+    "gui": {"rotation":[25, 35, 0],"translation":[0,0,0],"scale":[0.8,0.8,0.8]},
+    "ground": {"rotation":[0,0,0],"translation":[0,2,0],"scale":[0.5,0.5,0.5]},
+    "fixed": {"rotation":[0,90,0],"translation":[0,0,0],"scale":[0.7,0.7,0.7]}
+  }
+}

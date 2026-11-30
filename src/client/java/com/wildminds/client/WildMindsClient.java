@@ -28,6 +28,8 @@ public final class WildMindsClient implements ClientModInitializer {
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.smithing.RuneEngraving.Open.TYPE, (p, ctx) -> ctx.client().execute(() -> {
          if (ctx.client().player != null) ctx.client().gui.setScreen(new EngravingScreen(ctx.client().player.getMainHandItem(), p.token(), p.pos()));
       }));
+      ClientPlayNetworking.registerGlobalReceiver(com.wildminds.smithing.SmithingTableNet.Open.TYPE, (p, ctx) -> ctx.client().execute(() ->
+         ctx.client().gui.setScreen(new SmithingTableScreen(p))));
       ClientPlayNetworking.registerGlobalReceiver(Net.Say.TYPE, (payload, context) -> context.client().execute(() -> Bubbles.said(payload)));
       ClientPlayNetworking.registerGlobalReceiver(Net.Status.TYPE, (payload, context) -> context.client().execute(() -> Bubbles.status(payload)));
       // a villager's workshop counter

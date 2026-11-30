@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.18.0 · The Wild Forge
+
+The smithing table now opens a custom forge-planning screen: browse every form and preview its material cost and magical attunement before committing. The server validates the selected form, held material and station before creating the billet. Billets now gain a distinct shaped model after their final anvil blow, alongside the existing heated/cold stages. Regression coverage now recognizes the custom table interaction.
+
 ## 2.17.0 · The mythic forge
 
 Player smithing now reaches beyond the usual recipes: shape a glaive, warhammer, arcane staff or aegis at the smithing table, then carry its form through the billet, heat, timed anvil strikes and quench. Iron, copper, gold, diamond and netherite become Ember-forged iron, Storm-bronze, Sun-gilt gold, Starglass and Abyssal netherite, each granting its own attunement. Original forms add their own powers (reach, force, speed or armour). Finished gear receives a fantasy name, maker's mark, temper grade and a readable power inscription. Added regression tests for rare-material billets and choosing the glaive form.
