@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.14.0 · The engraving anvil
+
+[Download Wild Minds 2.14.0](release/wildminds-2.14.0.jar). Craft the engraving anvil with a regular anvil between two copper ingots and an amethyst shard directly above it. Place the station, hold a single piece of durable equipment in your main hand and amethyst shards in your off hand, then use the station.
+
+Choose two different runes for the first cut. Each later cut adds one new rune and links it to the previous one. Weapons take **five individual runes** (four links). Other durable equipment takes six. Each cut costs one shard in survival. Search the 100-rune catalogue by name or effect and preview both bonuses before committing. The first cut alone has 9,900 ordered combinations. Leading and following runes grant different bonuses, with diminishing strength on later links. Existing 2.13 sword inscriptions occupy the first two slots and retain their bonuses.
+
 ## 2.13.0 · Engraving a blade
 
 [Download Wild Minds 2.13.0](release/wildminds-2.13.0.jar). Hold a sword in your main hand and an amethyst shard in your off hand. Crouch and use the sword while looking into the air. Choose the first and second glyph on the engraving screen to preview their marks on the blade. **Cut into blade** spends one shard in survival and sets the pair permanently. Cancel to keep the shard.

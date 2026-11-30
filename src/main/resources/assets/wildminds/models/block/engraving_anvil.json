@@ -1,0 +1,376 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/polished_deepslate",
+    "plinth": "minecraft:block/deepslate_tiles",
+    "column": "minecraft:block/polished_deepslate",
+    "metal": "minecraft:block/iron_block",
+    "vise": "minecraft:block/cut_copper",
+    "gem": "minecraft:block/amethyst_block"
+  },
+  "elements": [
+    {
+      "name": "foot",
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        3,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plinth"
+        },
+        "south": {
+          "texture": "#plinth"
+        },
+        "east": {
+          "texture": "#plinth"
+        },
+        "west": {
+          "texture": "#plinth"
+        },
+        "up": {
+          "texture": "#plinth"
+        },
+        "down": {
+          "texture": "#plinth"
+        }
+      }
+    },
+    {
+      "name": "tier",
+      "from": [
+        3,
+        3,
+        4
+      ],
+      "to": [
+        13,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#column"
+        },
+        "south": {
+          "texture": "#column"
+        },
+        "east": {
+          "texture": "#column"
+        },
+        "west": {
+          "texture": "#column"
+        },
+        "up": {
+          "texture": "#column"
+        },
+        "down": {
+          "texture": "#column"
+        }
+      }
+    },
+    {
+      "name": "collar",
+      "from": [
+        4,
+        5,
+        4
+      ],
+      "to": [
+        12,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vise"
+        },
+        "south": {
+          "texture": "#vise"
+        },
+        "east": {
+          "texture": "#vise"
+        },
+        "west": {
+          "texture": "#vise"
+        },
+        "up": {
+          "texture": "#vise"
+        },
+        "down": {
+          "texture": "#vise"
+        }
+      }
+    },
+    {
+      "name": "neck",
+      "from": [
+        5,
+        6,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#column"
+        },
+        "south": {
+          "texture": "#column"
+        },
+        "east": {
+          "texture": "#column"
+        },
+        "west": {
+          "texture": "#column"
+        },
+        "up": {
+          "texture": "#column"
+        },
+        "down": {
+          "texture": "#column"
+        }
+      }
+    },
+    {
+      "name": "face",
+      "from": [
+        1,
+        11,
+        3
+      ],
+      "to": [
+        15,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "left jaw",
+      "from": [
+        2,
+        14,
+        3
+      ],
+      "to": [
+        4,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vise"
+        },
+        "south": {
+          "texture": "#vise"
+        },
+        "east": {
+          "texture": "#vise"
+        },
+        "west": {
+          "texture": "#vise"
+        },
+        "up": {
+          "texture": "#vise"
+        },
+        "down": {
+          "texture": "#vise"
+        }
+      }
+    },
+    {
+      "name": "right jaw",
+      "from": [
+        12,
+        14,
+        3
+      ],
+      "to": [
+        14,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vise"
+        },
+        "south": {
+          "texture": "#vise"
+        },
+        "east": {
+          "texture": "#vise"
+        },
+        "west": {
+          "texture": "#vise"
+        },
+        "up": {
+          "texture": "#vise"
+        },
+        "down": {
+          "texture": "#vise"
+        }
+      }
+    },
+    {
+      "name": "screw",
+      "from": [
+        0,
+        12,
+        6
+      ],
+      "to": [
+        2,
+        13,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vise"
+        },
+        "south": {
+          "texture": "#vise"
+        },
+        "east": {
+          "texture": "#vise"
+        },
+        "west": {
+          "texture": "#vise"
+        },
+        "up": {
+          "texture": "#vise"
+        },
+        "down": {
+          "texture": "#vise"
+        }
+      }
+    },
+    {
+      "name": "handle",
+      "from": [
+        0,
+        10,
+        6
+      ],
+      "to": [
+        1,
+        15,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "inlay",
+      "from": [
+        6,
+        13.98,
+        4
+      ],
+      "to": [
+        10,
+        14.02,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gem"
+        },
+        "south": {
+          "texture": "#gem"
+        },
+        "east": {
+          "texture": "#gem"
+        },
+        "west": {
+          "texture": "#gem"
+        },
+        "up": {
+          "texture": "#gem"
+        },
+        "down": {
+          "texture": "#gem"
+        }
+      }
+    },
+    {
+      "name": "crystal",
+      "from": [
+        7,
+        7,
+        4.75
+      ],
+      "to": [
+        9,
+        9,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gem"
+        },
+        "south": {
+          "texture": "#gem"
+        },
+        "east": {
+          "texture": "#gem"
+        },
+        "west": {
+          "texture": "#gem"
+        },
+        "up": {
+          "texture": "#gem"
+        },
+        "down": {
+          "texture": "#gem"
+        }
+      }
+    }
+  ]
+}

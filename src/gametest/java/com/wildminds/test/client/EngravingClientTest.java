@@ -3,7 +3,14 @@ package com.wildminds.test.client;
 import com.wildminds.client.EngravingScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import com.wildminds.smithing.EngravingAnvil;
+import com.wildminds.smithing.Rune;
+import com.wildminds.smithing.RuneEngraving;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
@@ -28,29 +35,38 @@ public final class EngravingClientTest implements FabricClientGameTest {
          double before = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getAttributeValue(Attributes.ATTACK_DAMAGE));
          server.runOnServer(s -> {
             var p = s.getPlayerList().getPlayers().getFirst();
-            p.setShiftKeyDown(true);
-            UseItemCallback.EVENT.invoker().interact(p, p.level(), InteractionHand.MAIN_HAND);
+            var pos = p.blockPosition().east();
+            p.level().setBlockAndUpdate(pos,EngravingAnvil.BLOCK.defaultBlockState());
+            var hit = new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false);
+            UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,hit);
          });
          context.waitFor(client -> client.gui.screen() instanceof EngravingScreen);
          context.runOnClient(mc -> {
             var screen = (EngravingScreen)mc.gui.screen();
-            var root = (Button)screen.children().getFirst();
-            root.onPress(null);
+            var search = (EditBox)screen.children().stream().filter(EditBox.class::isInstance).findFirst().orElseThrow();
+            search.setValue("Stone");
+            press(screen,"Stone");
+            search.setValue("Laurel");
+            press(screen,"Laurel");
          });
          context.waitTicks(3);
          context.takeScreenshot("wildminds-blade-engraving");
          context.runOnClient(mc -> {
             var screen = (EngravingScreen)mc.gui.screen();
-            ((Button)screen.children().stream().filter(w -> w instanceof Button b && b.getMessage().getString().equals("Cut into blade")).findFirst().orElseThrow()).onPress(null);
+            press(screen,"amethyst");
          });
          context.waitTicks(10);
          server.runOnServer(s -> {
             var p = s.getPlayerList().getPlayers().getFirst();
-            if (p.getOffhandItem().getCount() != 1 || !p.getMainHandItem().get(DataComponents.ITEM_MODEL).getPath().endsWith("/cleave")
-                  || Math.abs(p.getAttributeValue(Attributes.ATTACK_DAMAGE) - before - 1.5) > 0.001) {
+            if (p.getOffhandItem().getCount() != 1 || !RuneEngraving.marks(p.getMainHandItem()).equals(java.util.List.of(10,99))
+                  || Math.abs(p.getAttributeValue(Attributes.ATTACK_DAMAGE) - before - Rune.ALL.get(10).power(true,0)) > 0.001) {
                throw new AssertionError("The selected blade mark, cost and damage must agree");
             }
          });
       }
+   }
+   private static void press(EngravingScreen screen, String suffix) {
+      ((Button)screen.children().stream().filter(w -> w instanceof Button b && b.visible && b.active &&
+         b.getMessage().getString().endsWith(suffix)).findFirst().orElseThrow()).onPress(null);
    }
 }

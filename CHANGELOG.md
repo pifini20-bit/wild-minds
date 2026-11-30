@@ -1,5 +1,11 @@
 # Wild Minds: history
 
+## 2.14.0
+
+* Added a craftable engraving anvil, 100 enchanting-alphabet runes and 9,900 ordered opening pairs.
+* Weapons hold five individual runes and other durable equipment holds six. Existing engraved swords can continue their original chain.
+
+
 Every release, newest last, with what was asked for and what was done. This was first kept in the Sigmund repository's audit log (rows A-96 to A-107), where Wild Minds began; the jars are in `release/`.
 
 ## 1.0.0

@@ -25,7 +25,8 @@
       "com.wildminds.test.LibraryTests",
       "com.wildminds.test.TerritoryTests",
       "com.wildminds.test.RealmLifeTests",
-      "com.wildminds.test.BlendTests"
+      "com.wildminds.test.BlendTests",
+      "com.wildminds.smithing.EngravingTests"
     ],
     "fabric-client-gametest": [
       "com.wildminds.test.client.BubbleClientTest",

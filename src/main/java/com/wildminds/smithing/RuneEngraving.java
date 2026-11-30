@@ -1,20 +1,22 @@
 package com.wildminds.smithing;
 
+import java.util.List;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.Registry;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import java.util.ArrayList;
-import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -25,41 +27,53 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 
-/** A cut in the blade is stored on the sword, independent of the enchantment and book systems. */
-public enum RuneEngraving {
-   GALE("Wind", "Edge", "Gale", "+12% attack speed", Attributes.ATTACK_SPEED, 0.12, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
-   SLIPSTREAM("Wind", "Guard", "Slipstream", "+5% movement speed", Attributes.MOVEMENT_SPEED, 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
-   CLEAVE("Stone", "Edge", "Cleave", "+1.5 attack damage", Attributes.ATTACK_DAMAGE, 1.5, AttributeModifier.Operation.ADD_VALUE),
-   BULWARK("Stone", "Guard", "Bulwark", "+2 armour", Attributes.ARMOR, 2, AttributeModifier.Operation.ADD_VALUE);
-
-   public final String root, form, title, effect;
-   private final Holder<Attribute> attribute;
-   private final double amount;
-   private final AttributeModifier.Operation operation;
-   private static final FontDescription FONT = new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
+/** Permanent equipment inscriptions and server-side engraving station sessions. */
+public final class RuneEngraving {
+   private RuneEngraving() {}
    private static final Map<ServerPlayer, Session> SESSIONS = new WeakHashMap<>();
+   public static final DataComponentType<List<Integer>> MARKS =
+      Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("rune_chain"),
+         DataComponentType.<List<Integer>>builder()
+            .persistent(Codec.intRange(0, 99).listOf(2, 6)).build());
 
-   RuneEngraving(String root, String form, String title, String effect, Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
-      this.root = root;
-      this.form = form;
-      this.title = title;
-      this.effect = effect;
-      this.attribute = attribute;
-      this.amount = amount;
-      this.operation = operation;
+   public static boolean weapon(ItemStack stack) {
+      return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.BOW_ENCHANTABLE) || stack.is(ItemTags.CROSSBOW_ENCHANTABLE)
+         || stack.is(ItemTags.MELEE_WEAPON_ENCHANTABLE)
+         || stack.is(Items.TRIDENT) || stack.is(Items.MACE) || stack.is(ItemTags.SPEARS);
+   }
+   public static int limit(ItemStack stack) { return weapon(stack) ? 5 : 6; }
+   public static boolean eligible(ItemStack stack) {
+      return stack.getMaxDamage() > 0 && stack.getMaxStackSize() == 1;
    }
 
-   public static Component glyph(String word) {
-      return Component.literal(word.substring(0, 1).toLowerCase(Locale.ROOT)).withStyle(s -> s.withFont(FONT).withItalic(false));
+   public static List<Integer> marks(ItemStack stack) {
+      var marks = stack.get(MARKS);
+      if (marks != null) return marks;
+      var model = stack.get(DataComponents.ITEM_MODEL);
+      var item = BuiltInRegistries.ITEM.getKey(stack.getItem());
+      String prefix = "engraved/" + item.getPath() + "/";
+      if (!stack.is(ItemTags.SWORDS) || model == null || !model.getNamespace().equals("wildminds") || !model.getPath().startsWith(prefix)) return List.of();
+      return switch (model.getPath().substring(prefix.length())) {
+         case "gale" -> List.of(0, 20);
+         case "slipstream" -> List.of(0, 21);
+         case "cleave" -> List.of(10, 20);
+         case "bulwark" -> List.of(10, 21);
+         default -> List.of();
+      };
+   }
+
+   public static void preview(ItemStack stack, int first, int second) {
+      var chain = new ArrayList<>(marks(stack));
+      if (!chain.isEmpty() && !stack.has(MARKS)) stack.set(DataComponents.ITEM_MODEL, BuiltInRegistries.ITEM.getKey(stack.getItem()));
+      if (chain.isEmpty()) chain.add(first);
+      chain.add(second);
+      stack.set(MARKS, List.copyOf(chain));
    }
 
    private static Identifier id(String path) { return Identifier.fromNamespaceAndPath("wildminds", path); }
@@ -70,77 +84,82 @@ public enum RuneEngraving {
       @Override public Type<Open> type() { return TYPE; }
    }
 
-   public record Cut(long token, int design) implements CustomPacketPayload {
+   public record Cut(long token, int first, int second) implements CustomPacketPayload {
       public static final Type<Cut> TYPE = new Type<>(id("engrave_cut"));
       static final StreamCodec<RegistryFriendlyByteBuf, Cut> CODEC = StreamCodec.of((b,p) -> {
          b.writeLong(p.token);
-         b.writeVarInt(p.design);
-      }, b -> new Cut(b.readLong(), b.readVarInt()));
+         b.writeVarInt(p.first);
+         b.writeVarInt(p.second);
+      }, b -> new Cut(b.readLong(), b.readVarInt(), b.readVarInt()));
       @Override public Type<Cut> type() { return TYPE; }
    }
 
-   private record Session(long token, int slot, ItemStack original) {}
+   private record Session(long token, int slot, ItemStack original, ServerLevel level, BlockPos pos) {}
 
    public static void init() {
+      EngravingAnvil.init();
       PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
       PayloadTypeRegistry.serverboundPlay().register(Cut.TYPE, Cut.CODEC);
       ServerPlayNetworking.registerGlobalReceiver(Cut.TYPE, (packet, ctx) -> finish(ctx.player(), packet));
-      UseItemCallback.EVENT.register((player, level, hand) -> {
-         if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !equipped(player)) return InteractionResult.PASS;
-         if (player instanceof ServerPlayer smith) {
-            if (!canCut(smith.getMainHandItem())) {
-               smith.sendOverlayMessage(Component.literal("This blade already has a distinctive finish."));
-            } else if (ServerPlayNetworking.canSend(smith, Open.TYPE)) {
-               var session = begin(smith);
-               ServerPlayNetworking.send(smith, new Open(session));
-            } else {
-               smith.sendOverlayMessage(Component.literal("Install Wild Minds on the client to engrave a blade."));
+      UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+         var pos = hit.getBlockPos();
+         if (hand != InteractionHand.MAIN_HAND || !level.getBlockState(pos).is(EngravingAnvil.BLOCK) || player.isSpectator()) return InteractionResult.PASS;
+         if (player instanceof ServerPlayer smith && level.mayInteract(smith, pos)) {
+            var item = smith.getMainHandItem();
+            if (!eligible(item) || !smith.getOffhandItem().is(Items.AMETHYST_SHARD)) {
+               smith.sendOverlayMessage(Component.literal("Hold equipment in your main hand and amethyst in your off hand."));
+            } else if (marks(item).size() >= limit(item)) {
+               smith.sendOverlayMessage(Component.literal("All rune slots are filled."));
+            } else if (smith.mayBuild() && ServerPlayNetworking.canSend(smith, Open.TYPE)) {
+               ServerPlayNetworking.send(smith, new Open(begin(smith, pos)));
             }
          }
          return InteractionResult.SUCCESS;
       });
    }
 
-   static long begin(ServerPlayer smith) {
+   static long begin(ServerPlayer smith, BlockPos pos) {
       long token = smith.getRandom().nextLong();
-      SESSIONS.put(smith, new Session(token, smith.getInventory().getSelectedSlot(), smith.getMainHandItem().copy()));
+      SESSIONS.put(smith, new Session(token, smith.getInventory().getSelectedSlot(), smith.getMainHandItem().copy(), smith.level(), pos.immutable()));
       return token;
-   }
-
-   private static boolean equipped(Player smith) {
-      return smith.isAlive() && !smith.isSpectator() && smith.mayBuild() && smith.getMainHandItem().is(ItemTags.SWORDS)
-         && smith.getOffhandItem().is(Items.AMETHYST_SHARD);
-   }
-
-   static boolean canCut(ItemStack sword) {
-      Identifier item = BuiltInRegistries.ITEM.getKey(sword.getItem());
-      return sword.is(ItemTags.SWORDS) && item.getNamespace().equals("minecraft") && item.equals(sword.get(DataComponents.ITEM_MODEL));
    }
 
    static void finish(ServerPlayer smith, Cut cut) {
       Session session = SESSIONS.get(smith);
       if (session == null || cut.token != session.token) return;
       SESSIONS.remove(smith);
-      ItemStack sword = smith.getMainHandItem();
-      if (!equipped(smith) || !canCut(sword) || session.slot != smith.getInventory().getSelectedSlot()
-            || !ItemStack.isSameItemSameComponents(sword, session.original) || cut.design < 0 || cut.design >= values().length) return;
-      RuneEngraving rune = values()[cut.design];
-      rune.markModel(sword);
-      var modifiers = sword.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-      var modifier = new AttributeModifier(id("blade_" + rune.name().toLowerCase(Locale.ROOT)), rune.amount, rune.operation);
-      sword.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.withModifierAdded(rune.attribute, modifier, EquipmentSlotGroup.MAINHAND));
-      var lines = new ArrayList<>(sword.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-      lines.add(Component.empty().append(glyph(rune.root)).append(glyph(rune.form)).append("  " + rune.title)
-         .withStyle(ChatFormatting.LIGHT_PURPLE));
-      sword.set(DataComponents.LORE, new ItemLore(lines));
+      ItemStack gear = smith.getMainHandItem();
+      if (smith.level() != session.level || !smith.isAlive() || !smith.mayBuild() || smith.isSpectator()
+         || !smith.isWithinBlockInteractionRange(session.pos, 0) || !smith.level().mayInteract(smith, session.pos)
+         || !smith.level().getBlockState(session.pos).is(EngravingAnvil.BLOCK)
+         || !eligible(gear) || !smith.getOffhandItem().is(Items.AMETHYST_SHARD) || session.slot != smith.getInventory().getSelectedSlot()
+         || !ItemStack.isSameItemSameComponents(gear, session.original)) return;
+      var old = marks(gear);
+      if (!Rune.valid(cut.first) || !Rune.valid(cut.second) || cut.first == cut.second || old.contains(cut.second)
+         || old.size() >= limit(gear) || (!old.isEmpty() && cut.first != old.getLast())) return;
+      var first = Rune.ALL.get(cut.first);
+      var second = Rune.ALL.get(cut.second);
+      int link = Math.max(0, old.size() - 1);
+      preview(gear, cut.first, cut.second);
+      var equipped = gear.get(DataComponents.EQUIPPABLE);
+      var slot = equipped != null ? EquipmentSlotGroup.bySlot(equipped.slot()) : gear.is(Items.SHIELD) ? EquipmentSlotGroup.HAND : EquipmentSlotGroup.MAINHAND;
+      var modifiers = gear.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+      for (var rune : List.of(first, second)) {
+         boolean lead = rune == first;
+         var art = rune.art(lead);
+         var modifier = new AttributeModifier(id("etch_" + slot.getSerializedName() + "_" + link + (lead ? "_lead" : "_tail")),
+            rune.power(lead, link), art.operation());
+         modifiers = modifiers.withModifierAdded(art.attribute, modifier, slot);
+      }
+      gear.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
+      var lines = new ArrayList<>(gear.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+      lines.add(Component.empty().append(first.glyph()).append(" ").append(second.glyph()).append("  " + first.name() + " + " + second.name()));
+      gear.set(DataComponents.LORE, new ItemLore(lines));
       if (!smith.isCreative()) smith.getOffhandItem().shrink(1);
       smith.inventoryMenu.broadcastChanges();
-      smith.level().playSound(null, smith.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.1F);
-      smith.level().sendParticles(ParticleTypes.ENCHANT, smith.getX(), smith.getEyeY() - 0.35, smith.getZ(), 12, 0.2, 0.15, 0.2, 0.2);
-      smith.sendOverlayMessage(Component.literal(rune.title + " engraved"));
-   }
-
-   public void markModel(ItemStack sword) {
-      sword.set(DataComponents.ITEM_MODEL, id("engraved/" + BuiltInRegistries.ITEM.getKey(sword.getItem()).getPath() + "/" + name().toLowerCase(Locale.ROOT)));
+      var pos = session.pos;
+      smith.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.1F);
+      smith.level().sendParticles(ParticleTypes.ENCHANT, pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,12,.2,.15,.2,.2);
+      smith.sendOverlayMessage(Component.literal(first.name() + " + " + second.name() + " engraved"));
    }
 }
