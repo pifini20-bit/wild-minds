@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.17.0 · The mythic forge
+
+Player smithing now reaches beyond the usual recipes: shape a glaive, warhammer, arcane staff or aegis at the smithing table, then carry its form through the billet, heat, timed anvil strikes and quench. Iron, copper, gold, diamond and netherite become Ember-forged iron, Storm-bronze, Sun-gilt gold, Starglass and Abyssal netherite, each granting its own attunement. Original forms add their own powers (reach, force, speed or armour). Finished gear receives a fantasy name, maker's mark, temper grade and a readable power inscription. Added regression tests for rare-material billets and choosing the glaive form.
+
 ## 2.16.1 · Sword on the anvil
 
 While choosing runes, the sword lies flat between the copper jaws. Nearby players see the sword beneath the crystal graver during the cut. It reappears in hand when the animation finishes.

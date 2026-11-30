@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -23,6 +24,50 @@ public class PlayerSmithingTests {
    private static InteractionResult use(ServerPlayer smith, BlockPos pos) {
       return UseBlockCallback.EVENT.invoker().interact(smith, smith.level(), InteractionHand.MAIN_HAND,
          new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+   }
+
+   @GameTest(environment = "wildminds-test:day")
+   public void rareMaterialsMakeNamedBillets(GameTestHelper test) {
+      var level = test.getLevel();
+      var table = test.absolutePos(new BlockPos(1, 2, 1));
+      level.setBlockAndUpdate(table, Blocks.SMITHING_TABLE.defaultBlockState());
+      var smith = TestPlayers.inLevel(test, GameType.SURVIVAL, 1, 3, 1, "Starforger");
+      smith.setShiftKeyDown(true);
+
+      for (var offering : java.util.List.of(
+            new ItemStack(Items.DIAMOND, 4), new ItemStack(Items.NETHERITE_INGOT, 4))) {
+         smith.getInventory().add(new ItemStack(Items.STICK, 2));
+         smith.setItemInHand(InteractionHand.MAIN_HAND, offering);
+         use(smith, table);
+         var billet = smith.getMainHandItem();
+         test.assertTrue(billet.is(PlayerSmithing.BILLET), "A rare forging material starts a billet");
+         test.assertTrue(billet.getHoverName().getString().contains("pickaxe billet"), "Billet names its chosen pattern");
+         var data = billet.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+         test.assertTrue(data.contains("forgeName") && data.contains("metal"), "Billet carries its forge identity between stations");
+      }
+      test.succeed();
+   }
+
+   @GameTest(environment = "wildminds-test:day")
+   public void chooseAnOriginalGlaiveForm(GameTestHelper test) {
+      var level = test.getLevel();
+      var table = test.absolutePos(new BlockPos(1, 2, 1));
+      level.setBlockAndUpdate(table, Blocks.SMITHING_TABLE.defaultBlockState());
+      var smith = TestPlayers.inLevel(test, GameType.SURVIVAL, 1, 3, 1, "Glaivewright");
+      smith.setShiftKeyDown(true);
+      // Pattern cycling includes the nine traditional forms before the four original forms.
+      for (int i = 0; i < 10; i++) {
+         smith.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PlayerSmithing.HAMMER));
+         use(smith, table);
+      }
+      smith.getInventory().add(new ItemStack(Items.STICK, 2));
+      smith.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT, 4));
+      use(smith, table);
+      var billet = smith.getMainHandItem();
+      var data = billet.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+      test.assertTrue(billet.is(PlayerSmithing.BILLET) && data.getStringOr("pattern", "").equals("glaive"),
+         "A glaive is an original forge form, not a vanilla recipe");
+      test.succeed();
    }
 
    @GameTest(environment = "wildminds-test:day", maxTicks = 380)

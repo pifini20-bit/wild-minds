@@ -23,6 +23,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,29 +44,65 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class PlayerSmithing {
    private enum Pattern {
       PICKAXE(3, 2), AXE(3, 2), SHOVEL(1, 2), HOE(2, 2), SWORD(2, 1),
-      HELMET(5, 0), CHESTPLATE(8, 0), LEGGINGS(7, 0), BOOTS(4, 0);
+      HELMET(5, 0), CHESTPLATE(8, 0), LEGGINGS(7, 0), BOOTS(4, 0),
+      GLAIVE(4, 2, "sword", Attributes.BLOCK_INTERACTION_RANGE, .75, "+0.75 block reach"),
+      WARHAMMER(4, 2, "axe", Attributes.ATTACK_DAMAGE, 2.0, "+2 attack damage"),
+      ARCANE_STAFF(3, 2, "hoe", Attributes.MOVEMENT_SPEED, .08, "+8% movement speed"),
+      AEGIS(5, 0, "shield", Attributes.ARMOR, 3.0, "+3 armour");
 
       final int ingots;
       final int sticks;
+      final String baseItem;
+      final net.minecraft.core.Holder<Attribute> formAttribute;
+      final double formPower;
+      final String formGift;
 
       Pattern(int ingots, int sticks) {
+         this(ingots, sticks, null, null, 0, "");
+      }
+
+      Pattern(int ingots, int sticks, String baseItem, net.minecraft.core.Holder<Attribute> formAttribute, double formPower, String formGift) {
          this.ingots = ingots;
          this.sticks = sticks;
+         this.baseItem = baseItem;
+         this.formAttribute = formAttribute;
+         this.formPower = formPower;
+         this.formGift = formGift;
       }
 
       String id() { return name().toLowerCase(Locale.ROOT); }
+      String display() { return id().replace('_', ' '); }
+      Item result(String material) {
+         if (baseItem == null) {
+            Item found = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(material + "_" + id()));
+            if (found != Items.AIR) return found;
+            return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("iron_" + id()));
+         }
+         if (baseItem.equals("shield")) return Items.SHIELD;
+         Item found = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(material + "_" + baseItem));
+         return found == Items.AIR ? BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("iron_" + baseItem)) : found;
+      }
       int blows() { return 3 + ingots / 2; }
-      String cost() { return ingots + " ingot" + (ingots == 1 ? "" : "s") + (sticks == 0 ? "" : " and " + sticks + (sticks == 1 ? " stick" : " sticks")); }
+      String cost() { return ingots + " material unit" + (ingots == 1 ? "" : "s") + (sticks == 0 ? "" : " and " + sticks + (sticks == 1 ? " stick" : " sticks")); }
+      String cost(Material material) { return ingots + " " + material.unit + (ingots == 1 ? "" : "s") + (sticks == 0 ? "" : " and " + sticks + (sticks == 1 ? " stick" : " sticks")); }
    }
 
-   private static final Map<Item, String> METALS = Map.of(Items.IRON_INGOT, "iron", Items.COPPER_INGOT, "copper", Items.GOLD_INGOT, "golden");
+   private record Material(String itemId, String unit, String forgeName, net.minecraft.core.Holder<Attribute> attunement, double power, String gift) {}
+   private static final Map<Item, Material> MATERIALS = Map.of(
+      Items.IRON_INGOT, new Material("iron", "iron ingot", "Ember-forged iron", Attributes.ATTACK_DAMAGE, .5, "+0.5 attack damage"),
+      Items.COPPER_INGOT, new Material("copper", "copper ingot", "Storm-bronze", Attributes.ATTACK_SPEED, .08, "+8% attack speed"),
+      Items.GOLD_INGOT, new Material("golden", "gold ingot", "Sun-gilt gold", Attributes.LUCK, 1.0, "+1 luck"),
+      Items.DIAMOND, new Material("diamond", "diamond", "Starglass", Attributes.MOVEMENT_SPEED, .06, "+6% movement speed"),
+      Items.NETHERITE_INGOT, new Material("netherite", "netherite ingot", "Abyssal netherite", Attributes.KNOCKBACK_RESISTANCE, .15, "+15% knockback resistance"));
    private static final Map<Player, Pattern> SELECTED = new WeakHashMap<>();
    private static final int HEAT_TICKS = 240;
    private static final ResourceKey<Item> KEY = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wildminds", "billet"));
    private static final ResourceKey<Item> HAMMER_KEY = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wildminds", "smiths_hammer"));
    public static final Item HAMMER = Registry.register(BuiltInRegistries.ITEM, HAMMER_KEY, new Item(new Item.Properties().setId(HAMMER_KEY).durability(384)
       .component(DataComponents.LORE, new ItemLore(List.of(
-         Component.literal("Crouch-use a smithing table to choose a pattern.").withStyle(ChatFormatting.GRAY),
+         Component.literal("Crouch-use a smithing table to cycle forms.").withStyle(ChatFormatting.GRAY),
+         Component.literal("Glaive, warhammer, arcane staff and aegis are among them.").withStyle(ChatFormatting.GRAY),
+         Component.literal("Metals and gems awaken different attunements.").withStyle(ChatFormatting.DARK_PURPLE),
          Component.literal("At the anvil: billet in main hand, hammer in off hand.").withStyle(ChatFormatting.GRAY))))));
    private static final Identifier HOT_MODEL = Identifier.fromNamespaceAndPath("wildminds", "hot_billet");
    public static final Item BILLET = Registry.register(BuiltInRegistries.ITEM, KEY, new Item(new Item.Properties().setId(KEY).stacksTo(1)) {
@@ -90,7 +130,7 @@ public final class PlayerSmithing {
       BlockPos pos = hit.getBlockPos();
       ItemStack held = player.getMainHandItem();
       BlockState state = world.getBlockState(pos);
-      boolean table = state.is(Blocks.SMITHING_TABLE) && (held.is(HAMMER) || METALS.containsKey(held.getItem()));
+      boolean table = state.is(Blocks.SMITHING_TABLE) && (held.is(HAMMER) || MATERIALS.containsKey(held.getItem()));
       boolean furnace = state.is(Blocks.FURNACE) || state.is(Blocks.BLAST_FURNACE);
       if (!table && !(held.is(BILLET) && (furnace || state.is(BlockTags.ANVIL) || state.is(Blocks.CAULDRON) || state.is(Blocks.WATER_CAULDRON)))) {
          return InteractionResult.PASS;
@@ -107,30 +147,33 @@ public final class PlayerSmithing {
       if (held.is(HAMMER)) {
          pattern = SELECTED.containsKey(smith) ? Pattern.values()[(pattern.ordinal() + 1) % Pattern.values().length] : Pattern.PICKAXE;
          SELECTED.put(smith, pattern);
-         hint(smith, "Pattern: " + pattern.id() + " (" + pattern.cost() + "). Use an ingot to start.");
+         hint(smith, "Pattern: " + title(pattern.display()) + " (" + pattern.cost() + "). Offer a fitting metal or gem to begin.");
          return;
       }
       if (!smith.isCreative()) {
          var inventory = smith.getInventory();
          var crafting = smith.inventoryMenu.getCraftSlots();
          if (held.getCount() < pattern.ingots || inventory.clearOrCountMatchingItems(s -> s.is(Items.STICK), 0, crafting) < pattern.sticks) {
-            hint(smith, "A " + pattern.id() + " needs " + pattern.cost() + ". Hold the ingots in one stack.");
+            var material = MATERIALS.get(held.getItem());
+            hint(smith, "The " + pattern.id() + " pattern demands " + pattern.cost(material) + ". Keep the metal or gems together in one stack.");
             return;
          }
          if (pattern.sticks > 0) inventory.clearOrCountMatchingItems(s -> s.is(Items.STICK), pattern.sticks, crafting);
       }
       var data = new CompoundTag();
-      data.putString("metal", METALS.get(held.getItem()));
+      Material material = MATERIALS.get(held.getItem());
+      data.putString("metal", material.itemId);
       data.putString("pattern", pattern.id());
       var billet = new ItemStack(BILLET);
-      billet.set(DataComponents.ITEM_NAME, Component.literal(METALS.get(held.getItem()) + " " + pattern.id() + " billet"));
-      save(billet, data, "Heat at a lit furnace or blast furnace");
+      data.putString("forgeName", material.forgeName);
+      billet.set(DataComponents.ITEM_NAME, Component.literal(material.forgeName + " " + title(pattern.display()) + " billet"));
+      save(billet, data, "Wake the forge-fire, then shape at an anvil");
       var remainder = held.copy();
       if (!smith.isCreative()) remainder.shrink(pattern.ingots);
       smith.setItemInHand(InteractionHand.MAIN_HAND, billet);
       if (!remainder.isEmpty()) smith.getInventory().placeItemBackInInventory(remainder);
       level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
-      hint(smith, "Billet cut. Crouch-use a lit furnace to heat it.");
+      hint(smith, "The " + material.forgeName + " billet is cut. Wake it in a lit forge.");
    }
 
    private static void work(ServerLevel level, ServerPlayer smith, BlockPos pos, ItemStack billet, BlockState state, boolean furnace) {
@@ -140,7 +183,7 @@ public final class PlayerSmithing {
       for (Pattern candidate : Pattern.values()) {
          if (candidate.id().equals(data.getStringOr("pattern", ""))) pattern = candidate;
       }
-      if (pattern == null || !METALS.containsValue(metal)) {
+      if (pattern == null || MATERIALS.values().stream().noneMatch(material -> material.itemId.equals(metal))) {
          hint(smith, "Cut a patterned billet at a smithing table first.");
          return;
       }
@@ -148,7 +191,7 @@ public final class PlayerSmithing {
       int blows = data.getIntOr("blows", 0);
       if (furnace) {
          if (!state.getValue(BlockStateProperties.LIT)) {
-            hint(smith, "The furnace is cold. Light it by smelting something.");
+            hint(smith, "The forge is cold. Feed the furnace fuel and let its fire wake.");
             return;
          }
          data.putLong("heated", now);
@@ -195,18 +238,49 @@ public final class PlayerSmithing {
          hint(smith, blows != pattern.blows() ? "Finish shaping the billet on an anvil first." : "Fill the cauldron with water first.");
          return;
       }
-      Item result = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(metal + "_" + pattern.id()));
+      Item result = pattern.result(metal);
       ItemStack finished = new ItemStack(result);
+      String forgeName = data.getStringOr("forgeName", metal);
+      finished.set(DataComponents.ITEM_NAME, Component.literal(forgeName + " " + title(pattern.display())));
       int clean = data.getIntOr("clean", 0);
       int bonus = clean == blows ? 35 : clean * 2 >= blows ? 20 : 0;
       finished.set(DataComponents.MAX_DAMAGE, Math.round(finished.getMaxDamage() * (1.0F + bonus / 100.0F)));
       String finish = bonus == 35 ? "Master-tempered" : bonus == 20 ? "Well-tempered" : "Hand-forged";
-      finished.set(DataComponents.LORE, new ItemLore(List.of(Component.literal(finish + " by " + smith.getGameProfile().name()).withStyle(ChatFormatting.GOLD))));
+      Material material = MATERIALS.values().stream().filter(candidate -> candidate.itemId.equals(metal)).findFirst().orElseThrow();
+      var equippable = finished.get(DataComponents.EQUIPPABLE);
+      var slot = pattern == Pattern.AEGIS ? EquipmentSlotGroup.HAND
+         : equippable == null ? EquipmentSlotGroup.MAINHAND : EquipmentSlotGroup.bySlot(equippable.slot());
+      var modifiers = finished.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+      var operation = material.attunement == Attributes.MOVEMENT_SPEED || material.attunement == Attributes.ATTACK_SPEED
+         ? AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL : AttributeModifier.Operation.ADD_VALUE;
+      modifiers = modifiers.withModifierAdded(material.attunement,
+         new AttributeModifier(Identifier.fromNamespaceAndPath("wildminds", "forge_gift_" + metal), material.power, operation), slot);
+      if (pattern.formAttribute != null) {
+         var formOperation = pattern.formAttribute == Attributes.MOVEMENT_SPEED
+            ? AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL : AttributeModifier.Operation.ADD_VALUE;
+         modifiers = modifiers.withModifierAdded(pattern.formAttribute,
+            new AttributeModifier(Identifier.fromNamespaceAndPath("wildminds", "forge_form_" + pattern.id()), pattern.formPower, formOperation), slot);
+      }
+      finished.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
+      var lore = new java.util.ArrayList<Component>();
+      lore.add(Component.literal(forgeName + " · " + finish + " by " + smith.getGameProfile().name()).withStyle(ChatFormatting.GOLD));
+      lore.add(Component.literal("Attunement: " + material.gift).withStyle(ChatFormatting.DARK_PURPLE));
+      if (!pattern.formGift.isEmpty()) lore.add(Component.literal("Form: " + pattern.formGift).withStyle(ChatFormatting.AQUA));
+      finished.set(DataComponents.LORE, new ItemLore(lore));
       if (!smith.isCreative()) LayeredCauldronBlock.lowerFillLevel(state, level, pos);
       smith.setItemInHand(InteractionHand.MAIN_HAND, finished);
       level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.25F);
       level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 12, 0.1, 0.12, 0.1, 0.035);
-      hint(smith, finish + " " + pattern.id() + (bonus > 0 ? " (+" + bonus + "% durability)." : "."));
+      hint(smith, finish + " " + forgeName + " " + title(pattern.display()) + (bonus > 0 ? " (+" + bonus + "% durability)." : "."));
+   }
+
+   private static String title(String words) {
+      var result = new StringBuilder();
+      for (String word : words.split(" ")) {
+         if (result.length() > 0) result.append(' ');
+         result.append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
+      }
+      return result.toString();
    }
 
    private static boolean hot(CompoundTag data, long now) {
