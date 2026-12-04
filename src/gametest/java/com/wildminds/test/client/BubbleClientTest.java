@@ -138,7 +138,8 @@ public class BubbleClientTest implements FabricClientGameTest {
          String called = server.computeOnServer(s -> com.wildminds.villager.Names.of((Villager)s.overworld().getEntity(ids[1])));
          context.runOnClient(mc -> mc.player.connection.sendChat(called + ", this is for you!"));
          boolean[] held = new boolean[1];
-         for (int t = 0; t < 40 && !held[0]; t++) {
+         // (caught in the air, or, if it lands short, walked to and picked up: the game gives it ten seconds, Gifts.toss)
+         for (int t = 0; t < 200 && !held[0]; t++) {
             context.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mc.level.getEntity(ids[1]).getEyePosition()));
             context.waitTicks(1);
             held[0] = context.computeOnClient(mc -> ((Villager)mc.level.getEntity(ids[1])).getMainHandItem().is(net.minecraft.world.item.Items.POPPY));
