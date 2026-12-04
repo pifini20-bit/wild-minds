@@ -168,7 +168,9 @@ public final class Persona {
    }
 
    public static Said clean(String raw, String name) {
-      String t = raw.replaceAll("(?s)<think>.*?</think>", "").replaceAll("(?s)<think>.*", "");
+      // its thinking out: between the marks; before a closing mark alone (where its chat template began the thinking for
+      // it, as Raon-1 Nano's and Qwen3's do); and an unfinished one
+      String t = raw.replaceAll("(?s)<think>.*?</think>", "").replaceAll("(?s)^.*</think>", "").replaceAll("(?s)<think>.*", "");
       boolean follow = t.contains("[FOLLOW]");
       boolean stay = t.contains("[STAY]");
       boolean like = t.contains("[LIKE]");

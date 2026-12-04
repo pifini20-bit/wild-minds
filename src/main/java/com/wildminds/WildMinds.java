@@ -136,7 +136,22 @@ public final class WildMinds implements ModInitializer {
                   com.wildminds.ai.LocalModel.pull();
                   ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.ai.downloading", Config.get.ai.model), false);
                   return 1;
-               })))
+               }))
+               // the model server's settings at once: "raon" (Raon-1 Nano on its llama.cpp server), "ollama" (the defaults)
+               .then(Commands.literal("preset").then(Commands.argument("name", StringArgumentType.word())
+                  .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.List.of("raon", "ollama"), b)).executes(ctx -> {
+                     String name = StringArgumentType.getString(ctx, "name").toLowerCase(java.util.Locale.ROOT);
+                     if (!Config.get.ai.preset(name)) {
+                        ctx.getSource().sendFailure(Component.translatable("commands.wildminds.ai.preset.unknown", name));
+                        return 0;
+                     }
+
+                     Config.save();
+                     com.wildminds.ai.LocalModel.reset();
+                     com.wildminds.ai.LocalModel.check();
+                     ctx.getSource().sendSuccess(() -> Component.translatable("commands.wildminds.ai.preset." + name, Config.get.ai.url, Config.get.ai.model), true);
+                     return 1;
+                  }))))
             .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
                Config.load();
                com.wildminds.ai.LocalModel.reset();

@@ -194,17 +194,45 @@ public final class LocalModel {
       body.addProperty("model", cfg().model);
       body.add("messages", messages);
       body.addProperty("stream", false);
+      // thinking asked for ("on"), asked against ("off"), or not mentioned ("default": servers that know nothing of it
+      // may refuse a request that mentions it)
+      boolean on = "on".equalsIgnoreCase(cfg().thinking);
+      boolean said = on || "off".equalsIgnoreCase(cfg().thinking);
       int tokens = Math.max(32, cfg().maxWords * 3);
+      if (on) {
+         // (the token limit counts its thinking as well as its answer)
+         tokens += Math.max(0, cfg().thinkingTokens);
+      }
+
+      double penalty = cfg().presencePenalty;
       if (ollama()) {
          JsonObject options = new JsonObject();
          options.addProperty("temperature", cfg().temperature);
          options.addProperty("num_predict", tokens);
+         if (penalty != 0.0) {
+            options.addProperty("presence_penalty", penalty);
+         }
+
          body.add("options", options);
+         if (said) {
+            body.addProperty("think", on);
+         }
+
          // (kept loaded a while: the next answer comes quickly)
          body.addProperty("keep_alive", "15m");
       } else {
          body.addProperty("temperature", cfg().temperature);
          body.addProperty("max_tokens", tokens);
+         if (penalty != 0.0) {
+            body.addProperty("presence_penalty", penalty);
+         }
+
+         if (said) {
+            // (as llama.cpp's server, vLLM and SGLang take it: handed to the model's chat template)
+            JsonObject kwargs = new JsonObject();
+            kwargs.addProperty("enable_thinking", on);
+            body.add("chat_template_kwargs", kwargs);
+         }
       }
 
       HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base() + (ollama() ? "/api/chat" : "/v1/chat/completions")))
@@ -233,7 +261,19 @@ public final class LocalModel {
                return o.getAsJsonObject("message").get("content").getAsString();
             }
 
-            return o.getAsJsonArray("choices").get(0).getAsJsonObject().getAsJsonObject("message").get("content").getAsString();
+            // (its thinking, if the server tells it apart, comes as "reasoning_content" or "reasoning", and is not said)
+            JsonObject choice = o.getAsJsonArray("choices").get(0).getAsJsonObject();
+            JsonObject message = choice.getAsJsonObject("message");
+            JsonElement content = message.get("content");
+            String text = content == null || content.isJsonNull() ? "" : content.getAsString();
+            JsonElement end = choice.get("finish_reason");
+            boolean cut = end != null && !end.isJsonNull() && "length".equals(end.getAsString());
+            if (on && cut && !text.contains("</think>") && !message.has("reasoning_content") && !message.has("reasoning")) {
+               // cut off while still thinking, its thoughts not told apart from its words: nothing it means to say
+               return null;
+            }
+
+            return text;
          } catch (RuntimeException e) {
             return null;
          }

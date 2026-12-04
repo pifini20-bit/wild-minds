@@ -19,7 +19,9 @@ import net.minecraft.world.level.GameType;
  * Villagers answering through a local language model (LocalModel), against a stand-in server: with Ollama, the
  * villager's own persona and the player's words go to it, and its answer comes back said (its thinking and marks taken
  * out), the marks acted on (it follows); a missing model is downloaded by itself; an OpenAI-style server is asked as
- * those are (a key sent if set); with no server at all, it answers in its own words. One test at a time (each in an
+ * those are (a key sent if set); with no server at all, it answers in its own words; Raon-1 Nano's preset asks its
+ * llama.cpp server as its makers advise (thinking off, its sampling), and with thinking on, its thoughts are not said
+ * (nor anything when it ran out of room while thinking); Ollama is told not to think. One test at a time (each in an
  * environment of its own, run one after another: the model settings are the server's own).
  */
 public class AiTests {
@@ -37,7 +39,30 @@ public class AiTests {
    }
 
    static void restore() {
+      Config.Ai d = new Config.Ai();
+      Config.get.ai.thinking = d.thinking;
+      Config.get.ai.thinkingTokens = d.thinkingTokens;
+      Config.get.ai.presencePenalty = d.presencePenalty;
+      Config.get.ai.temperature = d.temperature;
       use("off", "", "", "");
+   }
+
+   /** The last chat request {@code server} was sent. */
+   static String lastAsked(FakeModel server) {
+      String last = "";
+      for (String b : server.bodies) {
+         if (b.contains("\"messages\"")) {
+            last = b;
+         }
+      }
+
+      return last;
+   }
+
+   /** An OpenAI-style server's answer, as llama.cpp's gives it (its thinking, if told apart, in "reasoning_content"). */
+   static String completion(String content, String reasoning, String end) {
+      return "{\"choices\":[{\"index\":0,\"finish_reason\":\"" + end + "\",\"message\":{\"role\":\"assistant\",\"content\":\"" + content + "\""
+         + (reasoning == null ? "" : ",\"reasoning_content\":\"" + reasoning + "\"") + "}}]}";
    }
 
    static List<String> answers(GameTestHelper helper, Villager v, int until) {
@@ -56,9 +81,11 @@ public class AiTests {
    /**
     * The model settings are the whole server's: so one test, its scenes one after another. 1: through Ollama, it answers
     * as itself, its marks acted on; 2: a missing model is downloaded; 3: an OpenAI-style server is asked as those are,
-    * with its key; 4: with no server, it answers in its own words.
+    * with its key; 4: with no server, it answers in its own words; 5: Raon-1 Nano's preset, as its makers advise; 6: with
+    * thinking on, a thought before a closing mark alone is not said, and one cut off is not said at all; 7: Ollama told not
+    * to think.
     */
-   @GameTest(environment = "wildminds-test:ai1", maxTicks = 900)
+   @GameTest(environment = "wildminds-test:ai1", maxTicks = 1200)
    public void aLocalModelAnswersForThem(GameTestHelper helper) throws Exception {
       FakeModel ollama = new FakeModel();
       ollama.answers.put("/api/tags", "{\"models\":[{\"name\":\"village-brain:latest\"}]}");
@@ -70,21 +97,28 @@ public class AiTests {
       FakeModel openai = new FakeModel();
       openai.answers.put("/v1/models", "{\"data\":[{\"id\":\"local\"}]}");
       openai.answers.put("/v1/chat/completions", "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Hmm, a ship? I have never seen one, traveller.\"}}]}");
+      FakeModel raon = new FakeModel();
+      raon.answers.put("/v1/models", "{\"object\":\"list\",\"data\":[{\"id\":\"Raon-1-nano\",\"object\":\"model\"}]}");
+      String stars = "The stars? My grandmother named every one of them.";
+      raon.answers.put("/v1/chat/completions", completion(stars, "The traveller asks about the stars.", "stop"));
       Runnable close = () -> {
          ollama.close();
          fresh.close();
          openai.close();
+         raon.close();
          restore();
       };
       Arena a = new Arena(helper, 30);
       Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
       ServerPlayer p = ChatTests.facing(helper, a, v, 0, 3, "sailor");
       v.getGossips().add(p.getUUID(), GossipType.MINOR_POSITIVE, 25);
-      List<String> heard = answers(helper, v, 890);
+      List<String> heard = answers(helper, v, 1190);
       int[] scene = new int[1];
       String sea = "The sea? Oh, I'd love to see it! Lead the way.";
       String ship = "Hmm, a ship? I have never seen one, traveller.";
-      HerdTests.poll(helper, 2, 880, () -> {
+      String song = "The one the shepherd hums at dusk, I think.";
+      String dream = "Most nights I dream of flying over the fields.";
+      HerdTests.poll(helper, 2, 1180, () -> {
          p.lookAt(EntityAnchorArgument.Anchor.EYES, v.getEyePosition());
          switch (scene[0]) {
             case 0 -> {
@@ -136,6 +170,70 @@ public class AiTests {
             }
             case 7 -> {
                if (heard.stream().anyMatch(l -> l.contains("42"))) {
+                  // Raon-1 Nano's preset, on (a stand-in for) KRAFTON's llama.cpp server
+                  check(helper, Config.get.ai.preset("raon"), "the raon preset");
+                  check(helper, !Config.get.ai.preset("gpt-9"), "no such preset");
+                  Config.get.ai.url = raon.url();
+                  LocalModel.reset();
+                  LocalModel.check();
+                  scene[0] = 8;
+               }
+            }
+            case 8 -> {
+               if (LocalModel.state() == LocalModel.State.READY) {
+                  ChatTalk.heard(p, "do you ever look at the stars?");
+                  scene[0] = 9;
+               }
+            }
+            case 9 -> {
+               if (heard.contains(stars)) {
+                  String sent = lastAsked(raon);
+                  check(helper, raon.paths.contains("/v1/chat/completions") && sent.contains("\"model\":\"Raon-1-nano\"")
+                     && sent.contains("\"chat_template_kwargs\":{\"enable_thinking\":false}") && sent.contains("\"presence_penalty\":1.5")
+                     && sent.contains("\"temperature\":0.1") && !sent.contains("\"think\""), "asked as Raon-1 Nano's makers advise: " + sent);
+                  check(helper, heard.stream().noneMatch(l -> l.contains("traveller asks")), "its thinking not said: " + heard);
+                  // thinking on: its chat template began the thinking, so the answer holds only the closing mark
+                  Config.get.ai.thinking = "on";
+                  raon.answers.put("/v1/chat/completions", completion("They ask which song I like best.</think>" + song, null, "stop"));
+                  ChatTalk.heard(p, "what is your favourite song?");
+                  scene[0] = 10;
+               }
+            }
+            case 10 -> {
+               if (heard.contains(song)) {
+                  String sent = lastAsked(raon);
+                  int room = Math.max(32, Config.get.ai.maxWords * 3) + Config.get.ai.thinkingTokens;
+                  check(helper, sent.contains("\"enable_thinking\":true") && sent.contains("\"max_tokens\":" + room), "room to think: " + sent);
+                  check(helper, heard.stream().noneMatch(l -> l.contains("which song I like")), "a thought before a closing mark alone not said: " + heard);
+                  // cut off while still thinking: nothing of it said (its own words instead)
+                  raon.answers.put("/v1/chat/completions", completion("Six sevens, carry the", null, "length"));
+                  ChatTalk.heard(p, "what is 6 times 7?");
+                  scene[0] = 11;
+               }
+            }
+            case 11 -> {
+               if (heard.stream().filter(l -> l.contains("42")).count() >= 2L) {
+                  check(helper, heard.stream().noneMatch(l -> l.contains("carry the")), "a thought cut off not said: " + heard);
+                  // Ollama, told not to think
+                  check(helper, Config.get.ai.preset("ollama"), "the ollama preset");
+                  check(helper, Config.get.ai.presencePenalty == 0.0 && "default".equals(Config.get.ai.thinking), "the ollama preset is the defaults");
+                  Config.get.ai.thinking = "off";
+                  ollama.answers.put("/api/chat", "{\"message\":{\"role\":\"assistant\",\"content\":\"" + dream + "\"},\"done\":true}");
+                  use("ollama", ollama.url(), "village-brain", "");
+                  scene[0] = 12;
+               }
+            }
+            case 12 -> {
+               if (LocalModel.state() == LocalModel.State.READY) {
+                  ChatTalk.heard(p, "do you dream at night?");
+                  scene[0] = 13;
+               }
+            }
+            case 13 -> {
+               if (heard.contains(dream)) {
+                  String sent = lastAsked(ollama);
+                  check(helper, sent.contains("\"think\":false") && !sent.contains("presence_penalty") && !sent.contains("chat_template_kwargs"),
+                     "Ollama told not to think: " + sent);
                   close.run();
                   v.discard();
                   a.done();
@@ -149,7 +247,7 @@ public class AiTests {
 
          return false;
       });
-      helper.runAfterDelay(885, () -> {
+      helper.runAfterDelay(1185, () -> {
          close.run();
          check(helper, false, "scene " + scene[0] + " never finished: heard " + heard + ", state " + LocalModel.state());
       });

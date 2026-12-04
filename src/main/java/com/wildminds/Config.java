@@ -194,6 +194,50 @@ public final class Config {
       public double temperature = 0.8;
       /** How long to wait for an answer before a villager uses its own words (seconds). */
       public int timeoutSeconds = 40;
+      /**
+       * Whether a model that thinks before it answers (Raon-1 Nano, Qwen3, DeepSeek-R1...) may: "off" (asked not to: its
+       * answers come sooner), "on" (let it, with room for its thinking), or "default" (nothing asked: as its server is set
+       * up). Only "default" is safe with a server that knows nothing of thinking.
+       */
+      public String thinking = "default";
+      /** With thinking on: how many tokens its thinking may take, on top of its answer. */
+      public int thinkingTokens = 1024;
+      /** How strongly the model is kept from using the same words again (0 to 2; 0: not sent). Raon-1 Nano wants 1.5. */
+      public double presencePenalty = 0.0;
+
+      /**
+       * Sets the model server's settings at once, by name: "raon" (KRAFTON's Raon-1 Nano on its llama.cpp server, as its
+       * makers advise: little randomness, a strong presence penalty, thinking off so that answers come quickly) or
+       * "ollama" (the defaults). The rest (answer length, waiting, downloading) is left as it is. False if there is no
+       * such preset. Not saved: the caller saves.
+       */
+      public boolean preset(String name) {
+         Ai d = new Ai();
+         switch (name.toLowerCase(java.util.Locale.ROOT)) {
+            case "raon" -> {
+               this.provider = "openai";
+               this.url = "http://127.0.0.1:8000";
+               this.model = "Raon-1-nano";
+               this.thinking = "off";
+               this.presencePenalty = 1.5;
+               this.temperature = 0.1;
+            }
+            case "ollama" -> {
+               this.provider = d.provider;
+               this.url = d.url;
+               this.model = d.model;
+               this.thinking = d.thinking;
+               this.presencePenalty = d.presencePenalty;
+               this.temperature = d.temperature;
+            }
+            default -> {
+               return false;
+            }
+         }
+
+         this.apiKey = "";
+         return true;
+      }
    }
 
    /** What creatures remember. */

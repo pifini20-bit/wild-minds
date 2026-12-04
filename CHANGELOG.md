@@ -8,6 +8,7 @@
 * **The Wild Forge screen, remade** in the game's own container style. Every form shows as the item it makes, in the metal you hold; click one to choose it. The chosen form is shown large, with what it awakens. The cost shows as the metal with how many it takes, and how many you have. The steps show as pictures: cut, heat, hammer (with the number of blows), quench.
 * **Smithing plays better.** Blows are clean when the billet glows bright and you strike about once a second. A rushed or late blow, or one on dimming metal, is heavy, and the hint says which. Quench while it still glows bright for the best temper; quenched once it dims, it loses a grade. The hammer's tooltip explains all this.
 * Fixed a smithing test that set up its sticks wrong.
+* **Villagers can talk through Raon-1 Nano,** KRAFTON's small open model, on its own llama.cpp server (see the README for building and starting it). `/wildminds ai preset raon` sets everything at once: the server's address and model, the sampling its makers advise, and thinking off so that villagers answer quickly. New settings work for any model that thinks before it answers: `ai.thinking` (`off`, `on` or `default`), `ai.thinkingTokens` and `ai.presencePenalty`. A villager never says its thinking aloud, even when the model's chat template began it (the answer then holds only a lone closing mark), and when the model runs out of room while still thinking, the villager answers in its own words. `/wildminds ai preset ollama` puts everything back.
 
 ## 2.18.0 · The Wild Forge
 
