@@ -19,7 +19,9 @@
     "fabric.TamableAnimalMixin",
     "fabric.PlayerAdvancementsMixin",
     "fabric.ServerExplosionMixin",
-    "fabric.BlockItemMixin"
+    "fabric.BlockItemMixin",
+    "fabric.ProjectileUtilRiderMixin",
+    "fabric.NaturalSpawnerClassificationMixin"
   ],
   "client": [
     "ClientBlockChangeMixin",
@@ -27,7 +29,8 @@
     "GameRendererMixin",
     "MountMessageMixin",
     "MouseHandlerMixin",
-    "client.GuiRendererCaptureMixin"
+    "client.GuiRendererCaptureMixin",
+    "fabric.client.MinecraftLevelUnloadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

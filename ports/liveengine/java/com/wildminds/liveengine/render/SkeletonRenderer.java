@@ -67,6 +67,42 @@ public abstract class SkeletonRenderer<T extends Entity> extends com.wildminds.l
       return new RenderContext<>(this);
    }
 
+   // 1.20's shouldShowName(T): 26.2 passes the camera distance in, and Minecraft.renderNames() became "the HUD is not hidden"
+   @Override
+   protected boolean shouldShowName(@NotNull T entity, double distanceToCameraSq) {
+      double range = entity.isDiscrete() ? 32.0 : 64.0;
+      if (!(entity instanceof LivingEntity)) {
+         return false;
+      } else if (distanceToCameraSq >= range * range) {
+         return false;
+      } else if (!(entity instanceof Mob) || entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity) {
+         Minecraft minecraft = Minecraft.getInstance();
+         LocalPlayer player = Objects.requireNonNull(minecraft.player);
+         boolean visible = !entity.isInvisibleTo(player);
+         Team team = entity.getTeam();
+         if (team == null) {
+            return !minecraft.gui.hud.isHidden() && entity != minecraft.getCameraEntity() && visible && !entity.isVehicle();
+         } else {
+            Team playerTeam = player.getTeam();
+
+            return switch (team.getNameTagVisibility()) {
+               case ALWAYS -> visible;
+               case NEVER -> false;
+               case HIDE_FOR_OTHER_TEAMS -> playerTeam == null ? visible : team.isAlliedTo(playerTeam) && (team.canSeeFriendlyInvisibles() || visible);
+               case HIDE_FOR_OWN_TEAM -> playerTeam == null ? visible : !team.isAlliedTo(playerTeam) && visible;
+            };
+         }
+      } else {
+         return false;
+      }
+   }
+
+   // 1.20 asked the entity for its culling box (Entity.getBoundingBoxForCulling); 26.2 asks the renderer
+   @Override
+   protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(T entity) {
+      return entity instanceof com.wildminds.liveengine.chassis.FaunaBase fauna ? fauna.getBoundingBoxForCulling() : super.getBoundingBoxForCulling(entity);
+   }
+
    public List<FaunaLayer<T>> layers() {
       return this.layers;
    }

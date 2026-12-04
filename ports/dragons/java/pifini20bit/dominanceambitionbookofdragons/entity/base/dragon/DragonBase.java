@@ -667,8 +667,9 @@ public abstract class DragonBase extends FaunaBase {
       ((InventoryComponent)this.componentRegistry.get(InventoryComponent.class)).dropSaddle();
    }
 
-   protected void dropEquipment() {
-      super.dropEquipment();
+   @Override
+   protected void dropEquipment(net.minecraft.server.level.ServerLevel serverLevel) {
+      super.dropEquipment(serverLevel);
       ((InventoryComponent)this.componentRegistry.get(InventoryComponent.class)).dropEquipment();
    }
 

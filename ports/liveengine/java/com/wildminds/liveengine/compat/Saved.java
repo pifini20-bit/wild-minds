@@ -11,7 +11,12 @@ public final class Saved {
    private Saved() {
    }
 
-   public static <T extends SavedData> T getOrCreate(SavedDataStorage storage, String name, Supplier<T> create, Function<CompoundTag, T> load) {
+   /** What 1.20's SavedData.save(CompoundTag) was: 26.2 saved data is written through a codec, which calls this. */
+   public interface Writable {
+      CompoundTag save(CompoundTag tag);
+   }
+
+   public static <T extends SavedData & Writable> T getOrCreate(SavedDataStorage storage, String name, Supplier<T> create, Function<CompoundTag, T> load) {
       return SavedImpl.getOrCreate(storage, name, create, load);
    }
 }

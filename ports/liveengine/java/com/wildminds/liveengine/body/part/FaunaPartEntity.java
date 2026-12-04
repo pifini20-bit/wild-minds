@@ -128,7 +128,8 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
       return (Entity)(parent == null ? this : parent.getRootVehicle());
    }
 
-   public boolean canBeCollidedWith() {
+   @Override
+   public boolean canBeCollidedWith(@org.jetbrains.annotations.Nullable Entity other) {
       FaunaBase parent = (FaunaBase)this.getParent();
       return this.spec.walkable() && parent != null && parent.stoodOn();
    }
@@ -193,11 +194,21 @@ public class FaunaPartEntity extends PartBody<FaunaBase> {
    }
 
    public boolean saveAsPassenger(@NotNull net.minecraft.world.level.storage.ValueOutput output) {
-      return false;
+      FaunaBase parent = (FaunaBase)this.getParent();
+      return parent != null && parent.saveAsPassenger(output);
    }
 
    public boolean save(@NotNull net.minecraft.world.level.storage.ValueOutput output) {
-      return false;
+      FaunaBase parent = (FaunaBase)this.getParent();
+      return parent != null && parent.save(output);
+   }
+
+   @Override
+   public void saveWithoutId(@NotNull net.minecraft.world.level.storage.ValueOutput output) {
+      FaunaBase parent = (FaunaBase)this.getParent();
+      if (parent != null) {
+         parent.saveWithoutId(output);
+      }
    }
 
    public void remove(@NotNull RemovalReason reason) {

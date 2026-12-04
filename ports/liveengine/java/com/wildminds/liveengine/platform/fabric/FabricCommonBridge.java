@@ -60,6 +60,8 @@ final class FabricCommonBridge {
          for (Consumer<MinecraftServer> l : CommonEvents.SERVER_STOPPING.all()) l.accept(server);
       });
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+         // Forge's Entity.onAddedToWorld, called as the level starts tracking the entity (both sides)
+         if (entity instanceof FaunaBase body) body.onAddedToWorld();
          for (CommonEvents.EntityJoin l : CommonEvents.ENTITY_JOIN.all()) l.onJoin(entity, level, false);
       });
       ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
@@ -69,8 +71,9 @@ final class FabricCommonBridge {
          for (CommonEvents.Mount l : CommonEvents.MOUNT.all())
             l.onMount(event.getEntityMounting(), event.getEntityBeingMounted(), event.getLevel(), event.isMounting());
       });
+      // Forge's LivingHurtEvent carried the amount before armour and enchantments (0 once a shield took it)
       ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseAmount, damageTaken, blocked) -> {
-         for (CommonEvents.LivingDamaged l : CommonEvents.LIVING_DAMAGED.all()) l.onDamaged(entity, source, damageTaken);
+         for (CommonEvents.LivingDamaged l : CommonEvents.LIVING_DAMAGED.all()) l.onDamaged(entity, source, blocked ? 0.0F : baseAmount);
       });
       ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
          for (CommonEvents.LivingDied l : CommonEvents.LIVING_DIED.all()) l.onDied(entity, source);

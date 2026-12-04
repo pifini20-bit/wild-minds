@@ -36,10 +36,8 @@ public abstract class RoostBlock extends BaseEntityBlock {
       }
    }
 
-   protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-      RoostNetwork.removing(level, pos);
-      super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-   }
+   // 1.20's onRemove told the roost network before the block entity went; 26.2 removes the block entity before
+   // affectNeighborsAfterRemoval, so that call is made from RoostBlockEntity.preRemoveSideEffects
 
    public RenderShape getRenderShape(BlockState state) {
       return RenderShape.MODEL;
@@ -63,7 +61,9 @@ public abstract class RoostBlock extends BaseEntityBlock {
       return level.getBlockEntity(pos) instanceof RoostBlockEntity roost ? roost.use(player, hand, stack) : InteractionResult.PASS;
    }
 
-   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+   // 1.20's use(): 26.2 asks every right click through useItemOn first (empty hand included); PASS goes on to the item, as before
+   @Override
+   protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
       return this.useRoost(level, pos, player, hand, player.getItemInHand(hand));
    }
 }

@@ -536,6 +536,15 @@ public abstract class RoostBlockEntity extends BlockEntity {
       }
    }
 
+   @Override
+   public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+      if (this.level instanceof net.minecraft.server.level.ServerLevel server) {
+         RoostNetwork.removing(server, pos);
+      }
+
+      super.preRemoveSideEffects(pos, state);
+   }
+
    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
       super.saveAdditional(output);
       CompoundTag tag = new CompoundTag();

@@ -32,8 +32,9 @@ public class DragonSpawnProcessor implements StructureProcessor {
    }
 
    @Nullable
+   @Override
    public StructureBlockInfo processBlock(
-      LevelReader level, BlockPos pos, BlockPos pivot, StructureBlockInfo ignored, StructureBlockInfo blockInfo, StructurePlaceSettings settings
+      LevelReader level, BlockPos pos, BlockPos pivot, BlockPos templatePos, StructureBlockInfo blockInfo, StructurePlaceSettings settings
    ) {
       BlockState state = blockInfo.state();
       if (state.is(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE))) {

@@ -61,6 +61,32 @@ public final class FabricClientBridge {
 
    /** Called with the engine's mod bus, on the client. */
    public static void init(IEventBus modBus) {
+      // the common events Forge also posted on the client (LevelTickEvent, EntityJoin/LeaveLevelEvent, ChunkEvent);
+      // the client level's LevelEvent.Unload comes from MinecraftLevelUnloadMixin
+      net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_LEVEL_TICK.register(level -> {
+         for (Consumer<net.minecraft.world.level.Level> l : com.wildminds.liveengine.platform.event.CommonEvents.LEVEL_TICK_END.all()) l.accept(level);
+      });
+      net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+         if (entity instanceof com.wildminds.liveengine.chassis.FaunaBase body) body.onAddedToWorld();
+         for (com.wildminds.liveengine.platform.event.CommonEvents.EntityJoin l : com.wildminds.liveengine.platform.event.CommonEvents.ENTITY_JOIN.all()) {
+            l.onJoin(entity, level, false);
+         }
+      });
+      net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+         for (com.wildminds.liveengine.platform.event.CommonEvents.EntityLeave l : com.wildminds.liveengine.platform.event.CommonEvents.ENTITY_LEAVE.all()) {
+            l.onLeave(entity, level);
+         }
+      });
+      net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
+         for (com.wildminds.liveengine.platform.event.CommonEvents.ChunkChange l : com.wildminds.liveengine.platform.event.CommonEvents.CHUNK_LOAD.all()) {
+            l.onChunk(level, chunk);
+         }
+      });
+      net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+         for (com.wildminds.liveengine.platform.event.CommonEvents.ChunkChange l : com.wildminds.liveengine.platform.event.CommonEvents.CHUNK_UNLOAD.all()) {
+            l.onChunk(level, chunk);
+         }
+      });
       // registration (the shim posts these to every ported mod's bus)
       modBus.addListener(AddClientReloadListenersEvent.class, event -> {
          int[] n = {0};

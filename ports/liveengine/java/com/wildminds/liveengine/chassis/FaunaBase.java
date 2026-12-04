@@ -293,7 +293,6 @@ public abstract class FaunaBase
    private Vec3 heldAt;
    private int movedTick = -1;
    private boolean vanillaTravelled;
-   private boolean travelTail;
    private static final double RIDE_PLACE_REACH_SQR = 256.0;
    private boolean facingSent;
    @Nullable
@@ -625,9 +624,7 @@ public abstract class FaunaBase
       this.stateContext = new FaunaStateContext(this);
    }
 
-   public Provider<?> brainProvider() {
-      return Brain.provider(List.of());
-   }
+   // 1.20's brainProvider() gave the empty brain; 26.2's default makeBrain(Packed) builds the same empty brain
 
    private void forgetAbsentPlayers() {
       for (Representation rep : List.copyOf(this.faunaMind.knowledge().all())) {
@@ -640,7 +637,8 @@ public abstract class FaunaBase
       }
    }
 
-   protected void customServerAiStep() {
+   @Override
+   protected void customServerAiStep(ServerLevel serverLevel) {
       if (this.roarTicks > 0 && --this.roarTicks == 0) {
          this.setRoaring(false);
       }
@@ -655,7 +653,7 @@ public abstract class FaunaBase
          this.entityData.set(DATA_ORDER_HELD, this.faunaMind.commandHolds());
       }
 
-      super.customServerAiStep((ServerLevel)this.level());
+      super.customServerAiStep(serverLevel);
    }
 
    @Override
@@ -838,7 +836,8 @@ public abstract class FaunaBase
       return multipart != null && multipart.stoodOn();
    }
 
-   public boolean canBeCollidedWith() {
+   @Override
+   public boolean canBeCollidedWith(@org.jetbrains.annotations.Nullable Entity other) {
       return this.stoodOn();
    }
 
@@ -1096,11 +1095,15 @@ public abstract class FaunaBase
 
    private void vanillaTravel(Vec3 travelVector) {
       this.vanillaTravelled = true;
-      super.travel(travelVector);
+      // 1.20's LivingEntity.travel ran its physics only on the instance that controls the body (isControlledByLocalInstance);
+      // 26.2 moved that check out to aiStep, so it is kept here for the engine's own calls
+      if (this.isLocalInstanceAuthoritative()) {
+         super.travel(travelVector);
+      }
    }
 
    public boolean liveengine$controlledHere() {
-      return !this.travelTail && super.isLocalInstanceAuthoritative();
+      return super.isLocalInstanceAuthoritative();
    }
 
    private boolean drivesOnSubLevels() {
@@ -1113,15 +1116,8 @@ public abstract class FaunaBase
          this.move(MoverType.SELF, new Vec3(0.0, WalkEngine.fall(0.0), 0.0));
       }
 
-      if (!this.vanillaTravelled) {
-         this.travelTail = true;
-
-         try {
-            super.travel(Vec3.ZERO);
-         } finally {
-            this.travelTail = false;
-         }
-      }
+      // 1.20 ended with super.travel(ZERO) under a "not controlled here" flag, which skipped the physics and only stepped the
+      // walk animation; 26.2 steps the walk animation in aiStep for every living entity, so nothing is left to call here
 
       this.subLevelUnder = SubLevels.under(this);
       this.subLevelPlace = SubLevels.plot(this.subLevelUnder, this.position());
@@ -3883,7 +3879,13 @@ public abstract class FaunaBase
       return this.componentRegistry.get(CombatComponent.class).doHurtTarget(pEntity);
    }
 
-   public boolean killedEntity(ServerLevel pLevel, LivingEntity pEntity) {
+   @Override
+   public boolean doHurtTarget(ServerLevel serverLevel, Entity pEntity) {
+      return this.doHurtTarget(pEntity);
+   }
+
+   @Override
+   public boolean killedEntity(ServerLevel pLevel, LivingEntity pEntity, DamageSource source) {
       return this.componentRegistry.get(CombatComponent.class).killedEntity(pLevel, pEntity);
    }
 
@@ -4086,13 +4088,15 @@ public abstract class FaunaBase
       }
    }
 
-   public boolean causeFallDamage(float pFallDistance, float pMultiplier, DamageSource pSource) {
+   @Override
+   public boolean causeFallDamage(double pFallDistance, float pMultiplier, DamageSource pSource) {
       this.express(ExpressionKey.body(ExpressionKey.Body.FALL_IMPACT));
       return this.calculateFallDamage(pFallDistance, pMultiplier) <= 0 ? false : super.causeFallDamage(pFallDistance, pMultiplier, pSource);
    }
 
-   protected int calculateFallDamage(float pFallDistance, float pDamageMultiplier) {
-      return this.supportsFlying() ? 0 : super.calculateFallDamage(pFallDistance - 5.0F, pDamageMultiplier);
+   @Override
+   protected int calculateFallDamage(double pFallDistance, float pDamageMultiplier) {
+      return this.supportsFlying() ? 0 : super.calculateFallDamage(pFallDistance - 5.0, pDamageMultiplier);
    }
 
    public int getMaxFallDistance() {
@@ -4241,7 +4245,7 @@ public abstract class FaunaBase
    }
 
    public void setTame(boolean tamed) {
-      super.setTame(tamed, true);
+      this.setTame(tamed, true);
    }
 
    public int getSleepDisturbTicks() {
@@ -4591,8 +4595,9 @@ public abstract class FaunaBase
       return !this.componentRegistry.get(CommandComponent.class).isOrderedToSit() ? false : this.faunaMind == null || this.faunaMind.commandHolds();
    }
 
-   protected void dropEquipment() {
-      super.dropEquipment((ServerLevel)this.level());
+   @Override
+   protected void dropEquipment(ServerLevel serverLevel) {
+      super.dropEquipment(serverLevel);
       this.componentRegistry.get(CarryComponent.class).dropHere();
    }
 
@@ -4763,10 +4768,19 @@ public abstract class FaunaBase
       return 0;
    }
 
-   public boolean wantsToPickUp(ItemStack stack) {
+   @Override
+   public boolean wantsToPickUp(ServerLevel serverLevel, ItemStack stack) {
       return this.isFood(stack);
    }
 
+   // 1.20 overrode isBaby() to false and setBaby() to nothing (the engine grows bodies itself); both are final on 26.2,
+   // where canBeABaby() is what gates them
+   @Override
+   protected boolean canBeABaby() {
+      return false;
+   }
+
+   @Override
    protected EntityDimensions getDefaultDimensions(Pose pPose) {
       return EntityDimensions.scalable(this.getType().getWidth(), this.getType().getHeight()).scale(this.bodyScale());
    }
@@ -5012,6 +5026,38 @@ public abstract class FaunaBase
    }
 
    public void equipSaddle(@org.jetbrains.annotations.Nullable SoundSource pSource) {
+   }
+
+   // 1.20's Saddleable: a saddle used on the body (SaddleItem) or dispensed at it called equipSaddle when isSaddleable() and
+   // not yet saddled. 26.2 equips saddles into the SADDLE equipment slot instead, so that slot stands for the interface here:
+   // usable while the body would take a saddle, and putting a saddle into it calls equipSaddle (nothing is stored in the slot).
+   @Override
+   public boolean canUseSlot(net.minecraft.world.entity.EquipmentSlot slot) {
+      return slot == net.minecraft.world.entity.EquipmentSlot.SADDLE ? this.isSaddleable() && !this.isSaddled() : super.canUseSlot(slot);
+   }
+
+   @Override
+   public boolean isEquippableInSlot(ItemStack stack, net.minecraft.world.entity.EquipmentSlot slot) {
+      return slot == net.minecraft.world.entity.EquipmentSlot.SADDLE
+         ? stack.is(net.minecraft.world.item.Items.SADDLE) && this.canUseSlot(slot)
+         : super.isEquippableInSlot(stack, slot);
+   }
+
+   @Override
+   protected boolean canDispenserEquipIntoSlot(net.minecraft.world.entity.EquipmentSlot slot) {
+      return slot == net.minecraft.world.entity.EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(slot);
+   }
+
+   @Override
+   public void setItemSlot(net.minecraft.world.entity.EquipmentSlot slot, ItemStack stack) {
+      if (slot == net.minecraft.world.entity.EquipmentSlot.SADDLE) {
+         if (!stack.isEmpty() && !this.level().isClientSide()) {
+            this.equipSaddle(SoundSource.NEUTRAL);
+            this.gameEvent(net.minecraft.world.level.gameevent.GameEvent.EQUIP);
+         }
+      } else {
+         super.setItemSlot(slot, stack);
+      }
    }
 
    public void onPlayerJump(int pJumpPower) {

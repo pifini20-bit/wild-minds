@@ -31,7 +31,8 @@ public class HooliganDrifterEntity extends WanderingTrader {
       return WanderingTrader.createMobAttributes().add(Attributes.MAX_HEALTH, 30.0).add(Attributes.MOVEMENT_SPEED, 1.0).add(Attributes.FOLLOW_RANGE, 48.0);
    }
 
-   protected void updateTrades() {
+   @Override
+   protected void updateTrades(net.minecraft.server.level.ServerLevel serverLevel) {
       MerchantOffers offers = this.getOffers();
       offers.clear();
       this.addGuaranteedTrades(offers);

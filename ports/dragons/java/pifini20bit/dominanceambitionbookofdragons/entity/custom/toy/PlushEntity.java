@@ -338,7 +338,8 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       }
    }
 
-   public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+   @Override
+   public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
       return false;
    }
 
@@ -346,11 +347,14 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
       return false;
    }
 
-   protected float tickHeadTurn(float yRot, float animStep) {
-      return animStep;
+   // 1.20's tickHeadTurn(yRot, animStep) turned the body and returned the step; the plush kept its body still and handed the
+   // step back. 26.2's tickHeadTurn only turns the body (the step is worked out elsewhere), so keeping it still is all that is left.
+   @Override
+   protected void tickHeadTurn(float yBodyRotT) {
    }
 
-   public InteractionResult interact(Player player, InteractionHand hand) {
+   @Override
+   public InteractionResult interact(Player player, InteractionHand hand, net.minecraft.world.phys.Vec3 location) {
       ItemStack held = player.getItemInHand(hand);
       if (this.kind.dyeable()
          && !player.isShiftKeyDown()
@@ -423,10 +427,6 @@ public class PlushEntity extends LivingEntity implements RigOnlyBody {
 
    public RigSpec animRig() {
       return this.kind.rig();
-   }
-
-   public Iterable<ItemStack> getArmorSlots() {
-      return List.of();
    }
 
    public ItemStack getItemBySlot(EquipmentSlot slot) {

@@ -60,7 +60,8 @@ public class PlaceableDragonScaleBlock extends Block {
       return (BlockState)((BlockState)this.defaultBlockState().setValue(AMOUNT, 1)).setValue(FACING, randomFacing);
    }
 
-   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+   @Override
+   protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
       ItemStack heldItem = player.getItemInHand(hand);
       if (heldItem.is(this.scaleItem.get())) {
          int currentAmount = (Integer)state.getValue(AMOUNT);

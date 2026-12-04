@@ -53,7 +53,8 @@ public class DragonWhistleItem extends Item {
       super(pProperties);
    }
 
-   public int getUseDuration(ItemStack stack) {
+   @Override
+   public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
       return 20;
    }
 

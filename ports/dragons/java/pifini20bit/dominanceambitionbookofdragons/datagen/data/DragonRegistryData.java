@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.SavedDataStorage;
 
-public class DragonRegistryData extends SavedData {
+public class DragonRegistryData extends SavedData implements com.wildminds.liveengine.compat.Saved.Writable {
    private static final String DATA_NAME = "dominanceambitionbookofdragons_registry";
    private final Map<UUID, List<DragonRegistryEntry>> dragonsByOwner = new ConcurrentHashMap<>();
    private final Map<UUID, DragonRegistryEntry> dragonsByUUID = new ConcurrentHashMap<>();

@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
@@ -114,6 +115,23 @@ public class AttackProjectileEntity extends ThrowableProjectile {
             this.zo = this.zOld = drawn.z;
          }
       }
+   }
+
+   // 1.20 overrode lerpTo to draw the server's moves shifted by drawShift; a projectile has no interpolation on either version
+   // (the moves snap), and 26.2 routes them through getInterpolation(), so a handler that snaps them shifted stands in for it
+   private final InterpolationHandler shiftedMoves = new InterpolationHandler(this, 0) {
+      @Override
+      public void interpolateTo(Vec3 position, float yRot, float xRot) {
+         AttackProjectileEntity self = AttackProjectileEntity.this;
+         self.setPos(position.x + self.drawShift.x, position.y + self.drawShift.y, position.z + self.drawShift.z);
+         self.setYRot(yRot % 360.0F);
+         self.setXRot(xRot % 360.0F);
+      }
+   };
+
+   @Override
+   public InterpolationHandler getInterpolation() {
+      return this.shiftedMoves;
    }
 
    public int getSlideBouncesRemaining() {

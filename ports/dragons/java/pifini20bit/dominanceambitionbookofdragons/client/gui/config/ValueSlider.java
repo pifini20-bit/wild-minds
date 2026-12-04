@@ -65,7 +65,9 @@ public class ValueSlider extends AbstractSliderButton {
       this.moveTo(mouseX);
    }
 
-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+   @Override
+   public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+      int keyCode = event.key();
       boolean left = keyCode == 263;
       if (left || keyCode == 262) {
          if (this.minValue > this.maxValue) {

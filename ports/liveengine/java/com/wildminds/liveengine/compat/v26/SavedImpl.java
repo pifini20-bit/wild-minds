@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.SavedDataStorage;
-import com.wildminds.liveengine.compat.SavedBook;
+import com.wildminds.liveengine.compat.Saved;
 
 /** 26.2 saved data has a type with a codec: the engine's books are read from, and written to, a compound tag. */
 public final class SavedImpl {
@@ -15,9 +15,9 @@ public final class SavedImpl {
    }
 
    @SuppressWarnings("unchecked")
-   public static <T extends SavedData> T getOrCreate(SavedDataStorage storage, String name, Supplier<T> create, Function<CompoundTag, T> load) {
+   public static <T extends SavedData & Saved.Writable> T getOrCreate(SavedDataStorage storage, String name, Supplier<T> create, Function<CompoundTag, T> load) {
       SavedDataType<T> type = new SavedDataType<>(Identifier.withDefaultNamespace(name), create,
-         CompoundTag.CODEC.xmap(load, data -> ((SavedBook) data).save(new CompoundTag())), null);
+         CompoundTag.CODEC.xmap(load, data -> data.save(new CompoundTag())), null);
       return storage.computeIfAbsent(type);
    }
 }

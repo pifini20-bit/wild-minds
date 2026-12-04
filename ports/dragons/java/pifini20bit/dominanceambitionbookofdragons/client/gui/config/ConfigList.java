@@ -57,8 +57,10 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
       return (this.getRowWidth() - 10) / 2;
    }
 
-   protected int getScrollbarPosition() {
-      return Math.min(this.width - 6, this.width / 2 + this.getRowWidth() / 2 + 6);
+   // 1.20's getScrollbarPosition (the list spanned the screen from x 0)
+   @Override
+   protected int scrollBarX() {
+      return this.getX() + Math.min(this.width - 6, this.width / 2 + this.getRowWidth() / 2 + 6);
    }
 
    public void header(Component title, @Nullable Component note) {

@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import com.wildminds.liveengine.compat.Saved;
 
-public final class LightScribeData extends SavedData {
+public final class LightScribeData extends SavedData implements Saved.Writable {
    static final String NAME = "liberanimalium_lights";
    private static final String KEY = "lit";
    private final LongOpenHashSet lit = new LongOpenHashSet();
