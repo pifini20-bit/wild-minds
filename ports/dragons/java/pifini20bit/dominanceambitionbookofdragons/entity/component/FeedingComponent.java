@@ -123,7 +123,7 @@ public class FeedingComponent implements IFaunaComponent {
             this.dragon.getNeedsSystem().eat(stack);
          }
 
-         this.dragon.playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
+         this.dragon.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
          stack.shrink(1);
          if (stack.isEmpty()) {
             this.eatingItem.discard();
@@ -143,7 +143,7 @@ public class FeedingComponent implements IFaunaComponent {
             this.dragon.getNeedsSystem().eat(stack);
          }
 
-         this.dragon.playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
+         this.dragon.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
          CarryComponent carry = (CarryComponent)this.dragon.componentRegistry.get(CarryComponent.class);
          if (carry != null) {
             carry.swallowed();

@@ -105,10 +105,10 @@ public class ModEntities {
    );
    public static final RegEntry<EntityType<SpikeProjectile>> SPIKE_PROJECTILE = ENTITY_TYPES.register(
       "spike_projectile",
-      () -> Builder.of(SpikeProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(1).build("spike_projectile")
+      () -> Builder.<SpikeProjectile>of(SpikeProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(1).build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "spike_projectile")))
    );
    public static final RegEntry<EntityType<PaintballEntity>> PAINTBALL = ENTITY_TYPES.register(
-      "paintball", () -> Builder.of(PaintballEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("paintball")
+      "paintball", () -> Builder.<PaintballEntity>of(PaintballEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "paintball")))
    );
    public static final RegEntry<EntityType<PlushEntity>> SHEEP_PLUSH = plush(PlushKind.SHEEP);
    public static final RegEntry<EntityType<PlushEntity>> FURY_PLUSH = plush(PlushKind.FURY);
@@ -129,7 +129,7 @@ public class ModEntities {
             .fireImmune()
             .clientTrackingRange(8)
             .updateInterval(1)
-            .build(Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", kind.id()).toString())
+            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", kind.id())))
       );
    }
 

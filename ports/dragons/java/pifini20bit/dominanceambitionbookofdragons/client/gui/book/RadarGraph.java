@@ -42,8 +42,8 @@ public final class RadarGraph {
          float r = shape.r;
          float[] sx = shape.sx;
          float[] sy = shape.sy;
-         Matrix4f m = graphics.pose().last().pose();
-         VertexConsumer vc = graphics.bufferSource().getBuffer(RenderType.gui());
+         com.wildminds.liveengine.compat.client.GuiMesh.Builder vc = com.wildminds.liveengine.compat.client.GuiMesh.colored();
+         Matrix4f m = null;
 
          for (int ring = 1; ring <= 3; ring++) {
             float rr = r * ring / 3.0F;
@@ -77,7 +77,7 @@ public final class RadarGraph {
             line(vc, m, px[i], py[i], px[j], py[j], 1.0F, line);
          }
 
-         graphics.flush();
+         vc.submit(graphics);
 
          for (int i = 0; i < n && i < labels.size(); i++) {
             float[] box = shape.label(font, labels.get(i), i);
@@ -111,7 +111,7 @@ public final class RadarGraph {
       return (-Math.PI / 2) + i * 2 * Math.PI / n;
    }
 
-   private static void line(VertexConsumer vc, Matrix4f m, float x0, float y0, float x1, float y1, float width, int argb) {
+   private static void line(com.wildminds.liveengine.compat.client.GuiMesh.Builder vc, Matrix4f m, float x0, float y0, float x1, float y1, float width, int argb) {
       float dx = x1 - x0;
       float dy = y1 - y0;
       float len = (float)Math.sqrt(dx * dx + dy * dy);
@@ -122,7 +122,7 @@ public final class RadarGraph {
       }
    }
 
-   private static void quad(VertexConsumer vc, Matrix4f m, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int argb) {
+   private static void quad(com.wildminds.liveengine.compat.client.GuiMesh.Builder vc, Matrix4f m, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int argb) {
       float a = (argb >>> 24 & 0xFF) / 255.0F;
       float r = (argb >> 16 & 0xFF) / 255.0F;
       float g = (argb >> 8 & 0xFF) / 255.0F;
@@ -137,10 +137,10 @@ public final class RadarGraph {
          y3 = ty;
       }
 
-      Verts.posColor(vc, m, x0, y0, 0.0F, r, g, b, a);
-      Verts.posColor(vc, m, x1, y1, 0.0F, r, g, b, a);
-      Verts.posColor(vc, m, x2, y2, 0.0F, r, g, b, a);
-      Verts.posColor(vc, m, x3, y3, 0.0F, r, g, b, a);
+      vc.vertex(x0, y0, argb);
+      vc.vertex(x1, y1, argb);
+      vc.vertex(x2, y2, argb);
+      vc.vertex(x3, y3, argb);
    }
 
    private record Shape(float cx, float cy, float r, float[] sx, float[] sy, float labelH, float labelScale) {

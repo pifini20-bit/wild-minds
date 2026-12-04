@@ -52,8 +52,8 @@ public class JacketFlameParticle extends CpuSheetParticle {
       return net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT;
    }
 
-   protected int getLightColor(float partialTick) {
-      return this.frame() < 5 ? 15728880 : super.getLightColor(partialTick);
+   protected int getLightCoords(float partialTick) {
+      return this.frame() < 5 ? 15728880 : super.getLightCoords(partialTick);
    }
 
    public static class Provider implements ParticleProvider<SimpleParticleType> {

@@ -1,19 +1,23 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.book;
 
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import net.minecraft.client.gui.render.TextureSetup;
+import com.wildminds.liveengine.compat.client.GuiCapture;
+import com.wildminds.liveengine.compat.client.GuiMesh;
+
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
-import com.wildminds.liveengine.compat.Meshes;
-import com.wildminds.liveengine.compat.Verts;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -137,27 +141,23 @@ public final class PageTurn {
          }
       }
 
-      graphics.flush();
-      Matrix4f flat = graphics.pose().last().pose();
-      still(flat, stillLeft, leftX, topY);
-      still(flat, stillRight, leftX, topY);
+      still(graphics, stillLeft, leftX, topY);
+      still(graphics, stillRight, leftX, topY);
       graphics.pose().pushMatrix();
-      graphics.pose().translate((float) (0.0F), (float) (0.0F));
-      Matrix4f matrix = graphics.pose().last().pose();
 
       for (double angle : angles) {
-         shadow(matrix, angle, forward, leftX, topY);
+         shadow(graphics, angle, forward, leftX, topY);
       }
 
       for (int ix = sheets - 1; ix >= 0; ix--) {
          if (fronts2[ix] != null && angles[ix] < Math.PI / 2) {
-            sheet(matrix, fronts2[ix], backs2[ix], angles[ix], forward, leftX, topY);
+            sheet(graphics, fronts2[ix], backs2[ix], angles[ix], forward, leftX, topY);
          }
       }
 
       for (int ixx = 0; ixx < sheets; ixx++) {
          if (fronts2[ixx] != null && angles[ixx] >= Math.PI / 2) {
-            sheet(matrix, fronts2[ixx], backs2[ixx], angles[ixx], forward, leftX, topY);
+            sheet(graphics, fronts2[ixx], backs2[ixx], angles[ixx], forward, leftX, topY);
          }
       }
 
@@ -197,18 +197,18 @@ public final class PageTurn {
       }
    }
 
-   private static void still(Matrix4f matrix, PageTurn.Face face, int leftX, int topY) {
-      if (face.texture() != 0) {
+   private static void still(GuiGraphicsExtractor graphics, PageTurn.Face face, int leftX, int topY) {
+      if (face.texture() != null) {
          int spine = leftX + 192;
-         BufferBuilder buffer = Meshes.immediate(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+         GuiMesh.Builder buffer = GuiMesh.textured(face.textures());
          double outer = face.right() ? spine + 192 : spine - 192;
          double[][] corners = new double[][]{{spine, topY}, {spine, topY + 256}, {outer, topY + 256}, {outer, topY}};
 
          for (double[] c : corners) {
-            Verts.posTexColor(buffer, matrix, (float)c[0], (float)c[1], 0.0F, u(c[0], leftX), v(c[1], topY), 1.0F, 1.0F, 1.0F, 1.0F);
+            buffer.vertex((float)c[0], (float)c[1], u(c[0], leftX), v(c[1], topY), -1);
          }
 
-         Meshes.draw(buffer);
+         buffer.submit(graphics);
       }
    }
 
@@ -220,7 +220,7 @@ public final class PageTurn {
       return (float)(1.0 - (pageY - topY) / 256.0);
    }
 
-   private static void sheet(Matrix4f matrix, PageTurn.Face front, PageTurn.Face back, double angle, boolean forward, int leftX, int topY) {
+   private static void sheet(GuiGraphicsExtractor graphics, PageTurn.Face front, PageTurn.Face back, double angle, boolean forward, int leftX, int topY) {
       double[][] x = new double[9][21];
       double[][] z = new double[9][21];
       double[][] lean = new double[9][20];
@@ -238,36 +238,35 @@ public final class PageTurn {
          }
       }
 
-      grid(matrix, front, true, x, z, lean, seg, forward, leftX, topY);
-      grid(matrix, back, false, x, z, lean, seg, forward, leftX, topY);
+      grid(graphics, front, true, x, z, lean, seg, forward, leftX, topY);
+      grid(graphics, back, false, x, z, lean, seg, forward, leftX, topY);
    }
 
    private static void grid(
-      Matrix4f matrix, PageTurn.Face face, boolean frontSide, double[][] x, double[][] z, double[][] lean, double seg, boolean forward, int leftX, int topY
+      GuiGraphicsExtractor graphics, PageTurn.Face face, boolean frontSide, double[][] x, double[][] z, double[][] lean, double seg, boolean forward, int leftX, int topY
    ) {
-      if (face.texture() != 0) {
-         BufferBuilder buffer = Meshes.immediate(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+      if (face.texture() != null) {
+         GuiMesh.Builder buffer = GuiMesh.textured(face.textures());
 
          for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 20; c++) {
                double a = (lean[r][c] + lean[r + 1][c]) / 2.0;
                if (Math.cos(a) >= 0.0 == frontSide) {
                   float light = (float)(0.6 + 0.4 * Math.abs(Math.cos(a)));
-                  vertex(buffer, matrix, face, x, z, r, c, seg, forward, leftX, topY, light);
-                  vertex(buffer, matrix, face, x, z, r + 1, c, seg, forward, leftX, topY, light);
-                  vertex(buffer, matrix, face, x, z, r + 1, c + 1, seg, forward, leftX, topY, light);
-                  vertex(buffer, matrix, face, x, z, r, c + 1, seg, forward, leftX, topY, light);
+                  vertex(buffer, face, x, z, r, c, seg, forward, leftX, topY, light);
+                  vertex(buffer, face, x, z, r + 1, c, seg, forward, leftX, topY, light);
+                  vertex(buffer, face, x, z, r + 1, c + 1, seg, forward, leftX, topY, light);
+                  vertex(buffer, face, x, z, r, c + 1, seg, forward, leftX, topY, light);
                }
             }
          }
 
-         Meshes.draw(buffer);
+         buffer.submit(graphics);
       }
    }
 
    private static void vertex(
-      BufferBuilder buffer,
-      Matrix4f matrix,
+      GuiMesh.Builder buffer,
       PageTurn.Face face,
       double[][] x,
       double[][] z,
@@ -286,10 +285,10 @@ public final class PageTurn {
       double sx = spine + (forward ? x[r][c] : -x[r][c]) * near;
       double sy = middle + (pageY - middle) * near;
       double pageX = face.right() ? spine + c * seg : spine - c * seg;
-      Verts.posTexColor(buffer, matrix, (float)sx, (float)sy, 0.0F, u(pageX, leftX), v(pageY, topY), light, light, light, 1.0F);
+      buffer.vertex((float)sx, (float)sy, u(pageX, leftX), v(pageY, topY), net.minecraft.util.ARGB.colorFromFloat(1.0F, light, light, light));
    }
 
-   private static void shadow(Matrix4f matrix, double angle, boolean forward, int leftX, int topY) {
+   private static void shadow(GuiGraphicsExtractor graphics, double angle, boolean forward, int leftX, int topY) {
       double lift = Math.sin(angle);
       if (!(lift <= 0.01)) {
          int spine = leftX + 192;
@@ -298,18 +297,23 @@ public final class PageTurn {
          double sign = forward == onLiftingSide ? 1.0 : -1.0;
          float far = (float)(spine + sign * reach);
          float alpha = (float)(0.3F * lift);
-         BufferBuilder buffer = Meshes.immediate(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+         GuiMesh.Builder buffer = GuiMesh.colored();
          float top = topY + 3;
          float bottom = topY + 229;
-         Verts.posColor(buffer, matrix, spine, top, -1.0F, 0.0F, 0.0F, 0.0F, alpha);
-         Verts.posColor(buffer, matrix, spine, bottom, -1.0F, 0.0F, 0.0F, 0.0F, alpha);
-         Verts.posColor(buffer, matrix, far, bottom, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-         Verts.posColor(buffer, matrix, far, top, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-         Meshes.draw(buffer);
+         int dark = net.minecraft.util.ARGB.colorFromFloat(alpha, 0.0F, 0.0F, 0.0F);
+         buffer.vertex(spine, top, dark);
+         buffer.vertex(spine, bottom, dark);
+         buffer.vertex(far, bottom, 0);
+         buffer.vertex(far, top, 0);
+         buffer.submit(graphics);
       }
    }
 
-   private record Face(int texture, boolean right) {
+   /** A spread's picture (null: none) and which page of it the face shows. */
+   private record Face(GpuTextureView texture, boolean right) {
+      TextureSetup textures() {
+         return TextureSetup.singleTexture(this.texture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+      }
    }
 
    private final class Pages {
@@ -334,44 +338,33 @@ public final class PageTurn {
          if (picture == null) {
             IBookSpread spread = this.spreadAt.apply(index);
             if (spread == null) {
-               return new PageTurn.Face(0, right);
+               return new PageTurn.Face(null, right);
             }
 
             picture = PageTurn.this.spare.isEmpty() ? null : PageTurn.this.spare.remove(PageTurn.this.spare.size() - 1);
             int w = PageTurn.pictureWidth();
             int h = PageTurn.pictureHeight();
             if (picture == null) {
-               picture = new TextureTarget(w, h, false, (net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
+               picture = new TextureTarget("Book page", w, h, true, GpuFormat.RGBA8_UNORM);
             } else if (picture.width != w || picture.height != h) {
-               picture.resize(w, h, (net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
+               picture.resize(w, h);
             }
 
             this.capture(picture, spread);
             PageTurn.this.pictures.put(index, picture);
          }
 
-         return new PageTurn.Face(picture.getColorTextureId(), right);
+         return new PageTurn.Face(picture.getColorTextureView(), right);
       }
 
+      /** The spread as drawn, sheets and pages, into its picture (the book's 384 x 256 GUI units across the picture). */
       private void capture(TextureTarget picture, IBookSpread spread) {
-         this.graphics.flush();
-         picture.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-         picture.clear((net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
-         picture.bindWrite(true);
-         Matrix4f screen = new Matrix4f(RenderSystem.getProjectionMatrix());
-         VertexSorting sorting = RenderSystem.getVertexSorting();
-         Matrix4f book = new Matrix4f(screen)
-            .m00(0.0052083335F)
-            .m30(-(2.0F * this.leftX + 384.0F) / 384.0F)
-            .m11(-0.0078125F)
-            .m31((2.0F * this.topY + 256.0F) / 256.0F);
-         RenderSystem.setProjectionMatrix(book, sorting);
-         BookDepth.drawSheet(this.graphics, false, this.leftX, this.topY);
-         BookDepth.drawSheet(this.graphics, true, this.leftX, this.topY);
-         spread.render(this.graphics, this.font, this.leftX, this.topY, -10000, -10000, this.partialTick);
-         this.graphics.flush();
-         RenderSystem.setProjectionMatrix(screen, sorting);
-         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+         GuiCapture.render(picture, 384.0F, 256.0F, g -> {
+            g.pose().translate((float)(-this.leftX), (float)(-this.topY));
+            BookDepth.drawSheet(g, false, this.leftX, this.topY);
+            BookDepth.drawSheet(g, true, this.leftX, this.topY);
+            spread.render(g, this.font, this.leftX, this.topY, -10000, -10000, this.partialTick);
+         });
       }
    }
 }

@@ -57,11 +57,11 @@ public class DragonStylesScreen extends DragonConfigScreen {
       return new ConfigList.Option() {
          @Override
          public AbstractWidget build(int x, int width) {
-            CycleButton<Boolean> button = CycleButton.builder(
-                  nbd -> Component.translatable(nbd ? "dominanceambitionbookofdragons.config.styles.nbd" : "dominanceambitionbookofdragons.config.styles.bod")
+            CycleButton<Boolean> button = CycleButton.<Boolean>builder(
+                  nbd -> Component.translatable(nbd ? "dominanceambitionbookofdragons.config.styles.nbd" : "dominanceambitionbookofdragons.config.styles.bod"),
+                  available && ModClientConfig.isNbd(id)
                )
                .withValues(new Boolean[]{false, true})
-               .withInitialValue(available && ModClientConfig.isNbd(id))
                .withTooltip(v -> available ? null : Tooltip.create(Component.translatable("dominanceambitionbookofdragons.config.styles.missing")))
                .create(x, 0, width, 20, dragon.getEntityType().getDescription(), (b, nbd) -> DragonStylesScreen.setStyle(id, nbd));
             button.active = available;

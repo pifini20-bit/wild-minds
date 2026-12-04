@@ -138,7 +138,6 @@ public class RiderPoseScreen extends Screen {
 
    public void tick() {
       if (this.expression != null) {
-         this.expression.tick();
       }
    }
 

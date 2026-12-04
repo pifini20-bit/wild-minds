@@ -27,7 +27,7 @@ public final class PaintKinds extends SimpleJsonResourceReloadListener<com.googl
    private static volatile List<PaintKinds.Kind> kinds = List.of();
 
    public PaintKinds() {
-      super(new Gson(), "paint");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("paint"));
    }
 
    @Nullable

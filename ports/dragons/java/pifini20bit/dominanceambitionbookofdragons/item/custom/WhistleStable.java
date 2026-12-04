@@ -132,10 +132,10 @@ public final class WhistleStable {
          grip.release(Release.DROP);
       }
 
-      net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+      net.minecraft.world.level.storage.TagValueOutput saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
          net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
       CompoundTag body = null;
-      if (dragon.getOwnerUUID() != null && dragon.save(out) && (body = out.buildResult()) != null) {
+      if (dragon.getOwnerUUID() != null && dragon.save(saved) && (body = saved.buildResult()) != null) {
          DragonRegistryData.get(level.getServer()).store(new DragonRegistryData.Stored(dragon.getUUID(), dragon.getOwnerUUID(), DragonNames.of(dragon), body));
          dragon.remove(RemovalReason.CHANGED_DIMENSION);
          DragonBase out = release(player, level, dragon.getUUID());

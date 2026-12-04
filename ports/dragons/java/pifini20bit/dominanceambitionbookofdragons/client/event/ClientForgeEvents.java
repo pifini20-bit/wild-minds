@@ -1,15 +1,13 @@
 package pifini20bit.dominanceambitionbookofdragons.client.event;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import com.wildminds.liveengine.chassis.FaunaTick;
-import com.wildminds.liveengine.compat.Meshes;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.wildminds.liveengine.compat.Verts;
 import com.wildminds.liveengine.platform.Services;
 import com.wildminds.liveengine.platform.event.CommonEvents;
@@ -27,7 +25,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import pifini20bit.dominanceambitionbookofdragons.client.KeyBindings;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.ClientDragonPages;
 import pifini20bit.dominanceambitionbookofdragons.client.gui.book.ClientPaintedDragons;
@@ -146,28 +143,19 @@ public class ClientForgeEvents {
             Camera camera = event.getCamera();
             Vec3 camPos = camera.position();
             PoseStack poseStack = event.getPoseStack();
-            BufferBuilder buffer = Meshes.immediate(Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
+            VertexConsumer buffer = event.buffers().getBuffer(RenderTypes.lines());
 
             for (Entity entity : mc.level.entitiesForRendering()) {
                if (entity instanceof DragonBase dragon && dragon.holdsRoost()) {
                   BlockPos roost = dragon.getRoostPosition();
                   Vec3 dragonPos = dragon.position().add(0.0, dragon.getBbHeight() * 0.5, 0.0);
                   Vec3 roostPos = Vec3.atCenterOf(roost);
-                  Matrix4f matrix = poseStack.last().pose();
-                  Verts.posColor(
+                  Verts.line(
                      buffer,
-                     matrix,
+                     poseStack.last(),
                      (float)(dragonPos.x - camPos.x),
                      (float)(dragonPos.y - camPos.y),
                      (float)(dragonPos.z - camPos.z),
-                     0.0F,
-                     1.0F,
-                     0.0F,
-                     1.0F
-                  );
-                  Verts.posColor(
-                     buffer,
-                     matrix,
                      (float)(roostPos.x - camPos.x),
                      (float)(roostPos.y - camPos.y),
                      (float)(roostPos.z - camPos.z),
@@ -178,8 +166,6 @@ public class ClientForgeEvents {
                   );
                }
             }
-
-            Meshes.draw(buffer);
          }
       }
    }

@@ -38,7 +38,7 @@ public class LightningStrikeAbility extends AbstractFaunaAbility {
    public void onActivate(FaunaBase dragon, @Nullable Player activator) {
       super.onActivate(dragon, activator);
       if (!dragon.level().isClientSide() && dragon.level() instanceof ServerLevel serverLevel) {
-         LightningBolt directStrike = (LightningBolt)EntityType.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+         LightningBolt directStrike = (LightningBolt)net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
          if (directStrike != null) {
             directStrike.setPos(dragon.getX(), dragon.getY(), dragon.getZ());
             directStrike.setVisualOnly(true);
@@ -46,7 +46,7 @@ public class LightningStrikeAbility extends AbstractFaunaAbility {
          }
 
          for (int i = 0; i < 0; i++) {
-            LightningBolt surroundingStrike = (LightningBolt)EntityType.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+            LightningBolt surroundingStrike = (LightningBolt)net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
             if (surroundingStrike != null) {
                double offsetX = (dragon.getRandom().nextDouble() - 0.5) * 2.0 * 2.0;
                double offsetZ = (dragon.getRandom().nextDouble() - 0.5) * 2.0 * 2.0;

@@ -17,13 +17,13 @@ public class DragonInventoryScreen extends AbstractContainerScreen<DragonInvento
    private float yMouse;
 
    public DragonInventoryScreen(DragonInventoryMenu menu, Inventory playerInventory, Component title) {
-      super(menu, playerInventory, title);
+      super(menu, playerInventory, title, 176, 166);
       this.dragon = menu.getDragon();
-      this.imageWidth = 176;
-      this.imageHeight = 166;
    }
 
-   protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTick, int mouseX, int mouseY) {
+   @Override
+   public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+      super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
       int x = (this.width - this.imageWidth) / 2;
       int y = (this.height - this.imageHeight) / 2;
       guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, DRAGON_INVENTORY_LOCATION, x, y, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
@@ -31,7 +31,14 @@ public class DragonInventoryScreen extends AbstractContainerScreen<DragonInvento
          int entityX = x + 51;
          int entityY = y + 60;
          int entitySize = 17;
-         InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, entityX, entityY, entitySize, entityX - this.xMouse, entityY - 50 - this.yMouse, this.dragon);
+         // 1.20 drew the dragon unclipped with its feet at (entityX, entityY), looking along (entityX - mouse x, entityY - 50 - mouse y).
+         // 26.2 draws into a box and centres the body in it: a box centred on the feet with the body lifted back by half its height
+         // puts the feet in the same place, and a mouse y moved down by 50 gives the same look angle.
+         int reach = 96;
+         float offsetY = -(this.dragon.getBbHeight() / this.dragon.getScale()) / 2.0F;
+         InventoryScreen.extractEntityInInventoryFollowsMouse(
+            guiGraphics, entityX - reach, entityY - reach, entityX + reach, entityY + reach, entitySize, offsetY, this.xMouse, this.yMouse + 50.0F, this.dragon
+         );
       }
 
       if (this.dragon != null && this.dragon.hasChest()) {
@@ -42,17 +49,17 @@ public class DragonInventoryScreen extends AbstractContainerScreen<DragonInvento
       guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, DRAGON_INVENTORY_LOCATION, x + 4, y + 18, (float) (0), (float) (220), 18, 18, 256, 256);
    }
 
-   protected void renderLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+   @Override
+   protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
       Component dragonName = this.dragon != null ? this.dragon.getDisplayName() : this.title;
       guiGraphics.text(this.font, dragonName, 8, 6, 4210752, false);
       guiGraphics.text(this.font, this.playerInventoryTitle, 8, this.imageHeight - 96 + 2, 4210752, false);
    }
 
    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-      this.renderBackground(guiGraphics);
       this.xMouse = mouseX;
       this.yMouse = mouseY;
+      // 26.2's container screen draws the tooltip itself (1.20's render() left it to the screen)
       super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-      this.setTooltipForNextFrame(guiGraphics, mouseX, mouseY);
    }
 }

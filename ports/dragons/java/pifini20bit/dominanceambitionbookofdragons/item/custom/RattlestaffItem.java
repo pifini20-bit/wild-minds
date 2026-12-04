@@ -69,7 +69,7 @@ public class RattlestaffItem extends Item {
       super(pProperties);
    }
 
-   public int getUseDuration(ItemStack stack) {
+   public int getUseDuration(ItemStack stack, LivingEntity user) {
       return 72000;
    }
 
@@ -94,7 +94,7 @@ public class RattlestaffItem extends Item {
    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
       if (entity instanceof Player player) {
          if (!level.isClientSide()) {
-            int useDuration = this.getUseDuration(stack) - timeLeft;
+            int useDuration = this.getUseDuration(stack, entity) - timeLeft;
             boolean isHoldCommand = useDuration >= 10;
             if (player.isShiftKeyDown()) {
                this.handleBindingRelease(player, stack, level, isHoldCommand);
@@ -137,6 +137,8 @@ public class RattlestaffItem extends Item {
             }
          }
       }
+
+      return false;
    }
 
    public InteractionResult interactLivingEntity(ItemStack pStack, Player player, LivingEntity target, InteractionHand hand) {

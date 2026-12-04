@@ -55,7 +55,6 @@ public class HudPlacesScreen extends Screen {
    }
 
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-      this.renderBackground(graphics);
       this.drawElements(graphics, partialTick);
       super.extractRenderState(graphics, mouseX, mouseY, partialTick);
    }
@@ -66,7 +65,7 @@ public class HudPlacesScreen extends Screen {
 
       for (HudPlacesScreen.Element element : HudPlacesScreen.Element.values()) {
          int[] box = this.box(element);
-         graphics.renderOutline(box[0] - 2, box[1] - 2, box[2] + 4, box[3] + 4, -2130706433);
+         graphics.outline(box[0] - 2, box[1] - 2, box[2] + 4, box[3] + 4, -2130706433);
          switch (element) {
             case PINNED:
                PinnedHud.draw(graphics, this.font, box[0], box[1], rows(), partialTick);

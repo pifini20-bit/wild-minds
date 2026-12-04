@@ -879,9 +879,7 @@ public class DragonPageSpread extends EditableBookSpread {
    }
 
    @Override
-   public boolean charTyped(net.minecraft.client.input.CharacterEvent event$) {
-      char character = (char) event$.codepoint();
-      int modifiers = 0;
+   public boolean charTyped(char character, int modifiers) {
       if (this.naming == null) {
          return false;
       } else {

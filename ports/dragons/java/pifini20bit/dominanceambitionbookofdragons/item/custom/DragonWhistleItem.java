@@ -105,7 +105,7 @@ public class DragonWhistleItem extends Item {
       } else {
          ServerPlayer server = (ServerPlayer)player;
          this.forgetForcedChunk(stack, level);
-         DragonRegistryData registry = DragonRegistryData.get(server.getServer());
+         DragonRegistryData registry = DragonRegistryData.get(server.level().getServer());
          if (player.isShiftKeyDown()) {
             if (this.hasBoundDragon(stack)) {
                this.clearBoundDragon(stack);
@@ -132,7 +132,7 @@ public class DragonWhistleItem extends Item {
                say(player, "tooltip.unbound", ChatFormatting.GRAY);
                return InteractionResult.FAIL;
             } else {
-               DragonBase live = WhistleStable.find(server.getServer(), id);
+               DragonBase live = WhistleStable.find(server.level().getServer(), id);
                DragonRegistryEntry entry = registry.getDragon(id);
                boolean mine = live != null
                   ? live.isTame() && live.isOwnedBy(player)

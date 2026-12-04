@@ -42,7 +42,7 @@ public class TamingComponent implements IFaunaComponent {
    public void failTamingRitual() {
       this.body().setAwaitingTamingRitual(false);
       this.body().setTamingRitualTimer(0);
-      this.dragon.setOwnerUUID(null);
+      this.dragon.setOwnerReference(null);
       ((CommandComponent)this.dragon.componentRegistry.get(CommandComponent.class)).setCommandForced(Stance.FREE, Modifier.GROUND);
    }
 }

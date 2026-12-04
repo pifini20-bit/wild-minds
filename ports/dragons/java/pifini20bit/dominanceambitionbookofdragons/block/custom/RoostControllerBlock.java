@@ -18,8 +18,15 @@ import pifini20bit.dominanceambitionbookofdragons.block.entity.RoostControllerBl
 public class RoostControllerBlock extends RoostBlock {
    private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
 
+   public static final com.mojang.serialization.MapCodec<RoostControllerBlock> CODEC = simpleCodec(RoostControllerBlock::new);
+
    public RoostControllerBlock(Properties properties) {
       super(properties);
+   }
+
+   @Override
+   protected com.mojang.serialization.MapCodec<? extends RoostControllerBlock> codec() {
+      return CODEC;
    }
 
    protected BlockEntityType<? extends RoostBlockEntity> roostType() {

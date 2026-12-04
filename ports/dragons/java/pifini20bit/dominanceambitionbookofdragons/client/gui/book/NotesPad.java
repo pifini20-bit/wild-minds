@@ -78,9 +78,9 @@ public final class NotesPad {
          return false;
       } else if (c >= ' ' && c != 127 && c != 167) {
          String before = this.text();
-         this.helper.charTyped(c);
+         this.helper.charTyped(new net.minecraft.client.input.CharacterEvent(c));
          if (this.text().equals(before) && this.helper.getCursorPos() == before.length() && this.overflow()) {
-            this.helper.charTyped(c);
+            this.helper.charTyped(new net.minecraft.client.input.CharacterEvent(c));
          }
 
          return true;
@@ -101,7 +101,7 @@ public final class NotesPad {
             this.onPagesChanged.run();
             return true;
          } else {
-            this.helper.keyPressed(key);
+            this.helper.keyPressed(new net.minecraft.client.input.KeyEvent(key, 0, net.minecraft.client.Minecraft.getInstance().hasControlDown() ? 2 : 0));
             return true;
          }
       } else {

@@ -418,7 +418,7 @@ public final class SpeciesFacts {
 
          for (Ref ref : refs) {
             boolean here = ref.tag()
-               ? biomes.getTag(TagKey.create(Registries.BIOME, ref.id())).map(set -> set.size() > 0).orElse(false)
+               ? biomes.get(TagKey.create(Registries.BIOME, ref.id())).map(set -> set.size() > 0).orElse(false)
                : biomes.containsKey(ref.id());
             if (here) {
                out.add(ref);
@@ -437,9 +437,9 @@ public final class SpeciesFacts {
          Registry<Biome> biomes = mc.level.registryAccess().lookupOrThrow(Registries.BIOME);
          List<String> kinds = new ArrayList<>();
          if (ref.tag()) {
-            biomes.getTag(TagKey.create(Registries.BIOME, ref.id())).ifPresent(set -> set.forEach(b -> kinds.add(landKind(b))));
+            biomes.get(TagKey.create(Registries.BIOME, ref.id())).ifPresent(set -> set.forEach(b -> kinds.add(landKind(b))));
          } else {
-            biomes.getHolder(ResourceKey.create(Registries.BIOME, ref.id())).ifPresent(b -> kinds.add(landKind(b)));
+            biomes.get(ResourceKey.create(Registries.BIOME, ref.id())).ifPresent(b -> kinds.add(landKind(b)));
          }
 
          return majority(kinds, "wild");
@@ -980,7 +980,7 @@ public final class SpeciesFacts {
                if (tag) {
                   List<String> kinds = new ArrayList<>();
                   BuiltInRegistries.ENTITY_TYPE
-                     .getTag(TagKey.create(Registries.ENTITY_TYPE, id))
+                     .get(TagKey.create(Registries.ENTITY_TYPE, id))
                      .ifPresent(set -> set.forEach(e -> kinds.add(creatureKind((EntityType<?>)e.value()))));
                   out.add(new SpeciesFacts.Named(name(id, true, "entity"), majority(kinds, "any")));
                } else if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {

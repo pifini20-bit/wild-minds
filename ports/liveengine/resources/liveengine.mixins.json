@@ -26,7 +26,8 @@
     "ClientLevelHeldMixin",
     "GameRendererMixin",
     "MountMessageMixin",
-    "MouseHandlerMixin"
+    "MouseHandlerMixin",
+    "client.GuiRendererCaptureMixin"
   ],
   "injectors": {
     "defaultRequire": 1

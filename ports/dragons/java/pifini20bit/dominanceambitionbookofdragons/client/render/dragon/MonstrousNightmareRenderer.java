@@ -8,6 +8,6 @@ import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
 
 public class MonstrousNightmareRenderer extends FaunaRenderer<MonstrousnightmareEntity> {
    public MonstrousNightmareRenderer(Context context) {
-      super(context, DragonType.MONSTROUS_NIGHTMARE.getSerializedName(), List.of(new NightmareImmolationLayer()));
+      super(context, DragonType.MONSTROUS_NIGHTMARE.getSerializedName(), List.of(new NightmareImmolationLayer<>()));
    }
 }

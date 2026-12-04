@@ -1,7 +1,5 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.hud;
 
-import com.mojang.blaze3d.opengl.GlStateManager.DestFactor;
-import com.mojang.blaze3d.opengl.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;

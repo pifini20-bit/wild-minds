@@ -20,7 +20,7 @@ public final class PartWounds extends SimpleJsonResourceReloadListener<com.googl
    private static volatile Map<String, PartWounds.Wound> wounds = Map.of();
 
    public PartWounds() {
-      super(new Gson(), "fauna/wounds");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("fauna/wounds"));
    }
 
    @Nullable

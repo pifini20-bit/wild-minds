@@ -109,7 +109,7 @@ public class BookOfDragonsScreen extends Screen {
       this.renderIndexButton(graphics, leftX, topY, mx, my);
       graphics.pose().popMatrix();
       this.renderHandName(graphics, leftX, topY);
-      this.tabs.setTooltipForNextFrame(graphics, this.font, mx, my);
+      this.tabs.renderTooltip(graphics, this.font, mx, my);
       if (BookLayoutEditor.ENABLED) {
          ARROW_EDITOR.renderOverlay(graphics, this.font, leftX, topY, 0, mx, my);
          BookTabs.EDITOR.renderOverlay(graphics, this.font, leftX, topY, 0, mx, my, BookTabs::shows);

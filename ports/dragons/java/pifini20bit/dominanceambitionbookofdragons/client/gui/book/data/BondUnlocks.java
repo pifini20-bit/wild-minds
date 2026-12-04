@@ -83,7 +83,7 @@ public final class BondUnlocks {
          if (mc.level == null) {
             return new BondUnlocks.Body(false, false);
          } else {
-            Entity made = type.getEntityType().create(mc.level);
+            Entity made = type.getEntityType().create(mc.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             BondUnlocks.Body read = made instanceof DragonBase dragon
                ? new BondUnlocks.Body(dragon.getSecondaryAbility() != null, dragon.rideable())
                : new BondUnlocks.Body(false, false);

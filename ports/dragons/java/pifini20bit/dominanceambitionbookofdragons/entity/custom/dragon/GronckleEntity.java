@@ -51,7 +51,7 @@ public class GronckleEntity extends DragonBase {
          boolean consumed = this.ironRecipe.feedItem(itemStack);
          if (consumed) {
             itemStack.shrink(1);
-            this.playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
+            this.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
             if (this.level() instanceof ServerLevel serverLevel) {
                Vec3 at = this.moodPoint();
                serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x(), at.y, at.z(), 5, moodSpread(), moodSpread(), moodSpread(), 0.1);

@@ -22,7 +22,7 @@ import com.wildminds.liveengine.render.ModelAssets;
 import com.wildminds.liveengine.render.RenderContext;
 import com.wildminds.liveengine.render.WornModels;
 import com.wildminds.liveengine.render.CompiledBodies.Body;
-import com.wildminds.liveengine.render.gpu.ModelSkin;
+import com.wildminds.liveengine.render.cpu.ModelCpuSkin;
 import com.wildminds.liveengine.render.layer.BoneAudience;
 import com.wildminds.liveengine.render.layer.WornMembranes;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -80,8 +80,9 @@ public class NightmareImmolationLayer<T extends FaunaBase> implements FaunaLayer
             root.last().normal().set(context.renderer().modelRenderNormal());
             Model model = coatModel(entity);
             if (model == null
-               || !ModelSkin.draw(
-                  entity, context.partialTick(), model, List.of(), context.skeleton().rig(), type, root, 15728880, context.packedOverlay(), r, g, b, a, -1
+               || !ModelCpuSkin.drawBody(
+                  entity, context.partialTick(), model, List.of(), context.skeleton().rig(), type, root, 15728880, context.packedOverlay(), r, g, b, a,
+                  context.multiBufferSource()
                )) {
                WornModels.drawCpu(
                   entity.getId(), coat, root.last(), context.multiBufferSource().getBuffer(type), 15728880, context.packedOverlay(), r, g, b, a

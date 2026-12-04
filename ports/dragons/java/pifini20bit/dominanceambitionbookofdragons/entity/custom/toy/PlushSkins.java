@@ -24,7 +24,7 @@ public final class PlushSkins extends SimpleJsonResourceReloadListener<com.googl
    private static volatile Map<String, String> raw = Map.of();
 
    public PlushSkins() {
-      super(new Gson(), "plush");
+      super(net.minecraft.util.ExtraCodecs.JSON, net.minecraft.resources.FileToIdConverter.json("plush"));
    }
 
    protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {

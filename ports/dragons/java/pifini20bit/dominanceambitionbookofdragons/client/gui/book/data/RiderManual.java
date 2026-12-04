@@ -97,7 +97,7 @@ public final class RiderManual {
    public static RiderManual.Bound bound(String name) {
       for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
          if (mapping.getName().equals(name)) {
-            Key key = mapping.getKey();
+            Key key = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mapping);
             if (key.getType() == Type.MOUSE && key.getValue() <= 2) {
                return new RiderManual.Bound(key.getValue(), mapping.getTranslatedKeyMessage());
             }

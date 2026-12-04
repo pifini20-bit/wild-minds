@@ -164,9 +164,8 @@ public class CommandWheelScreen extends Screen {
          int bx = x + 6;
          int by = y + 6 + liftY;
          Modifier backModifier = otherModifier(stance, frontModifier);
-         g.setColor(0.5F, 0.5F, 0.5F, 1.0F);
-         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, getCardTexture(backModifier), bx, by, (float) (0.0F), (float) (0.0F), 84, 100, 84, 100);
-         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, getCardTexture(backModifier), bx, by, (float) (0.0F), (float) (0.0F), 84, 100, 84, 100,
+            net.minecraft.util.ARGB.colorFromFloat(1.0F, 0.5F, 0.5F, 0.5F));
          this.renderFrontCard(g, x, y + liftY, stance, frontModifier, isActive);
       }
    }
@@ -193,9 +192,8 @@ public class CommandWheelScreen extends Screen {
       int ix = Math.round(x);
       int iy = Math.round(y);
       float brightness = 0.5F + 0.5F * frontness;
-      g.setColor(brightness, brightness, brightness, 1.0F);
-      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, getCardTexture(modifier), ix, iy, (float) (0.0F), (float) (0.0F), w, h, w, h);
-      g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+      g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, getCardTexture(modifier), ix, iy, (float) (0.0F), (float) (0.0F), w, h, w, h,
+         net.minecraft.util.ARGB.colorFromFloat(1.0F, brightness, brightness, brightness));
       if (drawText) {
          int textPrimary = -1;
          int accent = isActiveColumn ? -11162 : -5592372;

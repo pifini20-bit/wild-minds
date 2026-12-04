@@ -73,6 +73,31 @@ public final class ModelCpuSkin {
       }
    }
 
+   /**
+    * A body's compiled model (and worn pieces) skinned with the body's pose this frame, into {@code type} (render/gpu's
+    * ModelSkin.draw on the CPU); false when the body has no pose this frame or the pose is not the model's rig.
+    */
+   public static boolean drawBody(com.wildminds.liveengine.chassis.FaunaBase body, float partialTick, Model model, java.util.List<Model> worn,
+      com.wildminds.liveengine.anim.core.rig.Rig rig, net.minecraft.client.renderer.rendertype.RenderType type, com.mojang.blaze3d.vertex.PoseStack root,
+      int light, int overlay, float red, float green, float blue, float alpha, com.wildminds.liveengine.compat.client.MultiBufferSource buffers) {
+      if (type == null) {
+         return true;
+      }
+      BonePalettes.Frame frame = BonePalettes.frame(body.getId());
+      if (frame == null || frame.pose().length != model.bones()) {
+         return false;
+      }
+      Matrix4f rootPose = new Matrix4f(root.last().pose());
+      Matrix3f rootNormal = new Matrix3f(root.last().normal());
+      VertexConsumer out = buffers.getBuffer(type);
+      int argb = net.minecraft.util.ARGB.colorFromFloat(alpha, red, green, blue);
+      draw(model, frame, com.wildminds.liveengine.render.membrane.MembraneProfiles.heights(body, partialTick, model, rig, frame), rootPose, rootNormal, out, light, overlay, argb);
+      for (Model piece : worn) {
+         draw(piece, frame, com.wildminds.liveengine.render.membrane.MembraneProfiles.heights(body, partialTick, piece, rig, frame), rootPose, rootNormal, out, light, overlay, argb);
+      }
+      return true;
+   }
+
    /** Palette rows (bones, then helpers), each with the root pose applied. */
    private static Matrix4f[] rows(BonePalettes.Frame frame, Matrix4f rootPose) {
       Matrix4f[] pose = frame.pose();

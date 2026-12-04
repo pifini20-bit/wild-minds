@@ -9,7 +9,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.inventory.ContainerListener;
+import com.wildminds.liveengine.compat.ListenedContainer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,8 +21,8 @@ import net.minecraft.world.item.Items;
 import pifini20bit.dominanceambitionbookofdragons.entity.base.dragon.DragonBase;
 import pifini20bit.dominanceambitionbookofdragons.inventory.DragonInventoryMenu;
 
-public class InventoryComponent implements IFaunaComponent, ContainerListener {
-   public SimpleContainer inventory;
+public class InventoryComponent implements IFaunaComponent, ListenedContainer.Listener {
+   public ListenedContainer inventory;
    protected DragonBase dragon;
 
    public void onAttach(FaunaBase host) {
@@ -30,8 +31,8 @@ public class InventoryComponent implements IFaunaComponent, ContainerListener {
    }
 
    public void createInventory() {
-      SimpleContainer oldInventory = this.inventory;
-      this.inventory = new SimpleContainer(DragonInventoryMenu.getDragonInventorySize());
+      ListenedContainer oldInventory = this.inventory;
+      this.inventory = new ListenedContainer(DragonInventoryMenu.getDragonInventorySize());
       if (oldInventory != null) {
          oldInventory.removeListener(this);
 
@@ -97,24 +98,34 @@ public class InventoryComponent implements IFaunaComponent, ContainerListener {
       this.dragon.getEntityData().set(DragonBase.getIsSaddledData(), saddled);
    }
 
+   private void drop(net.minecraft.world.level.ItemLike item) {
+      this.drop(new ItemStack(item));
+   }
+
+   private void drop(ItemStack stack) {
+      if (this.dragon.level() instanceof ServerLevel serverLevel) {
+         this.dragon.spawnAtLocation(serverLevel, stack);
+      }
+   }
+
    public void dropEquipment() {
       if (this.inventory != null) {
          for (int i = 0; i < this.inventory.getContainerSize(); i++) {
             ItemStack stack = this.inventory.getItem(i);
             if (!stack.isEmpty()) {
-               this.dragon.spawnAtLocation(stack);
+               this.drop(stack);
                this.inventory.setItem(i, ItemStack.EMPTY);
             }
          }
       }
 
       if (this.isSaddled()) {
-         this.dragon.spawnAtLocation(Items.SADDLE);
+         this.drop(Items.SADDLE);
          this.setSaddled(false);
       }
 
       if (this.hasChest()) {
-         this.dragon.spawnAtLocation(Items.CHEST);
+         this.drop(Items.CHEST);
          this.setHasChest(false);
       }
    }
@@ -125,7 +136,7 @@ public class InventoryComponent implements IFaunaComponent, ContainerListener {
             this.inventory.setItem(0, ItemStack.EMPTY);
          }
 
-         this.dragon.spawnAtLocation(Items.SADDLE);
+         this.drop(Items.SADDLE);
          this.setSaddled(false);
       }
    }

@@ -44,7 +44,7 @@ public class ShearingComponent implements IFaunaComponent {
          ItemStack scaleDrop = scalesItem.copy();
          scaleDrop.setCount(scaleCount);
          if (this.dragon.level() instanceof ServerLevel serverLevel) {
-            this.dragon.spawnAtLocation(scaleDrop);
+            this.dragon.spawnAtLocation(serverLevel, scaleDrop);
             int durabilityDamage = 28 + this.dragon.getRandom().nextInt(9);
             Entities.damageHeld(shears, durabilityDamage, player, hand);
             this.dragon.level().playSound(null, this.dragon.blockPosition(), SoundEvents.SHEEP_SHEAR, this.dragon.getSoundSource(), 1.0F, 2.0F);

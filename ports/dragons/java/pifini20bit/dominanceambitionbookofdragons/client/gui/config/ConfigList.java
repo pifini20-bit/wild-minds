@@ -107,16 +107,15 @@ public final class ConfigList extends ContainerObjectSelectionList<ConfigList.En
       return new ConfigList.Option() {
          @Override
          public AbstractWidget build(int x, int width) {
-            return CycleButton.builder(label)
+            return CycleButton.builder(label, value.get())
                .withValues(values)
-               .withInitialValue((Enum)value.get())
                .withTooltip(v -> ConfigList.tooltip(key))
                .create(x, 0, width, 20, Component.translatable(key), (button, v) -> value.set(v));
          }
 
          @Override
          public void reset() {
-            value.set((Enum)value.getDefault());
+            value.set(value.getDefault());
          }
       };
    }

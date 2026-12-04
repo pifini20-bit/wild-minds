@@ -27,7 +27,7 @@ public class DragonDiscoveryProvider {
    }
 
    public static void syncTamedDragons(ServerPlayer serverPlayer) {
-      MinecraftServer server = serverPlayer.getServer();
+      MinecraftServer server = serverPlayer.level().getServer();
       if (server != null) {
          int BONDED_THRESHOLD = 900;
          List<SyncTamedDragonsMessage.TamedDragonRecord> records = DragonRegistryData.get(server)

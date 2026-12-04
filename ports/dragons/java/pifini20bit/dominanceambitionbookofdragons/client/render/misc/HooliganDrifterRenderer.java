@@ -15,7 +15,17 @@ public class HooliganDrifterRenderer extends WanderingTraderRenderer {
       super(pContext);
    }
 
-   public Identifier getTextureLocation(WanderingTrader pEntity) {
-      return pEntity instanceof HooliganDrifterEntity ? TEXTURE : super.getTextureLocation(pEntity);
+   private static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Boolean> HOOLIGAN =
+      net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "dominanceambitionbookofdragons:hooligan");
+
+   @Override
+   public void extractRenderState(WanderingTrader entity, net.minecraft.client.renderer.entity.state.VillagerRenderState state, float partialTick) {
+      super.extractRenderState(entity, state, partialTick);
+      state.setData(HOOLIGAN, entity instanceof HooliganDrifterEntity);
+   }
+
+   @Override
+   public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.VillagerRenderState state) {
+      return Boolean.TRUE.equals(state.getData(HOOLIGAN)) ? TEXTURE : super.getTextureLocation(state);
    }
 }

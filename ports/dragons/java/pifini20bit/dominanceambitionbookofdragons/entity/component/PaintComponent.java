@@ -137,8 +137,7 @@ public class PaintComponent implements Washable {
          double x = box.minX + this.dragon.getRandom().nextDouble() * box.getXsize();
          double y = box.minY + this.dragon.getRandom().nextDouble() * box.getYsize();
          double z = box.minZ + this.dragon.getRandom().nextDouble() * box.getZsize();
-         Vector3f colour = new Vector3f((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F);
-         this.dragon.level().addParticle(new DustParticleOptions(colour, 0.8F), x, y, z, 0.0, -0.08, 0.0);
+         this.dragon.level().addParticle(new DustParticleOptions(rgb & 0xFFFFFF, 0.8F), x, y, z, 0.0, -0.08, 0.0);
       }
    }
 

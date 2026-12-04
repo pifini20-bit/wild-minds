@@ -226,9 +226,8 @@ public class DragonConfigScreen extends Screen {
                all.add(0, (String)value.get());
             }
 
-            return CycleButton.builder(v -> (Component)(values.contains(v) ? label.apply(v) : Component.literal(v)))
+            return CycleButton.<String>builder(v -> (Component)(values.contains(v) ? label.apply(v) : Component.literal(v)), (String)value.get())
                .withValues(all)
-               .withInitialValue((String)value.get())
                .create(x, 0, width, 20, Component.translatable(key), (button, v) -> value.set(v));
          }
 
@@ -293,14 +292,13 @@ public class DragonConfigScreen extends Screen {
    }
 
    private void resetToDefaults() {
-      double scroll = this.list.getScrollAmount();
+      double scroll = this.list.scrollAmount();
       this.list.resetAll();
       this.rebuildWidgets();
       this.list.setScrollAmount(scroll);
    }
 
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-      this.renderBackground(graphics);
       super.extractRenderState(graphics, mouseX, mouseY, partialTick);
       graphics.centeredText(this.font, this.title, this.width / 2, 12, 16777215);
    }

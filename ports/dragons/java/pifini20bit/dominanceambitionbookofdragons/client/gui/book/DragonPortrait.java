@@ -1,12 +1,18 @@
 package pifini20bit.dominanceambitionbookofdragons.client.gui.book;
 
-import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import org.joml.Matrix4fStack;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,16 +38,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
 import org.slf4j.Logger;
-import pifini20bit.dominanceambitionbookofdragons.compat.ModelView;
 import pifini20bit.dominanceambitionbookofdragons.entity.base.dragon.DragonBase;
 import pifini20bit.dominanceambitionbookofdragons.entity.data.DragonType;
 
@@ -54,13 +57,15 @@ public final class DragonPortrait {
    private static final Map<UUID, DragonPortrait.Picture> PICTURES = new HashMap<>();
    private static final Set<Integer> FAILED = new HashSet<>();
    private static final Map<Rig, Skeleton> RESTING = new WeakHashMap<>();
+   private static final org.joml.Vector4f CLEAR = new org.joml.Vector4f(0.0F, 0.0F, 0.0F, 0.0F);
+   private static final ProjectionMatrixBuffer PROJECTION = new ProjectionMatrixBuffer("Dragon portrait");
 
    private DragonPortrait() {
    }
 
    public static void clear() {
       for (DragonPortrait.Picture picture : PICTURES.values()) {
-         Minecraft.getInstance().getTextureManager().release(picture.texture());
+         picture.close();
       }
 
       PICTURES.clear();
@@ -75,7 +80,8 @@ public final class DragonPortrait {
       if (picture == null) {
          BookRenderHelper.renderScaledTexture(graphics, speciesPortrait(type), px, py, size, size, 128, 128);
       } else {
-         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, picture.texture(), px, py, (float) (0.0F), (float) (0.0F), size, size, 128, 128, 128, 128);
+         // the picture as rendered: its first row is the bottom of the image
+         graphics.blit(picture.view(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), px, py, px + size, py + size, 0.0F, 1.0F, 1.0F, 0.0F);
       }
    }
 
@@ -87,35 +93,33 @@ public final class DragonPortrait {
       } else if (FAILED.contains(key)) {
          return null;
       } else {
-         graphics.flush();
-         NativeImage image = null;
+         DragonPortrait.Picture painted = null;
 
          try {
-            image = paint(type, genetics);
+            painted = paint(type, genetics, key);
          } catch (RuntimeException var10) {
             LOGGER.warn("[DragonPortrait] {} cannot be drawn, showing its species: {}", uuid, var10.toString());
          }
 
-         if (image == null) {
+         if (painted == null) {
             FAILED.add(key);
             return null;
          } else {
-            Minecraft mc = Minecraft.getInstance();
-            Identifier texture = Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "portrait/" + uuid);
-            mc.getTextureManager().release(texture);
-            mc.getTextureManager().register(texture, new DynamicTexture(() -> "liveengine", image));
-            DragonPortrait.Picture picture = new DragonPortrait.Picture(texture, key);
-            PICTURES.put(uuid, picture);
-            return picture;
+            if (known != null) {
+               known.close();
+            }
+
+            PICTURES.put(uuid, painted);
+            return painted;
          }
       }
    }
 
-   private static NativeImage paint(DragonType type, CompoundTag genetics) {
+   private static DragonPortrait.Picture paint(DragonType type, CompoundTag genetics, int key) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.level == null) {
          return null;
-      } else if (type.getEntityType().create(mc.level) instanceof DragonBase body) {
+      } else if (type.getEntityType().create(mc.level, net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof DragonBase body) {
          if (!genetics.isEmpty()) {
             body.getEntityData().set(FaunaBase.getGenotypeData(), genetics.copy());
          }
@@ -149,7 +153,7 @@ public final class DragonPortrait {
                   Identifier skin = body.hasGenotype()
                      ? GeneticsTextureCache.INSTANCE.getOrCompose(body.getGenotype(), body.speciesId(), null, body.getPaletteDraws())
                      : SpeciesAssets.locate("textures/entity/" + body.speciesId() + "/" + body.speciesId() + "_default.png");
-                  return capture(mesh, palette, head, view, skin);
+                  return capture(mesh, palette, head, view, skin, key);
                }
             }
          }
@@ -210,63 +214,46 @@ public final class DragonPortrait {
       return any ? box : null;
    }
 
-   private static NativeImage capture(ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, Identifier skin) {
+   /**
+    * The head drawn into a picture of its own, 128 pixels square: an orthographic view 128 units across, the model view
+    * cleared, lit as an entity in an inventory, the skin's entity cutout type (1.20.1: an offscreen render target, then
+    * read back into a texture; 26.2 keeps the rendered texture).
+    */
+   private static DragonPortrait.Picture capture(ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, Identifier skin, int key) {
       Minecraft mc = Minecraft.getInstance();
-      boolean clipped = GL11.glIsEnabled(3089);
-      int[] clip = new int[4];
-      if (clipped) {
-         GL11.glGetIntegerv(3088, clip);
-      }
-
-      RenderSystem.disableScissor();
-      int drawing = GL11.glGetInteger(36006);
-      int[] viewport = new int[4];
-      GL11.glGetIntegerv(2978, viewport);
-
-      NativeImage var10;
-      try {
-         var10 = captureUnclipped(mc, mesh, palette, head, view, skin);
-      } finally {
-         GlStateManager._glBindFramebuffer(36160, drawing);
-         RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-         if (clipped) {
-            RenderSystem.enableScissor(clip[0], clip[1], clip[2], clip[3]);
-         }
-      }
-
-      return var10;
-   }
-
-   private static NativeImage captureUnclipped(Minecraft mc, ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view, Identifier skin) {
-      TextureTarget target = new TextureTarget(128, 128, true, (net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
-      target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-      target.clear((net.minecraft.util.Util.getPlatform() == net.minecraft.util.Util.OS.OSX));
-      target.bindWrite(true);
+      GpuDevice device = RenderSystem.getDevice();
+      GpuTexture color = device.createTexture(
+         () -> "Dragon portrait", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_SRC, GpuFormat.RGBA8_UNORM, 128, 128, 1, 1
+      );
+      GpuTexture depth = device.createTexture(() -> "Dragon portrait depth", GpuTexture.USAGE_RENDER_ATTACHMENT, GpuFormat.D32_FLOAT, 128, 128, 1, 1);
+      GpuTextureView colorView = device.createTextureView(color);
+      GpuTextureView depthView = device.createTextureView(depth);
+      device.createCommandEncoder().clearColorAndDepthTextures(color, CLEAR, depth, 1.0);
+      GpuTextureView colorBefore = RenderSystem.outputColorTextureOverride;
+      GpuTextureView depthBefore = RenderSystem.outputDepthTextureOverride;
       RenderSystem.backupProjectionMatrix();
-      RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0.0F, 128.0F, 128.0F, 0.0F, -1000.0F, 1000.0F), VertexSorting.ORTHOGRAPHIC_Z);
-      ModelView.pushIdentity();
-      Lighting.setupForEntityInInventory();
+      RenderSystem.setProjectionMatrix(PROJECTION.getBuffer(new Matrix4f().setOrtho(0.0F, 128.0F, 128.0F, 0.0F, -1000.0F, 1000.0F)), ProjectionType.ORTHOGRAPHIC);
+      RenderSystem.outputColorTextureOverride = colorView;
+      RenderSystem.outputDepthTextureOverride = depthView;
+      Matrix4fStack modelView = RenderSystem.getModelViewStack();
+      modelView.pushMatrix();
+      modelView.identity();
+      mc.gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 
-      NativeImage var10;
       try {
-         BufferSource buffers = mc.renderBuffers().bufferSource();
-         VertexConsumer out = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(skin));
-         emit(out, mesh, palette, head, view);
-         buffers.endBatch();
-         NativeImage image = new NativeImage(128, 128, false);
-         RenderSystem.bindTexture(target.getColorTextureId());
-         image.downloadTexture(0, false);
-         image.flipY();
-         var10 = image;
+         SubmitNodeStorage storage = new SubmitNodeStorage();
+         storage.submitCustomGeometry(new PoseStack(), net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(skin), (pose, out) -> emit(out, mesh, palette, head, view));
+         mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(storage);
       } finally {
-         Lighting.setupFor3DItems();
-         ModelView.pop();
+         modelView.popMatrix();
+         RenderSystem.outputColorTextureOverride = colorBefore;
+         RenderSystem.outputDepthTextureOverride = depthBefore;
          RenderSystem.restoreProjectionMatrix();
-         target.destroyBuffers();
-         mc.getMainRenderTarget().bindWrite(true);
+         depthView.close();
+         depth.close();
       }
 
-      return var10;
+      return new DragonPortrait.Picture(color, colorView, key);
    }
 
    private static void emit(VertexConsumer out, ModelMesh mesh, Matrix4f[] palette, boolean[] head, Matrix4f view) {
@@ -318,6 +305,10 @@ public final class DragonPortrait {
       );
    }
 
-   private record Picture(Identifier texture, int key) {
+   private record Picture(GpuTexture texture, GpuTextureView view, int key) {
+      void close() {
+         this.view.close();
+         this.texture.close();
+      }
    }
 }

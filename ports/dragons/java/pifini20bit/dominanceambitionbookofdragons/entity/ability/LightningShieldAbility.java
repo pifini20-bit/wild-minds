@@ -80,7 +80,7 @@ public class LightningShieldAbility extends AbstractFaunaAbility {
    }
 
    private void spawnLightningStorm(FaunaBase dragon, ServerLevel serverLevel) {
-      LightningBolt centralBolt = (LightningBolt)EntityType.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+      LightningBolt centralBolt = (LightningBolt)net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
       if (centralBolt != null) {
          centralBolt.setPos(dragon.getX(), dragon.getY(), dragon.getZ());
          centralBolt.setVisualOnly(true);
@@ -88,7 +88,7 @@ public class LightningShieldAbility extends AbstractFaunaAbility {
       }
 
       for (int i = 0; i < 5; i++) {
-         LightningBolt bolt = (LightningBolt)EntityType.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+         LightningBolt bolt = (LightningBolt)net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
          if (bolt != null) {
             double angle = (Math.PI * 2) * i / 5.0;
             double offsetX = Math.cos(angle) * 6.0;

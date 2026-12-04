@@ -35,7 +35,7 @@ public final class BookText {
 
    public static Style style() {
       BookText.Hand h = current();
-      return h == null ? Style.EMPTY : Style.EMPTY.withFont(h.font());
+      return h == null ? Style.EMPTY : Style.EMPTY.withFont(new net.minecraft.network.chat.FontDescription.Resource(h.font()));
    }
 
    public static int line(Font font) {
@@ -46,7 +46,7 @@ public final class BookText {
    public static MutableComponent of(Component text) {
       BookText.Hand h = current();
       MutableComponent out = text.copy();
-      return h == null ? out : out.withStyle(s -> s.withFont(h.font()));
+      return h == null ? out : out.withStyle(s -> s.withFont(new net.minecraft.network.chat.FontDescription.Resource(h.font())));
    }
 
    public static MutableComponent literal(String text) {

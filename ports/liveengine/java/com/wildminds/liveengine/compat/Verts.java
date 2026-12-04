@@ -14,6 +14,11 @@ public final class Verts {
       VertsImpl.posColor(c, m, x, y, z, r, g, b, a);
    }
 
+   /** One segment of a line list (the 1.20 DEBUG_LINES pair): 26.2 line types also need a normal and a width. */
+   public static void line(VertexConsumer c, Pose p, float x1, float y1, float z1, float x2, float y2, float z2, float r, float g, float b, float a) {
+      VertsImpl.line(c, p, x1, y1, z1, x2, y2, z2, r, g, b, a);
+   }
+
    public static void posTexColor(VertexConsumer c, Matrix4f m, float x, float y, float z, float u, float v, float r, float g, float b, float a) {
       VertsImpl.posTexColor(c, m, x, y, z, u, v, r, g, b, a);
    }

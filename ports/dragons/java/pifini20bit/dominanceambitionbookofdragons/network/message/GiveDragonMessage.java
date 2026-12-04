@@ -45,11 +45,9 @@ public class GiveDragonMessage {
                      player,
                      Component.translatable("book.dominanceambitionbookofdragons.dragon.given", new Object[]{name, to.getDisplayName()}).withStyle(ChatFormatting.GOLD)
                   );
-                  to.displayClientMessage(
+                  to.sendSystemMessage(
                      Component.translatable("book.dominanceambitionbookofdragons.dragon.received", new Object[]{player.getDisplayName(), name})
-                        .withStyle(ChatFormatting.GOLD),
-                     false
-                  );
+                        .withStyle(ChatFormatting.GOLD));
                } else {
                   Strip.say(player, Component.translatable("book.dominanceambitionbookofdragons.dragon.give_gone").withStyle(ChatFormatting.RED));
                }

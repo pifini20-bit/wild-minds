@@ -63,13 +63,14 @@ public final class LegReachDebugRenderer {
             PoseStack poseStack = event.getPoseStack();
             poseStack.pushPose();
             poseStack.translate(-cam.x, -cam.y, -cam.z);
-            Matrix4f matrix = poseStack.last().pose();
+            PoseStack.Pose pose = poseStack.last();
             VertexConsumer buffer = event.buffers().getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
 
             for (List<LegReachDebugRenderer.Line> lines : LINES.values()) {
                for (LegReachDebugRenderer.Line l : lines) {
-                  Verts.posColor(buffer, matrix, (float)l.a().x, (float)l.a().y, (float)l.a().z, l.r(), l.g(), l.bl(), 1.0F);
-                  Verts.posColor(buffer, matrix, (float)l.b().x, (float)l.b().y, (float)l.b().z, l.r(), l.g(), l.bl(), 1.0F);
+                  Verts.line(
+                     buffer, pose, (float)l.a().x, (float)l.a().y, (float)l.a().z, (float)l.b().x, (float)l.b().y, (float)l.b().z, l.r(), l.g(), l.bl(), 1.0F
+                  );
                }
             }
             poseStack.popPose();

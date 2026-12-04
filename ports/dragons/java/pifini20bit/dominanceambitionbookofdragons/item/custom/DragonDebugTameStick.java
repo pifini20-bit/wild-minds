@@ -56,12 +56,10 @@ public class DragonDebugTameStick extends Item {
          }
 
          ((CommandComponent)dragon.componentRegistry.get(CommandComponent.class)).setCommandForced(Stance.STAY, Modifier.REST);
-         player.displayClientMessage(
+         player.sendOverlayMessage(
             Component.literal(
                "§a[DEBUG] Tamed + saddled + bonded, STAY: §f" + dragon.getName().getString() + (throughTheLadder ? "" : " §7(direct: it had not seen you yet)")
-            ),
-            true
-         );
+            ));
          dragon.level().broadcastEntityEvent(dragon, (byte)7);
          return InteractionResult.SUCCESS;
       }
