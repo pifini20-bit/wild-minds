@@ -22,8 +22,10 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,12 +44,17 @@ import org.jspecify.annotations.Nullable;
 public class RuinGuardian extends Monster {
    private static final EntityDataAccessor<Boolean> DORMANT = SynchedEntityData.defineId(RuinGuardian.class, EntityDataSerializers.BOOLEAN);
    /** Ticks it takes to rise. */
-   public static final int WAKE_TICKS = 40;
+   public static final int WAKE_TICKS = 50;
    /** Ticks of its slam, and the tick of it when its fists land. */
-   public static final int ATTACK_TICKS = 22;
+   public static final int ATTACK_TICKS = 26;
    public static final int ATTACK_HIT = 12;
    /** Ticks it takes to crumble. */
-   public static final int DEATH_TICKS = 36;
+   public static final int DEATH_TICKS = 44;
+   /** The tick of its fall when what it guarded is left, thrown up out of the rubble. */
+   public static final int LOOT_TICK = DEATH_TICKS - 2;
+   /** Its own stone, and the moss on it: what breaks off it as it rises, strikes and crumbles. */
+   static final BlockState BODY = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+   static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
    /** How near a player wakes it. */
    public static final double WAKE_RANGE = 9.0;
    static final byte EVENT_WAKE = 60;
@@ -58,6 +65,8 @@ public class RuinGuardian extends Monster {
    public final AnimationState attackState = new AnimationState();
    public final AnimationState deathState = new AnimationState();
    public int wakeTicks;
+   /** How it was killed, kept until it has crumbled: its loot is left then (LOOT_TICK). */
+   private DamageSource deathSource;
    public int attackTicks;
    private int idle;
    private @Nullable BlockPos post;
@@ -177,17 +186,25 @@ public class RuinGuardian extends Monster {
       super.tick();
       if (this.wakeTicks > 0) {
          this.wakeTicks--;
-         if (this.wakeTicks == WAKE_TICKS - 7 && this.level() instanceof ServerLevel level) {
-            // (a still moment, then as its head lifts, stone and moss shed from its shoulders and back, and fall)
+         if (this.level() instanceof ServerLevel level) {
+            int t = WAKE_TICKS - this.wakeTicks;
             Vec3 c = this.position();
-            this.burst(level, c.add(0, 1.6, 0), Blocks.STONE_BRICKS.defaultBlockState(), 18, 0.12, 0.1);
-            this.burst(level, c.add(0, 1.7, 0), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 14, 0.1, 0.1);
-         }
-
-         if (this.wakeTicks == WAKE_TICKS - 14 && this.level() instanceof ServerLevel level) {
-            // (it pushes off the ground)
-            this.dust(level, this.ahead(0.8), 20, 0.6);
-            this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.0F, 0.6F);
+            if (t == 8) {
+               // (a still moment, then as its head lifts, grit and moss sift off its head and shoulders)
+               this.burst(level, c.add(0, 1.9, 0), BODY, 8, 0.08, 0.08);
+               this.burst(level, c.add(0, 1.8, 0), MOSS, 6, 0.06, 0.08);
+            } else if (t == 19) {
+               // (it pushes off the ground: stone and moss shed from its shoulders and back in a mass, and fall; the
+               // fists and knees throw up the ground)
+               this.burst(level, c.add(0, 1.6, 0), BODY, 26, 0.16, 0.14);
+               this.burst(level, c.add(0, 1.7, 0), MOSS, 20, 0.14, 0.14);
+               this.dust(level, this.ahead(0.8), 24, 0.6);
+               this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.0F, 0.6F);
+            } else if (t == 31) {
+               // (on its feet)
+               this.ring(level, c, this.ground(level, c), 8, 0.08);
+               this.playSound(SoundEvents.IRON_GOLEM_STEP, 0.8F, 0.5F);
+            }
          }
       }
 
@@ -232,9 +249,17 @@ public class RuinGuardian extends Monster {
       // (where the fists land: a ring of dust rolling out, turf and stone thrown up that fall back. No explosion puff: at
       // arm's length it would burst in the face of whoever was struck and blind them)
       Vec3 at = this.ahead(1.6);
-      this.ring(level, at, this.ground(level, at), 16, 0.22);
-      this.burst(level, at, this.ground(level, at), 30, 0.42, 0.2);
-      this.burst(level, at, Blocks.STONE_BRICKS.defaultBlockState(), 10, 0.36, 0.16);
+      BlockState ground = this.ground(level, at);
+      this.ring(level, at, ground, 24, 0.26);
+      // (and a column of it, thrown up higher than the ring, into view over its fists)
+      var dust = new BlockParticleOption(ParticleTypes.DUST_PILLAR, ground);
+      for (int i = 0; i < 10; i++) {
+         level.sendParticles(dust, at.x + this.random.nextGaussian() * 0.25, at.y + 0.1, at.z + this.random.nextGaussian() * 0.25, 0,
+            this.random.nextGaussian() * 0.04, 0.6 + this.random.nextDouble() * 0.3, this.random.nextGaussian() * 0.04, 1.0);
+      }
+
+      this.burst(level, at, ground, 40, 0.55, 0.22);
+      this.burst(level, at, BODY, 12, 0.42, 0.16);
       this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 0.6F);
       this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 0.5F, 1.6F);
       if (target != null && target.isAlive() && this.distanceToSqr(target) <= reach(target) * reach(target)) {
@@ -298,38 +323,64 @@ public class RuinGuardian extends Monster {
    }
 
    @Override
+   protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+      // (not at the death blow: what it guarded is left when it has crumbled, LOOT_TICK)
+      this.deathSource = source;
+   }
+
+   @Override
+   public ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, Vec3 offset) {
+      ItemEntity item = super.spawnAtLocation(level, stack, offset);
+      if (item != null && this.isDeadOrDying()) {
+         // (thrown up out of the rubble where its chest lay, a hop)
+         Vec3 at = this.ahead(0.8);
+         item.setPos(at.x, this.getY() + 0.4, at.z);
+         item.setDeltaMovement(this.random.nextGaussian() * 0.06, 0.28 + this.random.nextDouble() * 0.08, this.random.nextGaussian() * 0.06);
+      }
+
+      return item;
+   }
+
+   @Override
    protected void tickDeath() {
-      // (it falls to its knees, topples face down, and crumbles as it sinks: RuinGuardianAnimation.FALL)
+      // (it staggers, falls to its knees, sways, topples face down, and crumbles as it sinks: RuinGuardianAnimation.FALL)
       this.deathTime++;
       if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
-         if (this.deathTime == 14) {
+         if (this.deathTime == 6) {
+            // (the stagger: a foot planted back)
+            Vec3 c = this.position();
+            this.dust(level, c, 8, 0.3);
+            this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.0F, 0.6F);
+         } else if (this.deathTime == 15) {
             // (the knees hit)
             Vec3 c = this.position();
-            this.ring(level, c, this.ground(level, c), 10, 0.14);
-            this.burst(level, c, this.ground(level, c), 16, 0.28, 0.14);
+            this.ring(level, c, this.ground(level, c), 12, 0.14);
+            this.burst(level, c, this.ground(level, c), 16, 0.26, 0.16);
             this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.4F, 0.5F);
-         } else if (this.deathTime == 21) {
+         } else if (this.deathTime == 31) {
             // (face down: the heaviest hit)
             Vec3 c = this.ahead(1.2);
-            this.ring(level, c, this.ground(level, c), 18, 0.24);
-            this.burst(level, c, this.ground(level, c), 26, 0.4, 0.2);
-            this.burst(level, c, Blocks.STONE_BRICKS.defaultBlockState(), 14, 0.34, 0.18);
+            this.ring(level, c, this.ground(level, c), 20, 0.24);
+            this.burst(level, c, this.ground(level, c), 26, 0.36, 0.22);
+            this.burst(level, c, BODY, 14, 0.3, 0.2);
             this.playSound(SoundEvents.STONE_BREAK, 1.4F, 0.5F);
-         } else if (this.deathTime > 23 && this.deathTime < DEATH_TICKS - 4 && this.deathTime % 2 == 0) {
-            // (it crumbles as it sinks: chips break off it and fall back, dust drifts low)
-            Vec3 c = this.ahead(0.8);
-            this.burst(level, c.add(0, 0.5, 0), (this.deathTime % 4 == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState(), 6, 0.2,
-               0.12);
-            this.ring(level, c, Blocks.STONE_BRICKS.defaultBlockState(), 4, 0.06);
+         } else if (this.deathTime > 33 && this.deathTime < LOOT_TICK && this.deathTime % 2 == 0) {
+            // (it crumbles as it sinks: chips break off it and skitter out low, sideways, dust drifting along the ground)
+            Vec3 c = this.ahead(0.6 + (this.deathTime - 34) * 0.08);
+            this.burst(level, c.add(0, 0.3, 0), this.deathTime % 4 == 0 ? MOSS : BODY, 8, 0.1, 0.22);
+            this.ring(level, c, BODY, 5, 0.08);
+         } else if (this.deathTime == LOOT_TICK && this.deathSource != null) {
+            super.dropAllDeathLoot(level, this.deathSource);
+            this.deathSource = null;
          }
       }
 
       if (this.deathTime >= DEATH_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
          if (this.level() instanceof ServerLevel level) {
-            Vec3 c = this.ahead(0.8).add(0.0, 0.3, 0.0);
-            this.burst(level, c, Blocks.STONE_BRICKS.defaultBlockState(), 40, 0.3, 0.2);
-            this.burst(level, c, Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 24, 0.26, 0.18);
-            this.ring(level, c.add(0.0, -0.3, 0.0), this.ground(level, c), 14, 0.12);
+            Vec3 c = this.ahead(0.8).add(0.0, 0.2, 0.0);
+            this.burst(level, c, BODY, 40, 0.18, 0.26);
+            this.burst(level, c, MOSS, 20, 0.16, 0.24);
+            this.ring(level, c.add(0.0, -0.2, 0.0), this.ground(level, c), 14, 0.12);
          }
 
          this.playSound(SoundEvents.STONE_BREAK, 1.2F, 0.6F);

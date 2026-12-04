@@ -32,16 +32,14 @@ public final class SmithingTableScreen extends Screen {
    static final int OUTLINE = 0xff000000;
    static final int SLOT_IN = 0xff8b8b8b;
    static final int SLOT_DARK = 0xff373737;
-   /** The forge's own forms sit in slots of a violet grey. */
-   static final int MYTHIC_IN = 0xff8e7f9c;
+   /** The forge's own forms sit below a line, in slots whose shadowed edge is a deep violet. */
+   static final int MYTHIC_EDGE = 0xff4b2a6e;
    static final int GOLD = 0xffe09a00;
-   static final int GOLD_TEXT = 0xff8a5a00;
    static final int LABEL = 0xff404040;
    static final int TEXT = 0xff404040;
    static final int GOOD = 0xff1d7a1d;
    static final int SHORT = 0xffb3261e;
    static final int STAT = 0xff2b3f9e;
-   static final int GIFT = 0xff6b2fa0;
    private final long token;
    private final List<PlayerSmithing.Form> forms = PlayerSmithing.forms();
    private int selected;
@@ -106,13 +104,21 @@ public final class SmithingTableScreen extends Screen {
       this.panel(g, x, y, W, H);
       g.text(this.font, this.title, x + 8, y + 7, LABEL, false);
       // every form, as the item it makes
-      g.text(this.font, "FORMS", x + 8, y + 26, LABEL, false);
+      g.text(this.font, "Forms", x + 8, y + 26, LABEL, false);
+      int line = y + this.slotY(MYTHIC) - 6;
+      g.fill(x + 8, line, x + 6 + 5 * CELL, line + 1, SHADE);
+      g.fill(x + 8, line + 1, x + 6 + 5 * CELL, line + 2, LIGHT);
       int hover = -1;
       for (int i = 0; i < this.forms.size(); i++) {
          int sx = x + this.slotX(i);
          int sy = y + this.slotY(i);
          boolean over = mx >= sx && mx < sx + 20 && my >= sy && my < sy + 20;
-         this.slot(g, sx, sy, 20, i >= MYTHIC ? MYTHIC_IN : SLOT_IN, i == this.selected ? GOLD : 0);
+         this.slot(g, sx, sy, 20, SLOT_IN, i == this.selected ? GOLD : 0);
+         if (i >= MYTHIC) {
+            g.fill(sx, sy, sx + 19, sy + 1, MYTHIC_EDGE);
+            g.fill(sx, sy, sx + 1, sy + 19, MYTHIC_EDGE);
+         }
+
          g.item(PlayerSmithing.preview(i, metal), sx + 2, sy + 2);
          if (over) {
             g.fill(sx + 1, sy + 1, sx + 19, sy + 19, 0x80ffffff);
@@ -144,33 +150,36 @@ public final class SmithingTableScreen extends Screen {
 
       g.text(this.font, info[1], tx, py + 33, STAT, false);
       if (!form.gift().isEmpty()) {
-         g.text(this.font, form.gift(), tx, py + 45, GIFT, false);
+         g.text(this.font, form.gift(), tx, py + 45, STAT, false);
       }
 
-      // the cost: each item in a slot, needed and had beside it
-      int cy = y + 116;
-      g.text(this.font, "COST", x + 8, cy + 5, LABEL, false);
-      int cx = x + 50;
+      // the cost, under the chosen form: each item in a slot with how many it takes, and how many you have beside it
+      int cy = y + 92;
+      g.text(this.font, "Cost", px, cy + 5, LABEL, false);
+      int cx = px + 30;
       cx = this.cost(g, new ItemStack(metal), held == null ? 0 : this.count(metal), form.units(), cx, cy);
       if (form.sticks() > 0) {
          this.cost(g, new ItemStack(Items.STICK), this.count(Items.STICK), form.sticks(), cx, cy);
       }
 
-      // the steps, as pictures in slots: cut, heat, strike, quench, and what comes out (gold)
-      int sy = y + 144;
-      g.text(this.font, "STEPS", x + 8, sy + 5, LABEL, false);
+      // the steps, as pictures in slots across the panel: cut, heat, hammer (so many blows), quench, and what comes out
+      int sy = y + 128;
+      g.text(this.font, "Steps", x + 8, sy + 5, LABEL, false);
       String m = info[3];
       ItemStack[] icons = {PlayerSmithing.billetIcon(m, "cold"), PlayerSmithing.billetIcon(m, "hot"), new ItemStack(PlayerSmithing.HAMMER),
          new ItemStack(Items.WATER_BUCKET), PlayerSmithing.preview(this.selected, metal)};
-      String[] says = {"cut", "heat", "x" + form.blows(), "quench", form.name()};
+      String[] says = {"cut", "heat", "hammer", "quench", form.name()};
       for (int i = 0; i < icons.length; i++) {
-         int ix = x + 50 + i * 44;
-         boolean last = i == icons.length - 1;
-         this.slot(g, ix - 1, sy - 1, 18, SLOT_IN, last ? GOLD : 0);
+         int ix = x + 50 + i * 58;
+         this.slot(g, ix - 1, sy - 1, 18, SLOT_IN, 0);
          g.item(icons[i], ix, sy);
-         g.text(this.font, says[i], ix + 8 - this.font.width(says[i]) / 2, sy + 21, last ? GOLD_TEXT : TEXT, false);
-         if (!last) {
-            this.arrow(g, ix + 24, sy + 5);
+         if (i == 2) {
+            g.itemDecorations(this.font, icons[i], ix, sy, String.valueOf(form.blows()));
+         }
+
+         g.text(this.font, says[i], ix + 8 - this.font.width(says[i]) / 2, sy + 21, TEXT, false);
+         if (i < icons.length - 1) {
+            this.arrow(g, ix + 31, sy + 5);
          }
       }
 
@@ -183,16 +192,15 @@ public final class SmithingTableScreen extends Screen {
       }
    }
 
-   /** One cost: the item in a slot, "need N" and "have M" beside it (have green when there is enough). Returns where the
-    * next one goes. */
+   /** One cost: the item in a slot with how many it takes as its count, as vanilla shows a stack, and "have M" beside it
+    * (green when there is enough, red when not). Returns where the next one goes. */
    int cost(GuiGraphicsExtractor g, ItemStack icon, int have, int need, int cx, int cy) {
       this.slot(g, cx - 1, cy - 1, 18, SLOT_IN, 0);
       g.item(icon, cx, cy);
-      String a = "need " + need;
+      g.itemDecorations(this.font, icon, cx, cy, String.valueOf(need));
       String b = "have " + have;
-      g.text(this.font, a, cx + 22, cy - 1, TEXT, false);
-      g.text(this.font, b, cx + 22, cy + 9, have >= need ? GOOD : SHORT, false);
-      return cx + 30 + Math.max(this.font.width(a), this.font.width(b)) + 12;
+      g.text(this.font, b, cx + 21, cy + 5, have >= need ? GOOD : SHORT, false);
+      return cx + 21 + this.font.width(b) + 10;
    }
 
    /** The panel, as a vanilla container's: a black outline with clipped corners, a lit top and left, a shaded bottom and
@@ -219,11 +227,11 @@ public final class SmithingTableScreen extends Screen {
       g.fill(sx + size - 1, sy + 1, sx + size, sy + size, LIGHT);
    }
 
-   /** A solid arrow pointing right, as a furnace's. */
+   /** An arrow pointing right, in the light grey of a furnace's empty progress arrow. */
    void arrow(GuiGraphicsExtractor g, int ax, int ay) {
-      g.fill(ax, ay + 2, ax + 9, ay + 5, SHADE);
+      g.fill(ax, ay + 2, ax + 9, ay + 5, SLOT_IN);
       for (int k = 0; k < 4; k++) {
-         g.fill(ax + 9 + k, ay + k, ax + 10 + k, ay + 7 - k, SHADE);
+         g.fill(ax + 9 + k, ay + k, ax + 10 + k, ay + 7 - k, SLOT_IN);
       }
    }
 

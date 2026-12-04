@@ -7,33 +7,69 @@
   "elements": [
     {
       "from": [
-        2,
-        5,
-        4
+        1,
+        6,
+        6
       ],
       "to": [
-        14,
-        10,
-        12
+        15,
+        11,
+        11
       ],
       "faces": {
-        "up": {
-          "texture": "#metal"
-        },
-        "down": {
-          "texture": "#metal"
-        },
         "north": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            1,
+            0,
+            15,
+            5
+          ]
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            1,
+            0,
+            15,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            1,
+            5,
+            15,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            1,
+            5,
+            15,
+            10
+          ]
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            1,
+            10,
+            6,
+            15
+          ]
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            1,
+            10,
+            6,
+            15
+          ]
         }
       }
     }

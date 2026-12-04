@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""The forge's art, drawn in Minecraft's own manner: the mythic forms (glaive, warhammer, arcane staff) in each of the five
-metals as 16x16 tool sprites laid diagonally as vanilla tools are, with a dark outline and light from the upper left; the
-billet in each metal, glowing hot and dimming as it cools, and hammered to a blank once shaped; the smith's hammer.
-The metals use the palettes of vanilla's own tools of that metal, so they read as iron, copper, gold, diamond and
-netherite at a glance. Writes textures, item models and item definitions into the mod's assets."""
+"""The forge's art, drawn in Minecraft's own manner: the mythic forms (glaive, warhammer, arcane staff, aegis) in each
+of the five metals as 16x16 sprites, the tools laid diagonally as vanilla's are, outlined as vanilla's are (dark on the
+lit side, darkest on the far side) and lit from the upper left; the billet in each metal, a square bar that glows from
+inside when hot and dims as it cools, hammered out to a broad blank once shaped; the smith's hammer. The metals are
+the colours of vanilla's own sword of each metal, so they read as iron, copper, gold, diamond and netherite at a
+glance. Writes textures, item models and item definitions into the mod's assets."""
 import json
 import math
 import os
 import sys
 from PIL import Image
 
-# outline, dark, mid, light, lighter, highlight (from vanilla's tools of each metal)
+# outline, dark, shade, mid, body, light, highlight: the colours of vanilla's own sword of each metal, taken from it in
+# order of value (netherite's sword has no white: its lightest tone is its highlight)
 METALS = {
-    "iron": ["#181818", "#444444", "#6b6b6b", "#969696", "#d8d8d8", "#ffffff"],
-    "copper": ["#421c11", "#5f2c1c", "#803921", "#9c4e31", "#fc9982", "#fdd4cb"],
-    "golden": ["#3f2e0e", "#825d16", "#dc9613", "#e9b115", "#fdff76", "#ffffff"],
-    "diamond": ["#082520", "#0e3f36", "#156355", "#1e8a77", "#33ebcb", "#a4fdf0"],
-    "netherite": ["#1a0d10", "#3b2730", "#4f3c3e", "#6b5c66", "#8a7a86", "#b3a3ae"],
+    "iron": ["#181818", "#444444", "#6b6b6b", "#969696", "#bebebe", "#d8d8d8", "#ffffff"],
+    "copper": ["#421c11", "#5f2c1c", "#803921", "#9c4e31", "#e3826c", "#fc9982", "#fdd4cb"],
+    "golden": ["#3f2e0e", "#825d16", "#dc9613", "#e9b115", "#eaee57", "#fdff76", "#ffffff"],
+    "diamond": ["#082520", "#0e3f36", "#156355", "#1e8a77", "#2bc7ac", "#33ebcb", "#a4fdf0"],
+    "netherite": ["#231012", "#4a2940", "#4f3c3e", "#5d565d", "#706770", "#867b86", "#867b86"],
 }
 WOOD = ["#281e0b", "#493615", "#684e1e", "#896727"]
 GRIP = ["#1c140a", "#3a2a1c", "#5a4430"]
@@ -43,11 +45,18 @@ class Sprite:
         if 0 <= x < 16 and 0 <= y < 16:
             self.px[(x, y)] = part
 
-    def shaft(self, a, b, part="w", thick=True):
+    def shaft(self, a, b, part="w"):
+        """A handle one pixel wide, as vanilla's are."""
         for x, y in line(a, b):
             self.put(x, y, part)
-            if thick:
-                self.put(x + 1, y, part)
+
+    def band(self, s_lo, s_hi, d_lo, d_hi, part="m"):
+        """Every pixel with x + y in [s_lo, s_hi] and x - y in [d_lo, d_hi]: a block laid along the diagonals, whose
+        edges come out as clean 45-degree steps (a handle running to the upper right lies along x + y = constant)."""
+        for x in range(16):
+            for y in range(16):
+                if s_lo <= x + y <= s_hi and d_lo <= x - y <= d_hi:
+                    self.put(x, y, part)
 
     def draw(self, metal):
         pal = [rgb(c) for c in METALS[metal]]
@@ -57,86 +66,65 @@ class Sprite:
         img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
         filled = set(self.px)
         for (x, y), part in self.px.items():
-            # lit from the upper left, as vanilla's items: a light line along the edges that face it, white only where
-            # two lit edges meet (a glint), a flat body tone, a shadow band and a dark line along the far edges
+            # lit from the upper left, as vanilla's items: the metal bright (its body light grey, its lit edges lighter,
+            # white where two lit edges meet), a mid tone only along its far edges
             ul = (x - 1, y) not in filled or (x, y - 1) not in filled
             dr = (x + 1, y) not in filled or (x, y + 1) not in filled
             glint = (x - 1, y) not in filled and (x, y - 1) not in filled
-            near_dr = any(n not in filled for n in ((x + 2, y), (x, y + 2), (x + 1, y + 1)))
             if part == "m":
-                c = (pal[5] if glint else pal[4]) if ul and not dr else pal[1] if dr and not ul else pal[3] if ul else pal[2] if near_dr else pal[3]
+                c = pal[6] if glint else pal[5] if ul and not dr else pal[3] if dr and not ul else pal[4]
             elif part == "w":
-                c = wood[3] if ul and not dr else wood[1] if dr else wood[2]
+                # a stick in two tones, changing every pixel or two along it, as vanilla's handles
+                c = wood[3] if ((x - y) // 2) % 2 == 0 else wood[2]
             elif part == "k":
-                c = grip[2] if (x + y) % 2 == 0 else grip[1]
+                c = grip[2] if ((x - y) // 2) % 2 == 0 else grip[1]
             else:
-                c = gem[4] if glint else gem[3] if ul and not dr else gem[1] if dr else gem[2]
+                c = gem[4] if glint else gem[3] if ul and not dr else gem[1] if dr and not ul else gem[2]
             img.putpixel((x, y), c)
-        # the outline: every empty pixel beside a filled one, dark as the part it bounds
+        # the outline, as vanilla's: on the lit side of a part (above it, left of it) its dark tone, on the far side its
+        # darkest
         for x in range(16):
             for y in range(16):
                 if (x, y) in filled:
                     continue
-                near = [self.px[n] for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if n in self.px]
-                if near:
-                    part = "m" if "m" in near else "g" if "g" in near else "k" if "k" in near else "w"
-                    img.putpixel((x, y), {"m": pal[0], "w": wood[0], "k": grip[0], "g": gem[0]}[part])
+                near = {n: self.px[n] for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if n in self.px}
+                if not near:
+                    continue
+                parts = set(near.values())
+                part = "m" if "m" in parts else "g" if "g" in parts else "k" if "k" in parts else "w"
+                lit = (x + 1, y) in near or (x, y + 1) in near
+                tones = {"m": pal, "w": wood, "k": grip, "g": gem}[part]
+                img.putpixel((x, y), tones[1] if lit else tones[0])
         return img
 
 
 def glaive():
-    """A long pole and a single-edged blade: its cutting edge bellied out on the upper left, its back straight with a
-    spike where it meets the pole, a collar, a point."""
+    """A long pole, a metal socket, and a single-edged blade carrying on the pole's line: its back straight, its edge
+    bellied out to the upper left near the tip and swept back to a point, a spur off its back at the socket."""
     s = Sprite()
-    s.shaft((1, 14), (7, 8), thick=False)
-    for x, y in ((0, 15), (1, 15), (0, 14)):
-        s.put(x, y, "m")
-    for x, y in ((7, 7), (8, 7), (8, 8), (7, 6)):
-        s.put(x, y, "m")
-    for x in range(16):
-        for y in range(16):
-            u = ((x - 8) - (y - 7)) / math.sqrt(2)
-            v = (-(x - 8) - (y - 7)) / math.sqrt(2)
-            if 0.6 <= u <= 9.4:
-                t = u / 9.4
-                edge = 0.5 + 2.1 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.7 if t < 0.87 else 0.5 * (1 - t) / 0.13
-                if -0.75 <= v <= edge:
-                    s.put(x, y, "m")
-    # the back spike, off the straight back near the collar
-    for x, y in ((10, 8), (11, 9)):
-        s.put(x, y, "m")
+    s.shaft((2, 13), (6, 9))
+    s.put(1, 14, "m")
+    s.band(15, 15, -3, 1)  # the socket
+    # the blade, along the pole's line (d = x - y): how far its edge reaches out to the upper left of its back
+    width = dict(zip(range(2, 15), [1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 3, 2, 1]))
+    for d, w in width.items():
+        back = 16 if d % 2 == 0 else 15
+        s.band(16 - w, back, d, d)
+    s.put(10, 7, "m")  # the spur
     return s
 
 
-def head(s, cx, cy, back, front, thick, beak=0.0, spike=0.0):
-    """A hammer's head across the top of its haft (the haft runs to the upper right, so the head lies along the other
-    diagonal): from {@code back} (upper left) to {@code front} (lower right) of its centre, {@code thick} through. A
-    beak tapers its back end to a point over the last {@code beak} pixels; a spike rises {@code spike} from its top."""
-    r2 = math.sqrt(2)
-    for x in range(16):
-        for y in range(16):
-            u = ((x - cx) + (y - cy)) / r2
-            v = ((x - cx) - (y - cy)) / r2
-            if -back <= u <= front:
-                t = thick / 2
-                if beak and u < -back + beak:
-                    t *= max(0.0, (u + back) / beak) ** 0.8
-                if abs(v) <= t:
-                    s.put(x, y, "m")
-            if spike and abs(u) <= 0.75 and thick / 2 <= v <= thick / 2 + spike:
-                s.put(x, y, "m")
-
-
 def warhammer():
-    """A war hammer: a long haft with a grip; across its top a heavy head, a flat striking face to the lower right, a beak
-    tapering to a point at the upper left, a short spike on top."""
+    """A war hammer: a long haft with a grip and metal langets; across its top a heavy block of a head, square to the
+    haft, flat striking faces at both ends, a short spike at its back."""
     s = Sprite()
-    s.shaft((1, 14), (8, 7))
-    for x, y in line((1, 14), (3, 12)):
-        s.put(x, y, "k")
-        s.put(x + 1, y, "k")
-    s.put(0, 15, "m")
-    head(s, 9.8, 5.2, back=6.4, front=4.0, thick=4.4, beak=4.0, spike=2.2)
+    s.shaft((2, 13), (6, 9))
+    s.put(1, 14, "m")
+    s.put(2, 13, "k")
+    s.put(3, 12, "k")
+    s.band(15, 15, -3, 1)  # the langets
+    s.band(11, 19, 2, 6)   # the head
+    s.put(7, 3, "m")       # its back spike
     return s
 
 
@@ -144,7 +132,7 @@ def arcane_staff():
     """A staff of two-tone wood with a metal cap and collar, ending in metal prongs curled round an amethyst like a
     crescent, open toward the tip: the prongs in the row's metal, so iron, gold or netherite read at a glance."""
     s = Sprite()
-    s.shaft((1, 14), (8, 7), thick=False)
+    s.shaft((1, 14), (8, 7))
     for x, y in line((2, 14), (8, 8)):
         s.put(x, y, "w")
     for x, y in ((0, 15), (1, 15), (0, 14), (4, 11), (5, 11), (4, 10), (5, 10)):
@@ -165,106 +153,173 @@ def arcane_staff():
 
 
 def hammer():
-    """The smith's hammer: a tool, not a weapon: a short handle and a compact head of iron square across it, a flat face
-    and a narrower peen."""
+    """The smith's hammer: a tool, not a weapon: a short handle set low in the tile, and a small head square across
+    it, flat at both ends, smaller than any warhammer's."""
     s = Sprite()
-    s.shaft((3, 13), (8, 8))
-    s.put(2, 14, "w")
-    s.put(3, 14, "w")
-    head(s, 9.6, 6.4, back=4.4, front=3.4, thick=3.8, beak=1.6)
+    s.shaft((4, 13), (7, 10))
+    s.put(4, 13, "k")
+    s.put(5, 12, "k")
+    s.band(13, 20, 2, 4)
     return s
 
 
 def aegis(metal):
-    """The aegis, face on: a heater shield of oak planks in a broad rim of the metal, riveted, a band down its middle
-    and a boss at its heart, so the metal is near half of it and iron, gold or netherite read at a glance."""
+    """The aegis, face on: a heater shield of oak planks in a rim of the metal, a band of it across the top, a strap down
+    its middle, a boss at its heart and rivets, so the metal is near half of it and reads at a glance. A pixel of margin
+    round it, as vanilla's items have."""
     def inside(x, y):
-        if not 1 <= y <= 14:
+        if not 1 <= y <= 13:
             return False
-        hw = 6.5 if y <= 7 else 6.5 * (1 - ((y - 7) / 8.0) ** 1.5)
-        return abs(x - 7.5) <= hw
+        hw = 5.0 if y <= 7 else 5.0 * (1 - ((y - 7) / 7.0) ** 1.6)
+        return abs(x - 7) <= hw + 0.01
     s = Sprite()
     for x in range(16):
         for y in range(16):
             if not inside(x, y):
                 continue
-            rim = any(not inside(x + dx, y + dy) for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2) if abs(dx) + abs(dy) <= 2)
-            band = x in (7, 8)
-            boss = math.hypot(x - 7.5, y - 6.5) <= 2.2
-            s.put(x, y, "m" if rim or band or boss else "w")
+            rim = any(not inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            metal_px = rim or y == 4 or x == 7 or (abs(x - 7) <= 1 and abs(y - 7) <= 1)
+            s.put(x, y, "m" if metal_px else "w")
     img = s.draw(metal)
     pal = [rgb(c) for c in METALS[metal]]
     wood = [rgb(c) for c in WOOD]
-    # the planks' seams, and rivets on the rim
-    for x, y in s.px:
-        if s.px[(x, y)] == "w" and x in (4, 11):
-            img.putpixel((x, y), wood[1])
-    for x, y in ((3, 2), (12, 2), (2, 7), (13, 7), (5, 12), (10, 12)):
-        if (x, y) in s.px:
-            img.putpixel((x, y), pal[5])
+    for (x, y), part in s.px.items():
+        if part == "w":
+            # planks: a seam (dark) with a lit edge beside it, grain, and a shadow under the rim and the band
+            c = wood[2]
+            if x in (4, 10):
+                c = wood[1]
+            elif x in (5, 11) or (x, y) in ((3, 9), (9, 2), (12, 6), (6, 11), (3, 6)):
+                c = wood[3]
+            if (x, y - 1) in s.px and s.px[(x, y - 1)] == "m" and y in (2, 5):
+                c = wood[1]
+            img.putpixel((x, y), c)
+    # the boss's highlight, rivets on the band and the rim
+    img.putpixel((6, 6), pal[6])
+    img.putpixel((8, 8), pal[3])
+    for x, y in ((3, 4), (11, 4), (7, 12)):
+        img.putpixel((x, y), pal[6])
     return img
 
 
-def heat(stage, x, y, flakes):
-    """The colour of hot metal at (x, y) of a face: brightest in its core, orange in its body, dull red at its edges and
-    corners (which lose heat first), a few dark flakes of scale."""
-    ramps = {
-        "hot": [(255, 246, 196), (255, 214, 104), (255, 160, 48), (232, 98, 26), (160, 46, 20)],
-        "warm": [(242, 132, 58), (214, 92, 40), (176, 62, 30), (138, 42, 26), (96, 30, 24)],
-        "shaped": [(255, 200, 92), (255, 160, 52), (228, 104, 30), (186, 60, 22), (120, 36, 20)],
-    }[stage]
-    d = max(abs(x - 7.5) / 8.0, abs(y - 7.5) / 8.0) * 0.6 + math.hypot((x - 7.5) / 8.0, (y - 7.5) / 8.0) * 0.4
-    k = 0 if d < 0.28 else 1 if d < 0.5 else 2 if d < 0.72 else 3 if d < 0.92 else 4
-    c = ramps[k]
-    if (x, y) in flakes:
-        c = (52, 30, 26) if stage != "hot" else (70, 36, 24)
-    return c
-
-
-FLAKES = {
-    "hot": {(1, 4), (2, 4), (1, 5), (13, 12), (14, 12), (14, 11), (6, 14), (7, 14)},
-    "warm": {(1, 4), (2, 4), (1, 5), (2, 5), (13, 12), (14, 12), (14, 11), (6, 14), (7, 14), (8, 13), (11, 1), (12, 1),
-             (12, 2), (3, 10), (4, 10)},
-    "shaped": {(1, 4), (2, 4), (13, 12), (14, 12), (14, 11), (6, 14), (7, 14), (11, 1), (12, 1), (3, 10)},
+# Heat, from inside: a white-yellow core, yellow, orange, then a deep red where the metal is thinnest (its ends, edges
+# and corners), a dark red line round each face. Cooling, the glow shrinks to the core and grey-black scale creeps in
+# from the edges.
+RAMPS = {
+    "hot": ["#fff6d0", "#ffd84a", "#ff9a2a", "#e0521c", "#a3260f"],
+    "warm": ["#e0521c", "#b8361a", "#8a2414", "#5c1c14", "#3a2c2a"],
 }
+RIM = {"hot": "#4a1208", "warm": "#1e1414"}
+SCALE = {"hot": "#241008", "warm": "#2a2222"}
+
+# Where each face of a billet takes its pixels from its texture (x, y, width, height). A bar: 14 long, 5 by 5 through.
+BAR = {"side": (1, 0, 14, 5), "top": (1, 5, 14, 5), "end": (1, 10, 5, 5)}
+# A blank, hammered out of the bar: a plate 11 long, 8 wide, 3 thick; a squared point at one end; a tang at the other.
+BLANK = {"side": (0, 0, 11, 3), "top": (0, 3, 11, 8), "end": (0, 11, 8, 3),
+         "point_side": (11, 0, 2, 3), "point_top": (11, 3, 2, 4), "point_end": (11, 11, 4, 3),
+         "tang_side": (13, 0, 2, 1), "tang_top": (13, 3, 2, 2), "tang_end": (13, 14, 2, 1)}
 
 
-def billet(metal, stage):
-    """A billet's faces. Cold: its metal, smooth, a few hammer facets (the model's shading lights its top). Hot, warm,
-    shaped: its heat."""
-    img = Image.new("RGBA", (16, 16))
-    if stage in FLAKES:
-        for x in range(16):
-            for y in range(16):
-                c = heat(stage, x, y, FLAKES[stage])
-                # hammer facets on the shaped blank: flat strokes across it, a shade apart
-                if stage == "shaped" and (x + y) in (9, 15, 21) and 2 <= x <= 13:
-                    c = tuple(max(0, v - 26) for v in c)
-                img.putpixel((x, y), c + (255,))
-        return img
+def face(img, region, paint):
+    """Paints one face's region of a texture: paint(u, v, w, h) for each pixel, u across, v down."""
+    x0, y0, w, h = region
+    for v in range(h):
+        for u in range(w):
+            img.putpixel((x0 + u, y0 + v), paint(u, v, w, h) + (255,))
+
+
+def glow(stage, long_face, facets=False, flecks=()):
+    """A painter for a face of hot or cooling metal: hottest in its middle (along its length on a long face, at its
+    heart on an end), its border the dark rim; hammer facets as bands a shade apart."""
+    ramp = [rgb(c)[:3] for c in RAMPS[stage]]
+    rim, scale = rgb(RIM[stage])[:3], rgb(SCALE[stage])[:3]
+
+    def paint(u, v, w, h):
+        if u in (0, w - 1) or v in (0, h - 1):
+            return rim
+        if (u, v) in flecks:
+            return scale
+        du = abs(u - (w - 1) / 2) / max(1, (w - 1) / 2)
+        dv = abs(v - (h - 1) / 2) / max(1, (h - 1) / 2)
+        d = max(du * 0.95, dv * 0.6) if long_face else max(du, dv) * 0.9
+        k = min(4, int(d * 5.2))
+        if facets and u % 3 == 0:
+            k = min(4, k + 1)
+        return ramp[k]
+    return paint
+
+
+def cold(metal, facets=False, end=False, flecks=()):
+    """A painter for a face of cold metal: its sword's light grey body, a lighter top edge, a mid tone at the bottom, a
+    few hammer strokes; an end sawn bright, with the saw's arcs."""
     p = [rgb(c)[:3] for c in METALS[metal]]
-    strokes = {(3, 4), (4, 4), (5, 4), (9, 9), (10, 9), (11, 9), (6, 12), (7, 12)}
-    shine = {(4, 3), (5, 3), (10, 8), (11, 8)}
-    for x in range(16):
-        for y in range(16):
-            k = 2 if y in (0, 15) or x in (0, 15) else 3
-            k = 2 if (x, y) in strokes else 4 if (x, y) in shine else k
-            img.putpixel((x, y), p[k] + (255,))
+
+    def paint(u, v, w, h):
+        if u in (0, w - 1) or v in (0, h - 1):
+            return p[1] if v == h - 1 or u == w - 1 else p[3]
+        if end:
+            return p[6] if (u, v) == (1, 1) else p[4] if (u + v) % 3 == 0 else p[5]
+        if (u, v) in flecks:
+            return p[3]
+        if facets and u % 3 == 0:
+            return p[3]
+        return p[5] if v == 1 else p[4]
+    return paint
+
+
+def billet(stage, metal="iron"):
+    """A billet's texture: its faces laid out as BAR says."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    if stage == "cold":
+        face(img, BAR["side"], cold(metal, flecks={(4, 2), (5, 2), (10, 3)}))
+        face(img, BAR["top"], cold(metal, flecks={(3, 2), (9, 2), (10, 2)}))
+        face(img, BAR["end"], cold(metal, end=True))
+    else:
+        face(img, BAR["side"], glow(stage, True, flecks={(2, 1), (11, 3)} if stage == "hot" else {(2, 1), (3, 3), (11, 3), (12, 1), (6, 3)}))
+        face(img, BAR["top"], glow(stage, True, flecks={(10, 1), (3, 3)} if stage == "hot" else {(10, 1), (3, 3), (2, 2), (11, 2)}))
+        face(img, BAR["end"], glow(stage, False, flecks={(1, 3)}))
     return img
 
 
-def bar_model(texture, shaped, glow):
-    """A billet's shape: a thick bar; or once shaped a long, flat, hammered blank with a point at one end and a tang at
-    the other. In a frame it sits at a three-quarter view, as in the inventory, so it reads as a bar."""
+def blank(stage, metal="iron"):
+    """A shaped blank's texture: its faces laid out as BLANK says, the plate's top hammered in facets."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for part, region in BLANK.items():
+        long_face = not part.endswith("end")
+        facets = part == "top"
+        if stage == "cold":
+            paint = cold(metal, facets=facets, end=part == "end", flecks={(2, 1), (7, 1)} if part == "side" else ())
+        else:
+            paint = glow(stage, long_face, facets=facets, flecks={(2, 2), (8, 5)} if part == "top" else ())
+        face(img, region, paint)
+    return img
+
+
+def cuboid(frm, to, regions, glow_level):
+    """A model element whose six faces take their pixels from regions (side, top, end) of the texture."""
+    uv = lambda r: [r[0], r[1], r[0] + r[2], r[1] + r[3]]
+    e = {"from": frm, "to": to, "faces": {
+        "north": {"texture": "#metal", "uv": uv(regions[0])}, "south": {"texture": "#metal", "uv": uv(regions[0])},
+        "up": {"texture": "#metal", "uv": uv(regions[1])}, "down": {"texture": "#metal", "uv": uv(regions[1])},
+        "east": {"texture": "#metal", "uv": uv(regions[2])}, "west": {"texture": "#metal", "uv": uv(regions[2])}}}
+    if glow_level:
+        # it gives its own light: full bright, and no face darker for facing away from the light
+        e["light_emission"] = glow_level
+        e["shade"] = False
+    return e
+
+
+def bar_model(texture, shaped, glow_level):
+    """A billet's shape: a square bar 14 long; or once shaped a broad hammered plate with a squared point at one end and
+    a tang at the other, as much metal as the bar it came from. In a frame it sits at a three-quarter view, as in the
+    inventory."""
     if shaped:
-        elements = [{"from": [2, 6.5, 5], "to": [12, 8.5, 11]}, {"from": [0, 6.75, 6.5], "to": [2, 8.25, 9.5]},
-                    {"from": [12, 7, 6.5], "to": [16, 8, 9.5]}]
+        b = BLANK
+        elements = [cuboid([2, 6, 4], [13, 9, 12], (b["side"], b["top"], b["end"]), glow_level),
+                    cuboid([13, 6, 6], [15, 9, 10], (b["point_side"], b["point_top"], b["point_end"]), glow_level),
+                    cuboid([0, 7, 7], [2, 8, 9], (b["tang_side"], b["tang_top"], b["tang_end"]), glow_level)]
     else:
-        elements = [{"from": [2, 5, 4], "to": [14, 10, 12]}]
-    for e in elements:
-        e["faces"] = {f: {"texture": "#metal"} for f in ("up", "down", "north", "south", "east", "west")}
-        if glow:
-            e["light_emission"] = glow
+        elements = [cuboid([1, 6, 6], [15, 11, 11], (BAR["side"], BAR["top"], BAR["end"]), glow_level)]
     return {
         "parent": "minecraft:block/block",
         "textures": {"metal": texture, "particle": "#metal"},
@@ -319,22 +374,23 @@ def main(out):
             "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": "wildminds:item/" + name}}],
             "fallback": shield}})
     for metal in METALS:
-        billet(metal, "cold").save(tex + "/billet_" + metal + ".png")
+        billet("cold", metal).save(tex + "/billet_" + metal + ".png")
+        blank("cold", metal).save(tex + "/blank_" + metal + ".png")
         write(out + "/models/item/billet_" + metal + ".json", bar_model("wildminds:item/forge/billet_" + metal, False, 0))
-        write(out + "/models/item/shaped_billet_" + metal + ".json", bar_model("wildminds:item/forge/billet_" + metal, True, 0))
+        write(out + "/models/item/shaped_billet_" + metal + ".json", bar_model("wildminds:item/forge/blank_" + metal, True, 0))
         item("billet_" + metal, "billet_" + metal)
         item("shaped_billet_" + metal, "shaped_billet_" + metal)
-    # the heat: hot glows brightest; once shaped it has begun to cool (hammer facets, more scale); warm is dimming
-    for stage in ("hot", "warm", "shaped"):
-        billet("iron", stage).save(tex + "/billet_" + stage + ".png")
-    for stage, glow, shaped_tex in (("hot", 15, "shaped"), ("warm", 8, "warm")):
-        write(out + "/models/item/" + stage + "_billet.json", bar_model("wildminds:item/forge/billet_" + stage, False, glow))
-        write(out + "/models/item/" + stage + "_shaped_billet.json", bar_model("wildminds:item/forge/billet_" + shaped_tex, True, glow))
+    # the heat: hot glows brightest, full bright; warm is dimming, its glow shrinking to the core
+    for stage, level in (("hot", 15), ("warm", 9)):
+        billet(stage).save(tex + "/billet_" + stage + ".png")
+        blank(stage).save(tex + "/blank_" + stage + ".png")
+        write(out + "/models/item/" + stage + "_billet.json", bar_model("wildminds:item/forge/billet_" + stage, False, level))
+        write(out + "/models/item/" + stage + "_shaped_billet.json", bar_model("wildminds:item/forge/blank_" + stage, True, level))
         item(stage + "_billet", stage + "_billet")
         item(stage + "_shaped_billet", stage + "_shaped_billet")
     # (the old ids, for billets already in worlds: iron's look)
     write(out + "/models/item/billet.json", bar_model("wildminds:item/forge/billet_iron", False, 0))
-    write(out + "/models/item/shaped_billet.json", bar_model("wildminds:item/forge/billet_iron", True, 0))
+    write(out + "/models/item/shaped_billet.json", bar_model("wildminds:item/forge/blank_iron", True, 0))
 
 
 if __name__ == "__main__":

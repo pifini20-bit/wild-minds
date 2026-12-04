@@ -72,3 +72,39 @@ What changed for round 3. The consensus findings, all of them:
 Acted on before the verifier reported (single-critic findings): the dormant pose made a vigil (one knee down, the other up, head bowed); a broken column on its back, an outline no golem has; the fists brought together at the top of the slam; the push-up spread over more frames; the fall made 1.8 s with a crumble that ends in a last burst; the shaped billet faceted; the cold billet turned three-quarters in a frame; the Wild Forge screen re-skinned in the game's own container style. The verifier rejected the findings behind four of these (the pose, the golem, the rise, the screen). They stay only if round 3's scores do not drop where they touch; the brief's own lens ("reads as Minecraft") argues for the screen's container style either way.
 
 Also: the head's brow widened over sunken eye sockets, so the eyes glow from under the brow; it breathes while it stands; the client test clears the slam's frozen dust before the fall begins (a test artefact, not the game).
+
+## Round 3: the consensus fixes
+Stills: `studio/stills/r03-forge/` (the guardian's raw frames are not committed; `GuardianClientTest` makes them again). Sheets: `studio/compare/r03/`. Critic mode: **subagent**, eight fresh critics, two per lens, images only, never told who made the work (one forge-detail critic stopped at a usage limit and was resumed to finish).
+
+Guardian, art direction (median of two):
+
+| shot | comp | light | colour | materials | near | far |
+|---|---|---|---|---|---|---|
+| S01 dormant, far | 65 | 87 | 66 | 74 | 78 | **53** |
+| S02 rising | 70 | 86 | 71 | 75 | 71 | 72 |
+| S03 slam | 64 | 82 | 71 | 71 | 70 | 60 |
+
+Every cell is up on round 2 (S01 far 36.5 to 53, S02 far 54 to 72, light 65 to 86). Guardian motion (0-10): wake **5.0** (5.75), slam 5.25 (5.0), fall **4.25** (5.0): the wake and the fall fell.
+
+Forge, art direction (median of two; S08: silhouette, metal, style, near, far):
+
+| shot | comp | light | colour | materials | near | far |
+|---|---|---|---|---|---|---|
+| S05 smithy | 68 | 65 | 69 | 71 | 73 | 61 |
+| S06 items in frames | 69 | 63 | 67 | 69 | 71.5 | 66 |
+| S07 Wild Forge screen | 76 | 76 | 71 | 77 | 79 | 76 |
+| S08 sprites | 71 | 77 | 74 | 74 | 67 | |
+
+Forge detail (median of two): near 77, mid 63, far 67, flat 81.5 (round 2: 68, 62, 62, 75). All four forge critics: better than before in every shot. The screen's container style, which the verifier had called taste, gained the most (S07 light 61 to 76, materials 59 to 77).
+
+Weakest, by every forge critic: the billet's heat. The hot billet reads as a gold ingot (it is shaded like a lit object, pale top and darker sides; its faces show only the middle of the heat texture, so no red edge), the shaped blank as a blaze rod or a carrot (it lost the billet's mass), and no frame shows it cooling. By the guardian critics: S01 far (it is the ruin's own stone and fuses with the pillar it kneels by) and the fall (nothing crumbles: the body lies still, then vanishes in one step).
+
+Findings both critics of a lens raised (or critics of two lenses), to act on:
+- Forge: the hot billet's glow (P0, all four); the shaped blank (P0, all four); the warhammer reads as an axe (P0/P1, all four); the aegis mostly brown wood with a black ring, edge to edge (all four); the forms a shade darker than the swords they should match, copper brown, diamond green (two); the glaive a quill at 10x (both detail critics); the smith's hammer too like the warhammer (three); the screen's accents (lavender slots, blue and violet stats, gold in four places: three), "x5" as text (three), the empty right third (four), heavy arrows (two); stray white particles, the hand, the action bar line and a block outline in the stills (three).
+- Guardian: its own stone, a value step off the ruin (P0, both); the moss lime and sticker-like (both); no accent while it sleeps (both, P0: a dim pulse in the core; rejected in round 1, raised by both this round); a golem's body plan when standing (P0, both: the head on top of the shoulders, no feature of its own in the outline: the column on its back hides against the pillar); the eyes read as an Enderman's (both); the slam's apex reads as ears (P0, both AD critics, and both motion critics: fists a forearm above the head, clasped, the back arched); the core outshines the fists at the apex (both); the wake's reveal pops in one step, no head-first beat, no load before the push, the rear only in the arms (both motion critics); the slam's contact off frame with almost no impact, the windup on two arcs, the recovery too quick (both); the fall without a beat on the knees, a topple with no weight, no crumble, the dropped shard left hanging (both).
+- Declined: moving the guardian or the camera (the presets stay fixed); the smithy's set dressing and the other workstations (outside this brief; the bar is "no worse"); fist size (round 1's critics asked for smaller fists, round 3's for bigger: taste).
+
+What changed for round 4. The consensus findings, all of them:
+- Forge: the billet rebuilt as a bar with its own faces (each face mapped to its own part of the heat texture, unshaded and lit from within, so the hot bar glows white-gold at its heart through orange to a red rim, with scale flakes) and the shaped billet as a forged blank (a body, a point and a tang, the billet's mass kept); the first blank hung warm, so the frames show it cooling; the warhammer a square block head with langets and a back spike; the smith's hammer a slim hammer with a banded head, unlike the warhammer; the aegis a heater shield of its metal (a rim, a cross band and a boss over wood); the forms in the swords' own seven tones (copper, diamond and netherite as the game's swords have them), drawn to the swords' conventions (one-pixel handles in two woods, dark outline on the lit side); the glaive slimmer, a cleaver's blade on a pole. The screen: one gold, on the selection only; the mythic forms marked by a violet edge under a divider; the cost as the ingot with its count and "have N"; steps with the blow count on the hammer, grey arrows; the right third holds the cost. Stills without HUD, hand, outline or particles.
+- Guardian: its own stone, dark and cool (a deepslate family), its edges worn light, cut in larger blocks on the torso, cracked and chipped, so it reads against the ruin's lighter stone bricks by value; the moss olive and sparse, ragged, in its creases; one visor slit under the brow instead of two eyes; the glow split in two layers, the slit and the core, so the core breathes dimly while it sleeps, sits under the eyes while it is awake, and flares as the fists land; the head sunk between the pauldrons; the column on its back taller and leaning out over the shoulder, over the head. The wake 2.5 s: the head lifts on its own and the eyes flicker on at a quarter second, a load onto the fists, an eased push, the chest out at the rear with a hold at the top, then a settle; more stone and moss shed at the push. The slam 1.3 s: a dip and a backswing, both arms up the front on one arc, the fists clasped on the centre line over the head with the shoulders lifted and the back arched, a held contact with a squash, a slower recovery; the impact a bigger ring with a column of dust thrown up into view. The fall 2.2 s: a stagger back, the knees buckling under gravity, a swaying hold on the knees, a teeter and a topple that accelerates into a rebound, then a crumble in turn (head, arms, body, sinking), the chips skittering out low; its loot thrown up out of the rubble when the crumble ends, not left hanging at the death blow. In the test, the client player's knock-up is stopped too, so the slam's view holds still.
+- Declined: as in round 3.

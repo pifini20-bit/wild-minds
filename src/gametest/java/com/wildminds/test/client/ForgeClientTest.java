@@ -131,6 +131,11 @@ public class ForgeClientTest implements FabricClientGameTest {
                server.runOnServer(s -> use(s.getPlayerList().getPlayers().getFirst(), anvil, true));
             }
 
+            if (n == 0) {
+               // (the first blank is left to cool a little before it is hung, so the row shows the glow dimming)
+               context.waitTicks(50);
+            }
+
             server.runOnServer(s -> {
                ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
                if (n == 0) {
@@ -161,11 +166,26 @@ public class ForgeClientTest implements FabricClientGameTest {
          server.runCommand("tp @a 4.0 " + (Y + 0.5) + " " + (WALL + 7.0) + " 180 14");
          context.waitTicks(30);
          world.getConnection().waitForChunksRender();
+         // (the smithy is the subject: no HUD, hand or block outline over it, and the quench's steam long gone)
+         context.runOnClient(mc -> {
+            if (!mc.gui.hud.isHidden()) {
+               mc.gui.hud.toggle();
+            }
+
+            mc.particleEngine.clearParticles();
+         });
          context.waitTicks(10);
          context.takeScreenshot("wildminds-forge-smithy");
          server.runCommand("tp @a 4.0 " + (Y + 1.4) + " " + (WALL + 3.6) + " 180 4");
          context.waitTicks(20);
+         context.runOnClient(mc -> mc.particleEngine.clearParticles());
+         context.waitTicks(1);
          context.takeScreenshot("wildminds-forge-items");
+         context.runOnClient(mc -> {
+            if (mc.gui.hud.isHidden()) {
+               mc.gui.hud.toggle();
+            }
+         });
 
          // ---- the Wild Forge screen, holding iron (once the recipe toasts have gone)
          server.runCommand("tp @a " + (table.getX() + 0.5) + " " + Y + " " + (table.getZ() + 2.5) + " 180 30");

@@ -162,8 +162,8 @@ public class GuardianClientTest implements FabricClientGameTest {
          context.waitTicks(10);
          context.takeScreenshot("wildminds-guardian-dormant");
          check(server.computeOnServer(s -> ((RuinGuardian)s.overworld().getEntity(id)).isDormant()), "out of reach, it sleeps");
-         // come near: it wakes. The world is frozen and stepped, so every frame is at a known tick: the wake every 4 ticks
-         // (0.2 s), the slam every 2, the fall every 3
+         // come near: it wakes. The world is frozen and stepped, so every frame is at a known tick: the wake every 5 ticks
+         // (0.25 s), the slam every 2, the fall every 3
          server.runCommand("tick freeze");
          context.waitTicks(3);
          server.runCommand("tp @a 3.5 " + Y + " 7.5");
@@ -174,9 +174,9 @@ public class GuardianClientTest implements FabricClientGameTest {
          }
 
          check(wakeTicks(server, id) > 0, "near it, it wakes");
-         for (int f = 1; f <= 10; f++) {
-            step(context, server, 4);
-            context.takeScreenshot(String.format("wildminds-guardian-wake-%02d", f * 4));
+         for (int f = 1; f <= RuinGuardian.WAKE_TICKS / 5; f++) {
+            step(context, server, 5);
+            context.takeScreenshot(String.format("wildminds-guardian-wake-%02d", f * 5));
          }
 
          // it comes for you: its slam
@@ -196,7 +196,14 @@ public class GuardianClientTest implements FabricClientGameTest {
                p.teleportTo(stand.x, stand.y, stand.z);
                p.setDeltaMovement(Vec3.ZERO);
             });
-            context.waitTicks(2);
+            context.waitTicks(1);
+            // (the player moves on the client, frozen world or not: the blow's knock up is stopped there too, so the view
+            // holds still)
+            context.runOnClient(mc -> {
+               mc.player.setDeltaMovement(Vec3.ZERO);
+               mc.player.setPos(stand.x, stand.y, stand.z);
+            });
+            context.waitTicks(1);
             lookAtGuardian(context, 2.0);
          }
 

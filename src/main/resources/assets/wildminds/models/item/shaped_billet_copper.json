@@ -1,103 +1,211 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "metal": "wildminds:item/forge/billet_copper",
+    "metal": "wildminds:item/forge/blank_copper",
     "particle": "#metal"
   },
   "elements": [
     {
       "from": [
         2,
-        6.5,
-        5
+        6,
+        4
       ],
       "to": [
-        12,
-        8.5,
-        11
+        13,
+        9,
+        12
       ],
       "faces": {
-        "up": {
-          "texture": "#metal"
-        },
-        "down": {
-          "texture": "#metal"
-        },
         "north": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            0,
+            0,
+            11,
+            3
+          ]
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            0,
+            0,
+            11,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            0,
+            3,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            0,
+            3,
+            11,
+            11
+          ]
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            0,
+            11,
+            8,
+            14
+          ]
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            0,
+            11,
+            8,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        6,
+        6
+      ],
+      "to": [
+        15,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal",
+          "uv": [
+            11,
+            0,
+            13,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#metal",
+          "uv": [
+            11,
+            0,
+            13,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            11,
+            3,
+            13,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            11,
+            3,
+            13,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#metal",
+          "uv": [
+            11,
+            11,
+            15,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#metal",
+          "uv": [
+            11,
+            11,
+            15,
+            14
+          ]
         }
       }
     },
     {
       "from": [
         0,
-        6.75,
-        6.5
+        7,
+        7
       ],
       "to": [
         2,
-        8.25,
-        9.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#metal"
-        },
-        "down": {
-          "texture": "#metal"
-        },
-        "north": {
-          "texture": "#metal"
-        },
-        "south": {
-          "texture": "#metal"
-        },
-        "east": {
-          "texture": "#metal"
-        },
-        "west": {
-          "texture": "#metal"
-        }
-      }
-    },
-    {
-      "from": [
-        12,
-        7,
-        6.5
-      ],
-      "to": [
-        16,
         8,
-        9.5
+        9
       ],
       "faces": {
-        "up": {
-          "texture": "#metal"
-        },
-        "down": {
-          "texture": "#metal"
-        },
         "north": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            13,
+            0,
+            15,
+            1
+          ]
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            13,
+            0,
+            15,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            13,
+            14,
+            15,
+            15
+          ]
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#metal",
+          "uv": [
+            13,
+            14,
+            15,
+            15
+          ]
         }
       }
     }

@@ -11,4 +11,5 @@ public class RuinGuardianRenderState extends LivingEntityRenderState {
    public boolean dormant;
    public boolean waking;
    public float eyes;
+   public float core;
 }
