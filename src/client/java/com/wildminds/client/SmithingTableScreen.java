@@ -153,7 +153,7 @@ public final class SmithingTableScreen extends Screen {
          g.text(this.font, form.gift(), tx, py + 45, STAT, false);
       }
 
-      // the cost, under the chosen form: each item in a slot with how many it takes, and how many you have beside it
+      // the cost, under the chosen form: each item in a slot, and beside it how many you have against how many it takes
       int cy = y + 92;
       g.text(this.font, "Cost", px, cy + 5, LABEL, false);
       int cx = px + 30;
@@ -173,11 +173,9 @@ public final class SmithingTableScreen extends Screen {
          int ix = x + 50 + i * 58;
          this.slot(g, ix - 1, sy - 1, 18, SLOT_IN, 0);
          g.item(icons[i], ix, sy);
-         if (i == 2) {
-            g.itemDecorations(this.font, icons[i], ix, sy, String.valueOf(form.blows()));
-         }
-
-         g.text(this.font, says[i], ix + 8 - this.font.width(says[i]) / 2, sy + 21, TEXT, false);
+         // the hammer's blows as a caption ("hammer \u00d75"), not a count on the icon, where it would read as a stack
+         String say = i == 2 ? says[i] + " \u00d7" + form.blows() : says[i];
+         g.text(this.font, say, ix + 8 - this.font.width(say) / 2, sy + 21, TEXT, false);
          if (i < icons.length - 1) {
             this.arrow(g, ix + 31, sy + 5);
          }
@@ -192,15 +190,14 @@ public final class SmithingTableScreen extends Screen {
       }
    }
 
-   /** One cost: the item in a slot with how many it takes as its count, as vanilla shows a stack, and "have M" beside it
-    * (green when there is enough, red when not). Returns where the next one goes. */
+   /** One cost: the item in a slot, and beside it how many you have against how many it takes, "24/5" (green when there
+    * is enough, red when not). Returns where the next one goes. */
    int cost(GuiGraphicsExtractor g, ItemStack icon, int have, int need, int cx, int cy) {
       this.slot(g, cx - 1, cy - 1, 18, SLOT_IN, 0);
       g.item(icon, cx, cy);
-      g.itemDecorations(this.font, icon, cx, cy, String.valueOf(need));
-      String b = "have " + have;
+      String b = have + "/" + need;
       g.text(this.font, b, cx + 21, cy + 5, have >= need ? GOOD : SHORT, false);
-      return cx + 21 + this.font.width(b) + 10;
+      return cx + 21 + this.font.width(b) + 12;
    }
 
    /** The panel, as a vanilla container's: a black outline with clipped corners, a lit top and left, a shaded bottom and

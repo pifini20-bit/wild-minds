@@ -18,7 +18,8 @@ METALS = {
     "copper": ["#421c11", "#5f2c1c", "#803921", "#9c4e31", "#e3826c", "#fc9982", "#fdd4cb"],
     "golden": ["#3f2e0e", "#825d16", "#dc9613", "#e9b115", "#eaee57", "#fdff76", "#ffffff"],
     "diamond": ["#082520", "#0e3f36", "#156355", "#1e8a77", "#2bc7ac", "#33ebcb", "#a4fdf0"],
-    "netherite": ["#231012", "#4a2940", "#4f3c3e", "#5d565d", "#706770", "#867b86", "#867b86"],
+    # netherite: darker than the sword's own body, with a light lilac edge, so it reads as the top tier, not as stone
+    "netherite": ["#1a0f10", "#4a2940", "#31292a", "#3b3335", "#4f4549", "#736a73", "#a394a8"],
 }
 WOOD = ["#281e0b", "#493615", "#684e1e", "#896727"]
 GRIP = ["#1c140a", "#3a2a1c", "#5a4430"]
@@ -40,6 +41,17 @@ class Sprite:
 
     def __init__(self):
         self.px = {}
+
+    @staticmethod
+    def rows(rows):
+        """A sprite drawn on the grid: one string per row, '.' empty, a digit a metal tone set by hand ("m0" to "m6"),
+        any other letter that part."""
+        s = Sprite()
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != ".":
+                    s.put(x, y, "m" + c if c.isdigit() else c)
+        return s
 
     def put(self, x, y, part):
         if 0 <= x < 16 and 0 <= y < 16:
@@ -73,6 +85,9 @@ class Sprite:
             glint = (x - 1, y) not in filled and (x, y - 1) not in filled
             if part == "m":
                 c = pal[6] if glint else pal[5] if ul and not dr else pal[3] if dr and not ul else pal[4]
+            elif part[0] == "m":
+                # a tone set by hand ("m0" to "m6"): the hard planes of a head, lit from the upper left
+                c = pal[int(part[1:])]
             elif part == "w":
                 # a stick in two tones, changing every pixel or two along it, as vanilla's handles
                 c = wood[3] if ((x - y) // 2) % 2 == 0 else wood[2]
@@ -90,7 +105,7 @@ class Sprite:
                 near = {n: self.px[n] for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if n in self.px}
                 if not near:
                     continue
-                parts = set(near.values())
+                parts = {p[0] for p in near.values()}
                 part = "m" if "m" in parts else "g" if "g" in parts else "k" if "k" in parts else "w"
                 lit = (x + 1, y) in near or (x, y + 1) in near
                 tones = {"m": pal, "w": wood, "k": grip, "g": gem}[part]
@@ -99,33 +114,50 @@ class Sprite:
 
 
 def glaive():
-    """A long pole, a metal socket, and a single-edged blade carrying on the pole's line: its back straight, its edge
-    bellied out to the upper left near the tip and swept back to a point, a spur off its back at the socket."""
-    s = Sprite()
-    s.shaft((2, 13), (6, 9))
-    s.put(1, 14, "m")
-    s.band(15, 15, -3, 1)  # the socket
-    # the blade, along the pole's line (d = x - y): how far its edge reaches out to the upper left of its back
-    width = dict(zip(range(2, 15), [1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 3, 2, 1]))
-    for d, w in width.items():
-        back = 16 if d % 2 == 0 else 15
-        s.band(16 - w, back, d, d)
-    s.put(10, 7, "m")  # the spur
-    return s
+    """A pole, a dark collar, and a single-edged blade carrying on the pole's line and curving up to a point: its edge on
+    the outside of the curve, a bright line along it; its back dark, with a small hook off it by the socket. Drawn on
+    the grid by hand (digits are the metal's tones, 2 dark to 6 bright; w wood; m metal shaded by its edges)."""
+    return Sprite.rows([
+        "............6...",
+        "...........26...",
+        "...........256..",
+        "..........2456..",
+        ".........2456...",
+        ".......234566...",
+        ".......25566....",
+        "........26......",
+        ".......2........",
+        "......w.........",
+        ".....w..........",
+        "....w...........",
+        "...w............",
+        "..w.............",
+        ".m..............",
+        "................",
+    ])
 
 
 def warhammer():
-    """A war hammer: a long haft with a grip and metal langets; across its top a heavy block of a head, square to the
-    haft, flat striking faces at both ends, a short spike at its back."""
-    s = Sprite()
-    s.shaft((2, 13), (6, 9))
-    s.put(1, 14, "m")
-    s.put(2, 13, "k")
-    s.put(3, 12, "k")
-    s.band(15, 15, -3, 1)  # the langets
-    s.band(11, 19, 2, 6)   # the head
-    s.put(7, 3, "m")       # its back spike
-    return s
+    """A war hammer: a long haft with a grip and a dark collar; across its top a head square to the haft, a square
+    block with a flat face lit full on the upper left, and on the other side a beak tapering down to the lower right."""
+    return Sprite.rows([
+        "................",
+        "................",
+        "................",
+        ".....665........",
+        ".....643........",
+        ".....5334.......",
+        "........43......",
+        "........235.....",
+        ".......2..35....",
+        "......w....24...",
+        ".....w.......3..",
+        "....w...........",
+        "...k............",
+        "..k.............",
+        ".m..............",
+        "................",
+    ])
 
 
 def arcane_staff():
@@ -203,14 +235,16 @@ def aegis(metal):
 
 
 # Heat, from inside: a white-yellow core, yellow, orange, then a deep red where the metal is thinnest (its ends, edges
-# and corners), a dark red line round each face. Cooling, the glow shrinks to the core and grey-black scale creeps in
-# from the edges.
+# and corners), a deep red line round each face, never a dark one. Cooling, the metal goes back to grey steel, black
+# scale flecked over it, a light top edge, and only a small dull red core still glowing.
 RAMPS = {
     "hot": ["#fff6d0", "#ffd84a", "#ff9a2a", "#e0521c", "#a3260f"],
-    "warm": ["#e0521c", "#b8361a", "#8a2414", "#5c1c14", "#3a2c2a"],
+    "warm": ["#9e3220", "#6e2a22", "#4e3332"],
 }
-RIM = {"hot": "#4a1208", "warm": "#1e1414"}
-SCALE = {"hot": "#241008", "warm": "#2a2222"}
+RIM = {"hot": "#8c1f0c", "warm": "#1e1f23"}
+SCALE = {"hot": "#c0401a", "warm": "#141416"}
+# cooling steel, dark to light
+STEEL = ["#2c2e33", "#3d4047", "#4c5058", "#5e636c", "#7b808a"]
 
 # Where each face of a billet takes its pixels from its texture (x, y, width, height). A bar: 14 long, 5 by 5 through.
 BAR = {"side": (1, 0, 14, 5), "top": (1, 5, 14, 5), "end": (1, 10, 5, 5)}
@@ -229,10 +263,12 @@ def face(img, region, paint):
 
 
 def glow(stage, long_face, facets=False, flecks=()):
-    """A painter for a face of hot or cooling metal: hottest in its middle (along its length on a long face, at its
-    heart on an end), its border the dark rim; hammer facets as bands a shade apart."""
+    """A painter for a face of hot or cooling metal. Hot: hottest in its middle (along its length on a long face, at its
+    heart on an end), its border a deep red; hammer facets as bands a shade apart. Cooling: grey steel with a light top
+    edge and black scale, the heat left only as a small dull red core."""
     ramp = [rgb(c)[:3] for c in RAMPS[stage]]
     rim, scale = rgb(RIM[stage])[:3], rgb(SCALE[stage])[:3]
+    steel = [rgb(c)[:3] for c in STEEL]
 
     def paint(u, v, w, h):
         if u in (0, w - 1) or v in (0, h - 1):
@@ -242,6 +278,13 @@ def glow(stage, long_face, facets=False, flecks=()):
         du = abs(u - (w - 1) / 2) / max(1, (w - 1) / 2)
         dv = abs(v - (h - 1) / 2) / max(1, (h - 1) / 2)
         d = max(du * 0.95, dv * 0.6) if long_face else max(du, dv) * 0.9
+        if stage == "warm":
+            k = int(d * 7.5)
+            if k < len(ramp):
+                return ramp[k]
+            if v == 1:
+                return steel[4]
+            return steel[1] if facets and u % 3 == 0 else steel[3] if (u + 2 * v) % 5 == 0 else steel[2]
         k = min(4, int(d * 5.2))
         if facets and u % 3 == 0:
             k = min(4, k + 1)
