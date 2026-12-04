@@ -1,0 +1,62 @@
+{
+  "parent": "dominanceambitionbookofdragons:we_have_dragons",
+  "display": {
+    "icon": {
+      "id": "dominanceambitionbookofdragons:book_of_dragons"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.class_collector.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.class_collector.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "met_strike": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "met",
+        "dragon_class": "strike"
+      }
+    },
+    "met_tracker": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "met",
+        "dragon_class": "tracker"
+      }
+    },
+    "met_boulder": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "met",
+        "dragon_class": "boulder"
+      }
+    },
+    "met_stoker": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "met",
+        "dragon_class": "stoker"
+      }
+    },
+    "met_mystery": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "met",
+        "dragon_class": "mystery"
+      }
+    },
+    "met_sharp": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "met",
+        "dragon_class": "sharp"
+      }
+    }
+  }
+}

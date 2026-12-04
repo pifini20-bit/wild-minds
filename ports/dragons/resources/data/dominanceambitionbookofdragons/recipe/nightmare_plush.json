@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "NWN",
+    "S S"
+  ],
+  "key": {
+    "N": "dominanceambitionbookofdragons:monstrousnightmare_scales",
+    "W": "#minecraft:wool",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "id": "dominanceambitionbookofdragons:nightmare_plush"
+  }
+}

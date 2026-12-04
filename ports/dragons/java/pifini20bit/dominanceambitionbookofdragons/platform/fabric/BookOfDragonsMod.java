@@ -1,5 +1,8 @@
 package pifini20bit.dominanceambitionbookofdragons.platform.fabric;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import pifini20bit.dominanceambitionbookofdragons.entity.data.RenamedIds;
+
 import com.wildminds.port.neoforged.bus.api.IEventBus;
 import com.wildminds.port.neoforged.fml.ModContainer;
 import com.wildminds.port.neoforged.fml.config.ModConfig;
@@ -42,6 +45,9 @@ public final class BookOfDragonsMod {
       ModStructureProcessors.register();
       ModEffects.register();
       ParalysisEvents.register();
+      // Forge remapped the ids 1.4.2 renamed as a world loaded (MissingMappingsEvent); NeoForge's aliases do it here
+      RenamedIds.ENTITIES.forEach((old, now) -> BuiltInRegistries.ENTITY_TYPE.addAlias(RenamedIds.id(old), RenamedIds.id(now)));
+      RenamedIds.ITEMS.forEach((old, now) -> BuiltInRegistries.ITEM.addAlias(RenamedIds.id(old), RenamedIds.id(now)));
       modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(BookOfDragons::setup));
    }
 }

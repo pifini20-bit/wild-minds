@@ -248,9 +248,19 @@ processResources {
 	}
 }
 
-// the game tests also get src/gametest-tconstruct (checks using the Tinkers' port's classes)
+// the game tests also get src/gametest-tconstruct (checks using the Tinkers' port's classes), and with -Pdragons
+// src/gametest-dragons (the Dragons port's), listed in the test mod's entrypoints only then
 afterEvaluate {
 	sourceSets.gametest.java.srcDir 'src/gametest-tconstruct/java'
+	if (project.hasProperty('dragons') && project.property('dragons') != 'engine') {
+		sourceSets.gametest.java.srcDir 'src/gametest-dragons/java'
+		tasks.named('processGametestResources') {
+			inputs.property('dragons', true)
+			filesMatching('fabric.mod.json') {
+				filter { line -> line.replace('"com.wildminds.test.WorldAiTests"', '"com.wildminds.test.WorldAiTests",\n      "com.wildminds.test.DragonsTests"') }
+			}
+		}
+	}
 }
 
 // Some client tests only, by class name: ./gradlew runClientGameTest -Ponly=BubbleClientTest

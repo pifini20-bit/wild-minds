@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 20
+  },
+  "additional_wants": {
+    "id": "minecraft:blaze_powder",
+    "count": 4
+  },
+  "gives": {
+    "id": "dominanceambitionbookofdragons:barrens_roost_map"
+  },
+  "max_uses": 1.0,
+  "xp": 50.0,
+  "reputation_discount": 0.02
+}

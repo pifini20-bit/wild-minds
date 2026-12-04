@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " I ",
+    "LLL"
+  ],
+  "key": {
+    "B": "minecraft:iron_block",
+    "I": "minecraft:iron_ingot",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "dominanceambitionbookofdragons:viking_anvil"
+  }
+}

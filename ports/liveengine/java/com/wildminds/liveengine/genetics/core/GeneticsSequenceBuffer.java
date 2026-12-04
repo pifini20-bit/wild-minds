@@ -16,11 +16,16 @@ public class GeneticsSequenceBuffer {
    private static final Set<String> NAMESPACES = ConcurrentHashMap.newKeySet();
 
    public static synchronized void install(String namespace, byte[] seed, Supplier<InputStream> container) {
+      install(namespace, namespace, seed, container);
+   }
+
+   /** A container sealed under another name (its key's namespace) than the namespace its files are served in. */
+   public static synchronized void install(String namespace, String sealedAs, byte[] seed, Supplier<InputStream> container) {
       if (NAMESPACES.add(namespace)) {
          try {
             try (InputStream in = container.get()) {
                if (in != null) {
-                  SequenceStore store = SequenceStore.read(in.readAllBytes(), seed, namespace);
+                  SequenceStore store = SequenceStore.read(in.readAllBytes(), seed, sealedAs);
                   STORES.put(namespace, store);
                   LOGGER.debug("[Genetics] Loaded " + store.paths().size() + " genetic sequences for " + namespace + ".");
                   return;

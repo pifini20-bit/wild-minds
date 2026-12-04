@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "dominanceambitionbookofdragons:book_of_dragons"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.root.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png"
+  },
+  "criteria": {
+    "has_book": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:book_of_dragons"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -19,7 +19,6 @@ import com.wildminds.port.neoforged.neoforge.client.event.RegisterClientCommands
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import com.wildminds.port.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import com.wildminds.port.neoforged.neoforge.client.event.RenderHandEvent;
 import com.wildminds.port.neoforged.neoforge.common.NeoForge;
 import com.wildminds.port.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -109,8 +108,10 @@ public final class FabricClientBridge {
          ClientServices.MenuScreenSink sink = event::register;
          for (Consumer<ClientServices.MenuScreenSink> l : ClientEvents.MENU_SCREENS.all()) l.accept(sink);
       });
+      // item colours and properties: 26.2's item models read them from data (see ItemModelBridge)
+      ItemModelBridge.registerTypes();
       modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
-         // item colours and properties are item model data in 26.2; hand poses are vanilla's (see armPose)
+         ItemModelBridge.collect();
          for (Runnable l : ClientEvents.CLIENT_SETUP.all()) l.run();
       }));
 
@@ -145,15 +146,18 @@ public final class FabricClientBridge {
          }
          buffers.submit(context.submitNodeCollector(), null);
       });
-      NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, event -> {
-         HudLayer layer = hudLayer(event.getName());
-         if (layer != null) {
-            for (ClientEvents.HudLayerPre l : ClientEvents.HUD_LAYER_PRE.all()) {
-               if (l.cancel(layer)) {
-                  event.setCanceled(true);
-                  return;
-               }
-            }
+      // Forge's RenderGuiLayerEvent.Pre (the engine's HUD_LAYER_PRE): 26.2's HUD elements, wrapped to be left out
+      hideable(VanillaHudElements.HOTBAR, HudLayer.HOTBAR);
+      hideable(VanillaHudElements.HEALTH_BAR, HudLayer.PLAYER_HEALTH);
+      hideable(VanillaHudElements.ARMOR_BAR, HudLayer.ARMOR_LEVEL);
+      hideable(VanillaHudElements.FOOD_BAR, HudLayer.FOOD_LEVEL);
+      hideable(VanillaHudElements.MOUNT_HEALTH, HudLayer.MOUNT_HEALTH);
+      hideable(VanillaHudElements.EXPERIENCE_LEVEL, HudLayer.EXPERIENCE_LEVEL);
+      // 1.20.1 drew a jump meter or, without a jumping mount, the experience bar; 26.2's info bar shows one of the two
+      // (or the locator bar, in the experience bar's place) and goes when the one it shows is left out
+      HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, element -> (g, delta) -> {
+         if (!hidden(jumpMeterShown() ? HudLayer.JUMP_METER : HudLayer.EXPERIENCE_BAR)) {
+            element.extractRenderState(g, delta);
          }
       });
       HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.fromNamespaceAndPath("liveengine", "after_hotbar"), (g, delta) -> {
@@ -204,21 +208,32 @@ public final class FabricClientBridge {
       });
    }
 
-   private static HudLayer hudLayer(Identifier id) {
-      if (!"minecraft".equals(id.getNamespace())) {
-         return null;
+   private static void hideable(Identifier element, HudLayer layer) {
+      HudElementRegistry.replaceElement(element, original -> (g, delta) -> {
+         if (!hidden(layer)) {
+            original.extractRenderState(g, delta);
+         }
+      });
+   }
+
+   private static boolean hidden(HudLayer layer) {
+      for (ClientEvents.HudLayerPre l : ClientEvents.HUD_LAYER_PRE.all()) {
+         if (l.cancel(layer)) {
+            return true;
+         }
       }
-      return switch (id.getPath()) {
-         case "hotbar" -> HudLayer.HOTBAR;
-         case "player_health" -> HudLayer.PLAYER_HEALTH;
-         case "armor_level" -> HudLayer.ARMOR_LEVEL;
-         case "food_level" -> HudLayer.FOOD_LEVEL;
-         case "vehicle_health" -> HudLayer.MOUNT_HEALTH;
-         case "jump_meter" -> HudLayer.JUMP_METER;
-         case "experience_bar" -> HudLayer.EXPERIENCE_BAR;
-         case "experience_level" -> HudLayer.EXPERIENCE_LEVEL;
-         default -> null;
-      };
+      return false;
+   }
+
+   /** Whether 26.2's info bar shows the jump meter (Hud.nextContextualInfoState). */
+   private static boolean jumpMeterShown() {
+      net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+      if (player == null || player.jumpableVehicle() == null) {
+         return false;
+      }
+      return !player.connection.getWaypointManager().hasWaypoints()
+         || player.getJumpRidingScale() > 0.0F
+         || player.jumpableVehicle().getJumpCooldown() > 0;
    }
 
    /** Called from the engine's client mixins (Fabric has no raw key or mouse button events). */

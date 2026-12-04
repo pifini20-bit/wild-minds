@@ -1,0 +1,45 @@
+{
+  "parent": "dominanceambitionbookofdragons:root",
+  "display": {
+    "icon": {
+      "id": "dominanceambitionbookofdragons:sheep_plush"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.first_plush.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.first_plush.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_a_plush": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:sheep_plush",
+              "dominanceambitionbookofdragons:fury_plush",
+              "dominanceambitionbookofdragons:fish_plush",
+              "dominanceambitionbookofdragons:steak_plush",
+              "dominanceambitionbookofdragons:ball_plush",
+              "dominanceambitionbookofdragons:terror_plush",
+              "dominanceambitionbookofdragons:nightmare_plush",
+              "dominanceambitionbookofdragons:speedstinger_plush",
+              "dominanceambitionbookofdragons:skrill_plush"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_a_plush"
+    ]
+  ]
+}

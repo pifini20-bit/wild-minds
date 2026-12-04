@@ -45,8 +45,26 @@ import com.wildminds.liveengine.platform.world.GameRegistrar;
  * ForgeCommonBridge and ForgeModBridge did this from Forge's buses). The few with neither are fired by the engine's
  * Fabric mixins ({@code mixin/fabric}).
  */
-final class FabricCommonBridge {
+public final class FabricCommonBridge {
    private FabricCommonBridge() {
+   }
+
+   /** The pack sources the mods add for a kind of pack (Forge's AddPackFindersEvent), see PackRepositorySourcesMixin. */
+   public static List<net.minecraft.server.packs.repository.RepositorySource> packSources(net.minecraft.server.packs.PackType type) {
+      List<net.minecraft.server.packs.repository.RepositorySource> sources = new java.util.ArrayList<>();
+      GameRegistrar.PackSourceSink sink = new GameRegistrar.PackSourceSink() {
+         @Override
+         public net.minecraft.server.packs.PackType getPackType() {
+            return type;
+         }
+
+         @Override
+         public void addRepositorySource(net.minecraft.server.packs.repository.RepositorySource source) {
+            sources.add(source);
+         }
+      };
+      for (Consumer<GameRegistrar.PackSourceSink> l : CommonEvents.PACK_SOURCES.all()) l.accept(sink);
+      return sources;
    }
 
    static void init(IEventBus modBus) {

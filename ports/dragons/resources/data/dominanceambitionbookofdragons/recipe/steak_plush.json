@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RWR",
+    "RSR"
+  ],
+  "key": {
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "id": "dominanceambitionbookofdragons:steak_plush"
+  }
+}

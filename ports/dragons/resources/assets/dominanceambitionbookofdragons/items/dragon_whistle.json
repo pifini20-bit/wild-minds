@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "liveengine:item_property",
+    "name": "minecraft:tooting",
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/dragon_whistle_tooting",
+          "tints": [
+            {
+              "type": "liveengine:item_color",
+              "index": 0
+            },
+            {
+              "type": "liveengine:item_color",
+              "index": 1
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "dominanceambitionbookofdragons:item/dragon_whistle",
+      "tints": [
+        {
+          "type": "liveengine:item_color",
+          "index": 0
+        },
+        {
+          "type": "liveengine:item_color",
+          "index": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 20
+  },
+  "additional_wants": {
+    "id": "minecraft:stone",
+    "count": 16
+  },
+  "gives": {
+    "id": "dominanceambitionbookofdragons:cave_roost_map"
+  },
+  "max_uses": 1.0,
+  "xp": 10.0,
+  "reputation_discount": 0.02
+}

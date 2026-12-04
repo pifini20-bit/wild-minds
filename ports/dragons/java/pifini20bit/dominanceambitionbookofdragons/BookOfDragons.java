@@ -68,7 +68,9 @@ public final class BookOfDragons {
       SpeciesAssets.host("dominanceambitionbookofdragons", BookOfDragons.class);
       CompiledFolders.install();
       GeneticsSequenceBuffer.install(
-         "dominanceambitionbookofdragons", GeneticsSequenceData.seed(), () -> BookOfDragons.class.getResourceAsStream("/dominanceambitionbookofdragons.core")
+         // 1.4.2 looked for /dominanceambitionbookofdragons.core, but its jar holds the container as /bookofdragons.core,
+         // sealed under "bookofdragons", so the released jar never found its own assets; it is opened as it was sealed
+         "dominanceambitionbookofdragons", "bookofdragons", GeneticsSequenceData.seed(), () -> BookOfDragons.class.getResourceAsStream("/bookofdragons.core")
       );
       Roosts.announce(ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "roost")));
       DragonSettings.install();

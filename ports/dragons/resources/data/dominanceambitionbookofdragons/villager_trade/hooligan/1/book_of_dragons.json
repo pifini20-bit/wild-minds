@@ -1,0 +1,11 @@
+{
+  "wants": {
+    "id": "minecraft:iron_ingot"
+  },
+  "gives": {
+    "id": "dominanceambitionbookofdragons:book_of_dragons"
+  },
+  "max_uses": 1.0,
+  "xp": 5.0,
+  "reputation_discount": 0.02
+}

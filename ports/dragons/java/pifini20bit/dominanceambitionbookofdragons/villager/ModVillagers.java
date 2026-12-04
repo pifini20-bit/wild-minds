@@ -30,10 +30,24 @@ public class ModVillagers {
          ImmutableSet.of(),
          ImmutableSet.of(),
          SoundEvents.VILLAGER_WORK_WEAPONSMITH,
-         // 26.2's trades are data (trade sets): the hooligan's map trades are offered by the Hooligan Drifter
-         new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>()
+         hooliganTrades()
       )
    );
+
+   /**
+    * 1.20.1's VillagerTradesEvent listings (ModForgeEvents.addCustomTrades) are data on 26.2: a trade set for each level
+    * (data/dominanceambitionbookofdragons/trade_set/hooligan), two of whose trades are offered, as 1.20.1's
+    * Villager.updateTrades offered two of a level's listings.
+    */
+   private static it.unimi.dsi.fastutil.ints.Int2ObjectMap<net.minecraft.resources.ResourceKey<net.minecraft.world.item.trading.TradeSet>> hooliganTrades() {
+      it.unimi.dsi.fastutil.ints.Int2ObjectMap<net.minecraft.resources.ResourceKey<net.minecraft.world.item.trading.TradeSet>> trades =
+         new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
+      for (int level = 1; level <= 5; level++) {
+         trades.put(level, net.minecraft.resources.ResourceKey.create(Registries.TRADE_SET,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("dominanceambitionbookofdragons", "hooligan/level_" + level)));
+      }
+      return trades;
+   }
 
    public static void register() {
    }

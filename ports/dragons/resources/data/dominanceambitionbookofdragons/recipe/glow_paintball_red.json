@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "glow_paintball",
+  "ingredients": [
+    "minecraft:glow_ink_sac",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "dominanceambitionbookofdragons:glow_paintball",
+    "count": 4,
+    "components": {
+      "minecraft:dyed_color": 11546150,
+      "minecraft:tooltip_display": {
+        "hidden_components": [
+          "minecraft:dyed_color"
+        ]
+      }
+    }
+  }
+}

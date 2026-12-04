@@ -51,6 +51,7 @@ public final class CommonEvents {
    public static final Event<Consumer<CommonEvents.ReloadListenerSink>> RELOAD_LISTENERS = new Event<>(Consumer.class);
    public static final Event<Consumer<GameRegistrar.AttributeSink>> ENTITY_ATTRIBUTES = new Event<>(Consumer.class);
    public static final Event<Consumer<GameRegistrar.SpawnPlacementSink>> SPAWN_PLACEMENTS = new Event<>(Consumer.class);
+   /** Forge only: 26.2 has no trade-listing event, its villager trades are data (trade_set, villager_trade). */
    public static final Event<Consumer<GameRegistrar.TradeSink>> VILLAGER_TRADES = new Event<>(Consumer.class);
    public static final Event<Consumer<GameRegistrar.PackSourceSink>> PACK_SOURCES = new Event<>(Consumer.class);
    public static final Event<CommonEvents.LegacyData> LEGACY_DATA = new Event<>(CommonEvents.LegacyData.class);

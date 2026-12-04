@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dominanceambitionbookofdragons:item/sheep_plush",
+    "tints": [
+      {
+        "type": "liveengine:item_color",
+        "index": 0
+      },
+      {
+        "type": "liveengine:item_color",
+        "index": 1
+      }
+    ]
+  }
+}

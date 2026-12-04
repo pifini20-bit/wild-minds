@@ -1,0 +1,33 @@
+{
+  "parent": "dominanceambitionbookofdragons:nice_and_slow",
+  "display": {
+    "icon": {
+      "id": "dominanceambitionbookofdragons:advancement_icon",
+      "components": {
+        "minecraft:custom_model_data": {
+          "floats": [
+            2.0
+          ]
+        }
+      }
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.position_four.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.position_four.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dodge": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "dodge"
+      }
+    }
+  }
+}

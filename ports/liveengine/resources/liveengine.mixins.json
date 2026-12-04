@@ -21,7 +21,8 @@
     "fabric.ServerExplosionMixin",
     "fabric.BlockItemMixin",
     "fabric.ProjectileUtilRiderMixin",
-    "fabric.NaturalSpawnerClassificationMixin"
+    "fabric.NaturalSpawnerClassificationMixin",
+    "fabric.PackRepositorySourcesMixin"
   ],
   "client": [
     "ClientBlockChangeMixin",
@@ -30,7 +31,10 @@
     "MountMessageMixin",
     "MouseHandlerMixin",
     "client.GuiRendererCaptureMixin",
-    "fabric.client.MinecraftLevelUnloadMixin"
+    "fabric.client.MinecraftLevelUnloadMixin",
+    "fabric.client.KeyboardHandlerKeyMixin",
+    "fabric.client.MouseHandlerButtonMixin",
+    "fabric.client.GuiScreenOpeningMixin"
   ],
   "injectors": {
     "defaultRequire": 1

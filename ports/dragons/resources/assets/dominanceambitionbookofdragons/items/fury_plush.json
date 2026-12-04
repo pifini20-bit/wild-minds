@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "liveengine:item_property",
+    "name": "dominanceambitionbookofdragons:dye",
+    "entries": [
+      {
+        "threshold": 0.0625,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/fury_plush_light"
+        }
+      },
+      {
+        "threshold": 0.125,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/fury_plush_night"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "dominanceambitionbookofdragons:item/fury_plush"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "liveengine:item_property",
+    "name": "dominanceambitionbookofdragons:dye",
+    "entries": [
+      {
+        "threshold": 0.125,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_orange"
+        }
+      },
+      {
+        "threshold": 0.3125,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_gold"
+        }
+      },
+      {
+        "threshold": 0.4375,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_pink"
+        }
+      },
+      {
+        "threshold": 0.625,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_cyan"
+        }
+      },
+      {
+        "threshold": 0.6875,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_purple"
+        }
+      },
+      {
+        "threshold": 0.75,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_blue"
+        }
+      },
+      {
+        "threshold": 0.875,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_green"
+        }
+      },
+      {
+        "threshold": 0.9375,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_own"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "dominanceambitionbookofdragons:item/nightmare_plush_black"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "dominanceambitionbookofdragons:item/nightmare_plush"
+    }
+  }
+}

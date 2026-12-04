@@ -1,0 +1,140 @@
+{
+  "parent": "dominanceambitionbookofdragons:trail_tracker",
+  "display": {
+    "icon": {
+      "id": "dominanceambitionbookofdragons:nightfury_scales"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.scale_collector.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.scale_collector.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_nightfury_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:nightfury_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_deadlynadder_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:deadlynadder_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_monstrousnightmare_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:monstrousnightmare_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_gronckle_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:gronckle_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_hiddeouszippleback_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:hideouszippleback_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_skrill_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:skrill_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_whisperingdeath_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:whisperingdeath_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_terrible_terror_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:terrible_terror_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_hobgobbler_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:hobgobbler_scales"
+            ]
+          }
+        ]
+      }
+    },
+    "has_speed_stinger_scales": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dominanceambitionbookofdragons:speed_stinger_scales"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

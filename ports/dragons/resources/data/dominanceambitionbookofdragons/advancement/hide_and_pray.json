@@ -1,0 +1,26 @@
+{
+  "parent": "dominanceambitionbookofdragons:we_have_dragons",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_dye"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.hide_and_pray.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.hide_and_pray.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "variant": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "variant"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "dominanceambitionbookofdragons:dragon_rider",
+  "display": {
+    "icon": {
+      "id": "minecraft:phantom_membrane"
+    },
+    "title": {
+      "translate": "advancements.dominanceambitionbookofdragons.nice_and_slow.title"
+    },
+    "description": {
+      "translate": "advancements.dominanceambitionbookofdragons.nice_and_slow.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "takeoff": {
+      "trigger": "dominanceambitionbookofdragons:dragon",
+      "conditions": {
+        "event": "takeoff"
+      }
+    }
+  }
+}
