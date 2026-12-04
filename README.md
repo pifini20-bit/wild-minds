@@ -10,6 +10,18 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.19.0 · The ruin guardian, and the forge remade
+
+[Download Wild Minds 2.19.0](release/wildminds-2.19.0.jar).
+
+**The ruin guardian.** Before the door of every ruin in the wilds kneels a guardian of mossy stone, asleep on one knee with its head bowed and a broken column on its back. Come within nine blocks where it can see you (in survival), or strike it, and it wakes. It lifts its head first, pushes itself up off its fists, rears back with its violet eyes alight, and comes for you. Its blow is a two-fisted slam that lands about half a second after it lifts its fists, in a burst of dust from the ground it strikes, and throws you into the air. It has 80 health and armour 10, shrugs off knockback, and takes half damage while it still sleeps. Killed, it drops to its knees, topples face down, its eyes go out, and it crumbles: amethyst shards, cobbled deepslate, sometimes an echo shard. If it loses you, it walks back to its post and kneels again. There is a spawn egg (Ruin Guardian). Its body and its motion are keyed by hand in code (`RuinGuardianModel`, `RuinGuardianAnimation`); its texture is painted by `tools/art/guardian.py`.
+
+**The forge.** The glaive, warhammer, arcane staff and aegis are drawn as their own items, in iron, copper, gold, diamond and netherite (`tools/art/forge.py`, in the palettes of the game's own tools of each metal). The aegis is a heater shield of its metal in your inventory and in frames, and blocks as a shield in your hand. The smith's hammer has its own sprite. A billet shows its metal when cut. Heated, it glows orange, then dims to a dull red as it cools, then goes cold; once shaped it is a flatter blank. The Wild Forge screen (use a smithing table), in the game's own container style, shows every form as the item it makes, in the metal in your hand; click one to choose it. The chosen form is shown large, with what it awakens. The cost shows as items, with how many you have and how many you need. The steps show as pictures.
+
+**Smithing.** Strike while the billet glows bright, about once a second, for clean blows. A rushed blow, a late one, or one on dimming metal is heavy, and the hint says which. Quench while it still glows bright: quenched once it dims, the piece loses a temper grade. All clean blows give +35% durability, at least half clean give +20%.
+
+How this release was made (the brief, the bars, the critics' rounds) is in [`studio/`](studio/).
+
 ## 2.18.0 · The Wild Forge
 
 [Download Wild Minds 2.18.0](release/wildminds-2.18.0.jar). The smithing table opens a custom forge-planning screen where you can browse forms and preview each form's material cost and magical attunement. Forge progression now shows the shaped billet after its final anvil blow, alongside the heated and cold states.

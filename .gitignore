@@ -13,3 +13,6 @@ __pycache__/
 
 # the building kit: colours read from the game jar (made again as needed)
 tools/kit/colours.json
+
+# the studio's raw guardian frames (made again by GuardianClientTest; the sheets in studio/compare carry them)
+studio/stills/r0[0-9]/

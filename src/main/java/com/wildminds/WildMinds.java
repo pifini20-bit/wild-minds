@@ -44,6 +44,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.village.Land.init();
       com.wildminds.village.Routes.init();
       com.wildminds.village.Wilds.init();
+      com.wildminds.guardian.Guardians.init();
       com.wildminds.village.RealmMap.init();
       // territories: a village's people mind its buildings being broken
       net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {

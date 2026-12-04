@@ -1,5 +1,14 @@
 # Wild Minds: history
 
+## 2.19.0 · The ruin guardian, and the forge remade
+
+* **The ruin guardian.** Every ruin in the wilds now has a stone guardian kneeling on one knee before its door, head bowed, asleep, moss on its shoulders and a broken column on its back. Come within nine blocks in its sight, or strike it, and it wakes: it lifts its head, pushes itself up off its fists, rears back with its eyes alight, and comes for you. Its blow is a two-fisted slam that lands in a burst of dust from the ground it strikes and throws you into the air. It is hard to kill (80 health, armour 10, hardly moved by knockback) and takes half damage while still asleep. Killed, it drops to its knees, topples face down, its eyes go out, and it crumbles, leaving amethyst shards, cobbled deepslate and sometimes an echo shard. If it loses you, it walks back to its post and kneels again. It has a spawn egg.
+* **The mythic forms have their own look.** The glaive, warhammer, arcane staff and aegis are drawn as their own items in each of the five metals; they used to be a renamed sword, axe, hoe and shield. The aegis is a heater shield of its metal in your inventory and in a frame, and still blocks as a shield in your hand. The smith's hammer has its own look too.
+* **Billets show their metal and their heat.** A cut billet is a bar of its metal. Heated, it glows orange; as it cools it dims to a dull red, then goes cold. Once shaped, it is a flatter blank.
+* **The Wild Forge screen, remade** in the game's own container style. Every form shows as the item it makes, in the metal you hold; click one to choose it. The chosen form is shown large, with what it awakens. The cost shows as items, with how many you have and how many you need. The steps show as pictures: cut, heat, strike, quench.
+* **Smithing plays better.** Blows are clean when the billet glows bright and you strike about once a second. A rushed or late blow, or one on dimming metal, is heavy, and the hint says which. Quench while it still glows bright for the best temper; quenched once it dims, it loses a grade. The hammer's tooltip explains all this.
+* Fixed a smithing test that set up its sticks wrong.
+
 ## 2.18.0 · The Wild Forge
 
 The smithing table now opens a custom forge-planning screen: browse every form and preview its material cost and magical attunement before committing. The server validates the selected form, held material and station before creating the billet. Billets now gain a distinct shaped model after their final anvil blow, alongside the existing heated/cold stages. Regression coverage now recognizes the custom table interaction.

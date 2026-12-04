@@ -100,20 +100,23 @@ public final class PlayerSmithing {
    private static final ResourceKey<Item> HAMMER_KEY = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wildminds", "smiths_hammer"));
    public static final Item HAMMER = Registry.register(BuiltInRegistries.ITEM, HAMMER_KEY, new Item(new Item.Properties().setId(HAMMER_KEY).durability(384)
       .component(DataComponents.LORE, new ItemLore(List.of(
-         Component.literal("Crouch-use a smithing table to cycle forms.").withStyle(ChatFormatting.GRAY),
-         Component.literal("Glaive, warhammer, arcane staff and aegis are among them.").withStyle(ChatFormatting.GRAY),
-         Component.literal("Metals and gems awaken different attunements.").withStyle(ChatFormatting.DARK_PURPLE),
-         Component.literal("At the anvil: billet in main hand, hammer in off hand.").withStyle(ChatFormatting.GRAY))))));
-   private static final Identifier HOT_MODEL = Identifier.fromNamespaceAndPath("wildminds", "hot_billet");
-   private static final Identifier SHAPED_MODEL = Identifier.fromNamespaceAndPath("wildminds", "shaped_billet");
+         Component.literal("Use a smithing table to plan a form in the Wild Forge.").withStyle(ChatFormatting.GRAY),
+         Component.literal("Heat the billet in a lit furnace; strike it while it glows bright.").withStyle(ChatFormatting.GRAY),
+         Component.literal("At the anvil: billet in main hand, hammer in off hand, about a blow a second.").withStyle(ChatFormatting.GRAY),
+         Component.literal("Quench in water while it still glows for the best temper.").withStyle(ChatFormatting.DARK_PURPLE))))));
+   /** Ticks a billet glows bright (blows land clean, a quench tempers best); after that it dims until it is cold. */
+   private static final int BRIGHT_TICKS = 160;
    public static final Item BILLET = Registry.register(BuiltInRegistries.ITEM, KEY, new Item(new Item.Properties().setId(KEY).stacksTo(1)) {
       @Override
       public void inventoryTick(ItemStack stack, ServerLevel level, net.minecraft.world.entity.Entity carrier, net.minecraft.world.entity.EquipmentSlot slot) {
-         if (!HOT_MODEL.equals(stack.get(DataComponents.ITEM_MODEL))) return;
          var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-         if (!hot(data, level.getGameTime())) {
-            stack.set(DataComponents.ITEM_MODEL, data.getIntOr("blows", 0) > 0 ? SHAPED_MODEL : KEY.identifier());
-            save(stack, data, "Cold billet. Reheat at a lit furnace");
+         if (!data.contains("heated")) return;
+         Identifier look = look(data, level.getGameTime());
+         if (!look.equals(stack.get(DataComponents.ITEM_MODEL))) {
+            boolean cooled = heat(data, level.getGameTime()) == 0;
+            stack.set(DataComponents.ITEM_MODEL, look);
+            if (cooled) save(stack, data, "Cold billet. Reheat at a lit furnace");
+            else save(stack, data, "Dimming: strike or quench soon, or reheat");
          }
       }
    });
@@ -196,6 +199,7 @@ public final class PlayerSmithing {
       var billet = new ItemStack(BILLET);
       data.putString("forgeName", material.forgeName);
       billet.set(DataComponents.ITEM_NAME, Component.literal(material.forgeName + " " + title(pattern.display()) + " billet"));
+      billet.set(DataComponents.ITEM_MODEL, id("billet_" + material.itemId));
       save(billet, data, "Wake the forge-fire, then shape at an anvil");
       var remainder = held.copy();
       if (!smith.isCreative()) remainder.shrink(pattern.ingots);
@@ -224,7 +228,7 @@ public final class PlayerSmithing {
             return;
          }
          data.putLong("heated", now);
-         billet.set(DataComponents.ITEM_MODEL, HOT_MODEL);
+         billet.set(DataComponents.ITEM_MODEL, look(data, now));
          save(billet, data, blows == pattern.blows() ? "Quench in a water cauldron" : "Use an anvil with a hammer in your off hand");
          level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 8, 0.16, 0.05, 0.16, 0.015);
          level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F, 1.3F);
@@ -250,18 +254,22 @@ public final class PlayerSmithing {
             hint(smith, "Let the anvil ring before the next blow.");
             return;
          }
-         boolean clean = blows == 0 || (interval >= 12 && interval <= 28);
+         boolean bright = heat(data, now) == 2;
+         boolean inRhythm = blows == 0 || (interval >= 12 && interval <= 28);
+         boolean clean = bright && inRhythm;
          if (clean) data.putInt("clean", data.getIntOr("clean", 0) + 1);
          hammer.hurtAndBreak(1, smith, InteractionHand.OFF_HAND);
          smith.swing(InteractionHand.OFF_HAND, true);
          data.putInt("blows", ++blows);
          data.putLong("struck", now);
-         if (blows == pattern.blows()) billet.set(DataComponents.ITEM_MODEL, SHAPED_MODEL);
+         billet.set(DataComponents.ITEM_MODEL, look(data, now));
          String next = blows == pattern.blows() ? "Quench in a water cauldron" : "Aim for one blow per second";
          save(billet, data, blows + "/" + pattern.blows() + " blows. " + next);
          level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7F, clean ? 1.25F : 0.85F);
          level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, clean ? 10 : 3, 0.15, 0.05, 0.15, 0.12);
-         hint(smith, (clean ? "Clean strike" : "Heavy strike") + " (" + blows + "/" + pattern.blows() + "). " + next + ".");
+         String how = clean ? "Clean strike" : !bright ? "Heavy strike: the metal is dimming, reheat for clean blows"
+            : interval < 12 ? "Rushed strike: let the anvil ring" : "Late strike: keep the rhythm";
+         hint(smith, how + " (" + blows + "/" + pattern.blows() + "). " + next + ".");
          return;
       }
       if (blows != pattern.blows() || !state.is(Blocks.WATER_CAULDRON)) {
@@ -272,8 +280,13 @@ public final class PlayerSmithing {
       ItemStack finished = new ItemStack(result);
       String forgeName = data.getStringOr("forgeName", metal);
       finished.set(DataComponents.ITEM_NAME, Component.literal(forgeName + " " + title(pattern.display())));
+      Identifier mythicLook = mythic(pattern, metal);
+      if (mythicLook != null) finished.set(DataComponents.ITEM_MODEL, mythicLook);
       int clean = data.getIntOr("clean", 0);
-      int bonus = clean == blows ? 35 : clean * 2 >= blows ? 20 : 0;
+      int grade = clean == blows ? 2 : clean * 2 >= blows ? 1 : 0;
+      boolean dim = heat(data, level.getGameTime()) == 1;
+      if (dim) grade = Math.max(0, grade - 1);
+      int bonus = grade == 2 ? 35 : grade == 1 ? 20 : 0;
       finished.set(DataComponents.MAX_DAMAGE, Math.round(finished.getMaxDamage() * (1.0F + bonus / 100.0F)));
       String finish = bonus == 35 ? "Master-tempered" : bonus == 20 ? "Well-tempered" : "Hand-forged";
       Material material = MATERIALS.values().stream().filter(candidate -> candidate.itemId.equals(metal)).findFirst().orElseThrow();
@@ -301,7 +314,8 @@ public final class PlayerSmithing {
       smith.setItemInHand(InteractionHand.MAIN_HAND, finished);
       level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.25F);
       level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 12, 0.1, 0.12, 0.1, 0.035);
-      hint(smith, finish + " " + forgeName + " " + title(pattern.display()) + (bonus > 0 ? " (+" + bonus + "% durability)." : "."));
+      hint(smith, finish + " " + forgeName + " " + title(pattern.display()) + (bonus > 0 ? " (+" + bonus + "% durability)" : "")
+         + (dim ? ". Quenched dimming: a grade lost." : "."));
    }
 
    private static String title(String words) {
@@ -314,8 +328,87 @@ public final class PlayerSmithing {
    }
 
    private static boolean hot(CompoundTag data, long now) {
+      return heat(data, now) > 0;
+   }
+
+   /** The billet's heat: 2 bright, 1 dimming, 0 cold. */
+   private static int heat(CompoundTag data, long now) {
       long age = now - data.getLongOr("heated", -HEAT_TICKS);
-      return age >= 0 && age < HEAT_TICKS;
+      return age < 0 || age >= HEAT_TICKS ? 0 : age < BRIGHT_TICKS ? 2 : 1;
+   }
+
+   private static Identifier id(String path) {
+      return Identifier.fromNamespaceAndPath("wildminds", path);
+   }
+
+   /** How the billet looks: its metal when cold, glowing when hot, dimming as it cools; a hammered blank once shaped. */
+   static Identifier look(CompoundTag data, long now) {
+      Pattern pattern = pattern(data.getStringOr("pattern", ""));
+      boolean shaped = pattern != null && data.getIntOr("blows", 0) >= pattern.blows();
+      String metal = data.getStringOr("metal", "iron");
+      return switch (heat(data, now)) {
+         case 2 -> id(shaped ? "hot_shaped_billet" : "hot_billet");
+         case 1 -> id(shaped ? "warm_shaped_billet" : "warm_billet");
+         default -> id((shaped ? "shaped_billet_" : "billet_") + (MATERIALS.values().stream().anyMatch(m -> m.itemId.equals(metal)) ? metal : "iron"));
+      };
+   }
+
+   private static @org.jspecify.annotations.Nullable Pattern pattern(String id) {
+      for (Pattern candidate : Pattern.values()) {
+         if (candidate.id().equals(id)) return candidate;
+      }
+      return null;
+   }
+
+   // ---- for the Wild Forge screen (the client draws from these; the server decides)
+
+   /** A form as the planner shows it. */
+   public record Form(String id, String name, int units, int sticks, int blows, String gift) {}
+
+   public static List<Form> forms() {
+      return java.util.Arrays.stream(Pattern.values()).map(p -> new Form(p.id(), title(p.display()), p.ingots, p.sticks, p.blows(), p.formGift)).toList();
+   }
+
+   /** Whether {@code item} can be cut into a billet. */
+   public static boolean isMaterial(Item item) {
+      return MATERIALS.containsKey(item);
+   }
+
+   /** Its forge name ("Starglass"), what it awakens ("+6% movement speed"), its unit and its metal; null if it cannot be forged. */
+   public static @org.jspecify.annotations.Nullable String[] material(Item item) {
+      Material m = MATERIALS.get(item);
+      return m == null ? null : new String[] {m.forgeName, m.gift, m.unit, m.itemId};
+   }
+
+   /** A billet of {@code metal} as the planner draws it: cold, hot, or (for the last step) shaped. */
+   public static ItemStack billetIcon(String metal, String stage) {
+      ItemStack out = new ItemStack(BILLET);
+      out.set(DataComponents.ITEM_MODEL, id(switch (stage) {
+         case "hot" -> "hot_billet";
+         case "shaped" -> "hot_shaped_billet";
+         default -> "billet_" + (MATERIALS.values().stream().anyMatch(m -> m.itemId.equals(metal)) ? metal : "iron");
+      }));
+      return out;
+   }
+
+   /** What form {@code index} comes out as, forged of {@code material}: its item, its look and its name. */
+   public static ItemStack preview(int index, Item material) {
+      Pattern p = Pattern.values()[Math.floorMod(index, Pattern.values().length)];
+      Material m = MATERIALS.getOrDefault(material, MATERIALS.get(Items.IRON_INGOT));
+      ItemStack out = new ItemStack(p.result(m.itemId));
+      Identifier look = mythic(p, m.itemId);
+      if (look != null) out.set(DataComponents.ITEM_MODEL, look);
+      out.set(DataComponents.ITEM_NAME, Component.literal(m.forgeName + " " + title(p.display())));
+      return out;
+   }
+
+   /** The mythic forms' own look in each metal (the aegis: its own face in the inventory, a frame or on the ground; the
+    * shield's model in the hand, so it blocks as a shield does). */
+   private static @org.jspecify.annotations.Nullable Identifier mythic(Pattern p, String metal) {
+      return switch (p) {
+         case GLAIVE, WARHAMMER, ARCANE_STAFF, AEGIS -> id(p.id() + "_" + metal);
+         default -> null;
+      };
    }
 
    private static void save(ItemStack billet, CompoundTag data, String next) {

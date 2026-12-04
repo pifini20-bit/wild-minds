@@ -19,5 +19,7 @@
   "entity.wildminds.villager.miner": "Bergmann",
   "block.wildminds.chopping_block": "Hackklotz",
   "entity.wildminds.villager.lumberjack": "Holzfäller",
-  "item.wildminds.realm_map": "Reichskarte"
+  "item.wildminds.realm_map": "Reichskarte",
+  "entity.wildminds.ruin_guardian": "Ruinenwächter",
+  "item.wildminds.ruin_guardian_spawn_egg": "Ruinenwächter-Spawn-Ei"
 }

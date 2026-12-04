@@ -361,6 +361,8 @@ public class RealmLifeTests {
       double ruinOut = Math.sqrt(ruin.centre().distSqr(bell));
       check(helper, Land.at(level, camp.centre()) == null && campOut > 112 && campOut < 190, "the camp out in the wild, beyond the town's land: " + campOut);
       check(helper, level.getBlockState(ruin.centre()).is(Blocks.SPAWNER) && ruinOut > 150, "the ruin further out, its spawner below: " + ruinOut);
+      var guardians = level.getEntitiesOfClass(com.wildminds.guardian.RuinGuardian.class, new net.minecraft.world.phys.AABB(ruin.origin()).inflate(24.0));
+      check(helper, guardians.size() == 1 && guardians.getFirst().isDormant(), "the ruin has its guardian, kneeling asleep before it: " + guardians.size());
       ServerPlayer p = TestPlayers.inLevel(helper, GameType.CREATIVE, 0.5, 2.0, 0.5, "adventurer");
       p.setPos(camp.centre().getX() + 6.5, camp.centre().getY() + 1, camp.centre().getZ() + 0.5);
       Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);

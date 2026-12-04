@@ -217,6 +217,11 @@ public final class Wilds {
                   default -> Blend.Kind.LANDMARK;
                }, hollow::contains, r);
             }
+
+            if (Library.RUIN.equals(kind)) {
+               guardian(level, origin, e);
+            }
+
             BlockPos centre = new BlockPos(cx, origin.getY() + e.door().getY() + 1, cz);
             if (Library.RUIN.equals(kind)) {
                List<StructureTemplate.StructureBlockInfo> spawners = t.filterBlocks(origin, new StructurePlaceSettings(), Blocks.SPAWNER);
@@ -230,6 +235,24 @@ public final class Wilds {
       }
 
       return null;
+   }
+
+   /** A ruin's guardian, kneeling asleep a little way before its door. */
+   static void guardian(ServerLevel level, BlockPos origin, Library.Entry e) {
+      com.wildminds.guardian.RuinGuardian g = com.wildminds.guardian.Guardians.RUIN_GUARDIAN.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+      if (g == null) {
+         return;
+      }
+
+      BlockPos door = origin.offset(e.door()).relative(e.front(), 3);
+      int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, door.getX(), door.getZ());
+      BlockPos at = new BlockPos(door.getX(), y, door.getZ());
+      g.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, e.front().toYRot(), 0.0F);
+      g.setYHeadRot(e.front().toYRot());
+      g.setYBodyRot(e.front().toYRot());
+      g.guard(at);
+      g.setPersistenceRequired();
+      level.addFreshEntity(g);
    }
 
    /** Where a piece of {@code size} may be set down about ({@code cx}, {@code cz}): loaded, fairly level, dry, and in the land

@@ -37,6 +37,11 @@ public final class WildMindsClient implements ClientModInitializer {
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.net.CounterNet.Live.TYPE, (payload, context) -> context.client().execute(() -> CounterScreen.updated(payload)));
       // the realm's map
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.village.RealmMap.Data.TYPE, (payload, context) -> context.client().execute(() -> RealmMapScreen.opened(payload)));
+      // the ruin guardian
+      net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(com.wildminds.client.guardian.RuinGuardianModel.LAYER,
+         com.wildminds.client.guardian.RuinGuardianModel::createBodyLayer);
+      net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.wildminds.guardian.Guardians.RUIN_GUARDIAN,
+         com.wildminds.client.guardian.RuinGuardianRenderer::new);
       LevelRenderEvents.END_MAIN.register(ctx -> Bubbles.camera(ctx.levelState().cameraRenderState));
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("wildminds", "bubbles"), Bubbles::draw);
       ClientTickEvents.END_CLIENT_TICK.register(mc -> Bubbles.tick());

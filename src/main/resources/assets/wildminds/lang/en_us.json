@@ -22,5 +22,7 @@
   "entity.wildminds.villager.miner": "Miner",
   "block.wildminds.chopping_block": "Chopping Block",
   "entity.wildminds.villager.lumberjack": "Lumberjack",
-  "item.wildminds.realm_map": "Realm Map"
+  "item.wildminds.realm_map": "Realm Map",
+  "entity.wildminds.ruin_guardian": "Ruin Guardian",
+  "item.wildminds.ruin_guardian_spawn_egg": "Ruin Guardian Spawn Egg"
 }
