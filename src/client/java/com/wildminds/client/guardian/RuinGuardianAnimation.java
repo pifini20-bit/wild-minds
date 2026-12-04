@@ -99,29 +99,31 @@ public final class RuinGuardianAnimation {
 
    /**
     * The slam (1.3 s, RuinGuardian.ATTACK_TICKS; the fists land at 0.6 s, RuinGuardian.ATTACK_HIT): a dip, the arms
-    * swinging back to load; both rise together up the front on one arc, easing in, the shoulders lifting, the fists
-    * meeting on the centre line high over its head, the back arched, risen onto its toes; a hold; the whip down,
+    * swinging back to load; both rise together on one arc, out through the sides (never at whoever it faces), easing in,
+    * the shoulders lifting, the fists meeting on the centre line high over its head, the back arched, risen onto its
+    * toes; a hold; the whip down,
     * accelerating, torso driving forward, a stride into it; the contact held (0.6 to 0.72 s), a squash; the fists dragged
     * up out of the ground, slowly, and it eases back to rest.
     */
    public static final AnimationDefinition SLAM = AnimationDefinition.Builder.withLength(1.3F)
-      .addAnimation("right_arm", rotation(rot(0.0F, 0, 0, 0), rot(0.12F, 14, 0, -2), rot(0.2F, -40, 0, 4), rot(0.28F, -110, 0, 14),
-         rot(0.34F, -152, 0, 24), rot(0.4F, -170, 0, 30), rot(0.48F, -174, 0, 31), rot(0.53F, -140, 0, 22), rot(0.57F, -80, 0, 6),
-         rot(0.6F, -34, 0, -6), rot(0.72F, -36, 0, -6), rot(0.85F, -26, 0, -4), rot(1.0F, -13, 0, -2), rot(1.15F, -4, 0, 0), rot(1.3F, 0, 0, 0)))
-      .addAnimation("left_arm", rotation(rot(0.0F, 0, 0, 0), rot(0.12F, 14, 0, 2), rot(0.2F, -40, 0, -4), rot(0.28F, -110, 0, -14),
-         rot(0.34F, -152, 0, -24), rot(0.4F, -170, 0, -30), rot(0.48F, -174, 0, -31), rot(0.53F, -140, 0, -22), rot(0.57F, -80, 0, -6),
-         rot(0.6F, -34, 0, 6), rot(0.72F, -36, 0, 6), rot(0.85F, -26, 0, 4), rot(1.0F, -13, 0, 2), rot(1.15F, -4, 0, 0), rot(1.3F, 0, 0, 0)))
-      .addAnimation("right_arm", position(pos(0.0F, 0, 0, 0), pos(0.12F, 0, -0.5F, 0), pos(0.3F, 0, 2, 0), pos(0.4F, 0, 3, 0),
-         pos(0.48F, 0, 3, 0), pos(0.56F, 0, 1, 0), pos(0.6F, 0, 0, 0), pos(1.3F, 0, 0, 0)))
-      .addAnimation("left_arm", position(pos(0.0F, 0, 0, 0), pos(0.12F, 0, -0.5F, 0), pos(0.3F, 0, 2, 0), pos(0.4F, 0, 3, 0),
-         pos(0.48F, 0, 3, 0), pos(0.56F, 0, 1, 0), pos(0.6F, 0, 0, 0), pos(1.3F, 0, 0, 0)))
+      .addAnimation("right_arm", rotation(rot(0.0F, 0, 0, 0), rot(0.12F, 12, 4, -2), rot(0.22F, -66, 50, 14), rot(0.32F, -138, 18, 24),
+         rot(0.4F, -150, 4, 30), rot(0.48F, -153, 0, 30), rot(0.53F, -128, 0, 20), rot(0.57F, -80, 0, 6), rot(0.6F, -34, 0, -6),
+         rot(0.72F, -36, 0, -6), rot(0.85F, -26, 0, -4), rot(1.0F, -13, 0, -2), rot(1.15F, -4, 0, 0), rot(1.3F, 0, 0, 0)))
+      .addAnimation("left_arm", rotation(rot(0.0F, 0, 0, 0), rot(0.12F, 12, -4, 2), rot(0.22F, -66, -50, -14), rot(0.32F, -138, -18, -24),
+         rot(0.4F, -150, -4, -30), rot(0.48F, -153, 0, -30), rot(0.53F, -128, 0, -20), rot(0.57F, -80, 0, -6), rot(0.6F, -34, 0, 6),
+         rot(0.72F, -36, 0, 6), rot(0.85F, -26, 0, 4), rot(1.0F, -13, 0, 2), rot(1.15F, -4, 0, 0), rot(1.3F, 0, 0, 0)))
+      // (the shoulders lift and draw in as the arms go up, so the fists meet a fist's height over the head)
+      .addAnimation("right_arm", position(pos(0.0F, 0, 0, 0), pos(0.12F, 0, -0.5F, 0), pos(0.3F, 0.8F, 3, 0), pos(0.4F, 1.5F, 5, 0),
+         pos(0.48F, 1.5F, 5, 0), pos(0.56F, 0.5F, 1.5F, 0), pos(0.6F, 0, 0, 0), pos(1.3F, 0, 0, 0)))
+      .addAnimation("left_arm", position(pos(0.0F, 0, 0, 0), pos(0.12F, 0, -0.5F, 0), pos(0.3F, -0.8F, 3, 0), pos(0.4F, -1.5F, 5, 0),
+         pos(0.48F, -1.5F, 5, 0), pos(0.56F, -0.5F, 1.5F, 0), pos(0.6F, 0, 0, 0), pos(1.3F, 0, 0, 0)))
       .addAnimation("body", rotation(rot(0.0F, 0, 0, 0), rot(0.12F, 6, 0, 0), rot(0.24F, -4, 0, 0), rot(0.4F, -12, 0, 0), rot(0.48F, -13, 0, 0),
          rot(0.53F, -4, 0, 0), rot(0.57F, 12, 0, 0), rot(0.6F, 24, 0, 0), rot(0.72F, 24, 0, 0), rot(0.9F, 13, 0, 0), rot(1.1F, 3, 0, 0),
          rot(1.3F, 0, 0, 0)))
       .addAnimation("head", rotation(rot(0.0F, 0, 0, 0), rot(0.12F, -4, 0, 0), rot(0.4F, -12, 0, 0), rot(0.48F, -12, 0, 0), rot(0.6F, -16, 0, 0),
          rot(0.72F, -16, 0, 0), rot(0.95F, -6, 0, 0), rot(1.3F, 0, 0, 0)))
-      .addAnimation("root", position(pos(0.0F, 0, 0, 0), pos(0.12F, 0, -1.5F, 0), pos(0.3F, 0, 1, 0), pos(0.4F, 0, 1.5F, 0),
-         pos(0.48F, 0, 1.5F, 0), pos(0.6F, 0, -2.5F, 0), pos(0.64F, 0, -2.9F, 0), pos(0.72F, 0, -2.5F, 0), pos(0.9F, 0, -1.2F, 0),
+      .addAnimation("root", position(pos(0.0F, 0, 0, 0), pos(0.12F, 0, -1.5F, 0), pos(0.3F, 0, 1.2F, 0), pos(0.4F, 0, 2, 0),
+         pos(0.48F, 0, 2, 0), pos(0.6F, 0, -2.5F, 0), pos(0.64F, 0, -2.9F, 0), pos(0.72F, 0, -2.5F, 0), pos(0.9F, 0, -1.2F, 0),
          pos(1.1F, 0, -0.3F, 0), pos(1.3F, 0, 0, 0)))
       .addAnimation("right_leg", rotation(rot(0.0F, 0, 0, 0), rot(0.4F, 3, 0, 0), rot(0.48F, 3, 0, 0), rot(0.6F, -16, 0, 0), rot(0.72F, -16, 0, 0),
          rot(0.95F, -6, 0, 0), rot(1.3F, 0, 0, 0)))

@@ -255,11 +255,11 @@ public class RuinGuardian extends Monster {
       var dust = new BlockParticleOption(ParticleTypes.DUST_PILLAR, ground);
       for (int i = 0; i < 10; i++) {
          level.sendParticles(dust, at.x + this.random.nextGaussian() * 0.25, at.y + 0.1, at.z + this.random.nextGaussian() * 0.25, 0,
-            this.random.nextGaussian() * 0.04, 0.6 + this.random.nextDouble() * 0.3, this.random.nextGaussian() * 0.04, 1.0);
+            this.random.nextGaussian() * 0.04, 0.35 + this.random.nextDouble() * 0.2, this.random.nextGaussian() * 0.04, 1.0);
       }
 
-      this.burst(level, at, ground, 40, 0.55, 0.22);
-      this.burst(level, at, BODY, 12, 0.42, 0.16);
+      this.burst(level, at, ground, 30, 0.5, 0.18);
+      this.burst(level, at, BODY, 10, 0.4, 0.14);
       this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 0.6F);
       this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 0.5F, 1.6F);
       if (target != null && target.isAlive() && this.distanceToSqr(target) <= reach(target) * reach(target)) {
