@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The ruin guardian's textures, painted from the same boxes its model is made of (RuinGuardianModel.java):
-dark, cool stone cut in large blocks, its edges worn light, cracked and chipped; olive moss in its creases and on what
-faces up; a carved rune on the chest and one visor slit under the brow. Its glow is two layers, the slit (the eyes) and
+cool grey stone a step darker than the ruin it kneels in, cut in large blocks, its edges worn light and its undersides
+dark, cracked along its seams and chipped; moss grown in a few thick patches on what faces up; a carved rune on the
+chest and one visor slit under the brow; a broken lintel fused across its shoulder. Its glow is two layers, the slit (the eyes) and
 the rune (the core), so they can kindle apart. Also its spawn egg. Writes into the mod's assets."""
 import random
 from PIL import Image
@@ -17,18 +18,18 @@ BOXES = [
     ("upper_arm", (0, 34), (5, 14, 5), "arm"),
     ("fist", (24, 34), (7, 7, 7), "fist"),
     ("leg", (56, 34), (6, 16, 6), "leg"),
-    # a broken column it carries on one shoulder, and its snapped top: the outline no golem has
-    ("relic", (84, 26), (4, 16, 4), "relic"),
-    ("relic_top", (100, 26), (2, 2, 3), "relic"),
+    # a broken lintel fused across its right shoulder, and the stub where it snapped: the outline no golem has
+    ("relic", (80, 46), (18, 5, 6), "slab"),
+    ("relic_top", (84, 26), (3, 3, 4), "slab"),
 ]
-# (its own stone, not the ruin's: darker and cooler than the stone bricks it kneels among, a deepslate family, with its
-# edges worn light, so it reads against them as a carved thing, by value as well as by outline)
-STONE = [(64, 64, 72), (76, 76, 85), (88, 88, 98), (101, 101, 111), (116, 116, 127)]
-MORTAR = (44, 44, 52)
-TRIM = (148, 148, 160)
-CRACK = (34, 32, 40)
-# (olive, sparse: moss that grew in its creases and on its tops while it knelt, not a green coat)
-MOSS = [(74, 80, 42), (88, 95, 49), (101, 108, 56), (116, 121, 66)]
+# (its own stone, not the ruin's: a cool grey about the value of the arch's bricks, so that lit as a creature (its sides
+# shaded) it reads one step darker than them, as a carved thing, by value as well as by outline; never near-black)
+STONE = [(98, 98, 106), (110, 110, 118), (122, 122, 130), (136, 136, 144), (154, 154, 162)]
+MORTAR = (78, 78, 86)
+TRIM = (186, 186, 196)
+CRACK = (52, 50, 58)
+# (moss that grew on its tops while it knelt: a few thick patches, darker at their edges, never a sprinkle)
+MOSS = [(66, 82, 40), (84, 100, 48), (102, 118, 56), (122, 136, 68)]
 # the one accent: the visor slit, and a dim rune at the core (plum, violet, one pale-lilac pixel; never white)
 PLUM = (92, 52, 132)
 VIOLET = (176, 116, 250)
@@ -44,37 +45,64 @@ def faces(u, v, w, h, d):
     }
 
 
-def stone(img, rect, rng, light=0, courses=True, moss=0.0, course=5, joint=8):
+def stone(img, rect, rng, light=0, course=None, joint=None):
+    """A face of its stone: large blocks in courses, the joints horizontal (on its broad faces also upright ones, each
+    course offset half a block, so they meet as Ts, never as crosses); the upper rows of a face lighter and its lowest
+    darker, as lit from above."""
     x0, y0, w, h = rect
-    off = rng.randrange(joint)
+    off = rng.randrange(joint) if joint else 0
     for y in range(h):
-        row = y // course
-        # (light from above: the upper rows of a face lighter, the lower darker)
-        grade = 1 if courses and y < h * 0.3 else -1 if courses and y >= h * 0.72 else 0
+        row = y // course if course else 0
+        grade = (1 if y < h * 0.3 else -1 if y >= h * 0.72 else 0) if course else 0
         for x in range(w):
             k = 2 + light + grade + rng.choice((-1, 0, 0, 0, 1))
             c = STONE[max(0, min(4, k))]
-            # (courses and joints: large blocks, fewer on the big faces, read at range)
-            if courses and (y % course == course - 1 or (x + off + (joint // 2 if row % 2 else 0)) % joint == joint - 1):
+            if course and y % course == course - 1:
                 c = MORTAR
-                # (moss in the creases: the joints of the upper part of a face)
-                if moss and y < h * 0.45 and rng.random() < 0.35:
-                    c = rng.choice(MOSS[:3])
-            elif moss and not courses and rng.random() < moss:
-                c = rng.choice(MOSS)
+            elif joint and (x + off + (joint // 2 if row % 2 else 0)) % joint == joint - 1:
+                c = MORTAR
             img.putpixel((x0 + x, y0 + y), c + (255,))
 
 
-def crack(img, rect, rng, n):
-    """{@code n} hairline cracks down a face: a short walk, dark, from an edge or a joint."""
+def moss(img, rect, rng, n, size, hang=0):
+    """{@code n} patches of moss on a face, each grown from a seed to about {@code size} pixels, light inside and dark at
+    its rim. On a top face anywhere; on a side face ({@code hang} rows deep at most) hanging from its top edge, as if
+    grown over it."""
     x0, y0, w, h = rect
     for _ in range(n):
-        x, y = rng.randrange(1, w - 1), rng.randrange(0, max(1, h // 3))
-        for _ in range(rng.randrange(3, 7)):
-            if 0 <= x < w and 0 <= y < h:
-                img.putpixel((x0 + x, y0 + y), CRACK + (255,))
-            y += 1
-            x += rng.choice((-1, 0, 0, 1))
+        seed = (rng.randrange(w), 0 if hang else rng.randrange(h))
+        cells, frontier = {seed}, [seed]
+        for _ in range(size * 12):
+            if len(cells) >= size:
+                break
+            cx, cy = rng.choice(frontier)
+            nx, ny = cx + rng.choice((-1, 0, 1)), cy + rng.choice((0, 0, 1) if hang else (-1, 0, 1))
+            if 0 <= nx < w and 0 <= ny < (min(h, hang) if hang else h) and (nx, ny) not in cells:
+                cells.add((nx, ny))
+                frontier.append((nx, ny))
+        for cx, cy in cells:
+            inner = all((cx + dx, cy + dy) in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            c = MOSS[rng.choice((2, 2, 3))] if inner else MOSS[rng.choice((0, 1))]
+            img.putpixel((x0 + cx, y0 + cy), c + (255,))
+
+
+def crack(img, rect, rng, n, course):
+    """{@code n} cracks down a face, each starting at a seam and forking once."""
+    x0, y0, w, h = rect
+    for _ in range(n):
+        x = rng.randrange(1, w - 1)
+        y = rng.randrange(max(1, h // course)) * course + course - 1
+        walks = [(x, y, rng.choice((-1, 1)), rng.randrange(4, 8))]
+        fork = rng.randrange(1, 3)
+        while walks:
+            x, y, lean, length = walks.pop()
+            for i in range(length):
+                if 0 <= x < w and 0 <= y < h:
+                    img.putpixel((x0 + x, y0 + y), CRACK + (255,))
+                if i == fork and length > 3:
+                    walks.append((x - lean, y + 1, -lean, rng.randrange(2, 4)))
+                y += 1
+                x += lean if rng.random() < 0.4 else 0
 
 
 def main(out):
@@ -84,37 +112,38 @@ def main(out):
     core = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for _, (u, v), (w, h, d), kind in BOXES:
         f = faces(u, v, w, h, d)
-        top_moss = 0.3 if kind in ("pauldron", "brow", "torso", "head", "relic") else 0.0 if kind == "fist" else 0.1
-        # (the torso cut in big blocks: two courses on the chest; the limbs in smaller ones)
-        course, joint = (7, 11) if kind == "torso" else (5, 8)
-        stone(tex, f["up"], rng, light=1, courses=False, moss=top_moss)
-        stone(tex, f["down"], rng, light=-1, courses=False)
+        # (the torso and the lintel cut in big blocks; the limbs in courses only)
+        course, joint = {"torso": (7, 11), "slab": (5, 7), "head": (None, None), "brow": (None, None)}.get(kind, (5, None))
+        stone(tex, f["up"], rng, light=1)
+        stone(tex, f["down"], rng, light=-2)
         for side in ("side_a", "side_b", "back", "front"):
-            stone(tex, f[side], rng, light=0, moss=top_moss, course=course, joint=joint)
             x0, y0, w0, h0 = f[side]
-            if h0 >= 9 and kind not in ("head", "relic"):
-                crack(tex, f[side], rng, 1 if w0 < 9 else 2)
-        # (worn, light edges: a trim along the top of each face and down its corners, so each block of it catches the
-        # light; chipped here and there to dark. Moss creeps over the top of the mossy parts, ragged, never far)
+            broad = w0 >= 9 and side in ("front", "back")
+            stone(tex, f[side], rng, course=course, joint=joint if broad else None)
+            if course and h0 >= 9 and kind != "head":
+                crack(tex, f[side], rng, 1 if w0 < 9 else 2, course)
+        # (worn edges: a light trim along the top of each face and down its lit corner, the far corner and the underside
+        # dark; chipped here and there)
         for name in ("front", "side_a", "side_b", "back"):
             x0, y0, w, h = f[name]
             for x in range(w):
                 tex.putpixel((x0 + x, y0), TRIM + (255,))
-            for y in range(1, h):
+                if h > 3:
+                    tex.putpixel((x0 + x, y0 + h - 1), STONE[0] + (255,))
+            for y in range(1, h - 1):
                 tex.putpixel((x0, y0 + y), STONE[4] + (255,))
                 tex.putpixel((x0 + w - 1, y0 + y), STONE[0] + (255,))
             for cx in (0, w - 1):
                 if rng.random() < 0.5:
                     tex.putpixel((x0 + cx, y0), MORTAR + (255,))
-                    if h > 2 and rng.random() < 0.5:
-                        tex.putpixel((x0 + cx, y0 + 1), STONE[0] + (255,))
-            if top_moss >= 0.3:
-                for x in range(w):
-                    if rng.random() < 0.3:
-                        tex.putpixel((x0 + x, y0), rng.choice(MOSS) + (255,))
-                        for dy in range(1, rng.choice((1, 1, 2, 3))):
-                            if dy < h:
-                                tex.putpixel((x0 + x, y0 + dy), rng.choice(MOSS[:2]) + (255,))
+        # (moss: a few thick patches on what faces up, the head, the shoulders, the back and the lintel, and grown over
+        # their top edges; none on the fists or the legs)
+        patches = {"head": (1, 30, 2), "pauldron": (1, 26, 3), "torso": (2, 28, 4), "slab": (2, 30, 3), "brow": (1, 14, 2)}
+        if kind in patches:
+            n, size, hang = patches[kind]
+            moss(tex, f["up"], rng, n, size)
+            for name in ("back", "side_a", "side_b") + (("front",) if kind in ("pauldron", "slab") else ()):
+                moss(tex, f[name], rng, 1, max(4, size // 4), hang)
         fx, fy, fw, fh = f["front"]
         if kind == "head":
             # a heavy face: the brow's ledge over it (its own box) and, in its shadow, one visor slit across the face,
@@ -127,8 +156,7 @@ def main(out):
                 if x % 2 == 0 or rng.random() < 0.5:
                     tex.putpixel((fx + x, fy + 7), CARVE + (255,))
         elif kind == "torso":
-            # the rune carved low in its chest: a small stepped diamond round a core, at the body's own pixel size;
-            # it glows dim, so the eyes stay the one accent
+            # the rune carved low in its chest: a small stepped diamond round a core, at the body's own pixel size
             cx, cy = fx + fw // 2 - 3, fy + 6
             rune = ["..##..", ".#..#.", "#.cc.#", "#.cc.#", ".#..#.", "..##.."]
             for dy, row in enumerate(rune):
@@ -157,13 +185,19 @@ def main(out):
                 for x in range(w):
                     tex.putpixel((x0 + x, y0 + h - 3), MORTAR + (255,))
                     tex.putpixel((x0 + x, y0 + h - 2), STONE[4] + (255,))
-        elif kind == "relic":
-            # a fluted column: two grooves down each face
-            for name in ("front", "side_a", "side_b", "back"):
+        elif kind == "slab":
+            # a lintel's moulding: a groove along its faces under the worn top edge; its ends broken, rough
+            for name in ("front", "back"):
                 x0, y0, w, h = f[name]
-                for y in range(1, h):
-                    for gx in (1, w - 2) if w >= 4 else ():
-                        tex.putpixel((x0 + gx, y0 + y), MORTAR + (255,))
+                if h >= 4:
+                    for x in range(1, w - 1):
+                        tex.putpixel((x0 + x, y0 + 1), MORTAR + (255,))
+            for name in ("side_a", "side_b"):
+                x0, y0, w, h = f[name]
+                for y in range(h):
+                    for x in range(w):
+                        if rng.random() < 0.35:
+                            tex.putpixel((x0 + x, y0 + y), rng.choice((MORTAR, CRACK, STONE[1])) + (255,))
         elif kind == "brow":
             for x in range(fw):
                 tex.putpixel((fx + x, fy + fh - 1), STONE[0] + (255,))

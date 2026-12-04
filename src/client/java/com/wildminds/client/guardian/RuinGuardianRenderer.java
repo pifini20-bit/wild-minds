@@ -10,14 +10,15 @@ import net.minecraft.util.Mth;
 
 /**
  * Draws the ruin guardian: its stone, and two violet lights, each a layer of its own so they kindle apart: the visor slit
- * (its eyes, the accent) and the rune at its core (dim, a slow pulse while it sleeps; it flares as its fists land).
+ * (its eyes: the one bright accent once it is awake) and the rune at its core (asleep, an ember breathing slowly, the one
+ * light on it; awake, a dull ember under the eyes, flaring as its fists land).
  */
 public class RuinGuardianRenderer extends MobRenderer<RuinGuardian, RuinGuardianRenderState, RuinGuardianModel> {
    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("wildminds", "textures/entity/ruin_guardian/ruin_guardian.png");
    private static final Identifier EYES = Identifier.fromNamespaceAndPath("wildminds", "textures/entity/ruin_guardian/ruin_guardian_eyes.png");
    private static final Identifier CORE = Identifier.fromNamespaceAndPath("wildminds", "textures/entity/ruin_guardian/ruin_guardian_core.png");
-   /** The core's light while it is awake: under the eyes', so they stay the accent. */
-   static final float CORE_AWAKE = 0.45F;
+   /** The core's light while it is awake: a dull ember, well under the eyes', so they are the accent. */
+   static final float CORE_AWAKE = 0.2F;
 
    public RuinGuardianRenderer(EntityRendererProvider.Context context) {
       super(context, new RuinGuardianModel(context.bakeLayer(RuinGuardianModel.LAYER)), 0.9F);
@@ -53,15 +54,15 @@ public class RuinGuardianRenderer extends MobRenderer<RuinGuardian, RuinGuardian
          boolean flicker = t < 6.0F;
          float on = (int)t % 2 == 0 ? 1.0F : 0.3F;
          state.eyes = flicker ? on : Math.max(0.0F, 0.8F * (1.0F - (t - 6.0F) / 24.0F));
-         state.core = flicker ? on * CORE_AWAKE : Math.max(0.0F, CORE_AWAKE * (1.0F - (t - 6.0F) / 32.0F));
+         state.core = flicker ? on * 0.6F : Math.max(0.0F, 0.35F * (1.0F - (t - 6.0F) / 30.0F));
          // (it falls by its own motion, not the game's sideways topple, and as stone, not flushed red)
          state.deathTime = 0.0F;
          state.hasRedOverlay = false;
          return;
       }
 
-      // (asleep: a faint ember in the slit, and the core breathing slowly, dim)
-      float sleeping = 0.15F + 0.2F * (0.5F + 0.5F * Mth.sin(age * (float)Math.PI * 2.0F / 60.0F));
+      // (asleep: a faint ember in the slit, and the core an ember breathing slowly, the one light on the statue)
+      float sleeping = 0.4F + 0.35F * (0.5F + 0.5F * Mth.sin(age * (float)Math.PI * 2.0F / 60.0F));
       if (state.dormant && !state.waking) {
          state.eyes = 0.12F;
          state.core = sleeping;

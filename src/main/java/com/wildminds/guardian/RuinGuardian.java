@@ -51,7 +51,7 @@ public class RuinGuardian extends Monster {
    /** Ticks it takes to crumble. */
    public static final int DEATH_TICKS = 44;
    /** The tick of its fall when what it guarded is left, thrown up out of the rubble. */
-   public static final int LOOT_TICK = DEATH_TICKS - 2;
+   public static final int LOOT_TICK = 36;
    /** Its own stone, and the moss on it: what breaks off it as it rises, strikes and crumbles. */
    static final BlockState BODY = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
    static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
@@ -134,9 +134,19 @@ public class RuinGuardian extends Monster {
    /** {@code n} chips of {@code state} thrown from {@code at}, out by about {@code out} and up by about {@code up} a tick:
     * they arc and fall back under their own weight. */
    void burst(ServerLevel level, Vec3 at, BlockState state, int n, double up, double out) {
+      this.burst(level, at, state, n, up, out, false);
+   }
+
+   /** As {@link #burst}; {@code away}: thrown only back and to the sides, never toward whatever is in front of it. */
+   void burst(ServerLevel level, Vec3 at, BlockState state, int n, double up, double out, boolean away) {
       var chips = new BlockParticleOption(ParticleTypes.BLOCK, state);
+      Vec3 front = Vec3.directionFromRotation(0.0F, this.getYRot());
       for (int i = 0; i < n; i++) {
          double a = this.random.nextDouble() * Math.PI * 2.0;
+         if (away && Math.cos(a) * front.x + Math.sin(a) * front.z > 0.0) {
+            a += Math.PI;
+         }
+
          double o = out * (0.4 + this.random.nextDouble() * 0.6);
          level.sendParticles(chips, at.x + Math.cos(a) * 0.3, at.y, at.z + Math.sin(a) * 0.3, 0, Math.cos(a) * o, up * (0.6 + this.random.nextDouble() * 0.6),
             Math.sin(a) * o, 1.0);
@@ -246,20 +256,20 @@ public class RuinGuardian extends Monster {
          return;
       }
 
-      // (where the fists land: a ring of dust rolling out, turf and stone thrown up that fall back. No explosion puff: at
-      // arm's length it would burst in the face of whoever was struck and blind them)
-      Vec3 at = this.ahead(1.6);
+      // (where the fists land, close in front of its feet: a ring of dust rolling out, a low column of it over the fists,
+      // and its own stone and moss knocked off it, all thrown back and to the sides, never up into the eyes of whoever
+      // was struck. No explosion puff: at arm's length it would burst in their face and blind them)
+      Vec3 at = this.ahead(0.9);
       BlockState ground = this.ground(level, at);
-      this.ring(level, at, ground, 24, 0.26);
-      // (and a column of it, thrown up higher than the ring, into view over its fists)
+      this.ring(level, at, ground, 24, 0.22);
       var dust = new BlockParticleOption(ParticleTypes.DUST_PILLAR, ground);
-      for (int i = 0; i < 10; i++) {
+      for (int i = 0; i < 8; i++) {
          level.sendParticles(dust, at.x + this.random.nextGaussian() * 0.25, at.y + 0.1, at.z + this.random.nextGaussian() * 0.25, 0,
-            this.random.nextGaussian() * 0.04, 0.35 + this.random.nextDouble() * 0.2, this.random.nextGaussian() * 0.04, 1.0);
+            this.random.nextGaussian() * 0.03, 0.16 + this.random.nextDouble() * 0.1, this.random.nextGaussian() * 0.03, 1.0);
       }
 
-      this.burst(level, at, ground, 30, 0.5, 0.18);
-      this.burst(level, at, BODY, 10, 0.4, 0.14);
+      this.burst(level, at, BODY, 18, 0.2, 0.22, true);
+      this.burst(level, at, MOSS, 10, 0.18, 0.2, true);
       this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 0.6F);
       this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 0.5F, 1.6F);
       if (target != null && target.isAlive() && this.distanceToSqr(target) <= reach(target) * reach(target)) {
@@ -343,7 +353,7 @@ public class RuinGuardian extends Monster {
 
    @Override
    protected void tickDeath() {
-      // (it staggers, falls to its knees, sways, topples face down, and crumbles as it sinks: RuinGuardianAnimation.FALL)
+      // (it staggers, falls to its knees, sways, topples face down, and comes apart: RuinGuardianAnimation.FALL)
       this.deathTime++;
       if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
          if (this.deathTime == 6) {
@@ -364,12 +374,16 @@ public class RuinGuardian extends Monster {
             this.burst(level, c, this.ground(level, c), 26, 0.36, 0.22);
             this.burst(level, c, BODY, 14, 0.3, 0.2);
             this.playSound(SoundEvents.STONE_BREAK, 1.4F, 0.5F);
-         } else if (this.deathTime > 33 && this.deathTime < LOOT_TICK && this.deathTime % 2 == 0) {
-            // (it crumbles as it sinks: chips break off it and skitter out low, sideways, dust drifting along the ground)
-            Vec3 c = this.ahead(0.6 + (this.deathTime - 34) * 0.08);
-            this.burst(level, c.add(0, 0.3, 0), this.deathTime % 4 == 0 ? MOSS : BODY, 8, 0.1, 0.22);
-            this.ring(level, c, BODY, 5, 0.08);
-         } else if (this.deathTime == LOOT_TICK && this.deathSource != null) {
+         } else if (this.deathTime > 33 && this.deathTime % 2 == 0) {
+            // (it comes apart: chips break off where each piece falls away, the head, the arms, the lintel, and skitter out
+            // low along the ground)
+            Vec3 c = this.ahead(0.7 + (this.deathTime - 34) * 0.06);
+            this.burst(level, c.add(0, 0.15, 0), this.deathTime % 4 == 0 ? MOSS : BODY, 8, 0.05, 0.2);
+            this.ring(level, c, BODY, 4, 0.06);
+         }
+
+         if (this.deathTime == LOOT_TICK && this.deathSource != null) {
+            // (what it guarded, left in the rubble with time to see it before the rubble settles)
             super.dropAllDeathLoot(level, this.deathSource);
             this.deathSource = null;
          }
@@ -377,9 +391,9 @@ public class RuinGuardian extends Monster {
 
       if (this.deathTime >= DEATH_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
          if (this.level() instanceof ServerLevel level) {
-            Vec3 c = this.ahead(0.8).add(0.0, 0.2, 0.0);
-            this.burst(level, c, BODY, 40, 0.18, 0.26);
-            this.burst(level, c, MOSS, 20, 0.16, 0.24);
+            Vec3 c = this.ahead(0.8).add(0.0, 0.1, 0.0);
+            this.burst(level, c, BODY, 40, 0.08, 0.26);
+            this.burst(level, c, MOSS, 20, 0.06, 0.24);
             this.ring(level, c.add(0.0, -0.2, 0.0), this.ground(level, c), 14, 0.12);
          }
 
