@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.23.0 · Real players' skins
+
+[Download Wild Minds 2.23.0](release/wildminds-2.23.0.jar).
+
+**Real players' skins.** As they first appear, about half the Wild Folk (`folk.playerSkinChance`) are given the skin of a real Minecraft player from `folk.skinNames` (Notch, jeb_, Dinnerbone, Grumm and Searge unless you change them) and keep it. Only the name is saved: every player's game fetches the skin from Mojang, wearing a built-in skin until it arrives, and draws a wide-armed or slim-armed body to suit it. The name is not shown anywhere: the folk keep their own names. `/wildminds skin <name>` gives it to the nearest of the folk, `/wildminds skin clear` takes it off.
+
 ## 2.22.0 · The musician, and the champion's mask
 
 [Download Wild Minds 2.22.0](release/wildminds-2.22.0.jar).

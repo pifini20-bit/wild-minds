@@ -136,6 +136,29 @@ public final class WildMinds implements ModInitializer {
             .then(Commands.literal("kingdoms").executes(ctx -> com.wildminds.village.Realm.list(ctx.getSource())))
             .then(Commands.literal("land").executes(ctx -> com.wildminds.village.Land.show(ctx.getSource())))
             .then(Commands.literal("map").executes(ctx -> com.wildminds.village.RealmMap.send(ctx.getSource().getLevel(), ctx.getSource().getPlayerOrException())))
+            // (the skin of the nearest of the Wild Folk: a player's, by name, or "clear" for one of Wild Minds' own)
+            .then(Commands.literal("skin").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+               .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
+                  String name = StringArgumentType.getString(ctx, "name");
+                  boolean clear = name.equalsIgnoreCase("clear");
+                  if (!clear && !com.wildminds.folk.PlayerSkins.NAME.matcher(name).matches()) {
+                     ctx.getSource().sendFailure(Component.translatable("commands.wildminds.skin.name"));
+                     return 0;
+                  }
+
+                  var from = ctx.getSource().getPosition();
+                  var near = com.wildminds.folk.Folk.near(ctx.getSource().getLevel(), new net.minecraft.world.phys.AABB(from, from).inflate(8.0), v -> v.isAlive())
+                     .stream().min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(from))).orElse(null);
+                  if (!(near instanceof com.wildminds.folk.WildFolk folk)) {
+                     ctx.getSource().sendFailure(Component.translatable("commands.wildminds.skin.none"));
+                     return 0;
+                  }
+
+                  folk.setSkinName(clear ? "" : name);
+                  ctx.getSource().sendSuccess(() -> Component.translatable(clear ? "commands.wildminds.skin.cleared" : "commands.wildminds.skin.set",
+                     com.wildminds.villager.Names.of(folk), name), false);
+                  return 1;
+               })))
             .then(Commands.literal("ai").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                .executes(WildMinds::aiStatus)
                .then(Commands.literal("check").executes(ctx -> {

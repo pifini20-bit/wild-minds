@@ -48,8 +48,10 @@ public final class WildMindsClient implements ClientModInitializer {
       // the Wild Folk: drawn as players are, in skins of their own
       net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(com.wildminds.client.folk.WildFolkRenderer.BABY,
          com.wildminds.client.folk.WildFolkRenderer::babyLayer);
+      net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(com.wildminds.client.folk.WildFolkRenderer.BABY_WIDE,
+         com.wildminds.client.folk.WildFolkRenderer::babyWideLayer);
       net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.wildminds.folk.Folk.WILD_FOLK,
-         com.wildminds.client.folk.WildFolkRenderer::new);
+         com.wildminds.client.folk.WildFolkRenderers::new);
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.folk.Landmarks.Open.TYPE, (p, ctx) -> ctx.client().execute(() -> com.wildminds.client.folk.LandmarkScreen.opened(p)));
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.folk.FolkMenu.Open.TYPE, (p, ctx) -> ctx.client().execute(() -> com.wildminds.client.folk.FolkScreen.opened(p)));
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("wildminds", "dialogue"), com.wildminds.client.folk.Dialogue::draw);

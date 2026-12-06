@@ -27,6 +27,7 @@
       "com.wildminds.test.RealmLifeTests",
       "com.wildminds.test.BlendTests",
       "com.wildminds.test.GuardianTests",
+      "com.wildminds.test.FolkTests",
       "com.wildminds.smithing.EngravingTests"
     ],
     "fabric-client-gametest": [

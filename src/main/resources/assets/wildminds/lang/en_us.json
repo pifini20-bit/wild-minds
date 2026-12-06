@@ -49,5 +49,9 @@
   "subtitles.wildminds.folk.celebrate": "Folk cheers",
   "subtitles.wildminds.folk.hello": "Folk says hello",
   "block.wildminds.music_stand": "Music Stand",
-  "entity.wildminds.villager.musician": "Musician"
+  "entity.wildminds.villager.musician": "Musician",
+  "commands.wildminds.skin.name": "That is not a Minecraft name (3 to 16 letters, digits or underscores), or \"clear\".",
+  "commands.wildminds.skin.none": "No one of the Wild Folk is within 8 blocks.",
+  "commands.wildminds.skin.set": "%s now wears %s's skin.",
+  "commands.wildminds.skin.cleared": "%s wears one of Wild Minds' own skins again."
 }

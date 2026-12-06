@@ -21,15 +21,22 @@ import net.minecraft.resources.Identifier;
 public class WildFolkRenderer extends HumanoidMobRenderer<WildFolk, AvatarRenderState, PlayerModel> {
    /** The child's body: a player's, made small as the game makes a child's (its head kept big). */
    public static final ModelLayerLocation BABY = new ModelLayerLocation(Identifier.fromNamespaceAndPath("wildminds", "wild_folk"), "baby");
+   /** The same, wide-armed, for the skins of players who have wide arms. */
+   public static final ModelLayerLocation BABY_WIDE = new ModelLayerLocation(Identifier.fromNamespaceAndPath("wildminds", "wild_folk"), "baby_wide");
 
-   public WildFolkRenderer(EntityRendererProvider.Context context) {
-      super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), new PlayerModel(context.bakeLayer(BABY), true), 0.5F);
-      this.addLayer(new HumanoidArmorLayer<AvatarRenderState, PlayerModel, PlayerModel>(this, net.minecraft.client.renderer.entity.ArmorModelSet.bake(ModelLayers.PLAYER_SLIM_ARMOR, context.getModelSet(),
-         part -> new PlayerModel(part, true)), context.getEquipmentRenderer()));
+   public WildFolkRenderer(EntityRendererProvider.Context context, boolean slim) {
+      super(context, new PlayerModel(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim),
+         new PlayerModel(context.bakeLayer(slim ? BABY : BABY_WIDE), slim), 0.5F);
+      this.addLayer(new HumanoidArmorLayer<AvatarRenderState, PlayerModel, PlayerModel>(this, net.minecraft.client.renderer.entity.ArmorModelSet.bake(
+         slim ? ModelLayers.PLAYER_SLIM_ARMOR : ModelLayers.PLAYER_ARMOR, context.getModelSet(), part -> new PlayerModel(part, slim)), context.getEquipmentRenderer()));
    }
 
    public static LayerDefinition babyLayer() {
       return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64).apply(HumanoidModel.BABY_TRANSFORMER);
+   }
+
+   public static LayerDefinition babyWideLayer() {
+      return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).apply(HumanoidModel.BABY_TRANSFORMER);
    }
 
    @Override

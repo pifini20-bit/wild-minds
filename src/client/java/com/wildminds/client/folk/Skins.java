@@ -26,6 +26,19 @@ public final class Skins {
 
    /** The skin {@code folk} wears, as a player's skin is given to the player model (slim arms). */
    public static PlayerSkin of(WildFolk folk) {
+      // a real player's skin, once this game has fetched it (until then, one of ours)
+      var profile = folk.skinProfile();
+      if (profile.name().isPresent()) {
+         var found = net.minecraft.client.Minecraft.getInstance().playerSkinRenderCache().lookup(profile).getNow(null);
+         if (found != null && found.isPresent()) {
+            return found.get().playerSkin();
+         }
+      }
+
+      return built(folk);
+   }
+
+   private static PlayerSkin built(WildFolk folk) {
       return MADE.computeIfAbsent(textureOf(folk), id -> PlayerSkin.insecure(new ClientAsset.ResourceTexture(id, id), null, null, PlayerModelType.SLIM));
    }
 

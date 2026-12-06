@@ -1,5 +1,12 @@
 # Wild Minds: history
 
+## 2.23.0 · Real players' skins
+
+* **Real player skins by name.** Some of the Wild Folk wear the actual skin of a Minecraft player, chosen as they first appear from `folk.skinNames` (by default a few Mojang accounts: Notch, jeb_, Dinnerbone, Grumm, Searge) and kept for good. `folk.playerSkinChance` (0.5) is the share who get one; the rest keep Wild Minds' own skins. Only the name is saved; each player's game fetches the skin from Mojang, and shows one of the built-in skins until it arrives. Nobody sees the player's name: the folk keep their own.
+* Wide-armed skins are drawn with a wide-armed body and slim-armed ones with a slim one.
+* `/wildminds skin <name>` gives the nearest of the folk (within 8 blocks) a player's skin; `/wildminds skin clear` takes it off (and it is not given another).
+* The folk tests are now run (they were not listed): the game's villagers have no mind of Wild Minds', the folk do, their children are folk, and the skin assignment works.
+
 ## 2.22.0 · The musician, and the champion's mask
 
 * **The musician**, a new trade for the Wild Folk, taken at a **music stand** (note block, paper and sticks). Musicians sell paper, string and gold for emeralds, and sell note blocks, bells, jukeboxes and music discs. With someone near, a musician stops now and then and plays a short tune on a harp, guitar, flute or bell, notes drifting up from its head, looking to whoever it plays for. Travellers may arrive as musicians. `folk.performances` turns the playing off.

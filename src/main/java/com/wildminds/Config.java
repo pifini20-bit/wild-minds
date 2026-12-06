@@ -52,6 +52,10 @@ public final class Config {
       public boolean placeMusic = true;
       /** the musicians play for whoever is near */
       public boolean performances = true;
+      /** The share of the Wild Folk (0 to 1) who wear a real player's skin, taken from {@code skinNames}; the rest wear Wild Minds' own. */
+      public double playerSkinChance = 0.5;
+      /** Minecraft names whose skins the Wild Folk may wear (never shown: the folk keep their own names). */
+      public List<String> skinNames = new ArrayList<>(List.of("Notch", "jeb_", "Dinnerbone", "Grumm", "Searge"));
    }
 
    /** The villages: workshops in those the world makes, and villages that grow. */

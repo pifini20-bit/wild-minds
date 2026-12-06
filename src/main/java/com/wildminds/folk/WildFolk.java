@@ -19,6 +19,11 @@ import org.jspecify.annotations.Nullable;
  * they are made welcome.
  */
 public class WildFolk extends Villager {
+   /** The player whose skin it wears, if it has been given one (a name the clients look up; the game's own profile data). */
+   private static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.world.item.component.ResolvableProfile> DATA_SKIN =
+      net.minecraft.network.syncher.SynchedEntityData.defineId(WildFolk.class, net.minecraft.network.syncher.EntityDataSerializers.RESOLVABLE_PROFILE);
+   /** Whether it has been looked at for a skin of its own (so a skin taken off stays off). */
+   private boolean skinned;
    /** A traveller's: the game time it means to move on (unless made welcome); 0 once it has settled (or was never travelling). */
    long leaves;
    /** A traveller who has said hello to whoever it came to (not saved: it says it again another day). */
@@ -30,8 +35,39 @@ public class WildFolk extends Villager {
    }
 
    @Override
+   protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(DATA_SKIN, net.minecraft.world.item.component.ResolvableProfile.Static.EMPTY);
+   }
+
+   /** The profile of the player whose skin it wears: empty if it wears one of Wild Minds' own. */
+   public net.minecraft.world.item.component.ResolvableProfile skinProfile() {
+      return this.entityData.get(DATA_SKIN);
+   }
+
+   /** Gives it a player's skin by name; an empty name takes it off (and it is not given another). */
+   public void setSkinName(String name) {
+      this.skinned = true;
+      this.entityData.set(DATA_SKIN, name.isEmpty() ? net.minecraft.world.item.component.ResolvableProfile.Static.EMPTY
+         : net.minecraft.world.item.component.ResolvableProfile.createUnresolved(name));
+   }
+
+   @Override
+   public void tick() {
+      super.tick();
+      if (!this.skinned && !this.level().isClientSide()) {
+         this.skinned = true;
+         PlayerSkins.assign(this);
+      }
+   }
+
+   @Override
    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
       super.addAdditionalSaveData(output);
+      output.putBoolean("WildMindsSkinned", this.skinned);
+      if (this.skinProfile().name().isPresent()) {
+         output.store("WildMindsSkin", net.minecraft.world.item.component.ResolvableProfile.CODEC, this.skinProfile());
+      }
       if (this.leaves > 0L) {
          output.putLong("WildMindsLeaves", this.leaves);
       }
@@ -40,6 +76,8 @@ public class WildFolk extends Villager {
    @Override
    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
       super.readAdditionalSaveData(input);
+      this.skinned = input.getBooleanOr("WildMindsSkinned", false);
+      input.read("WildMindsSkin", net.minecraft.world.item.component.ResolvableProfile.CODEC).ifPresent(p -> this.entityData.set(DATA_SKIN, p));
       this.leaves = input.getLongOr("WildMindsLeaves", 0L);
    }
 

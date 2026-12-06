@@ -30,4 +30,37 @@ public class FolkTests {
          helper.succeed();
       });
    }
+
+   /** With every one of the folk wearing a real player's skin, they take a name from the list; one given a skin by hand keeps it, and one cleared is not given another. */
+   @GameTest(environment = "wildminds-test:day", maxTicks = 80)
+   public void folkWearPlayersSkinsByName(GameTestHelper helper) {
+      double chance = com.wildminds.Config.get.folk.playerSkinChance;
+      java.util.List<String> names = com.wildminds.Config.get.folk.skinNames;
+      com.wildminds.Config.get.folk.playerSkinChance = 1.0;
+      com.wildminds.Config.get.folk.skinNames = new java.util.ArrayList<>(java.util.List.of("Notch", "jeb_"));
+      Arena a = new Arena(helper, 400);
+      WildFolk auto = (WildFolk)a.put(Folk.WILD_FOLK, 0, 0, m -> true);
+      WildFolk given = (WildFolk)a.put(Folk.WILD_FOLK, 3, 0, m -> true);
+      WildFolk cleared = (WildFolk)a.put(Folk.WILD_FOLK, 6, 0, m -> true);
+      given.setSkinName("Dinnerbone");
+      cleared.setSkinName("");
+      helper.runAfterDelay(40, () -> {
+         try {
+            String name = auto.skinProfile().name().orElse("");
+            HerdTests.check(helper, name.equals("Notch") || name.equals("jeb_"), "one of the folk is given a skin from the list, got '" + name + "'");
+            HerdTests.check(helper, given.skinProfile().name().orElse("").equals("Dinnerbone"), "a skin given by hand is kept");
+            HerdTests.check(helper, cleared.skinProfile().name().isEmpty(), "a skin taken off is not replaced");
+            HerdTests.check(helper, !auto.getName().getString().contains("Notch"), "the player's name is not the folk's name");
+         } finally {
+            com.wildminds.Config.get.folk.playerSkinChance = chance;
+            com.wildminds.Config.get.folk.skinNames = names;
+            auto.discard();
+            given.discard();
+            cleared.discard();
+            a.done();
+         }
+
+         helper.succeed();
+      });
+   }
 }

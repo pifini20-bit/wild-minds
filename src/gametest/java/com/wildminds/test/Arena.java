@@ -86,11 +86,12 @@ final class Arena {
          }
 
          FaunaMind m = FaunaMind.of(c);
-         if (m == null && c instanceof net.minecraft.world.entity.npc.villager.Villager v) {
+         if (m == null && c instanceof com.wildminds.folk.WildFolk v) {
             m = com.wildminds.villager.People.mind(v);
          }
 
-         if (m != null && like.test(m)) {
+         // (the game's own villagers have no mind: they are left as the game has them)
+         if (c instanceof net.minecraft.world.entity.npc.villager.Villager && !(c instanceof com.wildminds.folk.WildFolk) || m != null && like.test(m)) {
             mob = c;
          } else {
             c.discard();
