@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.21.0 · Music for places
+
+[Download Wild Minds 2.21.0](release/wildminds-2.21.0.jar).
+
+**Place music.** Near a landmark, a tune for its kind of place plays from it (a cozy one at a cafe, a calm one in a library, a breezy one in a park, a bold one at an armory, a lively one at a market), fading as you walk off. They are short synthesized loops (`tools/music.py`) and follow the Music volume. `folk.placeMusic` turns them off.
+
 ## 2.20.2 · The Wild Folk notice things
 
 [Download Wild Minds 2.20.2](release/wildminds-2.20.2.jar).

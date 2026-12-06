@@ -48,6 +48,8 @@ public final class Config {
       public boolean pastimes = true;
       /** the folk notice potions and weather, and give presents to friends */
       public boolean reactions = true;
+      /** a tune plays at a landmark as you near it */
+      public boolean placeMusic = true;
    }
 
    /** The villages: workshops in those the world makes, and villages that grow. */

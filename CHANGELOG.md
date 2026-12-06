@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.21.0 · Music for places
+
+* **Place music.** Walk up to a landmark and a tune for that kind of place plays from it, getting quieter as you leave and stopping once you are well away. Six tunes (`tools/music.py`): cozy (cafe, tavern, bakery, hotel), calm (library, gallery, monument, hospital), breezy (park, garden, beach, viewpoint), bold (armory, workshop, junkyard, mob grinder), market (market, farm, barn, butcher) and home. They play as game music, so the Music volume slider turns them down. `folk.placeMusic` turns them off.
+
 ## 2.20.2 · The Wild Folk notice things
 
 * **Potions.** When a potion takes hold of a player beside them, one of the folk remarks on it ("Whoa, you're quick!", "Where did you go?", "You look unwell!").

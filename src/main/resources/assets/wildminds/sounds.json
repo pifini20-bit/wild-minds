@@ -1,10 +1,102 @@
 {
-  "folk.ambient": {"subtitle": "subtitles.wildminds.folk.ambient", "sounds": ["wildminds:folk/ambient1", "wildminds:folk/ambient2", "wildminds:folk/ambient3"]},
-  "folk.hurt": {"subtitle": "subtitles.wildminds.folk.hurt", "sounds": ["wildminds:folk/hurt1", "wildminds:folk/hurt2"]},
-  "folk.death": {"subtitle": "subtitles.wildminds.folk.death", "sounds": ["wildminds:folk/death"]},
-  "folk.yes": {"subtitle": "subtitles.wildminds.folk.yes", "sounds": ["wildminds:folk/yes1", "wildminds:folk/yes2"]},
-  "folk.no": {"subtitle": "subtitles.wildminds.folk.no", "sounds": ["wildminds:folk/no"]},
-  "folk.trade": {"subtitle": "subtitles.wildminds.folk.trade", "sounds": ["wildminds:folk/trade"]},
-  "folk.celebrate": {"subtitle": "subtitles.wildminds.folk.celebrate", "sounds": ["wildminds:folk/celebrate"]},
-  "folk.hello": {"subtitle": "subtitles.wildminds.folk.hello", "sounds": ["wildminds:folk/hello"]}
+  "folk.ambient": {
+    "subtitle": "subtitles.wildminds.folk.ambient",
+    "sounds": [
+      "wildminds:folk/ambient1",
+      "wildminds:folk/ambient2",
+      "wildminds:folk/ambient3"
+    ]
+  },
+  "folk.hurt": {
+    "subtitle": "subtitles.wildminds.folk.hurt",
+    "sounds": [
+      "wildminds:folk/hurt1",
+      "wildminds:folk/hurt2"
+    ]
+  },
+  "folk.death": {
+    "subtitle": "subtitles.wildminds.folk.death",
+    "sounds": [
+      "wildminds:folk/death"
+    ]
+  },
+  "folk.yes": {
+    "subtitle": "subtitles.wildminds.folk.yes",
+    "sounds": [
+      "wildminds:folk/yes1",
+      "wildminds:folk/yes2"
+    ]
+  },
+  "folk.no": {
+    "subtitle": "subtitles.wildminds.folk.no",
+    "sounds": [
+      "wildminds:folk/no"
+    ]
+  },
+  "folk.trade": {
+    "subtitle": "subtitles.wildminds.folk.trade",
+    "sounds": [
+      "wildminds:folk/trade"
+    ]
+  },
+  "folk.celebrate": {
+    "subtitle": "subtitles.wildminds.folk.celebrate",
+    "sounds": [
+      "wildminds:folk/celebrate"
+    ]
+  },
+  "folk.hello": {
+    "subtitle": "subtitles.wildminds.folk.hello",
+    "sounds": [
+      "wildminds:folk/hello"
+    ]
+  },
+  "music.cozy": {
+    "sounds": [
+      {
+        "name": "wildminds:music/cozy",
+        "stream": true
+      }
+    ]
+  },
+  "music.calm": {
+    "sounds": [
+      {
+        "name": "wildminds:music/calm",
+        "stream": true
+      }
+    ]
+  },
+  "music.breezy": {
+    "sounds": [
+      {
+        "name": "wildminds:music/breezy",
+        "stream": true
+      }
+    ]
+  },
+  "music.bold": {
+    "sounds": [
+      {
+        "name": "wildminds:music/bold",
+        "stream": true
+      }
+    ]
+  },
+  "music.home": {
+    "sounds": [
+      {
+        "name": "wildminds:music/home",
+        "stream": true
+      }
+    ]
+  },
+  "music.market": {
+    "sounds": [
+      {
+        "name": "wildminds:music/market",
+        "stream": true
+      }
+    ]
+  }
 }
