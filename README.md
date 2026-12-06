@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.24.0 · The Queen of the Night
+
+[Download Wild Minds 2.24.0](release/wildminds-2.24.0.jar).
+
+**The Queen of the Night.** A rare wild flower, a shut violet bud found in small patches about the overworld. At night, about once a week for each flower (`folk.bloomOdds`), it opens in white light with a chime, and closes again at dawn. Whoever is within ten blocks when it opens is rewarded: amethyst shards, emeralds, experience and night vision; the Wild Folk who see it say so, think the better of whoever stood with them, and the nearest gives a few emeralds. Picked while open it drops amethyst shards too.
+
 ## 2.23.0 · Real players' skins
 
 [Download Wild Minds 2.23.0](release/wildminds-2.23.0.jar).

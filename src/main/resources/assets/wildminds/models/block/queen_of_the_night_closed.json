@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "wildminds:block/queen_of_the_night_closed",
+    "particle": "wildminds:block/queen_of_the_night_closed"
+  }
+}

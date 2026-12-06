@@ -53,5 +53,7 @@
   "commands.wildminds.skin.name": "That is not a Minecraft name (3 to 16 letters, digits or underscores), or \"clear\".",
   "commands.wildminds.skin.none": "No one of the Wild Folk is within 8 blocks.",
   "commands.wildminds.skin.set": "%s now wears %s's skin.",
-  "commands.wildminds.skin.cleared": "%s wears one of Wild Minds' own skins again."
+  "commands.wildminds.skin.cleared": "%s wears one of Wild Minds' own skins again.",
+  "block.wildminds.queen_of_the_night": "Queen of the Night",
+  "block.wildminds.queen_of_the_night.seen": "You saw the Queen of the Night bloom."
 }

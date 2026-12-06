@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "wildminds:block/queen_of_the_night_closed"
+    },
+    "lit=true": {
+      "model": "wildminds:block/queen_of_the_night_open"
+    }
+  }
+}

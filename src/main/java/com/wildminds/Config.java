@@ -52,6 +52,8 @@ public final class Config {
       public boolean placeMusic = true;
       /** the musicians play for whoever is near */
       public boolean performances = true;
+      /** The Queen of the Night opens, at night, on about one random tick in this many (0: never); about one night in a week at 50. */
+      public int bloomOdds = 50;
       /** The share of the Wild Folk (0 to 1) who wear a real player's skin, taken from {@code skinNames}; the rest wear Wild Minds' own. */
       public double playerSkinChance = 0.5;
       /** Minecraft names whose skins the Wild Folk may wear (never shown: the folk keep their own names). */

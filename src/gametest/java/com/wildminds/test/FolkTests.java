@@ -63,4 +63,38 @@ public class FolkTests {
          helper.succeed();
       });
    }
+
+   /** The Queen of the Night opens: its light is on, whoever stood by is rewarded and a folk who saw it speaks well of them; its wild patches are in the world's data. */
+   @GameTest(environment = "wildminds-test:day", maxTicks = 100)
+   public void theQueenOfTheNightRewardsWhoSeeItOpen(GameTestHelper helper) {
+      Arena a = new Arena(helper, 12);
+      var level = helper.getLevel();
+      var at = a.at(0, 0);
+      net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(at.x, at.y, at.z);
+      helper.runAfterDelay(5, () -> {
+         // (the arena's chunk is loaded by now)
+         level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+         level.setBlock(pos, com.wildminds.folk.Blooms.QUEEN.defaultBlockState(), 3);
+         HerdTests.check(helper, level.getBlockState(pos).is(com.wildminds.folk.Blooms.QUEEN), "the flower stands on grass, got " + level.getBlockState(pos));
+         var player = TestPlayers.inLevel(helper, net.minecraft.world.level.GameType.SURVIVAL, 2.5, 13.0, 0.5, "watcher");
+         Villager folk = a.put(Folk.WILD_FOLK, 3, 3, m -> true);
+         int emeralds = player.getInventory().countItem(net.minecraft.world.item.Items.EMERALD);
+         HerdTests.check(helper, level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)
+            .get(com.wildminds.folk.Blooms.PATCH).isPresent(), "the wild patches are in the world's data");
+         com.wildminds.folk.Blooms.bloom(level, pos, level.getBlockState(pos));
+         helper.runAfterDelay(10, () -> {
+            HerdTests.check(helper, level.getBlockState(pos).getValue(com.wildminds.folk.Blooms.BLOOM), "the flower is open");
+            HerdTests.check(helper, level.getBlockState(pos).getLightEmission() > 0, "it gives light open");
+            HerdTests.check(helper, player.getInventory().countItem(net.minecraft.world.item.Items.AMETHYST_SHARD) > 0, "whoever saw it has shards");
+            HerdTests.check(helper, player.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) > emeralds, "and emeralds");
+            HerdTests.check(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "and sight of the dark");
+            HerdTests.check(helper, folk.getPlayerReputation(player) > 0, "the folk who saw it think the better of them");
+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            folk.discard();
+            player.discard();
+            a.done();
+            helper.succeed();
+         });
+      });
+   }
 }

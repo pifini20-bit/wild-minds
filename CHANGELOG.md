@@ -1,5 +1,11 @@
 # Wild Minds: history
 
+## 2.24.0 · The Queen of the Night
+
+* **The Queen of the Night**, a rare wild flower (`tools/flower.py` draws it). It grows in small patches, here and there in the overworld, with its petals shut, a dark violet bud. At night, now and then (about one night in a week; `folk.bloomOdds` sets the odds, 0 turns it off), it opens in a moment of white light, with a chime and drifting sparks, and glows while it stays open. At dawn it closes.
+* **A reward for seeing it open.** Anyone within ten blocks when it opens gets amethyst shards, emeralds, some experience, and three minutes of night vision. The Wild Folk who see it say so, think the better of those who stood by, and the nearest hands one of them a few emeralds. Picked while open it also gives amethyst shards. Picked at any time, it can be planted again.
+* A game test covers the bloom and its rewards. (The folk tests now also run in the suite.)
+
 ## 2.23.0 · Real players' skins
 
 * **Real player skins by name.** Some of the Wild Folk wear the actual skin of a Minecraft player, chosen as they first appear from `folk.skinNames` (by default a few Mojang accounts: Notch, jeb_, Dinnerbone, Grumm, Searge) and kept for good. `folk.playerSkinChance` (0.5) is the share who get one; the rest keep Wild Minds' own skins. Only the name is saved; each player's game fetches the skin from Mojang, and shows one of the built-in skins until it arrives. Nobody sees the player's name: the folk keep their own.
