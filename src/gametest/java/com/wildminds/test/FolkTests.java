@@ -97,4 +97,38 @@ public class FolkTests {
          });
       });
    }
+
+   /** A musician taught a place's tune: each asking gives the next tune, the last is none, and it is kept; away from any landmark it teaches nothing. */
+   @GameTest(environment = "wildminds-test:day", maxTicks = 100)
+   public void aMusicianTeachesAPlaceItsMusic(GameTestHelper helper) {
+      Arena a = new Arena(helper, 14);
+      var level = helper.getLevel();
+      var at = a.at(0, 0);
+      net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(at.x, at.y, at.z);
+      helper.runAfterDelay(5, () -> {
+         var player = TestPlayers.inLevel(helper, net.minecraft.world.level.GameType.SURVIVAL, 2.5, 15.0, 0.5, "student");
+         WildFolk musician = (WildFolk)a.put(Folk.WILD_FOLK, 3, 3, m -> true);
+         musician.setVillagerData(musician.getVillagerData().withProfession(level.registryAccess(), com.wildminds.job.Workstations.MUSICIAN));
+         var teach = (java.util.function.Consumer<Integer>)n -> {
+            for (int i = 0; i < n; i++) {
+               com.wildminds.folk.Performances.teach(player, musician);
+            }
+         };
+         teach.accept(1);
+         HerdTests.check(helper, com.wildminds.folk.Landmarks.at(level, pos) == null, "with no landmark by, nothing is taught");
+         com.wildminds.folk.Landmarks.put(level, new com.wildminds.folk.Landmarks.Landmark(pos, "Cafe Coco", com.wildminds.folk.Landmarks.Kind.CAFE));
+         teach.accept(1);
+         HerdTests.check(helper, com.wildminds.folk.Landmarks.at(level, pos).music().equals("cozy"), "the first lesson is the cozy tune");
+         teach.accept(6);
+         HerdTests.check(helper, com.wildminds.folk.Landmarks.at(level, pos).music().equals("off"), "after the six, none");
+         teach.accept(1);
+         HerdTests.check(helper, com.wildminds.folk.Landmarks.at(level, pos).music().isEmpty(), "and round to the usual again");
+         helper.runAfterDelay(5, () -> {
+            musician.discard();
+            player.discard();
+            a.done();
+            helper.succeed();
+         });
+      });
+   }
 }

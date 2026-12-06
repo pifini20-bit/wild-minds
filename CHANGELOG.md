@@ -1,5 +1,10 @@
 # Wild Minds: history
 
+## 2.25.0 · The musician teaches a place its music
+
+* **A musician sets the music of a place.** Use a musician and press **Music** (where other folk have Workshop): it takes the landmark nearest to it (within 24 blocks) and gives it the next tune each time you ask: the usual one for its kind, then cozy, calm, breezy, bold, home, market, and then none at all, and round again. It says which, plays the tune to you at once, and takes up its instrument. The choice is kept with the landmark (and a renamed landmark keeps it). A musician with no landmark near says it needs a place to learn.
+* A game test covers the lessons.
+
 ## 2.24.0 · The Queen of the Night
 
 * **The Queen of the Night**, a rare wild flower (`tools/flower.py` draws it). It grows in small patches, here and there in the overworld, with its petals shut, a dark violet bud. At night, now and then (about one night in a week; `folk.bloomOdds` sets the odds, 0 turns it off), it opens in a moment of white light, with a chime and drifting sparks, and glows while it stays open. At dawn it closes.

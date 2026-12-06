@@ -98,12 +98,25 @@ public final class Landmarks {
       }
    }
 
-   public record Landmark(BlockPos pos, String name, Kind kind) {
+   /**
+    * A landmark. {@code music} is the tune a musician has taught it: "" for the one its kind gets, the name of one of the
+    * tunes (Music), or "off" for none.
+    */
+   public record Landmark(BlockPos pos, String name, Kind kind, String music) {
       static final Codec<Landmark> CODEC = RecordCodecBuilder.create(i -> i.group(
          BlockPos.CODEC.fieldOf("pos").forGetter(Landmark::pos),
          Codec.STRING.fieldOf("name").forGetter(Landmark::name),
-         Kind.CODEC.fieldOf("kind").forGetter(Landmark::kind)
+         Kind.CODEC.fieldOf("kind").forGetter(Landmark::kind),
+         Codec.STRING.optionalFieldOf("music", "").forGetter(Landmark::music)
       ).apply(i, Landmark::new));
+
+      public Landmark(BlockPos pos, String name, Kind kind) {
+         this(pos, name, kind, "");
+      }
+
+      public Landmark withMusic(String music) {
+         return new Landmark(this.pos, this.name, this.kind, music);
+      }
    }
 
    public static final AttachmentType<List<Landmark>> SAVED = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("wildminds", "landmarks"),
@@ -165,7 +178,8 @@ public final class Landmarks {
       }
 
       level.setBlock(o.pos(), state.setValue(LandmarkBlock.KIND, o.kind()), Block.UPDATE_ALL);
-      put(level, new Landmark(o.pos(), name, o.kind()));
+      Landmark was = at(level, o.pos());
+      put(level, new Landmark(o.pos(), name, o.kind(), was != null ? was.music() : ""));
       level.playSound(null, o.pos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.3F);
       p.sendOverlayMessage(Component.translatable("block.wildminds.landmark.is", name, o.kind().label()));
    }
@@ -178,7 +192,7 @@ public final class Landmarks {
       return all(level).stream().filter(l -> l.pos().equals(pos)).findFirst().orElse(null);
    }
 
-   static void put(ServerLevel level, Landmark mark) {
+   public static void put(ServerLevel level, Landmark mark) {
       List<Landmark> all = new ArrayList<>(all(level));
       all.removeIf(l -> l.pos().equals(mark.pos()));
       all.add(mark);

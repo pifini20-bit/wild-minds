@@ -33,8 +33,10 @@ public final class Music {
 
       final Identifier id;
       final SoundEvent sound;
+      final String name;
 
       Theme(String name) {
+         this.name = name;
          this.id = Identifier.fromNamespaceAndPath("wildminds", "music." + name);
          this.sound = Registry.register(BuiltInRegistries.SOUND_EVENT, this.id, SoundEvent.createVariableRangeEvent(this.id));
       }
@@ -50,6 +52,41 @@ public final class Music {
 
    public static void init() {
       Theme.values();
+   }
+
+   /** The tunes a musician may teach a place, in the order they are offered: none taught, each tune, then none at all. */
+   static final java.util.List<String> TAUGHT = java.util.List.of("", "cozy", "calm", "breezy", "bold", "home", "market", "off");
+
+   /** The tune at a landmark: the one a musician taught it, else its kind's; null where there is to be none. */
+   static @org.jspecify.annotations.Nullable Theme themeFor(Landmarks.Landmark mark) {
+      if (mark.music().equals("off")) {
+         return null;
+      }
+
+      for (Theme t : Theme.values()) {
+         if (t.name.equals(mark.music())) {
+            return t;
+         }
+      }
+
+      return themeOf(mark.kind());
+   }
+
+   static String nextTaught(String now) {
+      return TAUGHT.get((TAUGHT.indexOf(now) + 1) % TAUGHT.size());
+   }
+
+   /** Plays {@code mark}'s tune to {@code p} at once (a musician has just taught it). */
+   static void preview(ServerPlayer p, Landmarks.Landmark mark, long now) {
+      Playing was = PLAYING.get(p.getUUID());
+      if (was != null) {
+         stop(p, was);
+      }
+
+      Theme theme = themeFor(mark);
+      if (theme != null) {
+         play(p, mark.pos(), theme, now);
+      }
    }
 
    static Theme themeOf(Landmarks.Kind kind) {
@@ -82,7 +119,16 @@ public final class Music {
             }
 
             Landmarks.Landmark mark = near.getFirst();
-            Theme theme = themeOf(mark.kind());
+            Theme theme = themeFor(mark);
+            if (theme == null) {
+               // (a musician taught it silence)
+               if (now_ != null) {
+                  stop(p, now_);
+               }
+
+               continue;
+            }
+
             if (now_ != null && now_.at.equals(mark.pos()) && now_.theme == theme && now - now_.since < TRACK_TICKS) {
                continue;
             }

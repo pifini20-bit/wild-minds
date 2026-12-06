@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -116,6 +117,11 @@ public final class Performances {
          return;
       }
 
+      begin(f, now, listener);
+   }
+
+   /** The musician takes up a tune at once, for {@code listener}. */
+   static void begin(WildFolk f, long now, ServerPlayer listener) {
       var rnd = f.getRandom();
       int n = 6 + rnd.nextInt(5);
       int[] notes = new int[n];
@@ -131,6 +137,38 @@ public final class Performances {
       gaps[n - 1] = 20;
       ACTIVE.put(f.getUUID(), new Playing(new Tune(INSTRUMENTS.get(rnd.nextInt(INSTRUMENTS.size())), notes, gaps), now));
       f.getLookControl().setLookAt(listener);
+   }
+
+   /** How far a musician reaches, to learn the tune of a place about it. */
+   static final double TEACH = 24.0;
+
+   /**
+    * A musician is asked to set the music of the place it is by: each time, the next tune (what its kind gets, each of the
+    * six, none at all). It plays it to whoever asked, and says which it will play there now.
+    */
+   public static void teach(ServerPlayer p, Villager v) {
+      if (!musician(v) || !(v instanceof WildFolk f)) {
+         return;
+      }
+
+      ServerLevel level = (ServerLevel)v.level();
+      var near = Landmarks.near(level, v.blockPosition(), TEACH);
+      if (near.isEmpty()) {
+         Pastime.say(v, "I'd have to be by one of your landmarks to learn its tune.", "Show me a place first, and I'll learn its music.");
+         return;
+      }
+
+      Landmarks.Landmark mark = near.getFirst().withMusic(Music.nextTaught(near.getFirst().music()));
+      Landmarks.put(level, mark);
+      Music.Theme theme = Music.themeFor(mark);
+      String what = mark.music().isEmpty() ? "the usual tune for " + mark.kind().a : theme == null ? "no music" : "the " + theme.name + " tune";
+      Pastime.say(v, "Right. " + mark.name() + " gets " + what + ".", "I'll play " + what + " at " + mark.name() + ".");
+      p.sendOverlayMessage(Component.translatable("gui.wildminds.folk.music.taught", mark.name(), what));
+      long now = level.getGameTime();
+      Music.preview(p, mark, now);
+      if (!ACTIVE.containsKey(f.getUUID())) {
+         begin(f, now + 10L, p);
+      }
    }
 
    private static void note(ServerLevel level, Villager v, Holder<SoundEvent> by, int semitones) {

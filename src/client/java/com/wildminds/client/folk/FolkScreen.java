@@ -72,9 +72,14 @@ public final class FolkScreen extends Screen {
          this.act(this.open.following() ? "stay" : "follow");
          this.onClose();
       }));
-      Flat workshop = new Flat("Workshop", () -> this.act("workshop"));
-      workshop.active = this.open.workshop();
-      column.add(workshop);
+      if (this.open.musician()) {
+         // a musician has no counter; it sets the music of the place it is by
+         column.add(new Flat("Music", () -> this.act("music")));
+      } else {
+         Flat workshop = new Flat("Workshop", () -> this.act("workshop"));
+         workshop.active = this.open.workshop();
+         column.add(workshop);
+      }
       Flat trade = new Flat("Trade", () -> this.act("trade"));
       trade.active = this.open.trades();
       column.add(trade);

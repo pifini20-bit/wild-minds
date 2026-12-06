@@ -59,7 +59,7 @@ public final class FolkMenu {
 
    /** The menu, as the server sends it. */
    public record Open(int entity, String name, String personality, String personalityLabel, String job, ItemStack jobIcon, ItemStack personalityIcon,
-      int halfHearts, boolean following, boolean workshop, boolean trades, boolean traveller, List<String> notes) implements CustomPacketPayload {
+      int halfHearts, boolean following, boolean workshop, boolean trades, boolean traveller, boolean musician, List<String> notes) implements CustomPacketPayload {
       public static final Type<Open> TYPE = new Type<>(id("folk_menu"));
       public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.of((buf, o) -> {
          buf.writeVarInt(o.entity);
@@ -74,6 +74,7 @@ public final class FolkMenu {
          buf.writeBoolean(o.workshop);
          buf.writeBoolean(o.trades);
          buf.writeBoolean(o.traveller);
+         buf.writeBoolean(o.musician);
          buf.writeVarInt(o.notes.size());
          for (String n : o.notes) {
             buf.writeUtf(n, 256);
@@ -91,13 +92,14 @@ public final class FolkMenu {
          boolean workshop = buf.readBoolean();
          boolean trades = buf.readBoolean();
          boolean traveller = buf.readBoolean();
+         boolean musician = buf.readBoolean();
          int n = Math.min(buf.readVarInt(), 16);
          List<String> notes = new ArrayList<>();
          for (int i = 0; i < n; i++) {
             notes.add(buf.readUtf(256));
          }
 
-         return new Open(entity, name, p, pl, job, jobIcon, pIcon, hearts, following, workshop, trades, traveller, notes);
+         return new Open(entity, name, p, pl, job, jobIcon, pIcon, hearts, following, workshop, trades, traveller, musician, notes);
       });
 
       @Override
@@ -157,7 +159,7 @@ public final class FolkMenu {
       boolean workshop = !v.isBaby() && com.wildminds.job.Products.of(v) != null && Config.get.jobs.counter && Config.get.jobs.orders;
       boolean trades = !v.isBaby() && !v.getOffers().isEmpty();
       return new Open(v.getId(), Names.of(v), personality.id, personality.label, job, new ItemStack(jobIcon(trade)), new ItemStack(icon(personality)),
-         halfHearts(v, p), ChatTalk.following(v), workshop, trades, Travelers.travelling(v), notes((ServerLevel)v.level(), v, p));
+         halfHearts(v, p), ChatTalk.following(v), workshop, trades, Travelers.travelling(v), Performances.musician(v), notes((ServerLevel)v.level(), v, p));
    }
 
    static String trade(Villager v) {
@@ -283,6 +285,7 @@ public final class FolkMenu {
                com.wildminds.job.Counter.open(p, v);
             }
          }
+         case "music" -> Performances.teach(p, v);
          case "trade" -> {
             if (!v.isTrading() && !v.isBaby() && !v.getOffers().isEmpty()) {
                ((VillagerAccessor)v).wildminds$startTrading(p);

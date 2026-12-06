@@ -55,5 +55,6 @@
   "commands.wildminds.skin.set": "%s now wears %s's skin.",
   "commands.wildminds.skin.cleared": "%s wears one of Wild Minds' own skins again.",
   "block.wildminds.queen_of_the_night": "Queen of the Night",
-  "block.wildminds.queen_of_the_night.seen": "You saw the Queen of the Night bloom."
+  "block.wildminds.queen_of_the_night.seen": "You saw the Queen of the Night bloom.",
+  "gui.wildminds.folk.music.taught": "%s: %s"
 }

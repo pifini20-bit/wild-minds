@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.25.0 · The musician teaches a place its music
+
+[Download Wild Minds 2.25.0](release/wildminds-2.25.0.jar).
+
+**Teaching a place its music.** Use a musician and press **Music**. It takes the landmark nearest to it (within 24 blocks) and sets the next tune for it each time: the usual one for its kind, then cozy, calm, breezy, bold, home and market, and then none at all. You hear the tune at once, and from then on it plays there whenever anyone nears. It is kept with the landmark, even if the landmark is renamed.
+
 ## 2.24.0 · The Queen of the Night
 
 [Download Wild Minds 2.24.0](release/wildminds-2.24.0.jar).
