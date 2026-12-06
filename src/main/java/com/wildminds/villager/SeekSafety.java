@@ -63,7 +63,7 @@ public final class SeekSafety extends Behavior<Villager> {
       if (d != null && time - this.warned > 200L) {
          // a cry, and the neighbours are warned
          this.warned = time;
-         v.playSound(SoundEvents.VILLAGER_NO, 1.6F, v.getVoicePitch() * 1.15F);
+         v.playSound(com.wildminds.folk.Voices.no(v), 1.6F, v.getVoicePitch() * 1.15F);
          String what = Names.call(d);
          Life.of(v).note(Life.DANGER, what, time);
          if (d instanceof net.minecraft.world.entity.player.Player) {

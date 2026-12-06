@@ -479,7 +479,7 @@ public final class ChatTalk {
       }
 
       Speech.force(v, Net.SPEECH, Component.literal(text), Voice.ticks(text) + 20, 0);
-      v.playSound(SoundEvents.VILLAGER_AMBIENT, 0.8F, v.getVoicePitch());
+      v.playSound(com.wildminds.folk.Voices.ambient(v), 0.8F, v.getVoicePitch());
       if (!Config.get.villagers.chatLines || !(v.level() instanceof ServerLevel level)) {
          return;
       }
@@ -587,7 +587,7 @@ public final class ChatTalk {
 
             v.getGossips().add(p.getUUID(), GossipType.MINOR_NEGATIVE, 5);
             v.setUnhappyCounter(40);
-            v.playSound(SoundEvents.VILLAGER_NO, 1.0F, v.getVoicePitch());
+            v.playSound(com.wildminds.folk.Voices.no(v), 1.0F, v.getVoicePitch());
             Life.of(v).note(Life.INSULTED, player, now);
             return pick(r, "How rude!", "Well, I never!", "Excuse me?!", "That's not very nice.", "Hmph! Same to you.");
          }

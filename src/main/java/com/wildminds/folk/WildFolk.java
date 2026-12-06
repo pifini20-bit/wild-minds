@@ -72,4 +72,36 @@ public class WildFolk extends Villager {
    public static net.minecraft.resources.ResourceKey<VillagerType> landOf(ServerLevel level, net.minecraft.core.BlockPos at) {
       return VillagerType.byBiome(level.getBiome(at));
    }
+
+   // ---- its voice
+
+   @Override
+   protected net.minecraft.sounds.@Nullable SoundEvent getAmbientSound() {
+      return this.isSleeping() ? null : this.isTrading() ? Voices.TRADE : Voices.AMBIENT;
+   }
+
+   @Override
+   protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+      return Voices.HURT;
+   }
+
+   @Override
+   protected net.minecraft.sounds.SoundEvent getDeathSound() {
+      return Voices.DEATH;
+   }
+
+   @Override
+   public net.minecraft.sounds.SoundEvent getNotifyTradeSound() {
+      return Voices.YES;
+   }
+
+   @Override
+   protected net.minecraft.sounds.SoundEvent getTradeUpdatedSound(boolean validTrade) {
+      return validTrade ? Voices.YES : Voices.NO;
+   }
+
+   @Override
+   public void playCelebrateSound() {
+      this.makeSound(Voices.CELEBRATE);
+   }
 }

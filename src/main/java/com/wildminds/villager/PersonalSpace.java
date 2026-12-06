@@ -88,7 +88,7 @@ public final class PersonalSpace extends Behavior<Villager> {
          if (bumps.size() >= 3) {
             // again: a shake of the head, and a little cross with them
             v.setUnhappyCounter(40);
-            v.playSound(SoundEvents.VILLAGER_NO, 1.0F, v.getVoicePitch());
+            v.playSound(com.wildminds.folk.Voices.no(v), 1.0F, v.getVoicePitch());
             People.mind(v).knowledge().feel(People.mind(v), p, 0.0F, 0.12F);
             Life.of(v).note(Life.CROWDED, p.getName().getString(), time);
             Voice.force(v, "crowd.cross", com.wildminds.net.Net.SHOUT);

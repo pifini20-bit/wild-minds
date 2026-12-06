@@ -149,6 +149,7 @@ public final class Travelers {
       ServerPlayer near = (ServerPlayer)level.getNearestPlayer(f, 12.0);
       if (!f.greeted && near != null && f.hasLineOfSight(near)) {
          f.greeted = true;
+         f.playSound(Voices.HELLO, 1.0F, f.getVoicePitch());
          String trade = FolkMenu.trade(f);
          String what = trade.equals("none") ? "a traveller" : "a travelling " + f.getVillagerData().profession().value().name().getString().toLowerCase();
          say(f, Personality.of(f) == Personality.ENERGETIC ? "Hi hi! I'm " + Names.of(f) + ", " + what + "! Can I stay a bit? Please?"

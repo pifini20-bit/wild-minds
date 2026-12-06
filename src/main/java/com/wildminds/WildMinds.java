@@ -46,6 +46,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.village.Wilds.init();
       com.wildminds.guardian.Guardians.init();
       com.wildminds.folk.Folk.init();
+      com.wildminds.folk.Voices.init();
       com.wildminds.folk.Landmarks.init();
       com.wildminds.folk.FolkMenu.init();
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.folk.Travelers::tick);

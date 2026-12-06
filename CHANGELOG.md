@@ -1,5 +1,9 @@
 # Wild Minds: history
 
+## 2.20.1 · The Wild Folk find their voices
+
+* **Voices of their own.** The Wild Folk no longer use the villagers' "hrmm". They have their own synthesized voices (`tools/sounds.py`): three murmurs, two hurts, a death, two yeses, a no, a trade chirp, a cheer, and a hello that travellers say as they arrive. Each has a subtitle.
+
 ## 2.20.0 · The Wild Folk
 
 * **The Wild Folk.** Wild Minds' villager features (talk, jobs, counters, families, growing villages, kingdoms) move to a new NPC drawn with the player model. Vanilla villagers stay vanilla. The folk come as travellers, or from their spawn egg.

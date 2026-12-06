@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.20.1 · The Wild Folk find their voices
+
+[Download Wild Minds 2.20.1](release/wildminds-2.20.1.jar).
+
+**Voices.** The Wild Folk have their own voices, made by `tools/sounds.py` (a breathy "hm", a gasp, a cheer, synthesized and written as ogg): three idle murmurs, two hurts, a death, two yeses, a no, a trade chirp, a cheer, and a hello that a traveller says on arrival. Everything they did with the villagers' sounds (greeting, refusing, trading, working, talking) uses them now. Vanilla villagers keep the game's.
+
 ## 2.20.0 · The Wild Folk
 
 [Download Wild Minds 2.20.0](release/wildminds-2.20.0.jar).

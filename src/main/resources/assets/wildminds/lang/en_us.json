@@ -39,5 +39,13 @@
   "gui.wildminds.folk.gift.empty": "Hold what you'd like to give in your hand.",
   "gui.wildminds.landmark.title": "Landmark",
   "gui.wildminds.landmark.name": "Name",
-  "gui.wildminds.landmark.save": "Save"
+  "gui.wildminds.landmark.save": "Save",
+  "subtitles.wildminds.folk.ambient": "Folk murmurs",
+  "subtitles.wildminds.folk.hurt": "Folk hurt",
+  "subtitles.wildminds.folk.death": "Folk dies",
+  "subtitles.wildminds.folk.yes": "Folk agrees",
+  "subtitles.wildminds.folk.no": "Folk refuses",
+  "subtitles.wildminds.folk.trade": "Folk trades",
+  "subtitles.wildminds.folk.celebrate": "Folk cheers",
+  "subtitles.wildminds.folk.hello": "Folk says hello"
 }

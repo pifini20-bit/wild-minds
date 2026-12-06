@@ -570,7 +570,7 @@ public final class Workshop {
    private static void mishap(ServerLevel level, Villager v, BlockPos at, Steps.Step step, Work w, int back) {
       w.mishaps++;
       w.progress = back;
-      level.playSound(null, at, SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, v.getVoicePitch());
+      level.playSound(null, at, com.wildminds.folk.Voices.no(v), SoundSource.NEUTRAL, 0.7F, v.getVoicePitch());
       level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 6, 0.2, 0.1, 0.2,
          0.01);
       level.sendParticles(net.minecraft.core.particles.ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getY() + v.getBbHeight() + 0.3, v.getZ(), 1, 0.1, 0.1,
@@ -713,7 +713,7 @@ public final class Workshop {
          }
       }
 
-      level.playSound(null, site, SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6F, v.getVoicePitch());
+      level.playSound(null, site, com.wildminds.folk.Voices.yes(v), SoundSource.NEUTRAL, 0.6F, v.getVoicePitch());
       level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + v.getBbHeight() + 0.2, v.getZ(), 3, 0.3, 0.2,
          0.3, 0.0);
       if (current != null && !current.extras().enchant().isEmpty()) {
@@ -773,7 +773,7 @@ public final class Workshop {
          w.progress = 0;
          w.save();
          letGo(v);
-         level.playSound(null, site, SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6F, v.getVoicePitch());
+         level.playSound(null, site, com.wildminds.folk.Voices.yes(v), SoundSource.NEUTRAL, 0.6F, v.getVoicePitch());
          if (r.nextInt(3) == 0) {
             Speech.say(v, Net.SPEECH, Component.literal(ChatLines.pick(r, "A good haul of " + s.said + ".", "That's " + s.said + " for the village.",
                "There's the " + s.said + ". Now to hand it round.")), 70);

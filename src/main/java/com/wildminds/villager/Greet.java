@@ -92,12 +92,12 @@ public final class Greet extends Behavior<Villager> {
       String name = p.getName().getString();
       float regard = regard(v, p);
       if (regard > 0.0F) {
-         v.playSound(SoundEvents.VILLAGER_YES, 1.0F, v.getVoicePitch());
+         v.playSound(com.wildminds.folk.Voices.yes(v), 1.0F, v.getVoicePitch());
          Voice.force(v, p.hasEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE) ? "greet.hero" : "greet.friend",
             com.wildminds.net.Net.SPEECH, "player", name);
       } else if (regard < 0.0F) {
          v.setUnhappyCounter(40);
-         v.playSound(SoundEvents.VILLAGER_NO, 1.0F, v.getVoicePitch());
+         v.playSound(com.wildminds.folk.Voices.no(v), 1.0F, v.getVoicePitch());
          Voice.force(v, "greet.cold", com.wildminds.net.Net.SPEECH, "player", name);
       } else {
          Voice.force(v, "greet.stranger", com.wildminds.net.Net.SPEECH, "player", name);

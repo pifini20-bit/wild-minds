@@ -122,7 +122,7 @@ final class Converse extends Behavior<Villager> {
             said = "opener";
          }
 
-         v.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6F, v.getVoicePitch());
+         v.playSound(com.wildminds.folk.Voices.ambient(v), 0.6F, v.getVoicePitch());
          // talking together, they grow closer
          befriend(v, o, 0.015F);
          float talkative = 0.5F + People.mind(v).trait(Trait.SYMPATHY);
