@@ -46,6 +46,8 @@ public final class Config {
       public int championReach = 48;
       /** Pastimes: sitting, reading, jogging, exercise, gazing, visiting landmarks. */
       public boolean pastimes = true;
+      /** the folk notice potions and weather, and give presents to friends */
+      public boolean reactions = true;
    }
 
    /** The villages: workshops in those the world makes, and villages that grow. */

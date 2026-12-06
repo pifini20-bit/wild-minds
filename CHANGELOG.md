@@ -1,5 +1,12 @@
 # Wild Minds: history
 
+## 2.20.2 · The Wild Folk notice things
+
+* **Potions.** When a potion takes hold of a player beside them, one of the folk remarks on it ("Whoa, you're quick!", "Where did you go?", "You look unwell!").
+* **Weather.** Rain starting, rain stopping and thunder get a word from whoever is out in it.
+* **Presents.** A folk who is fond of you (eight hearts) gives you a small present, such as bread, an apple, a cookie or a flower, at most once a day each.
+* New setting `folk.reactions` turns all three off.
+
 ## 2.20.1 · The Wild Folk find their voices
 
 * **Voices of their own.** The Wild Folk no longer use the villagers' "hrmm". They have their own synthesized voices (`tools/sounds.py`): three murmurs, two hurts, a death, two yeses, a no, a trade chirp, a cheer, and a hello that travellers say as they arrive. Each has a subtitle.

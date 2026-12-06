@@ -319,7 +319,7 @@ public final class Pastime extends Behavior<Villager> {
       Speech.say(v, Net.SPEECH, Component.literal(line), 80 + line.length() * 2);
    }
 
-   static String pick(Villager v, String... lines) {
+   public static String pick(Villager v, String... lines) {
       return lines[v.getRandom().nextInt(lines.length)];
    }
 

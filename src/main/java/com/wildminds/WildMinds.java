@@ -51,6 +51,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.folk.FolkMenu.init();
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.folk.Travelers::tick);
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.folk.Champions::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.folk.Reactions::tick);
       com.wildminds.village.RealmMap.init();
       // territories: a village's people mind its buildings being broken
       net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {

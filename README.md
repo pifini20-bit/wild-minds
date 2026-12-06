@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.20.2 · The Wild Folk notice things
+
+[Download Wild Minds 2.20.2](release/wildminds-2.20.2.jar).
+
+**They notice.** A potion that takes hold of a player standing near one of the folk, the rain starting or stopping, and thunder, each get a word from them. A folk who is fond of you (eight hearts) gives you a small present now and then, at most once a day. `folk.reactions` turns these off.
+
 ## 2.20.1 · The Wild Folk find their voices
 
 [Download Wild Minds 2.20.1](release/wildminds-2.20.1.jar).
