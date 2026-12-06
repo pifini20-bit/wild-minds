@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "key": {
+  "N": "minecraft:note_block",
+  "S": "minecraft:stick",
+  "P": "minecraft:paper"
+ },
+ "pattern": [
+  " P ",
+  " S ",
+  "SNS"
+ ],
+ "result": {
+  "id": "wildminds:music_stand"
+ }
+}

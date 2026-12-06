@@ -50,6 +50,8 @@ public final class Config {
       public boolean reactions = true;
       /** a tune plays at a landmark as you near it */
       public boolean placeMusic = true;
+      /** the musicians play for whoever is near */
+      public boolean performances = true;
    }
 
    /** The villages: workshops in those the world makes, and villages that grow. */

@@ -10,6 +10,14 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.22.0 · The musician, and the champion's mask
+
+[Download Wild Minds 2.22.0](release/wildminds-2.22.0.jar).
+
+**The musician.** A new trade for the Wild Folk, taken at a **music stand** (note block, paper, sticks). Musicians trade paper, string, amethyst, gold and diamonds for emeralds, and sell note blocks, bells, a jukebox and music discs. With a player near, a musician stops now and then to play a short tune on a harp, guitar, flute or bell, with notes rising from its head. The tune is a walk through a pentatonic scale, so it sounds well whatever it is. `folk.performances` turns it off.
+
+**The mask.** A champion with its sword drawn wears a cloth mask over the lower half of its face (the six masked skins are drawn by `tools/skins.py`).
+
 ## 2.21.0 · Music for places
 
 [Download Wild Minds 2.21.0](release/wildminds-2.21.0.jar).

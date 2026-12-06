@@ -6,6 +6,7 @@
     "wildminds:beekeeper",
     "wildminds:miner",
     "wildminds:lumberjack",
-    "wildminds:champion"
+    "wildminds:champion",
+    "wildminds:musician"
   ]
 }

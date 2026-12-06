@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 public final class Skins {
    public static final int VARIANTS = 6;
    static final Set<String> TRADES = Set.of("none", "nitwit", "armorer", "butcher", "cartographer", "cleric", "farmer", "fisherman", "fletcher",
-      "leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith", "baker", "carpenter", "beekeeper", "miner", "lumberjack", "champion");
+      "leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith", "baker", "carpenter", "beekeeper", "miner", "lumberjack", "champion", "musician");
    public static final Identifier FALLBACK = texture("none", 0);
 
    private Skins() {
@@ -33,6 +33,11 @@ public final class Skins {
       String trade = folk.getVillagerData().profession().unwrapKey().map(k -> k.identifier().getPath()).orElse("none");
       if (!TRADES.contains(trade)) {
          trade = "none";
+      }
+
+      // (a champion with its sword out has its mask on)
+      if (trade.equals("champion") && folk.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) {
+         trade = "champion_masked";
       }
 
       return texture(trade, Seeds.mix(folk.getUUID(), 0x736B696EL) % VARIANTS);

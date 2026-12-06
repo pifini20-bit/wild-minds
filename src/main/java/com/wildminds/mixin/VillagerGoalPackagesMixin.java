@@ -64,8 +64,8 @@ public abstract class VillagerGoalPackagesMixin {
    /** The job site a villager looks for: not one of a trade already full near it. */
    @ModifyArg(method = "getCorePackage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/behavior/AcquirePoi;create(Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;ZLjava/util/Optional;Ljava/util/function/BiPredicate;)Lnet/minecraft/world/entity/ai/behavior/BehaviorControl;"), index = 0)
    private static Predicate<Holder<PoiType>> wildminds$jobLimit(Predicate<Holder<PoiType>> sites) {
-      // (the champion's trade is the Wild Folk's alone)
-      return wildminds$folk() ? Jobs.limited(sites) : h -> sites.test(h) && !h.is(com.wildminds.job.Workstations.CHAMPION.identifier());
+      // (the champion's and the musician's trades are the Wild Folk's alone)
+      return wildminds$folk() ? Jobs.limited(sites) : h -> sites.test(h) && !h.is(com.wildminds.job.Workstations.CHAMPION.identifier()) && !h.is(com.wildminds.job.Workstations.MUSICIAN.identifier());
    }
 
    @Inject(method = "getMeetPackage", at = @At("RETURN"), cancellable = true)

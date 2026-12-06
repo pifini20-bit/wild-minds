@@ -40,7 +40,7 @@ public final class Travelers {
    static final List<String> TRADES = List.of("minecraft:none", "minecraft:none", "minecraft:armorer", "minecraft:butcher", "minecraft:cartographer",
       "minecraft:cleric", "minecraft:farmer", "minecraft:fisherman", "minecraft:fletcher", "minecraft:leatherworker", "minecraft:librarian",
       "minecraft:mason", "minecraft:shepherd", "minecraft:toolsmith", "minecraft:weaponsmith", "wildminds:baker", "wildminds:carpenter",
-      "wildminds:beekeeper", "wildminds:miner", "wildminds:lumberjack", "wildminds:champion", "wildminds:champion");
+      "wildminds:beekeeper", "wildminds:miner", "wildminds:lumberjack", "wildminds:champion", "wildminds:champion", "wildminds:musician", "wildminds:musician");
 
    private Travelers() {
    }

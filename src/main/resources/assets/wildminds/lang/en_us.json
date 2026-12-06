@@ -47,5 +47,7 @@
   "subtitles.wildminds.folk.no": "Folk refuses",
   "subtitles.wildminds.folk.trade": "Folk trades",
   "subtitles.wildminds.folk.celebrate": "Folk cheers",
-  "subtitles.wildminds.folk.hello": "Folk says hello"
+  "subtitles.wildminds.folk.hello": "Folk says hello",
+  "block.wildminds.music_stand": "Music Stand",
+  "entity.wildminds.villager.musician": "Musician"
 }

@@ -5,6 +5,7 @@
     "wildminds:honey_extractor",
     "wildminds:ore_sluice",
     "wildminds:chopping_block",
-    "wildminds:weapon_rack"
+    "wildminds:weapon_rack",
+    "wildminds:music_stand"
   ]
 }

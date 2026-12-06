@@ -207,7 +207,9 @@ public final class FolkMenu {
          case "nitwit" -> Items.POPPY;
          case "none" -> Items.MAP;
          default -> {
-            Item own = BuiltInRegistries.ITEM.getValue(id(trade.equals("champion") ? "weapon_rack" : switch (trade) {
+            Item own = BuiltInRegistries.ITEM.getValue(id(switch (trade) {
+               case "champion" -> "weapon_rack";
+               case "musician" -> "music_stand";
                case "baker" -> "bread_oven";
                case "carpenter" -> "joinery_bench";
                case "beekeeper" -> "honey_extractor";

@@ -80,6 +80,7 @@ OUTFITS = {
     "beekeeper": dict(top="#f3e6b8", bottom="#f3e6b8", shoes="#d9b85a", wear=["veilhat:#f0d76a", "stripes:#e0b84a", "gloves:#f0d76a"]),
     "miner": dict(top="#7a6450", bottom="#454550", shoes="#3a2d24", wear=["helmet:#e0b84a", "belt", "soot"]),
     "lumberjack": dict(top="#b54a4a", bottom="#4a5f80", shoes="#5a3825", wear=["plaid", "beanie:#4f6f4a", "belt"]),
+    "musician": dict(top="#4a3f6e", bottom="#2f2a40", shoes="#3a2d24", wear=["beanie:#7b5ca8", "scarf:#e8c9d8", "vest:#c9a0d8"]),
     "champion": dict(top="#3f5580", bottom="#2b3342", shoes="#3a2d24", wear=["mail", "tabard:#e0b84a", "cape:#a83a3a"]),
 }
 
@@ -126,7 +127,7 @@ def side(face, c):
     return {"front": c, "top": c, "right": shade(c, 0.9), "left": shade(c, 0.9), "back": shade(c, 0.84), "bottom": shade(c, 0.75)}[face]
 
 
-def draw(trade, n):
+def draw(trade, n, masked=False):
     rnd = random.Random(f"{trade}/{n}")
     o = OUTFITS[trade]
     wear = [w.split(":")[0] for w in o["wear"]]
@@ -478,7 +479,27 @@ def draw(trade, n):
 
     s.paint("rleg", pants, outer=True)
     s.paint("lleg", pants, outer=True)
+    if masked:
+        mask(s.img, rgb("#23262f"))
     return s.img
+
+
+def mask(img, cloth):
+    """A cloth mask over the lower face, drawn on the head's outer layer: the champion's, worn to fight. Front rows 6-7,
+    wrapped round the sides, with a knot at the back."""
+    r = ramp(cloth)
+    faces_ = {"right": 32, "front": 40, "left": 48, "back": 56}
+    for name, x0 in faces_.items():
+        for y in (6, 7):
+            for x in range(8):
+                if name == "front" and y == 6 and x in (0, 7):
+                    continue  # the mask rides under the eye, the blush showing at its edge
+                c = r[1] if y == 6 else r[2]
+                if name == "front" and y == 6 and x in (3, 4):
+                    c = r[0]  # the bridge, caught by the light
+                img.putpixel((x0 + x, 8 + y), c)
+    for x, y in ((59, 14), (60, 14), (59, 15)):
+        img.putpixel((x, y), r[0])  # the knot
 
 
 def egg():
@@ -506,6 +527,8 @@ def main():
     for trade in OUTFITS:
         for n in range(VARIANTS):
             draw(trade, n).save(os.path.join(OUT, f"{trade}_{n}.png"))
+            if trade == "champion":
+                draw(trade, n, masked=True).save(os.path.join(OUT, f"{trade}_masked_{n}.png"))
     egg()
     print(f"{len(OUTFITS) * VARIANTS} skins in {os.path.normpath(OUT)}")
 

@@ -1,5 +1,11 @@
 # Wild Minds: history
 
+## 2.22.0 · The musician, and the champion's mask
+
+* **The musician**, a new trade for the Wild Folk, taken at a **music stand** (note block, paper and sticks). Musicians sell paper, string and gold for emeralds, and sell note blocks, bells, jukeboxes and music discs. With someone near, a musician stops now and then and plays a short tune on a harp, guitar, flute or bell, notes drifting up from its head, looking to whoever it plays for. Travellers may arrive as musicians. `folk.performances` turns the playing off.
+* **The champion's mask.** A champion who draws its sword wears a dark cloth mask over the lower face (six masked skins, one for each unmasked), and takes it off when it puts the sword away.
+* Six new musician skins (a purple beanie, a rose scarf, a lilac vest).
+
 ## 2.21.0 · Music for places
 
 * **Place music.** Walk up to a landmark and a tune for that kind of place plays from it, getting quieter as you leave and stopping once you are well away. Six tunes (`tools/music.py`): cozy (cafe, tavern, bakery, hotel), calm (library, gallery, monument, hospital), breezy (park, garden, beach, viewpoint), bold (armory, workshop, junkyard, mob grinder), market (market, farm, barn, butcher) and home. They play as game music, so the Music volume slider turns them down. `folk.placeMusic` turns them off.
