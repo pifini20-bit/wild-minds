@@ -59,7 +59,7 @@ public class JobTests {
 
    /** A villager of {@code job} (kept in it: some experience), on the floor at {@code x}, {@code z}. */
    static Villager worker(GameTestHelper helper, Arena a, ResourceKey<VillagerProfession> job, double x, double z) {
-      Villager v = a.put(EntityTypes.VILLAGER, x, z, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, x, z, m -> true);
       v.setVillagerData(v.getVillagerData().withProfession(job(job)).withLevel(1));
       v.setVillagerXp(1);
       v.refreshBrain(helper.getLevel());
@@ -93,7 +93,7 @@ public class JobTests {
       set(helper, a, 0, 6, Blocks.LECTERN);
       List<Villager> all = new java.util.ArrayList<>();
       for (int i = 0; i < 4; i++) {
-         all.add(a.put(EntityTypes.VILLAGER, -3 + 2 * i, 0, m -> true));
+         all.add(a.put(com.wildminds.folk.Folk.WILD_FOLK, -3 + 2 * i, 0, m -> true));
       }
 
       int[] most = {0};
@@ -542,10 +542,10 @@ public class JobTests {
       }
 
       // a child about the place
-      Villager child = a.put(EntityTypes.VILLAGER, 0, 3, m -> true);
+      Villager child = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 3, m -> true);
       child.setAge(-24000);
       // and a young villager grown, who watched a weaponsmith long enough as a child, taking up the trade
-      Villager grown = a.put(EntityTypes.VILLAGER, 0, 6, m -> true);
+      Villager grown = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 6, m -> true);
       grown.setAttached(com.wildminds.job.Apprentices.LEARNED, new com.wildminds.job.Apprentices.Learned(
          java.util.Map.of("minecraft:weaponsmith", com.wildminds.job.Apprentices.JOURNEYMAN + 100), java.util.Map.of("minecraft:weaponsmith", "Hester")));
       boolean[] seen = new boolean[3];
@@ -633,7 +633,7 @@ public class JobTests {
    public void everyNewTradeOffersItsTradesAtEveryLevel(GameTestHelper helper) {
       for (var job : List.of(Workstations.BAKER, Workstations.CARPENTER, Workstations.BEEKEEPER, Workstations.MINER, Workstations.LUMBERJACK)) {
          for (int lvl = 1; lvl <= 5; lvl++) {
-            Villager v = EntityTypes.VILLAGER.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             v.setVillagerData(v.getVillagerData().withProfession(job(job)).withLevel(lvl));
             int n;
             try {
@@ -653,7 +653,7 @@ public class JobTests {
       }
 
       // a trade with nothing in it (as one already kept by a villager in an older world) is dropped, never shown
-      Villager v = EntityTypes.VILLAGER.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+      Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       v.setVillagerData(v.getVillagerData().withProfession(job(Workstations.BAKER)).withLevel(1));
       int before = v.getOffers().size();
       v.getOffers().add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 5),

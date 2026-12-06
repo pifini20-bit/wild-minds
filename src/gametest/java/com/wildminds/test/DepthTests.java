@@ -61,8 +61,8 @@ public class DepthTests {
    public void aVillagerHasANameAndThanksATrade(GameTestHelper helper) {
       Arena a = new Arena(helper, 140);
       ServerPlayer p = TestPlayers.inLevel(helper, GameType.SURVIVAL, 0.5, 141.0, 2.5, "customer");
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
-      Villager twin = EntityTypes.VILLAGER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
+      Villager twin = com.wildminds.folk.Folk.WILD_FOLK.create(helper.getLevel(), EntitySpawnReason.COMMAND);
       twin.setUUID(v.getUUID());
       check(helper, Names.of(v).equals(Names.of(twin)) && !Names.of(v).isEmpty(), "a name of its own, the same each time: " + Names.of(v));
       List<String> heard = listen(helper, v, 25);
@@ -85,8 +85,8 @@ public class DepthTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 80)
    public void aDeathSeenLeavesThemGrieving(GameTestHelper helper) {
       Arena a = new Arena(helper, 150);
-      Villager dies = a.put(EntityTypes.VILLAGER, -1, 0, m -> true);
-      Villager sees = a.put(EntityTypes.VILLAGER, 2, 0, m -> true);
+      Villager dies = a.put(com.wildminds.folk.Folk.WILD_FOLK, -1, 0, m -> true);
+      Villager sees = a.put(com.wildminds.folk.Folk.WILD_FOLK, 2, 0, m -> true);
       List<String> heard = listen(helper, sees, 70);
       // (no one to fear: a death by no hand)
       helper.runAfterDelay(8, () -> dies.kill(helper.getLevel()));

@@ -45,6 +45,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.village.Routes.init();
       com.wildminds.village.Wilds.init();
       com.wildminds.guardian.Guardians.init();
+      com.wildminds.folk.Folk.init();
       com.wildminds.village.RealmMap.init();
       // territories: a village's people mind its buildings being broken
       net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
@@ -59,7 +60,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.villager.Families.init();
       com.wildminds.village.Realm.init();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-         if (entity instanceof Villager v) {
+         if (entity instanceof com.wildminds.folk.WildFolk v) {
             People.pace(v);
             com.wildminds.job.Workshop.loaded(v);
             com.wildminds.villager.Families.born(level, v);
@@ -197,7 +198,7 @@ public final class WildMinds implements ModInitializer {
 
    /** A villager dies: those who saw it stop, look where they fell, shake their heads; and fear whoever did it. */
    static void mourn(LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
-      if (!(dead instanceof Villager) || !(dead.level() instanceof ServerLevel level) || !Config.get.people() || !Config.get.villagers.mourning) {
+      if (!(dead instanceof com.wildminds.folk.WildFolk) || !(dead.level() instanceof ServerLevel level) || !Config.get.people() || !Config.get.villagers.mourning) {
          return;
       }
 
@@ -206,7 +207,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.village.Crown.died(level, (Villager)dead);
       LivingEntity killer = source.getEntity() instanceof LivingEntity k ? k : null;
       String name = com.wildminds.villager.Names.of((Villager)dead);
-      for (Villager w : level.getEntitiesOfClass(Villager.class, dead.getBoundingBox().inflate(16.0), w -> w != dead && w.isAlive() && w.hasLineOfSight(dead))) {
+      for (Villager w : com.wildminds.folk.Folk.near(level, dead.getBoundingBox().inflate(16.0), w -> w != dead && w.isAlive() && w.hasLineOfSight(dead))) {
          w.setUnhappyCounter(60);
          // a friend, or a neighbour: grieved for long, or a while (Life, Mood); and said so
          var known = People.mind(w).knowledge().get(dead.getUUID());
@@ -250,7 +251,7 @@ public final class WildMinds implements ModInitializer {
          source.sendSuccess(() -> Component.translatable("commands.wildminds.mind.line", line), false);
       }
 
-      if (m instanceof Villager v && Conversations.partnerOf(v) != null) {
+      if (m instanceof com.wildminds.folk.WildFolk v && Conversations.partnerOf(v) != null) {
          source.sendSuccess(() -> Component.translatable("commands.wildminds.mind.talking", Conversations.partnerOf(v).getDisplayName()), false);
       }
 

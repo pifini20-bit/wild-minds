@@ -73,7 +73,7 @@ public final class SeekSafety extends Behavior<Villager> {
          }
 
          boolean warning = false;
-         for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(16.0), o -> o != v)) {
+         for (Villager o : com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(16.0), o -> o != v)) {
             FaunaMind m = People.mind(o);
             m.knowledge().feel(m, d, 0.4F, 0.0F);
             if (!warning && !o.isSleeping()) {
@@ -123,7 +123,7 @@ public final class SeekSafety extends Behavior<Villager> {
       // the others, if they are not the way the danger is
       Vec3 sum = Vec3.ZERO;
       int n = 0;
-      for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(24.0, 6.0, 24.0), o -> o != v && o.isAlive())) {
+      for (Villager o : com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(24.0, 6.0, 24.0), o -> o != v && o.isAlive())) {
          Vec3 to = o.position().subtract(me).multiply(1.0, 0.0, 1.0);
          if (to.lengthSqr() > 1.0E-3 && to.normalize().dot(dangerWay) < 0.0 && o.distanceTo(d) > dangerGap) {
             sum = sum.add(o.position());

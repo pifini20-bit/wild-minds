@@ -54,7 +54,7 @@ public final class Persona {
       long t = level.getOverworldClockTime() % 24000L;
       s.append("It is ").append(t < 6000L ? "morning" : t < 12000L ? "afternoon" : t < 13000L ? "evening" : "night").append(", and ")
          .append(level.isThundering() ? "a thunderstorm rages" : level.isRaining() ? "it is raining" : "the weather is fine").append(".\n");
-      int people = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(48.0), Villager::isAlive).size();
+      int people = com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(48.0), Villager::isAlive).size();
       boolean golem = !level.getEntitiesOfClass(IronGolem.class, v.getBoundingBox().inflate(48.0)).isEmpty();
       s.append("Your village has ").append(people).append(" villagers").append(golem ? " and an iron golem that guards it" : " and no golem").append(".\n");
       place(s, v, MemoryModuleType.HOME, "Your home");

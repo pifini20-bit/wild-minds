@@ -57,7 +57,7 @@ public class RealmTests {
       // (the tests stand closer together than towns do: the settlement they are in may be another test's, near)
       Realm.Settlement here = Realm.at(level, p.blockPosition());
       check(helper, here != null && here.id().equals(Realm.in(p)), "coming into a settlement, they are shown it");
-      Villager v = a.put(EntityTypes.VILLAGER, 2, 2, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 2, 2, m -> true);
       v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, GlobalPos.of(level.dimension(), bell));
       String asked = Realm.heard(level, v, "what is this place");
       check(helper, asked != null && asked.contains(s.name()), "its villagers say where they live: " + asked);
@@ -78,7 +78,7 @@ public class RealmTests {
       // seven of the town: a master weaponsmith, a journeyman, and five others
       List<Villager> people = new ArrayList<>();
       for (int i = 0; i < 7; i++) {
-         Villager v = a.put(EntityTypes.VILLAGER, -6 + 2 * i, 4, m -> true);
+         Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, -6 + 2 * i, 4, m -> true);
          var job = i == 0 ? VillagerProfession.WEAPONSMITH : i == 1 ? VillagerProfession.LIBRARIAN : VillagerProfession.FARMER;
          v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(job)).withLevel(i == 0 ? 5 : i == 1 ? 3 : 1));
          v.setVillagerXp(i == 0 ? 250 : i == 1 ? 80 : 1);

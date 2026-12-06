@@ -210,7 +210,7 @@ public final class Bubbles {
 
       float scale = (float)(Mth.clamp(3.6 / d, 0.36, 0.85) * ClientConfig.get.scale);
       Net.Entry status = STATUS.get(e.getId());
-      boolean tag = tagged && status != null && e instanceof Villager;
+      boolean tag = tagged && status != null && e instanceof com.wildminds.folk.WildFolk;
       Bubble b = BUBBLES.get(e.getId());
       if (!tag && b == null) {
          return null;

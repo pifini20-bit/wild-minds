@@ -590,7 +590,7 @@ public final class Land {
          return;
       }
 
-      List<Villager> saw = level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(16.0, 6.0, 16.0), v -> v.isAlive() && !v.isSleeping()
+      List<Villager> saw = com.wildminds.folk.Folk.near(level, p.getBoundingBox().inflate(16.0, 6.0, 16.0), v -> v.isAlive() && !v.isSleeping()
          && v.hasLineOfSight(p) && ours(level, s, v));
       if (saw.isEmpty()) {
          return;
@@ -613,7 +613,7 @@ public final class Land {
       Villager first = saw.getFirst();
       if (vandal && VANDALS.computeIfAbsent(s.id(), k -> new java.util.HashSet<>()).add(p.getUUID())) {
          // the whole settlement turns against them
-         for (Villager v : level.getEntitiesOfClass(Villager.class, first.getBoundingBox().inflate(reach(s) * 16.0, DEPTH, reach(s) * 16.0),
+         for (Villager v : com.wildminds.folk.Folk.near(level, first.getBoundingBox().inflate(reach(s) * 16.0, DEPTH, reach(s) * 16.0),
             v -> v.isAlive() && ours(level, s, v))) {
             v.getGossips().add(p.getUUID(), GossipType.MAJOR_NEGATIVE, 20);
          }

@@ -69,7 +69,7 @@ public final class Counter {
 
    /** Whether {@code player}, right-clicking {@code e} (not sneaking) with {@code held}, would open its counter: a grown villager of a trade that makes things. */
    public static boolean opens(Player player, Entity e, ItemStack held) {
-      return Config.get.jobs.counter && Config.get.jobs.orders && e instanceof Villager v && v.isAlive() && !v.isBaby() && !v.isSleeping() && !v.isTrading()
+      return Config.get.jobs.counter && Config.get.jobs.orders && e instanceof com.wildminds.folk.WildFolk v && v.isAlive() && !v.isBaby() && !v.isSleeping() && !v.isTrading()
          && Products.of(v) != null && !player.isSecondaryUseActive() && !held.is(Items.NAME_TAG) && !held.is(Items.LEAD)
          && !(held.getItem() instanceof SpawnEggItem);
    }

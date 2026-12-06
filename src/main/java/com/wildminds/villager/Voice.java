@@ -79,7 +79,7 @@ public final class Voice {
    static final FaunaMind.Senses SENSES = new FaunaMind.Senses() {
       @Override
       public void startled(FaunaMind mind, LivingEntity by) {
-         if (mind.body() instanceof Villager v && by instanceof Player p) {
+         if (mind.body() instanceof com.wildminds.folk.WildFolk v && by instanceof Player p) {
             Map<UUID, Long> last = STARTLED.computeIfAbsent(v, k -> new HashMap<>());
             long now = v.level().getGameTime();
             if (now - last.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) > 200L) {
@@ -91,14 +91,14 @@ public final class Voice {
 
       @Override
       public void witnessed(FaunaMind mind, LivingEntity victim, LivingEntity attacker) {
-         if (mind.body() instanceof Villager v && attacker instanceof Player && !Speech.spokeWithin(v, 60)) {
+         if (mind.body() instanceof com.wildminds.folk.WildFolk v && attacker instanceof Player && !Speech.spokeWithin(v, 60)) {
             force(v, "witness", Net.SHOUT, "friend", Names.call(victim), "player", attacker.getName().getString());
          }
       }
 
       @Override
       public void hurt(FaunaMind mind, @Nullable LivingEntity by) {
-         if (mind.body() instanceof Villager v && by != null) {
+         if (mind.body() instanceof com.wildminds.folk.WildFolk v && by != null) {
             Life.of(v).note(Life.HURT, Names.call(by), v.level().getGameTime());
          }
       }

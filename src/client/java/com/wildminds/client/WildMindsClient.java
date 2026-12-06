@@ -42,6 +42,11 @@ public final class WildMindsClient implements ClientModInitializer {
          com.wildminds.client.guardian.RuinGuardianModel::createBodyLayer);
       net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.wildminds.guardian.Guardians.RUIN_GUARDIAN,
          com.wildminds.client.guardian.RuinGuardianRenderer::new);
+      // the Wild Folk: drawn as players are, in skins of their own
+      net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(com.wildminds.client.folk.WildFolkRenderer.BABY,
+         com.wildminds.client.folk.WildFolkRenderer::babyLayer);
+      net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.wildminds.folk.Folk.WILD_FOLK,
+         com.wildminds.client.folk.WildFolkRenderer::new);
       LevelRenderEvents.END_MAIN.register(ctx -> Bubbles.camera(ctx.levelState().cameraRenderState));
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("wildminds", "bubbles"), Bubbles::draw);
       ClientTickEvents.END_CLIENT_TICK.register(mc -> Bubbles.tick());

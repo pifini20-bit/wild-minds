@@ -52,7 +52,7 @@ final class Converse extends Behavior<Villager> {
 
       Villager best = null;
       double bestScore = 0.0;
-      for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(10.0, 3.0, 10.0), o -> o != v && free(o))) {
+      for (Villager o : com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(10.0, 3.0, 10.0), o -> o != v && free(o))) {
          if (!v.hasLineOfSight(o)) {
             continue;
          }

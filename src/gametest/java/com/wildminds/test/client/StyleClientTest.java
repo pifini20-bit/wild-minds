@@ -82,7 +82,7 @@ public class StyleClientTest implements FabricClientGameTest {
             BlockState st = finalState(level, j.nbt());
             level.setBlock(at.offset(j.pos()), st, 2);
             if (j.nbt() != null && j.nbt().getStringOr("pool", "").endsWith("/villagers")) {
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                BlockPos p = at.offset(j.pos()).above();
                v.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0.0F, 0.0F);
                v.setPersistenceRequired();
@@ -102,7 +102,7 @@ public class StyleClientTest implements FabricClientGameTest {
       }
 
       for (int k = 0; k < 3; k++) {
-         Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+         Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
          v.snapTo(x * (k + 1) / 4.0, ground + 1, zz + 1.5, 90.0F * k, 0.0F);
          v.setPersistenceRequired();
          v.setNoAi(true);

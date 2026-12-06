@@ -34,7 +34,7 @@ public final class PersonalSpace extends Behavior<Villager> {
 
    static @Nullable LivingEntity crowder(ServerLevel level, Villager v) {
       for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, v.getBoundingBox().inflate(0.6, 0.5, 0.6),
-         e -> e != v && e.isAlive() && !e.isSpectator() && (e instanceof Player || e instanceof Villager) && e != v.getTradingPlayer())) {
+         e -> e != v && e.isAlive() && !e.isSpectator() && (e instanceof Player || e instanceof com.wildminds.folk.WildFolk) && e != v.getTradingPlayer())) {
          double dx = e.getX() - v.getX();
          double dz = e.getZ() - v.getZ();
          if (dx * dx + dz * dz < 0.8 * 0.8) {

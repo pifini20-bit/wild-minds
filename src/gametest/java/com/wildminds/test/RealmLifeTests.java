@@ -188,7 +188,7 @@ public class RealmLifeTests {
       }
       List<Villager> people = new ArrayList<>();
       for (int i = 0; i < 4; i++) {
-         Villager v = a.put(EntityTypes.VILLAGER, -3 + 2 * i, -3, m -> true);
+         Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, -3 + 2 * i, -3, m -> true);
          v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, GlobalPos.of(level.dimension(), bell));
          people.add(v);
       }
@@ -365,7 +365,7 @@ public class RealmLifeTests {
       check(helper, guardians.size() == 1 && guardians.getFirst().isDormant(), "the ruin has its guardian, kneeling asleep before it: " + guardians.size());
       ServerPlayer p = TestPlayers.inLevel(helper, GameType.CREATIVE, 0.5, 2.0, 0.5, "adventurer");
       p.setPos(camp.centre().getX() + 6.5, camp.centre().getY() + 1, camp.centre().getZ() + 0.5);
-      Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+      Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
       v.snapTo(bell.getX() + 2.5, bell.getY(), bell.getZ() + 0.5, 0.0F, 0.0F);
       v.setPersistenceRequired();
       level.addFreshEntity(v);

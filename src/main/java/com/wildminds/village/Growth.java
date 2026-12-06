@@ -305,7 +305,7 @@ public final class Growth {
    /** Every ten seconds: the bells of the villages about, and whether any needs a house (and is ready to vote on it). */
    static void look(ServerLevel level, long now) {
       Set<BlockPos> bells = new HashSet<>();
-      for (Villager v : level.getEntities(EntityTypes.VILLAGER, Villager::isAlive)) {
+      for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, Villager::isAlive)) {
          v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).filter(g -> g.dimension() == level.dimension()).map(GlobalPos::pos).ifPresent(bells::add);
       }
 
@@ -327,7 +327,7 @@ public final class Growth {
          }
 
          // those gathered at the bell (three at least) vote
-         List<Villager> voters = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(16.0),
+         List<Villager> voters = com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(bell).inflate(16.0),
             v -> v.isAlive() && !v.isBaby() && !v.isSleeping());
          if (voters.size() < 3) {
             continue;
@@ -355,7 +355,7 @@ public final class Growth {
    public static @Nullable Need need(ServerLevel level, BlockPos bell) {
       PoiManager pois = level.getPoiManager();
       int r = (int)VILLAGE;
-      List<Villager> people = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE), Villager::isAlive);
+      List<Villager> people = com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE), Villager::isAlive);
       long spare = pois.getCountInRange(h -> h.is(PoiTypes.HOME), bell, r, PoiManager.Occupancy.HAS_SPACE);
       if (spare < 2 && com.wildminds.villager.Families.on()) {
          for (Villager v : people) {
@@ -529,7 +529,7 @@ public final class Growth {
       int grown = 0;
       int hungry = 0;
       boolean grief = false;
-      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE), Villager::isAlive)) {
+      for (Villager v : com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE), Villager::isAlive)) {
          com.wildminds.villager.Life life = com.wildminds.villager.Life.of(v);
          grief |= life.within(com.wildminds.villager.Life.FRIEND_DIED, 12000L, now) || life.within(com.wildminds.villager.Life.SPOUSE_DIED, 24000L, now);
          if (!v.isBaby()) {
@@ -560,7 +560,7 @@ public final class Growth {
          return false;
       }
 
-      long n = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE),
+      long n = com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(bell).inflate(VILLAGE),
          v -> v.isAlive() && v.getVillagerData().profession().is(trade.key())).size();
       return n < limit;
    }
@@ -734,7 +734,7 @@ public final class Growth {
    /** Starts a vote at {@code bell} now (tests, and /wildminds village vote). */
    public static boolean callVote(ServerLevel level, BlockPos bell) {
       Need need = need(level, bell);
-      List<Villager> voters = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(16.0), v -> v.isAlive() && !v.isBaby());
+      List<Villager> voters = com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(bell).inflate(16.0), v -> v.isAlive() && !v.isBaby());
       if (need == null || voters.size() < 3 || VOTES.containsKey(bell)) {
          return false;
       }
@@ -1227,7 +1227,7 @@ public final class Growth {
 
             BlockPos out = outside(level, p, e.getRandom().nextInt(5) - 2);
             e.teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
-            if (e instanceof Villager in && !Speech.spokeWithin(in, 100)) {
+            if (e instanceof com.wildminds.folk.WildFolk in && !Speech.spokeWithin(in, 100)) {
                Speech.say(in, Net.SPEECH, Component.literal(pick(in, "Whoa! Out of the way, then.", "Oops, wrong side of the wall!")), 50);
             }
          }
@@ -1342,7 +1342,7 @@ public final class Growth {
          return gone;
       });
       if (now % 100L == 0L && hands.size() < 3) {
-         for (Villager o : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(site).inflate(32.0, 6.0, 32.0), o -> o != b
+         for (Villager o : com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(site).inflate(32.0, 6.0, 32.0), o -> o != b
             && o.isAlive() && !o.isBaby() && !hands.contains(o) && !HELPING.containsKey(o) && !BUILDERS.containsKey(o) && ours(level, p, o)
             && (leisure(o) || p.movers().contains(o.getUUID()) && free(level, o)))) {
             hands.add(o);
@@ -1407,11 +1407,11 @@ public final class Growth {
     * live there), the carpenter, the mason, one who will live there, or whoever is nearest.
     */
    static @Nullable Villager builder(ServerLevel level, Project p) {
-      if (p.builder().isPresent() && level.getEntity(p.builder().get()) instanceof Villager v && v.isAlive()) {
+      if (p.builder().isPresent() && level.getEntity(p.builder().get()) instanceof com.wildminds.folk.WildFolk v && v.isAlive()) {
          return v;
       }
 
-      List<Villager> near = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(p.bell()).inflate(VILLAGE),
+      List<Villager> near = com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(p.bell()).inflate(VILLAGE),
          v -> v.isAlive() && !v.isBaby() && ours(level, p, v));
       return near.stream().min(Comparator.<Villager>comparingInt(v -> v.getVillagerData().profession().unwrapKey()
             .map(k -> k.identifier().getPath().equals("carpenter") ? 0 : k.identifier().getPath().equals("mason") ? 1 : p.movers().contains(v.getUUID()) ? 2 : 3)
@@ -1631,7 +1631,7 @@ public final class Growth {
          Villager b = builder(level, p);
          Realm.Settlement town = Realm.on() ? Realm.at(level, p.bell()) : null;
          Villager sovereign = HALL.equals(p.why()) && town != null ? Crown.courtOf(level, town.realm()).sovereign()
-            .map(id -> level.getEntity(id) instanceof Villager sv && sv.isAlive() ? sv : null).orElse(null) : null;
+            .map(id -> level.getEntity(id) instanceof com.wildminds.folk.WildFolk sv && sv.isAlive() ? sv : null).orElse(null) : null;
          if (sovereign != null) {
             say(level, sovereign, pick(sovereign, "A " + what + " worthy of " + town.realm().said + "! I thank you all.",
                "From this " + what + " I shall hold court. Well built, my people!"), 120);
@@ -1645,7 +1645,7 @@ public final class Growth {
       List<BlockPos> beds = beds(level, p);
       List<Villager> movers = new ArrayList<>();
       for (UUID id : p.movers()) {
-         if (level.getEntity(id) instanceof Villager v && v.isAlive()) {
+         if (level.getEntity(id) instanceof com.wildminds.folk.WildFolk v && v.isAlive()) {
             movers.add(v);
          }
       }
@@ -1679,7 +1679,7 @@ public final class Growth {
 
       // a traveller, from another settlement of the kingdom (or from beyond it), come for the work
       BlockPos away = arrival(level, p);
-      Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
+      Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.EVENT);
       if (v == null) {
          return null;
       }
@@ -1818,7 +1818,7 @@ public final class Growth {
    public static String forWhom(ServerLevel level, Project p) {
       List<String> names = new ArrayList<>();
       for (UUID id : p.movers()) {
-         if (level.getEntity(id) instanceof Villager v) {
+         if (level.getEntity(id) instanceof com.wildminds.folk.WildFolk v) {
             names.add(Names.of(v));
          }
       }

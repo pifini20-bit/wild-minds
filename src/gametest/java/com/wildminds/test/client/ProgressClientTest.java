@@ -58,7 +58,7 @@ public class ProgressClientTest implements FabricClientGameTest {
             BlockPos feet = s.getPlayerList().getPlayers().get(0).blockPosition();
             BlockPos oven = feet.offset(0, 0, 5);
             level.setBlock(oven, Workstations.BREAD_OVEN.defaultBlockState(), 3);
-            Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
             v.snapTo(oven.getX() + 0.5, oven.getY(), oven.getZ() - 1.5, 180.0F, 0.0F);
             v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(Workstations.BAKER)).withLevel(1));
             v.setVillagerXp(9);
@@ -101,7 +101,7 @@ public class ProgressClientTest implements FabricClientGameTest {
             level.setBlock(block, Workstations.CHOPPING_BLOCK.defaultBlockState(), 3);
             List<UUID> ids = new ArrayList<>();
             for (int i = 0; i < 6; i++) {
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                v.snapTo(bell.getX() - 5.5 + i * 2, bell.getY(), bell.getZ() + 3.5, 180.0F, 0.0F);
                if (i == 2) {
                   v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(Workstations.CARPENTER)).withLevel(2));
@@ -197,7 +197,7 @@ public class ProgressClientTest implements FabricClientGameTest {
             double bz = bell.getZ() - house.getZ();
             double bl = Math.max(1.0, Math.sqrt(bx * bx + bz * bz));
             for (int i = 0; i < 12; i++) {
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                double out = 4.0 + (i / 6) * 2.5;
                double side = -6.5 + (i % 6) * 2.5;
                v.snapTo(bell.getX() + 0.5 + bx / bl * out - bz / bl * side, bell.getY(), bell.getZ() + 0.5 + bz / bl * out + bx / bl * side, 0.0F, 0.0F);
@@ -234,7 +234,7 @@ public class ProgressClientTest implements FabricClientGameTest {
    }
 
    private static Villager who(MinecraftServer s, UUID id) {
-      return s.overworld().getEntity(id) instanceof Villager v ? v : null;
+      return s.overworld().getEntity(id) instanceof com.wildminds.folk.WildFolk v ? v : null;
    }
 
    private static void look(ClientGameTestContext context, TestServerContext server, UUID who) {

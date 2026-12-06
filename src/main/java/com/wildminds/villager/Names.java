@@ -27,6 +27,6 @@ public final class Names {
 
    /** What {@code e} is called by a villager: a villager's name, else its own name. */
    public static String call(Entity e) {
-      return e instanceof Villager v ? of(v) : e.getName().getString();
+      return e instanceof com.wildminds.folk.WildFolk v ? of(v) : e.getName().getString();
    }
 }

@@ -27,5 +27,7 @@
   "entity.wildminds.villager.lumberjack": "Lumberjack",
   "item.wildminds.realm_map": "Realm Map",
   "entity.wildminds.ruin_guardian": "Ruin Guardian",
-  "item.wildminds.ruin_guardian_spawn_egg": "Ruin Guardian Spawn Egg"
+  "item.wildminds.ruin_guardian_spawn_egg": "Ruin Guardian Spawn Egg",
+  "entity.wildminds.wild_folk": "Wild Folk",
+  "item.wildminds.wild_folk_spawn_egg": "Wild Folk Spawn Egg"
 }

@@ -94,7 +94,7 @@ public class VillageLifeClientTest implements FabricClientGameTest {
          });
          int child = server.computeOnServer(s -> {
             ServerLevel level = s.overworld();
-            Villager c = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            Villager c = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
             Villager smith = (Villager)level.getEntity(ids[1]);
             c.snapTo(smith.getX() + 2.0, smith.getY(), smith.getZ() - 2.0, 0.0F, 0.0F);
             c.setAge(-24000);
@@ -183,7 +183,7 @@ public class VillageLifeClientTest implements FabricClientGameTest {
    static Villager worker(ServerLevel level, ResourceKey<VillagerProfession> job, BlockPos site, net.minecraft.world.level.block.state.BlockState state,
       int lvl) {
       level.setBlock(site, state, 3);
-      Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+      Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
       v.snapTo(site.getX() + 0.5, site.getY(), site.getZ() - 1.5, 180.0F, 0.0F);
       v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(job)).withLevel(lvl));
       v.setVillagerXp(net.minecraft.world.entity.npc.villager.VillagerData.getMinXpPerLevel(lvl) + 1);

@@ -344,7 +344,7 @@ public final class ChatTalk {
       Villager called = null;
       Villager named = null;
       String[] words = norm.trim().split(" ");
-      for (Villager v : level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(NAME_REACH), Villager::isAlive)) {
+      for (Villager v : com.wildminds.folk.Folk.near(level, p.getBoundingBox().inflate(NAME_REACH), Villager::isAlive)) {
          String n = Intents.norm(Names.of(v)).trim();
          if (!Intents.has(norm, n)) {
             continue;
@@ -365,7 +365,7 @@ public final class ChatTalk {
       // "Your Majesty, ...": the Sovereign, if one is near
       if (Intents.has(norm, "your majesty") || Intents.has(norm, "your grace") || Intents.has(norm, "my liege") || Intents.has(norm, "sovereign")) {
          Villager sovereign = null;
-         for (Villager v : level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(NAME_REACH), Villager::isAlive)) {
+         for (Villager v : com.wildminds.folk.Folk.near(level, p.getBoundingBox().inflate(NAME_REACH), Villager::isAlive)) {
             String office = com.wildminds.village.Crown.office(level, v);
             if (office != null && office.startsWith("Sovereign") && (sovereign == null || v.distanceTo(p) < sovereign.distanceTo(p))) {
                sovereign = v;
@@ -414,7 +414,7 @@ public final class ChatTalk {
       Vec3 end = eye.add(p.getViewVector(1.0F).scale(reach));
       Villager looked = null;
       double best = Double.MAX_VALUE;
-      for (Villager v : p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(reach), Villager::isAlive)) {
+      for (Villager v : com.wildminds.folk.Folk.near(p.level(), p.getBoundingBox().inflate(reach), Villager::isAlive)) {
          var hit = v.getBoundingBox().inflate(0.3).clip(eye, end);
          if (hit.isPresent() && hit.get().distanceToSqr(eye) < best && v.hasLineOfSight(p)) {
             best = hit.get().distanceToSqr(eye);
@@ -651,7 +651,7 @@ public final class ChatTalk {
             return hello + jobTalk(job, r);
          }
          case VILLAGE -> {
-            int people = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(48.0), Villager::isAlive).size();
+            int people = com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(48.0), Villager::isAlive).size();
             int golems = level.getEntitiesOfClass(IronGolem.class, v.getBoundingBox().inflate(48.0)).size();
             return "There are " + people + " of us about" + (golems == 0 ? ", and no golem... I worry sometimes." : golems == 1 ? ", and a golem keeping watch."
                : ", and " + golems + " golems keeping watch.") + pick(r, " It's a good place.", " Quiet, mostly.", " We get by.");

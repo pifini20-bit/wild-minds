@@ -28,7 +28,7 @@ public abstract class AbstractVillagerMixin {
 
    @Inject(method = "notifyTrade", at = @At("TAIL"))
    private void wildminds$traded(MerchantOffer offer, CallbackInfo ci) {
-      if ((Object)this instanceof Villager v) {
+      if ((Object)this instanceof com.wildminds.folk.WildFolk v) {
          People.traded(v);
       }
    }

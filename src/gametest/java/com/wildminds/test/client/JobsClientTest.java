@@ -66,7 +66,7 @@ public class JobsClientTest implements FabricClientGameTest {
             for (int i = 0; i < 5; i++) {
                BlockPos at = feet.offset(-6 + i * 3, 0, 6);
                level.setBlock(at, sites.get(i).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH), 3);
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                v.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 1.6, 180.0F, 0.0F);
                v.setYHeadRot(180.0F);
                v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(jobs.get(i))).withLevel(1 + i));
@@ -113,7 +113,7 @@ public class JobsClientTest implements FabricClientGameTest {
 
             BlockPos stone = feet.offset(1, 0, 5);
             level.setBlock(stone, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR), 3);
-            Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
             v.snapTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 3.5, 180.0F, 0.0F);
             v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.WEAPONSMITH)).withLevel(2));
             v.setVillagerXp(10);
@@ -187,7 +187,7 @@ public class JobsClientTest implements FabricClientGameTest {
             int[] out = new int[2];
             int i = 0;
             for (var job : List.of(Workstations.LUMBERJACK, Workstations.CARPENTER)) {
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                v.snapTo(feet.getX() + 1.5 + 2 * i, feet.getY(), feet.getZ() + 4.5, 180.0F, 0.0F);
                v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(job)).withLevel(2));
                v.setVillagerXp(10);

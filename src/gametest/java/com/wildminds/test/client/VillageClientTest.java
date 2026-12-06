@@ -86,7 +86,7 @@ public class VillageClientTest implements FabricClientGameTest {
             level.setBlock(at, Blocks.BELL.defaultBlockState(), 3);
             level.setBlock(at.offset(4, 0, -3), Blocks.LECTERN.defaultBlockState(), 3);
             for (int i = 0; i < 4; i++) {
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                v.snapTo(at.getX() - 3 + 2 * i + 0.5, at.getY(), at.getZ() + 2.5, 0.0F, 0.0F);
                v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.MASON)).withLevel(2));
                v.setVillagerXp(20);

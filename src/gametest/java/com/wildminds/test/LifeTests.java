@@ -49,7 +49,7 @@ public class LifeTests {
    }
 
    static Villager adult(GameTestHelper helper, Arena a, double x, double z) {
-      Villager v = a.put(EntityTypes.VILLAGER, x, z, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, x, z, m -> true);
       v.setNoAi(false);
       return v;
    }
@@ -108,7 +108,7 @@ public class LifeTests {
          // the two at it, as the game has villagers breed; their baby born beside them
          mum.getBrain().setMemory(MemoryModuleType.BREED_TARGET, dad);
          dad.getBrain().setMemory(MemoryModuleType.BREED_TARGET, mum);
-         Villager baby = EntityTypes.VILLAGER.create(level, EntitySpawnReason.BREEDING);
+         Villager baby = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.BREEDING);
          baby.setAge(-24000);
          baby.snapTo(mum.getX(), mum.getY(), mum.getZ() + 1.0, 0.0F, 0.0F);
          level.addFreshEntity(baby);

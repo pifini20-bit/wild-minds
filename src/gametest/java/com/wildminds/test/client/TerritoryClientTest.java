@@ -52,7 +52,7 @@ public class TerritoryClientTest implements FabricClientGameTest {
             }
 
             for (int i = 0; i < 3; i++) {
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                v.snapTo(bell.getX() - 2.5 + i * 2, bell.getY(), bell.getZ() + 3.5, 180.0F, 0.0F);
                v.setPersistenceRequired();
                level.addFreshEntity(v);

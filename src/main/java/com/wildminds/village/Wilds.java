@@ -404,7 +404,7 @@ public final class Wilds {
       }
 
       if (by != null) {
-         for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(s.bell()).inflate(Land.on() ? Land.reach(s) * 16 : 64, 48,
+         for (Villager v : com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(s.bell()).inflate(Land.on() ? Land.reach(s) * 16 : 64, 48,
             Land.on() ? Land.reach(s) * 16 : 64), Villager::isAlive)) {
             v.getGossips().add(by.getUUID(), GossipType.MAJOR_POSITIVE, 10);
          }

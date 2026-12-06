@@ -137,7 +137,7 @@ public final class Realm {
    public static int people(ServerLevel level, Settlement s) {
       BlockPos bell = s.bell();
       int n = 0;
-      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(SAME, 32.0, SAME), Villager::isAlive)) {
+      for (Villager v : com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(bell).inflate(SAME, 32.0, SAME), Villager::isAlive)) {
          BlockPos meet = v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).filter(g -> g.dimension() == level.dimension()).map(GlobalPos::pos)
             .orElse(null);
          if (meet != null ? at(level, meet) != null && at(level, meet).id().equals(s.id())
@@ -269,7 +269,7 @@ public final class Realm {
       level.sendParticles(net.minecraft.core.particles.ParticleTypes.FIREWORK, s.bell().getX() + 0.5, s.bell().getY() + 2.0, s.bell().getZ() + 0.5, 30, 1.0,
          1.0, 1.0, 0.1);
       int cheered = 0;
-      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(s.bell()).inflate(16.0, 4.0, 16.0), v -> v.isAlive()
+      for (Villager v : com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(s.bell()).inflate(16.0, 4.0, 16.0), v -> v.isAlive()
          && !v.isSleeping())) {
          com.wildminds.net.Speech.say(v, com.wildminds.net.Net.SPEECH, Component.literal(pick(v.getRandom(), "We're " + Products.article(s.rank()) + " "
             + s.rank() + " now!", "Who'd have thought it? " + cap(Products.article(s.rank())) + " " + s.rank() + "!", "Hooray for " + s.name() + "!")), 70);
@@ -432,7 +432,7 @@ public final class Realm {
       int t = server.getTickCount();
       for (ServerLevel level : server.getAllLevels()) {
          if (t % 200 == 0) {
-            for (Villager v : level.getEntities(EntityTypes.VILLAGER, Villager::isAlive)) {
+            for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, Villager::isAlive)) {
                v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).filter(g -> g.dimension() == level.dimension())
                   .ifPresent(g -> found(level, g.pos()));
             }

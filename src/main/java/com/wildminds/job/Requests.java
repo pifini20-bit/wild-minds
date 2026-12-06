@@ -60,7 +60,7 @@ public final class Requests {
 
       for (ServerLevel level : server.getAllLevels()) {
          long now = level.getGameTime();
-         for (Villager v : level.getEntities(EntityTypes.VILLAGER, o -> o.isAlive() && !o.isBaby())) {
+         for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, o -> o.isAlive() && !o.isBaby())) {
             Request r = need(level, v, now);
             if (r == null) {
                REQUESTS.remove(v);

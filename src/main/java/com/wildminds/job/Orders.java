@@ -502,7 +502,7 @@ public final class Orders {
       String profession = Products.professionOf(match.trade());
       Villager maker = null;
       if (profession != null) {
-         maker = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(64.0), o -> o != v && o.isAlive() && !o.isBaby()
+         maker = com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(64.0), o -> o != v && o.isAlive() && !o.isBaby()
                && o.getVillagerData().profession().unwrapKey().map(k -> k.identifier().toString().equals(profession)).orElse(false))
             .stream().min(Comparator.comparingDouble(o -> o.distanceToSqr(v))).orElse(null);
       }

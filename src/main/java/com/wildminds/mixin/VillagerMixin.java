@@ -38,6 +38,8 @@ public abstract class VillagerMixin {
 
    @Inject(method = "customServerAiStep", at = @At("TAIL"))
    private void wildminds$keepGift(ServerLevel level, CallbackInfo ci) {
-      Gifts.keepInHand((Villager)(Object)this);
+      if ((Object)this instanceof com.wildminds.folk.WildFolk folk) {
+         Gifts.keepInHand(folk);
+      }
    }
 }

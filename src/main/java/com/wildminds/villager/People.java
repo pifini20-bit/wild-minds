@@ -136,7 +136,7 @@ public final class People {
    /** The settings changed: every villager about gets its brain made again (with or without a person's ways). */
    public static void refreshAll(MinecraftServer server) {
       for (ServerLevel level : server.getAllLevels()) {
-         for (Villager v : level.getEntities(EntityTypes.VILLAGER, e -> true)) {
+         for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, e -> true)) {
             Conversations.end(v);
             v.refreshBrain(level);
             pace(v);

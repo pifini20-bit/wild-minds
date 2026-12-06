@@ -196,7 +196,7 @@ public final class Crown {
     * and, with none remembered, those standing close about it.
     */
    static List<Villager> people(ServerLevel level, BlockPos bell) {
-      return level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(64.0, 24.0, 64.0), v -> {
+      return com.wildminds.folk.Folk.near(level, new AABB(bell).inflate(64.0, 24.0, 64.0), v -> {
          if (!v.isAlive() || v.isBaby()) {
             return false;
          }
@@ -214,7 +214,7 @@ public final class Crown {
    }
 
    static @Nullable Villager find(ServerLevel level, Optional<UUID> id) {
-      return id.isPresent() && level.getEntity(id.get()) instanceof Villager v && v.isAlive() ? v : null;
+      return id.isPresent() && level.getEntity(id.get()) instanceof com.wildminds.folk.WildFolk v && v.isAlive() ? v : null;
    }
 
    // ---- every five seconds: capitals, coronations, decrees
@@ -337,7 +337,7 @@ public final class Crown {
    /** Who is next to be crowned: the heir (a grown child of the last), else the Hand, else the most respected of the capital. */
    static @Nullable Villager successor(ServerLevel level, Realm.Kingdom k, Court court, Realm.Settlement capital) {
       UUID heir = HEIRS.get(k);
-      if (heir != null && level.getEntity(heir) instanceof Villager v && v.isAlive() && !v.isBaby()) {
+      if (heir != null && level.getEntity(heir) instanceof com.wildminds.folk.WildFolk v && v.isAlive() && !v.isBaby()) {
          return v;
       }
 
@@ -512,7 +512,7 @@ public final class Crown {
          put(level, c.without(id, Names.of(dead)));
          if (sov) {
             for (UUID child : Families.of(dead).children()) {
-               if (level.getEntity(child) instanceof Villager v && v.isAlive() && !v.isBaby()) {
+               if (level.getEntity(child) instanceof com.wildminds.folk.WildFolk v && v.isAlive() && !v.isBaby()) {
                   HEIRS.put(k, child);
                   break;
                }

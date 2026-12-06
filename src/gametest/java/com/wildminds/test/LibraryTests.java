@@ -91,7 +91,7 @@ public class LibraryTests {
       }
 
       for (int i = 0; i < n; i++) {
-         Villager v = a.put(EntityTypes.VILLAGER, -4 + 2 * i, 3, m -> true);
+         Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, -4 + 2 * i, 3, m -> true);
          v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.MASON)).withLevel(2));
          v.setVillagerXp(20);
          v.refreshBrain(level);
@@ -216,7 +216,7 @@ public class LibraryTests {
          long stations = level.getPoiManager().getCountInRange(job.value().heldJobSite(), site[0], 9,
             net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY);
          check(helper, stations > 0, "with its workstation in it (" + p.trade() + ")");
-         check(helper, level.getEntity(traveller) instanceof Villager v && v.isAlive(), "and a traveller came for the work");
+         check(helper, level.getEntity(traveller) instanceof com.wildminds.folk.WildFolk v && v.isAlive(), "and a traveller came for the work");
          level.getEntity(traveller).discard();
          undo(helper, a, bell, people, List.of(site[0]));
          helper.succeed();

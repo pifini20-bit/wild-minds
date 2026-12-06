@@ -36,7 +36,7 @@ public final class Status {
          }
 
          List<Net.Entry> entries = new ArrayList<>();
-         for (Villager v : p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(NEAR), Villager::isAlive)) {
+         for (Villager v : com.wildminds.folk.Folk.near(p.level(), p.getBoundingBox().inflate(NEAR), Villager::isAlive)) {
             entries.add(new Net.Entry(v.getId(), Names.of(v), job(v), (byte)Voice.mood(v).ordinal(), Component.literal(doing(p.level(), v))));
          }
 

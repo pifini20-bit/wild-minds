@@ -52,7 +52,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 140)
    public void oneLookedAtAnswersAndTellsItsName(GameTestHelper helper) {
       Arena a = new Arena(helper, 220);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       v.setNoAi(false);
       ServerPlayer p = facing(helper, a, v, 0, 3, "talker");
       List<String> heard = answers(helper, v, 135);
@@ -77,7 +77,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 90)
    public void namedFromAfarItAnswersChatToNoOneIsNotAnswered(GameTestHelper helper) {
       Arena a = new Arena(helper, 230);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer p = TestPlayers.inLevel(helper, GameType.SURVIVAL, 0.5, 231.0, 11.5, "caller");
       List<String> heard = answers(helper, v, 85);
       helper.runAfterDelay(5, () -> {
@@ -99,7 +99,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 60)
    public void rudenessMakesItCrossAndKindnessWarmsIt(GameTestHelper helper) {
       Arena a = new Arena(helper, 240);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer rude = facing(helper, a, v, 0, 3, "rude");
       ServerPlayer kind = facing(helper, a, v, 3, 0, "kind");
       helper.runAfterDelay(5, () -> {
@@ -125,7 +125,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 80)
    public void oneThatLikesThemFollowsWhenAsked(GameTestHelper helper) {
       Arena a = new Arena(helper, 250);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 4, "leader");
       v.getGossips().add(p.getUUID(), GossipType.MINOR_POSITIVE, 25);
       helper.runAfterDelay(5, () -> {
@@ -149,7 +149,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 220)
    public void aGiftOfFlowersIsCaughtHeldAndKept(GameTestHelper helper) {
       Arena a = new Arena(helper, 280);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 3, "giver");
       p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POPPY, 2));
       List<String> heard = answers(helper, v, 215);
@@ -177,7 +177,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 160)
    public void breadDroppedBeforeItIsTakenAndEaten(GameTestHelper helper) {
       Arena a = new Arena(helper, 290);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 3, "baker");
       boolean[] held = new boolean[1];
       helper.runAfterDelay(5, () -> {
@@ -202,7 +202,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 260)
    public void itCountsRemembersNamesAndHasFavourites(GameTestHelper helper) {
       Arena a = new Arena(helper, 300);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 3, "pupil");
       List<String> heard = answers(helper, v, 255);
       String[] says = {"what is 6 times 7?", "my name is Zed", "what's my name?", "what's your favourite colour?", "what's your favourite colour?",
@@ -238,7 +238,7 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 80)
    public void itSaysWhereItsHomeIs(GameTestHelper helper) {
       Arena a = new Arena(helper, 260);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 3, "visitor");
       List<String> heard = answers(helper, v, 75);
       helper.runAfterDelay(3, () -> {
@@ -258,8 +258,8 @@ public class ChatTests {
    @GameTest(environment = "wildminds-test:day", maxTicks = 90)
    public void itSaysWhatItThinksOfANeighbour(GameTestHelper helper) {
       Arena a = new Arena(helper, 270);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
-      Villager friend = a.put(EntityTypes.VILLAGER, 4, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
+      Villager friend = a.put(com.wildminds.folk.Folk.WILD_FOLK, 4, 0, m -> true);
       ServerPlayer p = facing(helper, a, v, 0, 3, "asker");
       List<String> heard = answers(helper, v, 85);
       // (for the record, should it fail: whoever answered, and how things stood)

@@ -98,7 +98,7 @@ public final class Meals {
          }
 
          long into = now - start[1];
-         for (Villager v : level.getEntities(EntityTypes.VILLAGER, Villager::isAlive)) {
+         for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, Villager::isAlive)) {
             if (FED.getOrDefault(v, -1L) == meal || v.isSleeping() || v.getBrain().isActive(Activity.PANIC)) {
                continue;
             }
@@ -121,7 +121,7 @@ public final class Meals {
       Products.Product food = null;
       double best = Double.MAX_VALUE;
       boolean cooks = false;
-      for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(48.0, 8.0, 48.0), o -> o.isAlive() && !o.isBaby())) {
+      for (Villager o : com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(48.0, 8.0, 48.0), o -> o.isAlive() && !o.isBaby())) {
          Products.Trade trade = Products.of(o);
          if (trade == null || !cooks(trade)) {
             continue;

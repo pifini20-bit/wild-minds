@@ -53,7 +53,7 @@ public class RealmClientTest implements FabricClientGameTest {
             level.setBlock(bell, Blocks.BELL.defaultBlockState(), 3);
             UUID[] out = new UUID[7];
             for (int i = 0; i < 7; i++) {
-               Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+               Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
                v.snapTo(bell.getX() - 5.5 + i * 2, bell.getY(), bell.getZ() + 4.5, 180.0F, 0.0F);
                var job = i == 0 ? VillagerProfession.WEAPONSMITH : i == 1 ? VillagerProfession.LIBRARIAN : VillagerProfession.FARMER;
                v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(job)).withLevel(i == 0 ? 5 : i == 1 ? 3 : 1));
@@ -136,7 +136,7 @@ public class RealmClientTest implements FabricClientGameTest {
    }
 
    private static Villager who(MinecraftServer s, UUID id) {
-      return s.overworld().getEntity(id) instanceof Villager v ? v : null;
+      return s.overworld().getEntity(id) instanceof com.wildminds.folk.WildFolk v ? v : null;
    }
 
    private static void look(ClientGameTestContext context, TestServerContext server, UUID who) {

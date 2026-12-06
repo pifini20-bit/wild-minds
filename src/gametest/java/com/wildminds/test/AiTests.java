@@ -109,7 +109,7 @@ public class AiTests {
          restore();
       };
       Arena a = new Arena(helper, 30);
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       ServerPlayer p = ChatTests.facing(helper, a, v, 0, 3, "sailor");
       v.getGossips().add(p.getUUID(), GossipType.MINOR_POSITIVE, 25);
       List<String> heard = answers(helper, v, 1190);

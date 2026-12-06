@@ -192,7 +192,7 @@ public final class Practice {
       }
 
       // a neighbour glad for it
-      for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(10.0, 3.0, 10.0), o -> o != v && o.isAlive()
+      for (Villager o : com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(10.0, 3.0, 10.0), o -> o != v && o.isAlive()
          && !o.isSleeping())) {
          if (!Speech.spokeWithin(o, 100)) {
             Speech.say(o, Net.SPEECH, Component.literal(o.isBaby() ? pick(r, "Yay, " + Names.of(v) + "!", "Wow!") : pick(r, "Well done, " + Names.of(v)
@@ -209,7 +209,7 @@ public final class Practice {
       }
 
       for (ServerLevel level : server.getAllLevels()) {
-         for (Villager v : level.getEntities(EntityTypes.VILLAGER, Villager::isAlive)) {
+         for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, Villager::isAlive)) {
             if (!v.isBaby() && v.getVillagerData().level() < 5) {
                check(level, v);
             }

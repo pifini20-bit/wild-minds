@@ -195,7 +195,7 @@ public class VillageTests {
       level.setBlock(helper.absolutePos(new BlockPos(4, a.y + 1, -4)), Blocks.LECTERN.defaultBlockState(), 3);
       java.util.List<net.minecraft.world.entity.npc.villager.Villager> people = new java.util.ArrayList<>();
       for (int i = 0; i < 3; i++) {
-         var v = a.put(net.minecraft.world.entity.EntityTypes.VILLAGER, -2 + 2 * i, 2, m -> true);
+         var v = a.put(com.wildminds.folk.Folk.WILD_FOLK, -2 + 2 * i, 2, m -> true);
          v.setVillagerData(v.getVillagerData().withProfession(net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
             .getOrThrow(net.minecraft.world.entity.npc.villager.VillagerProfession.MASON)).withLevel(2));
          v.setVillagerXp(20);
@@ -295,8 +295,8 @@ public class VillageTests {
       level.setBlock(bell, Blocks.BELL.defaultBlockState(), 3);
       BlockPos block = helper.absolutePos(new BlockPos(-6, a.y + 1, -6));
       level.setBlock(block, com.wildminds.job.Workstations.CHOPPING_BLOCK.defaultBlockState(), 3);
-      var one = a.put(net.minecraft.world.entity.EntityTypes.VILLAGER, -2, 2, m -> true);
-      var two = a.put(net.minecraft.world.entity.EntityTypes.VILLAGER, 0, 2, m -> true);
+      var one = a.put(com.wildminds.folk.Folk.WILD_FOLK, -2, 2, m -> true);
+      var two = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 2, m -> true);
       com.wildminds.villager.Families.married(level, one, two);
       var carpenter = JobTests.worker(helper, a, com.wildminds.job.Workstations.CARPENTER, 2, 2);
       carpenter.setVillagerXp(20);

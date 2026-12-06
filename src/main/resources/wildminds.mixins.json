@@ -10,7 +10,8 @@
     "VillagerMixin",
     "VillagerGoalPackagesMixin",
     "ShowTradesToPlayerMixin",
-    "VillagerAccessor"
+    "VillagerAccessor",
+    "VillagerMakeLoveMixin"
   ],
   "injectors": {
     "defaultRequire": 1

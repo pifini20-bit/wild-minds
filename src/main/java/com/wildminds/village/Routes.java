@@ -419,7 +419,7 @@ public final class Routes {
             }
          }
 
-         Villager v = level.getNearestEntity(Villager.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(), null, m.getX(), m.getY(),
+         Villager v = level.getNearestEntity(com.wildminds.folk.WildFolk.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(), null, m.getX(), m.getY(),
             m.getZ(), m.getBoundingBox().inflate(24.0));
          if (v != null) {
             Speech.force(v, Net.SHOUT, Component.literal(v.getRandom().nextBoolean() ? "The caravan's in from " + from.name() + "!"

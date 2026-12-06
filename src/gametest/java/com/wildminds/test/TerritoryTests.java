@@ -178,7 +178,7 @@ public class TerritoryTests {
       }
 
       for (int i = 0; i < 2; i++) {
-         Villager v = a.put(EntityTypes.VILLAGER, -2 + 4 * i, 1, m -> true);
+         Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, -2 + 4 * i, 1, m -> true);
          v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, GlobalPos.of(level.dimension(), bell));
          people.add(v);
       }

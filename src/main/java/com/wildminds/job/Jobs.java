@@ -59,6 +59,11 @@ public final class Jobs {
       }
    }
 
+   /** The villager whose brain is being made, if any. */
+   public static @Nullable Villager buildingFor() {
+      return BUILDING.get();
+   }
+
    /** The job sites the villager whose brain is being made may take up: as before, less trades already full near it. */
    public static Predicate<Holder<PoiType>> limited(Predicate<Holder<PoiType>> sites) {
       Villager v = BUILDING.get();
@@ -102,7 +107,7 @@ public final class Jobs {
       double r = Math.max(8, Config.get.jobs.limitRadius);
       ResourceKey<VillagerProfession> job = trade.unwrapKey().orElse(null);
       int n = 0;
-      for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(r), o -> o != v && o.isAlive() && !o.isBaby())) {
+      for (Villager o : com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(r), o -> o != v && o.isAlive() && !o.isBaby())) {
          if (job != null && o.getVillagerData().profession().is(job)) {
             n++;
             continue;

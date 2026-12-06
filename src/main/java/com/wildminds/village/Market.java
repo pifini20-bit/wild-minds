@@ -123,7 +123,7 @@ public final class Market {
 
       for (ServerLevel level : server.getAllLevels()) {
          Map<BlockPos, List<Villager>> markets = new HashMap<>();
-         for (Villager v : level.getEntities(EntityTypes.VILLAGER, o -> o.isAlive() && !o.isBaby())) {
+         for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, o -> o.isAlive() && !o.isBaby())) {
             BlockPos bell = Products.of(v) == null || Work.of(v).stocked() == 0 || v.isSleeping() ? null : bell(level, v);
             if (bell == null || !open(level, bell)) {
                release(v);

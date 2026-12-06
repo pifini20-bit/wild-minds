@@ -85,7 +85,7 @@ public class FamilyClientTest implements FabricClientGameTest {
             BlockPos feet = s.getPlayerList().getPlayers().get(0).blockPosition();
             BlockPos oven = feet.offset(-6, 0, 5);
             level.setBlock(oven, Workstations.BREAD_OVEN.defaultBlockState(), 3);
-            Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
             v.snapTo(oven.getX() + 0.5, oven.getY(), oven.getZ() - 1.5, 180.0F, 0.0F);
             v.setVillagerData(v.getVillagerData().withProfession(net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
                .getOrThrow(Workstations.BAKER)).withLevel(2));
@@ -128,7 +128,7 @@ public class FamilyClientTest implements FabricClientGameTest {
             BlockPos feet = s.getPlayerList().getPlayers().get(0).blockPosition();
             BlockPos stone = feet.offset(6, 0, 5);
             level.setBlock(stone, Blocks.GRINDSTONE.defaultBlockState().setValue(GrindstoneBlock.FACE, AttachFace.FLOOR), 3);
-            Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
             v.snapTo(feet.getX() + 3.5, feet.getY(), feet.getZ() + 3.5, 180.0F, 0.0F);
             v.setVillagerData(v.getVillagerData().withProfession(net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
                .getOrThrow(VillagerProfession.WEAPONSMITH)).withLevel(2));
@@ -136,7 +136,7 @@ public class FamilyClientTest implements FabricClientGameTest {
             v.setPersistenceRequired();
             // a name nobody about shares (names come from the UUID; two Ulrics, and the nearer would be handed the iron)
             java.util.Set<String> taken = new java.util.HashSet<>();
-            for (Villager o : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(feet).inflate(96.0))) {
+            for (Villager o : level.getEntitiesOfClass(com.wildminds.folk.WildFolk.class, new net.minecraft.world.phys.AABB(feet).inflate(96.0))) {
                taken.add(com.wildminds.villager.Names.of(o));
             }
 
@@ -186,7 +186,7 @@ public class FamilyClientTest implements FabricClientGameTest {
    }
 
    static Villager villager(ServerLevel level, BlockPos at) {
-      Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+      Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
       v.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180.0F, 0.0F);
       v.setPersistenceRequired();
       level.addFreshEntity(v);

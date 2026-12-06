@@ -26,16 +26,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(VillagerGoalPackages.class)
 public abstract class VillagerGoalPackagesMixin {
+   /** Whether the brain being made is one of the Wild Folk's: the game's own villagers keep the game's brain. */
+   private static boolean wildminds$folk() {
+      return com.wildminds.folk.Folk.is(Jobs.buildingFor());
+   }
+
    @Inject(method = "getCorePackage", at = @At("RETURN"), cancellable = true)
    private static void wildminds$core(Holder<VillagerProfession> profession, float speed,
       CallbackInfoReturnable<ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>>> cir) {
-      if (Config.get.people()) {
-         cir.setReturnValue(People.core(cir.getReturnValue()));
+      if (wildminds$folk() && Config.get.people()) {
+         cir.setReturnValue(com.wildminds.folk.Ways.core(People.core(cir.getReturnValue())));
       }
    }
 
    @Inject(method = "getIdlePackage", at = @At("RETURN"), cancellable = true)
    private static void wildminds$idle(float speed, CallbackInfoReturnable<ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>>> cir) {
+      if (!wildminds$folk()) {
+         return;
+      }
+
       var made = cir.getReturnValue();
       if (Config.get.people()) {
          made = People.social(made);
@@ -47,26 +56,39 @@ public abstract class VillagerGoalPackagesMixin {
    @Inject(method = "getWorkPackage", at = @At("RETURN"), cancellable = true)
    private static void wildminds$work(Holder<VillagerProfession> profession, float speed,
       CallbackInfoReturnable<ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>>> cir) {
-      cir.setReturnValue(Jobs.work(cir.getReturnValue()));
+      if (wildminds$folk()) {
+         cir.setReturnValue(Jobs.work(cir.getReturnValue()));
+      }
    }
 
    /** The job site a villager looks for: not one of a trade already full near it. */
    @ModifyArg(method = "getCorePackage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/behavior/AcquirePoi;create(Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;ZLjava/util/Optional;Ljava/util/function/BiPredicate;)Lnet/minecraft/world/entity/ai/behavior/BehaviorControl;"), index = 0)
    private static Predicate<Holder<PoiType>> wildminds$jobLimit(Predicate<Holder<PoiType>> sites) {
-      return Jobs.limited(sites);
+      return wildminds$folk() ? Jobs.limited(sites) : sites;
    }
 
    @Inject(method = "getMeetPackage", at = @At("RETURN"), cancellable = true)
    private static void wildminds$meet(float speed, CallbackInfoReturnable<ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>>> cir) {
-      if (Config.get.people()) {
-         cir.setReturnValue(People.social(cir.getReturnValue()));
+      if (wildminds$folk()) {
+         cir.setReturnValue(com.wildminds.folk.Ways.meet(Config.get.people() ? People.social(cir.getReturnValue()) : cir.getReturnValue()));
       }
    }
 
    @Inject(method = "getPanicPackage", at = @At("RETURN"), cancellable = true)
    private static void wildminds$panic(float speed, CallbackInfoReturnable<ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>>> cir) {
-      if (Config.get.people() && Config.get.villagers.seekSafety) {
+      if (wildminds$folk() && Config.get.people() && Config.get.villagers.seekSafety) {
          cir.setReturnValue(People.panic(speed));
       }
+   }
+
+   /** The Wild Folk seek out one another (to talk, to court, to play), where the game's villagers seek villagers. */
+   @ModifyArg(method = {"getIdlePackage", "getPlayPackage"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/behavior/InteractWith;of(Lnet/minecraft/world/entity/EntityType;ILnet/minecraft/world/entity/ai/memory/MemoryModuleType;FI)Lnet/minecraft/world/entity/ai/behavior/BehaviorControl;"), index = 0, require = 0)
+   private static net.minecraft.world.entity.EntityType<?> wildminds$folkSeekFolk(net.minecraft.world.entity.EntityType<?> type) {
+      return wildminds$folk() && type == net.minecraft.world.entity.EntityTypes.VILLAGER ? com.wildminds.folk.Folk.WILD_FOLK : type;
+   }
+
+   @ModifyArg(method = {"getIdlePackage", "getPlayPackage"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/behavior/InteractWith;of(Lnet/minecraft/world/entity/EntityType;ILjava/util/function/Predicate;Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;FI)Lnet/minecraft/world/entity/ai/behavior/BehaviorControl;"), index = 0, require = 0)
+   private static net.minecraft.world.entity.EntityType<?> wildminds$folkCourtFolk(net.minecraft.world.entity.EntityType<?> type) {
+      return wildminds$folk() && type == net.minecraft.world.entity.EntityTypes.VILLAGER ? com.wildminds.folk.Folk.WILD_FOLK : type;
    }
 }

@@ -32,8 +32,8 @@ public class SettingsTests {
    public void neighboursStopToTalk(GameTestHelper helper) {
       Config.get.villagers.chattiness = 200.0;
       Arena a = new Arena(helper, 30);
-      Villager one = a.put(EntityTypes.VILLAGER, -3, 0, m -> true);
-      Villager two = a.put(EntityTypes.VILLAGER, 3, 0, m -> true);
+      Villager one = a.put(com.wildminds.folk.Folk.WILD_FOLK, -3, 0, m -> true);
+      Villager two = a.put(com.wildminds.folk.Folk.WILD_FOLK, 3, 0, m -> true);
       int[] together = new int[1];
       HerdTests.poll(helper, 5, 490, () -> {
          if (Conversations.partnerOf(one) == two && one.distanceTo(two) < 3.4) {
@@ -68,7 +68,7 @@ public class SettingsTests {
       Config.get.villagers.mode = "vanilla";
       Arena a = new Arena(helper, 40);
       ServerPlayer p = TestPlayers.inLevel(helper, GameType.SURVIVAL, 3.5, 41.0, 0.5, "vanilla");
-      Villager v = a.put(EntityTypes.VILLAGER, 0, 0, m -> true);
+      Villager v = a.put(com.wildminds.folk.Folk.WILD_FOLK, 0, 0, m -> true);
       v.refreshBrain(helper.getLevel());
       helper.runAfterDelay(5, () -> v.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(p), 1.0F));
       helper.runAfterDelay(30, () -> {

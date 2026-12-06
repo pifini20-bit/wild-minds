@@ -587,7 +587,7 @@ public final class Workshop {
          return false;
       }
 
-      for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(pos).inflate(4.0), Workshop::atBench)) {
+      for (Villager v : com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(pos).inflate(4.0), Workshop::atBench)) {
          Work w = Work.of(v);
          Products.Trade trade = Products.of(v);
          Products.Product p = trade == null || w.making == null || w.source == Work.Source.HAUL ? null : Products.product(trade, w.making);

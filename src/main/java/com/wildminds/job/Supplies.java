@@ -229,7 +229,7 @@ public final class Supplies {
    /** The villagers of {@code v}'s village (near it), not it. */
    static List<Villager> village(ServerLevel level, Villager v) {
       double r = Math.max(8, Config.get.jobs.limitRadius);
-      return level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(r, 24.0, r), o -> o != v && o.isAlive() && !o.isBaby());
+      return com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(r, 24.0, r), o -> o != v && o.isAlive() && !o.isBaby());
    }
 
    /** Who brings {@code s} to {@code v}'s village ({@code v} itself, if it does), or null. */

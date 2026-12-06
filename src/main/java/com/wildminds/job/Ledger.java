@@ -33,7 +33,7 @@ public final class Ledger {
       ServerLevel level = source.getLevel();
       Vec3 at = source.getPosition();
       double r = Math.max(8, Config.get.jobs.limitRadius);
-      List<Villager> all = level.getEntitiesOfClass(Villager.class, new AABB(at, at).inflate(r, 24.0, r), Villager::isAlive);
+      List<Villager> all = com.wildminds.folk.Folk.near(level, new AABB(at, at).inflate(r, 24.0, r), Villager::isAlive);
       if (all.isEmpty()) {
          source.sendFailure(Component.literal("No villagers within " + (int)r + " blocks."));
          return 0;

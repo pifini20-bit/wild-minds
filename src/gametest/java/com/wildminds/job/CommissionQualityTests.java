@@ -16,7 +16,7 @@ public class CommissionQualityTests {
    @GameTest(environment = "minecraft:default")
    public void maximumLuckStaysWithEveryCommissionedBatch(GameTestHelper test) {
       var level = test.getLevel();
-      var baker = test.spawn(EntityTypes.VILLAGER, 1, 2, 1);
+      var baker = test.spawn(com.wildminds.folk.Folk.WILD_FOLK, 1, 2, 1);
       baker.setVillagerData(baker.getVillagerData().withProfession(level.registryAccess(), Workstations.BAKER));
       var buyer = com.wildminds.test.TestPlayers.inLevel(test, net.minecraft.world.level.GameType.SURVIVAL, 1, 2, 2, "LuckyPatron");
       buyer.getInventory().add(new ItemStack(Items.EMERALD, 8));
@@ -52,7 +52,7 @@ public class CommissionQualityTests {
    @GameTest(environment = "wildminds-test:day")
    public void exceptionalCommissionRewards(GameTestHelper test) {
       var level = test.getLevel();
-      var maker = test.spawn(EntityTypes.VILLAGER, 1, 2, 1);
+      var maker = test.spawn(com.wildminds.folk.Folk.WILD_FOLK, 1, 2, 1);
       maker.setVillagerData(maker.getVillagerData().withProfession(level.registryAccess(), Workstations.BAKER));
       var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
       var eater = test.spawn(EntityTypes.COW, 2, 2, 1);

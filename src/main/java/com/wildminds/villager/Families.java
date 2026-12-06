@@ -164,7 +164,7 @@ public final class Families {
    }
 
    static @Nullable Villager find(ServerLevel level, Optional<UUID> id) {
-      return id.isPresent() && level.getEntity(id.get()) instanceof Villager v && v.isAlive() ? v : null;
+      return id.isPresent() && level.getEntity(id.get()) instanceof com.wildminds.folk.WildFolk v && v.isAlive() ? v : null;
    }
 
    // ---- once every two seconds: courting, weddings, children called home
@@ -175,7 +175,7 @@ public final class Families {
       }
 
       for (ServerLevel level : server.getAllLevels()) {
-         for (Villager v : level.getEntities(EntityTypes.VILLAGER, Villager::isAlive)) {
+         for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, Villager::isAlive)) {
             if (v.isBaby()) {
                callHome(level, v);
             } else if (of(v).spouse().isEmpty() && !WEDDINGS.containsKey(v)) {
@@ -209,7 +209,7 @@ public final class Families {
 
       if (c == null) {
          // a good friend, not spoken for, who thinks as well of it
-         for (Villager o : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(8.0, 3.0, 8.0), o -> o != v && o.isAlive() && free(o))) {
+         for (Villager o : com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(8.0, 3.0, 8.0), o -> o != v && o.isAlive() && free(o))) {
             if (of(o).courting().isEmpty() && fondness(v, o) >= FRIENDS && fondness(o, v) >= FRIENDS && !related(v, o)) {
                set(v, f.withCourting(o, 0));
                set(o, of(o).withCourting(v, 0));
@@ -272,7 +272,7 @@ public final class Families {
       BlockPos bell = Market.bell(level, a);
       Wedding w = new Wedding(a, b, bell, level.getGameTime());
       if (bell != null) {
-         w.guests.addAll(level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(32.0, 6.0, 32.0),
+         w.guests.addAll(com.wildminds.folk.Folk.near(level, new net.minecraft.world.phys.AABB(bell).inflate(32.0, 6.0, 32.0),
             o -> o != a && o != b && o.isAlive() && !o.isSleeping()));
       }
 
@@ -402,9 +402,9 @@ public final class Families {
 
       Villager a = null;
       Villager b = null;
-      for (Villager o : level.getEntitiesOfClass(Villager.class, baby.getBoundingBox().inflate(6.0), o -> o != baby && o.isAlive() && !o.isBaby())) {
+      for (Villager o : com.wildminds.folk.Folk.near(level, baby.getBoundingBox().inflate(6.0), o -> o != baby && o.isAlive() && !o.isBaby())) {
          var target = o.getBrain().getMemory(MemoryModuleType.BREED_TARGET);
-         if (target.isPresent() && target.get() instanceof Villager partner) {
+         if (target.isPresent() && target.get() instanceof com.wildminds.folk.WildFolk partner) {
             a = o;
             b = partner;
             break;
@@ -448,7 +448,7 @@ public final class Families {
       }
 
       for (UUID id : f.parents()) {
-         if (level.getEntity(id) instanceof Villager parent && parent.isAlive() && parent.distanceTo(child) < 64.0 && parent.distanceTo(child) > 6.0) {
+         if (level.getEntity(id) instanceof com.wildminds.folk.WildFolk parent && parent.isAlive() && parent.distanceTo(child) < 64.0 && parent.distanceTo(child) > 6.0) {
             CALLED.put(child, day);
             Speech.force(parent, Net.SHOUT, Component.literal(pick(parent.getRandom(), Names.of(child) + "! Time to come home!",
                Names.of(child) + "! Supper! Home now!", Names.of(child) + "! It's getting dark!")), 70, 0);
@@ -461,13 +461,13 @@ public final class Families {
 
    /** A child hurt: its parents near run to it, and do not forget who did it. */
    public static void hurt(LivingEntity hurt, DamageSource source) {
-      if (!on() || !(hurt instanceof Villager child) || !child.isBaby() || !(child.level() instanceof ServerLevel level)) {
+      if (!on() || !(hurt instanceof com.wildminds.folk.WildFolk child) || !child.isBaby() || !(child.level() instanceof ServerLevel level)) {
          return;
       }
 
       LivingEntity by = source.getEntity() instanceof LivingEntity e ? e : null;
       for (UUID id : of(child).parents()) {
-         if (level.getEntity(id) instanceof Villager parent && parent.isAlive() && parent.distanceTo(child) < 32.0) {
+         if (level.getEntity(id) instanceof com.wildminds.folk.WildFolk parent && parent.isAlive() && parent.distanceTo(child) < 32.0) {
             if (!Speech.spokeWithin(parent, 60)) {
                Speech.force(parent, Net.SHOUT, Component.literal(pick(parent.getRandom(), Names.of(child) + "! Are you alright?!", "Get away from my "
                   + Names.of(child) + "!", Names.of(child) + "!")), 70, 0);
@@ -503,7 +503,7 @@ public final class Families {
       List<UUID> kin = new ArrayList<>(f.children());
       kin.addAll(f.parents());
       for (UUID id : kin) {
-         if (level.getEntity(id) instanceof Villager v && v.isAlive()) {
+         if (level.getEntity(id) instanceof com.wildminds.folk.WildFolk v && v.isAlive()) {
             Life.of(v).note(Life.SPOUSE_DIED, Names.of(dead), now);
          }
       }

@@ -54,7 +54,7 @@ public class CounterClientTest implements FabricClientGameTest {
             level.setBlock(feet.offset(-2, 0, 5), Blocks.ANVIL.defaultBlockState(), 3);
             level.setBlock(feet.offset(-1, 0, 6), Blocks.WATER_CAULDRON.defaultBlockState()
                .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3), 3);
-            Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            Villager v = com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND);
             v.snapTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 3.0, 180.0F, 0.0F);
             v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.TOOLSMITH)).withLevel(3));
             v.setVillagerXp(80);

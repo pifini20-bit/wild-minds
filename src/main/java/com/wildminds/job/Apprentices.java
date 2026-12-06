@@ -77,7 +77,7 @@ public final class Apprentices {
       }
 
       for (ServerLevel level : server.getAllLevels()) {
-         for (Villager v : level.getEntities(EntityTypes.VILLAGER, Villager::isAlive)) {
+         for (Villager v : level.getEntities(com.wildminds.folk.Folk.WILD_FOLK, Villager::isAlive)) {
             if (v.isBaby()) {
                watch(level, v);
             } else {
@@ -109,7 +109,7 @@ public final class Apprentices {
          mentor = null;
          double best = LOOK * LOOK;
          // (on its own level: one it could walk to)
-         for (Villager o : level.getEntitiesOfClass(Villager.class, child.getBoundingBox().inflate(LOOK, 3.0, LOOK), o -> !o.isBaby()
+         for (Villager o : com.wildminds.folk.Folk.near(level, child.getBoundingBox().inflate(LOOK, 3.0, LOOK), o -> !o.isBaby()
             && Math.abs(o.getY() - child.getY()) <= 3.0 && working(o))) {
             double d = o.distanceToSqr(child);
             if (d < best) {
@@ -215,7 +215,7 @@ public final class Apprentices {
       Villager master = MASTER.get(v);
       if (master == null || !master.isAlive() || master.distanceTo(v) > 16.0 || !working(master) || master.getVillagerData().level() <= lvl) {
          master = null;
-         List<Villager> near = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(16.0, 3.0, 16.0), o -> o != v && !o.isBaby()
+         List<Villager> near = com.wildminds.folk.Folk.near(level, v.getBoundingBox().inflate(16.0, 3.0, 16.0), o -> o != v && !o.isBaby()
             && Math.abs(o.getY() - v.getY()) <= 3.0 && o.getVillagerData().level() >= 4 && o.getVillagerData().level() > lvl && trade != null
             && trade.equals(profession(o)) && working(o));
          if (!near.isEmpty()) {

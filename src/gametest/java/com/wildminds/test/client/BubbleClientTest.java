@@ -46,9 +46,9 @@ public class BubbleClientTest implements FabricClientGameTest {
             var p = s.getPlayerList().getPlayers().get(0);
             Vec3 at = p.position();
             int[] out = new int[6];
-            out[0] = put(level, EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND), at.add(-2.2, 0.0, 5.0), 160.0F).getId();
-            out[1] = put(level, EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND), at.add(1.0, 0.0, 6.5), 200.0F).getId();
-            out[2] = put(level, EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND), at.add(4.0, 0.0, 9.0), 180.0F).getId();
+            out[0] = put(level, com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND), at.add(-2.2, 0.0, 5.0), 160.0F).getId();
+            out[1] = put(level, com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND), at.add(1.0, 0.0, 6.5), 200.0F).getId();
+            out[2] = put(level, com.wildminds.folk.Folk.WILD_FOLK.create(level, EntitySpawnReason.COMMAND), at.add(4.0, 0.0, 9.0), 180.0F).getId();
             out[3] = put(level, EntityTypes.COW.create(level, EntitySpawnReason.COMMAND), at.add(-6.0, 0.0, 10.0), 0.0F).getId();
             out[4] = put(level, EntityTypes.SHEEP.create(level, EntitySpawnReason.COMMAND), at.add(-4.5, 0.0, 12.0), 0.0F).getId();
             out[5] = put(level, EntityTypes.WOLF.create(level, EntitySpawnReason.COMMAND), at.add(7.0, 0.0, 11.0), 0.0F).getId();
