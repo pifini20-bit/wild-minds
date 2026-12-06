@@ -1,6 +1,6 @@
 # Wild Minds
 
-A standalone Fabric mod (Minecraft 26.2, Fabric API, Java 25) that gives vanilla animals minds of their own and makes villagers behave more like people. Villagers talk in speech bubbles drawn over their heads. It does not need Sigmund.
+A standalone Fabric mod (Minecraft 26.2, Fabric API, Java 25) that gives vanilla animals minds of their own and makes villagers behave more like people. Its people are the Wild Folk, NPCs drawn with the player model, who talk in speech bubbles drawn over their heads. It does not need Sigmund.
 
 **Needs, beside Fabric API:** Moog's Structure Lib (3.4.2 or later), by FinnDog. (Moog's Paths is no longer needed since 2.6: take it out of your mods folder, or it goes on laying its roads between villages out in the wild. Wild Minds warns at launch if it is there.) Just Enough Structures is recommended alongside (its structure browser shows the workshops in the villages they're found in). Put them in your mods folder next to Wild Minds. Epic Structures: Villages works alongside too (2.0), for bigger towns.
 
@@ -9,6 +9,26 @@ A standalone Fabric mod (Minecraft 26.2, Fabric API, Java 25) that gives vanilla
 Install it on your client (single player) or on both the server and the clients. A server can also run it alone: the behaviour all works, but its players won't see bubbles or status tags unless they have the mod too.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
+
+## 2.20.0 · The Wild Folk
+
+[Download Wild Minds 2.20.0](release/wildminds-2.20.0.jar).
+
+**Villagers are vanilla again; the Wild Folk are new.** Everything Wild Minds did for villagers (talk, jobs, workshop counters, families, villages that grow, kingdoms) now belongs to a new NPC, the **Wild Folk**, drawn with the player model in skins of their own. Vanilla villagers are left as the game makes them. Wild Folk arrive as **travellers**; there is also a spawn egg.
+
+**Their look.** Built-in skins, slim-armed, in an anime style: big two-tone eyes with a catchlight, a little blush, layered bangs, buns, tails and bobs, and an outfit for each job. There are six skins for each of 21 jobs (126 in all, drawn by `tools/skins.py`). Each of the folk keeps the same one.
+
+**Talking to them.** Use one of the folk to open their menu: a dark panel beside them, with their name, a badge for their personality and one for their job, and up to ten hearts for how well they know you. Its buttons are **Talk** (opens chat to them), **Notes** (their nature, family, mood, what they love, where they live and the places they like), **Gift** (gives what you hold), **Follow / Stay**, **Workshop** and **Trade**. Sneak and use to trade at once. While you're talking with them, what they say also shows in a box at the foot of the screen, typed out as they say it.
+
+**Personalities.** Each of the folk is Sunny, Elegant, a Night Owl, Tough, Energetic or Dreamy. It colours how they greet you and thank you, what they muse about, and what they do with their free time.
+
+**Idle life.** When they're not working, they sit on steps and slabs, read, go for a jog, do squats, stand and take in a view, or visit landmarks. They talk about what they're doing.
+
+**Landmarks.** Craft a landmark (iron, glowstone dust and polished blackstone) and place it to mark a place for the folk. Use it to name it and choose its kind from two columns: Home, Cafe, Tavern, Bakery, Library, Market, Park, Garden, Armory, Hospital, Monument, Viewpoint, Farm, Beach, Workshop, Art Gallery, Barn, Butcher, Hotel, Junkyard and Mob Grinder. It's a dark metal post with a glowing orb, and it gives light. The folk spend time at landmarks near them (they read in a library, sit at a cafe, train at an armory) and say what they think of them. The language model is told of the landmarks too, so you can ask them the way.
+
+**Travellers.** Now and then, by day, one of the Wild Folk walks up from the distance to visit. They stay three days, then say goodbye and go. If you win them over (three hearts) and they have claimed a bed, they settle and stay. Creative players get no visitors unless they have the `wildminds_travellers` tag. Settings: `folk.travellers`, `folk.travellerMinutes`, `folk.travellersNear`, `folk.stayDays`, `folk.heartsToSettle`.
+
+**The champion.** A new job, taken at a **weapon rack**. Champions draw an iron sword and fight off monsters near their home. No hostile mob spawns naturally within `folk.championReach` blocks (48) of a champion's home or rack.
 
 ## 2.19.0 · The ruin guardian, and the forge remade
 

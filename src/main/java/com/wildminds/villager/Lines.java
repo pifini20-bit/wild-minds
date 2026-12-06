@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
  * What villagers say, by situation. {player}, {friend}, {mob}, {name} are filled in as they are said ({name}: the
  * speaker's own). The tone of an opener (after the bar: + good, - bad, ~ sad, ! news, ? asking) picks the reply.
  */
-final class Lines {
+public final class Lines {
    static final Map<String, String[]> BY = new HashMap<>();
 
    static {
@@ -96,8 +96,13 @@ final class Lines {
    private Lines() {
    }
 
-   private static void put(String key, String... lines) {
+   public static void put(String key, String... lines) {
       BY.put(key, lines);
+   }
+
+   /** Whether there are lines for {@code key}. */
+   public static boolean has(String key) {
+      return BY.containsKey(key);
    }
 
    /** A line of {@code key}, its tone cut off (the tone is {@link #tone}). */

@@ -9,12 +9,12 @@ import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
- * The Wild Folk's skins: Wild Minds' own (drawn by tools/skins.py), four people to each trade's outfit. One of the Wild
- * Folk wears its trade's outfit (the jobless their own plain clothes), and which of the four it is follows from its id,
+ * The Wild Folk's skins: Wild Minds' own (drawn by tools/skins.py), six people to each trade's outfit. One of the Wild
+ * Folk wears its trade's outfit (the jobless their own plain clothes), and which of the six it is follows from its id,
  * so it looks the same to everyone, every time, and keeps its face when it takes up a trade.
  */
 public final class Skins {
-   public static final int VARIANTS = 4;
+   public static final int VARIANTS = 6;
    static final Set<String> TRADES = Set.of("none", "nitwit", "armorer", "butcher", "cartographer", "cleric", "farmer", "fisherman", "fletcher",
       "leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith", "baker", "carpenter", "beekeeper", "miner", "lumberjack", "champion");
    public static final Identifier FALLBACK = texture("none", 0);
@@ -24,9 +24,9 @@ public final class Skins {
 
    private static final java.util.Map<Identifier, PlayerSkin> MADE = new java.util.HashMap<>();
 
-   /** The skin {@code folk} wears, as a player's skin is given to the player model (wide arms). */
+   /** The skin {@code folk} wears, as a player's skin is given to the player model (slim arms). */
    public static PlayerSkin of(WildFolk folk) {
-      return MADE.computeIfAbsent(textureOf(folk), id -> PlayerSkin.insecure(new ClientAsset.ResourceTexture(id, id), null, null, PlayerModelType.WIDE));
+      return MADE.computeIfAbsent(textureOf(folk), id -> PlayerSkin.insecure(new ClientAsset.ResourceTexture(id, id), null, null, PlayerModelType.SLIM));
    }
 
    public static Identifier textureOf(WildFolk folk) {

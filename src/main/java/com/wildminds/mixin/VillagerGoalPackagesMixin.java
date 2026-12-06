@@ -50,7 +50,7 @@ public abstract class VillagerGoalPackagesMixin {
          made = People.social(made);
       }
 
-      cir.setReturnValue(Jobs.idle(made));
+      cir.setReturnValue(com.wildminds.folk.Ways.idle(Jobs.idle(made)));
    }
 
    @Inject(method = "getWorkPackage", at = @At("RETURN"), cancellable = true)
@@ -64,7 +64,8 @@ public abstract class VillagerGoalPackagesMixin {
    /** The job site a villager looks for: not one of a trade already full near it. */
    @ModifyArg(method = "getCorePackage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/behavior/AcquirePoi;create(Ljava/util/function/Predicate;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;ZLjava/util/Optional;Ljava/util/function/BiPredicate;)Lnet/minecraft/world/entity/ai/behavior/BehaviorControl;"), index = 0)
    private static Predicate<Holder<PoiType>> wildminds$jobLimit(Predicate<Holder<PoiType>> sites) {
-      return wildminds$folk() ? Jobs.limited(sites) : sites;
+      // (the champion's trade is the Wild Folk's alone)
+      return wildminds$folk() ? Jobs.limited(sites) : h -> sites.test(h) && !h.is(com.wildminds.job.Workstations.CHAMPION.identifier());
    }
 
    @Inject(method = "getMeetPackage", at = @At("RETURN"), cancellable = true)
@@ -76,6 +77,12 @@ public abstract class VillagerGoalPackagesMixin {
 
    @Inject(method = "getPanicPackage", at = @At("RETURN"), cancellable = true)
    private static void wildminds$panic(float speed, CallbackInfoReturnable<ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>>> cir) {
+      if (wildminds$folk() && com.wildminds.folk.Champions.is(Jobs.buildingFor())) {
+         // (a champion doesn't run: it stands, and fights (Champions))
+         cir.setReturnValue(com.google.common.collect.ImmutableList.of(Pair.of(0, net.minecraft.world.entity.ai.behavior.VillagerCalmDown.create())));
+         return;
+      }
+
       if (wildminds$folk() && Config.get.people() && Config.get.villagers.seekSafety) {
          cir.setReturnValue(People.panic(speed));
       }

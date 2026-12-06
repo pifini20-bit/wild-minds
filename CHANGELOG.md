@@ -1,5 +1,16 @@
 # Wild Minds: history
 
+## 2.20.0 · The Wild Folk
+
+* **The Wild Folk.** Wild Minds' villager features (talk, jobs, counters, families, growing villages, kingdoms) move to a new NPC drawn with the player model. Vanilla villagers stay vanilla. The folk come as travellers, or from their spawn egg.
+* **Built-in skins** in an anime style, slim-armed: six for each of 21 jobs.
+* **An interaction menu**: name, personality and job badges, hearts, and Talk, Notes, Gift, Follow/Stay, Workshop and Trade. A dialogue box at the foot of the screen types out what the folk you're talking with say.
+* **Personalities** (Sunny, Elegant, Night Owl, Tough, Energetic, Dreamy) that colour their lines and their free time.
+* **Idle life**: they sit, read, jog, exercise, take in views and visit landmarks.
+* **Landmarks**: a glowing metal marker you name and give one of 21 kinds on its own screen; the folk visit landmarks and know the way to them.
+* **Travellers** who visit for a few days and settle if you win them over and they have claimed a bed.
+* **The champion**, a new job at the weapon rack: fights off monsters, and no hostile mob spawns naturally near their home.
+
 ## 2.19.0 · The ruin guardian, and the forge remade
 
 * **The ruin guardian.** Every ruin in the wilds now has a guardian of dark, cracked stone kneeling on one knee before its door, head bowed, asleep, moss in its creases, a broken column on its back and a violet light breathing slowly in its chest. Come within nine blocks in its sight, or strike it, and it wakes: its head lifts and the slit under its brow flickers alight, it pushes itself up off its fists, rears back, and comes for you. Its blow is a two-fisted slam from high over its head that lands in a burst of dust thrown up from the ground it strikes, its core flaring, and throws you into the air. It is hard to kill (80 health, armour 10, hardly moved by knockback) and takes half damage while still asleep. Killed, it staggers, drops to its knees and sways, topples face down, its lights go out, and it crumbles; then what it guarded is thrown up out of the rubble: amethyst shards, cobbled deepslate and sometimes an echo shard. If it loses you, it walks back to its post and kneels again. It has a spawn egg.

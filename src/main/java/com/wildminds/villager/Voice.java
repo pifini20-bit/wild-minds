@@ -44,7 +44,7 @@ public final class Voice {
          return null;
       }
 
-      String picked = Lines.pick(key, v.getRandom());
+      String picked = Lines.pick(com.wildminds.folk.Personality.key(v, key), v.getRandom());
       String text = Lines.fill(Lines.text(picked), with(v, vars));
       return Speech.say(v, kind, Component.literal(text), ticks(text)) ? picked : null;
    }
@@ -55,7 +55,7 @@ public final class Voice {
          return null;
       }
 
-      String picked = Lines.pick(key, v.getRandom());
+      String picked = Lines.pick(com.wildminds.folk.Personality.key(v, key), v.getRandom());
       String text = Lines.fill(Lines.text(picked), with(v, vars));
       Speech.force(v, kind, Component.literal(text), ticks(text), 0);
       return picked;

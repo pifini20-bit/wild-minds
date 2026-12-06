@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glowstone_dust",
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:polished_blackstone"
+  },
+  "pattern": [
+    " I ",
+    "IGI",
+    "BIB"
+  ],
+  "result": {
+    "id": "wildminds:landmark"
+  }
+}

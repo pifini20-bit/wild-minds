@@ -19,4 +19,10 @@ public final class Ways {
       ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> made) {
       return made;
    }
+
+   /** Their idle hours, with pastimes. */
+   public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> idle(
+      ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> made) {
+      return ImmutableList.<Pair<Integer, ? extends BehaviorControl<? super Villager>>>builder().addAll(made).add(Pair.of(3, new Pastime())).build();
+   }
 }

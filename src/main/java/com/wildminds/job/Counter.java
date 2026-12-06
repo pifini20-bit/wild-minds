@@ -58,7 +58,7 @@ public final class Counter {
 
    public static void register() {
       CounterNet.register();
-      UseEntityCallback.EVENT.register(Counter::used);
+      // (right-clicking one of the Wild Folk opens its menu (FolkMenu), whose Workshop button opens this)
       ServerPlayNetworking.registerGlobalReceiver(CounterNet.Commission.TYPE, (c, ctx) -> commission(ctx.player(), c.villager(), c.key(), c.times(),
          c.extras()));
       ServerPlayNetworking.registerGlobalReceiver(CounterNet.Collect.TYPE, (c, ctx) -> collect(ctx.player(), c.villager()));

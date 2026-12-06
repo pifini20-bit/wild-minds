@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Draws the Wild Folk as players are drawn: a player's body (with its outer layer: hat, jacket, sleeves, trousers),
- * wearing one of Wild Minds' own skins, chosen by its trade and the same for it every time (Skins); what it holds in
+ * wearing one of Wild Minds' own skins (slim-armed), chosen by its trade and the same for it every time (Skins); what it holds in
  * its hand, and armour if it wears any. Its children are drawn as a player's would be, small with a big head.
  */
 public class WildFolkRenderer extends HumanoidMobRenderer<WildFolk, AvatarRenderState, PlayerModel> {
@@ -23,13 +23,13 @@ public class WildFolkRenderer extends HumanoidMobRenderer<WildFolk, AvatarRender
    public static final ModelLayerLocation BABY = new ModelLayerLocation(Identifier.fromNamespaceAndPath("wildminds", "wild_folk"), "baby");
 
    public WildFolkRenderer(EntityRendererProvider.Context context) {
-      super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), new PlayerModel(context.bakeLayer(BABY), false), 0.5F);
-      this.addLayer(new HumanoidArmorLayer<AvatarRenderState, PlayerModel, PlayerModel>(this, net.minecraft.client.renderer.entity.ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
-         part -> new PlayerModel(part, false)), context.getEquipmentRenderer()));
+      super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), new PlayerModel(context.bakeLayer(BABY), true), 0.5F);
+      this.addLayer(new HumanoidArmorLayer<AvatarRenderState, PlayerModel, PlayerModel>(this, net.minecraft.client.renderer.entity.ArmorModelSet.bake(ModelLayers.PLAYER_SLIM_ARMOR, context.getModelSet(),
+         part -> new PlayerModel(part, true)), context.getEquipmentRenderer()));
    }
 
    public static LayerDefinition babyLayer() {
-      return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).apply(HumanoidModel.BABY_TRANSFORMER);
+      return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64).apply(HumanoidModel.BABY_TRANSFORMER);
    }
 
    @Override

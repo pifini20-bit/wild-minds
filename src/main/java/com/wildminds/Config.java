@@ -28,6 +28,25 @@ public final class Config {
    public Ai ai = new Ai();
    public Jobs jobs = new Jobs();
    public Villages villages = new Villages();
+   public Folk folk = new Folk();
+
+   /** The Wild Folk (who have Wild Minds' ways; the game's villagers are left as they are). */
+   public static final class Folk {
+      /** Travellers of the Wild Folk come by players now and then. */
+      public boolean travellers = true;
+      /** About how many minutes between travellers coming by a player. */
+      public double travellerMinutes = 8.0;
+      /** How many travellers may be about one player at once. */
+      public int travellersNear = 2;
+      /** How many days a traveller stays, unless made welcome. */
+      public int stayDays = 3;
+      /** How many hearts of friendship (with someone) a traveller needs, as well as a bed, to settle. */
+      public int heartsToSettle = 3;
+      /** A champion keeps hostile monsters from spawning this far about its home and its workstation (0: not at all). */
+      public int championReach = 48;
+      /** Pastimes: sitting, reading, jogging, exercise, gazing, visiting landmarks. */
+      public boolean pastimes = true;
+   }
 
    /** The villages: workshops in those the world makes, and villages that grow. */
    public static final class Villages {

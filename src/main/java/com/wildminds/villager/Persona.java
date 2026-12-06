@@ -33,6 +33,9 @@ public final class Persona {
       s.append(v.isBaby() ? "a child" : job.equals("none") ? "a villager without a trade yet" : job.equals("nitwit") ? "the village simpleton"
          : "the village " + job).append(" in a small Minecraft village. Stay in character always.\n");
       s.append("Your nature: ").append(temper(mind)).append(".\n");
+      s.append(com.wildminds.folk.Personality.persona(v));
+      s.append(com.wildminds.folk.Landmarks.persona(level, v));
+      s.append(com.wildminds.folk.Travelers.persona(v));
       if (Families.on()) {
          s.append(Families.persona(v)).append("\n");
       }

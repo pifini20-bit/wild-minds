@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "wildminds:block/weapon_rack"
+  },
+  "facing=east": {
+   "model": "wildminds:block/weapon_rack",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "wildminds:block/weapon_rack",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "wildminds:block/weapon_rack",
+   "y": 270
+  }
+ }
+}

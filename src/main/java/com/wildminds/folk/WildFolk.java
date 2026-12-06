@@ -19,8 +19,33 @@ import org.jspecify.annotations.Nullable;
  * they are made welcome.
  */
 public class WildFolk extends Villager {
+   /** A traveller's: the game time it means to move on (unless made welcome); 0 once it has settled (or was never travelling). */
+   long leaves;
+   /** A traveller who has said hello to whoever it came to (not saved: it says it again another day). */
+   boolean greeted;
+   boolean saidGoodbye;
+
    public WildFolk(EntityType<? extends WildFolk> type, Level level) {
       super(type, level);
+   }
+
+   @Override
+   protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+      super.addAdditionalSaveData(output);
+      if (this.leaves > 0L) {
+         output.putLong("WildMindsLeaves", this.leaves);
+      }
+   }
+
+   @Override
+   protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+      super.readAdditionalSaveData(input);
+      this.leaves = input.getLongOr("WildMindsLeaves", 0L);
+   }
+
+   /** Whether it is passing through (a traveller not yet settled). */
+   public boolean travelling() {
+      return this.leaves > 0L;
    }
 
    /** Its name, wherever the game would say "Villager" or its trade. */

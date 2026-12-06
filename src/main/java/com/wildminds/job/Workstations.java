@@ -47,7 +47,12 @@ public final class Workstations {
    public static final Block CHOPPING_BLOCK = block("chopping_block", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
       .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD));
 
+   /** The champion's: a rack of arms (Wild Folk only, as travellers bring the trade). */
+   public static final Block WEAPON_RACK = block("weapon_rack", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+      .instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
+
    public static final ResourceKey<VillagerProfession> BAKER = key("baker");
+   public static final ResourceKey<VillagerProfession> CHAMPION = key("champion");
    public static final ResourceKey<VillagerProfession> CARPENTER = key("carpenter");
    public static final ResourceKey<VillagerProfession> BEEKEEPER = key("beekeeper");
    public static final ResourceKey<VillagerProfession> MINER = key("miner");
@@ -62,8 +67,9 @@ public final class Workstations {
       job(BEEKEEPER, HONEY_EXTRACTOR, SoundEvents.BEEHIVE_WORK, ImmutableSet.of());
       job(MINER, ORE_SLUICE, SoundEvents.GRAVEL_HIT, ImmutableSet.of());
       job(LUMBERJACK, CHOPPING_BLOCK, SoundEvents.WOOD_HIT, ImmutableSet.of());
+      job(CHAMPION, WEAPON_RACK, SoundEvents.GRINDSTONE_USE, ImmutableSet.of());
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(out ->
-         out.insertAfter(Items.LECTERN, BREAD_OVEN, JOINERY_BENCH, HONEY_EXTRACTOR, ORE_SLUICE, CHOPPING_BLOCK));
+         out.insertAfter(Items.LECTERN, BREAD_OVEN, JOINERY_BENCH, HONEY_EXTRACTOR, ORE_SLUICE, CHOPPING_BLOCK, WEAPON_RACK));
    }
 
    /** The workstations, in order. */

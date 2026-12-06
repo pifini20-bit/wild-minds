@@ -46,6 +46,10 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.village.Wilds.init();
       com.wildminds.guardian.Guardians.init();
       com.wildminds.folk.Folk.init();
+      com.wildminds.folk.Landmarks.init();
+      com.wildminds.folk.FolkMenu.init();
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.folk.Travelers::tick);
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(com.wildminds.folk.Champions::tick);
       com.wildminds.village.RealmMap.init();
       // territories: a village's people mind its buildings being broken
       net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
@@ -60,6 +64,7 @@ public final class WildMinds implements ModInitializer {
       com.wildminds.villager.Families.init();
       com.wildminds.village.Realm.init();
       ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+         com.wildminds.folk.Pastime.loaded(entity);
          if (entity instanceof com.wildminds.folk.WildFolk v) {
             People.pace(v);
             com.wildminds.job.Workshop.loaded(v);

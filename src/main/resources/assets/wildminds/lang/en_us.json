@@ -29,5 +29,15 @@
   "entity.wildminds.ruin_guardian": "Ruin Guardian",
   "item.wildminds.ruin_guardian_spawn_egg": "Ruin Guardian Spawn Egg",
   "entity.wildminds.wild_folk": "Wild Folk",
-  "item.wildminds.wild_folk_spawn_egg": "Wild Folk Spawn Egg"
+  "item.wildminds.wild_folk_spawn_egg": "Wild Folk Spawn Egg",
+  "block.wildminds.landmark": "Landmark",
+  "block.wildminds.landmark.placed": "Landmark: %s (%s). Use it to name it and choose what kind of place it is.",
+  "block.wildminds.landmark.is": "%s (%s)",
+  "block.wildminds.weapon_rack": "Weapon Rack",
+  "entity.wildminds.villager.champion": "Champion",
+  "chat.wildminds.folk.settled": "%s has decided to settle here!",
+  "gui.wildminds.folk.gift.empty": "Hold what you'd like to give in your hand.",
+  "gui.wildminds.landmark.title": "Landmark",
+  "gui.wildminds.landmark.name": "Name",
+  "gui.wildminds.landmark.save": "Save"
 }

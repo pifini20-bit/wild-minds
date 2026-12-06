@@ -30,7 +30,10 @@ public final class WildMindsClient implements ClientModInitializer {
       }));
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.smithing.SmithingTableNet.Open.TYPE, (p, ctx) -> ctx.client().execute(() ->
          ctx.client().gui.setScreen(new SmithingTableScreen(p))));
-      ClientPlayNetworking.registerGlobalReceiver(Net.Say.TYPE, (payload, context) -> context.client().execute(() -> Bubbles.said(payload)));
+      ClientPlayNetworking.registerGlobalReceiver(Net.Say.TYPE, (payload, context) -> context.client().execute(() -> {
+         Bubbles.said(payload);
+         com.wildminds.client.folk.Dialogue.said(payload);
+      }));
       ClientPlayNetworking.registerGlobalReceiver(Net.Status.TYPE, (payload, context) -> context.client().execute(() -> Bubbles.status(payload)));
       // a villager's workshop counter
       ClientPlayNetworking.registerGlobalReceiver(com.wildminds.net.CounterNet.Open.TYPE, (payload, context) -> context.client().execute(() -> CounterScreen.opened(payload)));
@@ -47,10 +50,19 @@ public final class WildMindsClient implements ClientModInitializer {
          com.wildminds.client.folk.WildFolkRenderer::babyLayer);
       net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.wildminds.folk.Folk.WILD_FOLK,
          com.wildminds.client.folk.WildFolkRenderer::new);
+      ClientPlayNetworking.registerGlobalReceiver(com.wildminds.folk.Landmarks.Open.TYPE, (p, ctx) -> ctx.client().execute(() -> com.wildminds.client.folk.LandmarkScreen.opened(p)));
+      ClientPlayNetworking.registerGlobalReceiver(com.wildminds.folk.FolkMenu.Open.TYPE, (p, ctx) -> ctx.client().execute(() -> com.wildminds.client.folk.FolkScreen.opened(p)));
+      HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("wildminds", "dialogue"), com.wildminds.client.folk.Dialogue::draw);
       LevelRenderEvents.END_MAIN.register(ctx -> Bubbles.camera(ctx.levelState().cameraRenderState));
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("wildminds", "bubbles"), Bubbles::draw);
-      ClientTickEvents.END_CLIENT_TICK.register(mc -> Bubbles.tick());
-      ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Bubbles.clear());
+      ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+         Bubbles.tick();
+         com.wildminds.client.folk.Dialogue.tick();
+      });
+      ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+         Bubbles.clear();
+         com.wildminds.client.folk.Dialogue.clear();
+      });
       // the water running through an ore sluice: the colour of the water about it
       BlockColorRegistry.register(List.of(BlockTintSources.water()), Workstations.ORE_SLUICE);
    }

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "wildminds:bread_oven",
-    "wildminds:engraving_anvil"
+    "wildminds:engraving_anvil",
+    "wildminds:landmark"
   ]
 }

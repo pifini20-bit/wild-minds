@@ -11,7 +11,9 @@
     "VillagerGoalPackagesMixin",
     "ShowTradesToPlayerMixin",
     "VillagerAccessor",
-    "VillagerMakeLoveMixin"
+    "VillagerMakeLoveMixin",
+    "ArmorStandAccessor",
+    "MobSpawnMixin"
   ],
   "injectors": {
     "defaultRequire": 1

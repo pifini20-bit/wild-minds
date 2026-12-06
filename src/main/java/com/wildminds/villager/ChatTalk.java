@@ -113,6 +113,16 @@ public final class ChatTalk {
          return;
       }
 
+      to(p, v, text);
+   }
+
+   /** {@code p} says {@code text} to {@code v} (in chat, or by its menu): it answers as it would in chat. */
+   public static void to(ServerPlayer p, Villager v, String text) {
+      if (!on()) {
+         return;
+      }
+
+      String norm = Intents.norm(text);
       long now = p.level().getGameTime();
       Session s = SESSIONS.get(v);
       if (s == null || !s.player.equals(p.getUUID())) {
