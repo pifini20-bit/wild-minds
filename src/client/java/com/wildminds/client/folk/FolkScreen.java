@@ -72,7 +72,10 @@ public final class FolkScreen extends Screen {
          this.act(this.open.following() ? "stay" : "follow");
          this.onClose();
       }));
-      if (this.open.musician()) {
+      if (this.open.mask() >= 0) {
+         // a champion has no counter either: it takes its mask on and off
+         column.add(new Flat("Mask: " + new String[] {"Auto", "On", "Off"}[this.open.mask() % 3], () -> this.act("mask")));
+      } else if (this.open.musician()) {
          // a musician has no counter; it sets the music of the place it is by
          column.add(new Flat("Music", () -> this.act("music")));
       } else {

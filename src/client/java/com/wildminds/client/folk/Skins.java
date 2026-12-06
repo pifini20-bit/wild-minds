@@ -48,8 +48,8 @@ public final class Skins {
          trade = "none";
       }
 
-      // (a champion with its sword out has its mask on)
-      if (trade.equals("champion") && folk.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) {
+      // (a champion's mask: as it is set to be, and by default on when its sword is out)
+      if (trade.equals("champion") && (folk.maskMode() == 1 || folk.maskMode() == 0 && folk.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS))) {
          trade = "champion_masked";
       }
 

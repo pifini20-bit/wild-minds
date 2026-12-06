@@ -131,4 +131,34 @@ public class FolkTests {
          });
       });
    }
+
+   /** A champion's mask goes round its three ways, and only a champion has one. */
+   @GameTest(environment = "wildminds-test:day", maxTicks = 100)
+   public void aChampionsMaskGoesRoundItsThreeWays(GameTestHelper helper) {
+      Arena a = new Arena(helper, 16);
+      var level = helper.getLevel();
+      helper.runAfterDelay(5, () -> {
+         var player = TestPlayers.inLevel(helper, net.minecraft.world.level.GameType.SURVIVAL, 2.5, 17.0, 0.5, "friend");
+         WildFolk champion = (WildFolk)a.put(Folk.WILD_FOLK, 3, 3, m -> true);
+         WildFolk baker = (WildFolk)a.put(Folk.WILD_FOLK, 5, 3, m -> true);
+         champion.setVillagerData(champion.getVillagerData().withProfession(level.registryAccess(), com.wildminds.job.Workstations.CHAMPION));
+         baker.setVillagerData(baker.getVillagerData().withProfession(level.registryAccess(), com.wildminds.job.Workstations.BAKER));
+         HerdTests.check(helper, champion.maskMode() == 0, "a champion's mask is on when it fights");
+         com.wildminds.folk.Champions.toggleMask(player, champion);
+         HerdTests.check(helper, champion.maskMode() == 1, "then always on");
+         com.wildminds.folk.Champions.toggleMask(player, champion);
+         HerdTests.check(helper, champion.maskMode() == 2, "then never");
+         com.wildminds.folk.Champions.toggleMask(player, champion);
+         HerdTests.check(helper, champion.maskMode() == 0, "and round again");
+         com.wildminds.folk.Champions.toggleMask(player, baker);
+         HerdTests.check(helper, baker.maskMode() == 0, "a baker has no mask to change");
+         HerdTests.check(helper, com.wildminds.folk.FolkMenu.of(player, champion).mask() == 0 && com.wildminds.folk.FolkMenu.of(player, baker).mask() == -1,
+            "the menu offers the mask to a champion alone");
+         champion.discard();
+         baker.discard();
+         player.discard();
+         a.done();
+         helper.succeed();
+      });
+   }
 }

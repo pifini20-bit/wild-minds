@@ -22,6 +22,9 @@ public class WildFolk extends Villager {
    /** The player whose skin it wears, if it has been given one (a name the clients look up; the game's own profile data). */
    private static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.world.item.component.ResolvableProfile> DATA_SKIN =
       net.minecraft.network.syncher.SynchedEntityData.defineId(WildFolk.class, net.minecraft.network.syncher.EntityDataSerializers.RESOLVABLE_PROFILE);
+   /** A champion's mask: 0 on only while its sword is drawn, 1 always worn, 2 never. */
+   private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> DATA_MASK =
+      net.minecraft.network.syncher.SynchedEntityData.defineId(WildFolk.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
    /** Whether it has been looked at for a skin of its own (so a skin taken off stays off). */
    private boolean skinned;
    /** A traveller's: the game time it means to move on (unless made welcome); 0 once it has settled (or was never travelling). */
@@ -38,6 +41,16 @@ public class WildFolk extends Villager {
    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
       super.defineSynchedData(builder);
       builder.define(DATA_SKIN, net.minecraft.world.item.component.ResolvableProfile.Static.EMPTY);
+      builder.define(DATA_MASK, 0);
+   }
+
+   /** Its mask: 0 worn with its sword drawn, 1 always, 2 never. */
+   public int maskMode() {
+      return this.entityData.get(DATA_MASK);
+   }
+
+   public void setMaskMode(int mode) {
+      this.entityData.set(DATA_MASK, Math.floorMod(mode, 3));
    }
 
    /** The profile of the player whose skin it wears: empty if it wears one of Wild Minds' own. */
@@ -65,6 +78,10 @@ public class WildFolk extends Villager {
    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
       super.addAdditionalSaveData(output);
       output.putBoolean("WildMindsSkinned", this.skinned);
+      if (this.maskMode() != 0) {
+         output.putInt("WildMindsMask", this.maskMode());
+      }
+
       if (this.skinProfile().name().isPresent()) {
          output.store("WildMindsSkin", net.minecraft.world.item.component.ResolvableProfile.CODEC, this.skinProfile());
       }
@@ -77,6 +94,7 @@ public class WildFolk extends Villager {
    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
       super.readAdditionalSaveData(input);
       this.skinned = input.getBooleanOr("WildMindsSkinned", false);
+      this.setMaskMode(input.getIntOr("WildMindsMask", 0));
       input.read("WildMindsSkin", net.minecraft.world.item.component.ResolvableProfile.CODEC).ifPresent(p -> this.entityData.set(DATA_SKIN, p));
       this.leaves = input.getLongOr("WildMindsLeaves", 0L);
    }

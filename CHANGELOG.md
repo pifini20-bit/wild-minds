@@ -1,5 +1,10 @@
 # Wild Minds: history
 
+## 2.26.0 · The champion's mask, to toggle
+
+* **A mask you can toggle.** A champion's menu has **Mask** where other folk have Workshop. Each press takes it to the next of three ways: *Auto* (worn while its sword is drawn, as before), *On* (always) and *Off* (never). The champion says which, and it is kept. The mask is drawn from each champion's own skin.
+* A game test covers it.
+
 ## 2.25.0 · The musician teaches a place its music
 
 * **A musician sets the music of a place.** Use a musician and press **Music** (where other folk have Workshop): it takes the landmark nearest to it (within 24 blocks) and gives it the next tune each time you ask: the usual one for its kind, then cozy, calm, breezy, bold, home, market, and then none at all, and round again. It says which, plays the tune to you at once, and takes up its instrument. The choice is kept with the landmark (and a renamed landmark keeps it). A musician with no landmark near says it needs a place to learn.

@@ -10,6 +10,12 @@ Install it on your client (single player) or on both the server and the clients.
 
 The animal behaviour is a port of the creature engine from your Dragons Library (`dragonslibrary` 1.3, its `fauna` package). Each animal gets a personality drawn from its own ID, so it is the same animal every time it loads. It remembers the creatures it has seen and how it feels about each, has needs, and has drives that compete for control. The library's arbiter decides which drive wins. The library's taming code is not included.
 
+## 2.26.0 · The champion's mask, to toggle
+
+[Download Wild Minds 2.26.0](release/wildminds-2.26.0.jar).
+
+**The mask, to toggle.** Use a champion and press **Mask**: *Auto* (on while its sword is drawn), *On* (always) or *Off* (never), each press taking it to the next. The setting is saved with the champion.
+
 ## 2.25.0 · The musician teaches a place its music
 
 [Download Wild Minds 2.25.0](release/wildminds-2.25.0.jar).

@@ -48,6 +48,21 @@ public final class Champions {
       return v instanceof WildFolk && v.getVillagerData().profession().is(Workstations.CHAMPION) && !v.isBaby();
    }
 
+   /** What a champion says of each setting of its mask (0 to 2). */
+   static final String[] MASKS = {"on only when I fight", "on all the time", "off"};
+
+   /** The champion's mask is set to the next of its three ways: on when it fights, always on, never. */
+   public static void toggleMask(net.minecraft.server.level.ServerPlayer p, Villager v) {
+      if (!is(v) || !(v instanceof WildFolk f)) {
+         return;
+      }
+
+      f.setMaskMode(f.maskMode() + 1);
+      String how = MASKS[f.maskMode()];
+      Pastime.say(v, "Mask " + how + ". Got it.", "Alright: " + how + ".");
+      p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("gui.wildminds.folk.mask.set", com.wildminds.villager.Names.of(v), how));
+   }
+
    public static void tick(MinecraftServer server) {
       if (server.getTickCount() % 10 != 0) {
          return;
